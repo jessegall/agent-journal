@@ -27,6 +27,16 @@ interface AgentRunner
     public function claimedAmong(array $actorIds): array;
 
     /**
+     * Whether the journal may start its program again here when it drops out, which it may not in a user's own terminal.
+     */
+    public function canRestart(string $actorId): bool;
+
+    /**
+     * Whether a try to start it again could start a program now; a try that could not is not counted.
+     */
+    public function canRestartNow(string $actorId): bool;
+
+    /**
      * Has the agent take up, in its own place, work that is held for it, and gives why its program could not be started
      * when it had to be.
      *

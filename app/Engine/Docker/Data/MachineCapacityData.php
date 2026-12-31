@@ -16,5 +16,9 @@ final class MachineCapacityData extends JournalData
         public readonly int $cores,
         #[MapInputName('MemTotal')]
         public readonly int $memoryBytes,
+        #[MapInputName('CPUShares')]
+        public readonly bool $hasCpuShares = false,
+        #[MapInputName('CpuCfsQuota')]
+        public readonly bool $hasCpuQuota = false,
     ) {}
 }

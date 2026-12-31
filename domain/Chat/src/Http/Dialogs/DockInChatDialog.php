@@ -88,6 +88,7 @@ final readonly class DockInChatDialog extends ReceiversDialog
     private function chats(): ReceiverGroupData
     {
         $filters = InboxFilters::writableBy($this->current->actor())
+            ->listed()
             ->matching(ArchiveFilter::Active)
             ->labelContains($this->request->searchWords())
             ->limit(self::CHAT_LIMIT);

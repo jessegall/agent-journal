@@ -14,6 +14,8 @@ use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Data\TurnedOnDraftData;
 use Domain\Automation\Models\AutomationDraft;
+use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
+use Override;
 
 /**
  * Turns a complete draft into an automation that is on, and approves it when the one who answers for it presses.
@@ -22,7 +24,8 @@ use Domain\Automation\Models\AutomationDraft;
  */
 #[PageCommand(outcome: PageOutcome::Record)]
 #[Policy(AutomationDraft::class, Authorize::Update)]
-final readonly class TurnOnAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand
+final readonly class TurnOnAutomationDraftCommand extends AutomationCommand
+    implements AuthenticatedCommand, StartsOutsideDispatch
 {
     use HasAuthenticatedActor;
 
@@ -31,4 +34,13 @@ final readonly class TurnOnAutomationDraftCommand extends AutomationCommand impl
         public string $draftId,
         public int $version,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startsOutsideDispatch(): bool
+    {
+        return true;
+    }
 }

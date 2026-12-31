@@ -17,9 +17,11 @@ The screen stands in a frame that may do nothing, on an address of its own. It c
 
 ## Play
 
-**Play** opens a design over the whole window, as something you can use: its buttons lead to other screens and its scripts run. It runs a program an agent wrote, so never enter a password there. It can change what you copied. Never open its links in a new tab, never Alt-click or drag one and never save the page: what you open that way is no longer held back.
+On the page a screen is a picture: nothing in it can be clicked. **Play**, above it and in its middle, opens the design over the whole window, as something you can use: its buttons lead to other screens and its scripts run. A design with nothing to click, fill in or run has no **Play**; its button above fills the window with the picture.
 
-It needs Chrome or Edge, and works on your own machine or with a second domain for Play. Elsewhere **Play** shows the still screen in full screen. By itself the playing screen cannot reach your journal or anything else. Its right-click menu, the middle click and clicks with a key held are off. Esc, **Close** or **Stop** brings you back.
+Play runs a program an agent wrote, so never enter a password there. It can change what you copied. Never open its links in a new tab, never Alt-click or drag one and never save the page: what you open that way is no longer held back.
+
+It needs Chrome or Edge, and works on your own machine or with a second domain for Play. Elsewhere there is no **Play**, and the button above fills the window with the picture. By itself the playing screen cannot reach your journal or anything else. Its right-click menu, the middle click and clicks with a key held are off. Esc, **Close** or **Stop** brings you back.
 
 ## Versions
 

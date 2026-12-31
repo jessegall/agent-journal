@@ -15,6 +15,19 @@ from your copy.
 > On GitHub, the button **Sync fork** moves your copy to the newest commit of the journal at once. Leave it alone, and
 > take the steps below: then you test before anybody gets it.
 
+## See what an update changes
+
+Each update brings a list of what changed in what an extension may use: `docs/extension-development/changes/<update>.md`,
+from update 47 on. The top says how many things stop working, and in which domain. **Change your code** holds those, with before and
+after. **New** holds what you can now use, and **New options** what takes more than before while every call still works. Read it before you move to a newer commit. `composer extension:check` names each changed door your extension
+uses, with its line in the newest list.
+
+Whoever prepares an update makes the list from the code and commits it with that update:
+
+```sh
+php tools/extension-changes <commit of the update before> . --update=<update>
+```
+
 ## Write the commit down
 
 Add the journal's own repository to your copy, once:

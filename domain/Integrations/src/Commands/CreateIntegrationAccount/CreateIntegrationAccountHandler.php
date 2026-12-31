@@ -57,10 +57,11 @@ final readonly class CreateIntegrationAccountHandler extends CommandHandler impl
      */
     private function sealFor(CreateIntegrationAccountCommand $command, Closure $seal): Option
     {
-        $service = $this->services->get($command->data->provider);
+        $data = $command->data;
+        $service = $this->services->get($data->provider);
         $owner = IntegrationAccount::secretOwnerOf($command->authenticatedActorId, $service->key);
 
-        return $command->data->token->map($this->sealer->seal($service, ?, $owner, $seal));
+        return $data->token->map($this->sealer->seal($service, ?, $owner, $seal));
     }
 
     /**

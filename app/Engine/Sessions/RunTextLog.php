@@ -959,8 +959,12 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      * @param  string  $key
      * @param  Option<CarbonImmutable>  $writtenAt
      */
-    private function placeStoppedText(RunOrigin $origin, string $text, string $key, Option $writtenAt = new None()): void
-    {
+    private function placeStoppedText(
+        RunOrigin $origin,
+        string $text,
+        string $key,
+        Option $writtenAt = new None(),
+    ): void {
         $textId = array_find_key($this->unwrittenIn($origin), self::isSameText(?, $text));
 
         if ($textId === null) {

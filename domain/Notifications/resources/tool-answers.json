@@ -83,7 +83,8 @@
                     },
                     "updatedAt": {
                         "type": "string"
-                    }
+                    },
+                    "occurrence": []
                 },
                 "required": [
                     "id",

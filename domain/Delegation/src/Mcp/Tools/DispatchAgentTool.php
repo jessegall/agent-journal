@@ -22,13 +22,15 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[StartsAgent]
-#[Name('agents_dispatch')]
+#[Name(self::NAME)]
 #[RequiresSkill('subagents')]
 #[UseWords('delegation.mcp.tools.dispatch.done')]
 #[Description('delegation.mcp.tools.dispatch.description')]
 #[MostQueries(81, 'it makes an agent, its inbox, its copy, its first run and its wait, and says when it waits for a place', alike: 5)]
 final class DispatchAgentTool extends CommandTool implements AddsRemark, KeepsAnswer
 {
+    public const string NAME = 'agents_dispatch';
+
     protected string $command = DispatchAgentCommand::class;
 
     /**

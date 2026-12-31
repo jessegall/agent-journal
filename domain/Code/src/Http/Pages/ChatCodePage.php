@@ -54,16 +54,35 @@ final class ChatCodePage extends CodePageLayout
     #[Override]
     protected function place(): CodePlaceData
     {
-        $chat = ['inbox' => $this->request->recordId()];
+        $chat = $this->chatAddress();
         $folders = $this->request->copy()->isDefined() ? $this->folders() : [];
         $shown = array_find($folders, static fn (CodeFolderData $folder): bool => $folder->isShown);
 
         return CodePlaceData::from([
             'address' => $shown->address ?? route('code.chat', $chat),
             'backLabel' => __('code.place.back_to_chat'),
-            'backHref' => route('chats.show', $chat),
+            'backHref' => route('chats.show', $this->request->recordId()),
             'folders' => $folders,
         ]);
+    }
+
+    /**
+     * What every address of this editor carries.
+     *
+     * @return array<string, string>
+     */
+    private function chatAddress(): array
+    {
+        $inbox = ['inbox' => $this->request->recordId()];
+
+        if ($this->request->keepsChosenChat()) {
+            return [
+                ...$inbox,
+                'chat' => ChatCodeRequest::CHOSEN_CHAT,
+            ];
+        }
+
+        return $inbox;
     }
 
     /**
@@ -73,7 +92,7 @@ final class ChatCodePage extends CodePageLayout
      */
     private function folders(): array
     {
-        $chat = ['inbox' => $this->request->recordId()];
+        $chat = $this->chatAddress();
         $isShown = $this->request->showsCopy();
         $folders = [];
 

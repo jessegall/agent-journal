@@ -7,7 +7,7 @@ namespace App\Http\Examples\Contracts;
 use App\Http\Data\DialogReferenceData;
 
 /**
- * An example a user can take over: its bar offers Use this, which leaves the example and opens a dialog on the page itself.
+ * An example a user can take over: its bar offers Use example, which leaves the example and opens a dialog on the page itself.
  */
 interface UsableExample extends PageExample
 {

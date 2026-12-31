@@ -44,7 +44,9 @@ final readonly class TaskPriorityReader
      */
     public function decidedForKeys(Collection $byId): array
     {
-        return $this->decidedFor($byId->keys()->map(static fn (int|string $id): string => (string) $id)->values()->all());
+        $ids = $byId->keys()->map(static fn (int|string $id): string => (string) $id)->values()->all();
+
+        return $this->decidedFor($ids);
     }
 
     /**

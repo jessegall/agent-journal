@@ -47,7 +47,7 @@ const emit = defineEmits<{
             <CloseButton :label="translate('core.frontend.words.close')" @click="emit('close')" />
         </header>
         <LoadingBar :is-loading="parts === undefined" />
-        <div class="min-h-0 flex-1 overflow-y-auto">
+        <div class="min-h-0 flex-1 overflow-y-auto" scroll-region>
             <div class="hidden grid-cols-2 border-b border-line text-small text-text-3 @2xl:grid">
                 <span class="border-r border-line px-6 py-3">{{ state.mineLabel }}</span>
                 <span class="px-6 py-3">{{ state.originalLabel }}</span>

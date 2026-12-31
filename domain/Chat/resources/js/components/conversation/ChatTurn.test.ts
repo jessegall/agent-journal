@@ -36,7 +36,7 @@ function draw(entry: ChatEntry) {
             childStates: [],
             openMark: null,
         },
-        global: { stubs: { TypeCase: false, ChatBoundary: false, IconText: false } },
+        global: { stubs: { TypeCase: false, ChatBoundary: false, Spinner: false, WaitingLine: false, IconText: false } },
     });
 }
 
@@ -54,6 +54,8 @@ describe("ChatTurn", () => {
             id: "x1",
             type: "mark",
             isBoundary: true,
+            isRunning: false,
+            icon: "tick",
             text: "Compacted",
             contextMenu: { mark: "chat.mark/x1" },
         } as ChatEntry;
@@ -63,6 +65,16 @@ describe("ChatTurn", () => {
         expect(line.text()).toBe("Compacted");
         expect(line.attributes("data-context-menu")).toBe("chat.mark/x1");
         expect(line.attributes("data-chat-boundary")).toBeDefined();
+    });
+
+    it("shows a turning ring on the line of a compaction only while it goes on", () => {
+        const line = { id: "x1", type: "mark" as const, isBoundary: true, icon: "minimize" as const, text: "Compacting…" };
+        const running = draw({ ...line, isRunning: true } as ChatEntry);
+        const left = draw({ ...line, isRunning: false } as ChatEntry);
+
+        expect(running.find(".spinner").exists()).toBe(true);
+        expect(left.find(".spinner").exists()).toBe(false);
+        expect(left.get("[data-chat-boundary]").text()).toBe("Compacting…");
     });
 
     it("names the place of a card that is no bar, so it docks once it is off the screen", () => {

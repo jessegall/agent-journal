@@ -51,6 +51,7 @@ final class ToolRuleData extends JournalData
      * @param  list<RefusedCommandData>  $refusedCommands
      * @param  list<string>  $allowedCommands  the only commands a line may run, such as git add
      * @param  Option<SharedRefusalData>  $shared  for a refusal told as one with those of other rules
+     * @param  bool  $isContained  whether the agent works in its own container, for a rule about one that only reads
      */
     public function __construct(
         public readonly ToolRuleType $type,
@@ -66,6 +67,7 @@ final class ToolRuleData extends JournalData
         public readonly array $allowedCommands = [],
         #[WithCast(OptionCast::class, SharedRefusalData::class)]
         public readonly Option $shared = new None(),
+        public readonly bool $isContained = false,
     ) {}
 
     // ----------[ Constructors ]----------
@@ -213,9 +215,9 @@ final class ToolRuleData extends JournalData
      * The rule that refuses the tools that change a file outside the temporary folders, with the reason. The program in
      * Rust finds out what a tool changes; here the state does that itself.
      */
-    public static function onlyReads(ToolConditionData $condition, string $reason): self
+    public static function onlyReads(ToolConditionData $condition, string $reason, bool $isContained = false): self
     {
-        return new self(ToolRuleType::OnlyReads, $condition, new Some($reason));
+        return new self(ToolRuleType::OnlyReads, $condition, new Some($reason), isContained: $isContained);
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Plugins\Data\CreatePluginProposalData;
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Dto\PluginVersion;
 use Domain\Plugins\Enums\PluginProposalStatus;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Events\PluginProposalDecided;
@@ -48,12 +49,14 @@ use Override;
  * @property ClearableOption<string> $failure
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $replaced_by_version
  * @property-read PluginRelease|null $release
  *
  * @method static \App\Engine\Domains\ModelQuery<static> about(\Domain\Plugins\Data\StagePluginReleaseData $source)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forPluginIn(string $pluginId, string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -98,6 +101,7 @@ final class PluginProposal extends RootModel
             'is_release_new' => 'boolean',
             'status' => PluginProposalStatus::class,
             'failure' => ClearableOption::class,
+            'replaced_by_version' => ClearableOption::class,
         ];
     }
 
@@ -138,18 +142,10 @@ final class PluginProposal extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Keeps the staged release to decide about; refused when the project uses it already.
+     * Keeps the staged release to decide about.
      */
     public function keepRelease(PluginRelease $release): void
     {
-        $inUse = $this->project_id
-            ->flatMap($release->root->findUseIn(...))
-            ->filter(static fn (ProjectPlugin $choice): bool => $choice->release_id === $release->id);
-
-        if ($inUse->isDefined()) {
-            throw PluginProposalRefused::inUse($release->version);
-        }
-
         $this->setRelease($release);
 
         $this->is_release_new = $release->wasRecentlyCreated;
@@ -157,6 +153,16 @@ final class PluginProposal extends RootModel
         $this->save();
 
         $this->raise(new PluginProposalLoaded($this->id));
+    }
+
+    /**
+     * Keeps the staged release, refused when the project uses its version or a newer one.
+     */
+    public function keepNewerRelease(PluginRelease $release): void
+    {
+        $this->assertNotOvertaken($release);
+
+        $this->keepRelease($release);
     }
 
     /**
@@ -183,6 +189,22 @@ final class PluginProposal extends RootModel
         $this->failure = new Some($cause->getMessage());
 
         $this->end(PluginProposalStatus::Failed);
+    }
+
+    /**
+     * Ends the waiting proposal when its project uses its version or a newer one, and says whether it did.
+     */
+    public function closeWhenOvertaken(): bool
+    {
+        foreach ($this->findRelease()->flatMap($this->versionOvertaking(...)) as $version) {
+            $this->replaced_by_version = new Some($version);
+
+            $this->end(PluginProposalStatus::Replaced);
+
+            return true;
+        }
+
+        return false;
     }
 
     // ----------[ Relations ]----------
@@ -230,7 +252,29 @@ final class PluginProposal extends RootModel
             $values['reason'] = $reason;
         }
 
+        foreach ($this->replaced_by_version as $version) {
+            $values['version'] = $version;
+        }
+
         return __("plugins.prompts.proposal.{$line}", $values);
+    }
+
+    /**
+     * How the proposal stands, in the words a user reads.
+     */
+    public function statusLabel(): string
+    {
+        foreach ($this->replaced_by_version as $version) {
+            $isProposed = $this->findRelease()
+                ->filter(static fn (PluginRelease $release): bool => $release->version === $version)
+                ->isDefined();
+
+            $key = $isProposed ? 'in_use' : 'replaced';
+
+            return __("plugins.proposal.status.{$key}", ['version' => $version]);
+        }
+
+        return $this->status->label();
     }
 
     /**
@@ -307,7 +351,31 @@ final class PluginProposal extends RootModel
         }
     }
 
+    /**
+     * Refuses a release when the project of the proposal uses its version or a newer one.
+     */
+    private function assertNotOvertaken(PluginRelease $release): void
+    {
+        foreach ($this->versionOvertaking($release) as $version) {
+            throw PluginProposalRefused::inUse($version);
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * The version the project uses, when it is the release's or a newer one.
+     *
+     * @param  PluginRelease  $release
+     * @return Option<string>
+     */
+    private function versionOvertaking(PluginRelease $release): Option
+    {
+        return $this->project_id
+            ->flatMap($release->root->findUseIn(...))
+            ->map(static fn (ProjectPlugin $choice): string => $choice->release->version)
+            ->filter(static fn (string $used): bool => PluginVersion::compareTexts($used, $release->version) >= 0);
+    }
 
     /**
      * Whether the release came with this proposal and nobody has a use for it: not approved, and awaited by no other.
@@ -346,6 +414,22 @@ final class PluginProposal extends RootModel
     protected function waiting(Builder $query): void
     {
         $query->where('status', PluginProposalStatus::Waiting);
+    }
+
+    /**
+     * Limits the query to the proposals of the plugin for the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $pluginId
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function forPluginIn(Builder $query, string $pluginId, string $projectId): void
+    {
+        $query->where('project_id', $projectId)->whereHas(
+            'release',
+            static fn (Builder $releases): Builder => $releases->where('plugin_id', $pluginId),
+        );
     }
 
     /**

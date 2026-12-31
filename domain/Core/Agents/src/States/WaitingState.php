@@ -20,8 +20,12 @@ use App\Engine\States\Concerns\HasNoToolRules;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use App\Engine\States\WakeLine;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentWaitEnded;
+use Domain\Core\Agents\Events\AgentWaitOverdue;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Generator;
 use Override;
@@ -34,6 +38,11 @@ use Override;
 final class WaitingState extends ActorState implements ToolRuleSource
 {
     use HasNoToolRules;
+
+    /**
+     * How long after a notice of an overdue end no other one is given.
+     */
+    private const int SECONDS_QUIET = 300;
 
     /**
      * The id of the process the agent waits for.
@@ -56,6 +65,11 @@ final class WaitingState extends ActorState implements ToolRuleSource
      * Whether the process ended, which the agent still has to be told.
      */
     public bool $hasProcessEnded = false;
+
+    /**
+     * When the agent was last notified that the end is overdue, in seconds since 1970; 0 before the first time.
+     */
+    public int $notifiedAt = 0;
 
     /**
      * Whether the agent went on after the process ended.
@@ -170,11 +184,7 @@ final class WaitingState extends ActorState implements ToolRuleSource
     #[ForActor('actorId')]
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): array
     {
-        if ($event->processId === $this->processId) {
-            $this->hasProcessEnded = true;
-        }
-
-        return [];
+        return $this->noteEndOf($event->processId);
     }
 
     /**
@@ -202,14 +212,60 @@ final class WaitingState extends ActorState implements ToolRuleSource
     #[ForActor('actorId')]
     public function onProcessStopFailed(ProcessStopFailed $event): array
     {
-        if ($event->processId === $this->processId) {
+        return $this->noteEndOf($event->processId);
+    }
+
+    /**
+     * Notifies the agent again that the process it waits for ended, which starts it when it does nothing; not twice within
+     * a few minutes, as its turn may stand in line.
+     *
+     * @param  AgentWaitOverdue  $event
+     * @return Generator<mixed, DeliverNotice|WakeLine>
+     */
+    #[ForActor('actorId')]
+    public function onAgentWaitOverdue(AgentWaitOverdue $event): Generator
+    {
+        $now = CarbonImmutable::now()->getTimestamp();
+
+        if ($event->processId !== $this->processId || $this->isDone || $now - $this->notifiedAt < self::SECONDS_QUIET) {
+            return;
+        }
+
+        $this->hasProcessEnded = true;
+        $this->notifiedAt = $now;
+
+        $values = [
+            'name' => $this->title,
+            'process' => $this->processId,
+        ];
+
+        $text = __('agents.prompts.process_waited_ended', $values);
+
+        foreach ($this->inboxId as $inboxId) {
+            yield new DeliverNotice($this->actorId, $inboxId, $text);
+
+            return;
+        }
+
+        yield new WakeLine("process-ended:{$this->processId}", $text);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Notes the end of the process waited for, when it is the one named.
+     *
+     * @param  string  $processId
+     * @return list<never>
+     */
+    private function noteEndOf(string $processId): array
+    {
+        if ($processId === $this->processId) {
             $this->hasProcessEnded = true;
         }
 
         return [];
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * Ends the wait once the process ended, also when the news of its end never came.

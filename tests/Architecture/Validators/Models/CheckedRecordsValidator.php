@@ -273,7 +273,13 @@ final readonly class CheckedRecordsValidator extends CodeValidator
      */
     private static function isHandedOn(ClassMethod $method, string $name): bool
     {
-        foreach (NodeIndex::find($method->stmts ?? [], self::isCallBesideQuery(...)) as $call) {
+        $calls = NodeIndex::findOfTypes(
+            $method->stmts ?? [],
+            [Node\Expr\MethodCall::class, Node\Expr\StaticCall::class],
+            self::isCallBesideQuery(...),
+        );
+
+        foreach ($calls as $call) {
             if (! $call instanceof MethodCall && ! $call instanceof StaticCall) {
                 continue;
             }
@@ -300,7 +306,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     {
         $isCall = ($node instanceof MethodCall || $node instanceof StaticCall)
             && ! $node->isPartialFunctionApplication();
-        $isQueryStep = $node instanceof MethodCall && NodeIndex::findFirst($node->var, self::startsModelQuery(...)) !== null;
+        $isQueryStep = $node instanceof MethodCall && NodeIndex::findOfTypes($node->var, [Node\Expr\StaticCall::class], self::startsModelQuery(...)) !== [];
 
         return $isCall && ! $isQueryStep;
     }
@@ -375,11 +381,19 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     private static function isOnlyChecked(ClassMethod $method, string $name): bool
     {
         $statements = $method->stmts ?? [];
-        $uses = count(NodeIndex::find($statements, self::isVariableNamed(?, $name)));
+        $uses = count(NodeIndex::findOfTypes(
+            $statements,
+            [Node\Expr\Variable::class],
+            self::isVariableNamed(?, $name),
+        ));
         $refusals = 0;
 
         foreach (self::conditionNodes($statements) as $condition) {
-            $refusals += count(NodeIndex::find($condition, self::isVariableNamed(?, $name)));
+            $refusals += count(NodeIndex::findOfTypes(
+                $condition,
+                [Node\Expr\Variable::class],
+                self::isVariableNamed(?, $name),
+            ));
         }
 
         return $uses > 0 && $refusals === $uses;
@@ -395,7 +409,17 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     {
         $names = [];
 
-        foreach (NodeIndex::find($statements, self::refusals(...)) as $node) {
+        foreach (NodeIndex::findOfTypes(
+            $statements,
+            [
+                Node\Expr\MethodCall::class,
+                Node\Expr\StaticCall::class,
+                Node\Stmt\If_::class,
+                Node\Stmt\ElseIf_::class,
+                Node\Expr\Ternary::class,
+            ],
+            self::refusals(...),
+        ) as $node) {
             $names = [...$names, ...self::conditionNodesOf($node)];
         }
 

@@ -173,6 +173,16 @@ final readonly class ShippedProfiles
      */
     private function sourced(): array
     {
+        return once($this->readSourced(...));
+    }
+
+    /**
+     * The profiles supplied by the enabled extensions.
+     *
+     * @return list<ShippedProfile>
+     */
+    private function readSourced(): array
+    {
         $sources = $this->journal->extensions()->implementing(ShippedProfileSource::class)->make();
         $shipped = array_map(static fn (ShippedProfileSource $source): array => $source->profiles(), $sources);
 

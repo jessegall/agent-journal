@@ -8,13 +8,13 @@ vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, route
 
 const { default: SystemRules } = await import("./SystemRules.vue");
 
-const rules = {
+const rules = { html: "<p>Every rule</p>", outline: [] };
+
+const standing = {
     state: "Version 2 waits",
     notice: "You use version 1",
     action: { label: "Use version 2", href: "/use", version: 2, note: null },
     asks: true,
-    html: "<p>Every rule</p>",
-    outline: [],
     changes: {
         title: "Changes in version 2",
         summary: "1 line",
@@ -26,7 +26,7 @@ const rules = {
 };
 
 function mounted() {
-    return mount(SystemRules, { props: { rules }, global: { stubs: { RichText: { template: "<div data-whole />" } } } });
+    return mount(SystemRules, { props: { rules, standing }, global: { stubs: { RichText: { template: "<div data-whole />" } } } });
 }
 
 describe("The rules of a design system", () => {

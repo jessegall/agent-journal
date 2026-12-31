@@ -19,8 +19,8 @@ final readonly class RenewArtifactLinkLeaseHandler extends CommandHandler
     public function __construct(private LinkEnder $ender) {}
 
     /**
-     * Renews the lease unless the address changed since it was read. Ends the links of an address it replaces, and every
-     * link and review made by another writer.
+     * Renews the lease unless the address changed since it was read. Ends the links of an address it replaces and of
+     * copies that are no longer safe, and lets go of the reviews another writer made.
      *
      * @param  RenewArtifactLinkLeaseCommand  $command
      * @return Generator<int, RemoveReleaseFolder>
@@ -29,6 +29,7 @@ final readonly class RenewArtifactLinkLeaseHandler extends CommandHandler
     {
         $before = ArtifactLinkLease::lastOrigin();
         $rulesBefore = ArtifactLinkLease::lastRules();
+        $oldestBefore = ArtifactLinkLease::lastOldestSafeCopy();
 
         $renewed = ArtifactLinkLease::renew(
             $command->address,
@@ -36,14 +37,24 @@ final readonly class RenewArtifactLinkLeaseHandler extends CommandHandler
             $command->viewerBuild,
             $command->seconds,
             $command->revision,
+            $command->oldestSafe,
         );
 
         if (! $renewed) {
             return;
         }
 
-        if ($rulesBefore->filter(static fn (string $rules): bool => $rules !== $command->rules)->isDefined()) {
-            yield from $this->ender->end(ArtifactLink::query(), LinkEndReason::Updated);
+        $isRaised = $oldestBefore->filter(static fn (int $oldest): bool => $oldest < $command->oldestSafe)->isDefined();
+        $isRewritten = $rulesBefore->filter(static fn (string $rules): bool => $rules !== $command->rules)->isDefined();
+
+        if ($isRaised) {
+            $unsafe = ArtifactLink::query()->showingUnsafe($command->oldestSafe);
+
+            yield from $this->ender->end($unsafe, LinkEndReason::Updated);
+        }
+
+        // A review another writer made cannot be approved, and would stand in the way of a new one.
+        if ($isRaised || $isRewritten) {
             yield from $this->ender->discardReviews();
         }
 

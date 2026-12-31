@@ -51,6 +51,32 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     public Option $sentTextDigest;
 
     /**
+     * The digest of a newer text the agent has yet to be given; none without one.
+     *
+     * @var Option<string>
+     */
+    public Option $newerTextDigest;
+
+    /**
+     * The digest of each piece of the newer text by its name.
+     *
+     * @var array<string, string>
+     */
+    public array $newerPieceDigests = [];
+
+    /**
+     * What the agent reads of the newer text.
+     *
+     * @var list<string>
+     */
+    public array $newerLines = [];
+
+    /**
+     * Whether the agent reads the whole newer text again in place of the pieces that changed.
+     */
+    public bool $readsNewerAgain = false;
+
+    /**
      * The version of the agent's files whose text was last compared; none before the first.
      *
      * @var Option<string>
@@ -84,11 +110,9 @@ final class PublishedTextState extends ActorState implements ToolTextSource
             return;
         }
 
-        foreach ($this->newerText() as $text) {
+        foreach ($this->newerTextDigest as $digest) {
             // One text, as all of it is given or nothing is.
-            foreach (Option::fromValue($this->newerLines()) as $lines) {
-                yield ToolRuleData::text(self::digestOf($text), implode("\n", $lines));
-            }
+            yield ToolRuleData::text($digest, implode("\n", $this->newerLines));
         }
     }
 
@@ -102,19 +126,17 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     #[Override]
     public function releaseTexts(array $keys): array
     {
-        $given = $this->newerText()
-            ->filter(static fn (string $text): bool => in_array(self::digestOf($text), $keys, true));
+        $given = $this->newerTextDigest->filter(in_array(?, $keys, true));
 
-        foreach ($given as $text) {
-            $changes = $this->changesIn(InstructionPieces::ofText($text));
+        foreach ($given as $digest) {
+            $states = $this->readsNewerAgain ? $this->readingStates() : [];
 
-            $this->comparedVersion = $this->currentVersion();
+            $this->sentTextDigest = new Some($digest);
+            $this->sentPieceDigests = $this->newerPieceDigests;
 
-            $this->keepSent($text);
+            $this->forgetNewer();
 
-            return array_values(
-                array_filter($changes, static fn (object $change): bool => $change instanceof ActorState),
-            );
+            return $states;
         }
 
         return [];
@@ -132,6 +154,10 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     public function onSessionStarted(HookCall $call): array
     {
         if ($this->runsOutsideContainer()) {
+            $this->comparedVersion = $this->currentVersion();
+
+            $this->forgetNewer();
+
             foreach ($this->publishedText->textOf($this->actorId) as $text) {
                 $this->keepSent($text);
             }
@@ -141,7 +167,7 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     }
 
     /**
-     * Keeps which version of the agent's files was compared when it brought nothing for the agent to read.
+     * Compares the text of a version of the agent's files that was not compared yet.
      *
      * @param  HookCall  $call
      * @return list<never>
@@ -149,17 +175,9 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
-        if (! $this->runsOutsideContainer()) {
-            return [];
+        if ($this->runsOutsideContainer()) {
+            $this->compareCurrentVersion();
         }
-
-        $version = $this->currentVersion();
-
-        if ($version->isSameAs($this->comparedVersion) || $this->newerLines() !== []) {
-            return [];
-        }
-
-        $this->comparedVersion = $version;
 
         return [];
     }
@@ -175,6 +193,10 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     #[ForActor('actorId')]
     public function onAgentPublicationVersionSelected(AgentPublicationVersionSelected $event): array
     {
+        if ($event->actorId === $this->actorId && $this->runsOutsideContainer()) {
+            $this->compareCurrentVersion();
+        }
+
         return [];
     }
 
@@ -191,31 +213,68 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     }
 
     /**
-     * The agent's pinned text when it differs from the one the agent was given; none while its files are those that were
-     * compared last.
-     *
-     * @return Option<string>
+     * Reads the text of the version in use once, and keeps what the agent reads of it when it is newer; nothing for a
+     * version that was compared already.
      */
-    private function newerText(): Option
+    private function compareCurrentVersion(): void
     {
-        if ($this->currentVersion()->isSameAs($this->comparedVersion)) {
-            return new None();
+        $version = $this->currentVersion();
+
+        if ($version->isSameAs($this->comparedVersion)) {
+            return;
         }
 
-        return $this->publishedText->pinnedTextOf($this->actorId)->filter($this->isNewer(...));
+        $this->comparedVersion = $version;
+
+        $this->forgetNewer();
+
+        $newer = $this->publishedText->pinnedTextOf($this->actorId)->filter($this->isNewer(...));
+
+        foreach ($newer as $text) {
+            $this->keepNewer($text);
+        }
     }
 
     /**
-     * What the agent reads of its newer text; empty when it has none, or only its order changed.
-     *
-     * @return list<string>
+     * Keeps what the agent reads of the newer text; nothing when only the order of its pieces changed.
      */
-    private function newerLines(): array
+    private function keepNewer(string $text): void
     {
-        $changes = $this->newerText()->map(InstructionPieces::ofText(...))->map($this->changesIn(...))->getOrElse([]);
+        $pieces = InstructionPieces::ofText($text);
+        $changes = $this->changesIn($pieces);
         $lines = array_filter($changes, static fn (object $change): bool => $change instanceof ContextLine);
 
-        return array_values(array_map(static fn (ContextLine $line): string => $line->text, $lines));
+        if ($lines === []) {
+            return;
+        }
+
+        $this->newerTextDigest = new Some(self::digestOf($text));
+        $this->newerPieceDigests = $pieces->digests();
+        $this->newerLines = array_values(array_map(static fn (ContextLine $line): string => $line->text, $lines));
+        $this->readsNewerAgain = array_any($changes, static fn (object $change): bool => $change instanceof ActorState);
+    }
+
+    /**
+     * Drops the newer text that waited for the agent.
+     */
+    private function forgetNewer(): void
+    {
+        $this->newerTextDigest = new None();
+        $this->newerPieceDigests = [];
+        $this->newerLines = [];
+        $this->readsNewerAgain = false;
+    }
+
+    /**
+     * The states in which the agent reads the whole text again.
+     *
+     * @return list<ActorState>
+     */
+    private function readingStates(): array
+    {
+        return array_values(
+            array_filter($this->readAgain(), static fn (object $change): bool => $change instanceof ActorState),
+        );
     }
 
     /**

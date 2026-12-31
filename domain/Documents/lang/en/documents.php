@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Keep designs, notes and reports that you and your agents write and come back to.',
+    'domain.description' => 'Designs, specs and reports by you and your agents.',
     'domain.title' => 'Documents',
 
     // ----------[ Action ]----------
@@ -38,7 +38,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Designs, specs and notes',
+    'empty_notice.text' => 'Designs, specs and decisions',
     'empty_notice.title' => 'No documents yet',
 
     // ----------[ From Document ]----------
@@ -135,7 +135,7 @@ return [
     // ----------[ Chat Panel ]----------
 
     'chat_panel.label' => 'Documents',
-    'chat_panel.empty_notice.title' => 'No documents here',
+    'chat_panel.empty_notice.title' => 'No documents yet',
     'chat_panel.empty_notice.text' => 'Documents in this chat',
 
     // ----------[ Report Line ]----------
@@ -144,8 +144,8 @@ return [
 
     // ----------[ Reports Panel ]----------
 
-    'reports_panel.empty_notice.text' => 'Reports of the agents in this chat',
-    'reports_panel.empty_notice.title' => 'No reports here',
+    'reports_panel.empty_notice.text' => 'Reports from the agents in this chat',
+    'reports_panel.empty_notice.title' => 'No reports yet',
     'reports_panel.label' => 'Reports',
 
     // ----------[ Search ]----------

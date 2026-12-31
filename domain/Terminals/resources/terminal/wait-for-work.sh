@@ -18,6 +18,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/headless.sh"
 . "$(dirname "$0")/lib/running-chats.sh"
 . "$(dirname "$0")/lib/machine-mark.sh"
+. "$(dirname "$0")/lib/answer-headers.sh"
 if [ -f "$JOURNAL_BUNDLE/lib/bundle-work.sh" ]; then
     . "$JOURNAL_BUNDLE/lib/private-paths.sh"
     . "$JOURNAL_BUNDLE/lib/branch-bundle.sh"
@@ -26,8 +27,6 @@ if [ -f "$JOURNAL_BUNDLE/lib/bundle-work.sh" ]; then
 fi
 
 STOPPED_CODE=143
-# The character each header of an answer ends on.
-RETURN=$(printf '\r')
 # The seconds between two readings of the processor time that the agent's programs use.
 TIMES_SECONDS=60
 # The seconds between two signs that keep the chat connected.
@@ -38,12 +37,17 @@ MEMORY_SECONDS=20
 COMMANDS_LIMIT=100
 # A missed file change is picked up by the next full check.
 FULL_POLL_SECONDS=30
-PROCESS_POLL_SECONDS=10
+# How often it asks while a line waits to be typed.
+LINE_POLL_SECONDS=10
 # The server releases an unchanged revision after 25 seconds. Allow time for the connection and the reply.
 WORK_WAIT_SECONDS=25
 WORK_TIMEOUT_SECONDS=27
+# The priority a Mac gives a program that gives way, and all it starts. Another program has 31.
+MAC_LOW_PRIORITY=20
 # The journal can retry a line that did not start a turn after sixty seconds.
 WAKE_RETRY_SECONDS=61
+# The seconds without a key after which the program of a terminal may start again on another account.
+RESTART_QUIET_SECONDS=10
 
 main() {
     local driver="$1" folder="$2" driver_pid="${4:-$PPID}" root origin client_digest
@@ -57,6 +61,9 @@ main() {
     # shellcheck disable=SC2064
     trap "release_lock '$folder'" EXIT
     client_digest=$(print_client_digest "$JOURNAL_BUNDLE")
+    LOW_PRIORITY=$(! is_put_back "$driver_pid" || echo yes)
+    # Which machine this is stays the same for as long as the waiter runs.
+    MACHINE_LINES=$(! command -v print_machine_mark_line > /dev/null || print_machine_mark_line "$origin")
     renew_display
     ! command -v renew_settings > /dev/null || renew_settings "$folder" || :
     rm -f "$folder/question-open" "$folder/question-ended" "$folder/files-repaired"
@@ -69,16 +76,15 @@ wait_for_work() {
     local origin="$1" folder="$2" root="$3" driver_pid="$4" client_digest="$5"
     local response="$2/wake.response" delay=2 signal= poll_fast=no times_reader=
     local last_sign=0 last_times=0 last_memory=0 last_poll=0 next_probe=0 wake_retry=0
-    local now=0 status live times memory takes_wake interval revision has_slept=no updates wait before
+    local now=0 status live times memory takes_wake interval revision knows_time=no updates wait before
     shift 5
     updates=$(print_updates_folder "$origin")
     while is_waiting_for "$driver_pid" "$folder"; do
-        if [ "$has_slept" = yes ]; then now=$((now + 1)); else now=$(date +%s); fi
-        has_slept=no
+        [ "$knows_time" = yes ] || now=$(date +%s)
+        knows_time=no
         poke_headless
         ! follow_question "$folder" || last_sign=0
         if is_due "$now" "$last_sign" "$SIGN_SECONDS"; then
-            now=$(date +%s)
             sign_connection "$origin" "$folder" "$client_digest"
             last_sign=$now
             take_sign_reply "$origin" "$folder/sign.headers" "$client_digest"
@@ -92,9 +98,10 @@ wait_for_work() {
         # A waiting line leaves room only for process work and interrupts.
         takes_wake=yes
         ! has_line_to_type || takes_wake=no
-        # Sooner while a line waits or a process runs, whose life the journal follows, and soonest while it asks for that.
+        # Sooner while a line waits, and soonest while the journal asks to follow a process. It takes a process for lost
+        # only after 90 seconds, and the signal says at once when one has to start or stop.
         interval=$FULL_POLL_SECONDS
-        if [ "$takes_wake" = no ] || has_processes "$folder"; then interval=$PROCESS_POLL_SECONDS; fi
+        [ "$takes_wake" = yes ] || interval=$LINE_POLL_SECONDS
         [ "$poll_fast" != yes ] || interval=2
 
         if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ] && ! is_due "$now" "$last_poll" "$interval" &&
@@ -106,25 +113,23 @@ wait_for_work() {
             fi
             before=$now
             # The opaque key is enough for this request. A shorter deadline keeps process work checks on schedule.
-            if revision=$(curl -q -sf -m "$wait" --max-redirs 0 \
-                "$origin/hooks/journal/terminal-work/${signal%:*}?after=${signal#*:}"); then
-                now=$(date +%s)
-                # An older server may serve the unchanged file without holding the request.
-                if [ "$revision" = "${signal#*:}" ] && [ "$now" -eq "$before" ]; then
-                    sleep 1
-                    has_slept=yes
-                    continue
-                fi
-            else
-                status=$?
-                now=$(date +%s)
-                [ "$status" -eq 28 ] || next_probe=$((now + FULL_POLL_SECONDS))
+            status=0
+            revision=$(curl -q -sf -m "$wait" --max-redirs 0 --write-out ' %{time_total}' \
+                "$origin/hooks/journal/terminal-work/${signal%:*}?after=${signal#*:}") || status=$?
+            add_waited_time "$revision"
+            knows_time=yes
+            # An older server may serve the unchanged file without holding the request.
+            if [ "$status" -eq 0 ] && [ "${revision%% *}" = "${signal#*:}" ] && [ "$now" -eq "$before" ]; then
+                sleep 1
+                now=$((now + 1))
+                continue
             fi
+            case "$status" in 0 | 28) ;; *) next_probe=$((now + FULL_POLL_SECONDS)) ;; esac
             is_waiting_for "$driver_pid" "$folder" || return 0
         fi
 
         if is_due "$now" "$last_times" "$TIMES_SECONDS"; then
-            if ! is_reading_times "$times_reader"; then
+            if ! is_reading_times "$times_reader" && { has_processes "$folder" || has_commands "$folder"; }; then
                 keep_times "$folder" "$driver_pid" &
                 times_reader=$!
             fi
@@ -144,6 +149,7 @@ wait_for_work() {
 
         last_poll=$now
         [ "${JOURNAL_HEADLESS:-}" != yes ] || gather_usage "$folder"
+        knows_time=no
         live=$(live_processes "$folder")
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
             "$live" "$times" "$takes_wake" "$(live_commands "$folder")" "$memory" "$client_digest" \
@@ -154,9 +160,11 @@ wait_for_work() {
             *) signal=; sleep "$delay"; delay=$(longer_delay "$delay"); continue ;;
         esac
 
-        take_signal_offer "$response.headers"
+        find_signal_offer "$response.headers"
+        signal=$SIGNAL_OFFER
         take_waiting_starts "$response.headers"
         take_leave "$response.headers" "$folder"
+        ! take_account_change "$response.headers" "$folder" "$driver_pid" || exit 0
         poll_fast=no
         [ -z "$signal" ] || ! asks_fast_polls "$response.headers" || poll_fast=yes
         take_interrupt "$response.headers" "$folder"
@@ -187,8 +195,11 @@ is_waiting_for() {
 # what a turn that is over left running.
 poke_headless() {
     [ "${JOURNAL_HEADLESS:-}" = yes ] || return 0
-    has_line_to_type || is_snapshot_pending || return 0
-    end_open_turn "${JOURNAL_DISPLAY_FOLDER%/*}"
+    if has_line_to_type || is_snapshot_pending; then
+        end_open_turn "${JOURNAL_DISPLAY_FOLDER%/*}"
+    elif ! is_left_idle "${folder:-}"; then
+        return 0
+    fi
     wake_headless
 }
 
@@ -221,6 +232,27 @@ has_processes() {
         [ ! -f "$file" ] || return 0
     done
     return 1
+}
+
+# Whether a command of the chat may still run: has_commands <chat folder>
+has_commands() {
+    local file
+    for file in "$1"/commands/*; do
+        [ ! -f "$file" ] || return 0
+    done
+    return 1
+}
+
+# Moves the clock on by the seconds curl waited, which it prints behind its answer, or reads the clock without them. The
+# parts of a second that are left out never add up, as the clock is read again in each full round:
+#   add_waited_time <what curl printed>
+add_waited_time() {
+    local waited=
+    case "$1" in *' '*) waited=${1##* } && waited=${waited%%.*} ;; esac
+    case "$waited" in
+        '' | *[!0-9]*) now=$(date +%s) ;;
+        *) now=$((now + waited)) ;;
+    esac
 }
 
 # Whether the answer asks to look at the processes often: asks_fast_polls <headers>
@@ -319,19 +351,6 @@ tells_update_question() {
     asks_updates && [ "${JOURNAL_DISPLAY_TELLS_QUESTION:-}" = yes ]
 }
 
-# Keeps in HEADER the value of a header of an answer, or nothing without it, read by the shell alone. The name is a
-# pattern, as the journal names its headers with a capital or without: find_header <headers> <pattern of the name>
-find_header() {
-    local name value
-    HEADER=
-    while IFS=' ' read -r name value; do
-        # shellcheck disable=SC2254
-        case "$name" in
-            $2) HEADER=${value%"$RETURN"} && return 0 ;;
-        esac
-    done 2> /dev/null < "$1"
-}
-
 # Keeps how many bytes one container of the agent may use, for the journal's docker: <headers> <folder>
 keep_container_memory() {
     local kept=''
@@ -341,21 +360,6 @@ keep_container_memory() {
     [ "$HEADER" != "$kept" ] || return 0
     printf '%s\n' "$HEADER" > "$2/container-memory.new"
     mv -f "$2/container-memory.new" "$2/container-memory"
-}
-
-# Keeps in the watch's signal the one the answer offers: an opaque file name and a numeric revision from the
-# authenticated reply, or nothing: take_signal_offer <headers>
-take_signal_offer() {
-    local key revision
-    signal=
-    find_header "$1" '[Jj]ournal-[Ww]ork-[Ss]ignal:'
-    case "$HEADER" in *:*) ;; *) return 0 ;; esac
-    key=${HEADER%:*}
-    revision=${HEADER#*:}
-    [ "${#key}" -eq 64 ] || return 0
-    case "$key" in *[!0-9a-f]*) return 0 ;; esac
-    case "$revision" in ''|*[!0-9]*) return 0 ;; esac
-    signal=$HEADER
 }
 
 # Starts the agents of closed terminals that wait for this machine, when the answer says there are: <headers>
@@ -371,6 +375,35 @@ take_leave() {
     [ "$HEADER" = yes ] && [ "${JOURNAL_HEADLESS:-}" = yes ] && [ ! -e "$2/leaving" ] || return 0
     : > "$2/leaving"
     wake_headless
+}
+
+# Ends the driver when the journal lets this terminal start again on another account; the journal command around it goes on
+# in the same chat with the code of the answer. Fails without such an answer: take_account_change <headers> <chat folder>
+# <driver id>
+take_account_change() {
+    find_header "$1" '[Jj]ournal-[Cc]hange-[Aa]ccount:'
+    case "$HEADER" in '' | *[!0-9A-Za-z:]* | :* | *: | *:*:*) return 1 ;; *:*) ;; *) return 1 ;; esac
+    can_start_again && ! is_typed_in || return 1
+    (umask 077 && printf '%s\n' "$HEADER" > "$2/restart") || return 1
+    if is_behind_display; then
+        : > "$JOURNAL_DISPLAY_FOLDER/disconnected"
+    else
+        kill -TERM "$3" 2> /dev/null
+    fi
+}
+
+# Whether the journal command around the driver starts it again, which one of an older client does not.
+can_start_again() {
+    [ "${JOURNAL_HEADLESS:-}" != yes ] && [ -n "${JOURNAL_LAUNCHER_PID:-}" ]
+}
+
+# Whether the user typed something lately, or left a text that was not sent.
+is_typed_in() {
+    local last=0
+    is_behind_display || return 1
+    [ ! -s "$JOURNAL_DISPLAY_FOLDER/unsent" ] || return 0
+    { read -r last < "$JOURNAL_DISPLAY_FOLDER/last-key"; } 2> /dev/null || :
+    [ $(($(date +%s) - ${last:-0})) -lt "$RESTART_QUIET_SECONDS" ]
 }
 
 # The driver's wake file beside this script says how to reach it; a driver without one is not waited for.
@@ -399,7 +432,7 @@ acquire_wake_lock() {
 
 release_lock() {
     rm -rf "$1/wake.lock" "$1/sign.headers" "$1/wake.response" "$1/wake.response.headers" "$1/wake.response.line" \
-        "$1/processor-times" "$1/processor-times.next"
+        "$1/processor-times" "$1/processor-times.next" "$1/commands-turn"
 }
 
 # The journal refused the chat's token while the driver runs, so it ended the chat's run: the journal command shows
@@ -458,19 +491,30 @@ keep_times() {
 
 # Prints the times that were read since the last request, once.
 take_times() {
+    local times=''
     [ -f "$1/processor-times" ] || return 0
-    cat "$1/processor-times"
+    read -r times < "$1/processor-times" || :
+    printf '%s\n' "$times"
     rm -f -- "$1/processor-times"
 }
 
 # Looks beside the waiter whether a command that ended left something running, and tries again to end the parts of shell
-# lines that still ran after their stop: check_commands <origin> <chat folder>
+# lines that still ran after their stop. One look serves all chats, so this waiter leaves it when another one looked
+# since its own last turn: check_commands <origin> <chat folder>
 check_commands() {
-    local file parts
+    local file parts='' chats=${2%/*} looked=yes looks=no
     forget_lost_runners "$2"
-    parts=$(for file in "$2"/processes/*.log.left; do [ ! -f "$file" ] || basename "$file" .log.left; done)
+    for file in "$2"/processes/*.log.left; do
+        [ ! -f "$file" ] || { file=${file##*/} && parts="$parts ${file%.log.left}"; }
+    done
     [ -z "$parts" ] || stop_parts "$1" "$parts" "$2" &
-    sh "$JOURNAL_BUNDLE/end-commands.sh" --check "$(dirname "$2")" "$1" > /dev/null 2>&1 &
+    # The last turn of this waiter says whether it looked then, as its own look is no reason to leave this one.
+    [ ! -f "$2/commands-turn" ] || read -r looked < "$2/commands-turn" || :
+    if [ "$looked" = yes ] || [ ! "$chats/.commands-checked" -nt "$2/commands-turn" ]; then
+        looks=yes
+        sh "$JOURNAL_BUNDLE/end-commands.sh" --check "$chats" "$1" > /dev/null 2>&1 &
+    fi
+    echo "$looks" > "$2/commands-turn"
 }
 
 # Takes the process id of a runner away when another program has it now, such as after the machine was started again.
@@ -594,13 +638,36 @@ post_with_token() {
         [ -z "${7:-}" ] || printf 'header = "Journal-Live-Commands: %s"\n' "$7"
         [ -z "${8:-}" ] || printf 'header = "Journal-Machine-Memory: %s"\n' "$8"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
-        ! command -v print_machine_mark_line > /dev/null || print_machine_mark_line "$1"
+        print_priority_line "${2%/*}"
+        [ -z "$MACHINE_LINES" ] || printf '%s\n' "$MACHINE_LINES"
+        ! can_start_again || printf 'header = "Journal-Restarts: %s"\n' "$(is_typed_in && echo typing || echo yes)"
         ! types_settings || printf 'header = "Journal-Takes-Settings: yes"\n'
         ! tells_update_question || printf 'header = "Journal-Takes-Update-Question: yes"\n'
         [ -z "${9:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$9"
         [ ! -s "${10:-}" ] || printf 'data-urlencode = "usage@%s"\n' "${10}"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
+}
+
+# Whether the program stands behind the others of the user. That never changes while it runs: is_put_back <process id>
+is_put_back() {
+    local nice='' priority=''
+    read -r nice priority << EOF
+$(ps -o nice=,pri= -p "$1" 2> /dev/null)
+EOF
+    case "$nice" in [1-9]*) return 0 ;; esac
+    [ "$(uname -s)" = Darwin ] && [ "${priority:-$((MAC_LOW_PRIORITY + 1))}" -le "$MAC_LOW_PRIORITY" ]
+}
+
+# The line that reports a low priority. An agent without a window rests once it had a turn and nothing of it runs, so its
+# program can end and start again: print_priority_line <chat folder>
+print_priority_line() {
+    local state=busy
+    [ "$LOW_PRIORITY" = yes ] || return 0
+    if [ "${JOURNAL_HEADLESS:-}" = yes ] && [ "$1/session" -nt "$1/headless" ] && ! is_waited_on "$1"; then
+        state=rests
+    fi
+    printf 'header = "Journal-Low-Priority: %s"\n' "$state"
 }
 
 # Follows whether the driver asks its user something, by a file in the display folder; ends with 0 once that is over, also

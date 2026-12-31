@@ -57,14 +57,7 @@ pub const SIGN_IN_HOLDERS: [&str; 4] = [".config", ".claude", ".codex", ".compos
 pub const SIGN_IN_FOLDERS: [&str; 3] = [".config/gh", ".config/gcloud", ".config/journal"];
 
 /// How a private name begins, whatever comes after it.
-pub const BEGINNINGS: [&str; 6] = [
-    ".credentials",
-    "id_rsa",
-    "id_dsa",
-    "id_ecdsa",
-    "id_ed25519",
-    ".journal.",
-];
+pub const BEGINNINGS: [&str; 6] = [".credentials", "id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", ".journal."];
 
 /// How the name of a file with a key or a dump of a database ends.
 pub const KEY_ENDINGS: [&str; 17] = [
@@ -158,8 +151,7 @@ fn inside_home(path: &str) -> Option<&str> {
 }
 
 /// The private names that are ordinary folders in a project, such as `.docker` with its Dockerfiles.
-const ORDINARY_IN_PROJECT: [&str; 7] =
-    [".docker", "keychains", "cookies", "firefox", ".mozilla", "chrome", "chromium"];
+const ORDINARY_IN_PROJECT: [&str; 7] = [".docker", "keychains", "cookies", "firefox", ".mozilla", "chrome", "chromium"];
 
 /// The files that stay private in a folder that is ordinary in a project.
 const PRIVATE_IN_PROJECT: [&str; 1] = [".docker/config.json"];

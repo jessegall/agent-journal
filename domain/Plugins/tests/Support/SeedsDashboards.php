@@ -6,6 +6,7 @@ namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ShortLivedContainer;
@@ -113,6 +114,10 @@ trait SeedsDashboards
         $docker = $this->createStub(DockerService::class);
         $docker->method('inspectVolume')->willReturn(new None());
         $docker->method('inspectImage')->willReturn(new None());
+        $docker->method('machineCapacity')->willReturn(MachineCapacityData::from([
+            'NCPU' => 8,
+            'MemTotal' => 8_000_000_000,
+        ]));
 
         $this->app->instance(DockerService::class, $docker);
     }

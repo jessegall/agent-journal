@@ -188,6 +188,10 @@ final readonly class ScreenBytesCheck
                 continue;
             }
 
+            if ($mode->keepsScripts() && $element === 'a' && $name === 'href' && str_starts_with($value, '#')) {
+                continue;
+            }
+
             if (! $this->isListed($element, $name, htmlspecialchars_decode($value, ENT_QUOTES | ENT_HTML5))) {
                 return false;
             }

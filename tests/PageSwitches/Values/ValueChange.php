@@ -150,7 +150,7 @@ final class ValueChange
     {
         $bytes = self::bytesOf($item);
 
-        if ($bytes < LeaveOutShownItems::LEAST_BYTES) {
+        if ($bytes < LeaveOutShownItems::MINIMUM_BYTES) {
             return $bytes;
         }
 

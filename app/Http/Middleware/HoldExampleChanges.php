@@ -51,7 +51,9 @@ final readonly class HoldExampleChanges
             return $next($request);
         }
 
-        throw $changes ? ExampleRefused::change() : new NotFoundHttpException();
+        $refusal = $changes ? ExampleRefused::change() : new NotFoundHttpException();
+
+        throw $refusal;
     }
 
     /**

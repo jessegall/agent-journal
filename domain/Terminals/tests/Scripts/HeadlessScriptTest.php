@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Scripts;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use Domain\Terminals\Tests\Support\BundlesWaiter;
+use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -75,6 +76,14 @@ final class HeadlessScriptTest extends EngineTestCase
     ];
 
     /**
+     * Whether each driver takes a message while its program runs; one that does not ends with its turn.
+     */
+    private const array TAKES_MESSAGES = [
+        'claude' => true,
+        'codex' => false,
+    ];
+
+    /**
      * A journal command that can start child agents: it writes what a child agent was given to the file RESULT names.
      */
     private const string LAUNCHER = <<<'SH'
@@ -105,6 +114,29 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame(1, $result->exitCode());
         $this->assertSame("reported: Copy failed. git: permission denied\n", $result->output());
         $this->assertStringContainsString('git: permission denied', $result->errorOutput());
+    }
+
+    public function test_a_child_follows_the_command_around_the_driver_that_may_start_again(): void
+    {
+        $folder = sys_get_temp_dir().'/headless-follows-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $script = <<<'SH'
+            . "$1/domain/Terminals/resources/terminal/lib/headless.sh"
+            JOURNAL_SERVER_FOLDER=$2
+            send_signed() { printf '{"subagents":[{"session":"a"}]}'; }
+            start_apart() { printf '%s\n' "$1" >> "$JOURNAL_SERVER_FOLDER/followed"; }
+            JOURNAL_LAUNCHER_PID=4242
+            start_waiting_subagents http://journal.test
+            cat "$2/followed"
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(), $folder]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame("4242\n", $result->output(), $result->errorOutput());
     }
 
     public function test_a_child_waited_on_has_a_running_process_or_a_working_subagent(): void
@@ -166,6 +198,69 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame($expected, $result->output(), $result->errorOutput());
     }
 
+    public function test_each_turn_of_one_program_is_reported_once(): void
+    {
+        $folder = sys_get_temp_dir().'/headless-turns-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $first = '{"type":"result","usage":{"output_tokens":1}}';
+        $second = '{"type":"result","usage":{"output_tokens":2}}';
+
+        File::put("{$folder}/turn.jsonl", "{$first}\n");
+
+        $script = <<<'SH'
+            . "$1/domain/Terminals/resources/terminal/lib/headless.sh"
+            keep_turn_usage "$2" 7-a
+            gather_usage "$2"
+            printf '%s\n' "$3" >> "$2/turn.jsonl"
+            keep_turn_usage "$2" 7-a
+            keep_turn_usage "$2" 7-a
+            gather_usage "$2"
+            cat "$2/usage.sending"
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(), $folder, $second]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame("turn 7-a\n{$first}\nturn 7-a-2\n{$second}\n", $result->output(), $result->errorOutput());
+    }
+
+    public function test_why_a_turn_failed_is_read_from_the_newest_turn_of_the_program_alone(): void
+    {
+        $folder = sys_get_temp_dir().'/headless-newest-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        File::put("{$folder}/turn.jsonl", implode("\n", [
+            '{"type":"assistant"}',
+            '{"type":"result","is_error":true,"result":"The turn before failed."}',
+            '{"type":"system","subtype":"api_retry"}',
+        ])."\n");
+
+        File::put("{$folder}/turn-from", "2\n");
+
+        $bundle = dirname($this->waiterIn($folder, 'claude'));
+
+        $script = <<<'SH'
+            JOURNAL_BUNDLE="$1"
+            print_text() { printf '%s' "$1"; }
+            . "$2/domain/Terminals/resources/terminal/lib/busy-provider.sh"
+            . "$JOURNAL_BUNDLE/lib/headless.sh"
+            . "$JOURNAL_BUNDLE/lib/drivers/claude.sh"
+            read_turn_failure "$3"
+            has_turn_worked "$3" && echo worked || echo 'did nothing'
+            is_turn_refused "$3" && echo refused
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', $bundle, base_path(), $folder]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame("launcher.turn_failed\ndid nothing\nrefused\n", $result->output(), $result->errorOutput());
+    }
+
     #[TestWith(['leftover'])]
     #[TestWith(['incomplete'])]
     public function test_a_copy_is_finished_before_it_takes_its_place(string $case): void
@@ -185,6 +280,7 @@ final class HeadlessScriptTest extends EngineTestCase
             prepare_clean_copy() { return 1; }
             copy_terminal_guides() { :; }
             add_extra_files() { :; }
+            print_text() { printf '%s\n' "$1"; }
             copy="$COPIES/work-ada/project"
             if [ "$3" = leftover ]; then
                 git worktree add --no-checkout -qb work/ada "$copy.preparing" HEAD || exit 1
@@ -207,8 +303,49 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
 
         if ($case === 'incomplete') {
-            $this->assertStringContainsString('not a complete separate copy', $result->errorOutput());
+            $this->assertStringContainsString('launcher.copy_incomplete', $result->errorOutput());
         }
+    }
+
+    #[TestWith(['unstaged'])]
+    #[TestWith(['staged'])]
+    #[TestWith(['switched'])]
+    public function test_a_copy_an_agent_worked_in_is_opened_again_as_it_stands(string $case): void
+    {
+        $result = $this->reopenedCopy(<<<'SH'
+            case $3 in
+                unstaged) rm "$copy/tracked" ;;
+                staged) git -C "$copy" rm -q tracked ;;
+                switched) git -C "$copy" checkout -qb elsewhere && rm "$copy/tracked" ;;
+            esac
+            before=$(git -C "$copy" status --porcelain)
+            result=$(prepare_subagent_folder work/ada main) || exit 1
+            [ "$result" = "$copy" ] && [ "$(git -C "$copy" status --porcelain)" = "$before" ] || exit 1
+            SH, $case);
+
+        $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
+    }
+
+    #[TestWith(['unfilled'])]
+    #[TestWith(['stranger'])]
+    public function test_a_folder_that_is_no_finished_copy_of_the_project_is_left_alone(string $case): void
+    {
+        $result = $this->reopenedCopy(<<<'SH'
+            case $3 in
+                unfilled) rm "$(git -C "$copy" rev-parse --absolute-git-dir)/index" ;;
+                stranger)
+                    git worktree remove --force "$copy" && git init -q -b main "$HOME/other" || exit 1
+                    git -C "$HOME/other" -c user.name=Ada -c user.email=ada@example.com commit -qm one --allow-empty
+                    git -C "$HOME/other" worktree add -qb work/ada "$copy" || exit 1
+                    ;;
+            esac
+            printf 'keep\n' > "$copy/mine"
+            if prepare_subagent_folder work/ada main; then exit 1; fi
+            [ "$(cat "$copy/mine")" = keep ] || exit 1
+            SH, $case);
+
+        $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
+        $this->assertStringContainsString('launcher.copy_incomplete', $result->errorOutput());
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
@@ -371,6 +508,95 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertSame(['stays', 'The first line.', 'A message waits.', 'gone', 'failure='], $lines);
     }
 
+    #[DataProvider('drivers')]
+    public function test_each_driver_says_whether_it_takes_a_message_while_it_runs(string $driver): void
+    {
+        $this->assertArrayHasKey($driver, self::TAKES_MESSAGES, "Add whether {$driver} takes a message while it runs.");
+
+        $folder = sys_get_temp_dir().'/headless-takes-'.Str::random(8);
+        $bundle = dirname($this->waiterIn($folder, $driver));
+
+        $script = <<<'SH'
+            JOURNAL_BUNDLE="$1"
+            . "$JOURNAL_BUNDLE/lib/drivers/$2.sh"
+            command -v print_turn_message > /dev/null && echo yes || echo no
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', $bundle, $driver]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame(self::TAKES_MESSAGES[$driver] ? "yes\n" : "no\n", $result->output(), $result->errorOutput());
+    }
+
+    /**
+     * @param  list<string>  $expected
+     */
+    #[TestWith(['message', [
+        'The first line.',
+        'A message waits.',
+        '--input-format stream-json',
+        '--effort low',
+        'the first program runs',
+        'its command runs',
+        'failure=',
+    ]])]
+    #[TestWith(['effort', [
+        'The first line.',
+        'A message waits.',
+        '--input-format stream-json',
+        '--effort low',
+        '--input-format stream-json',
+        '--effort high',
+        'the next started after it',
+        'the first program is gone',
+        'its command is gone',
+        'failure=',
+    ]])]
+    #[TestWith(['quiet', [
+        'input closed',
+        'The first line.',
+        'A message waits.',
+        '--input-format stream-json',
+        '--effort low',
+        '--input-format stream-json',
+        '--effort low',
+        'the first program is gone',
+        'its command is gone',
+        'failure=',
+    ]])]
+    #[TestWith(['ends', [
+        'The first line.',
+        'A message waits.',
+        'ended by itself',
+        'ended by itself',
+        '--input-format stream-json',
+        '--effort low',
+        '--input-format stream-json',
+        '--effort low',
+        'failure=',
+    ]])]
+    #[TestWith(['lingers', [
+        'The first line.',
+        'A message waits.',
+        '--input-format stream-json',
+        '--effort low',
+        '--input-format stream-json',
+        '--effort low',
+        'failure=',
+    ]])]
+    #[TestWith(['crashes', ['failure=The mock gave up.']])]
+    #[TimeLimit(30, 'the waiter beside the child asks the journal once a second here, as it does for real')]
+    public function test_a_message_goes_into_the_program_that_is_still_open(string $case, array $expected): void
+    {
+        $environment = [
+            'CASE' => $case,
+            'JOURNAL_OPEN_SECONDS' => $case === 'quiet' ? '1' : '600',
+        ];
+
+        $this->assertSame($expected, $this->childThatGetsAMessage('claude', 'takes', environment: $environment));
+    }
+
     /**
      * Every driver that runs without a window on the user's machine.
      *
@@ -393,8 +619,13 @@ final class HeadlessScriptTest extends EngineTestCase
     #[TestWith(['claude', [self::CLAUDE_COMMAND_LEFT, '{"type":"user","parent_tool_use_id":"t1"}'], 'left open'])]
     #[TestWith(['codex', [self::CODEX_STARTED, self::CODEX_OVER], 'works or closes, then left open'])]
     #[TestWith(['codex', [self::CODEX_OVER, self::CODEX_STARTED], 'works or closes'])]
-    public function test_only_a_turn_that_is_over_is_left_open(string $driver, array $lines, string $expected): void
-    {
+    #[TestWith(['claude', [self::CLAUDE_COMMAND_LEFT], 'works or closes, then left open', 'takes messages'])]
+    public function test_only_a_turn_that_is_over_is_left_open(
+        string $driver,
+        array $lines,
+        string $expected,
+        string $input = '',
+    ): void {
         $folder = sys_get_temp_dir().'/headless-open-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
@@ -413,6 +644,7 @@ final class HeadlessScriptTest extends EngineTestCase
             run_in_new_group tail -f /dev/null > /dev/null 2>&1 &
             until kill -0 "-$!" 2> /dev/null; do sleep 0.05; done
             printf '%s %s\n' "$!" "$(print_born "$!")" > "$2/turn-group"
+            [ -z "$4" ] || printf '%s 0\n' "$!" > "$2/turn-input"
             first=$(tell "$2")
             TURN_END_SECONDS=0
             second=$(tell "$2")
@@ -420,7 +652,7 @@ final class HeadlessScriptTest extends EngineTestCase
             kill "$!"
             SH;
 
-        $result = Process::run(['sh', '-c', $script, 'sh', $bundle, $folder, $driver]);
+        $result = Process::run(['sh', '-c', $script, 'sh', $bundle, $folder, $driver, $input]);
 
         File::deleteDirectory($folder);
 
@@ -441,10 +673,15 @@ final class HeadlessScriptTest extends EngineTestCase
      * @param  string  $driver
      * @param  string  $mode
      * @param  string  $firstTurn  what the driver prints in the turn before the message
+     * @param  array<string, string>  $environment
      * @return list<string>
      */
-    private function childThatGetsAMessage(string $driver, string $mode, string $firstTurn = ''): array
-    {
+    private function childThatGetsAMessage(
+        string $driver,
+        string $mode,
+        string $firstTurn = '',
+        array $environment = [],
+    ): array {
         $folder = sys_get_temp_dir().'/resting-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
@@ -460,11 +697,61 @@ final class HeadlessScriptTest extends EngineTestCase
 
         $this->waiterIn($folder, $driver);
 
-        $lines = $this->restingChild($folder, $mode, $firstTurn);
+        $lines = $this->restingChild($folder, $mode, $firstTurn, $environment);
 
         $journal->stop();
 
         return $lines;
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_turn_and_a_process_go_on_when_the_parents_terminal_is_gone(): void
+    {
+        $lines = $this->restingChild(sys_get_temp_dir().'/outlives-'.Str::random(8), 'outlives');
+
+        $this->assertSame(['the turn goes on', 'it stays for its process', 'ended'], $lines);
+    }
+
+    public function test_a_child_is_in_a_group_of_its_own_that_the_hangup_of_a_terminal_passes_by(): void
+    {
+        $folder = sys_get_temp_dir().'/hangup-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/bundle");
+
+        File::put("{$folder}/bundle/launcher.sh", 'cat > /dev/null; printf "%s\n" "$$" > "$RESULT"; exec sleep 30');
+
+        File::put("{$folder}/terminal.sh", <<<'SH'
+            . "$1/domain/Terminals/resources/terminal/lib/headless.sh"
+            JOURNAL_BUNDLE="$2/bundle" JOURNAL_SERVER_FOLDER="$2" RESULT="$2/child"
+            export RESULT
+            forget_driver_sessions() { :; }
+            start_apart "$$" '{}'
+            exec sleep 30
+            SH);
+
+        // The terminal is in a group of its own, as a shell with job control or setsid makes it.
+        $script = <<<'SH'
+            if command -v setsid > /dev/null 2>&1; then
+                setsid sh "$2/terminal.sh" "$1" "$2" > /dev/null 2>&1 &
+            else
+                set -m
+                sh "$2/terminal.sh" "$1" "$2" > /dev/null 2>&1 &
+                set +m
+            fi
+            terminal=$!
+            until [ -s "$2/child" ]; do sleep 0.05; done
+            read -r child < "$2/child"
+            kill -HUP "-$terminal"
+            wait "$terminal" 2> /dev/null
+            kill -0 "$child" && echo 'the child runs on'
+            kill "$child"
+            SH;
+
+        $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', base_path(), $folder]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame("the child runs on\n", $result->output(), $result->errorOutput());
     }
 
     /**
@@ -473,13 +760,15 @@ final class HeadlessScriptTest extends EngineTestCase
      * @param  string  $folder
      * @param  string  $mode
      * @param  string  $firstTurn  what the driver prints in its first turn
+     * @param  array<string, string>  $environment
      * @return list<string>
      */
-    private function restingChild(string $folder, string $mode, string $firstTurn = ''): array
+    private function restingChild(string $folder, string $mode, string $firstTurn = '', array $environment = []): array
     {
         $result = Process::timeout(25)->env([
             'FIRST_TURN' => $firstTurn,
             'JOURNAL_TURN_END_SECONDS' => '1',
+            ...$environment,
         ])->run([
             'sh',
             base_path('tests/Fixtures/Terminals/resting-subagent.sh'),
@@ -716,5 +1005,37 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
 
         return explode("\n", trim($result->output()));
+    }
+
+    /**
+     * Makes the separate copy of an agent and runs the steps in it, with the case as their third word.
+     */
+    private function reopenedCopy(string $steps, string $case): ProcessResult
+    {
+        $folder = sys_get_temp_dir().'/headless-reopened-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $script = <<<'SH'
+            export HOME="$1"
+            JOURNAL_PROJECT_ROOT="$HOME/project" COPIES="$HOME/copies"
+            mkdir -p "$JOURNAL_PROJECT_ROOT" && cd "$JOURNAL_PROJECT_ROOT" || exit 1
+            git init -q -b main && git config user.email ada@example.com && git config user.name Ada
+            printf 'whole\n' > tracked && git add tracked && git commit -qm one
+            . "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+            . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
+            prepare_clean_copy() { return 1; }
+            copy_terminal_guides() { :; }
+            add_extra_files() { :; }
+            print_text() { printf '%s\n' "$1"; }
+            copy=$(prepare_subagent_folder work/ada main) || exit 1
+
+            SH;
+
+        $result = Process::timeout(20)->run(['sh', '-c', $script.$steps, 'sh', $folder, base_path(), $case]);
+
+        File::deleteDirectory($folder);
+
+        return $result;
     }
 }

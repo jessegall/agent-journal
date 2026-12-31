@@ -10,6 +10,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\RunCompaction;
 use App\Engine\Sessions\Enums\StoppedWork;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
@@ -72,6 +73,16 @@ interface DriverRunContract extends ApiRecord
      * What becomes of the work of its stopped turn; it says nothing of a run nobody stopped.
      */
     public StoppedWork $stoppedWork { get; }
+
+    /**
+     * Whether its turn was cut short and no other run took up its work since.
+     */
+    public bool $isCutShort { get; }
+
+    /**
+     * Whether its driver compacts the context of its agent now.
+     */
+    public RunCompaction $compaction { get; }
 
     /**
      * Whether a turn runs now: a headless run until it ends, and a terminal from a prompt until its stop.
@@ -211,6 +222,15 @@ interface DriverRunContract extends ApiRecord
      * @throws RelationNotSelected when its activity was not selected
      */
     public function hasCalled(): bool;
+
+    /**
+     * Whether it changed a file, ran a command or started an agent.
+     *
+     * @return bool
+     *
+     * @throws RelationNotSelected when its activity was not selected
+     */
+    public function hasDoneWork(): bool;
 
     /**
      * When it last showed that its driver lives: a change of its own, or the newest hook call.

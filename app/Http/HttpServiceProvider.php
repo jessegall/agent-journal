@@ -14,7 +14,7 @@ use App\Engine\Drivers;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Reflection\Reflector;
-use App\Http\Actions\PageCommandDispatcher;
+use App\Http\Actions\PageCommandRunner;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Console\UpdateLogReporter;
 use App\Http\Examples\Contracts\PageExample;
@@ -66,7 +66,7 @@ final class HttpServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     public array $bindings = [
-        Actions\Contracts\PageCommandDispatcher::class => PageCommandDispatcher::class,
+        Actions\Contracts\PageCommandRunner::class => PageCommandRunner::class,
         Instructions\Contracts\InstructionPreviewReader::class => Instructions\InstructionPreviewReader::class,
         Menus\Contracts\ContextMenuRegistry::class => Menus\ContextMenuRegistry::class,
         Publishing\Contracts\PublicationReviewReader::class => Publishing\PublicationReviewReader::class,

@@ -22,6 +22,9 @@ set -eu
 . "$(dirname "$0")/lib/docker-doors.sh"
 . "$(dirname "$0")/lib/machine-network.sh"
 . "$(dirname "$0")/lib/network-address.sh"
+. "$(dirname "$0")/lib/rolling-release.sh"
+. "$(dirname "$0")/lib/connected-services.sh"
+. "$(dirname "$0")/lib/jq.sh"
 . "$(dirname "$0")/lib/script-digest.sh"
 . "$(dirname "$0")/../resources/terminal/lib/texts.sh"
 . "$(dirname "$0")/../installer/lib/cluster.sh"
@@ -80,10 +83,12 @@ run_round() {
         "$(print_change_lines "$reports")"
     [ "$newest" = "$known" ] || notify_update "$folder"
     write_services "$folder" "$reports"
+    connect_started_services "$folder" "$reports"
     divide_memory "$folder" "$reports"
     report_docker_priority "$reports"
     write_docker_alone "$folder" "$reports"
     write_sign_ins "$folder" "$reports"
+    runs_in_cluster "$folder" || (cd "$folder" && remove_drained_turns "$reports/retired-turns") || :
     if runs_in_cluster "$folder"; then
         share_reports "$folder" "$reports"
     else
@@ -112,6 +117,21 @@ run_round() {
         ! has_just_failed "$reports" "$newest"; then
         run_update "$folder" "$reports" "$installed" "$newest"
     fi
+}
+
+# Connects what a container lacks once containers started since the last look, such as after Docker itself started
+# again. An update does this itself while it holds the lock.
+connect_started_services() {
+    local folder=$1 reports=$2 mark tools kept=$1/.update/connected PATH="$PATH"
+    ! runs_in_cluster "$folder" && [ -f "$reports/services" ] && ! lock_is_held "$folder/.update/lock" || return 0
+    mark=$(cut -f1,4,6 "$reports/services" | cksum)
+    [ "$mark" != "$(cat "$kept" 2> /dev/null)" ] || return 0
+    printf '%s\n' "$mark" > "$kept"
+    (
+        tools=$(provide_jq "$folder/.update")
+        PATH=${tools:+$tools:}$PATH
+        cd "$folder" && connect_running_services
+    ) || (cd "$folder" && print_text update.services_not_started) >&2 || :
 }
 
 # Has the journal note what a change of an extension left to note, once a minute while something is.
@@ -243,7 +263,7 @@ run_update() {
             stepped=$(date +%s)
         fi
         report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "$target" "" \
-            "stepped=$stepped"
+            "$(print_run_lines "$folder" "$stepped")"
         rounds=$((rounds + 1))
         if [ "$step" != "$reported" ] || [ $((rounds % NOTICE_ROUNDS)) -eq 0 ]; then
             notify_update "$folder"
@@ -259,7 +279,8 @@ run_update() {
     [ "$result" = failed ] || step=
     [ "$result" = failed ] || clear_build_cache "$folder"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
-    report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
+    report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "$target" \
+        "$(date +%s)" "" "$([ "$result" = updated ] && printf yes)"
     notify_update "$folder"
 }
 
@@ -436,6 +457,13 @@ write_sign_ins() {
 clear_build_cache() {
     [ "$(read_taken "$1" build-cache)" = clear ] || return 0
     clear_image_cache "$1" "$(read_setting JOURNAL_CLUSTER "$1")"
+}
+
+# The status lines of a running update beside its step, with whether it waits for the agents to end:
+#   print_run_lines <folder> <when the step began>
+print_run_lines() {
+    printf 'stepped=%s\n' "$2"
+    [ ! -f "$1/.update/lock/holds" ] || printf 'holds=yes\n'
 }
 
 # The phase update.sh marked last, such as "build <commit>"; nothing before it marks one.

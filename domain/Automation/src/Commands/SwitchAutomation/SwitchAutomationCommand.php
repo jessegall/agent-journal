@@ -13,6 +13,8 @@ use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
+use Override;
 
 /**
  * Switches an automation on or off.
@@ -21,11 +23,21 @@ use Domain\Automation\Resources\AutomationResource;
  */
 #[PageCommand]
 #[Policy(Automation::class, Authorize::Update)]
-final readonly class SwitchAutomationCommand extends AutomationCommand implements ChangesAutomation
+final readonly class SwitchAutomationCommand extends AutomationCommand
+    implements ChangesAutomation, StartsOutsideDispatch
 {
     public function __construct(
         #[Target(Automation::class)]
         public string $automationId,
         public SwitchAutomationData $data,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startsOutsideDispatch(): bool
+    {
+        return true;
+    }
 }

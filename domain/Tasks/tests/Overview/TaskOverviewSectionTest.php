@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Overview;
 
+use Carbon\CarbonImmutable;
+use App\Engine\Sessions\Contracts\AgentSessionReader;
+use App\Engine\Options\Some;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Dto\OverviewText;
 use App\Engine\Overview\ShortList;
@@ -59,6 +62,29 @@ final class TaskOverviewSectionTest extends EngineTestCase
         );
 
         $this->assertStringNotContainsString(trans_choice('tasks.overview.of_started_agents', 1), $ofChild);
+    }
+
+    public function test_an_agent_back_from_another_program_reads_which_tasks_ended_meanwhile(): void
+    {
+        $this->actor();
+
+        [$parent] = $this->assignedFamily();
+        $task = $this->taskOf($parent, 'Fix the socket');
+        $sessions = $this->createStub(AgentSessionReader::class);
+        $sessions->method('isBackFromAnother')->willReturn(true);
+        $sessions->method('lastTurnOn')->willReturn(new Some(CarbonImmutable::now()->subMinute()));
+        $this->app->instance(AgentSessionReader::class, $sessions);
+
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
+
+        $line = __('tasks.overview.ended_elsewhere', [
+            'number' => $task->number,
+            'id' => $task->id,
+            'status' => TaskStatus::Completed->value,
+            'title' => 'Fix the socket',
+        ]);
+
+        $this->assertStringContainsString($line, $this->linesFor($parent));
     }
 
     public function test_the_first_tasks_of_the_agent_and_of_its_parent_are_named_and_the_others_counted(): void

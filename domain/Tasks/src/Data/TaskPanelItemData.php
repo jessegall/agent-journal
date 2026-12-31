@@ -10,9 +10,8 @@ use App\Http\Data\PanelItemData;
 use App\Http\Data\PanelItemFocusData;
 use App\Http\Menus\RecordMenu;
 use Domain\Tasks\Dto\ChatFocus;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Http\TaskSettings;
+use Domain\Tasks\Http\TaskListFacts;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -21,8 +20,7 @@ use Domain\Tasks\Models\Task;
 final class TaskPanelItemData extends PanelItemData
 {
     /**
-     * The task in the group of its status, with its number and, when high or critical, its priority; below its title who
-     * has it, with its last change while it is under way.
+     * The task in the group of its status, with its number and, below its title, its priority and who has it.
      */
     public static function fromTask(Task $task): PanelItemData
     {
@@ -31,38 +29,23 @@ final class TaskPanelItemData extends PanelItemData
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($task)))
             ->inGroup($task->status->group())
             ->endedWhen($task->hasEnded())
-            ->withNumber($task->number);
+            ->withNumber($task->number)
+            ->withFacts(TaskListFacts::of($task));
 
         if ($task->status->is(TaskStatus::Cancelled)) {
             return $item->withNote($task->status->label());
         }
 
-        if (! $task->hasEnded() && TaskPriority::nearestTo($task->priorityThatCounts())->isPressing()) {
-            $item = $item->withSettings(TaskSettings::priorityOnLineOf($task));
-        }
-
-        if ($task->status->is(TaskStatus::Open) || $task->hasEnded()) {
-            return $item->withLine($task->holderName());
-        }
-
-        return $item->withLine(self::lineOf($task))->sayingAgeOf($task->lastChangeAt());
+        return $item;
     }
 
     /**
-     * The item of a task in focus: marked as such, with only the name of its agent below the title.
+     * The item of a task in focus, marked as such.
      */
-    public static function inFocus(PanelItemData $item, Task $task, ChatFocus $focus): PanelItemData
+    public static function inFocus(PanelItemData $item, ChatFocus $focus): PanelItemData
     {
         $mark = new PanelItemFocusData(__('tasks.chat_panel.in_focus'), $focus->isWorking, $focus->since);
 
-        return $item->withLine($task->holderName())->withFocus($mark);
-    }
-
-    /**
-     * Who has the task and when it last changed.
-     */
-    private static function lineOf(Task $task): string
-    {
-        return $task->holderName().' · '.$task->lastChangeAt()->ago();
+        return $item->withFocus($mark);
     }
 }

@@ -19,10 +19,12 @@ use Domain\Terminals\Support\DriverLineTaker;
 use Domain\Terminals\Support\JournalStartReader;
 use Domain\Terminals\Support\LocalAgentQueue;
 use Domain\Terminals\Support\LostStarts;
+use Domain\Terminals\Support\LowPriorityRecorder;
 use Domain\Terminals\Support\MachineMark;
 use Domain\Terminals\Support\MachineMemoryRecorder;
 use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\ProcessWorkTaker;
+use Domain\Terminals\Support\TerminalAccountChange;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Support\TurnUsageReporter;
 use Domain\Terminals\Support\WaiterMachine;
@@ -51,7 +53,9 @@ final readonly class TakeTerminalProcessWorkController
         private JournalStartReader $start,
         private WaiterMachine $machines,
         private WantedStarts $wanted,
+        private LowPriorityRecorder $priority,
         private TerminalUpdateOffer $offers,
+        private TerminalAccountChange $accountChanges,
         private TurnUsageReporter $usage,
         private MachinePresence $presence,
     ) {}
@@ -96,6 +100,8 @@ final readonly class TakeTerminalProcessWorkController
 
         if ($this->wanted->isAskedToLeave($run->id)) {
             $reply = $reply->with(WaiterHeader::Leave, 'yes')->pollSoon();
+        } elseif (! $hasWork && $this->priority->mayEnd($run, $request)) {
+            $reply = $reply->with(WaiterHeader::Leave, 'yes');
         }
 
         foreach (MachineMark::in($request) as $mark) {
@@ -116,6 +122,11 @@ final readonly class TakeTerminalProcessWorkController
 
         if (WaiterHeader::TakesUpdateQuestion->in($request)->isDefined() && $this->offers->takeQuestionFor($run)) {
             $reply = $reply->withUpdateQuestion();
+        }
+
+        // Before any line, as the program that would get it ends.
+        foreach ($this->accountChanges->takeFor($run, $request) as $code) {
+            return $reply->with(WaiterHeader::ChangeAccount, $code)->toResponse();
         }
 
         return $this->lines->addTo($reply, $run, $waiter, $isWorking)->toResponse();

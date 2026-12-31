@@ -32,6 +32,10 @@ final readonly class RecordShared implements RecordShareEvent
         public Audience $audience,
     ) {
         $this->audiences = [$audience->toText()];
-        $this->audienceActorId = Option::when($audience->type->is(AudienceType::Actor), static fn (): string => $audience->id);
+
+        $this->audienceActorId = Option::when(
+            $audience->type->is(AudienceType::Actor),
+            static fn (): string => $audience->id,
+        );
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\BinaryOp\Minus;
 use PhpParser\Node\Expr\BinaryOp\Plus;
@@ -50,9 +51,13 @@ final readonly class PagerMetadataScan implements FileScan
             return [];
         }
 
-        $arithmetic = NodeIndex::find($file->statements, self::isPageArithmetic(...));
-        $urls = NodeIndex::find($file->statements, self::isUrlOfArithmetic(...));
-        $items = NodeIndex::find($file->statements, self::isPagerKey(...));
+        $arithmetic = NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\BinaryOp\Plus::class, Node\Expr\BinaryOp\Minus::class],
+            self::isPageArithmetic(...),
+        );
+        $urls = NodeIndex::findOfTypes($file->statements, [Node\Expr\MethodCall::class], self::isUrlOfArithmetic(...));
+        $items = NodeIndex::findOfTypes($file->statements, [Node\ArrayItem::class], self::isPagerKey(...));
 
         $lines = array_map(fn ($node) => $node->getStartLine(), [...$arithmetic, ...$urls, ...$items]);
         $lines = array_values(array_unique($lines));

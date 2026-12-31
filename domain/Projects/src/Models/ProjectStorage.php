@@ -21,6 +21,7 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\Installation;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StoragePurpose;
@@ -80,6 +81,10 @@ use Override;
  * @property-read int|null $active_checkouts_count
  * @property-read Collection<int, StorageOperation> $fills
  * @property-read int|null $fills_count
+ * @property-read Collection<int, StorageOperation> $makingOperations
+ * @property-read int|null $making_operations_count
+ * @property-read Collection<int, ProjectCheckout> $preparingCheckouts
+ * @property-read int|null $preparing_checkouts_count
  * @property-read Collection<int, StorageOperation> $repositoryPreparations
  * @property-read int|null $repository_preparations_count
  * @property-read Project $root
@@ -544,6 +549,28 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
+     * The work that brings the storage its first files: making its repository or filling it, also when it ended.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function makingOperations(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'storage_id')->makingFiles();
+    }
+
+    /**
+     * The checkouts made from the storage that are still being prepared.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function preparingCheckouts(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'source_id')
+            ->withStatus(ProjectCheckoutStatus::Preparing)
+            ->notShared();
+    }
+
+    /**
      * The work that fills the storage from outside, also when it ended.
      *
      * @return HasMany<StorageOperation, $this>
@@ -564,6 +591,16 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the storage's first files are still on their way.
+     */
+    public function isBeingMade(): bool
+    {
+        return $this->unfinishedMaking()
+            ->filter(static fn (StorageOperation $work): bool => $work->isRunning())
+            ->isDefined();
+    }
 
     /**
      * Whether it is a volume that holds its files.
@@ -648,6 +685,17 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The newest work that was to bring the storage its first files, while it goes on or once it failed.
+     *
+     * @return Option<StorageOperation>
+     */
+    public function unfinishedMaking(): Option
+    {
+        return $this->makingOperations()->latest('id')->option()
+            ->filter(static fn (StorageOperation $work): bool => $work->isRunning() || $work->hasFailed());
+    }
 
     /**
      * How it stands, in words, with when it was last checked once it is ready.

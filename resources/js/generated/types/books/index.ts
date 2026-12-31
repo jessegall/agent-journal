@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderAdditionData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, EditorFieldsData, EditorVersionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, ListPagePagerData, CreationOptionData, ReceiverGroupData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListFactsData, BreadcrumbData, ReaderAdditionData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, EditorFieldsData, EditorAddressData, EditorVersionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, ListPagePagerData, CreationOptionData, ReceiverGroupData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type BookActionsData = {
 readonly actions: PageActionData[],
@@ -91,7 +91,7 @@ readonly menu: MenuReferenceData,
 };
 export type BookListFilter = 'all';
 export type BookListItemData = {
-readonly facts: BookFactsData,
+readonly book: BookFactsData,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -110,7 +110,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type BookNewPage = {
 title: string,
@@ -147,6 +149,7 @@ readonly nearPages: BookCoverPageData[],
 export type BookPageEditPage = {
 text: EditorTextData,
 textFields: EditorFieldsData,
+textAddress: EditorAddressData,
 pageState: BookPageStateData,
 recordComments: ReaderAdditionData,
 editedContents?: EditedContentsData,

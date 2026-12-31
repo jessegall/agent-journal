@@ -37,8 +37,6 @@ final class UncallableRegistry
         ],
         'It gives a file from a disk that a test empties: the tests of the artifacts read it.' => [
             'GET artifact-screens/{screen?}',
-            'GET artifact-screens/releases/{release}/{position}',
-            'GET artifacts/{artifact}/releases/{release}/screens/{position}/file',
             'GET uploads/texts/{type}/{record}/{folder}/{name}',
         ],
         'It needs a change an agent prepared at a service: IntegrationPageSwitchTest opens it.' => [

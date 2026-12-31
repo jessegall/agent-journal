@@ -107,6 +107,40 @@ final class JournalFileReportScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist("{$this->home}/kept/call-1");
     }
 
+    public function test_the_texts_of_several_files_in_one_file_come_out_as_they_were(): void
+    {
+        $texts = [
+            'open.txt' => 'no end of the line',
+            'empty.txt' => '',
+            'blank.txt' => "\n\none\n\n",
+            'signs.txt' => "==> other.txt <==\n: 12: \"é\" \\\\n\n",
+        ];
+
+        $kept = "{$this->home}/kept/call-1";
+        $paths = array_map(fn (string $name): string => "{$this->project}/{$name}", array_keys($texts));
+
+        File::ensureDirectoryExists($kept);
+
+        foreach (array_combine($paths, $texts) as $path => $text) {
+            File::put($path, $text);
+        }
+
+        File::put("{$kept}/before", Process::run(['head', '-c', '1048577', ...$paths])->throw()->output());
+
+        foreach ($paths as $path) {
+            File::put($path, 'new');
+        }
+
+        $first = array_shift($paths);
+
+        $this->report([$first => null, "{$this->project}/made.txt" => null, ...array_fill_keys($paths, null)]);
+
+        $files = collect($this->sent()[0]['files']);
+
+        $this->assertSame($texts, $files->pluck('before', 'path')->all());
+        $this->assertSame(['update'], $files->pluck('type')->unique()->all());
+    }
+
     public function test_what_an_agent_that_ended_left_behind_goes_after_a_day(): void
     {
         foreach (['old' => now()->subDays(2), 'fresh' => now()->subHour()] as $name => $time) {

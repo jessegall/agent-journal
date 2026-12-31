@@ -13,6 +13,7 @@ use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCom
 use Domain\Terminals\Http\Requests\StartTerminalSessionRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\AgentLoginReader;
 use Domain\Terminals\Support\MachineMark;
 use Illuminate\Http\JsonResponse;
 
@@ -27,6 +28,7 @@ final readonly class StartTerminalSessionController
         private AccountProviderRegistry $providers,
         private SettingsMenuReader $settings,
         private ChatApi $chats,
+        private AgentLoginReader $logins,
     ) {}
 
     /**
@@ -65,6 +67,10 @@ final readonly class StartTerminalSessionController
             'chatAddress' => route('chats.show', $chat->inbox_id),
         ];
 
+        foreach ($this->logins->keyOf($run->id) as $loginKey) {
+            $reply['loginKey'] = $loginKey;
+        }
+
         if ($this->chats->openInWaitingPage($request->ownerId(), $projectId, $chat->inbox_id)) {
             $reply['waitingPage'] = 'yes';
         }
@@ -75,6 +81,6 @@ final readonly class StartTerminalSessionController
             $reply['extraFiles'] = implode("\n", $extraFiles);
         }
 
-        return new JsonResponse($reply);
+        return new JsonResponse($reply, headers: ['Cache-Control' => 'no-store']);
     }
 }

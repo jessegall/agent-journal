@@ -1,0 +1,25 @@
+{
+    "rules": [
+        {"program": "git", "words": ["switch", "main"], "reason": "Stay off main.", "unlessOptions": ["-c", "--create"]},
+        {"program": "git", "words": ["checkout", "main"], "reason": "Stay off main.", "unlessOptions": ["-b", "--orphan"]}
+    ],
+    "commands": [
+        {"command": "git switch main", "refused": true},
+        {"command": "git switch -c my-branch main", "refused": false},
+        {"command": "git switch -cmy-branch main", "refused": false},
+        {"command": "git switch --create my-branch main", "refused": false},
+        {"command": "git switch --create=my-branch main", "refused": false},
+        {"command": "git switch -C main", "refused": true},
+        {"command": "git switch -q main", "refused": true},
+        {"command": "git -c core.pager=cat switch main", "refused": true},
+        {"command": "git switch main -- -c", "refused": true},
+        {"command": "git -C switch -c a=b switch main", "refused": true},
+        {"command": "git switch --create-x main", "refused": true},
+        {"command": "git checkout main", "refused": true},
+        {"command": "git checkout -b my-branch main", "refused": false},
+        {"command": "git checkout -B main", "refused": true},
+        {"command": "cd app && git switch -c my-branch main && git status", "refused": false},
+        {"command": "git switch -c my-branch main; git switch main", "refused": true},
+        {"command": "sh -c 'git switch -c my-branch main'", "refused": false}
+    ]
+}

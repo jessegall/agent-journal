@@ -56,10 +56,10 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.message_closed' => 'This message is gone or you cannot write in its chat.',
+    'refused.message_closed' => 'This message was deleted, or you can’t write in its chat.',
     'refused.quote_not_found' => 'These words are not in the text. Quote them exactly as they appear, or leave the quote out.',
     'refused.quoted_more_than_once' => 'This text appears :count times. Quote more of it.',
-    'refused.record_closed' => 'This record does not exist or you cannot open it.',
+    'refused.record_closed' => 'This record does not exist or you can’t open it.',
     'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
     'refused.reply_on_other_record' => 'Comment :number was moved. Reload and reply again.',
     'refused.reply_resolved' => 'Comment :number is a reply. Resolve the first comment instead: comment::parent.',
@@ -99,6 +99,7 @@ return [
     'frontend.chat.less' => 'Show less',
     'frontend.chat.more' => 'Show all',
     'frontend.chat.no_answer' => 'No reply yet',
+    'frontend.chat.show_more' => '{1} Show 1 more|[2,*] Show :count more',
     'frontend.panel.comment' => 'Comment',
     'frontend.panel.empty' => 'No comments yet',
     'frontend.panel.reply' => 'Reply',
@@ -117,17 +118,17 @@ return [
     'frontend.text.before' => 'Previous comment',
     'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
     'frontend.text.gone' => 'Text deleted',
-    'frontend.text.list_gone' => 'Removed text',
+    'frontend.text.list_gone' => 'On deleted text',
     'frontend.text.list_text' => 'On selected text',
-    'frontend.text.list_whole' => 'On the whole text',
+    'frontend.text.list_whole' => 'General',
     'frontend.text.new' => 'Comment',
     'frontend.text.next' => 'Next comment',
-    'frontend.text.open' => 'Open the comment',
+    'frontend.text.open' => 'Open comment',
     'frontend.text.position' => ':position of :count',
     'frontend.text.resolved' => 'Resolved',
     'frontend.text.undo' => 'Undo',
     'frontend.text.write_answer' => 'Write a reply',
-    'frontend.text.write_whole' => 'Comment on the whole text',
+    'frontend.text.write_whole' => 'Write a general comment',
 
     // ----------[ List Item ]----------
 

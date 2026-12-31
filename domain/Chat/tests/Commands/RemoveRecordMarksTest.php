@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Tests\Support\Attributes\TestSubject;
@@ -24,8 +24,8 @@ final class RemoveRecordMarksTest extends EngineTestCase
         $gone = RecordReference::fromText($this->bookmarkRecord());
         $kept = RecordReference::fromText($this->bookmarkRecord());
 
-        $this->dispatch(new MarkAndDockRecordCommand($chatId, new ImmediateDockable($gone, isWaiting: true)));
-        $this->dispatch(new MarkAndDockRecordCommand($chatId, new ImmediateDockable($kept, isWaiting: true)));
+        $this->dispatch(new MarkAndDockRecordCommand($chatId, new Dockable($gone, isWaiting: true)));
+        $this->dispatch(new MarkAndDockRecordCommand($chatId, new Dockable($kept, isWaiting: true)));
 
         $this->dispatch(new RemoveRecordMarksCommand($chatId, [$gone->toText()]));
 

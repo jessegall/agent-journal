@@ -45,11 +45,7 @@ final readonly class WorkingFolderReader
      */
     public function requireFolderOfProject(WorkingFolder $workingFolder): void
     {
-        $isInProject = $workingFolder->checkoutId
-            ->map($this->holdsCheckout($workingFolder->projectId, ?))
-            ->getOrCall(fn (): bool => $this->isLinked($workingFolder->projectId));
-
-        if (! $isInProject) {
+        if (! $workingFolder->isFound($this->holdsCheckout(...), $this->isLinked(...))) {
             throw PluginRefused::checkoutElsewhere();
         }
     }

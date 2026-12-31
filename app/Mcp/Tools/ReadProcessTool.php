@@ -109,11 +109,12 @@ final class ReadProcessTool extends JournalTool
      */
     private function failuresIn(ProcessObservation $seen, UnreadOutput $unread): array
     {
-        $code = $seen->process->exitCode->getOrElse(0);
+        $process = $seen->process;
+        $code = $process->exitCode->getOrElse(0);
 
         $isShort = count($unread->lines) <= self::FAILED_TEST_LINES;
 
-        if ($isShort || $code === 0 || $seen->process->type !== ProcessType::Test) {
+        if ($isShort || $code === 0 || $process->type !== ProcessType::Test) {
             return [];
         }
 

@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Actions\Contracts\PageCommandRunner;
 use App\Http\Actions\PageCommandInput;
 use App\Http\Requests\UpdateAccountRequest;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ use Illuminate\Http\RedirectResponse;
 #[Policy(Account::class, Authorize::Update)]
 final readonly class UpdateAccountController
 {
-    public function __construct(private PageCommandDispatcher $commands) {}
+    public function __construct(private PageCommandRunner $commands) {}
 
     /**
      * Changes the account by the values of the form.

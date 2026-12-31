@@ -20,7 +20,6 @@ use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Search\Contracts\PrivateRecord;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
@@ -38,7 +37,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
      */
     private const int VIEWERS_IN_ONE_QUESTION = 100;
 
-    public function __construct(private CurrentActor $current, private Container $container) {}
+    public function __construct(private CurrentActor $current, private UserPermissions $permissions) {}
 
     /**
      * The type name that stands for the record's class.
@@ -106,7 +105,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
              */
             $private = $query;
 
-            $this->permissions()->limitToViewer($private, $class, $viewer);
+            $this->permissions->limitToViewer($private, $class, $viewer);
         }
 
         return $query;
@@ -178,7 +177,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
             }
 
             foreach (array_chunk($viewers, self::VIEWERS_IN_ONE_QUESTION) as $part) {
-                $questions = array_map(fn (Actor $viewer): Builder => $this->shownTo($viewer, $class, $record), $part);
+                $questions = array_map($this->shownTo(?, $class, $record), $part);
                 $question = array_shift($questions);
 
                 foreach ($questions as $other) {
@@ -204,7 +203,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     {
         $shown = $class::shownQuery()->whereKey($record->id);
 
-        $this->permissions()->limitToViewer($shown, $class, $viewer);
+        $this->permissions->limitToViewer($shown, $class, $viewer);
 
         return $shown->toBase()->reorder()->select([])->selectRaw('? as viewer_id', [$viewer->actorId()]);
     }
@@ -248,7 +247,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     {
         $shown = $class::shownQuery()->whereKey(array_column($references, 'id'));
 
-        $this->permissions()->limitToViewer($shown, $class, $viewer);
+        $this->permissions->limitToViewer($shown, $class, $viewer);
 
         $shownIds = $shown->textsOf('id');
 
@@ -296,7 +295,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
              */
             $private = $query;
 
-            $this->current->acting()->forAll($this->permissions()->limitToViewer($private, $class, ?));
+            $this->current->acting()->forAll($this->permissions->limitToViewer($private, $class, ?));
         }
 
         return $query;
@@ -454,14 +453,6 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         if (ctype_digit($given)) {
             throw RecordNamedByNumber::for($type, $given);
         }
-    }
-
-    /**
-     * The permissions of users, made only when a question needs them.
-     */
-    private function permissions(): UserPermissions
-    {
-        return $this->container->make(UserPermissions::class);
     }
 
     /**

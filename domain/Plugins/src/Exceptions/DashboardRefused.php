@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use Domain\Plugins\Dashboards\DashboardPosition;
 use Illuminate\Support\Number;
 
@@ -59,9 +60,9 @@ final class DashboardRefused extends DomainRefusal
     /**
      * That the image the command runs on could not be built.
      */
-    public static function notStarted(): self
+    public static function notStarted(ImageBuildFailed $failure): self
     {
-        return new self('dashboard.not_started', __('plugins.dashboard.refused.not_started'));
+        return new self('dashboard.not_started', __('plugins.dashboard.refused.not_started'), previous: $failure);
     }
 
     /**
@@ -69,7 +70,7 @@ final class DashboardRefused extends DomainRefusal
      */
     public static function refusedWith(PluginRefused $refused): self
     {
-        return new self('dashboard.refused', $refused->getMessage());
+        return new self('dashboard.refused', $refused->getMessage(), previous: $refused);
     }
 
     /**
@@ -97,6 +98,19 @@ final class DashboardRefused extends DomainRefusal
             'block' => $position->block,
             'path' => $position->path(),
         ]));
+    }
+
+    /**
+     * That a list or a map holds more entries than the journal shows.
+     *
+     * @param  DashboardPosition  $position
+     * @param  array<mixed>  $entries
+     * @param  int  $limit
+     * @return self
+     */
+    public static function tooManyEntriesAt(DashboardPosition $position, array $entries, int $limit): self
+    {
+        return self::tooManyAt($position, count($entries), $limit);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\ReaderSettingData;
+use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -29,4 +30,19 @@ final class AgentSwitchesData extends JournalData
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $apart = [],
     ) {}
+
+    /**
+     * The switches with every setting as the limit gives it, without those it leaves no choice while starting.
+     *
+     * @param  Closure(ReaderSettingData): ReaderSettingData  $limit
+     * @return self
+     */
+    public function limitedBy(Closure $limit): self
+    {
+        return clone ($this, [
+            'starting' => $limit($this->starting),
+            'whileStarting' => ReaderSettingData::withChoices(array_map($limit, $this->whileStarting)),
+            'apart' => array_map($limit, $this->apart),
+        ]);
+    }
 }

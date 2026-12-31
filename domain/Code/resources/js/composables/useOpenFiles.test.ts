@@ -87,3 +87,24 @@ it("finds the tabs and open folders again", async () => {
     expect(again.folders.value).toEqual(["web", "app"]);
     expect(again.current.value).toBeNull();
 });
+
+it("closes the tabs on one side, and opens the tab asked about only when the open file closed with them", async () => {
+    const files = editorAt("/a.ts");
+
+    for (const path of ["b.ts", "c.ts", "d.ts"]) {
+        files.open(path);
+        await nextTick();
+    }
+
+    files.closeLeft("b.ts");
+    await nextTick();
+
+    expect(files.tabs.value).toEqual(["b.ts", "c.ts", "d.ts"]);
+    expect(files.current.value).toBe("d.ts");
+
+    files.closeRight("b.ts");
+    await nextTick();
+
+    expect(files.tabs.value).toEqual(["b.ts"]);
+    expect(files.current.value).toBe("b.ts");
+});

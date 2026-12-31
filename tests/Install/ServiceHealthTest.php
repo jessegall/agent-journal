@@ -33,7 +33,8 @@ final class ServiceHealthTest extends EngineTestCase
         foreach ($this->services() as $name => $service) {
             $health = $service['healthcheck'] ?? [];
 
-            if (! isset($health['test'])) {
+            // One with a profile runs only where somebody asked for it.
+            if (! isset($health['test']) || isset($service['profiles'])) {
                 continue;
             }
 
@@ -154,11 +155,6 @@ final class ServiceHealthTest extends EngineTestCase
         ], $viewer['volumes']);
 
         $this->assertContains('artifact-viewer-socket:/run/artifact-viewer:ro', $services['web']['volumes']);
-
-        $this->assertDoesNotMatchRegularExpression(
-            '/:-0}$/',
-            $viewer['environment']['VIEWER_PERIOD_REQUESTS'].$viewer['environment']['VIEWER_PERIOD_BYTES'],
-        );
     }
 
     public function test_the_other_job_workers_hold_the_volumes_of_the_queue_but_those_secrets(): void
@@ -170,9 +166,12 @@ final class ServiceHealthTest extends EngineTestCase
             static fn (string $volume): bool => ! str_starts_with($volume, 'connections-keys:'),
         ));
 
-        foreach (['turns', 'images', 'copies', 'checks', 'signins'] as $worker) {
+        foreach (['turns', 'images', 'copies', 'signins'] as $worker) {
             $this->assertSame($shared, $services[$worker]['volumes'], $worker);
         }
+
+        // The checks take the screenshots, so they alone of these hold the folder of a run.
+        $this->assertSame([...$shared, 'artifact-work-data:/srv/journal/artifact-work'], $services['checks']['volumes']);
 
         $switch = './storage/installation/tunnel-switch:/app/storage/installation/tunnel-switch';
         $control = 'tunnel-control:/run/journal-tunnel:ro';

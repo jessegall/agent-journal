@@ -57,14 +57,7 @@ final readonly class PrivatePathRule
     /**
      * How a private name begins, whatever comes after it.
      */
-    public const array BEGINNINGS = [
-        '.credentials',
-        'id_rsa',
-        'id_dsa',
-        'id_ecdsa',
-        'id_ed25519',
-        '.journal.',
-    ];
+    public const array BEGINNINGS = ['.credentials', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519', '.journal.'];
 
     /**
      * How the name of a file with a key or a dump of a database ends.

@@ -22,7 +22,7 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\Models\ToolCard;
 use Generator;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Log;
+use Psr\Log\LoggerInterface;
 
 /**
  * What every command on an actor's stack shares: walking the stack and saving what the walk changed, pushing the child
@@ -37,6 +37,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         protected KnownFrameReader $knownFrames,
         private ToolCardReader $cards,
         protected QuietWalk $quiet,
+        private LoggerInterface $log,
     ) {}
 
     /**
@@ -149,7 +150,9 @@ abstract readonly class StateStackHandler extends CommandHandler
 
         if ($handler instanceof HookType && $handler->isOneOf(HookType::SessionStarted, HookType::SessionResumed)) {
             foreach ($result->keepStartLine() as $line) {
-                Log::error('A state gave a line at the start of a session, which no agent reads.', ['line' => $line]);
+                $this->log->error('A state gave a line at the start of a session, which no agent reads.', [
+                    'line' => $line,
+                ]);
             }
         }
 
@@ -617,30 +620,33 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function removeFinishedStates(KnownStack $stack): Generator
     {
-        $childCounts = $stack->childCounts;
-
-        foreach ($stack->frames as $frame) {
-            $isLeaf = $childCounts[$frame->id] === 0;
-
-            if (! $isLeaf || ! $this->types->canFinish($frame->type)) {
-                continue;
-            }
-
-            $state = $this->stateOf($frame);
-
-            if (! $state->isFinished()) {
-                continue;
-            }
-
+        foreach ($stack->finishedLeaves($this->finishedStateOf(...)) as $frame => $state) {
             $left = $this->walk->leave($state);
 
             $frame->delete();
 
-            foreach ($frame->parent_id as $parentId) {
-                $childCounts[$parentId]--;
-            }
-
             yield from $left->messages;
         }
+    }
+
+    /**
+     * The state of the frame when it is finished; none for one that goes on.
+     *
+     * @param  ActorFrame  $frame
+     * @return Option<ActorState>
+     */
+    private function finishedStateOf(ActorFrame $frame): Option
+    {
+        if (! $this->types->canFinish($frame->type)) {
+            return new None();
+        }
+
+        $state = $this->stateOf($frame);
+
+        if (! $state->isFinished()) {
+            return new None();
+        }
+
+        return new Some($state);
     }
 }

@@ -346,8 +346,12 @@ final readonly class ExtensionListDataResolver implements PageResolver
      * @param  Option<mixed>  $again
      * @return ExtensionActionsData
      */
-    private function actionsOf(bool $isKept, Extension $extension, array $counts, Option $again = new None()): ExtensionActionsData
-    {
+    private function actionsOf(
+        bool $isKept,
+        Extension $extension,
+        array $counts,
+        Option $again = new None(),
+    ): ExtensionActionsData {
         if (! $isKept) {
             return ExtensionActionsData::from();
         }

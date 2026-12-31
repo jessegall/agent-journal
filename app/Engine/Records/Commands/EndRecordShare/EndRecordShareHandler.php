@@ -25,8 +25,6 @@ final readonly class EndRecordShareHandler extends CommandHandler
 
         $this->owners->assertOwned($record, $actor);
 
-        foreach (RecordShare::query()->ofRecord($record)->havingAudience($command->audience)->get() as $share) {
-            $share->delete();
-        }
+        RecordShare::endBetween($record, $command->audience);
     }
 }

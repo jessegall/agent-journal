@@ -15,6 +15,7 @@ use Domain\Core\Agents\Models\Agent;
 
 /**
  * Deletes an agent; its actor stays.
+ * Never mark it ChangesOwnRows: only at the serializable level is no child agent linked between its read and its delete.
  *
  * @extends AgentCommand<null>
  */

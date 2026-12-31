@@ -65,7 +65,8 @@ final class CommentsReaderExtensionTest extends EngineTestCase
         $read = $this->sectionOf($record)->comments->comments[0]->delivery->get();
 
         $this->assertSame(CommentDelivery::Read, $read->state);
-        $this->assertTrue($read->readAt->isDefined());
+        $this->assertStringContainsString('T', $read->readAt->get());
+        $this->assertStringEndsWith('+00:00', $read->readAt->get());
     }
 
     public function test_a_talk_that_is_dealt_with_stays_in_the_section_but_is_not_counted(): void

@@ -43,7 +43,7 @@ function lastWordOf(name: string): string {
 <template>
     <div class="flex min-w-0 items-center gap-3" data-pasted-invite>
         <template v-if="invite">
-            <InitialsAvatar :initials="initial" class="size-9 bg-chip text-small font-semibold text-text" />
+            <InitialsAvatar :initials="initial" class="size-9 bg-chip font-semibold text-text" />
         </template>
         <template v-else>
             <span class="grid size-9 flex-none place-items-center rounded-full bg-chip text-text-2">

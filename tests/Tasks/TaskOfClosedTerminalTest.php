@@ -39,7 +39,7 @@ final class TaskOfClosedTerminalTest extends EngineTestCase
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('recordAdditions.subtitle', 'Waiting for its terminal'));
+            ->where('recordAdditions.subtitle', __('tasks.holder.waits_for_terminal')));
     }
 
     /**

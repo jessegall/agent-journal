@@ -24,5 +24,6 @@ final class ProjectCodeMenuExtensionTest extends EngineTestCase
         $addresses = data_get($menu, 'groups.*.items.*.action.page.href');
 
         $this->assertContains(route('code.project', $project->id), $addresses);
+        $this->assertContains(true, data_get($menu, 'groups.*.items.*.action.page.isIconWhenNarrow'));
     }
 }

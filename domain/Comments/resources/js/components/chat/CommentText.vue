@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import FoldableText from "@components/text/FoldableText.vue";
-import LinkedText from "@components/text/LinkedText.vue";
+import RichText from "@components/text/RichText.vue";
 import { translate } from "@shared/translate";
 
-/** The words of a comment or answer, with a control to show the rest when they take more than three lines. */
+/** The text of a comment in a chat, drawn as that of a message, folded once it takes more than three lines. */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     text: string;
+    html: string;
 }>();
 </script>
 
@@ -16,11 +17,10 @@ defineProps<{
     <FoldableText
         :text="text"
         look="plain"
-        content-tag="p"
-        :content-attributes="{ 'data-comment-text': '' }"
+        :content-attributes="{ class: 'whitespace-normal!', 'data-comment-text': '' }"
         :button-attributes="{ 'data-comment-more': '' }"
     >
-        <LinkedText :text="text" />
+        <RichText :html="html" />
         <template #label="{ open }">
             {{ translate(open ? "comments.frontend.chat.less" : "comments.frontend.chat.more") }}
         </template>

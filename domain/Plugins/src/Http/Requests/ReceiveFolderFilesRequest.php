@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Requests;
 
-use App\Engine\Shell\Contracts\ShellSegmentReader;
-use Domain\Plugins\Exceptions\FolderFilesRefused;
+use Domain\Plugins\Http\Requests\Concerns\ReadsSendingProcess;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Container\Attributes\Scoped;
@@ -18,6 +17,8 @@ use Override;
 #[Scoped]
 final class ReceiveFolderFilesRequest extends PluginRequest
 {
+    use ReadsSendingProcess;
+
     /**
      * The run of the plugin the address names; not found when the plugin has no such run.
      */
@@ -36,16 +37,7 @@ final class ReceiveFolderFilesRequest extends PluginRequest
      */
     public function processId(): string
     {
-        $processId = (string) $this->getUser();
-
-        $sender = $this->makeApi(ShellSegmentReader::class)
-            ->actorWithProcessToken($processId, (string) $this->getPassword());
-
-        if ($sender->isEmpty()) {
-            throw FolderFilesRefused::unknownKey();
-        }
-
-        return $processId;
+        return $this->sendingProcessId();
     }
 
     /**

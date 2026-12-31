@@ -216,6 +216,8 @@ readonly codeExpiresAt: string,
 readonly machineNumber: number,
 readonly printedAddress: string | null,
 readonly seenAt: string | null,
+readonly reach: TunnelReach | null,
+readonly checkedAt: string | null,
 };
 export type LinkChangeResource = {
 readonly id: string,
@@ -387,6 +389,11 @@ readonly signOutQuestion: AddressQuestionData | null,
 readonly signOutNote: string | null,
 readonly tunnelsHref: string,
 };
+export type TunnelReach = 'reached' | 'page-unreachable' | 'viewer-unreachable' | 'unverified';
+export type TunnelReachData = {
+readonly address: string,
+readonly reach: TunnelReach,
+};
 export type TunnelReading = {
 readonly state: TunnelStatus,
 readonly address: string | null,
@@ -420,7 +427,7 @@ readonly signedInAt: string | null,
 readonly question: AddressQuestionData | null,
 readonly warning: string | null,
 };
-export type TunnelServiceStatus = 'off' | 'signed-out' | 'signed-in' | 'turned-off' | 'needs-user' | 'starting' | 'in-use' | 'failed';
+export type TunnelServiceStatus = 'off' | 'signed-out' | 'signed-in' | 'turned-off' | 'needs-user' | 'starting' | 'in-use' | 'pages-unreachable' | 'viewer-unreachable' | 'failed';
 export type TunnelStatus = 'starting' | 'open' | 'refused' | 'stopped';
 export type TunnelsData = {
 readonly address: PublicAddressData,

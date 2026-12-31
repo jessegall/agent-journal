@@ -18,18 +18,18 @@ return [
     // ----------[ Agent Store Panel ]----------
 
     'agent_store_panel.clear_question' => 'Clear the stored values of :agent?',
-    'agent_store_panel.deleted_script' => 'A deleted script',
+    'agent_store_panel.deleted_script' => 'Deleted script',
     'agent_store_panel.empty_line' => 'No stored values yet',
 
     // ----------[ Chain ]----------
 
-    'chain.notice' => 'Scripts kept triggering each other (:limit in a row), so they were stopped. Change one to break the loop.',
+    'chain.notice' => 'Scripts stopped after triggering each other :limit times in a row. Edit one to break the loop.',
 
     // ----------[ Chat Start ]----------
 
     'chat_start.placeholder' => 'Describe the script',
     'chat_start.purpose' => 'Describe the script · An agent writes and tests it · Runs only after saving',
-    'chat_start.title' => 'Write a script',
+    'chat_start.title' => 'New script',
 
     // ----------[ Comparisons ]----------
 
@@ -48,7 +48,7 @@ return [
 
     // ----------[ Data ]----------
 
-    'data.script_compilation.scope_notice' => 'Runs for no agent yet · Add GLOBAL SCOPE Journal.Actors.Scope.Agent for every agent',
+    'data.script_compilation.scope_notice' => 'Doesn’t run for any agent yet · Add GLOBAL SCOPE Journal.Actors.Scope.Agent for every agent',
 
     // ----------[ Domain ]----------
 
@@ -71,7 +71,7 @@ return [
     'enums.script_type.list' => 'list',
     'enums.script_type.number' => 'number',
     'enums.script_type.text' => 'text',
-    'enums.script_type.yes_no' => 'yes or no',
+    'enums.script_type.yes_no' => 'boolean',
 
     // ----------[ Frontend ]----------
 
@@ -83,7 +83,7 @@ return [
     'frontend.reader.compilation_panel.check' => 'Check',
     'frontend.reader.compilation_panel.no_problems_found' => 'No problems found',
     'frontend.reader.compilation_panel.problem_hint' => 'Select a problem to view its line',
-    'frontend.reader.compilation_panel.saved_runs' => 'The saved version is running',
+    'frontend.reader.compilation_panel.saved_runs' => 'Running the saved version',
     'frontend.reader.ctrl_space_completes' => 'Ctrl+Space to autocomplete',
     'frontend.reader.editor' => 'Editor',
     'frontend.reader.empty.examples' => 'Start from an example',
@@ -100,7 +100,7 @@ return [
     'frontend.reader.lines_changed' => 'Lines :from–:to changed',
     'frontend.reader.ln_col' => 'Ln :line, Col :column',
     'frontend.reader.not_kept_here' => 'Draft not saved',
-    'frontend.reader.not_saved_yet' => 'Not saved yet',
+    'frontend.reader.not_saved_yet' => 'Unsaved changes',
     'frontend.reader.one_problem' => '1 problem',
     'frontend.reader.problems.count' => '{1} 1 problem|[2,*] :count problems',
     'frontend.reader.problems.line' => 'Line :line',
@@ -245,7 +245,7 @@ return [
 
     // ----------[ Missing ]----------
 
-    'missing.notice' => 'Your script :name no longer runs: the journal does not have :words.',
+    'missing.notice' => 'Your script :name no longer runs. Missing in this journal: :words.',
 
     // ----------[ Navigation ]----------
 
@@ -306,7 +306,7 @@ return [
     'refused.changed_since' => 'Someone else changed this script. Both versions are shown side by side: choose what to keep and save again.',
     'refused.only_users_approve' => 'Only a user approves a script. Ask your user to press Approve on its page.',
     'refused.shared_store_type' => 'The store :store holds a different type in :script. Start it with a value of that type.',
-    'refused.unknown_binding' => 'The record this script belongs to is gone. Choose another one.',
+    'refused.unknown_binding' => 'The record this script belongs to was deleted. Choose another one.',
 
     // ----------[ Resource ]----------
 
@@ -320,7 +320,7 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.test_runs_kept.description' => 'The newest test runs of all scripts together. Older ones are deleted, but never the last one of a script.',
+    'settings.test_runs_kept.description' => 'Across all scripts. Older runs are deleted, except the last one of each script.',
     'settings.test_runs_kept.label' => 'Test runs kept',
     'settings.test_runs_kept.unit' => 'runs',
 

@@ -28,6 +28,7 @@ final class ToolkitImageResource extends JournalResource implements CreatedAddre
 {
     /**
      * @param  string  $id
+     * @param  Option<string>  $programActorId
      * @param  string  $name
      * @param  list<string>  $toolkits
      * @param  ImageStatus  $status
@@ -42,10 +43,15 @@ final class ToolkitImageResource extends JournalResource implements CreatedAddre
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $testDigest
      * @param  Option<string>  $testToolkit
+     * @param  Option<string>  $programKey
+     * @param  Option<string>  $programDriver
+     * @param  Option<string>  $programAllowedBy
+     * @param  bool  $isProgramAwaited
      * @param  Option<Collection<int, ToolkitImageChoiceResource>>  $choices
      */
     public function __construct(
         public readonly string $id,
+        public readonly Option $programActorId,
         public readonly string $name,
         public readonly array $toolkits,
         public readonly ImageStatus $status,
@@ -60,6 +66,10 @@ final class ToolkitImageResource extends JournalResource implements CreatedAddre
         public readonly Carbon $updatedAt,
         public readonly Option $testDigest,
         public readonly Option $testToolkit,
+        public readonly Option $programKey,
+        public readonly Option $programDriver,
+        public readonly Option $programAllowedBy,
+        public readonly bool $isProgramAwaited,
         #[RelatedResourceOf(ToolkitImageChoice::class)]
         public readonly Option $choices,
     ) {}

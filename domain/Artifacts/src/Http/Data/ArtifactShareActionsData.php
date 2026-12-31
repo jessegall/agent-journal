@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Artifacts\Http\Data;
+
+use App\Engine\Data\JournalData;
+use App\Http\Data\PageActionData;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * What can be done on the page that shares one version of an artifact.
+ */
+#[TypeScript]
+final class ArtifactShareActionsData extends JournalData
+{
+    /**
+     * @param  int  $version  the version the page reviews
+     * @param  PageActionData  $prepare  starts a review of the version
+     * @param  PageActionData  $turnOn  turns links on
+     * @param  string  $issueHref  where a link is made or replaced
+     * @param  string  $endHref  where the link is ended
+     * @param  string  $showHref  where the link is given to the dialog
+     */
+    public function __construct(
+        public readonly int $version,
+        public readonly PageActionData $prepare,
+        public readonly PageActionData $turnOn,
+        public readonly string $issueHref,
+        public readonly string $endHref,
+        public readonly string $showHref,
+    ) {}
+}

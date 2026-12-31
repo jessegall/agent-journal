@@ -234,24 +234,39 @@ final readonly class DesignSystemsInForce
      */
     private function held(ArtifactSystemChoice $choice, SystemSource $source, bool $isNextInRow = false): Option
     {
-        foreach ($this->actors->findActor($choice->chosen_by) as $chooser) {
-            $system = Artifact::query()->visibleTo($chooser)->forType(ArtifactType::System)
-                ->whereKey($choice->artifact_id)->first();
+        return $this->actors->findActor($choice->chosen_by)
+            ->flatMap($this->heldBy(?, $choice, $source, $isNextInRow));
+    }
 
-            if ($system === null || $system->versions()->numbered($choice->version)->doesntExist()) {
-                break;
-            }
+    /**
+     * What the choice gives its chooser; none once the system or the version is gone or hidden from them.
+     *
+     * @param  Actor  $chooser
+     * @param  ArtifactSystemChoice  $choice
+     * @param  SystemSource  $source
+     * @param  bool  $isNextInRow
+     * @return Option<SystemInForce>
+     */
+    private function heldBy(
+        Actor $chooser,
+        ArtifactSystemChoice $choice,
+        SystemSource $source,
+        bool $isNextInRow = false,
+    ): Option {
+        $system = Artifact::query()->visibleTo($chooser)->forType(ArtifactType::System)
+            ->whereKey($choice->artifact_id)->first();
 
-            return new Some(new SystemInForce(
-                $system,
-                $choice->version,
-                $choice->hasApprovedRules(),
-                $source,
-                $isNextInRow,
-            ));
+        if ($system === null || $system->versions()->numbered($choice->version)->doesntExist()) {
+            return new None();
         }
 
-        return new None();
+        return new Some(new SystemInForce(
+            $system,
+            $choice->version,
+            $choice->hasApprovedRules(),
+            $source,
+            $isNextInRow,
+        ));
     }
 
     /**

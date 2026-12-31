@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Http;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Some;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
+use Domain\Integrations\Data\AccountGrantLineData;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Http\Support\AccountRequestReader;
 use Domain\Integrations\Models\RepositoryGrant;
@@ -51,6 +52,16 @@ final class AccountRequestReaderTest extends EngineTestCase
             $this->assertCount(4, $reader->requestsOf($this->account));
             $this->assertSame(['Talk', 'Talk', 'Talk', 'Talk'], array_column($reader->grantsOf($this->account), 'line'));
         });
+    }
+
+    public function test_a_grant_whose_chat_is_not_found_says_it_is_deleted(): void
+    {
+        $this->askAndGiveIn($this->chatOf($this->ada), 'acme/shop');
+
+        $grant = RepositoryGrant::query()->forAccount($this->account->id)->sole();
+        $line = $this->asActor($this->ada, fn (): AccountGrantLineData => AccountGrantLineData::ofGrant($grant, []));
+
+        $this->assertSame(__('integrations.account_chats.deleted_chat'), $line->line);
     }
 
     /**

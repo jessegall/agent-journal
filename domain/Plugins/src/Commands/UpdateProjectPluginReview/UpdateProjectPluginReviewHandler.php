@@ -7,6 +7,7 @@ namespace Domain\Plugins\Commands\UpdateProjectPluginReview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\ReviewAccountReader;
@@ -41,7 +42,7 @@ final readonly class UpdateProjectPluginReviewHandler extends CommandHandler
 
         $projectPlugin->refuseReviews($actor, $command->data->seenRevision);
 
-        yield new EndEachFinishedReview();
+        yield new EndEachFinishedReview(new Some($command->pluginId), new Some($projectPlugin->project_id));
 
         return $projectPlugin;
     }

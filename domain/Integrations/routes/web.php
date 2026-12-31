@@ -16,7 +16,6 @@ use Domain\Integrations\Http\Controllers\ReadSentryController;
 use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
 use Domain\Integrations\Http\Controllers\RelayGithubApiController;
-use Domain\Integrations\Http\Controllers\RelayGitServerController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\ReviewProposalController;
 use Domain\Integrations\Http\Controllers\SaveServiceController;
@@ -81,12 +80,12 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
             'operation' => $parts['operation'],
         ];
 
-        Route::get('/git/server/{host}/{path}/{operation}', [RelayGitServerController::class, 'discover'])
+        Route::get('/git/server/{host}/{path}/{operation}', [RelayGitController::class, 'discover'])
             ->where($serverPatterns)
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.server.relay');
 
-        Route::post('/git/server/{host}/{path}/{operation}', [RelayGitServerController::class, 'transfer'])
+        Route::post('/git/server/{host}/{path}/{operation}', [RelayGitController::class, 'transfer'])
             ->where($serverPatterns)
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.server.transfer');

@@ -12,6 +12,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
+use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ProcessTypeUpdated;
@@ -134,6 +135,7 @@ use Domain\Projects\Listeners\EndNativeCheckout;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Listeners\NoteDockerUseOfActor;
 use Domain\Projects\Listeners\ShareNativeCheckout;
+use Domain\Projects\Listeners\TellReadersOfChangedFiles;
 use Domain\Projects\Mcp\Tools\ChangeProjectDockerTool;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
@@ -369,6 +371,7 @@ final readonly class ProjectsDomain implements Domain
             DriverRunEnded::class => [DeleteStorageLockOfIdleActor::class, NoteDockerUseOfActor::class],
             ProcessFinished::class => [DeleteStorageLockOfIdleActor::class, NoteDockerUseOfActor::class],
             ProcessTypeUpdated::class => [DeleteStorageLockOfIdleActor::class],
+            FileChangesRecorded::class => [TellReadersOfChangedFiles::class],
         ];
     }
 

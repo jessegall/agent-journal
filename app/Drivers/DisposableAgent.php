@@ -9,7 +9,6 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Enums\ContainerPurpose;
-use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -190,7 +189,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
     {
         $preferredId = $this->settings->accountId();
 
-        return self::accountsFor($userId)->newestFirst()->get()
+        return Account::query()->openToUser($userId)->newestFirst()->get()
             ->reject(static fn (Account $account): bool => $account->isUsedUp())
             ->filter(fn (Account $account): bool => $this->drivers->disposableFor($account->provider)->isDefined())
             ->filter(fn (Account $account): bool => $this->logins->hasLogin($account->id, $account->provider))
@@ -198,19 +197,6 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
                 $account->id === $preferredId,
                 $userId->isSameAs(new Some($account->owner_actor_id)),
             ]);
-    }
-
-    /**
-     * The logins the journal holds that the user may use; without a user, those every user may use.
-     *
-     * @param  Option<string>  $userId
-     * @return ModelQuery<Account>
-     */
-    private static function accountsFor(Option $userId = new None()): ModelQuery
-    {
-        return $userId
-            ->map(static fn (string $id): ModelQuery => Account::query()->readyFor($id))
-            ->getOrCall(static fn (): ModelQuery => Account::query()->held()->allowedForAllUsers());
     }
 
     /**

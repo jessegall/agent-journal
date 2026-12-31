@@ -32,7 +32,9 @@ final readonly class ProjectCodeMenuExtension implements MenuExtension
         foreach ($project as $record) {
             $href = route('code.project', ['project' => $record->id]);
 
-            return $menu->withLeadingAction(PageActionData::visit(__('code.menu.open'), $href)->withIcon(Icon::Code));
+            $action = PageActionData::visit(__('code.menu.open'), $href)->withIcon(Icon::Code);
+
+            return $menu->withLeadingAction($action->iconWhenNarrow());
         }
 
         return $menu;

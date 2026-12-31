@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Domains\DomainFolder;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Stmt\Class_;
@@ -30,14 +33,16 @@ final readonly class RecordVerbValidator extends CodeValidator
     // ----------[ Rule ]----------
 
     /**
-     * A command that creates, updates or deletes, with what it does that to.
+     * The verbs only a record of that name is created, updated or deleted with.
      */
-    private const string RECORD_VERB = '/^(?:Create|Update|Delete)(\w+)Command$/';
+    private const array RECORD_VERBS = ['Create', 'Update', 'Delete'];
+
+    private const string COMMAND_SUFFIX = 'Command';
 
     /**
-     * The part of a namespace that names a domain or a part of the engine.
+     * The namespaces whose next part names a part of the engine or a made-up domain.
      */
-    private const string SUBJECT = '/^(?:App\\\\Engine\\\\|Tests\\\\Fixtures\\\\)(\\w+)/';
+    private const array SUBJECT_ROOTS = ['App\\Engine\\', 'Tests\\Fixtures\\'];
 
     /**
      * {@inheritDoc}
@@ -73,10 +78,10 @@ final readonly class RecordVerbValidator extends CodeValidator
                 $facts[] = ['model', $label, ''];
             }
 
-            $verb = self::regexMatch(self::RECORD_VERB, $label, $found);
+            $record = self::recordIn($label);
 
-            if ($verb === 1 && ! $class->isAbstract()) {
-                $facts[] = ['command', $found[1], self::subjectOf($name)];
+            if ($record->isDefined() && ! $class->isAbstract()) {
+                $facts[] = ['command', $record->get(), self::subjectOf($name)];
             }
         }
 
@@ -136,6 +141,23 @@ final readonly class RecordVerbValidator extends CodeValidator
     }
 
     /**
+     * What a command named after one of the record verbs does that to; none for any other name.
+     *
+     * @return Option<string>
+     */
+    private static function recordIn(string $label): Option
+    {
+        $verb = array_find(self::RECORD_VERBS, static fn (string $verb): bool => str_starts_with($label, $verb));
+        $isCommand = $verb !== null && str_ends_with($label, self::COMMAND_SUFFIX);
+
+        if (! $isCommand || strlen($label) <= strlen($verb) + strlen(self::COMMAND_SUFFIX)) {
+            return new None();
+        }
+
+        return new Some(substr($label, strlen($verb), -strlen(self::COMMAND_SUFFIX)));
+    }
+
+    /**
      * The record the class's domain, or its part of the engine, is named after.
      */
     private static function subjectOf(string $class): string
@@ -144,13 +166,13 @@ final readonly class RecordVerbValidator extends CodeValidator
             return Str::singular(DomainClass::nameIn($class));
         }
 
-        $isFound = self::regexMatch(self::SUBJECT, $class, $found);
+        $root = array_find(self::SUBJECT_ROOTS, static fn (string $root): bool => str_starts_with($class, $root));
 
-        if ($isFound === 1) {
-            return Str::singular($found[1]);
+        if ($root === null) {
+            return '';
         }
 
-        return '';
+        return Str::singular(explode('\\', substr($class, strlen($root)))[0]);
     }
 
     // ----------[ Tests ]----------

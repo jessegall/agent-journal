@@ -66,13 +66,19 @@ export function useSpotlightRows(
             : firstOfEachType(results.value, (result) => result.sort ?? "");
         const hasMore = shown.length + records.length < matched.length + results.value.length;
 
-        return [...shown.map(lineRow), ...records.map(recordRow), ...(hasMore ? [everyRow()] : [])];
+        const listed = [...shown.map(lineRow), ...records.map(recordRow)];
+
+        if (hasMore) listed.push(everyRow());
+
+        return listed;
     });
 
     const isReadingMenu = computed(() => step.value?.mark != null && status.value === "loading");
 
     const isNothingFound = computed(() => {
-        if (typed.value === "" || page.props.spotlight === undefined || isSearching.value) return false;
+        const isStillLooking = typed.value === "" || page.props.spotlight === undefined || isSearching.value;
+
+        if (isStillLooking) return false;
         if (step.value !== null) return !isReadingMenu.value && rows.value.length === 0;
 
         return found.value.length === 0;
@@ -87,7 +93,9 @@ export function useSpotlightRows(
             return matching.map((item) => choiceRow(item));
         }
 
-        if (found.value.length > 0 || typed.value === "" || isSearching.value) return found.value;
+        const showsFound = found.value.length > 0 || typed.value === "" || isSearching.value;
+
+        if (showsFound) return found.value;
 
         return lines.value.filter((line) => line.takesWords).map(offerRow);
     });

@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\ListFactsData;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Phase;
@@ -39,14 +40,15 @@ final class PlanPhasesData extends JournalData
      * @param  list<Phase>  $phases
      * @param  array<string, TaskContract>  $summaries  the plan's tasks by their id
      * @param  PlanStatus  $status  how the plan stands
+     * @param  array<string, ListFactsData>  $facts  what stands under each task, by its id
      * @return PlanPhasesData
      */
-    public static function fromPhases(array $phases, array $summaries, PlanStatus $status): self
+    public static function fromPhases(array $phases, array $summaries, PlanStatus $status, array $facts = []): self
     {
         return self::from([
             'title' => __('plans.phases.title'),
             'showTasksLabel' => __('plans.phases.show_tasks'),
-            'phases' => self::viewsOf($phases, $summaries, $status),
+            'phases' => self::viewsOf($phases, $summaries, $status, $facts),
         ]);
     }
 
@@ -73,9 +75,10 @@ final class PlanPhasesData extends JournalData
      * @param  list<Phase>  $phases
      * @param  array<string, TaskContract>  $summaries
      * @param  PlanStatus  $status
+     * @param  array<string, ListFactsData>  $facts
      * @return list<PhaseViewData>
      */
-    private static function viewsOf(array $phases, array $summaries, PlanStatus $status): array
+    private static function viewsOf(array $phases, array $summaries, PlanStatus $status, array $facts): array
     {
         $current = self::currentPhase($status, $phases, $summaries);
         $views = [];
@@ -83,7 +86,7 @@ final class PlanPhasesData extends JournalData
         foreach ($phases as $phase) {
             $isCurrent = $current->filter(static fn (Phase $now): bool => $now === $phase)->isDefined();
 
-            $views[] = PhaseViewData::fromPhase($phase, $isCurrent, $summaries);
+            $views[] = PhaseViewData::fromPhase($phase, $isCurrent, $summaries, $facts);
         }
 
         return $views;

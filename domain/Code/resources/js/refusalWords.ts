@@ -3,7 +3,7 @@ import { translate } from "@shared/translate";
 import type { ProjectQuestionType, ProjectReadRefusal } from "@generated/types/projects";
 
 /** What stands in the place of a folder or file that is not given. */
-export type RefusalWords = { title: string; text: string; icon?: IconName };
+export type RefusalWords = { title: string; text?: string; details?: string; icon?: IconName };
 
 const WORDS: Record<ProjectReadRefusal, RefusalWords> = {
     preparing: {
@@ -14,6 +14,16 @@ const WORDS: Record<ProjectReadRefusal, RefusalWords> = {
         title: translate("code.frontend.files.not_connected"),
         text: translate("code.frontend.files.not_connected_text"),
         icon: "laptop",
+    },
+    program_unavailable: {
+        title: translate("code.frontend.files.program_unavailable"),
+        text: translate("code.frontend.files.program_unavailable_text"),
+        icon: "warn",
+    },
+    service_unreachable: {
+        title: translate("code.frontend.files.service_unreachable"),
+        details: translate("code.frontend.files.service_unreachable_details"),
+        icon: "warn",
     },
     copy_away: {
         title: translate("code.frontend.files.copy_away"),
@@ -58,6 +68,11 @@ const WORDS: Record<ProjectReadRefusal, RefusalWords> = {
     unreadable: {
         title: translate("code.frontend.file.unreadable"),
         text: translate("code.frontend.file.unreadable_text"),
+        icon: "warn",
+    },
+    not_able: {
+        title: translate("code.frontend.files.not_able"),
+        text: translate("code.frontend.files.not_able_text"),
         icon: "warn",
     },
     malformed: {

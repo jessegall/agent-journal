@@ -47,7 +47,9 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  Option<DriverMarkData>  $driverMark  the mark of a driver in the place of its icon
      * @param  Option<string>  $detail  short words at the end of the line of its name
      * @param  Option<string>  $tag  short words beside its name, such as that a newer version came
+     * @param  Option<PageActionData>  $openAction  the action run when the item is opened, before its address is visited; none for one that opens without it
      * @param  bool|Optional  $isNaming  whether another name is being made for it
+     * @param  Option<ListFactsData>  $facts  what stands on its second line in the place of the line; none for one with a line
      */
     public function __construct(
         public readonly string $key,
@@ -69,7 +71,9 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly Option $driverMark = new None(),
         public readonly Option $detail = new None(),
         public readonly Option $tag = new None(),
+        public readonly Option $openAction = new None(),
         public readonly bool|Optional $isNaming = new Optional(),
+        public readonly Option $facts = new None(),
     ) {}
 
     /**
@@ -288,10 +292,26 @@ class ListPageItemData extends JournalData implements Contextual
     }
 
     /**
+     * The item with facts on its second line.
+     */
+    public function withFacts(ListFactsData $facts): static
+    {
+        return clone ($this, ['facts' => new Some($facts)]);
+    }
+
+    /**
      * The item with the mark of its menu.
      */
     public function withContextMenu(MenuReferenceData $menu): static
     {
         return clone ($this, ['contextMenu' => new Some($menu)]);
+    }
+
+    /**
+     * The item that runs the action when it is opened, such as marking a notification read.
+     */
+    public function withOpenAction(PageActionData $action): static
+    {
+        return clone ($this, ['openAction' => new Some($action)]);
     }
 }

@@ -33,12 +33,14 @@ use Override;
  */
 #[StartsAgent]
 #[RequiresSkill('subagents')]
-#[Name('agents_dispatch_many')]
+#[Name(self::NAME)]
 #[UseWords('delegation.mcp.tools.dispatch_many.done')]
 #[Description('delegation.mcp.tools.dispatch_many.description')]
 #[MostQueries(146, 'it starts several agents, each with an inbox, a run and a wait, and says who waits for a place', alike: 8)]
 final class DispatchManyAgentsTool extends JournalTool implements AddsRemark, KeepsAnswer
 {
+    public const string NAME = 'agents_dispatch_many';
+
     /**
      * The commands of the jobs that name a task, built once.
      *

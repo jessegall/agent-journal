@@ -236,6 +236,9 @@ final class ReplyTriggerResolver
 
         $outsideAgents = array_filter($origins, static fn (ActorOrigin $origin): bool => $origin->isAgent);
         $agentIds = [...self::agentIdsAmong($writerIds), ...array_keys($outsideAgents)];
+
+        $this->noteAsNoUsers($agentIds);
+
         $knownIds = [...$agentIds, ...array_keys($origins), JournalActor::ID];
         $otherIds = array_values(array_diff($writerIds, $knownIds));
 
@@ -299,6 +302,18 @@ final class ReplyTriggerResolver
     private static function writerIdsOf(Collection $messages): array
     {
         return $messages->pluck('actorId')->unique()->values()->all();
+    }
+
+    /**
+     * Keeps that none of the agents is a user, so asking later reads no users.
+     *
+     * @param  list<string>  $agentIds
+     */
+    private function noteAsNoUsers(array $agentIds): void
+    {
+        foreach ($agentIds as $agentId) {
+            $this->userLookups[$agentId] = false;
+        }
     }
 
     /**

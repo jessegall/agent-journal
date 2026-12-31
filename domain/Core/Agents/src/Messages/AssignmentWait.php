@@ -16,7 +16,7 @@ use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
- * Says whether a child agent waits in the work it was given, so what it says then is no report.
+ * Says whether an agent waits for something, such as a child agent at work.
  */
 #[Scoped]
 final readonly class AssignmentWait implements Contracts\AssignmentWait
@@ -34,6 +34,27 @@ final readonly class AssignmentWait implements Contracts\AssignmentWait
     public function isWaiting(string $inboxId, string $actorId): bool
     {
         return $this->assignments->activeWorkOf($inboxId, $actorId)->filter($this->isAwaiting(...))->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasWorkingChild(string $actorId): bool
+    {
+        $children = Agent::query()->below($actorId)->withBusyness()->get();
+
+        if ($children->isEmpty()) {
+            return false;
+        }
+
+        if ($children->contains(static fn (Agent $child): bool => $child->isBusy())) {
+            return true;
+        }
+
+        $childIds = $children->pluck('actor_id')->values()->all();
+
+        return $this->frames->holdersOf(WaitingState::class, $childIds) !== [];
     }
 
     /**
@@ -64,22 +85,5 @@ final readonly class AssignmentWait implements Contracts\AssignmentWait
             ->filter(static fn (MessageContract $message): bool => $message->actorId === $work->child_actor_id)
             ->filter(static fn (MessageContract $message): bool => $message->requestsAnswer)
             ->isDefined();
-    }
-
-    /**
-     * Whether a child agent the agent started is at work, or waits for a command.
-     */
-    private function hasWorkingChild(string $actorId): bool
-    {
-        $children = Agent::query()->below($actorId)->withBusyness()->get();
-
-        if ($children->isEmpty()) {
-            return false;
-        }
-
-        $childIds = $children->pluck('actor_id')->values()->all();
-
-        return $children->contains(static fn (Agent $child): bool => $child->isBusy())
-            || $this->frames->holdersOf(WaitingState::class, $childIds) !== [];
     }
 }

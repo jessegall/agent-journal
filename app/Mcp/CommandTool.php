@@ -19,6 +19,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Reflection\Reflector;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
 use Illuminate\Validation\ValidationException;
 use JsonException;
@@ -53,7 +54,15 @@ abstract class CommandTool extends JournalTool
 
         self::assertNeedsNoPassword($command);
 
-        $this->authorize($command);
+        try {
+            $this->authorize($command);
+        } catch (AuthorizationException $refused) {
+            foreach ($this->reasonAgainst($command) as $reason) {
+                throw $reason;
+            }
+
+            throw $refused;
+        }
 
         $output = $this->outputOf($this->dispatched($command, $commands));
 
@@ -135,6 +144,17 @@ abstract class CommandTool extends JournalTool
         foreach ($this->policiesFor($command) as $policy) {
             $authorizer->authorize($command, $policy, $actor);
         }
+    }
+
+    /**
+     * What the agent is told in place of the policy's refusal of the command; none by default.
+     *
+     * @param  Command  $command
+     * @return Option<DomainRefusal>
+     */
+    protected function reasonAgainst(Command $command): Option
+    {
+        return new None();
     }
 
     /**

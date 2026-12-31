@@ -8,17 +8,17 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\Dto\MountSource;
 use Domain\Plugins\Dto\PendingCopy;
-use Domain\Plugins\Events\CopiedToolRan;
+use Domain\Plugins\Enums\MissingToolAnswer;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\CheckoutSnapshotter;
+use Domain\Plugins\Support\CopyCallEnder;
 use Domain\Plugins\Support\CopyRequests;
 use Domain\Plugins\Support\LinkedFolderSnapshotter;
 use Domain\Plugins\Support\PluginToolContainer;
 use Domain\Plugins\Support\PluginToolRunner;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\SnapshotVolume;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -38,13 +38,12 @@ final class RunCopiedTool implements BusMessage, ShouldQueue
         LinkedFolderSnapshotter $snapshots,
         PluginToolRunner $runner,
         CurrentActor $current,
-        Dispatcher $events,
+        CopyCallEnder $calls,
         ReceivedFileDisk $received,
         SnapshotVolume $volume,
     ): void {
-        foreach ($requests->take($this->processId) as $call) {
+        foreach ($requests->find($this->processId) as $call) {
             $snapshot = $snapshots->snapshotFor($this->processId, $call->baseFolder);
-            $text = self::unreadablePrompt();
             $choice = self::choiceOf($call);
 
             if ($snapshot->isCaptured()) {
@@ -56,9 +55,11 @@ final class RunCopiedTool implements BusMessage, ShouldQueue
                     $call->actorId,
                     static fn (): string => $runner->textFor($choice, $call, [$copy]),
                 );
-            }
 
-            $events->dispatch(new CopiedToolRan($this->processId, $call->actorId, $text));
+                $calls->endWith($this->processId, $text);
+            } else {
+                $calls->endWithout($this->processId, MissingToolAnswer::Unreadable);
+            }
 
             $volume->remove([$snapshot->folder]);
 
@@ -67,18 +68,22 @@ final class RunCopiedTool implements BusMessage, ShouldQueue
     }
 
     /**
+     * Ends the call of a job that failed for good.
+     */
+    public function failed(): void
+    {
+        app(CopyCallEnder::class)->endWithout($this->processId, MissingToolAnswer::ToolFailed);
+
+        app(ReceivedFileDisk::class)->forget($this->processId);
+    }
+
+    /**
      * The plugin of the call as it is on for the project.
      */
     private static function choiceOf(PendingCopy $call): ProjectPlugin
     {
-        return Plugin::query()->findOrFail($call->pluginId)->getProjectPlugin($call->projectPluginId);
-    }
+        $plugin = Plugin::query()->findOrFail($call->pluginId);
 
-    /**
-     * What the agent reads when the copy could not be read.
-     */
-    private static function unreadablePrompt(): string
-    {
-        return __('plugins.prompts.copy.unreadable');
+        return $plugin->getProjectPlugin($call->projectPluginId);
     }
 }

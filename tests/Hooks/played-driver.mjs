@@ -18,6 +18,12 @@ const COMMAND_SECONDS = 60;
 // What the last answer of the real programs filled of their window.
 const TOKENS = { used: 48000, window: 200000 };
 
+// Stand-ins for every program of the image, which note their start in the file HOOK_PROGRAMS names.
+const COUNTING = "/opt/played/counting";
+const HOOK = "/usr/local/bin/journal-hook";
+// How many hooks were sent, by their event.
+const sentHooks = new Map();
+
 let sessionId = argumentAfter("--session-id") ?? argumentAfter("--resume") ?? randomUUID();
 let lastRequest = 0;
 
@@ -44,9 +50,9 @@ function recordingIn(prompt) {
 }
 
 /** Runs a program with the text as its input, and gives what it printed and its exit code. */
-function run(command, args, input = "", seconds = COMMAND_SECONDS) {
+function run(command, args, input = "", seconds = COMMAND_SECONDS, env = process.env) {
     return new Promise((resolve) => {
-        const child = spawn(command, args, { stdio: ["pipe", "pipe", "pipe"] });
+        const child = spawn(command, args, { env, stdio: ["pipe", "pipe", "pipe"] });
         const timer = setTimeout(() => child.kill("SIGKILL"), seconds * 1000);
         let stdout = "";
         let stderr = "";
@@ -69,7 +75,9 @@ function run(command, args, input = "", seconds = COMMAND_SECONDS) {
 /** Sends a hook the way the driver does, through the script of the container, and gives its answer. */
 async function sendHook(event, payload) {
     const sent = { ...payload, session_id: sessionId, cwd: process.cwd(), hook_event_name: event };
-    const { code, stdout, stderr } = await run("journal-hook", [DRIVER, event], JSON.stringify(sent), 600);
+    const env = { ...process.env, PATH: `${COUNTING}:${process.env.PATH}`, HOOK_PROGRAMS: programsOf(event) };
+    const { code, stdout, stderr } = await run(HOOK, [DRIVER, event], JSON.stringify(sent), 600, env);
+    sentHooks.set(event, (sentHooks.get(event) ?? 0) + 1);
     note(`${event} ${payload.tool_name ?? ""} ${code} ${stderr.slice(0, 200)}`);
     // The journal counts it, as the play fails on a hook that fails in a container.
     if (code !== 0) await fetch(new URL(`/played/hook-failed/${event}`, TOOLS)).catch(() => {});
@@ -79,6 +87,24 @@ async function sendHook(event, payload) {
     } catch {
         return {};
     }
+}
+
+/** The file in which the programs of the hooks of an event stand, one on each line. */
+function programsOf(event) {
+    return `/tmp/played-programs-${process.pid}-${event}`;
+}
+
+/** Tells the journal that counts how many programs the hooks of this turn started. */
+async function tellPrograms() {
+    for (const [event, hooks] of sentHooks) {
+        const file = programsOf(event);
+        const programs = existsSync(file) ? readFileSync(file, "utf8").split("\n").length - 1 : 0;
+
+        await fetch(new URL(`/played/hook-programs/${event}/${hooks}/${programs}`, TOOLS)).catch(() => {});
+        writeFileSync(file, "");
+    }
+
+    sentHooks.clear();
 }
 
 /** Sends a request to the tools of the journal, as both drivers do, and gives its answer as text. */
@@ -180,6 +206,7 @@ async function play(prompt, speak) {
     }
 
     words.forEach(speak);
+    await tellPrograms();
 }
 
 /** What was done stands in the container, so a play that stops can be understood. */

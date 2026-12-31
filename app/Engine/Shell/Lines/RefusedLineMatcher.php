@@ -216,6 +216,10 @@ final readonly class RefusedLineMatcher
             return false;
         }
 
+        if ($this->hasExemptingOption($rule, $words)) {
+            return false;
+        }
+
         $isPush = $rule->program === 'git' && count($rule->words) === 3 && $rule->words[0] === 'push';
 
         if ($isPush) {
@@ -227,6 +231,69 @@ final readonly class RefusedLineMatcher
         }
 
         return false;
+    }
+
+    /**
+     * Whether an option the rule lets through stands after the last writing of its first word and before --: alone, or with its value joined
+     * to it, as -cname and --create=name.
+     *
+     * @param  RefusedCommandData  $rule
+     * @param  list<Option<string>>  $words
+     * @return bool
+     */
+    private function hasExemptingOption(RefusedCommandData $rule, array $words): bool
+    {
+        foreach (array_slice($words, $this->startOf($rule->words[0] ?? '*', $words)) as $word) {
+            foreach ($word as $text) {
+                if ($text === '--') {
+                    return false;
+                }
+
+                if (array_any($rule->unlessOptions, self::isWritingOf(?, $text))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Where the word is written last: the start for any word, and past the end for one that is not written.
+     *
+     * @param  string  $first
+     * @param  list<Option<string>>  $words
+     * @return int
+     */
+    private function startOf(string $first, array $words): int
+    {
+        if ($first === '*') {
+            return 0;
+        }
+
+        $start = count($words);
+
+        foreach ($words as $place => $word) {
+            foreach ($word as $text) {
+                if ($text === $first) {
+                    $start = $place;
+                }
+            }
+        }
+
+        return $start;
+    }
+
+    /**
+     * Whether the word writes the option, alone or with its value joined to it.
+     */
+    private static function isWritingOf(string $option, string $word): bool
+    {
+        if (str_starts_with($option, '--')) {
+            return $word === $option || str_starts_with($word, "{$option}=");
+        }
+
+        return str_starts_with($word, $option);
     }
 
     /**

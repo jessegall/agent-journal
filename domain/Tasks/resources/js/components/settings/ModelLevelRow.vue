@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import SettingItem from "@components/display/SettingItem.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
 import { useSettingList } from "@/pages/settings/partials/settingList";
 import type { ModelLevelData } from "@generated/types/tasks";
 import { translate } from "@shared/translate";
@@ -34,7 +34,7 @@ const isChanged = computed(() => props.level.from.isChanged || props.level.upTo.
 </script>
 
 <template>
-    <SettingItem :title="level.from.label" :hint="range" :change-label="isChanged ? settings.changed : undefined">
+    <SettingsItem :title="level.from.label" :line="range" :change-label="isChanged ? settings.changed : undefined">
         <div class="flex flex-col items-end gap-1.5">
             <ModelLevelChoice
                 :setting="level.from"
@@ -47,5 +47,5 @@ const isChanged = computed(() => props.level.from.isChanged || props.level.upTo.
                 :word="translate('tasks.frontend.model_levels.up_to')"
             />
         </div>
-    </SettingItem>
+    </SettingsItem>
 </template>

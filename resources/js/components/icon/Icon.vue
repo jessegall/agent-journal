@@ -61,7 +61,12 @@ const page = usePage<{ providerIcons?: Record<string, string> }>();
 
 // ----------[ Computed ]----------
 
-const picture = computed(() => page.props?.providerIcons?.[props.name]);
+// Without any picture the server sends an empty list, which has names such as filter and find of its own.
+const picture = computed(() => {
+    const pictures = page.props?.providerIcons ?? {};
+
+    return Object.hasOwn(pictures, props.name) ? pictures[props.name] : undefined;
+});
 const side = computed(() => (typeof props.size === "number" ? `${props.size}px` : `var(--icon-${props.size})`));
 const own = computed<ShapeName>(() => (Object.hasOwn(SHAPES, props.name) ? (props.name as ShapeName) : "records"));
 const brought = computed(() => (Object.hasOwn(SHAPES, props.name) ? undefined : extensionIcons.get(props.name)));

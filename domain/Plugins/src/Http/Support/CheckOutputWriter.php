@@ -38,7 +38,7 @@ final readonly class CheckOutputWriter
     }
 
     /**
-     * How many of its files the run checked; none while it does not know them.
+     * What the run is at, or how many files it judges, and how far it is; none while it does not know its files.
      *
      * @param  PluginCheckRun  $run
      * @return list<string>
@@ -49,12 +49,11 @@ final readonly class CheckOutputWriter
             return [];
         }
 
-        $line = $run->stageLabel()->getOrCall(static fn (): string => __('plugins.frontend.findings.of_files', [
-            'checked' => $run->files_checked,
-            'total' => $run->files_total,
-        ]));
+        $percent = intdiv($run->files_checked * 100, $run->files_total);
+        $sequence = ProcessProgressReader::sequenceOf($percent);
+        $label = $run->stageLabel()->orElse($run->filesLabel());
 
-        return [$line.ProcessProgressReader::sequenceOf(intdiv($run->files_checked * 100, $run->files_total))];
+        return [$label->map(static fn (string $text): string => $text.$sequence)->getOrElse($sequence)];
     }
 
     /**

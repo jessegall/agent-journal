@@ -29,6 +29,7 @@ final readonly class ProjectFileReader implements Contracts\ProjectFileReader
     public function __construct(
         private Journal $journal,
         private DockerFileReader $docker,
+        private ListedPlaces $listed,
     ) {}
 
     /**
@@ -36,6 +37,34 @@ final readonly class ProjectFileReader implements Contracts\ProjectFileReader
      */
     #[Override]
     public function read(FilesPlace $place, ProjectQuestion $question): ProjectAnswer
+    {
+        if ($question->type->isSearch()) {
+            $this->listed->note($place);
+        }
+
+        return $this->answerFrom($place, $question)->toQuestion($question);
+    }
+
+    /**
+     * Hands a reader that runs already what changed; nothing is started for it, as one that starts lists anew.
+     */
+    public function tell(FilesPlace $place, ProjectQuestion $question): void
+    {
+        foreach ($place->agentActorId as $agentActorId) {
+            $this->tellCopy($place, $agentActorId, $question);
+
+            return;
+        }
+
+        foreach (Project::findById($place->projectId) as $project) {
+            $this->tellProject($project->holdingProject(), $question);
+        }
+    }
+
+    /**
+     * What the reader of the place answers.
+     */
+    private function answerFrom(FilesPlace $place, ProjectQuestion $question): ProjectAnswer
     {
         foreach ($place->agentActorId as $agentActorId) {
             return $this->readCopy($place, $agentActorId, $question);
@@ -70,6 +99,81 @@ final readonly class ProjectFileReader implements Contracts\ProjectFileReader
         }
 
         return new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasProgram(): bool
+    {
+        return $this->linkedReader()->filter(static fn (LinkedFolderReader $reader): bool => $reader->hasProgram())->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function programSignals(): array
+    {
+        return $this->linkedReader()
+            ->map(static fn (LinkedFolderReader $reader): array => $reader->programSignals())
+            ->getOrElse([]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fetchProgramAgain(): void
+    {
+        foreach ($this->linkedReader() as $reader) {
+            $reader->fetchProgramAgain();
+        }
+    }
+
+    /**
+     * Notifies the reader of the agent's copy.
+     */
+    private function tellCopy(FilesPlace $place, string $agentActorId, ProjectQuestion $question): void
+    {
+        foreach (self::checkoutOf($place->projectId, $agentActorId) as $checkout) {
+            if ($checkout->status->is(ProjectCheckoutStatus::Ready)) {
+                $this->docker->tell($checkout->storage->asResource(), $question);
+            }
+
+            return;
+        }
+
+        foreach ($this->copyOnMachine($agentActorId) as $copy) {
+            $this->tellLinked($copy, $question);
+        }
+    }
+
+    /**
+     * Notifies the reader of the project's own files.
+     */
+    private function tellProject(Project $project, ProjectQuestion $question): void
+    {
+        foreach ($project->confirmedFolder() as $folder) {
+            $this->tellLinked($folder, $question);
+
+            return;
+        }
+
+        foreach ($project->firstReadySource() as $storage) {
+            $this->docker->tell($storage->asResource(), $question);
+        }
+    }
+
+    /**
+     * Notifies the program that reads the folder, when one runs on its machine.
+     */
+    private function tellLinked(LinkedFolder $folder, ProjectQuestion $question): void
+    {
+        foreach ($this->linkedReader() as $reader) {
+            $reader->ask($folder, $question);
+        }
     }
 
     /**
@@ -165,9 +269,11 @@ final readonly class ProjectFileReader implements Contracts\ProjectFileReader
      */
     private static function answerWhile(LinkedFolderState $state, FilesPlace $place): ProjectAnswer
     {
-        return ProjectAnswer::refused(match ($state) {
-            LinkedFolderState::Preparing => ProjectReadRefusal::Preparing,
-            LinkedFolderState::NotConnected => $place->refusalWhileAway(),
-        });
+        return match ($state) {
+            LinkedFolderState::Preparing => ProjectAnswer::preparing(ProjectReadRefusal::ProgramUnavailable),
+            LinkedFolderState::ProgramUnavailable => ProjectAnswer::refused(ProjectReadRefusal::ProgramUnavailable),
+            LinkedFolderState::ServiceUnreachable => ProjectAnswer::refused(ProjectReadRefusal::ServiceUnreachable),
+            LinkedFolderState::NotConnected => ProjectAnswer::refused($place->refusalWhileAway()),
+        };
     }
 }

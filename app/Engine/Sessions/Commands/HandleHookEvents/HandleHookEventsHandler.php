@@ -27,7 +27,7 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Segments\ShellSegmentTokenValidator;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use Generator;
-use Illuminate\Support\Facades\Log;
+use Psr\Log\LoggerInterface;
 
 #[Handles(HandleHookEventsCommand::class)]
 final readonly class HandleHookEventsHandler extends CommandHandler
@@ -46,6 +46,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         private HookLineCache $lines,
         private ShellSegmentCache $segments,
         private ShellSegmentTokenValidator $reporters,
+        private LoggerInterface $log,
     ) {}
 
     /**
@@ -71,7 +72,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         $hooks = array_values(array_filter($events, static fn (HookEvent $event): bool => $event->isHook()));
 
         if ($run->isEmpty()) {
-            Log::warning('Hooks of a run that is gone are let go of.', [
+            $this->log->warning('Hooks of a run that is gone are let go of.', [
                 'run' => $events[0]->runId,
                 'count' => count($events),
             ]);

@@ -15,12 +15,16 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -45,11 +49,13 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\WorkProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\WorkProgresses;
+use Domain\Core\Agents\WorkStandings;
 use Domain\Core\Agents\WorkToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Mockery;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
@@ -198,6 +204,199 @@ final class WorkProgressReaderTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($run->id));
 
         $this->assertSame(WorkStatus::Stopped, $this->progressOf($child)->status);
+    }
+
+    #[TestWith(['cut'])]
+    #[TestWith(['ended'])]
+    #[TestWith(['parent'])]
+    public function test_a_child_whose_turn_was_cut_short_is_stopped_although_it_reported_before(string $how): void
+    {
+        Queue::fake();
+        $this->app->instance(ProcessLauncher::class, Mockery::spy(ProcessLauncher::class));
+
+        [, $child, $inboxId] = $this->assignedFamily();
+        $run = $this->startTurn($child, $inboxId, 'first');
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Halfway.'));
+
+        match ($how) {
+            'cut' => $this->dispatch(new CutOffDriverRunCommand($child->actorId(), $run)),
+            'ended' => $this->dispatch(new EndDriverRunCommand($run)),
+            'parent' => $this->stopFromAbove($run),
+        };
+
+        $words = $how === 'parent' ? 'parent_stopped' : 'cut_off';
+        $reason = __('agents.work_status.reason.'.$words);
+        $label = __('agents.work_status.label.stopped_because', ['reason' => $reason]);
+
+        $this->assertSame(WorkStatus::Stopped, $this->progressOf($child)->status);
+        $this->assertSame($label, $this->progressOf($child)->label());
+        $this->assertSame(WorkStatus::Stopped, $this->standingOf($child));
+
+        $this->startTurn($child, $inboxId, 'second');
+
+        $this->assertSame(WorkStatus::Running, $this->progressOf($child)->status);
+    }
+
+    public function test_a_child_that_only_read_a_thank_you_stays_done(): void
+    {
+        Queue::fake();
+
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $first = $this->startTurn($child, $inboxId, 'first');
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Nine.'));
+        $this->finishTurn($first);
+        $this->travel(1)->minutes();
+        $this->asActor($parent, fn (): string => $this->write($inboxId, 'Thanks.'));
+
+        $second = $this->startTurn($child, $inboxId, 'second');
+        $this->recordTool($second, HookType::ToolRequested, ToolType::Journal, '1');
+        $this->finishTurn($second);
+
+        $this->assertSame(WorkStatus::Finished, $this->progressOf($child)->status);
+        $this->assertSame('Nine.', $this->progressOf($child)->result->get());
+        $this->assertSame(WorkStatus::Finished, $this->standingOf($child));
+    }
+
+    public function test_a_child_that_worked_on_a_later_message_and_wrote_nothing_has_no_report(): void
+    {
+        Queue::fake();
+
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $first = $this->startTurn($child, $inboxId, 'first');
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Nine.'));
+        $this->finishTurn($first);
+        $this->travel(1)->minutes();
+        $this->asActor($parent, fn (): string => $this->write($inboxId, 'Count the plums.'));
+
+        $second = $this->startTurn($child, $inboxId, 'second');
+        $this->recordTool($second, HookType::ToolRequested, ToolType::Shell, '1');
+        $this->finishTurn($second);
+
+        $this->assertSame(WorkStatus::Stopped, $this->progressOf($child)->status);
+        $this->assertSame(
+            __('agents.work_status.label.stopped_because', ['reason' => __('agents.work_status.reason.no_report')]),
+            $this->progressOf($child)->label(),
+        );
+    }
+
+    public function test_thanked_and_cut_short_children_are_read_at_once(): void
+    {
+        Queue::fake();
+
+        $reader = $this->app->make(WorkProgressReader::class);
+        $children = [];
+
+        $queriesOf = function (int $count) use (&$children, $reader): int {
+            while (count($children) < 2 * $count) {
+                $children[] = $this->thankedChild('thanked-'.count($children))->id;
+                $children[] = $this->cutShortChild('cut-'.count($children))->id;
+            }
+
+            $agents = Agent::query()->whereKey($children)->get();
+            $queries = 0;
+
+            DB::listen(static function () use (&$queries): void {
+                $queries++;
+            });
+
+            $progress = $reader->progressOf($agents);
+            $statuses = array_count_values(array_map(self::statusValueOf(...), $progress));
+
+            $this->assertSame([WorkStatus::Finished->value => $count, WorkStatus::Stopped->value => $count], $statuses);
+
+            return $queries;
+        };
+
+        $this->assertSame($queriesOf(1), $queriesOf(3));
+    }
+
+    /**
+     * The value of the status of the progress.
+     */
+    private static function statusValueOf(WorkProgress $progress): string
+    {
+        return $progress->status->value;
+    }
+
+    /**
+     * A child that reported, was thanked and only read that.
+     */
+    private function thankedChild(string $token): AgentResource
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $first = $this->startTurn($child, $inboxId, $token.'-first');
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Nine.'));
+        $this->finishTurn($first);
+        $this->travel(1)->minutes();
+        $this->asActor($parent, fn (): string => $this->write($inboxId, 'Thanks.'));
+        $this->finishTurn($this->startTurn($child, $inboxId, $token.'-second'));
+
+        return $child;
+    }
+
+    /**
+     * A child that wrote halfway and whose turn ended before its stop.
+     */
+    private function cutShortChild(string $token): AgentResource
+    {
+        [, $child, $inboxId] = $this->assignedFamily();
+        $run = $this->startTurn($child, $inboxId, $token);
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Halfway.'));
+        $this->dispatch(new EndDriverRunCommand($run));
+
+        return $child;
+    }
+
+    /**
+     * Opens a turn of the child in the inbox that received its prompt, and gives the run's id.
+     */
+    private function startTurn(AgentResource $child, string $inboxId, string $token): string
+    {
+        $hash = DriverRun::hashOf($token);
+        $command = new CreateDriverRunCommand($child->actorId(), $inboxId, $hash, AppServerDriver::class);
+        $run = $this->dispatch($command);
+        $call = HookCall::ofHookType(HookType::PromptSubmitted);
+
+        $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
+
+        return $run->id;
+    }
+
+    /**
+     * Ends the turn as its driver does when it came to its stop.
+     */
+    private function finishTurn(string $runId): void
+    {
+        $call = HookCall::ofHookType(HookType::StopRequested);
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        $this->dispatch(new EndDriverRunCommand($runId));
+    }
+
+    /**
+     * Stops the turn as a stop of the agent above does, after which its driver ends it.
+     */
+    private function stopFromAbove(string $runId): void
+    {
+        $this->dispatch(new StopDriverRunCommand($runId, StoppedWork::Paused));
+        $this->dispatch(new EndDriverRunCommand($runId));
+    }
+
+    /**
+     * The status of the child as a list reads it.
+     */
+    private function standingOf(AgentResource $child): WorkStatus
+    {
+        $standings = $this->app->make(WorkStandings::class);
+
+        $filters = AgentFilters::all()->only($child->id);
+
+        return $this->domain(AgentsApi::class)->findMany($filters, $standings)->sole()->status;
     }
 
     public function test_a_child_on_the_users_machine_goes_from_waiting_straight_to_work(): void

@@ -27,6 +27,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\WorkStandings;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -133,7 +134,8 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->assertSame(IconStatus::Working->value, $busy['iconStatus']);
         $this->assertFalse($busy['mark']['isDashed']);
         $this->assertSame(WorkStatus::Running->value, $busy['group']['key']);
-        $this->assertSame(WorkStatus::Finished->label(), $done['line']);
+        // The line of a done child is how its result begins.
+        $this->assertSame('two', $done['line']);
         $this->assertSame(IconStatus::Done->value, $done['iconStatus']);
         $this->assertSame(WorkStatus::Finished->value, $done['group']['key']);
         $this->assertTrue($done['group']['isFolded']);
@@ -185,6 +187,30 @@ final class StartedAgentsCardTest extends EngineTestCase
         $this->assertSame(IconStatus::Resting->value, $waiting['iconStatus']);
         $this->assertSame(__('agents.work_status.wait.process'), $waiting['line']);
         $this->assertFalse($this->badgeIn($chat->id, StartedAgentsCard::class)['needsViewer']);
+    }
+
+    public function test_a_done_child_shows_how_its_result_begins(): void
+    {
+        Queue::fake();
+
+        $actor = $this->actor();
+        $host = $this->host();
+        $child = $this->agentOn($host->accountId);
+        $chat = $this->openInbox('Talk', [$actor, $host]);
+        $work = $this->openInbox('Routes', [$host, $child]);
+        $subject = InboxSubject::of($chat->id);
+        $data = AssignmentReceiptData::new($subject, hash('sha256', 'request'), hash('sha256', 'Read the routes.'));
+        $command = new AssignAgentCommand($host->id, $child->id, $work->id, 'Read the routes.', $data);
+
+        $this->asActor($host, fn () => $this->dispatch($command));
+        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send(
+            $work->id,
+            "**Two routes** are unguarded.\n\nBoth are listed below.",
+        ));
+
+        [$done] = $this->cardIn($chat->id, StartedAgentsCard::class)['items']['items'];
+
+        $this->assertSame('Two routes are unguarded.', $done['line']);
     }
 
     public function test_a_child_whose_session_ended_first_is_interrupted(): void

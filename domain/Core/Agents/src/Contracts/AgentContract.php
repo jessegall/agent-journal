@@ -72,11 +72,6 @@ interface AgentContract extends Actor, ApiRecord
     public DriverModel $model { get; }
 
     /**
-     * What a screen calls the model it works on: with the version once its driver said it, else the chosen model.
-     */
-    public function modelLabel(): string;
-
-    /**
      * The model its driver last said it works on, by the driver's name of it; none while it said none.
      *
      * @var Option<string>
@@ -129,6 +124,20 @@ interface AgentContract extends Actor, ApiRecord
     public Option $usedChoice { get; }
 
     /**
+     * What the agent goes on with once its program starts again; none when nothing was chosen while it was open.
+     *
+     * @var Option<UsedChoiceData>
+     */
+    public Option $nextChoice { get; }
+
+    /**
+     * What the agent had before the choice it now runs on, until a turn ran on that; none otherwise.
+     *
+     * @var Option<UsedChoiceData>
+     */
+    public Option $previousChoice { get; }
+
+    /**
      * Whether its driver started it as a child agent of its own, outside the journal.
      */
     public bool $isNative { get; }
@@ -159,6 +168,11 @@ interface AgentContract extends Actor, ApiRecord
      * Whether it is shown as taking none of its news.
      */
     public bool $isNewsUntaken { get; }
+
+    /**
+     * What a screen calls the model it works on: with the version once its driver reported it, else the chosen model.
+     */
+    public function modelLabel(): string;
 
     /**
      * Whether a page offers its model and effort to choose: not for a child agent of a driver, nor for a driver that

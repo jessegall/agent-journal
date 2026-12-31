@@ -60,6 +60,8 @@ final class UpdateStatus extends JournalDto
      * @param  Option<CarbonImmutable>  $requested
      * @param  Option<ExtensionRun>  $extension  the run for an extension, which is no update of the journal
      * @param  Option<CarbonImmutable>  $stepped  when the step began
+     * @param  bool  $waitsForAgents  whether the update waits until no agent works, so no new turn may start
+     * @param  Option<CarbonImmutable>  $updated  when the journal was last updated
      */
     public function __construct(
         public readonly Option $installed,
@@ -74,6 +76,8 @@ final class UpdateStatus extends JournalDto
         public readonly Option $requested,
         public readonly Option $extension = new None(),
         public readonly Option $stepped = new None(),
+        public readonly bool $waitsForAgents = false,
+        public readonly Option $updated = new None(),
     ) {}
 
     /**
@@ -117,6 +121,11 @@ final class UpdateStatus extends JournalDto
         $heartbeat = Option::fromArraysValue($values, 'beat')->flatMap(self::timeOf(...));
         $steppedBefore = Option::fromArraysValue($values, 'stepped')->flatMap(self::timeOf(...));
         $stepped = $requested->isDefined() ? new None() : $steppedBefore;
+        $updated = Option::fromArraysValue($values, 'updated')->flatMap(self::timeOf(...));
+
+        if ($updated->isEmpty() && $result->select(UpdateResult::Updated)->isDefined() && ! isset($values['change'])) {
+            $updated = $finished;
+        }
 
         return new self(
             $installed,
@@ -131,6 +140,8 @@ final class UpdateStatus extends JournalDto
             $requested,
             self::extensionRun($requested, $values),
             $stepped,
+            $requested->isEmpty() && Option::fromArraysValue($values, 'holds')->select(self::RUNNING)->isDefined(),
+            $updated,
         );
     }
 
@@ -176,7 +187,7 @@ final class UpdateStatus extends JournalDto
     }
 
     /**
-     * Whether the run keeps agents from starting turns: an update of the journal, or the switch-over of an extension.
+     * Whether the run shows as holding the journal: an update of it, or the switch-over of an extension.
      */
     public function isHoldingWork(CarbonImmutable $now): bool
     {
@@ -187,6 +198,18 @@ final class UpdateStatus extends JournalDto
         $step = $this->extension->flatMap(static fn (ExtensionRun $run): Option => $run->step);
 
         return $this->extension->isEmpty() || $step->select(ExtensionStep::Switch)->isDefined();
+    }
+
+    /**
+     * Whether no turn may start: an update of the journal waits for agents to end, or an extension switches over.
+     */
+    public function isHoldingTurns(CarbonImmutable $now): bool
+    {
+        if ($this->extension->isEmpty()) {
+            return $this->waitsForAgents && $this->isUpdating($now);
+        }
+
+        return $this->isHoldingWork($now);
     }
 
     /**

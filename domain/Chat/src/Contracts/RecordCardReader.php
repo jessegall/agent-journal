@@ -19,7 +19,7 @@ interface RecordCardReader
     /**
      * The most references read at once; those after it are left out.
      */
-    public const int MOST_RECORDS = 50;
+    public const int RECORD_LIMIT = 50;
 
     /**
      * The cards in the order of the references; a record that is gone, unseen or without a card for pages has none.

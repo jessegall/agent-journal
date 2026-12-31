@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import BaseButton from "@components/button/BaseButton.vue";
-import Icon from "@components/icon/Icon.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
 import { useHostedActions } from "@shared/usePageActions";
 import type { PageActionData } from "@/generated/types/core";
 
@@ -30,17 +29,12 @@ function press(): void {
 </script>
 
 <template>
-    <BaseButton
-        class="flex min-h-15 w-full items-center gap-3 border-b border-line text-left hover:bg-hover"
-        :disabled="Boolean(action.disabledReason)"
-        :title="action.disabledReason ?? undefined"
+    <SettingsItem
+        :title="name"
+        :line="line"
+        is-button
+        :disabled-reason="action.disabledReason"
         data-extension-uninstall
-        @click="press"
-    >
-        <span class="min-w-0 flex-1">
-            <b class="block text-body font-medium text-text">{{ name }}</b>
-            <span class="block text-field text-text-3">{{ line }}</span>
-        </span>
-        <Icon name="chevron" :size="14" class="flex-none text-text-3" />
-    </BaseButton>
+        @press="press"
+    />
 </template>

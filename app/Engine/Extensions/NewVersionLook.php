@@ -79,6 +79,8 @@ final readonly class NewVersionLook
     /**
      * The highest release, or what is installed when that is no lower; none for a repository without releases.
      *
+     * @param  RepositoryRefs  $refs
+     * @param  ExtensionVersion  $installed
      * @return Option<RepositoryVersion>
      */
     private static function newestRelease(RepositoryRefs $refs, ExtensionVersion $installed): Option
@@ -99,6 +101,7 @@ final readonly class NewVersionLook
     }
 
     /**
+     * @param  RepositoryRefs  $refs
      * @return RepositoryVersion
      */
     private static function commitAsVersion(RepositoryRefs $refs): RepositoryVersion

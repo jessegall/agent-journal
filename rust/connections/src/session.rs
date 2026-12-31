@@ -28,6 +28,9 @@ pub(crate) const MOST_ORDER_REPLY_BYTES: usize = 4096;
 /// How long an unknown machine has for its one answer.
 const ENROLL_PATIENCE: Duration = Duration::from_secs(5);
 
+/// How long a known machine has to say who it is, both questions together.
+const HELLO_PATIENCE: Duration = Duration::from_secs(5);
+
 /// Serves the connection until it ends, and takes it out of what is open.
 pub(crate) async fn serve<J: Journal, L: Link>(
     service: Arc<Connections<J>>,
@@ -131,11 +134,14 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
             Standing::Closed => return,
         };
 
-        let Some(hello) = self.hello().await else { return };
+        let Some(turn) = self.service.hub.ask_who(&self.key) else { return };
+        let Ok(Some(hello)) = tokio::time::timeout(HELLO_PATIENCE, self.hello()).await else { return };
+        let heard_at = now();
         let claim = self.claim(&machine, &hello).await;
 
         // Only now it no longer counts among those that have not shown who they are.
         drop(pass);
+        drop(turn);
 
         match claim {
             Claim::First => {}
@@ -150,19 +156,26 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
         let speaks_it = Release::built().is_ok_and(|release| hello.protocol <= release.protocol);
         let has_yes = hello.meeting.is_some();
 
-        self.service.post(Report::Connected {
+        let stored = self.service.post(Report::Connected {
             machine: machine.clone(),
             door: self.arrival.door.as_str(),
             caller: self.arrival.caller.to_string(),
             hello,
+            heard_at,
         });
 
         if !has_yes && !self.wait_for_confirmation(orders).await {
             return;
         }
 
+        // PHP stores what the machine said of itself before its first event, so the older of the two never comes last.
+        let events = async {
+            stored.await.ok();
+            self.follow(&machine, speaks_it).await;
+        };
+
         tokio::select! {
-            () = self.follow(&machine, speaks_it) => {}
+            () = events => {}
             () = self.obey(orders) => {}
         }
     }
@@ -301,8 +314,10 @@ impl<J: Journal, L: Link> Talk<'_, J, L> {
                 continue;
             }
 
+            let heard_at = now();
+
             self.service.wait_for_room(machine).await;
-            self.service.deliver(&Report::Event { machine: machine.clone(), event }).await;
+            self.service.deliver(&Report::Event { machine: machine.clone(), event, heard_at }).await;
             self.service.told_room(machine, number);
         }
     }

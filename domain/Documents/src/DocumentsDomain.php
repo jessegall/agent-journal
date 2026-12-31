@@ -44,6 +44,7 @@ use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Support\HandedInReports;
 use Domain\Tags\TagsDomain;
 use Override;
 
@@ -87,6 +88,7 @@ use Override;
         CreatedDocumentMark::class,
         ChatDocumentSource::class,
         DocumentPanelItemSource::class,
+        HandedInReports::class,
     ],
 )]
 final readonly class DocumentsDomain implements Domain

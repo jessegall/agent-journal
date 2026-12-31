@@ -1,6 +1,6 @@
 {
     "key": "install-guide",
-    "title": "Install Docker yourself",
+    "title": "Install Docker manually",
     "sections": [
         {
             "type": "header",
@@ -283,5 +283,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

@@ -6,7 +6,12 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\States\Enums\HookType;
@@ -115,6 +120,27 @@ final class ShowAgentTurnTest extends EngineTestCase
             ChatAgentTurnShown::class,
             static fn (ChatAgentTurnShown $shown): bool => str_starts_with($shown->turn->stop->get()->url, '/actions/'),
         );
+    }
+
+    public function test_the_turn_offers_no_stop_while_the_agent_stands_still_for_a_compaction(): void
+    {
+        $agent = $this->newActor();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+        $runId = $this->startChatRun($agent, $chatId);
+
+        Event::fake([ChatAgentTurnShown::class]);
+
+        foreach (['PreCompact', 'PostCompact'] as $event) {
+            $call = new HookCall($event, [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+
+            $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        }
+
+        $turns = Event::dispatched(ChatAgentTurnShown::class)->map(static fn (array $sent) => $sent[0]->turn);
+
+        $this->assertTrue($turns->first()->stop->isEmpty());
+        $this->assertFalse($turns->first()->isOver());
+        $this->assertTrue($turns->last()->stop->isDefined());
     }
 
     public function test_a_native_child_does_not_refresh_its_hosts_turn_when_the_turn_is_unchanged(): void

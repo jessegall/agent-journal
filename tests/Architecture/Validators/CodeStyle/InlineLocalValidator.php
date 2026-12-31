@@ -39,6 +39,7 @@ use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\NameStart;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -61,7 +62,9 @@ final readonly class InlineLocalValidator extends CodeValidator
     /**
      * The methods that read one record: the finds of a query, and the record of a request.
      */
-    private const string RECORD_READ = '/^(find|first|option|record$)/';
+    private const array RECORD_READ_STARTS = ['find', 'first', 'option'];
+
+    private const string RECORD_READ = 'record';
 
     private const array COMPARISON_METHODS = ['is', 'isNot', 'isOneOf', 'isNotOneOf'];
 
@@ -319,7 +322,12 @@ final readonly class InlineLocalValidator extends CodeValidator
     {
         $isCall = ($node instanceof MethodCall || $node instanceof StaticCall) && $node->name instanceof Identifier;
 
-        return $isCall && self::regexMatch(self::RECORD_READ, $node->name->name) === 1;
+        return $isCall && self::readsRecordByName($node->name->name);
+    }
+
+    private static function readsRecordByName(string $name): bool
+    {
+        return NameStart::isAnyOf($name, self::RECORD_READ_STARTS) || $name === self::RECORD_READ;
     }
 
     /**
@@ -504,7 +512,7 @@ final readonly class InlineLocalValidator extends CodeValidator
      */
     private static function usesOf(array $statements, string $name): int
     {
-        $uses = NodeIndex::find($statements, self::isVariable(?, $name));
+        $uses = NodeIndex::findOfTypes($statements, [Node\Expr\Variable::class], self::isVariable(?, $name));
 
         return count($uses);
     }

@@ -23,10 +23,12 @@ withDefaults(
     defineProps<{
         title?: string;
         closeLabel?: string;
+        keepsBar?: boolean;
     }>(),
     {
         title: undefined,
         closeLabel: undefined,
+        keepsBar: false,
     },
 );
 
@@ -105,6 +107,7 @@ function openingLeft(): number {
                 <GhostButton @click="close">{{ closeLabel }}</GhostButton>
             </template>
             <template v-if="isRead"><slot name="actions" /></template>
+            <div v-else-if="keepsBar" class="min-h-8" data-bar-held />
         </template>
     </Dialog>
 </template>

@@ -2,8 +2,8 @@
 
 exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > a process that passed 1`] = `
 "article [overflow-clip relative] data-record-card=""
-  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
-    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-[calc(var(--card-edge,0.75rem)-0.5rem)] bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-[calc(var(--card-edge,1rem)-0.5rem)] sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-(--card-edge,0.75rem) pr-2 py-1.5 relative text-small text-text-3]
       button [absolute cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus inset-0] aria-controls="id" aria-expanded="false" aria-label="Test: npm run build, Passed" data-control="id" data-parent-menu="" data-record-card-toggle="" type="button"
       svg [duration-(--duration-pop) ease-journal motion-reduce:transition-none pointer-events-none shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
         path [] d="M6 3.5 10.5 8 6 12.5"
@@ -30,8 +30,8 @@ exports[`the card of a record in the chat and in its dock > is drawn the same as
 
 exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > a process that runs 1`] = `
 "article [overflow-clip relative] data-record-card=""
-  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
-    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-[calc(var(--card-edge,0.75rem)-0.5rem)] bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-[calc(var(--card-edge,1rem)-0.5rem)] sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-(--card-edge,0.75rem) pr-2 py-1.5 relative text-small text-text-3]
       button [absolute cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus inset-0] aria-controls="id" aria-expanded="false" aria-label="Test: npm run build, Running" data-control="id" data-parent-menu="" data-record-card-toggle="" type="button"
       svg [duration-(--duration-pop) ease-journal motion-reduce:transition-none pointer-events-none shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
         path [] d="M6 3.5 10.5 8 6 12.5"
@@ -63,8 +63,8 @@ exports[`the card of a record in the chat and in its dock > is drawn the same as
 
 exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > a process that runs, open 1`] = `
 "article [overflow-clip relative] data-card-open="true" data-record-card=""
-  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
-    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-[calc(var(--card-edge,0.75rem)-0.5rem)] bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-[calc(var(--card-edge,1rem)-0.5rem)] sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-(--card-edge,0.75rem) pr-2 py-1.5 relative text-small text-text-3]
       button [absolute cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus inset-0] aria-controls="id" aria-expanded="true" aria-label="Test: npm run build, Running" data-control="id" data-parent-menu="" data-record-card-toggle="" type="button"
       svg [duration-(--duration-pop) ease-journal motion-reduce:transition-none pointer-events-none rotate-90 shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
         path [] d="M6 3.5 10.5 8 6 12.5"
@@ -96,8 +96,8 @@ exports[`the card of a record in the chat and in its dock > is drawn the same as
 
 exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > a record that waits, without a body 1`] = `
 "article [overflow-clip relative] data-record-card=""
-  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
-    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-[calc(var(--card-edge,0.75rem)-0.5rem)] bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-[calc(var(--card-edge,1rem)-0.5rem)] sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-(--card-edge,0.75rem) pr-2 py-1.5 relative text-small text-text-3]
       svg [duration-(--duration-pop) ease-journal invisible motion-reduce:transition-none pointer-events-none shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
         path [] d="M6 3.5 10.5 8 6 12.5"
       span [inline-flex pointer-events-none]
@@ -119,8 +119,8 @@ exports[`the card of a record in the chat and in its dock > is drawn the same as
 
 exports[`the card of a record in the chat and in its dock > is drawn the same as ever, closed and open, in every state > in a window 1`] = `
 "article [flex flex-col min-h-full overflow-clip relative] data-card-open="true" data-card-window="true" data-record-card=""
-  div [@max-[480px]:min-h-11 @max-[480px]:pr-1 bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-2 sticky top-0 z-1]
-    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-3 pr-2 py-1.5 relative text-small text-text-3]
+  div [@max-[480px]:min-h-11 @max-[480px]:pr-[calc(var(--card-edge,0.75rem)-0.5rem)] bg-(--card-ground,var(--bg-2)) flex gap-0.5 items-start min-h-9 pr-[calc(var(--card-edge,1rem)-0.5rem)] sticky top-0 z-1]
+    div [@max-[480px]:min-h-11 flex flex-1 gap-2 items-center min-h-9 min-w-0 pl-(--card-edge,0.75rem) pr-2 py-1.5 relative text-small text-text-3]
       button [absolute cursor-pointer focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus inset-0] aria-controls="id" aria-expanded="true" aria-label="Test: npm run build, Passed" data-control="id" data-parent-menu="" data-record-card-toggle="" type="button"
       svg [duration-(--duration-pop) ease-journal motion-reduce:transition-none pointer-events-none rotate-90 shrink-0 transition-transform] aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" stroke="currentColor" style="width: 12px; height: 12px;" viewBox="0 0 16 16"
         path [] d="M6 3.5 10.5 8 6 12.5"

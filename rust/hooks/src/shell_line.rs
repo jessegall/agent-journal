@@ -11,7 +11,7 @@ use shell::{Action, Actions, Dialect, LearnedShapes, LineClassification, Rules, 
 use tokio::sync::RwLock;
 use tokio::time::Instant;
 
-use crate::changes::{Changes, named_files};
+use crate::changes::{Changes, RunsOn, named_files};
 use crate::databases::SHELL;
 use crate::endings::ends_unnamed_programs;
 use crate::environment::prints_environment;
@@ -86,6 +86,8 @@ pub struct LineAnswer {
     pub fault: Option<LineFault>,
     /// What it does to the files that stay.
     pub changes: Changes,
+    /// The same for an agent in its own container, which may send its own program what it likes.
+    pub changes_in_container: Changes,
     /// How it runs when no rule refuses it.
     pub running: RunningLine,
 }
@@ -101,6 +103,16 @@ pub enum LineFault {
     EndsPrograms,
     /// It prints the environment of a program, where the key of a run stands.
     ReadsEnvironment,
+}
+
+impl LineAnswer {
+    /// What it does to the files that stay, where the agent runs.
+    pub const fn changes_on(&self, runs_on: RunsOn) -> Changes {
+        match runs_on {
+            RunsOn::Machine => self.changes,
+            RunsOn::Container => self.changes_in_container,
+        }
+    }
 }
 
 /// A line that runs.
@@ -142,7 +154,8 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running<'_>) -
     let does = learned.complete(&line, rules.classify(&line));
 
     let is_read_only = rules.proves_reading(&line, &does, Dialect::Bash);
-    let changes = Changes::of(rules, &line, &does, learned);
+    let changes = Changes::of(rules, &line, &does, learned, RunsOn::Machine);
+    let changes_in_container = Changes::of(rules, &line, &does, learned, RunsOn::Container);
     let follows = running
         .follows_in
         .filter(|_| changes != Changes::None)
@@ -160,7 +173,7 @@ pub fn answer_to(command: &str, learned: &LearnedShapes, running: Running<'_>) -
 
     let fault = fault_of(rules, &line, &does);
 
-    Some(LineAnswer { fault, changes, running: answer })
+    Some(LineAnswer { fault, changes, changes_in_container, running: answer })
 }
 
 /// What becomes of the command of a process, which may wait and may run a test.
@@ -174,11 +187,12 @@ pub fn answer_to_process(command: &str, learned: &LearnedShapes) -> Option<LineA
     } else {
         ends_unnamed_programs(rules, &line).then_some(LineFault::EndsPrograms)
     };
-    let changes = Changes::of(rules, &line, &does, learned);
+    let changes = Changes::of(rules, &line, &does, learned, RunsOn::Machine);
+    let changes_in_container = Changes::of(rules, &line, &does, learned, RunsOn::Container);
     let is_read_only = rules.proves_reading(&line, &does, Dialect::Bash);
     let running = RunningLine { is_read_only, ..RunningLine::default() };
 
-    Some(LineAnswer { fault, changes, running })
+    Some(LineAnswer { fault, changes, changes_in_container, running })
 }
 
 /// The first thing that speaks against the line.

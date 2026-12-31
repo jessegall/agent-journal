@@ -6,16 +6,22 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Events\AccountListEvent;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Attributes\ChangedBy;
+use Domain\Chat\Support\AgentAccountReader;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * An account a new chat's agent may run on: its name, its provider's mark, and the models and efforts it offers, the
- * defaults first.
+ * An account an agent may run on: its name, its provider's mark, and the models and efforts it offers, the defaults first.
  */
 #[TypeScript]
 #[ChangedBy(AccountListEvent::class)]
@@ -29,6 +35,9 @@ final class AgentAccountChoiceData extends JournalData
      * @param  list<AgentChoiceData>  $models
      * @param  list<AgentChoiceData>  $efforts  from the lowest to the highest
      * @param  string  $defaultEffort  the effort a new chat starts on
+     * @param  Option<string>  $usage  how much of its fullest limit is used; none when no limit was reported
+     * @param  Option<string>  $note  what the agent loses with this account, such as its session
+     * @param  Option<string>  $lockedBy  why the agent cannot go on with it where it works
      */
     public function __construct(
         #[Ulid]
@@ -41,6 +50,9 @@ final class AgentAccountChoiceData extends JournalData
         #[DataCollectionOf(AgentChoiceData::class)]
         public readonly array $efforts,
         public readonly string $defaultEffort,
+        public readonly Option $usage = new None(),
+        public readonly Option $note = new None(),
+        public readonly Option $lockedBy = new None(),
     ) {}
 
     /**
@@ -62,6 +74,50 @@ final class AgentAccountChoiceData extends JournalData
             $models,
             $efforts,
             $defaultEffort,
+            self::usageOf($account),
         );
+    }
+
+    /**
+     * The choice of an account for an agent that already works, with whether it takes up an earlier session there.
+     *
+     * @param  AgentContract  $agent
+     * @param  AccountContract  $account
+     * @param  list<class-string<Driver>>  $keptDrivers  the drivers the agent has a session on
+     * @return self
+     */
+    public static function forAgent(AgentContract $agent, AccountContract $account, array $keptDrivers = []): self
+    {
+        $provider = $agent->driver::provider();
+        $isOfOther = ! $account->provider instanceof $provider;
+        $isLocked = ! AgentAccountReader::canUse($agent, $account);
+
+        $isKept = $agent->driver::driverOn($account)
+            ->filter(in_array(?, $keptDrivers, true))
+            ->isDefined();
+
+        $noteKey = $isKept ? 'chat.agent_menu.earlier_session' : 'chat.agent_menu.new_session';
+
+        return clone(self::fromAccount($account), [
+            'label' => $account->isLocal ? __('chat.agent_menu.machine_sign_in') : $account->label,
+            'note' => Option::when($isOfOther, __($noteKey)),
+            'lockedBy' => Option::when($isLocked, __('chat.agent_menu.only_in_docker')),
+        ]);
+    }
+
+    /**
+     * How much of the fullest limit of the account that still counts is used.
+     *
+     * @param  AccountContract  $account
+     * @return Option<string>
+     */
+    private static function usageOf(AccountContract $account): Option
+    {
+        $percent = new Collection($account->usageLimits)
+            ->reject(static fn (UsageLimitData $limit): bool => $limit->isOver())
+            ->max('usedPercent');
+
+        return Option::fromValue($percent)
+            ->map(static fn (int $used): string => __('chat.agent_menu.used', ['percent' => $used]));
     }
 }

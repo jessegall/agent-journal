@@ -27,11 +27,13 @@ final readonly class SharedBuildFiles
         $shared = [];
 
         foreach (explode("\n", $dockerfile) as $line) {
-            if (Str::startsWith($line, self::LINE)) {
-                $path = trim(Str::after($line, self::LINE));
-
-                $shared[self::FOLDER.$path] = base_path($path);
+            if (! Str::startsWith($line, self::LINE)) {
+                continue;
             }
+
+            $path = trim(Str::after($line, self::LINE));
+
+            $shared[self::FOLDER.$path] = base_path($path);
         }
 
         return $shared;

@@ -31,6 +31,6 @@ final class OpenTaskAtTime implements Job, ShouldQueue
     {
         $line = __('tasks.waits.time_came');
 
-        $commands->dispatch(new MeetTaskWaitsCommand(TaskWaitTypes::TIME, $this->waitId, $line));
+        $commands->dispatch(new MeetTaskWaitsCommand(TaskWaitTypes::TIME, [$this->waitId], $line));
     }
 }

@@ -4,7 +4,6 @@ import TabPanel from "@components/tabs/TabPanel.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { PluginRunReviewData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import FindingReview from "./FindingReview.vue";
 
 /**
  * The findings of a check with its review by an agent in a tab beside them; only the findings while nobody asked for a
@@ -15,11 +14,11 @@ import FindingReview from "./FindingReview.vue";
 
 const props = defineProps<{
     review: PluginRunReviewData | null;
-    pending: boolean;
 }>();
 
-const emit = defineEmits<{
-    stop: [href: string];
+defineSlots<{
+    default: () => unknown;
+    review: (props: { review: PluginRunReviewData }) => unknown;
 }>();
 
 const TABS = [
@@ -50,9 +49,7 @@ watch(
         >
             <template #panels>
                 <TabPanel value="findings" class="flex flex-1 flex-col pt-3 sm:pt-4"><slot /></TabPanel>
-                <TabPanel value="review">
-                    <FindingReview :review="review" :pending="pending" @stop="emit('stop', $event)" />
-                </TabPanel>
+                <TabPanel value="review"><slot name="review" :review="review" /></TabPanel>
             </template>
         </Tabs>
     </template>

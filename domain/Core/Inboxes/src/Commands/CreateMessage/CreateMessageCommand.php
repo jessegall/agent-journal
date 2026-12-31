@@ -42,6 +42,7 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the message opens
      * @param  Option<string>  $deliveryCallId  the driver's id of that tool call, while its hook is not recorded yet
      * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
+     * @param  list<string>  $workSubjects  what whoever it is written for worked for
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -57,6 +58,7 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
         public Option $deliveryRequestId = new None(),
         public Option $bulkId = new None(),
         public bool $isNarration = false,
+        public array $workSubjects = [],
         public Option $writtenForActorId = new None(),
         public Option $deliveryCallId = new None(),
     ) {}

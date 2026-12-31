@@ -84,6 +84,28 @@
                 ]
             }
         ],
+        "PreCompact": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __HOOK__ claude PreCompact",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "PostCompact": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "sh __HOOK__ claude PostCompact",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
         "SubagentStart": [
             {
                 "hooks": [

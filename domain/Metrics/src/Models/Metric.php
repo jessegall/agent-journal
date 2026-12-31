@@ -415,7 +415,7 @@ final class Metric extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public function changesOf(array $pointIds, int $limit): Collection
     {
-        return $this->corrections()->ofPoints($pointIds)->latest('created_at')->latest('id')->limit($limit)->get();
+        return $this->corrections()->forPoints($pointIds)->latest('created_at')->latest('id')->limit($limit)->get();
     }
 
     /**

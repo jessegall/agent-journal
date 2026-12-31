@@ -34,7 +34,7 @@ The journal enforces the list of a chat. A **fine-grained token** is limited by 
 - **Choose it** for client work, for an account that reaches much more than you need here, or when others use this journal too.
 - **Use GitHub on your machine or a classic token** if you often add repositories: with a limited token you have to change it on GitHub for each new one.
 
-Go to **New integration**, **GitHub**, **Personal access token** and press **Create a limited token at GitHub**. The permissions are already filled in there. Choose **Only select repositories**, make the token and paste it. The page of the account then shows **Limited at GitHub** and when the token expires.
+Go to **Add integration**, **GitHub**, **Personal access token** and press **Create a limited token on GitHub**. The permissions are already filled in there. Choose **Only select repositories**, create the token and paste it. The page of the account then shows **Limited on GitHub** and when the token expires.
 
 ## GitLab
 

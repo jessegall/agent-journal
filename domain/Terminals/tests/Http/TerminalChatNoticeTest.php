@@ -419,6 +419,7 @@ final class TerminalChatNoticeTest extends EngineTestCase
         $this->assertTrue($offered->command->isDefined());
         $this->assertTrue($offered->blocker->isEmpty());
         $this->assertFalse($offered->isBusy);
+        $this->assertSame(__('terminals.chat_notice.choice_title'), $offered->choice->get()->title);
 
         $this->dispatch(new ContinueTerminalChatHeadlessCommand($chat->id));
 

@@ -14,6 +14,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -78,6 +79,39 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
             static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $inbox->id,
         );
 
+        Queue::assertPushed(ReplyToMessage::class, 2);
+    }
+
+    public function test_a_server_left_running_holds_back_no_turn(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('start')->andReturnTrue();
+
+        $this->asActor($agent, function () use ($agent): void {
+            $this->workInRun($agent, 'x');
+
+            $data = CreateBackgroundProcessData::new('page', 'npm start', ProcessType::Server);
+
+            $this->dispatch(new CreateBackgroundProcessCommand($data));
+        });
+
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $message = $inboxes->send($inbox->id, 'Run the tests');
+
+        $this->app->make(ReplyAfterCommandsEnded::class)->handle($this->endOf($agent));
+
+        Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $job): bool => $job->messageId === $message->id,
+        );
         Queue::assertPushed(ReplyToMessage::class, 2);
     }
 

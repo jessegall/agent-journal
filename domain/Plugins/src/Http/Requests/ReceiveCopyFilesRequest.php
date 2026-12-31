@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Requests;
 
-use App\Engine\Shell\Contracts\ShellSegmentReader;
 use Domain\Plugins\Exceptions\FolderFilesRefused;
+use Domain\Plugins\Http\Requests\Concerns\ReadsSendingProcess;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -15,17 +15,16 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ReceiveCopyFilesRequest extends PluginRequest
 {
+    use ReadsSendingProcess;
+
     /**
      * The id of the process that sends the files; refused unless it runs now with the key and the address names it.
      */
     public function processId(): string
     {
-        $processId = (string) $this->getUser();
+        $processId = $this->sendingProcessId();
 
-        $sender = $this->makeApi(ShellSegmentReader::class)
-            ->actorWithProcessToken($processId, (string) $this->getPassword());
-
-        if ($sender->isEmpty() || $processId !== (string) $this->route('copy')) {
+        if ($processId !== (string) $this->route('copy')) {
             throw FolderFilesRefused::unknownKey();
         }
 

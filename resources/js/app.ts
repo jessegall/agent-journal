@@ -32,6 +32,7 @@ import { pressedControlRegistry } from "@/framework/pressedControls";
 import { MaintenanceWaitMiddleware } from "@/framework/maintenanceWait";
 import { PagelessAnswerMiddleware } from "@/framework/pagelessAnswers";
 import { versionReloader } from "@/framework/versionReloader";
+import { scrollKeeper } from "@/framework/scrollKeeper";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 
 // The colours of the packages, after the journal's own, so those of a package count.
@@ -52,6 +53,7 @@ historyClaimRegistry.watchHistory();
 followWrittenLinks();
 nameTimeZone();
 versionReloader.watchTyping();
+scrollKeeper.start();
 
 const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware()] : [];
 
@@ -66,7 +68,7 @@ if (isOverlayFrame()) startOverlayFrame();
 
 // Everything that changes how Inertia's router works, each a small class of its own.
 useRouterMiddleware([
-    // First, so nothing an example would change reaches the others.
+    // Ahead of the others, so nothing an example would change reaches them.
     new ExampleHoldMiddleware(),
     // Before the others get a visit, as one into the frame over the page is none of this page.
     new OverlayMiddleware(),

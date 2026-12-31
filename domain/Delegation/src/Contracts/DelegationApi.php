@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Delegation;
 use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Delegation\Enums\DispatchPlace;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -31,6 +32,9 @@ interface DelegationApi extends DomainApi
      * @param  Option<string>  $task  the task it gets; none for work that is no task
      * @param  Option<string>  $requestKey  the key under which the same request gives the same child agent; none for one
      *                                      that always starts another
+     * @param  Option<DispatchPlace>  $startsIn  Docker to start it on the image of the profile or the default one, also
+     *                                           when its parent works on a machine of the user; none for where the
+     *                                           parent works
      * @return DispatchedAgentData
      */
     public function dispatchAgent(
@@ -41,6 +45,7 @@ interface DelegationApi extends DomainApi
         Option $effort = new None(),
         Option $task = new None(),
         Option $requestKey = new None(),
+        Option $startsIn = new None(),
     ): DispatchedAgentData;
 
     /**
@@ -54,6 +59,9 @@ interface DelegationApi extends DomainApi
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
      * @param  Option<string>  $task
+     * @param  Option<DispatchPlace>  $startsIn
+     * @param  Option<string>  $project  the id of the project it works in; none for that of the parent
+     * @param  Option<string>  $commit  where its copy starts; none for where the parent stands
      * @return DispatchedAgentData
      */
     public function dispatchFor(
@@ -65,5 +73,8 @@ interface DelegationApi extends DomainApi
         Option $model = new None(),
         Option $effort = new None(),
         Option $task = new None(),
+        Option $startsIn = new None(),
+        Option $project = new None(),
+        Option $commit = new None(),
     ): DispatchedAgentData;
 }

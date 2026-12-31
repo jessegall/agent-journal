@@ -56,7 +56,7 @@ final readonly class SeenRecordCardReader implements RecordCardReader
      */
     private static function askedOf(array $records): array
     {
-        $first = array_slice($records, 0, self::MOST_RECORDS);
+        $first = array_slice($records, 0, self::RECORD_LIMIT);
         $byReference = [];
 
         foreach ($first as $record) {

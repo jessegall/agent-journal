@@ -51,6 +51,7 @@ use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Commands\TakeChosenAccount\TakeChosenAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
@@ -63,8 +64,8 @@ use Domain\Core\Agents\Dto\WorkWords;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\LookForUntakenNews;
-use Domain\Core\Agents\States\UntakenNewsState;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\States\UntakenNewsState;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
@@ -189,6 +190,11 @@ trait MakesAgentEvents
             $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, $data));
 
             yield 'an agent goes on with another account';
+
+            // One whose program stays open takes it once that starts again.
+            $this->dispatch(new TakeChosenAccountCommand($agent->id));
+
+            yield 'an agent takes the account that was chosen';
         }
     }
 

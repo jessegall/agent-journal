@@ -194,8 +194,10 @@ final readonly class TrailingNullScan extends CodeValidator
 
         $trailing = substr($code, $end, $site->getEndFilePos() - $end);
 
-        if (self::regexMatch('/^\s*,/', $trailing, $comma)) {
-            return $end + strlen($comma[0]);
+        $comma = ltrim($trailing);
+
+        if (str_starts_with($comma, ',')) {
+            return $end + strlen($trailing) - strlen($comma) + 1;
         }
 
         return $end;

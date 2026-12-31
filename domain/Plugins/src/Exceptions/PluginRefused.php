@@ -384,6 +384,19 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for moving a project back to an older release than it uses.
+     */
+    public static function older(string $version, string $current): self
+    {
+        $values = [
+            'version' => $version,
+            'current' => $current,
+        ];
+
+        return self::about($version, 'plugin.older_release', __('plugins.refused.older_release', $values));
+    }
+
+    /**
      * The refusal for an update to the release the project uses already.
      */
     public static function sameRelease(string $version): self

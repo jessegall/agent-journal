@@ -3,6 +3,7 @@
 //! It opens the way to one journal, which then asks and it answers. The way itself goes through [`Transport`].
 
 mod allowed;
+mod answers;
 mod clock;
 mod docker;
 mod files_mode;
@@ -26,6 +27,7 @@ pub mod sense;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub use allowed::{Allowed, amount_of};
+pub use answers::{Answers, BadAnswer};
 pub use clock::Clock;
 pub use docker::{DockerAt, watch_docker};
 pub use files_mode::{FolderFiles, QUIET};
@@ -34,7 +36,7 @@ pub use http_calls::HttpCalls;
 pub use keeper::{Enrolling, Keeper, PAUSE_FILE};
 pub use key::MachineKey;
 pub use proof::prove;
-pub use records::{Highest, Journal, Ledger, Update};
+pub use records::{Highest, Journal, Ledger, Owner, Update};
 pub use replace::{
     Against, Offer, PROGRAM_FILE, Prepared, Refused, Seals, Sigstore, Trial, keep_only, lead_to, prepare,
 };

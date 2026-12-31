@@ -39,6 +39,7 @@ use Domain\Core\Agents\Exceptions\AgentGone;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Exceptions\NoProviderAnswers;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\AnnounceHeldRestart;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurn;
 use Domain\Core\Agents\Jobs\TryTurnAgain;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
@@ -188,6 +189,13 @@ final readonly class InboxTurnRunner
 
         $this->record($actorId, $inboxId, $observation);
 
+        // A start that waits for processes stands in every chat, as that is where they are stopped.
+        if ($failure->isHeldByProcesses()) {
+            $this->keepHeld($actorId, $inboxId, $failure, $isKnown);
+
+            return;
+        }
+
         if ($this->ownerInboxes->isOwnerIn($inboxId, $actorId)) {
             $this->starts->fail($actorId, $inboxId, $failure);
 
@@ -204,6 +212,26 @@ final readonly class InboxTurnRunner
         $this->starts->finish($actorId, $inboxId);
 
         $this->writeNotice($inboxId, $failure->reason);
+    }
+
+    /**
+     * Shows the start that waits for processes, and has the agent above told when it still waits later.
+     */
+    private function keepHeld(string $actorId, string $inboxId, StartFailureData $failure, bool $isKnown): void
+    {
+        $this->starts->fail($actorId, $inboxId, $failure);
+
+        if ($isKnown) {
+            return;
+        }
+
+        $announcement = new AnnounceHeldRestart($actorId, $inboxId)->delay(AnnounceHeldRestart::SECONDS_AFTER);
+
+        $this->jobs->dispatch($announcement);
+
+        if (! $this->ownerInboxes->isOwnerIn($inboxId, $actorId)) {
+            $this->writeNotice($inboxId, $failure->reason);
+        }
     }
 
     /**

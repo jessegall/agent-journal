@@ -10,11 +10,11 @@ use std::path::Path;
 use std::process::Command;
 use std::time::Duration;
 
-use common::{MEETING, NOW, Recorded, Signer, journal, keeper, place, whole};
+use common::{MEETING, NOW, Recorded, Signer, journal, keeper, place, text, whole};
 use journal_machine::control::{self, Word};
 use journal_machine::meeting::{Ended, Line, Notice, Running, Window, meet, run};
 use journal_machine::{
-    Allowed, Answer, Call, Calls, DockerAt, Folder, Journal, MachineKey, NoStart, Places, Sigstore, Transport,
+    Allowed, Answer, Call, Calls, DockerAt, Folder, Journal, MachineKey, NoStart, Owner, Places, Sigstore, Transport,
     Unreachable, Unsafe, amount_of, start_at_login, stop_at_login,
 };
 use tokio::sync::{mpsc, oneshot};
@@ -91,7 +91,7 @@ fn it_asks_the_name_and_what_is_allowed_and_writes_nothing_before_the_yes() {
 
     assert!(met.starts_at_login);
     assert_eq!(met.words.len(), 4);
-    assert!(said(&window).contains("2 at once, 8 GB each, 20 GB of disk"));
+    assert!(said(&window).contains(&text("allowed", &[("places", "2"), ("memory", "8 GB"), ("disk", "20 GB")])));
     assert_eq!(met.docker.0.unwrap().to_str(), Some("/nowhere/docker.sock"));
     assert_eq!(std::fs::read_dir(&path).unwrap().count(), 0);
 }
@@ -108,13 +108,15 @@ fn a_line_of_another_journal_names_the_one_served_and_asks_first() {
     let refused = meet(&mut no, folder.clone(), line_of("other", &signer), &Recorded::default(), 7).unwrap();
 
     assert!(refused.is_none());
-    assert!(said(&no).contains("Connected to journal.example · Connect to this one instead?"));
+    let question = text("other_journal", &[("host", "journal.example")]);
+
+    assert!(said(&no).contains(&question));
 
     let mut same = typed("Laptop\n\n\n\n\n\nn\n");
     let met = meet(&mut same, folder.clone(), line_of("journal", &signer), &Recorded::default(), 7).unwrap();
 
     assert!(met.is_some());
-    assert!(!said(&same).contains("instead"));
+    assert!(!said(&same).contains(&question));
 
     let kept: Journal = folder.served().read_json(Journal::FILE).unwrap().unwrap();
 
@@ -355,25 +357,51 @@ async fn a_pause_is_said_only_when_the_running_program_answered_or_none_runs() {
 
     folder.serve(&[(Journal::FILE, serde_json::to_vec(&journal(&signer)).unwrap())]).unwrap();
 
-    assert!(paused(&home).await.contains("Paused for 40 minutes"));
+    let is_paused = text("paused", &[("number", "40")]);
+
+    assert!(paused(&home).await.contains(&is_paused));
 
     let listener = control::listen(&folder).await.unwrap().unwrap();
     let hangs_up = tokio::spawn(async move { while listener.accept().await.is_ok() {} });
     let said = paused(&home).await;
 
     hangs_up.abort();
-    assert!(said.contains("Not paused yet"), "{said}");
-    assert!(!said.contains("Paused for"), "{said}");
+    assert!(said.contains(&text("pause_unanswered", &[])), "{said}");
+    assert!(!said.contains(&is_paused), "{said}");
+}
+
+#[tokio::test]
+async fn status_names_the_owner_the_line_gave_and_says_when_none_is_known() {
+    let home = place();
+    let folder = Folder::open(home.join(".config/journal/machine")).unwrap();
+    let journal = serde_json::to_vec(&journal(&Signer::new())).unwrap();
+
+    folder.serve(&[(Journal::FILE, journal.clone())]).unwrap();
+
+    assert!(printed(&home, &["status"]).await.contains(&text("status_owner_unknown", &[])));
+
+    let owner = Owner::of("01mb0000000000000000000002".to_owned(), "Ada\u{1b}[2J Lovelace ").unwrap();
+
+    folder.serve(&[(Journal::FILE, journal), (Owner::FILE, serde_json::to_vec(&owner).unwrap())]).unwrap();
+
+    let said = printed(&home, &["status"]).await;
+
+    assert!(said.contains("Owner: Ada[2J Lovelace\n"), "{said:?}");
 }
 
 /// What the built program prints for a pause of 40 minutes, run in that home.
 async fn paused(home: &Path) -> String {
+    printed(home, &["pause", "40"]).await
+}
+
+/// What the built program prints for these words, run in that home.
+async fn printed(home: &Path, words: &[&str]) -> String {
     let mut command = Command::new(env!("CARGO_BIN_EXE_journal-machine"));
 
-    command.args(["pause", "40"]).env("HOME", home).env_remove("XDG_CONFIG_HOME");
+    command.args(words).env("HOME", home).env_remove("XDG_CONFIG_HOME");
 
     let run = tokio::task::spawn_blocking(move || command.output().unwrap());
-    let output = tokio::time::timeout(Duration::from_secs(20), run).await.expect("the pause command never ended");
+    let output = tokio::time::timeout(Duration::from_secs(20), run).await.expect("the command never ended");
 
     String::from_utf8(output.unwrap().stdout).unwrap()
 }

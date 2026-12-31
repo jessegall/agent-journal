@@ -2,13 +2,13 @@
 import { computed } from "vue";
 import { useForm } from "@inertiajs/vue3";
 import GhostButton from "@components/button/GhostButton.vue";
-import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import SectionLine from "@components/list/SectionLine.vue";
 import TwoColumns from "@components/layout/TwoColumns.vue";
 import type { PluginUpdatePage } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
+import PluginApplyButton from "../../components/PluginApplyButton.vue";
 import PluginBand from "../../components/PluginBand.vue";
 import PluginBar from "../../components/PluginBar.vue";
 import PluginChanges from "../../components/PluginChanges.vue";
@@ -63,20 +63,7 @@ function clear(setting: string): void {
         <template #bar>
             <PluginBar :steps="breadcrumbs" :title="title">
                 <GhostButton :href="back">{{ translate("core.frontend.words.cancel") }}</GhostButton>
-                <PrimaryButton
-                    :pending="update.processing"
-                    :disabled="!props.update.form.isReady"
-                    data-plugin-update
-                    @click="apply"
-                >
-                    {{
-                        translate(
-                            props.update.form.isApproving
-                                ? "plugins.frontend.update.approve"
-                                : "plugins.frontend.update.apply",
-                        )
-                    }}
-                </PrimaryButton>
+                <PluginApplyButton :form="props.update.form" :pending="update.processing" @apply="apply" />
             </PluginBar>
         </template>
         <PluginTop :title="title" :meta="props.update.meta">

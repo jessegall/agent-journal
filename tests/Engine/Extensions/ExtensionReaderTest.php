@@ -267,7 +267,7 @@ final class ExtensionReaderTest extends EngineTestCase
             'test_notes_read_messages',
             'test_notes_read_chats',
         ], $facts->tools);
-        $this->assertSame(['test-note'], $facts->recordTypes);
+        $this->assertSame(['test-note', 'test-extension-program-allowance'], $facts->recordTypes);
         $this->assertCount(2, $facts->states);
 
         $this->assertSame(['test-notes.index'], array_map(
@@ -276,8 +276,11 @@ final class ExtensionReaderTest extends EngineTestCase
         ));
 
         $this->assertTrue($facts->changesMenu);
-        $this->assertSame(['test_extension_notes'], $facts->tables);
-        $this->assertSame(['2027_01_10_100000_create_test_extension_notes_table'], $facts->migrations);
+        $this->assertSame(['test_extension_notes', 'test_extension_program_allowances'], $facts->tables);
+        $this->assertSame([
+            '2027_01_10_100000_create_test_extension_notes_table',
+            '2027_03_28_110000_create_test_extension_program_allowances_table',
+        ], $facts->migrations);
         $this->assertSame([], $facts->unread);
     }
 

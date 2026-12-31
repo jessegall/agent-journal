@@ -59,14 +59,14 @@ final readonly class SystemListingReader
             default => $this->largestSections($system, $components, $screens, $groups),
         };
 
-        return new SystemListingData(
-            $this->reader->themesOf($sheet),
-            count($components),
-            $this->groupsOf($system, $groups, count($found), $open, $search),
-            $sections,
-            $open,
-            $search,
-        );
+        return SystemListingData::from([
+            'themes' => $this->reader->themesOf($sheet),
+            'total' => count($components),
+            'groups' => $this->groupsOf($system, $groups, count($found), $open, $search),
+            'sections' => $sections,
+            'group' => $open,
+            'search' => $search,
+        ]);
     }
 
     /**
@@ -129,9 +129,7 @@ final readonly class SystemListingReader
     }
 
     /**
-     * @param  string  $first
-     * @param  string  $second
-     * @return int
+     * Orders two group names by the alphabet, with Other last.
      */
     private function compareGroups(string $first, string $second): int
     {
@@ -157,18 +155,36 @@ final readonly class SystemListingReader
     ): array {
         $href = $this->hrefOf($system, search: $search);
 
-        $listed = [new SystemGroupData(__('artifacts.system.all'), $total, $href, $open->isEmpty())];
+        $listed = [SystemGroupData::from([
+            'name' => __('artifacts.system.all'),
+            'count' => $total,
+            'href' => $href,
+            'isOpen' => $open->isEmpty(),
+        ])];
 
         foreach ($groups as $name => $members) {
-            $listed[] = new SystemGroupData(
-                (string) $name,
-                count($members),
-                $this->hrefOf($system, new Some((string) $name), $search),
-                $open->isSameAs(new Some((string) $name)),
-            );
+            $listed[] = SystemGroupData::from([
+                'name' => (string) $name,
+                'count' => count($members),
+                'href' => $this->groupHrefOf($system, $name, $search),
+                'isOpen' => $open->isSameAs(new Some((string) $name)),
+            ]);
         }
 
         return $listed;
+    }
+
+    /**
+     * The address of the listing of one group, with the words searched for.
+     *
+     * @param  Artifact  $system
+     * @param  int|string  $group
+     * @param  Option<string>  $search
+     * @return string
+     */
+    private function groupHrefOf(Artifact $system, int|string $group, Option $search = new None()): string
+    {
+        return $this->hrefOf($system, new Some((string) $group), $search);
     }
 
     /**
@@ -226,15 +242,15 @@ final readonly class SystemListingReader
 
             $moreHref = Option::when(
                 count($names) > self::PER_GROUP,
-                fn (): string => $this->hrefOf($system, new Some((string) $group)),
+                fn (): string => $this->groupHrefOf($system, $group),
             );
 
-            $sections[] = new SystemSectionData(
-                (string) $group,
-                count($names),
-                $moreHref,
-                $this->cardsOf($system, $components, $screens, $largest),
-            );
+            $sections[] = SystemSectionData::from([
+                'name' => (string) $group,
+                'count' => count($names),
+                'moreHref' => $moreHref,
+                'cards' => $this->cardsOf($system, $components, $screens, $largest),
+            ]);
         }
 
         return $sections;
@@ -257,7 +273,12 @@ final readonly class SystemListingReader
     ): SystemSectionData {
         $cards = $this->cardsOf($system, $components, $screens, $names);
 
-        return new SystemSectionData($name, count($names), new None(), $cards);
+        return SystemSectionData::from([
+            'name' => $name,
+            'count' => count($names),
+            'moreHref' => new None(),
+            'cards' => $cards,
+        ]);
     }
 
     /**

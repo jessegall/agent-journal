@@ -19,6 +19,7 @@ export function pageAction(given: Partial<PageActionData> = {}): PageActionData 
         disabledReason: null,
         adds: null,
         opensOwnPage: false,
+        isIconWhenNarrow: false,
         ...given,
     };
 }
@@ -44,7 +45,9 @@ export function listRow<Given extends Partial<ListPageItemData>>(given: Given): 
         driverMark: null,
         detail: null,
         tag: null,
+        openAction: null,
         isNaming: false,
+        facts: null,
         ...given,
     };
 }
@@ -55,7 +58,6 @@ export function panelItem<Given extends Partial<PanelItemData>>(given: Given): P
         ...listRow({}),
         group: null,
         note: null,
-        settings: [],
         number: null,
         mark: null,
         aside: null,
@@ -64,6 +66,7 @@ export function panelItem<Given extends Partial<PanelItemData>>(given: Given): P
         hasEnded: false,
         noteTime: null,
         focus: null,
+        lineHref: null,
         ...given,
     };
 }

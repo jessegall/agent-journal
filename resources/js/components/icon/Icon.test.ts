@@ -39,6 +39,13 @@ describe("a brand icon", () => {
         expect(mount(Icon, { props: { name: "gitlab" } }).find("img").attributes("src")).toBe("/integrations/icons/1");
         expect(mount(Icon, { props: { name: "sentry" } }).find("svg").exists()).toBe(true);
     });
+
+    it("is no function of the empty list a journal without pictures sends", () => {
+        shared.providerIcons = [] as unknown as Record<string, string>;
+
+        expect(mount(Icon, { props: { name: "filter" } }).find("img").exists()).toBe(false);
+        expect(mount(Icon, { props: { name: "filter" } }).find("svg").exists()).toBe(true);
+    });
 });
 
 describe("an extension's icon", () => {

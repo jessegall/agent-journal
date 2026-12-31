@@ -24,7 +24,7 @@ final class InstructionDetailsPageTest extends EngineTestCase
             ->where('details.0.name', 'enabled')
             ->where('details.0.value', '1'));
 
-        $this->from($href)->post($page->inertiaProps('text.saveHref'), ['enabled' => '0']);
+        $this->from($href)->post($page->inertiaProps('textAddress.saveHref'), ['enabled' => '0']);
 
         $this->assertDatabaseHas('user_instructions', [
             'id' => $instruction->id,

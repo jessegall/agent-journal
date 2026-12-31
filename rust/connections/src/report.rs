@@ -38,6 +38,8 @@ pub enum Report {
         caller: String,
         /// What it said.
         hello: Hello,
+        /// When it said it, by the clock here, to hold its own clock against.
+        heard_at: Timestamp,
     },
     /// An event came in.
     Event {
@@ -45,6 +47,8 @@ pub enum Report {
         machine: MachineId,
         /// What it told.
         event: Event,
+        /// When it came in, by the clock here.
+        heard_at: Timestamp,
     },
     /// A second program with the key of a connected machine was refused.
     Twice {

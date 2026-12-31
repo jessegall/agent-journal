@@ -53,6 +53,8 @@ export default defineConfig({
             '@shared': fileURLToPath(new URL('resources/js/shared', import.meta.url)),
             '@domain/agents': fileURLToPath(new URL('domain/Core/Agents/resources/js', import.meta.url)),
             '@domain/toolkits': fileURLToPath(new URL('domain/Toolkits/resources/js', import.meta.url)),
+            '@domain/documents': fileURLToPath(new URL('domain/Documents/resources/js', import.meta.url)),
+            '@domain/comments': fileURLToPath(new URL('domain/Comments/resources/js', import.meta.url)),
             '@domain/chat': fileURLToPath(new URL('domain/Chat/resources/js', import.meta.url)),
             '@domain/questions': fileURLToPath(new URL('domain/Questions/resources/js', import.meta.url)),
             '@domain/automation': fileURLToPath(new URL('domain/Automation/resources/js', import.meta.url)),

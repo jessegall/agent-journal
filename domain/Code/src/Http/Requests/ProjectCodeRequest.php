@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Code\Http\Requests;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Code\Contracts\CodeRequest;
 use Domain\Code\Http\Requests\Concerns\AsksForFiles;
@@ -22,6 +24,7 @@ use Override;
 final class ProjectCodeRequest extends RecordRequest implements CodeRequest
 {
     use AsksForFiles;
+    use ParsesOptionalInput;
 
     /**
      * The project the address names; not found when it does not exist.
@@ -39,6 +42,15 @@ final class ProjectCodeRequest extends RecordRequest implements CodeRequest
     public function project(): Option
     {
         return new Some($this->record());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openedFromChat(): Option
+    {
+        return new None();
     }
 
     /**

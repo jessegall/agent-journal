@@ -32,7 +32,7 @@ function item(key: string, isPinned = false): DockItemData {
             label: `Task ${key}`,
             title: "Fix",
             icon: "todos",
-            badge: { label: "Open", tone: "busy" },
+            badge: { label: "Open", tone: "busy", href: null },
             status: "open",
             href: `/tasks/${key}`,
             body: { owner: null, path: "exports/TaskCardBody" },

@@ -7,6 +7,7 @@ namespace Tests\Drivers;
 use App\Drivers\DockerProcessLauncher;
 use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
@@ -40,6 +41,23 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
 
         $this->assertSame([DriverStartOptions::TOKEN_VARIABLE.'=process-token'], $this->lastExec()->environment->entries());
         $this->assertTrue($this->lastExec()->workingFolder->isEmpty());
+    }
+
+    public function test_a_process_started_again_runs_in_its_own_folder(): void
+    {
+        $actorId = $this->workingAgent();
+        $start = new ProcessStartOptions(
+            self::PROCESS,
+            $actorId,
+            'run-1',
+            self::COMMAND,
+            'process-token',
+            workingFolder: new Some('/projects/web'),
+        );
+
+        $this->launcher()->start($start);
+
+        $this->assertSame('/projects/web', $this->lastExec()->workingFolder->getOrElse(null));
     }
 
     public function test_a_process_can_start_only_while_the_agent_has_a_container(): void

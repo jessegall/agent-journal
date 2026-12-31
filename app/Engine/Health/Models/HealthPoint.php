@@ -77,6 +77,17 @@ final class HealthPoint extends RootModel
     public $timestamps = false;
 
     /**
+     * A later version may have written a measure this one does not know, while both run during an update.
+     */
+    #[Override]
+    protected static function booted(): void
+    {
+        self::addGlobalScope('known-measure', static function (Builder $query): void {
+            $query->whereIn($query->qualifyColumn('measure'), HealthMeasure::cases());
+        });
+    }
+
+    /**
      * {@inheritDoc}
      *
      * @column causes list<array<string, mixed>>

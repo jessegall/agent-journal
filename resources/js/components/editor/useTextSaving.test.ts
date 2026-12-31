@@ -35,7 +35,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 function textOf(body: string, textVersion: number): EditorTextData {
-    return { key: "one", title: "Garden", titleName: "title", body, textVersion, saveHref: "/save" } as EditorTextData;
+    return { title: "Garden", titleName: "title", body, textVersion } as EditorTextData;
 }
 
 function open(text: Ref<EditorTextData>) {
@@ -43,7 +43,10 @@ function open(text: Ref<EditorTextData>) {
     const page = mount(
         defineComponent({
             setup() {
-                saving = useTextSaving(() => text.value);
+                saving = useTextSaving(
+                    () => text.value,
+                    () => ({ key: "one", saveHref: "/save" }),
+                );
 
                 return () => null;
             },

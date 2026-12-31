@@ -127,14 +127,22 @@ final readonly class MachineRows
         }
 
         $allowed = $machine->allowedLine();
-        $isAsking = $this->visible->isOwn($machine) && $machine->asksMoreRoom();
+        $isAsking = $this->isAsking($machine);
 
         return MachineAllowedData::from([
-            'allowed' => $allowed,
+            'allowed' => $allowed->map($machine->withAnswers(...)),
             'walls' => $machine->wallsNotice(),
             'asks' => Option::when($isAsking, $machine->moreRoomLine(...)),
             'allow' => Option::when($isAsking, fn (): PageActionData => $this->allowOf($machine)),
         ]);
+    }
+
+    /**
+     * Whether the viewer owns the machine and it reports more room than was approved.
+     */
+    private function isAsking(Machine $machine): bool
+    {
+        return $this->visible->isOwn($machine) && $machine->asksMoreRoom();
     }
 
     /**

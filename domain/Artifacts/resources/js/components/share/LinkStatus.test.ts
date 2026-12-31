@@ -31,14 +31,16 @@ const link = {
     sharedBy: "Robin",
     isTemporary: true,
     isPaused: true,
+    asksPassword: false,
+    canBeShown: false,
 };
 
-function review(values: Record<string, unknown> = {}) {
-    return { link, generation: 3, endHref: "/end", limitResetsAt: null, isEndedByUpdate: false, ...values };
+function sharing(values: Record<string, unknown> = {}) {
+    return { link, generation: 3, limitResetsAt: null, isEndedByUpdate: false, ...values };
 }
 
 function mounted() {
-    return mount(LinkStatus, { props: { review: review() } as never });
+    return mount(LinkStatus, { props: { sharing: sharing(), endHref: "/end" } as never });
 }
 
 /** Answers the next post as a lost connection, an HTTP refusal or the journal's answer. */
@@ -85,7 +87,7 @@ describe("The link an artifact has", () => {
 
         await vi.advanceTimersByTimeAsync(1_000);
         await vi.advanceTimersByTimeAsync(2_000);
-        await status.setProps({ review: review({ link: null, generation: 4 }) } as never);
+        await status.setProps({ sharing: sharing({ link: null, generation: 4 }) } as never);
 
         expect(post.mock.calls.map(([, data]) => data)).toEqual([
             { generation: 3 },
@@ -111,7 +113,7 @@ describe("The link an artifact has", () => {
 
         answers("lost");
         await status.find("[data-link-end]").trigger("click");
-        await status.setProps({ review: review({ generation: 5 }) } as never);
+        await status.setProps({ sharing: sharing({ generation: 5 }) } as never);
         await vi.advanceTimersByTimeAsync(60_000);
         await nextTick();
 

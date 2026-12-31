@@ -16,7 +16,7 @@ use Generator;
 final readonly class UpdateStorageOperationHandler extends CommandHandler
 {
     /**
-     * Records the work's progress on the project, and yields the jobs that fill a volume once it is made.
+     * Records the work's progress on the project, and yields the jobs that waited for it.
      *
      * @param  Project  $project
      * @param  StorageOperation  $operation
@@ -30,7 +30,7 @@ final readonly class UpdateStorageOperationHandler extends CommandHandler
     ): Generator {
         $project->updateOperation($operation, $data);
 
-        yield from $project->fillJobsAfter($operation);
+        yield from $project->jobsAfter($operation);
 
         return $project;
     }

@@ -11,13 +11,14 @@ use App\Engine\Sessions\Events\ToolRefused;
 use App\Mcp\CallJournalTool;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadHelpTool;
+use App\Mcp\Tools\ReadProcessTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
+use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
 use Mockery;
 use Psr\Log\LoggerInterface;
@@ -96,6 +97,14 @@ final class CallJournalToolTest extends EngineTestCase
 
         $this->assertDatabaseEmpty('tasks');
         $this->assertDatabaseEmpty('questions');
+    }
+
+    public function test_an_argument_with_a_choice_of_types_is_refused_with_all_of_them(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(ReadProcessTool::class, ['process' => ['17']])
+            ->assertHasErrors([__('core.mcp.misfit_arguments', ['names' => 'process (integer or string)'])]);
     }
 
     public function test_a_required_argument_that_is_left_out_is_named(): void

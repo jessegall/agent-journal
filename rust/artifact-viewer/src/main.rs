@@ -107,6 +107,7 @@ impl Drop for Place<'_> {
 enum Answer {
     Content { binding: Binding, content: Content },
     Missing,
+    Locked,
     Unavailable,
     Limited(u64),
 }
@@ -132,13 +133,7 @@ async fn run() -> io::Result<()> {
         tickets: RefCell::default(),
         failures: RefCell::default(),
         copy_root: setting("VIEWER_RELEASES")?.into(),
-        usage: Arc::new(Mutex::new(Usage::new(
-            setting("VIEWER_COUNTERS")?.into(),
-            number("VIEWER_PERIOD_START")?,
-            number("VIEWER_PERIOD_SECONDS")?,
-            number("VIEWER_PERIOD_REQUESTS")?,
-            number("VIEWER_PERIOD_BYTES")?,
-        )?)),
+        usage: Arc::new(Mutex::new(Usage::new(setting("VIEWER_COUNTERS")?.into()))),
         requests: Semaphore::new(96),
         sends: Semaphore::new(32),
         crowded: Semaphore::new(1),
@@ -196,7 +191,7 @@ impl Viewer {
                     Answer::Limited(60 - now % 60)
                 }
             }
-            Input::Open { secret, position } => {
+            Input::Open { secret, position, password } => {
                 let now = seconds();
                 let within = self.failures.borrow_mut().admit(now, request.client);
                 let mut binding = Binding {
@@ -206,13 +201,20 @@ impl Viewer {
                     generation: 0,
                     release: String::new(),
                     position,
+                    password: password.map(|key| digest(key.as_bytes())),
                 };
-                let grant = {
+                let (grant, locked) = {
                     // Over the limit one lookup runs at a time, and only a wrong link is told to wait.
                     let _turn = if within { None } else { self.crowded.acquire().await.ok() };
-                    self.grants.read(&binding, Read::Open).await
+                    let grant = self.grants.read(&binding, Read::Open).await;
+                    let locked = match grant {
+                        Ok(None) => self.grants.asks_password(&binding).await.unwrap_or(false),
+                        _ => false,
+                    };
+                    (grant, locked)
                 };
-                if within && !matches!(grant, Ok(None)) {
+                // Only a wrong link and a wrong password count; being asked for the password is neither.
+                if within && (!matches!(grant, Ok(None)) || (locked && binding.password.is_none())) {
                     self.failures.borrow_mut().refund(now, request.client);
                 }
                 match grant {
@@ -224,6 +226,7 @@ impl Viewer {
                             None => Answer::Unavailable,
                         }
                     }
+                    Ok(None) if locked && (within || binding.password.is_none()) => Answer::Locked,
                     Ok(None) if within => Answer::Missing,
                     Ok(None) => Answer::Limited(60 - now % 60),
                     Err(_) => Answer::Unavailable,
@@ -314,9 +317,8 @@ impl Viewer {
     async fn reserve(&self, binding: &Binding, length: u64) -> io::Result<Admission> {
         let usage = Arc::clone(&self.usage);
         let release = binding.release.clone();
-        let door = binding.door.clone();
         tokio::task::spawn_blocking(move || {
-            usage.lock().map_err(|_| io::ErrorKind::Other)?.reserve(seconds(), &release, &door, length)
+            usage.lock().map_err(|_| io::ErrorKind::Other)?.reserve(seconds(), &release, length)
         })
         .await
         .map_err(io::Error::other)?
@@ -363,6 +365,8 @@ fn with_ticket(display: &mut Map<String, Value>, ticket: String) -> io::Result<V
 async fn reply(socket: &mut UnixStream, answer: Answer) -> io::Result<()> {
     let (status, retry) = match answer {
         Answer::Missing => ("404 Not Found", None),
+
+        Answer::Locked => ("401 Unauthorized", None),
         Answer::Limited(seconds) => ("429 Too Many Requests", Some(seconds)),
         _ => ("503 Service Unavailable", None),
     };
@@ -395,9 +399,7 @@ mod tests {
 
     const RELEASE: &str = "01abcdefghjkmnpqrstvwxyz01";
 
-    const REQUESTS: u64 = 20_000;
-
-    fn viewer(folder: &std::path::Path, bytes: u64) -> io::Result<Viewer> {
+    fn viewer(folder: &std::path::Path) -> io::Result<Viewer> {
         std::fs::create_dir(folder)?;
         std::fs::write(folder.join("totals"), b"{}")?;
         Ok(Viewer {
@@ -405,7 +407,7 @@ mod tests {
             tickets: RefCell::default(),
             failures: RefCell::default(),
             copy_root: folder.to_owned(),
-            usage: Arc::new(Mutex::new(Usage::new(folder.to_owned(), 0, 30 * 24 * 3600, REQUESTS, bytes)?)),
+            usage: Arc::new(Mutex::new(Usage::new(folder.to_owned()))),
             requests: Semaphore::new(96),
             sends: Semaphore::new(32),
             crowded: Semaphore::new(1),
@@ -413,30 +415,12 @@ mod tests {
         })
     }
 
-    async fn status_of_a_send(viewer: &Viewer, door: &str, length: usize) -> io::Result<String> {
-        let (mut client, mut socket) = UnixStream::pair()?;
-        let binding = Binding {
-            origin: "https://journal.example".into(),
-            door: door.into(),
-            link: digest(b"link"),
-            generation: 1,
-            release: "01abcdefghjkmnpqrstvwxyz01".into(),
-            position: 1,
-        };
-        let content = Content::Screen { body: vec![0; length], digest: digest(b"screen") };
-        viewer.send(&mut socket, binding, content).await?;
-        drop(socket);
-        let mut answer = String::new();
-        client.read_to_string(&mut answer).await?;
-        Ok(answer.lines().next().unwrap_or_default().to_owned())
-    }
-
     fn open(secret: &str) -> Request {
         Request {
             origin: "https://journal.example".into(),
             door: "tunnel".into(),
             client: None,
-            input: Input::Open { secret: secret.into(), position: 1 },
+            input: Input::Open { secret: secret.into(), position: 1, password: None },
         }
     }
 
@@ -445,21 +429,9 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_budget_of_a_period_counts_for_the_tunnel_alone_and_a_release_gets_a_quarter() -> io::Result<()> {
-        let folder = std::env::temp_dir().join(ticket::random()?);
-        let viewer = viewer(&folder, 1000)?;
-
-        assert_eq!(status_of_a_send(&viewer, "direct", 2000).await?, "HTTP/1.1 503 Service Unavailable");
-        assert_eq!(status_of_a_send(&viewer, "tunnel", 300).await?, "HTTP/1.1 429 Too Many Requests");
-        assert_eq!(status_of_a_send(&viewer, "tunnel", 250).await?, "HTTP/1.1 503 Service Unavailable");
-
-        std::fs::remove_dir_all(folder)
-    }
-
-    #[tokio::test]
     async fn a_link_is_looked_up_however_many_wrong_ones_came_before() -> io::Result<()> {
         let folder = std::env::temp_dir().join(ticket::random()?);
-        let viewer = viewer(&folder, 1000)?;
+        let viewer = viewer(&folder)?;
 
         for _ in 0..60 {
             assert!(matches!(viewer.answer(wrong()).await, Answer::Missing));
@@ -473,16 +445,22 @@ mod tests {
 
     /// Answers as the database does for one link with one screen of five bytes.
     async fn database(folder: &std::path::Path) -> io::Result<()> {
+        database_that(folder, false).await
+    }
+
+    /// Answers as the database does: for the link above, or, when protected, for one that asks for a password.
+    async fn database_that(folder: &std::path::Path, protected: bool) -> io::Result<()> {
         let listener = UnixListener::bind(folder.join(".s.PGSQL.5432"))?;
         tokio::spawn(async move {
             while let Ok((socket, _)) = listener.accept().await {
-                tokio::spawn(queries(socket));
+                tokio::spawn(queries(socket, protected));
             }
         });
         Ok(())
     }
 
-    async fn queries(mut socket: UnixStream) -> io::Result<()> {
+    async fn queries(mut socket: UnixStream, protected: bool) -> io::Result<()> {
+        let mut asks = false;
         let length = socket.read_i32().await?;
         socket.read_exact(&mut vec![0; length as usize - 4]).await?;
         message(&mut socket, b'R', &0_i32.to_be_bytes()).await?;
@@ -490,12 +468,39 @@ mod tests {
         loop {
             let tag = socket.read_u8().await?;
             let length = socket.read_i32().await?;
-            socket.read_exact(&mut vec![0; length as usize - 4]).await?;
+            let mut body = vec![0; length as usize - 4];
+            socket.read_exact(&mut body).await?;
             match tag {
-                b'P' => message(&mut socket, b'1', &[]).await?,
+                b'P' => {
+                    asks = String::from_utf8_lossy(&body).contains("asks_password");
+                    message(&mut socket, b'1', &[]).await?;
+                }
+                b'D' if asks => {
+                    let mut parameters = 4_i16.to_be_bytes().to_vec();
+                    for _ in 0..4 {
+                        parameters.extend(25_i32.to_be_bytes());
+                    }
+                    message(&mut socket, b't', &parameters).await?;
+                    let mut columns = 1_i16.to_be_bytes().to_vec();
+                    columns.extend(b"asks_password\0");
+                    columns.extend([0; 6]);
+                    columns.extend(16_i32.to_be_bytes());
+                    columns.extend([0, 1]);
+                    columns.extend([255; 4]);
+                    columns.extend([0; 2]);
+                    message(&mut socket, b'T', &columns).await?;
+                }
+                b'E' if asks => {
+                    let mut row = 1_i16.to_be_bytes().to_vec();
+                    row.extend(1_i32.to_be_bytes());
+                    row.push(1);
+                    message(&mut socket, b'D', &row).await?;
+                    message(&mut socket, b'C', b"SELECT 1\0").await?;
+                }
+                b'E' if protected => message(&mut socket, b'C', b"SELECT 0\0").await?,
                 b'D' => {
-                    let mut parameters = 7_i16.to_be_bytes().to_vec();
-                    for kind in [25_i32, 25, 25, 23, 25, 20, 25] {
+                    let mut parameters = 8_i16.to_be_bytes().to_vec();
+                    for kind in [25_i32, 25, 25, 23, 25, 20, 25, 25] {
                         parameters.extend(kind.to_be_bytes());
                     }
                     message(&mut socket, b't', &parameters).await?;
@@ -571,9 +576,31 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_link_with_a_password_asks_for_it_however_many_wrong_ones_came_before() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(ticket::random()?);
+        let viewer = viewer(&folder)?;
+        database_that(&folder, true).await?;
+
+        for _ in 0..60 {
+            viewer.answer(wrong()).await;
+        }
+
+        let secret = ticket::random()?;
+        let mut tried = open(&secret);
+        tried.input = Input::Open { secret, position: 1, password: Some("guess".into()) };
+
+        assert!(matches!(viewer.answer(open(&ticket::random()?)).await, Answer::Locked));
+        assert!(matches!(viewer.answer(tried).await, Answer::Limited(_)));
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    #[tokio::test]
     async fn a_link_over_its_limit_is_given_no_ticket() -> io::Result<()> {
         let folder = std::env::temp_dir().join(ticket::random()?);
-        let viewer = viewer(&folder, 100)?;
+        let viewer = viewer(&folder)?;
+        let full = format!(r#"{{"hour":{{"period":{},"count":1,"bytes":4294967296}}}}"#, seconds() / 3600);
+        std::fs::write(folder.join("totals"), full)?;
         database(&folder).await?;
 
         assert!(answer_to_an_open(&viewer).await?.starts_with("HTTP/1.1 429"));
@@ -585,7 +612,7 @@ mod tests {
     #[tokio::test]
     async fn an_admitted_link_gets_a_ticket_that_shows_its_screen_once() -> io::Result<()> {
         let folder = std::env::temp_dir().join(ticket::random()?);
-        let viewer = viewer(&folder, 1_000_000)?;
+        let viewer = viewer(&folder)?;
         std::fs::create_dir(folder.join(RELEASE))?;
         std::fs::write(folder.join(RELEASE).join("1"), "hello")?;
         database(&folder).await?;
@@ -608,6 +635,7 @@ mod tests {
             origin: "https://journal.example".into(),
             door: "direct".into(),
             link: digest(b"link"),
+            password: None,
             generation: 1,
             release: release.into(),
             position: 1,
@@ -633,7 +661,7 @@ mod tests {
     #[tokio::test]
     async fn one_release_has_at_most_eight_sends() -> io::Result<()> {
         let folder = std::env::temp_dir().join(ticket::random()?);
-        let viewer = Rc::new(viewer(&folder, 1000)?);
+        let viewer = Rc::new(viewer(&folder)?);
 
         LocalSet::new()
             .run_until(async {
@@ -654,7 +682,7 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn a_transfer_ends_after_five_minutes() -> io::Result<()> {
         let folder = std::env::temp_dir().join(ticket::random()?);
-        let viewer = viewer(&folder, 1000)?;
+        let viewer = viewer(&folder)?;
         let body = vec![0; 16 * 1024 * 1024];
         let reservation = room_for(&viewer, RELEASE, body.len()).await?;
         let (client, mut socket) = UnixStream::pair()?;

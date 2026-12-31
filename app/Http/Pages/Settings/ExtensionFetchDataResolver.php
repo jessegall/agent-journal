@@ -85,10 +85,10 @@ final readonly class ExtensionFetchDataResolver implements PageResolver, PlacedR
         };
 
         $accounts = array_map(
-            static fn (string $name): ExtensionAccountData => new ExtensionAccountData(
-                $name,
-                __('core.pages.settings.extensions.cannot_see'),
-            ),
+            static fn (string $name): ExtensionAccountData => ExtensionAccountData::from([
+                'name' => $name,
+                'line' => __('core.pages.settings.extensions.cannot_see'),
+            ]),
             $note->accounts,
         );
 

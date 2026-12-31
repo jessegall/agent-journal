@@ -38,6 +38,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Artifacts\Data\ArtifactActionsData;
 use Domain\Artifacts\Data\ArtifactListItemData;
 use Domain\Artifacts\Data\ArtifactTieData;
+use Domain\Artifacts\Data\BrokenScreensData;
 use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Data\KeptVersionsData;
 use Domain\Artifacts\Data\NextVersionData;
@@ -46,6 +47,7 @@ use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Events\ArtifactCreated;
 use Domain\Artifacts\Events\ArtifactDeleted;
 use Domain\Artifacts\Events\ArtifactEvent;
+use Domain\Artifacts\Events\ArtifactLeftBroken;
 use Domain\Artifacts\Events\ArtifactPublished;
 use Domain\Artifacts\Events\ArtifactRenamed;
 use Domain\Artifacts\Events\ArtifactScreensMade;
@@ -53,6 +55,7 @@ use Domain\Artifacts\Events\ArtifactScreensRemade;
 use Domain\Artifacts\Events\ArtifactScreenTriedAgain;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Concerns\Api\ArtifactRelationApi;
+use Domain\Artifacts\Models\Concerns\HasSystemTie;
 use Domain\Artifacts\Policies\ArtifactPolicy;
 use Domain\Artifacts\Resources\ArtifactResource;
 use Domain\Artifacts\Support\ArtifactViewerFilter;
@@ -120,6 +123,7 @@ final class Artifact extends RootModel implements
 {
     use ArtifactRelationApi;
     use BelongsToOneActor;
+    use HasSystemTie;
     use MatchesNumber;
     use MatchesWords;
 
@@ -280,8 +284,27 @@ final class Artifact extends RootModel implements
      */
     public function announceScreens(ArtifactVersion $version): void
     {
+        $this->raise(new ArtifactScreensMade(
+            $this->id,
+            $this->number,
+            $this->actor_id,
+            $version->actor_id,
+            $version->id,
+            $version->number,
+            $this->version,
+        ));
+    }
+
+    /**
+     * Raises that an agent stopped while screens are not shown.
+     *
+     * @param  BrokenScreensData  $data
+     * @return void
+     */
+    public function announceLeftBroken(BrokenScreensData $data): void
+    {
         $this->raise(
-            new ArtifactScreensMade($this->id, $this->number, $this->actor_id, $version->actor_id, $version->id),
+            new ArtifactLeftBroken($this->id, $this->number, $this->user_id, $data->agentActorId, $data->screens),
         );
     }
 
@@ -416,22 +439,6 @@ final class Artifact extends RootModel implements
         }
 
         return $this->versionNumbered($number);
-    }
-
-    /**
-     * The design system version it is made with as one text; none for one without.
-     *
-     * @return Option<string>
-     */
-    public function systemTie(): Option
-    {
-        $system = $this->getAttribute('system_artifact_id');
-
-        if ($system === null) {
-            return new None();
-        }
-
-        return new Some("{$system}@{$this->getAttribute('system_version')}");
     }
 
     /**

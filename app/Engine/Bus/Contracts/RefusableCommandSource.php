@@ -12,10 +12,7 @@ use App\Engine\Bus\Command;
 interface RefusableCommandSource
 {
     /**
-     * Whether a state of the domain can refuse the command.
-     *
-     * @param  class-string<Command>  $command
-     * @return bool
+     * Whether a state of the domain can refuse this call of the command.
      */
-    public function isRefusable(string $command): bool;
+    public function isRefusable(Command $command): bool;
 }

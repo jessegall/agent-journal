@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import ReaderFieldList from "@components/reader/ReaderFieldList.vue";
+import ReaderFieldValue from "@components/reader/ReaderFieldValue.vue";
+import SettingsContent from "@components/settings/SettingsContent.vue";
+import SettingsFact from "@components/settings/SettingsFact.vue";
 import { useAppContext } from "@/framework/appContext";
 import type { VersionData } from "@/generated/types/core";
 
@@ -26,13 +28,19 @@ const isUpdating = computed(() => system.value.isUpdating);
 </script>
 
 <template>
-    <section class="flex flex-col items-start gap-3" data-version-summary>
-        <ReaderFieldList class="self-stretch" is-wide :fields="version.fields" />
-        <div class="flex items-center gap-2">
-            <PageActionButton :action="version.updateAction" is-primary :pending="isUpdating" />
-            <template v-if="version.logAction">
-                <PageActionButton :action="version.logAction" data-version-log-open />
+    <section data-version-summary>
+        <dl class="m-0">
+            <template v-for="field in version.fields" :key="field.label">
+                <SettingsFact :term="field.label"><ReaderFieldValue :field="field" /></SettingsFact>
             </template>
-        </div>
+        </dl>
+        <SettingsContent is-tight>
+            <div class="flex items-center gap-2">
+                <PageActionButton :action="version.updateAction" is-primary :pending="isUpdating" />
+                <template v-if="version.logAction">
+                    <PageActionButton :action="version.logAction" data-version-log-open />
+                </template>
+            </div>
+        </SettingsContent>
     </section>
 </template>

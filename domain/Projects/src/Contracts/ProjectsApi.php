@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects;
 use Domain\Projects\Enums\BundleSource;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\ProjectBundleFilters;
 use Domain\Projects\ProjectCheckoutFilters;
@@ -52,13 +53,41 @@ interface ProjectsApi extends ResourceApi
     public function moveBranch(string $projectId, string $branch, string $fromCommit, string $toCommit): string;
 
     /**
+     * Creates a project of the name with a new Git repository that the journal keeps.
+     */
+    public function startRepository(string $name): ProjectContract;
+
+    /**
+     * Gives the project to the chat for the user who acts; when an agent acts nothing changes.
+     */
+    public function giveToChat(string $projectId, string $inboxId): void;
+
+    /**
+     * Gives whoever acts a folder in the project to work in from its next turn on, in place of the one it had; the card
+     * of the folder goes to the chat given, or else to the chat it works in now.
+     *
+     * @param  string  $projectId
+     * @param  FolderMode  $mode
+     * @param  Option<string>  $inboxId
+     * @return ProjectCheckoutContract
+     */
+    public function createCheckout(
+        string $projectId,
+        FolderMode $mode,
+        Option $inboxId = new None(),
+    ): ProjectCheckoutContract;
+
+    /**
      * Gives a child agent its folder from the checkout its parent's run mounted: a share to read, or a copy of its own;
-     * none for one that only reads while the run works in no project.
+     * none for one that only reads while the run works in no project. A named project or commit is copied or read in
+     * place of that checkout; refused for a project of another user, or one without files on the server.
      *
      * @param  string  $runId
      * @param  string  $childActorId
      * @param  string  $inboxId
      * @param  WorkspaceMode  $mode
+     * @param  Option<string>  $projectId  none for the project of the run
+     * @param  Option<string>  $commit  none for the commit the parent stands on
      * @return Option<ProjectCheckoutContract>
      */
     public function startCheckout(
@@ -66,6 +95,8 @@ interface ProjectsApi extends ResourceApi
         string $childActorId,
         string $inboxId,
         WorkspaceMode $mode,
+        Option $projectId = new None(),
+        Option $commit = new None(),
     ): Option;
 
     /**

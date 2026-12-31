@@ -26,6 +26,7 @@ final class StartedAgentReaderData extends RecordReaderData
      * @param  WorkProgress  $progress
      * @param  Option<string>  $origin  who started it; none once that was deleted
      * @param  string  $runsOn
+     * @param  Option<string>  $awaitedHref  where the agent it waits for opens
      * @return RecordReaderData
      */
     public static function ofChild(
@@ -33,12 +34,13 @@ final class StartedAgentReaderData extends RecordReaderData
         WorkProgress $progress,
         Option $origin,
         string $runsOn,
+        Option $awaitedHref,
     ): RecordReaderData {
         $meta = __('chat.pages.started_agents.numbered', ['number' => $agent->number]);
 
         $reader = self::ofStatus($agent->name, Icon::Agents, $progress->iconStatus(), $meta)
             ->withMenuReference(StartedAgentMenu::reference($agent->id))
-            ->withState(ReaderStateData::of($progress->label(), $progress->tone()))
+            ->withState(ReaderStateData::of($progress->label(), $progress->tone(), $awaitedHref))
             ->withFact(WorkingTime::of($progress->minutes()))
             ->withFact($runsOn);
 

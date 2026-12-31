@@ -41,9 +41,9 @@ trait EnrollsMachines
         ]);
     }
 
-    protected function enroll(MachineOffer $offer, string $key, string $name = 'Tower'): EnrollOutcome
+    protected function enroll(MachineOffer $offer, string $key, string $name = 'Tower', int $protocol = 1): EnrollOutcome
     {
-        $data = $this->enrollData($key, ['name' => $name]);
+        $data = $this->enrollData($key, ['name' => $name, 'protocol' => $protocol]);
 
         return $this->dispatch(new EnrollMachineCommand(new Some($offer->id), $data));
     }

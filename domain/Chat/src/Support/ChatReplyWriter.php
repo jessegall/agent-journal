@@ -6,7 +6,6 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
-use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Core\Agents\Contracts\RecordReplyWriter;
 use Override;
 
@@ -21,8 +20,8 @@ final readonly class ChatReplyWriter implements RecordReplyWriter
      * {@inheritDoc}
      */
     #[Override]
-    public function writeReply(string $inboxId, array $records, string $body): void
+    public function writeReply(string $inboxId, array $notices): array
     {
-        $this->commands->dispatch(new ReplyToChatMarkCommand($inboxId, $records, ReplyToChatMarkData::new($body)));
+        return $this->commands->dispatch(new ReplyToChatMarkCommand($inboxId, $notices));
     }
 }

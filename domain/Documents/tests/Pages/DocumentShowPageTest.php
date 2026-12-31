@@ -65,9 +65,11 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $document = $this->document();
         $href = route('documents.show', $document->id);
-        $text = $this->get($href)->inertiaProps('text');
+        $shown = $this->get($href);
+        $text = $shown->inertiaProps('text');
+        $saveHref = $shown->inertiaProps('textAddress.saveHref');
 
-        $this->from($href)->post($text['saveHref'], [
+        $this->from($href)->post($saveHref, [
             'title' => $text['title'],
             'body' => '',
             'textVersion' => $text['textVersion'],
@@ -111,13 +113,15 @@ final class DocumentShowPageTest extends EngineTestCase
 
         $document = $this->document();
         $href = route('documents.show', $document->id);
-        $text = $this->get($href)->inertiaProps('text');
+        $shown = $this->get($href);
+        $text = $shown->inertiaProps('text');
+        $saveHref = $shown->inertiaProps('textAddress.saveHref');
 
         $this->writeLater($document, 'Newer.');
 
         $this->withExceptionHandling()
             ->from($href)
-            ->post($text['saveHref'], [
+            ->post($saveHref, [
                 'body' => 'Older.',
                 'textVersion' => $text['textVersion'],
             ])

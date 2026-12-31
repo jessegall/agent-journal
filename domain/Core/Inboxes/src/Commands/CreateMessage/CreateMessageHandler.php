@@ -18,7 +18,7 @@ use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Support\WriterWork;
+use App\Engine\Sessions\WriterWork;
 use Generator;
 
 #[Handles(CreateMessageCommand::class)]
@@ -66,7 +66,7 @@ final readonly class CreateMessageHandler extends CommandHandler
         $answered = $repliesToMessage->flatMap(static fn (Message $given): Option => $given->chain);
 
         $origin = new MessageOrigin(
-            workSubjects: $this->work->subjects(),
+            workSubjects: array_values(array_unique([...$this->work->subjects(), ...$command->workSubjects])),
             chain: $this->causes->causeOf($actor, [...$answered]),
             revision: $command->sendRevision,
             sendKey: $command->sendKey,

@@ -14,6 +14,7 @@ use App\Engine\Docker\Dto\BuildStep;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ContainerSummary;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
@@ -21,6 +22,7 @@ use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\ImageSummary;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
@@ -63,6 +65,15 @@ final readonly class DockerClient implements TemporaryFolderSource
     public const string HOST = 'docker';
 
     /**
+     * Counts the programs, without the counting shell and those whose command holds the word given; no program of its
+     * own, and an exit code holds no more than 255.
+     */
+    private const string PROGRAM_COUNTING = 'n=0; for f in /proc/[0-9]*/cmdline; do [ "$f" = "/proc/$$/cmdline" ] '
+        .'&& continue; c=; { read -r c < "$f"; } 2>/dev/null; case $c in ""|*"$1"*) ;; *) n=$((n+1)) ;; esac; done; '
+        .'[ "$n" -gt 200 ] && n=200; exit "$n"';
+
+    private const int COUNT_SECOND_LIMIT = 10;
+
     /**
      * The longest a read of an attached output waits for bytes, so a silent command does not block its reader.
      */
@@ -367,7 +378,11 @@ final readonly class DockerClient implements TemporaryFolderSource
         throw_unless($refusal->response->conflict(), $refusal);
 
         // The name is taken from the moment Docker begins, and the container can be found once it is made.
-        $made = retry(self::LOOKS_FOR_CONTAINER, $this->foundContainer($start->name, $refusal, ...), self::LOOK_MILLISECONDS);
+        $made = retry(
+            self::LOOKS_FOR_CONTAINER,
+            $this->foundContainer($start->name, $refusal, ...),
+            self::LOOK_MILLISECONDS,
+        );
 
         $label = ContainerDescriptor::LABEL;
         $isOfSameStart = ($made->config->labels[$label] ?? null) === ($start->labels[$label] ?? null);
@@ -713,10 +728,32 @@ final readonly class DockerClient implements TemporaryFolderSource
             return 0;
         }
 
+        // A rootless Docker without cgroups can't list them.
+        if ($response->serverError()) {
+            return $this->programCountFromProc($containerId, $leftOut);
+        }
+
         // The command stands last in each row.
         $commands = array_map(array_last(...), $response->throw()->json('Processes', []));
 
         return new Collection($commands)->reject(str_contains(?, $leftOut))->count();
+    }
+
+    /**
+     * The same count, made by a shell in the container from what /proc holds there; its exit code is the count.
+     */
+    private function programCountFromProc(string $containerId, string $leftOut): int
+    {
+        $command = ['sh', '-c', self::PROGRAM_COUNTING, 'sh', $leftOut];
+        $execId = $this->createExec($containerId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
+
+        // The answer ends when the shell does.
+        $this->exec()
+            ->timeout(self::COUNT_SECOND_LIMIT)
+            ->post("{$execId}/start", ExecStartConfigData::attached())
+            ->throw();
+
+        return $this->inspectExec($execId)->exitCode->getOrThrow(ExecStreamFailed::refused($execId, 'still running'));
     }
 
     /**

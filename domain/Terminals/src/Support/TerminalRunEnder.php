@@ -11,10 +11,13 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Enums\DriverRunType;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
+use Domain\Terminals\Commands\ReportCutOffTurn\ReportCutOffTurnCommand;
+use Domain\Terminals\Enums\CutOffCause;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Facades\Log;
@@ -33,6 +36,7 @@ final readonly class TerminalRunEnder
         private DriverRunStore $runs,
         private LostProcesses $lost,
         private TurnUsageReporter $usage,
+        private StoppedAlongNoter $stoppedAlong,
     ) {}
 
     /**
@@ -48,7 +52,17 @@ final readonly class TerminalRunEnder
     {
         foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
             $this->usage->report($run, $usageReport);
+
             $this->endRun($run, $failure);
+
+            if ($run->type->is(DriverRunType::Terminal)) {
+                $this->stoppedAlong->noteEndedWith($run->actorId, $run->createdAt);
+            }
+
+            if (Option::fromValue($failure)->isEmpty()) {
+                $this->stoppedAlong->noteCutOff($run->id);
+                $this->goOnWithoutTerminal($run);
+            }
 
             if ($run->type->is(DriverRunType::Terminal) && $stoppedProcessIds !== []) {
                 $this->lost->endConfirmed($run->id, $stoppedProcessIds);
@@ -61,14 +75,28 @@ final readonly class TerminalRunEnder
     }
 
     /**
+     * Has the agent of a closed terminal go on by itself when its turn was cut off.
+     */
+    private function goOnWithoutTerminal(DriverRunContract $run): void
+    {
+        foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
+            if ($chat->goesOnAfterCutOff()) {
+                $this->commands->dispatch(new ReportCutOffTurnCommand($chat->id, CutOffCause::ProgramEnded));
+            }
+        }
+    }
+
+    /**
      * Says why the agent of the run could not go on, and ends the run unless it ended already.
      */
     public function endRun(DriverRunContract $run, string $failure): void
     {
-        $this->sayWhy($run, $failure);
         $this->holdOffAnotherStart($run, $failure);
 
-        $this->endIfOpen($run);
+        // Ending comes first: a run that dropped out is noted then, which what is reported after it depends on.
+        $this->endIfOpen($run, hasFailed: Option::fromValue($failure)->isDefined());
+
+        $this->sayWhy($run, $failure);
     }
 
     /**
@@ -96,6 +124,11 @@ final readonly class TerminalRunEnder
         }
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
+            // One that dropped out is started again first; its parent is notified only when that does not work.
+            if ($this->agents->exists(AgentFilters::forActors($chat->agent_actor_id)->droppedOut())) {
+                continue;
+            }
+
             $standing = $this->assignments->standingWorkOf($chat->inbox_id, $chat->agent_actor_id);
             $turn = $chat->driverRun->turn();
 
@@ -141,12 +174,12 @@ final readonly class TerminalRunEnder
     /**
      * Ends the run unless it ended already.
      */
-    private function endIfOpen(DriverRunContract $run): void
+    private function endIfOpen(DriverRunContract $run, bool $hasFailed): void
     {
         if ($run->isEnded) {
             return;
         }
 
-        $this->commands->dispatch(new EndDriverRunCommand($run->id));
+        $this->commands->dispatch(new EndDriverRunCommand($run->id, $hasFailed));
     }
 }

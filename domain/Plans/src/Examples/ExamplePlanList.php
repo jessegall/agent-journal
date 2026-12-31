@@ -49,15 +49,13 @@ final readonly class ExamplePlanList
      */
     public function find(string $key): Option
     {
-        return Option::fromValue(array_find(
-            $this->all(),
-            static fn (ExamplePlan $plan): bool => $plan->key === $key,
-        ));
+        return Option::fromValue(array_find($this->all(), static fn (ExamplePlan $plan): bool => $plan->key === $key));
     }
 
     /**
      * The plans in the status.
      *
+     * @param  PlanStatus  $status
      * @return list<ExamplePlan>
      */
     public function withStatus(PlanStatus $status): array

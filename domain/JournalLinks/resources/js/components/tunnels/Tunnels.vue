@@ -2,13 +2,13 @@
 import { computed, ref } from "vue";
 import type { TunnelsData } from "@generated/types/journallinks";
 import PageActionButton from "@components/button/PageActionButton.vue";
+import SettingsSection from "@components/settings/SettingsSection.vue";
 import ShareReturnNote from "@components/share/ShareReturnNote.vue";
 import { translate } from "@shared/translate";
 import AddressUse from "./AddressUse.vue";
 import InviteNote from "./InviteNote.vue";
 import NoService from "./NoService.vue";
 import PublicAddress from "./PublicAddress.vue";
-import TunnelSection from "./TunnelSection.vue";
 import TunnelService from "./TunnelService.vue";
 
 /**
@@ -21,6 +21,10 @@ import TunnelService from "./TunnelService.vue";
 const props = defineProps<{
     tunnels: TunnelsData;
 }>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 
 // ----------[ State ]----------
 
@@ -38,12 +42,17 @@ function signInAgain(): void {
 </script>
 
 <template>
-    <div class="flex flex-col gap-7.5 px-settings pt-5.5 pb-16" data-tunnels>
+    <div data-tunnels>
         <InviteNote :is-ready="tunnels.address.isWorking" />
         <ShareReturnNote />
         <PublicAddress :address="tunnels.address" @sign-in="signInAgain" />
         <template v-if="tunnels.services.length > 0">
-            <TunnelSection :title="translate('journal-links.frontend.tunnels.service')">
+            <SettingsSection :title="translate('journal-links.frontend.tunnels.service')">
+                <template v-if="tunnels.disabled.length > 0" #actions>
+                    <template v-for="link in tunnels.disabled" :key="link.label">
+                        <PageActionButton :action="link" data-tunnel-off />
+                    </template>
+                </template>
                 <div role="radiogroup" :aria-label="translate('journal-links.frontend.tunnels.service')">
                     <template v-for="service in tunnels.services" :key="service.key">
                         <TunnelService
@@ -54,20 +63,17 @@ function signInAgain(): void {
                         />
                     </template>
                 </div>
-                <template v-for="link in tunnels.disabled" :key="link.label">
-                    <PageActionButton class="mt-2 self-start" :action="link" data-tunnel-off />
-                </template>
-            </TunnelSection>
+            </SettingsSection>
         </template>
         <template v-else-if="tunnels.offers.length > 0">
-            <TunnelSection :title="translate('journal-links.frontend.tunnels.service')">
+            <SettingsSection :title="translate('journal-links.frontend.tunnels.service')">
                 <NoService :offers="tunnels.offers" />
-            </TunnelSection>
+            </SettingsSection>
         </template>
-        <TunnelSection :title="translate('journal-links.frontend.tunnels.uses')">
+        <SettingsSection :title="translate('journal-links.frontend.tunnels.uses')">
             <template v-for="use in tunnels.uses" :key="use.name">
                 <AddressUse :use="use" />
             </template>
-        </TunnelSection>
+        </SettingsSection>
     </div>
 </template>

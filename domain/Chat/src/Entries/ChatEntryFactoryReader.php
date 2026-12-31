@@ -22,6 +22,7 @@ use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Chat\Support\ToolMarkReader;
+use Domain\Chat\Support\WrittenPlaceReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Illuminate\Support\Collection;
@@ -43,6 +44,7 @@ final readonly class ChatEntryFactoryReader
         private MarkSummary $summaries,
         private ToolMarkReader $marks,
         private ShownSearchReader $searches,
+        private WrittenPlaceReader $writtenPlaces,
     ) {}
 
     /**
@@ -106,7 +108,14 @@ final readonly class ChatEntryFactoryReader
             $isMember = in_array($viewerId, $memberIds, true);
 
             $factories[$viewerId] = new ChatEntryFactory(
-                new MessageEntryFactory($authors[$viewerId], $records, $shownTexts, $isAgentAway, $missedIds),
+                new MessageEntryFactory(
+                    $authors[$viewerId],
+                    $records,
+                    $shownTexts,
+                    $isAgentAway,
+                    $missedIds,
+                    $this->writtenPlaces,
+                ),
                 new AgentMessageEntryFactory($authors[$viewerId], $marked, $shownTexts),
                 new WorkMessageEntryFactory($authors[$viewerId], $talks, $shownTexts),
                 new BulkMessageEntryFactory($authors[$viewerId], $receivers, $shownTexts),

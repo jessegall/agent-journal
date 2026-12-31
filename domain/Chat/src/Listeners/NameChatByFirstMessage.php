@@ -41,8 +41,9 @@ final readonly class NameChatByFirstMessage
             $until = Carbon::now()->addSeconds(self::NAMING_SECONDS);
 
             $this->inboxes->awaitName($inbox->id, $until);
+
             $this->jobs->dispatch(new NameChat($inbox->id, $created->messageId, $inbox->labelRevision));
-            $this->jobs->dispatch((new EndChatNaming($inbox->id, $created->messageId, $inbox->labelRevision))->delay($until));
+            $this->jobs->dispatch(new EndChatNaming($inbox->id, $created->messageId, $inbox->labelRevision)->delay($until));
         }
     }
 

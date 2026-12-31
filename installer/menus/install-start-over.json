@@ -1,6 +1,6 @@
 {
     "key": "install-start-over",
-    "title": "Start over here?",
+    "title": "Start over?",
     "sections": [
         {
             "type": "text",
@@ -12,12 +12,12 @@
         {
             "type": "confirm",
             "key": "confirm",
-            "prompt": "Start over here?",
+            "prompt": "Start over?",
             "consequence": "This deletes the unfinished install in this folder, with its settings and data.",
             "items": [
                 {
                     "key": "keep",
-                    "label": "Keep it",
+                    "label": "Keep install",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -271,5 +271,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

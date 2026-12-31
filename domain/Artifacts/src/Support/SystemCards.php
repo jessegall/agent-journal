@@ -44,7 +44,10 @@ final readonly class SystemCards
         $screens = [];
 
         foreach ($system->versionNumbered($system->version) as $version) {
-            $found = ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get();
+            $found = ArtifactScreen::query()
+                ->forVersion($version->id)
+                ->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)
+                ->get();
 
             foreach ($found as $screen) {
                 $screens[$screen->name] = $screen;
@@ -149,19 +152,26 @@ final readonly class SystemCards
     }
 
     /**
-     * @param  string  $address
-     * @param  ArtifactScreen  $screen
-     * @param  DrawingPart  $part
-     * @return ScreenFrameData
+     * The frame of a screen at the size of the part that draws it.
      */
     private function sizedFrame(string $address, ArtifactScreen $screen, DrawingPart $part): ScreenFrameData
     {
         if ($part === DrawingPart::Drawing) {
-            return new ScreenFrameData($address, $screen->title, self::CARD_WIDTH, new Some(self::CARD_HEIGHT));
+            return ScreenFrameData::from([
+                'address' => $address,
+                'title' => $screen->title,
+                'width' => self::CARD_WIDTH,
+                'height' => self::CARD_HEIGHT,
+            ]);
         }
 
         $height = min(self::PANE_HEIGHT_MOST, max(self::PANE_HEIGHT_LEAST, intdiv($screen->height, 2)));
 
-        return new ScreenFrameData($address, $screen->title, self::PANE_WIDTH, new Some($height));
+        return ScreenFrameData::from([
+            'address' => $address,
+            'title' => $screen->title,
+            'width' => self::PANE_WIDTH,
+            'height' => $height,
+        ]);
     }
 }

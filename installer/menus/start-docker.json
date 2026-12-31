@@ -33,7 +33,7 @@
                 },
                 {
                     "key": "close",
-                    "label": "Not now",
+                    "label": "Cancel",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -281,5 +281,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

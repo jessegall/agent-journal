@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import SettingItem from "@components/display/SettingItem.vue";
 import ChipInput from "@components/form/ChipInput.vue";
 import QuietSelect from "@components/form/QuietSelect.vue";
 import Toggle from "@components/form/Toggle.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { SettingData } from "@/generated/types/core";
 import SettingStatus from "./SettingStatus.vue";
@@ -58,19 +58,14 @@ function removeItem(position: number): void {
 </script>
 
 <template>
-    <SettingItem
+    <SettingsItem
         :title="setting.label"
-        :hint="setting.description"
+        :line="setting.description"
         :change-label="setting.isChanged ? settings.changed : undefined"
-        start
-        :stacks="control === 'list'"
         :data-setting="setting.key"
     >
         <div class="flex flex-col items-end gap-1.5">
-            <div
-                class="flex min-h-5 items-center gap-2"
-                :class="{ 'flex-row-reverse @2xl/page:flex-row': control === 'list' }"
-            >
+            <div class="flex min-h-5 items-center gap-2">
                 <SettingStatus :status="status" :setting="setting" @reset="resetToDefault" />
                 <SwitchCase :value="control">
                     <template #switch>
@@ -114,5 +109,5 @@ function removeItem(position: number): void {
                 <p role="alert" class="max-w-70 text-right text-badge text-danger" data-setting-error>{{ error }}</p>
             </template>
         </div>
-    </SettingItem>
+    </SettingsItem>
 </template>

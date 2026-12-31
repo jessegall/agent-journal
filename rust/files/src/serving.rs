@@ -2,12 +2,13 @@
 
 use std::io::{self, Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
+use std::sync::Arc;
 use std::time::Duration;
 
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::io::Errno;
 
-use crate::{Project, QUESTION_BYTES_MOST, answer};
+use crate::{ANSWER_LIMIT, Project, QUESTION_BYTES_MOST, answer, within};
 
 /// How long one side of a connection waits for the other.
 const PATIENCE: Duration = Duration::from_secs(5);
@@ -18,12 +19,11 @@ const HEAD_BYTES_MOST: usize = 8_192;
 /// What stands between the head of a request and its body.
 const HEAD_END: &[u8] = b"\r\n\r\n";
 
-/// Answers each question that is posted to the socket, and returns once none came for so long.
-pub fn serve(listener: &UnixListener, project: &Project, quiet: Duration) -> io::Result<()> {
+/// Answers each question that is posted to the socket, and returns once none came for so long or the disk is stuck.
+pub fn serve(listener: &UnixListener, project: &Arc<Project>, quiet: Duration) -> io::Result<()> {
     while is_asked(listener, quiet)? {
-        // One that leaves halfway or asks nothing that can be read is no reason to stop.
         if let Ok((stream, _)) = listener.accept() {
-            reply(stream, project).ok();
+            reply(stream, project)?;
         }
     }
 
@@ -42,21 +42,38 @@ fn is_asked(listener: &UnixListener, quiet: Duration) -> io::Result<bool> {
     }
 }
 
-fn reply(mut stream: UnixStream, project: &Project) -> io::Result<()> {
+/// Answers one connection; only a disk that does not answer is a failure. One that leaves halfway or asks nothing that
+/// can be read is no reason to stop.
+fn reply(mut stream: UnixStream, project: &Arc<Project>) -> io::Result<()> {
+    let Ok(asked) = asked_by(&mut stream) else { return Ok(()) };
+    let Some(question) = asked else {
+        stream.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").ok();
+
+        return Ok(());
+    };
+    let project = Arc::clone(project);
+    let body = within(ANSWER_LIMIT, move || serde_json::to_vec(&answer(&project, &question)))??;
+
+    send(&mut stream, &body).ok();
+
+    Ok(())
+}
+
+fn asked_by(stream: &mut UnixStream) -> io::Result<Option<Vec<u8>>> {
     stream.set_read_timeout(Some(PATIENCE))?;
     stream.set_write_timeout(Some(PATIENCE))?;
 
-    let body = match question_in(&mut stream)? {
-        Some(question) => serde_json::to_vec(&answer(project, &question))?,
-        None => return stream.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"),
-    };
+    question_in(stream)
+}
+
+fn send(stream: &mut UnixStream, body: &[u8]) -> io::Result<()> {
     let head = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
     );
 
     stream.write_all(head.as_bytes())?;
-    stream.write_all(&body)
+    stream.write_all(body)
 }
 
 /// The body of the request; none when it is no request this program answers.

@@ -41,6 +41,22 @@ final readonly class AssignmentFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the work the agent gave.
+     */
+    public function givenBy(string $parentActorId): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->forParentActor($parentActorId));
+    }
+
+    /**
+     * Keeps the work whose child reported on the newest of it and asks nothing.
+     */
+    public function reported(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->reported());
+    }
+
+    /**
      * The first given first.
      */
     #[Override]

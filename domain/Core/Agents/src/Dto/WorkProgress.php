@@ -13,6 +13,7 @@ use App\Engine\Sessions\Subagents\NativeSubagentReport;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use Carbon\CarbonImmutable;
+use Domain\Core\Agents\Enums\StoppedBecause;
 use Domain\Core\Agents\Enums\WorkStatus;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Models\NativeOccurrence;
@@ -32,6 +33,7 @@ final class WorkProgress extends JournalDto
      * @param  CarbonImmutable  $startedAt  when it took up the job it is on, not its first start
      * @param  CarbonImmutable  $changedAt
      * @param  Option<WorkWait>  $waitingFor
+     * @param  Option<StoppedBecause>  $stoppedBecause  none unless its status is stopped
      */
     public function __construct(
         public readonly WorkStatus $status,
@@ -42,6 +44,7 @@ final class WorkProgress extends JournalDto
         public readonly CarbonImmutable $startedAt,
         public readonly CarbonImmutable $changedAt,
         public readonly Option $waitingFor = new None(),
+        public readonly Option $stoppedBecause = new None(),
     ) {}
 
     /**
@@ -70,6 +73,8 @@ final class WorkProgress extends JournalDto
      * @param  WorkStatus  $status
      * @param  CarbonImmutable  $changedAt
      * @param  Option<WorkWait>  $waitingFor
+     * @param  Option<string>  $report  the report that answers the work
+     * @param  Option<StoppedBecause>  $stoppedBecause
      * @return self
      */
     public static function ofJournal(
@@ -77,8 +82,10 @@ final class WorkProgress extends JournalDto
         WorkStatus $status,
         CarbonImmutable $changedAt,
         Option $waitingFor,
+        Option $report,
+        Option $stoppedBecause,
     ): self {
-        $result = $assignment->result()->filter(static fn (): bool => $status->is(WorkStatus::Finished));
+        $result = $report->filter(static fn (): bool => $status->is(WorkStatus::Finished));
 
         return new self(
             $status,
@@ -89,6 +96,7 @@ final class WorkProgress extends JournalDto
             $assignment->jobStartedAt(),
             $changedAt,
             $waitingFor,
+            $stoppedBecause,
         );
     }
 
@@ -105,9 +113,25 @@ final class WorkProgress extends JournalDto
      */
     public function label(): string
     {
+        $stopped = $this->stoppedBecause->map(static fn (StoppedBecause $why): string => __(
+            'agents.work_status.label.stopped_because',
+            ['reason' => $why->words()],
+        ));
+
         return $this->waitingFor
             ->map(static fn (WorkWait $wait): string => $wait->words)
+            ->orElse($stopped)
             ->getOrElse($this->status->label());
+    }
+
+    /**
+     * The agent it waits for, which its status words name; none when it waits for no agent.
+     *
+     * @return Option<string>
+     */
+    public function awaitedAgentId(): Option
+    {
+        return $this->waitingFor->flatMap(static fn (WorkWait $wait): Option => $wait->agentId);
     }
 
     /**

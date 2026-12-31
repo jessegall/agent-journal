@@ -46,7 +46,11 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
     {
         $faults = [];
 
-        foreach (NodeIndex::find($file->statements, self::isLateCommandHandler(...)) as $class) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Stmt\Class_::class],
+            self::isLateCommandHandler(...),
+        ) as $class) {
             if ($class instanceof Class_) {
                 $faults[] = "{$class->getMethod('handle')?->getStartLine()}\t{$class->name}::handle";
             }

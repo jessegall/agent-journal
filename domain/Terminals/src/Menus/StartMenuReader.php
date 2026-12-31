@@ -27,6 +27,7 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Enums\StartNotice;
+use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -44,6 +45,7 @@ final readonly class StartMenuReader
         private AccountsApi $accounts,
         private PresentProviders $present,
         private Settings $settings,
+        private LocalAgentAccountChooser $heldAccounts,
     ) {}
 
     /**
@@ -56,8 +58,7 @@ final readonly class StartMenuReader
         $usable = $present === [] ? $all : $present;
         $providers = self::offeredOf($usable, $all, $selection->installedDrivers());
         $provider = $this->providerOf($providers, $selection->driver);
-        $offered = $this->accounts->findMany(AccountFilters::offeredTo($provider, $project->actorId));
-        $held = $offered->values()->all();
+        $held = $this->heldAccounts->heldSigningIn($project->actorId, $provider);
         $local = $this->accounts->findFirst(AccountFilters::localOf($project->actorId, $provider));
 
         return new StartOptions(

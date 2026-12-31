@@ -8,7 +8,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Broadcasts\ChatStepShown;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Commands\ShowRecordCards\ShowRecordCardsCommand;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -28,7 +28,7 @@ final class ShowRecordCardsTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $record = RecordReference::fromText($this->bookmarkRecord());
 
-        $marked = new MarkAndDockRecordCommand($inboxId, new ImmediateDockable($record));
+        $marked = new MarkAndDockRecordCommand($inboxId, new Dockable($record));
 
         // Another member marks it, as the card is not sent to whoever wrote its mark.
         $this->asActor($this->newActor(), fn () => $this->dispatch($marked));

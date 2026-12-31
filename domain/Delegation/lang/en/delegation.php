@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Agents start subagents with a profile and one job each. They work in the project folder or in a copy.',
+    'domain.description' => 'Agents can start subagents, each with a profile and one job.',
     'domain.title' => 'Subagents',
 
     // ----------[ Automation ]----------
@@ -17,11 +17,11 @@ return [
     'automation.parent' => 'Main agent',
     'automation.profile' => 'Profile',
     'automation.role' => 'Role',
-    'automation.work' => 'Work',
+    'automation.work' => 'Instructions',
     'automation.needs_chat' => 'Chat required',
     'automation.parent_unavailable' => 'Main agent unavailable in this chat',
     'automation.profile_unavailable' => 'Profile unavailable',
-    'automation.example.branches.name' => 'Clean old branches',
+    'automation.example.branches.name' => 'Clean up old branches',
     'automation.example.branches.line' => 'Removes merged branches',
     'automation.example.branches.when' => 'Mondays',
     'automation.example.branches.profile' => 'Developer',
@@ -46,8 +46,8 @@ return [
     'mcp.tools.dispatch.role' => 'What the subagent is there for, such as Route reviewer; up to 120 characters. It gets a name of its own.',
     'mcp.tools.dispatch.task' => 'The id of the task the subagent is to do. It becomes the subagent\'s, stands in its first message, and you can still change it. Leave it out for work that is no task.',
     'mcp.tools.dispatch.machine' => 'The name of a connected machine. Use it when your user names a machine.',
-    'mcp.tools.dispatch.commit' => 'The Git commit to use on the named machine. Leave it out to use the current commit.',
-    'mcp.tools.dispatch.project' => 'The project ID for the copy on the named machine. Leave it out to use your current project.',
+    'mcp.tools.dispatch.commit' => 'The Git commit its copy starts at, also on a machine. Leave it out to use the current commit.',
+    'mcp.tools.dispatch.project' => 'The ID of the project it works in, also on a machine. Leave it out to use your current project.',
     'mcp.tools.dispatch.work' => 'The job, up to 20000 characters. It becomes the first message of your inbox with the subagent.',
     'mcp.tools.dispatch_many.description' => 'Starts up to 20 subagents of yours with one call, each with a job of its own, as agents_dispatch does for one. What you give beside jobs counts for every job that does not give its own. A job that is refused stops none of the others: the answer names those that started and those that did not, with the reason.',
     'mcp.tools.dispatch_many.done' => 'Started subagents',
@@ -56,6 +56,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.commit_needs_copy' => 'Use a separate copy for a commit.',
     'refused.assignment_gone' => 'The subagent of this request was deleted.',
     'refused.jobs_count' => 'One call starts 1 to :limit subagents, and this one names :count. Call again with the rest.',
     'refused.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',
@@ -66,9 +67,15 @@ return [
     'refused.machine_needs_copy' => 'Use a separate copy on a connected machine.',
     'refused.writer_needs_tree' => 'A subagent that changes files cannot work in your folder. Leave out workspaceMode, or choose worktree.',
 
+    // ----------[ Settings ]----------
+
+    'settings.stopped_reminder.label' => 'Remind about stopped subagents after',
+    'settings.stopped_reminder.description' => 'Set to 0 to turn off',
+    'settings.stopped_reminder.unit' => 'tool uses',
+
     // ----------[ Triggers ]----------
 
     'triggers.before_dispatch' => 'Before starting a subagent',
-    'triggers.every_way' => 'Any way',
-    'triggers.fields.tool' => 'Way',
+    'triggers.every_way' => 'Any tool',
+    'triggers.fields.tool' => 'Tool',
 ];

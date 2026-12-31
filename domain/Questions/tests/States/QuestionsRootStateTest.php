@@ -107,6 +107,16 @@ final class QuestionsRootStateTest extends EngineTestCase
         $this->assertStringNotContainsString($line, $this->toldTo($this->parent));
     }
 
+    public function test_the_agent_that_asked_is_told_why_somebody_else_withdrew_its_question(): void
+    {
+        $question = $this->askedBy($this->child);
+        $data = UpdateQuestionData::new(status: QuestionStatus::Withdrawn, reason: 'The ticket is closed.');
+
+        $this->asActor($this->user, fn () => $this->dispatch(new UpdateQuestionCommand($question->id, $data)));
+
+        $this->assertStringContainsString('no answer comes. Reason: The ticket is closed.', $this->toldTo($this->child));
+    }
+
     public function test_only_a_user_answers_a_question_for_a_user_however_far_below_it_was_asked(): void
     {
         $grandchild = $this->childOf($this->child);

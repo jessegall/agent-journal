@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\Jobs;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
@@ -99,7 +100,7 @@ final class ResumeCutOffTurnTest extends EngineTestCase
     {
         $run = $this->runCutOff();
 
-        $this->refuseStartsWith(CommandsStillRunning::named(['the server']));
+        $this->refuseStartsWith(CommandsStillRunning::holding([new HoldingProcessData('server', 'the server', '1')]));
 
         $this->resume($run);
 

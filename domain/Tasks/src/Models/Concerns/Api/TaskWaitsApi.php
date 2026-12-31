@@ -105,10 +105,23 @@ trait TaskWaitsApi
      * @param  string  $type
      * @param  string  $subjectId
      * @param  Option<string>  $value  the time or command of a wait that names no record
+     * @param  Option<string>  $inboxId  the chat the record stands in
      * @return TaskWait
      */
-    protected function createWait(Actor $actor, string $type, string $subjectId, Option $value = new None()): TaskWait
-    {
-        return TaskWait::create($this, $actor, $type, $subjectId, $value);
+    protected function createWait(
+        Actor $actor,
+        string $type,
+        string $subjectId,
+        Option $value = new None(),
+        Option $inboxId = new None(),
+    ): TaskWait {
+        return TaskWait::create(
+            $this,
+            $actor,
+            $type,
+            $subjectId,
+            $value,
+            $inboxId,
+        );
     }
 }

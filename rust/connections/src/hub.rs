@@ -1,6 +1,6 @@
 //! What the service knows: the state PHP told, and the connections that are open.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::num::NonZeroU64;
 use std::sync::{Arc, Mutex};
 
@@ -76,6 +76,8 @@ struct Inner {
     connections: HashMap<u64, Entry>,
     number: u64,
     waiting: HashMap<String, Held>,
+    /// The keys of the machines that are being asked who they are.
+    asked: HashSet<String>,
 }
 
 /// Who waits at a line: the digest of its key, and whether another key that came after it was told of.
@@ -92,6 +94,18 @@ pub(crate) enum LinePlace {
     Another,
     /// Nothing for it, and nothing to tell.
     Closed,
+}
+
+/// The one connection of a key that is being asked who it is, given back when it is dropped.
+pub(crate) struct Asked {
+    hub: Arc<Hub>,
+    key: Digest,
+}
+
+impl Drop for Asked {
+    fn drop(&mut self) {
+        held(&self.hub.inner).asked.remove(self.key.as_str());
+    }
 }
 
 /// The one place of a line for a machine that waits for its yes, given back when it is dropped.
@@ -277,6 +291,13 @@ impl Hub {
             }
             Some(_) => LinePlace::Closed,
         }
+    }
+
+    /// Takes the one turn of this key to say who it is; none while another connection has it.
+    pub(crate) fn ask_who(self: &Arc<Self>, key: &Digest) -> Option<Asked> {
+        let is_free = held(&self.inner).asked.insert(key.as_str().to_owned());
+
+        is_free.then(|| Asked { hub: self.clone(), key: key.clone() })
     }
 
     /// Asks a connected machine something for PHP; none when it is not connected or does not answer.

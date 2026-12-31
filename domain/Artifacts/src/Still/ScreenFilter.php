@@ -265,6 +265,24 @@ final readonly class ScreenFilter
             return;
         }
 
+        if ($this->leadsToAScreen($element, $name, $value)) {
+            $this->nameScreen($element, $value);
+
+            return;
+        }
+
+        if ($this->leadsToAnArtifact($element, $name, $value)) {
+            $this->nameArtifact($element, $value);
+
+            return;
+        }
+
+        if ($this->leadsToAPlace($element, $name, $value)) {
+            $element->set('href', $value);
+
+            return;
+        }
+
         $isPlain = $attribute->namespaceURI === null && (
             ($name !== 'style' && in_array($name, ScreenList::ATTRIBUTES, true))
             || preg_match(ScreenList::FREE_ATTRIBUTE, $name) === 1
@@ -294,6 +312,55 @@ final readonly class ScreenFilter
         foreach ($written as $css) {
             $element->attributes[$name] = $css;
         }
+    }
+
+    /**
+     * Whether the attribute is a link of a playing screen to a place in that screen.
+     */
+    private function leadsToAPlace(StillElement $element, string $name, string $value): bool
+    {
+        return $this->mode->keepsScripts() && $element->name === 'a' && $name === 'href'
+            && preg_match(self::REFERENCE, $value) === 1;
+    }
+
+    /**
+     * Whether the attribute is a link to another screen of the design.
+     */
+    private function leadsToAScreen(StillElement $element, string $name, string $value): bool
+    {
+        return $element->name === 'a' && $name === 'href' && str_starts_with($value, ScreenList::SCREEN_LINK);
+    }
+
+    /**
+     * Has a playing screen name the screen the link leads to; a still one keeps nothing of it.
+     */
+    private function nameScreen(StillElement $element, string $link): void
+    {
+        if (! $this->mode->keepsScripts()) {
+            return;
+        }
+
+        $element->set('data-screen', substr($link, strlen(ScreenList::SCREEN_LINK)));
+    }
+
+    /**
+     * Whether the attribute is a link to another artifact.
+     */
+    private function leadsToAnArtifact(StillElement $element, string $name, string $value): bool
+    {
+        return $element->name === 'a' && $name === 'href' && str_starts_with($value, ScreenList::ARTIFACT_LINK);
+    }
+
+    /**
+     * Has a playing screen name the artifact the link leads to; a still one keeps nothing of it.
+     */
+    private function nameArtifact(StillElement $element, string $link): void
+    {
+        if (! $this->mode->keepsScripts()) {
+            return;
+        }
+
+        $element->set('data-artifact', substr($link, strlen(ScreenList::ARTIFACT_LINK)));
     }
 
     /**

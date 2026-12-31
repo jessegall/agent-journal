@@ -44,6 +44,25 @@ final class OpenTaskSourceTest extends EngineTestCase
         $this->assertSame([], $source->actorIdsWithOpenWork([$holderId, $idleId]));
     }
 
+    public function test_only_a_blocked_task_that_waits_for_something_counts_as_awaited_work(): void
+    {
+        // The job that opens the task at its time would run at once.
+        Queue::fake();
+
+        $holderId = $this->newActor()->actorId();
+        $this->actor();
+
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read', holder: $holderId)));
+        $source = new OpenTaskSource();
+
+        $this->dispatch(new BlockTaskCommand($task->id, BlockTaskData::new('So.')));
+        $this->assertSame([], $source->actorIdsWithAwaitedWork([$holderId]));
+
+        $later = now()->addDay()->toIso8601String();
+        $this->dispatch(new BlockTaskCommand($task->id, BlockTaskData::new('Until then.', until: $later)));
+        $this->assertSame([$holderId], $source->actorIdsWithAwaitedWork([$holderId]));
+    }
+
     public function test_a_child_that_paused_with_a_blocked_task_still_gets_a_message_for_all_at_work(): void
     {
         Queue::fake();

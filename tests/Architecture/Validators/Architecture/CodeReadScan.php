@@ -89,7 +89,11 @@ final readonly class CodeReadScan extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $reads = NodeIndex::find($file->statements, self::readsCode(...));
+        $reads = NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\FuncCall::class, Node\Expr\New_::class, Node\Expr\StaticCall::class],
+            self::readsCode(...),
+        );
         $uncached = array_filter($reads, self::isOutsideFileScan(...));
 
         return array_values(array_map(self::findingAt(...), $uncached));

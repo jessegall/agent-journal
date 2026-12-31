@@ -7,7 +7,7 @@ mod common;
 use std::time::Duration;
 
 use common::{Key, state};
-use connections::{HttpJournal, Journal, Report, Secrets, configure, program};
+use connections::{Answered, HttpJournal, Journal, Report, Secrets, configure, configure_with_programs, program};
 use laravel::testing::MakesHttpRequests as _;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::TcpListener;
@@ -94,4 +94,65 @@ async fn a_report_from_a_task_of_the_real_journal_reaches_php() {
     let line = tokio::time::timeout(PATIENCE, asked.recv()).await.expect("PHP was not told").unwrap();
 
     assert!(line.starts_with("POST /machines/service/reports "), "{line}");
+}
+
+#[tokio::test]
+async fn a_report_the_journal_does_not_take_is_told_apart_from_a_journal_that_is_away() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+
+    tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            let mut request = vec![0; 16 * 1024];
+            let _read = stream.read(&mut request).await.unwrap();
+            let answer = "HTTP/1.1 422 Unprocessable Content\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
+
+            stream.write_all(answer.as_bytes()).await.unwrap();
+        }
+    });
+
+    let secrets = secrets("connections-refused");
+    let journal = HttpJournal::new(address, secrets.clone());
+    let (told, mut answered) = mpsc::unbounded_channel();
+    let app = configure(std::sync::Arc::default(), secrets)
+        .booted(|_| async move {
+            let asking = journal.clone();
+
+            journal.spawn(async move {
+                told.send(asking.report(&Report::Alive, 1).await).ok();
+            });
+        })
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .create();
+
+    app.get("/up").await;
+
+    let answer = tokio::time::timeout(PATIENCE, answered.recv()).await.expect("PHP was not told").unwrap();
+
+    assert!(matches!(answer, Ok(Answered::Refused)));
+}
+
+#[tokio::test]
+async fn only_a_file_of_the_program_version_the_service_was_built_for_is_taken() {
+    let folder = std::env::temp_dir().join(format!("connections-newer-{}", std::process::id()));
+    let secret = "1".repeat(64);
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("to-service"), &secret).unwrap();
+    let app = configure_with_programs(std::sync::Arc::default(), Secrets::in_folder(&folder), folder.join("programs"))
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .create();
+    let journal: serde_json::Value =
+        serde_json::from_str(include_str!("../../../resources/machines/program.json")).unwrap();
+    let built = journal["version"].as_str().unwrap();
+
+    for (version, status) in [(built, 204), ("999.0.0", 422)] {
+        app.put(format!("/programs/{version}/manifest.json"))
+            .header("authorization", format!("Bearer {secret}"))
+            .header("journal-program-transfer", "a".repeat(64))
+            .json("manifest")
+            .await
+            .assert_status(status);
+    }
+
+    std::fs::remove_dir_all(&folder).ok();
 }

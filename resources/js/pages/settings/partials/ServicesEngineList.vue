@@ -20,21 +20,19 @@ const props = defineProps<{
     chosen: string | null;
 }>();
 
-const SHOWN_BESIDE_LOG = 3;
-
 // ----------[ Computed ]----------
 
 const allColumns = computed<DataTableColumn[]>(() => [
     { key: "service", label: props.labels.service },
     { key: "status", label: props.labels.status },
     { key: "health", label: props.labels.health },
-    { key: "since", label: props.labels.since },
-    { key: "cpu", label: props.labels.cpu, isNumeric: true },
-    { key: "memory", label: props.labels.memory, isNumeric: true },
-    { key: "restarts", label: props.labels.restarts, isNumeric: true },
+    { key: "since", label: props.labels.since, isExtra: true },
+    { key: "cpu", label: props.labels.cpu, isNumeric: true, isExtra: true },
+    { key: "memory", label: props.labels.memory, isNumeric: true, isExtra: true },
+    { key: "restarts", label: props.labels.restarts, isNumeric: true, isExtra: true },
 ]);
 
-const columns = computed(() => (props.chosen ? allColumns.value.slice(0, SHOWN_BESIDE_LOG) : allColumns.value));
+const columns = computed(() => (props.chosen ? allColumns.value.filter(({ isExtra }) => !isExtra) : allColumns.value));
 
 // ----------[ Methods ]----------
 
@@ -60,7 +58,7 @@ function isChosen(item: EngineServiceItemData): boolean {
         <template #cell="{ column, item }">
             <SwitchCase :value="column.key">
                 <template #service>
-                    <span class="flex flex-col py-1">
+                    <span class="flex flex-col py-1 whitespace-normal">
                         <span class="font-mono text-small text-text">{{ item.name }}</span>
                         <span class="text-badge text-text-3">{{ item.role }}</span>
                     </span>

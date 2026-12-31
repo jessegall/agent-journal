@@ -114,13 +114,18 @@ export function useChatTabs(layout: () => ChatLayoutData): ChatTabsState {
         if (!tab?.moveUrl) return;
 
         const others = tabs.filter((candidate) => candidate.key !== key && candidate.moveUrl);
-        const found = others.findIndex((candidate) => candidate.key === before);
-        const index = found === -1 ? others.length : found;
+        // A tab moves within its own row, the pinned ones or the others, as each keeps an order of its own.
+        const row = others.filter((candidate) => candidate.isPinned === tab.isPinned);
+        const found = row.findIndex((candidate) => candidate.key === before);
+        const index = found === -1 ? row.length : found;
+        const placed = row.toSpliced(index, 0, tab);
+        const pinned = tab.isPinned ? placed : others.filter((candidate) => candidate.isPinned);
+        const unpinned = tab.isPinned ? others.filter((candidate) => !candidate.isPinned) : placed;
         const fixed = tabs.filter((candidate) => !candidate.moveUrl);
 
-        movedOrder.value = [...fixed, ...others.toSpliced(index, 0, tab)].map((moved) => moved.key);
+        movedOrder.value = [...pinned, ...unpinned, ...fixed].map((moved) => moved.key);
 
-        useForm({ after: others[index - 1]?.key ?? null, before: others[index]?.key ?? null }).post(tab.moveUrl, {
+        useForm({ after: row[index - 1]?.key ?? null, before: row[index]?.key ?? null }).post(tab.moveUrl, {
             preserveScroll: true,
             preserveState: true,
             only: ["layout"],

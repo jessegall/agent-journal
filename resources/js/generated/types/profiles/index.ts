@@ -1,4 +1,4 @@
-import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, RecordReaderData, ShippedPartData, PagePanelData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, CreationFormData, DriverMarkData, ShippedStateData } from '../core';
+import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, RecordReaderData, ShippedPartData, PagePanelData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, CreationFormData, DriverMarkData, ListFactsData, ShippedStateData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddressRequestCardData = {
 readonly request: AddressRequestData,
@@ -228,6 +228,8 @@ readonly imagesHref: string,
 };
 export type ProfileListFilter = 'all' | 'main-agent' | 'changed' | 'removed';
 export type ProfileListItemData = {
+readonly origin: ProfileOriginData | null,
+readonly tooltip: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -246,7 +248,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type ProfileNewPage = {
 newProfile: NewProfileData,
@@ -269,6 +273,11 @@ readonly choices: ProfileAccessChoicesData,
 readonly placeholders: ProfileChoiceData[],
 readonly updateHref: string,
 readonly agentsHref: string,
+};
+export type ProfileOrigin = 'built-in' | 'changed' | 'plugin';
+export type ProfileOriginData = {
+readonly mark: ProfileOrigin,
+readonly label: string,
 };
 export type ProfilePageData = {
 readonly top: ProfileTopData,
@@ -431,7 +440,7 @@ readonly description: string | null,
 readonly brief: string,
 readonly briefHtml: string,
 readonly agentsLabel: string,
-readonly broughtBy: string | null,
+readonly origin: ProfileOriginData | null,
 };
 export type ProfilesIndexPage = {
 results: ListResultsData,

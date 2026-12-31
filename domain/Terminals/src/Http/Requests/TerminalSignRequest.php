@@ -24,7 +24,7 @@ final class TerminalSignRequest extends TerminalRequest
     /**
      * The most characters of a screen the chat shows.
      */
-    private const int MOST_SCREEN_CHARACTERS = 600;
+    private const int SCREEN_CHARACTER_LIMIT = 600;
 
     /**
      * The header a terminal sends the digest in, and gets that of the journal in.
@@ -62,6 +62,24 @@ final class TerminalSignRequest extends TerminalRequest
     public const string UPDATE_QUESTION_HEADER = 'Journal-Update-Question';
 
     /**
+     * The header that says the driver shows that its login is refused.
+     */
+    public const string LOGIN_REFUSED_HEADER = 'Journal-Login-Refused';
+
+    /**
+     * The header that answers it, when the agent has an account to go back to.
+     */
+    public const string WAY_BACK_HEADER = 'Journal-Way-Back';
+
+    /**
+     * Whether the driver shows that its login is refused.
+     */
+    public function showsRefusedLogin(): bool
+    {
+        return $this->hasHeader(self::LOGIN_REFUSED_HEADER);
+    }
+
+    /**
      * Whether the terminal reports when it shows the question about newer files.
      */
     public function tellsUpdateQuestion(): bool
@@ -90,7 +108,7 @@ final class TerminalSignRequest extends TerminalRequest
     public function screenQuestion(): Option
     {
         return Option::fromValue($this->header(self::SCREEN_QUESTION_HEADER))
-            ->map(static fn (string $text): string => Str::limit($text, self::MOST_SCREEN_CHARACTERS));
+            ->map(static fn (string $text): string => Str::limit($text, self::SCREEN_CHARACTER_LIMIT));
     }
 
     /**

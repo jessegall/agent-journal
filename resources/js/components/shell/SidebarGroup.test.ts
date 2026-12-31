@@ -1,14 +1,20 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
+import { computed } from "vue";
 import type { NavigationGroupData } from "@/generated/types/all";
 import SidebarGroup from "./SidebarGroup.vue";
+import { SIDEBAR_IS_MINI } from "./sidebarMini";
 
 const FOLDED: NavigationGroupData = { key: "more", label: "More", icon: "layers" };
 const HEADING: NavigationGroupData = { key: "shelves", label: "Shelves", icon: null };
 
 function mounted(group: NavigationGroupData, { holdsCurrent = false, isMini = false } = {}) {
-    return mount(SidebarGroup, { props: { group, isMini, holdsCurrent }, slots: { default: "<p>Inside</p>" } });
+    return mount(SidebarGroup, {
+        props: { group, holdsCurrent },
+        slots: { default: "<p>Inside</p>" },
+        global: { provide: { [SIDEBAR_IS_MINI as symbol]: computed(() => isMini) } },
+    });
 }
 
 describe("a group of the sidebar", () => {

@@ -1,0 +1,8 @@
+{
+    "compilerOptions": {
+        "paths": {
+            "@domain/shelves/*": ["./domain/Shelves/resources/js/*"],
+            "@components/*": ["./resources/js/components/*"]
+        }
+    }
+}

@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Domain\Chat\Data\ChatNoticeChoiceData;
 
 /**
  * What a chat says above its messages, with the command or the button that solves it.
@@ -22,6 +23,7 @@ final class ChatNotice extends JournalDto
      * @param  Option<PageActionData>  $refusal  what the user presses to refuse it
      * @param  bool  $isBusy  whether what the button started is still on its way
      * @param  Option<string>  $blocker  why a button is not there
+     * @param  Option<ChatNoticeChoiceData>  $choice  the dialog that asks the user to choose; none for the line alone
      */
     public function __construct(
         public readonly string $text,
@@ -31,5 +33,22 @@ final class ChatNotice extends JournalDto
         public readonly Option $refusal = new None(),
         public readonly bool $isBusy = false,
         public readonly Option $blocker = new None(),
+        public readonly Option $choice = new None(),
     ) {}
+
+    /**
+     * The notice as a line alone, for who has nothing to choose.
+     */
+    public function withoutChoice(): self
+    {
+        return new self(
+            $this->text,
+            $this->command,
+            $this->action,
+            $this->detail,
+            $this->refusal,
+            $this->isBusy,
+            $this->blocker,
+        );
+    }
 }

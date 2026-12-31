@@ -10,11 +10,13 @@ use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
+use Domain\JournalLinks\Jobs\CheckPublicAddress;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
 use Illuminate\Process\FakeProcessDescription;
 use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
@@ -42,6 +44,7 @@ final class TunnelKeeperTest extends EngineTestCase
         $this->actingOwner();
         $this->fakeSecrets();
         $this->freezeTime();
+        Bus::fake([CheckPublicAddress::class]);
     }
 
     public function test_nothing_runs_while_no_tunnel_is_chosen(): void
@@ -115,6 +118,19 @@ final class TunnelKeeperTest extends EngineTestCase
         $this->assertSame(self::ADDRESS, $tunnel->openAddress()->get());
 
         Process::assertRanTimes(static fn (): bool => true, 1);
+    }
+
+    public function test_the_public_address_is_opened_once_the_tunnel_is_and_not_at_each_round(): void
+    {
+        $keeper = $this->keeperOf(Process::describe()->output(self::UP)->runsFor(20));
+
+        $this->chosenTunnel('tunler');
+
+        $keeper->run();
+        $keeper->run();
+        $keeper->run();
+
+        Bus::assertDispatchedTimes(CheckPublicAddress::class, 1);
     }
 
     public function test_the_program_gets_its_key_in_its_environment_and_nothing_of_the_journal(): void

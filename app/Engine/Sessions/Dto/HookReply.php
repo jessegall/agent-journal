@@ -15,11 +15,6 @@ use App\Engine\Options\Option;
  */
 final readonly class HookReply
 {
-    /**
-     * @param  HookCall  $call
-     * @param  HookResponse  $response
-     * @param  ScriptReply  $reply
-     */
     public function __construct(public HookCall $call, public HookResponse $response, public ScriptReply $reply) {}
 
     /**

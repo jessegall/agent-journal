@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 import { shell } from "@shared/testing/shellTesting";
 import type { PageActionData, RecordReaderData } from "@/generated/types/core";
+import { translate } from "@/shared/translate";
 
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
@@ -87,8 +88,8 @@ describe("DetailsMenu", () => {
         fitsColumn(true);
 
         expect(await placesIn(COLUMN)).toEqual([
-            ["At the side", "true"],
-            ["On top", "false"],
+            [translate("core.frontend.reader.details_menu.beside"), "true"],
+            [translate("core.frontend.reader.details_menu.top"), "false"],
             ["Hidden", "false"],
         ]);
         expect(view.get(COLUMN).text()).toContain("Nora");
@@ -110,7 +111,7 @@ describe("DetailsMenu", () => {
         fitsColumn(false);
 
         expect(await placesIn(HEADER_MENU)).toEqual([
-            ["On top", "true"],
+            [translate("core.frontend.reader.details_menu.top"), "true"],
             ["Hidden", "false"],
         ]);
 

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Filesystem\Filesystem;
@@ -68,7 +66,7 @@ final readonly class MachinePresence
     {
         $digests = $this->ownDigests();
 
-        return count($digests) === 1 ? new Some($digests[0]) : new None();
+        return Option::when(count($digests) === 1, static fn (): string => $digests[0]);
     }
 
     /**

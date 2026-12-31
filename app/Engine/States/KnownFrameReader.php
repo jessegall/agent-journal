@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Options\Some;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -131,7 +132,9 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
                 ->forActors($actorIds)
                 ->forTypes($types)
                 ->topFirst()
-                ->get()
+                ->orderBy('id')
+                ->inParts()
+                ->collect()
                 ->all());
 
         $states = [];
@@ -171,6 +174,32 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     public function allHoldersOf(string $state): array
     {
         return ActorFrame::query()->forTypes([StateTypeRegistry::nameOfClass($state)])->distinct()->textsOf('actor_id');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function batchesOf(string $state): iterable
+    {
+        $type = StateTypeRegistry::nameOfClass($state);
+        $after = new None();
+
+        do {
+            $query = ActorFrame::query()->forTypes([$type])->distinct()->orderBy('actor_id')->limit(100);
+
+            foreach ($after as $last) {
+                $query->where('actor_id', '>', $last);
+            }
+
+            $holders = $query->textsOf('actor_id');
+
+            if ($holders !== []) {
+                $after = new Some($holders[array_key_last($holders)]);
+
+                yield $this->statesLikeEach($holders, $state);
+            }
+        } while (count($holders) === 100);
     }
 
     /**

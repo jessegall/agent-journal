@@ -31,6 +31,26 @@ return [
 
     'copy_behind_none' => 'None touches your files. Merge :base before you finish.',
 
+    // ----------[ Dropped Out ]----------
+
+    'dropped_out' => 'Your turn was cut off. Go on where you stopped, and do nothing twice.',
+
+    // ----------[ Given Up ]----------
+
+    'given_up' => ':name dropped out and did not come back after the last try. Nobody took over: :work. Give it to somebody, or start :name again.',
+
+    // ----------[ Go On With Message ]----------
+
+    'go_on_with_message' => 'Answer :message.',
+
+    // ----------[ Go On After Stop ]----------
+
+    'go_on_after_stop' => 'Your run was cut off with that of the agent that started you. It goes on now: go on where you stopped.',
+
+    // ----------[ Processes Stopped Along ]----------
+
+    'processes_stopped_along' => 'These processes of yours no longer run, start again those you need: :names.',
+
     // ----------[ Cut Off ]----------
 
     'cut_off' => 'The journal restarted and cut off your turn. Your last step may not have run, and your own subagents stopped: check that first, then go on.',
@@ -146,6 +166,27 @@ return [
     'process_check.unknown' => 'unknown',
     'process_check.working' => 'in use',
 
+    // ----------[ Restart Held ]----------
+
+    'restart_held' => ':name can’t restart yet, 10 minutes on: it waits for :processes. Stop one with processes_stop, or wait.',
+    'restart_held.process' => 'process :process ":name"',
+
+    // ----------[ Process Silent ]----------
+
+    'process_silent' => 'Process :process works but prints nothing, so your user cannot follow it. Next time, :hint.',
+    'process_silent.cargo' => 'run cargo test without -q',
+    'process_silent.dotnet' => 'add --logger "console;verbosity=normal"',
+    'process_silent.filter' => 'use grep --line-buffered or sed -u',
+    'process_silent.go' => 'run go test -v',
+    'process_silent.jest' => 'run jest --verbose',
+    'process_silent.maven' => 'run mvn without -q',
+    'process_silent.other' => 'turn progress output on',
+    'process_silent.phpunit' => 'run PHPUnit without --no-progress',
+    'process_silent.pytest' => 'run pytest -v',
+    'process_silent.python' => 'run python -u',
+    'process_silent.redirect' => 'do not redirect or tee the output into a file',
+    'process_silent.tail' => 'do not pipe into tail, head or sort',
+
     // ----------[ Process Ended ]----------
 
     'process_ended' => 'Process :process ":name" ended with code :code. Read it with processes_read.',
@@ -179,6 +220,10 @@ return [
 
     'process_stop_failed' => 'Process :process ":name" could not be stopped. Check whether it still runs, and end it in your shell.',
 
+    // ----------[ Process Waited Ended ]----------
+
+    'process_waited_ended' => 'The process ":name" you wait for has ended. Read it with processes_read: :process.',
+
     // ----------[ Process Stopped ]----------
 
     'process_stopped' => 'Process :process ":name" was stopped.',
@@ -202,6 +247,14 @@ return [
     // ----------[ Read Overview ]----------
 
     'read_overview' => 'Read your overview with :tool before anything else: run no command and read no file or skill before it. It is routine, so it needs no word to your user.',
+
+    // ----------[ Read Overview Back ]----------
+
+    'read_overview_back' => '{1} One message came here while you ran on another program. Before you answer, read it: call :tool.|[2,*] :count messages came here while you ran on another program. Before you answer, read them: call :tool.',
+
+    // ----------[ Read Overview Before Stop ]----------
+
+    'read_overview_before_stop' => 'Messages came while you ran on another program, and you have not read them. Call :tool, then answer again.',
 
     // ----------[ Read Overview First ]----------
 
@@ -304,9 +357,9 @@ return [
 
     'started_agent_silent' => ':name did nothing for :minutes min on its work in inbox :inbox. Read its chat, then send it on or stop it.',
 
-    // ----------[ Started Agent Stopped Unreported ]----------
+    // ----------[ Started Agent Stopped Wordless ]----------
 
-    'started_agent_stopped_unreported' => ':name stopped without a report in inbox :inbox. Read its chat, then ask for the report or take the work over.',
+    'started_agent_stopped_wordless' => ':name stopped without a word in inbox :inbox. Read its chat, then give it work or clean it up with agents_clean_up.',
 
     // ----------[ Started Agent Words ]----------
 
@@ -323,6 +376,14 @@ return [
     // ----------[ Tools Changed Names ]----------
 
     'tools_changed_names' => 'These tools changed since you loaded them: :names. Read each with :tool before you use it.',
+
+    // ----------[ Stopped Agent ]----------
+
+    'stopped_agent' => ':name (:reason)',
+    'stopped_agent.done' => 'done',
+    'stopped_agent.done_without_report' => 'done, no report',
+    'stopped_agent.question' => 'waits for your answer',
+    'stopped_agent.stopped' => 'stopped without a word',
 
     // ----------[ Turn Stopped ]----------
 

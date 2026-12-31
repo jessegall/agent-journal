@@ -39,7 +39,7 @@ export class LiveReloadQueue implements RouterMiddleware {
 
     private lastGatheredAt = 0;
 
-    private address = "";
+    private address: string | undefined;
 
     private isCatchingUp = false;
 

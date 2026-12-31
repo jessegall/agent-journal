@@ -26,6 +26,7 @@ withDefaults(
         returnFocus?: HTMLElement;
         suspended?: boolean;
         appears?: boolean;
+        leavesFocus?: boolean;
         fillsPhone?: boolean;
     }>(),
     {
@@ -37,6 +38,7 @@ withDefaults(
         returnFocus: undefined,
         suspended: false,
         appears: true,
+        leavesFocus: false,
         fillsPhone: false,
     },
 );
@@ -67,6 +69,7 @@ provideDialogStepHeadings();
         :is-sheet-on-phone="position !== 'pane'"
         :suspended="suspended"
         :appears="appears"
+        :leaves-focus="leavesFocus"
         @close="emit('close')"
     >
         <Scrim @close="emit('close')" />

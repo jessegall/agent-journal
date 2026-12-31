@@ -1,17 +1,17 @@
 {
     "key": "comparing",
-    "title": "Comparing your files",
+    "title": "Comparing files",
     "sections": [
         {
             "type": "header",
-            "title": "Comparing your files",
+            "title": "Comparing files",
             "line": null,
             "isDone": false
         },
         {
             "type": "progress",
             "key": "comparing",
-            "label": "Reading this folder",
+            "label": "Reading folder…",
             "done": 0,
             "total": null,
             "showsPercent": true,
@@ -203,5 +203,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

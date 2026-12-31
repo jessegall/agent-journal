@@ -6,7 +6,7 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { quoteValuesOf } from "../../commentQuotes";
-import type { CommentTalk } from "../../commentTalks";
+import type { CommentTalk, ShownComment } from "../../commentTalks";
 import { NEW_TALK } from "../../openComment";
 import CommentField from "../comment/CommentField.vue";
 import CommentWords from "../comment/CommentWords.vue";
@@ -14,20 +14,25 @@ import ResolvedLine from "../comment/ResolvedLine.vue";
 
 /**
  * What the card at some words of a text holds: the field for a new comment on them; or a talk with the way to the ones
- * before and after it, Resolve and the field for an answer; or the one line of a talk just resolved, with Undo.
+ * before and after it, Resolve and the field for an answer; or the one line of a talk just resolved, with Undo. Another
+ * use names a new one, says who it goes to and may hold back its sending.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    talk: CommentTalk | null;
+    talk: CommentTalk<ShownComment> | null;
     written: QuotedWords | null;
     isResolved: boolean;
     isGone: boolean;
     position: number;
     count: number;
     sendHref: string;
-    values?: Record<string, string>;
+    values?: Record<string, string | number | null>;
+    heading?: string;
+    submit?: string;
+    note?: string;
+    holdsFor?: (send: () => void) => boolean;
 }>();
 
 const emit = defineEmits<{
@@ -60,7 +65,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
     <SwitchCase :value="shownCase">
         <template #new>
             <header :class="HEADER">
-                <span class="flex-1">{{ translate("comments.frontend.text.new") }}</span>
+                <span class="flex-1">{{ heading ?? translate("comments.frontend.text.new") }}</span>
                 <CloseButton :label="translate('core.frontend.words.close')" @click="emit('close')" />
             </header>
             <CommentField
@@ -69,10 +74,15 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
                 :href="sendHref"
                 :values="{ ...values, ...quoteValuesOf(written) }"
                 :placeholder="translate('comments.frontend.panel.write')"
-                :submit="translate('comments.frontend.panel.comment')"
+                :submit="submit ?? translate('comments.frontend.panel.comment')"
+                :holds-for="holdsFor"
                 starts-writing
                 @sent="emit('sent')"
-            />
+            >
+                <template v-if="note">
+                    <span class="mr-auto min-w-0 truncate text-small text-text-3" data-comment-to>{{ note }}</span>
+                </template>
+            </CommentField>
         </template>
         <template #talk>
             <header :class="HEADER">

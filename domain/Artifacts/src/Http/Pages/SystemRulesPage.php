@@ -13,6 +13,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use Domain\Artifacts\Events\ArtifactChoiceEvent;
 use Domain\Artifacts\Events\ArtifactVersionEvent;
 use Domain\Artifacts\Http\Data\SystemRulesData;
+use Domain\Artifacts\Http\Data\SystemStandingData;
 use Domain\Artifacts\Http\Layouts\SystemTabPageLayout;
 use Domain\Artifacts\Http\Requests\SystemRulesRequest;
 use Domain\Artifacts\Http\Resolvers\SystemRulesReader;
@@ -38,12 +39,26 @@ final class SystemRulesPage extends SystemTabPageLayout
     public SystemRulesReader $rulesReader;
 
     /**
-     * The rules of the newest version and what waits for the person.
+     * The rules of the newest version.
      */
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|SystemRulesData $rules {
         get => $this->followed(
-            fn (): SystemRulesData => $this->rulesReader->rulesOf($this->request->record(), $this->viewer->actor()),
+            fn (): SystemRulesData => $this->rulesReader->rulesOf($this->request->record()),
+            [ArtifactVersionEvent::class],
+        );
+    }
+
+    /**
+     * What waits for the person.
+     */
+    #[Computed, DiffersPerPage]
+    public LiveProp|ClosureLazy|SystemStandingData $standing {
+        get => $this->followed(
+            fn (): SystemStandingData => $this->rulesReader->standingOf(
+                $this->request->record(),
+                $this->viewer->actor(),
+            ),
             [ArtifactVersionEvent::class, ArtifactChoiceEvent::class],
         );
     }

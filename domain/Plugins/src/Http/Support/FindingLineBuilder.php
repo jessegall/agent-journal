@@ -37,7 +37,10 @@ final readonly class FindingLineBuilder
     public function rulesOf(array $groups, RuleBook $book): array
     {
         return array_map(
-            static fn (FindingGroup $group): FindingChoiceData => self::ruleOf($group->name, $group->findings, $book),
+            static fn (FindingGroup $group): FindingChoiceData => FindingChoiceData::ofRule(
+                $book->ruleOf($group->name),
+                $group->findings,
+            ),
             $groups,
         );
     }
@@ -164,7 +167,7 @@ final readonly class FindingLineBuilder
      * @param  Option<array<string, int>>  $gone
      * @return Option<int>
      */
-    private static function goneOf(string $code, Option $gone = new None()): Option
+    public static function goneOf(string $code, Option $gone = new None()): Option
     {
         return $gone->map(static fn (array $rules): int => $rules[$code] ?? 0);
     }
@@ -181,18 +184,12 @@ final readonly class FindingLineBuilder
         $rules = [];
 
         foreach ($file->rules as $code => $count) {
-            $rules[] = self::ruleOf((string) $code, $count, $book);
+            $rule = $book->ruleOf((string) $code);
+
+            $rules[] = FindingChoiceData::ofRule($rule, $count);
         }
 
         return $rules;
-    }
-
-    /**
-     * One rule with how many findings it has.
-     */
-    private static function ruleOf(string $code, int $count, RuleBook $book): FindingChoiceData
-    {
-        return FindingChoiceData::ofRule($book->ruleOf($code), $count);
     }
 
     /**

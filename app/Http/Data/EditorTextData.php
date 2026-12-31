@@ -39,6 +39,7 @@ final class EditorTextData extends JournalData
      * @param  EditorFieldsData  $fields  what stays the same while it is written, which its page sends once
      */
     public function __construct(
+        #[Hidden]
         public readonly string $key,
         public readonly string $title,
         public readonly string $shownTitle,
@@ -48,6 +49,7 @@ final class EditorTextData extends JournalData
         public readonly string $authorName,
         public readonly string $authorLine,
         public readonly Option $authorTime,
+        #[Hidden]
         public readonly Option $saveHref,
         public readonly Option $primaryAction,
         #[LiteralTypeScriptType('Record<string, RecordNameData>')]
@@ -56,4 +58,15 @@ final class EditorTextData extends JournalData
         #[Hidden]
         public readonly EditorFieldsData $fields = new EditorFieldsData(),
     ) {}
+
+    /**
+     * Which text this is and where it is saved, which its page sends beside it.
+     */
+    public function address(): EditorAddressData
+    {
+        return EditorAddressData::from([
+            'key' => $this->key,
+            'saveHref' => $this->saveHref,
+        ]);
+    }
 }

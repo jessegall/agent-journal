@@ -8,7 +8,6 @@ use App\Engine\Publishing\Contracts\YieldingFileSource;
 use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
-use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Models\Plugin;
@@ -99,7 +98,7 @@ final readonly class PluginSkillSource implements YieldingFileSource
                 $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");
                 $text = (string) $this->disk->get("{$package->folder}/{$path}");
 
-                yield AgentFile::of($target, $text, PublicationMode::Automatically);
+                yield AgentFile::of($target, $text);
             }
         }
     }

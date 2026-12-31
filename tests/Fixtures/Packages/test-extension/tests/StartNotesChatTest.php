@@ -11,6 +11,9 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxListing;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesDomain;
@@ -76,6 +79,20 @@ final class StartNotesChatTest extends EngineTestCase
         $chat = $this->dispatch(new StartNotesChatCommand($data));
 
         $this->assertSame($profile->id, Profile::query()->forAgent($chat->agentActorId)->sole()->id);
+    }
+
+    public function test_a_chat_started_unlisted_stands_in_no_list(): void
+    {
+        $viewer = $this->actor();
+
+        $this->codexAccount('Work');
+
+        $data = StartNotesChatData::new($this->readyProject()->id, listing: InboxListing::Unlisted);
+
+        $chat = $this->dispatch(new StartNotesChatCommand($data));
+        $filters = InboxFilters::chatsVisibleTo($viewer)->only($chat->inbox->id);
+
+        $this->assertFalse($this->domain(InboxesApi::class)->findFirst($filters)->isDefined());
     }
 
     public function test_a_profile_there_is_not_is_refused_and_no_chat_is_left(): void

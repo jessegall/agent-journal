@@ -82,6 +82,30 @@ function rename(line: ContentsLine, title: string): void {
     if (title !== line.part.title) save(line.part.renameHref, { title });
 }
 
+function isRenamed({ part }: ContentsLine): boolean {
+    return renamedId.value === part.id;
+}
+
+function isDropPlace({ part }: ContentsLine): boolean {
+    return above.value?.part.id === part.id;
+}
+
+function dragOffsetOf({ part }: ContentsLine): number | null {
+    return moved.value?.part.id === part.id ? offset.value : null;
+}
+
+function startRename({ part }: ContentsLine): void {
+    renamedId.value = part.id;
+}
+
+function startPageUnder({ part }: ContentsLine): void {
+    addedUnder.value = part;
+}
+
+function remove({ part }: ContentsLine): void {
+    choose(part.delete);
+}
+
 function moveTo(line: ContentsLine, place: ContentsPlace | null): void {
     if (place === null || place.previous === line.part.id) return;
 
@@ -136,18 +160,18 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
                 <template v-for="line in lines" :key="line.part.id">
                     <ContentsRow
                         :line="line"
-                        :is-renamed="renamedId === line.part.id"
-                        :is-drop-place="above?.part.id === line.part.id"
-                        :drag-offset="moved?.part.id === line.part.id ? offset : null"
+                        :is-renamed="isRenamed(line)"
+                        :is-drop-place="isDropPlace(line)"
+                        :drag-offset="dragOffsetOf(line)"
                         :can-move-up="canMove(line, -1)"
                         :can-move-down="canMove(line, 1)"
                         @grab="start($event, line)"
-                        @start-rename="renamedId = line.part.id"
+                        @start-rename="startRename(line)"
                         @rename="rename(line, $event)"
                         @cancel-rename="renamedId = null"
                         @move="moveBy(line, $event)"
-                        @add-page="addedUnder = line.part"
-                        @remove="choose(line.part.delete)"
+                        @add-page="startPageUnder(line)"
+                        @remove="remove(line)"
                     />
                     <template v-if="isAddedAfter(line)">
                         <li class="flex h-8.75 items-center pr-9 pl-11.5 max-[760px]:h-12" data-new-page>

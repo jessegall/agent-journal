@@ -9,6 +9,7 @@ import RequestExtensionDataDeletionController from './RequestExtensionDataDeleti
 import ApplyResourcesController from './ApplyResourcesController'
 import UpdateSettingController from './UpdateSettingController'
 import ResetSettingController from './ResetSettingController'
+import OpenDomainSettingsController from './OpenDomainSettingsController'
 
 const Settings = {
     RequestUpdateController: Object.assign(RequestUpdateController, RequestUpdateController),
@@ -22,6 +23,7 @@ const Settings = {
     ApplyResourcesController: Object.assign(ApplyResourcesController, ApplyResourcesController),
     UpdateSettingController: Object.assign(UpdateSettingController, UpdateSettingController),
     ResetSettingController: Object.assign(ResetSettingController, ResetSettingController),
+    OpenDomainSettingsController: Object.assign(OpenDomainSettingsController, OpenDomainSettingsController),
 }
 
 export default Settings

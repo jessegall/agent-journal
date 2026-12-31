@@ -345,10 +345,12 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         // A text that is still being written grows the message that stands for it.
         foreach ($origin->sendKey as $key) {
-            if ($this->send_key === null) {
-                $this->send_key = $key;
-                $this->send_revision = $origin->revision;
+            if ($this->send_key !== null) {
+                continue;
             }
+
+            $this->send_key = $key;
+            $this->send_revision = $origin->revision;
         }
 
         $isChanged = $this->isDirty(['replies_to_message_id', 'requests_answer', 'is_important']);

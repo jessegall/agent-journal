@@ -62,6 +62,11 @@ interface TasksApi extends ResourceApi
     ): void;
 
     /**
+     * Completes a task, also a blocked one, with what was done as its outcome.
+     */
+    public function complete(string $taskId, string $outcome): void;
+
+    /**
      * Cancels a task, with the reason as its outcome.
      */
     public function cancel(string $taskId, string $reason): void;

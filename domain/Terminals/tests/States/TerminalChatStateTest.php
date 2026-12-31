@@ -24,6 +24,8 @@ use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Terminals\Dto\MachineRunNotice;
 use Domain\Terminals\Events\CopyKeptReported;
 use Domain\Terminals\Events\TerminalNewsReported;
+use Domain\Terminals\Enums\CutOffCause;
+use Domain\Terminals\Events\TerminalTurnCutOff;
 use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
@@ -238,6 +240,38 @@ final class TerminalChatStateTest extends EngineTestCase
         event(CopyKeptReported::ofNotice(new MachineRunNotice($recipient, 'copy:1', 'The copy is kept.')));
 
         $this->assertSame(['The machine is away.', 'The copy is kept.'], $held);
+    }
+
+    public function test_an_agent_whose_turn_a_refused_login_cut_off_gets_the_line_to_go_on(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $chat = $this->chat();
+        $held = [];
+
+        Event::listen(AgentNoticeHeld::class, static function (AgentNoticeHeld $event) use (&$held): void {
+            $held[] = $event->text;
+        });
+
+        event(new TerminalTurnCutOff($chat->id, $chat->agent_actor_id));
+
+        $this->assertSame([__('terminals.prompts.account_change.turn_cut_off')], $held);
+    }
+
+    public function test_an_agent_whose_program_ended_during_a_turn_hears_that_its_run_was_cut_off(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $chat = $this->chat();
+        $held = [];
+
+        Event::listen(AgentNoticeHeld::class, static function (AgentNoticeHeld $event) use (&$held): void {
+            $held[] = $event->text;
+        });
+
+        event(new TerminalTurnCutOff($chat->id, $chat->agent_actor_id, CutOffCause::ProgramEnded));
+
+        $this->assertSame([__('terminals.prompts.program_ended.turn_cut_off')], $held);
     }
 
     /**

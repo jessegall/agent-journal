@@ -18,13 +18,11 @@ final readonly class RecordHookCallsHandler extends HookCallRecordHandler
     {
         $recordedIds = $run->recordedCallIds($command->callIds());
 
-        foreach ($command->observed as $observed) {
-            if (! $observed->call->isAmong($recordedIds)) {
-                $this->recordNew($run, $observed->call, $observed->response);
-            }
+        foreach ($command->observedBeside($recordedIds) as $observed) {
+            $this->recordNew($run, $observed->call, $observed->response);
         }
 
-        $this->noteLooks($run, array_column($command->observed, 'call'));
+        $this->noteLooks($run, $command->calls());
 
         return count($command->observed);
     }

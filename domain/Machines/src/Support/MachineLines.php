@@ -15,8 +15,8 @@ use Domain\Machines\Commands\ApproveMachine\ApproveMachineCommand;
 use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Data\ConnectLineData;
 use Domain\Machines\Data\MachineLinesData;
+use Domain\Machines\Data\MachineProgramWaitData;
 use Domain\Machines\Data\MachineRequestData;
-use Domain\Machines\Data\ProgramWaitData;
 use Domain\Machines\Enums\MachineProgramState;
 use Domain\Machines\Exceptions\MachineRefused;
 use Domain\Machines\Models\Machine;
@@ -86,7 +86,7 @@ final readonly class MachineLines
      *
      * @param  Option<Machine>  $hosting
      * @param  Option<MachineOffer>  $offer
-     * @param  Option<ProgramWaitData>  $program
+     * @param  Option<MachineProgramWaitData>  $program
      * @return MachineLinesData
      */
     private function linesOf(
@@ -109,32 +109,32 @@ final readonly class MachineLines
      * How the viewer's press for this machine, or a new one, waits for the program; none without such a press.
      *
      * @param  Option<string>  $machineId
-     * @return Option<ProgramWaitData>
+     * @return Option<MachineProgramWaitData>
      */
     private function waitOf(Option $machineId = new None()): Option
     {
         $waiting = MachineLineRequest::query()->forActor($this->current->actor())->forLine($machineId)->exists();
 
-        return Option::when($waiting, fn (): ProgramWaitData => $this->stateOfWait($machineId));
+        return Option::when($waiting, fn (): MachineProgramWaitData => $this->stateOfWait($machineId));
     }
 
     /**
      * Getting the program while the journal still tries, else what went wrong with a button that presses again.
      *
      * @param  Option<string>  $machineId
-     * @return ProgramWaitData
+     * @return MachineProgramWaitData
      */
-    private function stateOfWait(Option $machineId = new None()): ProgramWaitData
+    private function stateOfWait(Option $machineId = new None()): MachineProgramWaitData
     {
         $version = $this->download->version();
         $program = MachineProgram::query()->where('version', $version)->option();
         $state = $program->map(static fn (MachineProgram $found): MachineProgramState => $found->state);
 
         if ($state->getOrElse(MachineProgramState::Fetching) === MachineProgramState::Fetching) {
-            return ProgramWaitData::from(['text' => __('machines.program.getting')]);
+            return MachineProgramWaitData::from(['text' => __('machines.program.getting')]);
         }
 
-        return ProgramWaitData::from([
+        return MachineProgramWaitData::from([
             'text' => $this->failureOf($state->get()),
             'retry' => $this->retryOf($machineId),
         ]);

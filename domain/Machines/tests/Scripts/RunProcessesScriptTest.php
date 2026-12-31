@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Tests\Scripts;
 
 use App\Engine\Installers\Dto\InstallerCode;
+use Domain\Machines\Data\ProgramTextsData;
 use Domain\Machines\Installers\MachineInstaller;
 use Domain\Machines\Tests\Concerns\OffersProcessLines;
 use Illuminate\Support\Facades\File;
@@ -27,7 +28,7 @@ final class RunProcessesScriptTest extends EngineTestCase
     private const string PROGRAM = <<<'SH'
         #!/bin/sh
         printf '%s\n' "$JOURNAL_MACHINE_CODE" "$@" > "$STARTED"
-        while IFS= read -r answer; do printf '%s\n' "$answer" >> "$STARTED.answers"; done
+        printf '%s\n' "$JOURNAL_MACHINE_OWNER" "$JOURNAL_MACHINE_OWNER_NAME" > "$STARTED.owner"
         printf 'Compare these words with the journal\napple bridge cloud dream\nThen press there\n'
 
         SH;
@@ -54,16 +55,18 @@ final class RunProcessesScriptTest extends EngineTestCase
 
     public function test_the_questions_go_to_the_checked_program_and_a_start_at_login_ends_the_script(): void
     {
-        $code = $this->writeScript(self::PROGRAM."printf 'Connected · Runs processes · Starts at login\\n'\n", login: 'y');
+        $code = $this->writeScript($this->programSaying($this->texts()->started), login: 'y');
 
         $this->assertSame(0, $this->terminal->waitForExit());
 
         $started = File::lines("{$this->home}/started")->filter()->values()->all();
-        $answers = File::lines("{$this->home}/started.answers")->filter()->values()->all();
         $seen = File::lines("{$this->home}/seen")->filter()->values()->all();
 
         $this->assertSame([$code, 'meet', '--address', 'wss://journal.example/connect'], array_slice($started, 0, 4));
-        $this->assertSame(['3', '4 GB', '20 GB', 'y'], array_slice($answers, 1));
+        $this->assertSame(
+            ['places=3', 'memory=4 GB', 'disk=20 GB', 'attended=yes', 'by_itself=yes', 'login=yes'],
+            array_values(array_filter(array_slice($this->answers($started), 1))),
+        );
         $this->assertContains(__('machines.script_line', ['address' => 'journal.example']), $seen);
         $this->assertContains('apple bridge cloud dream', $seen);
         $this->assertContains(__('machines.script_starts_at_login'), $seen);
@@ -72,21 +75,21 @@ final class RunProcessesScriptTest extends EngineTestCase
 
     public function test_a_value_that_cannot_be_taken_is_asked_again(): void
     {
-        $connects = "printf 'Connected · Runs processes · Starts at login\\n'\n";
+        $texts = $this->texts();
 
-        $this->writeScript(self::PROGRAM.$connects, login: 'y', refusedOnce: 'yes');
+        $this->writeScript($this->programSaying($texts->started), login: 'y', refusedOnce: 'yes');
 
         $this->assertSame(0, $this->terminal->waitForExit());
 
-        $answers = File::lines("{$this->home}/started.answers")->filter()->values()->all();
+        $started = File::lines("{$this->home}/started")->filter()->values()->all();
 
-        $this->assertContains('Not possible', File::lines("{$this->home}/seen")->all());
-        $this->assertSame('3', $answers[1]);
+        $this->assertContains($texts->invalid, File::lines("{$this->home}/seen")->all());
+        $this->assertSame('places=3', $this->answers($started)[1]);
     }
 
     public function test_a_name_with_a_control_character_is_not_taken(): void
     {
-        $this->writeScript(self::PROGRAM);
+        $this->writeScript($this->programSaying());
 
         $script = File::get("{$this->home}/script.sh");
 
@@ -101,11 +104,15 @@ final class RunProcessesScriptTest extends EngineTestCase
 
     public function test_without_a_start_at_login_the_window_stays_with_the_program(): void
     {
-        $this->writeScript(self::PROGRAM."printf 'Connected · Runs processes\\nKeep this window open\\n'\n", login: 'n');
+        $texts = $this->texts();
 
-        $this->terminal->waitFor('Keep this window open');
+        $this->writeScript($this->programSaying($texts->connected, $texts->keepOpen), login: 'n');
+
+        $this->terminal->waitFor($texts->keepOpen);
+        $this->terminal->waitFor(__('machines.script_start_again').': ');
+        $this->terminal->waitFor('/.local/bin/journal-machine run');
         $this->assertSame(0, $this->terminal->waitForExit());
-        $this->assertStringContainsString("\nn\n", File::get("{$this->home}/started.answers"));
+        $this->assertStringContainsString("\nlogin=no\n", File::get("{$this->home}/started"));
     }
 
     public function test_a_line_that_ran_out_at_the_program_says_what_to_press(): void
@@ -116,7 +123,7 @@ final class RunProcessesScriptTest extends EngineTestCase
 
         symlink("{$this->home}/the-program-before", $link);
 
-        $this->writeScript(self::PROGRAM."printf 'Line expired · Get a new one in the journal\\n'\n", login: 'n');
+        $this->writeScript($this->programSaying($this->texts()->lineExpired), login: 'n');
 
         $this->assertSame(1, $this->terminal->waitForExit());
 
@@ -127,9 +134,22 @@ final class RunProcessesScriptTest extends EngineTestCase
         $this->assertSame("{$this->home}/the-program-before", readlink($link));
     }
 
+    public function test_the_program_is_told_the_user_of_the_line_with_each_letter_of_their_name(): void
+    {
+        $name = "Zoë O'Brien \$(touch ran) @CODE@ @ORDER_KEY@";
+
+        $this->writeScript($this->programSaying($this->texts()->started), login: 'y', name: $name);
+
+        $this->assertSame(0, $this->terminal->waitForExit());
+        $this->assertSame(
+            [$this->current()->actor()->actorId(), $name],
+            File::lines("{$this->home}/started.owner")->filter()->values()->all(),
+        );
+    }
+
     public function test_a_program_that_is_not_the_one_of_the_line_never_runs(): void
     {
-        $this->writeScript(self::PROGRAM, fetched: "#!/bin/sh\ntouch \"\$STARTED\"\n");
+        $this->writeScript($this->programSaying(), fetched: "#!/bin/sh\ntouch \"\$STARTED\"\n");
 
         $this->terminal->waitFor(__('machines.script_changed'));
         $this->terminal->press('escape');
@@ -140,7 +160,7 @@ final class RunProcessesScriptTest extends EngineTestCase
 
     public function test_a_journal_that_doesnt_answer_offers_another_try(): void
     {
-        $this->writeScript(self::PROGRAM, failures: 1);
+        $this->writeScript($this->programSaying(), failures: 1);
 
         $this->terminal->waitFor(__('machines.script_unreachable'));
         $this->terminal->press('enter');
@@ -152,10 +172,29 @@ final class RunProcessesScriptTest extends EngineTestCase
     {
         $this->addProgram('uname', 'echo Plan9');
 
-        $this->writeScript(self::PROGRAM);
+        $this->writeScript($this->programSaying());
 
         $this->terminal->waitFor(__('machines.script_unsupported'));
         $this->assertFileDoesNotExist("{$this->home}/fetched");
+    }
+
+    /**
+     * What the real program says, by the keys of its texts.
+     */
+    private function texts(): ProgramTextsData
+    {
+        return ProgramTextsData::from(File::json(base_path('resources/machines/texts.json')));
+    }
+
+    /**
+     * The program that takes the answers, shows the four words as the real one does and then says these lines.
+     */
+    private function programSaying(string ...$lines): string
+    {
+        $texts = $this->texts();
+        $said = array_map(escapeshellarg(...), [$texts->compare, 'apple bridge cloud dream', $texts->press, ...$lines]);
+
+        return self::PROGRAM."printf '%s\\n' ".implode(' ', $said)."\n";
     }
 
     /**
@@ -163,9 +202,17 @@ final class RunProcessesScriptTest extends EngineTestCase
      * the given number of failures. With a login answer the screens answer themselves, as the menu of the test does.
      * Gives the code of the line.
      */
-    private function writeScript(string $program, string $fetched = '', int $failures = 0, string $login = '', string $refusedOnce = ''): string
-    {
-        $this->actor();
+    private function writeScript(
+        string $program,
+        string $fetched = '',
+        int $failures = 0,
+        string $login = '',
+        string $refusedOnce = '',
+        string $name = 'Tester',
+    ): string {
+        $user = $this->actor();
+        $user->name = $name;
+        $user->save();
         $this->openSecureJournal();
 
         $this->sealProgram(body: $program);
@@ -213,6 +260,19 @@ final class RunProcessesScriptTest extends EngineTestCase
         $answers = rtrim(File::get(base_path('tests/Fixtures/TerminalMenu/machine-line/menu.sh')), "\n");
 
         return str_replace($menu, $answers, $script);
+    }
+
+    /**
+     * The answers among the arguments the program was started with.
+     *
+     * @param  list<string>  $arguments
+     * @return list<string>
+     */
+    private function answers(array $arguments): array
+    {
+        $after = array_keys($arguments, '--answer', true);
+
+        return array_map(static fn (int $at): string => $arguments[$at + 1], $after);
     }
 
     private function addProgram(string $name, string $body): void

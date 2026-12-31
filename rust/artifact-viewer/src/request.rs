@@ -9,7 +9,7 @@ use tokio::net::UnixStream;
 use crate::ticket::valid_token;
 
 pub enum Input {
-    Open { secret: String, position: i32 },
+    Open { secret: String, position: i32, password: Option<String> },
     InvalidOpen,
     Screen(String),
 }
@@ -26,6 +26,8 @@ pub struct Request {
 struct OpenInput {
     secret: String,
     position: i32,
+    #[serde(default)]
+    password: Option<String>,
 }
 
 impl Request {
@@ -76,8 +78,12 @@ impl Request {
                 if header("journal-view-open") == "1" =>
             {
                 match serde_json::from_slice::<OpenInput>(&bytes) {
-                    Ok(OpenInput { secret, position }) if valid_token(&secret) && (1..=60).contains(&position) => {
-                        Input::Open { secret, position }
+                    Ok(OpenInput { secret, position, password })
+                        if valid_token(&secret)
+                            && (1..=60).contains(&position)
+                            && password.as_deref().is_none_or(valid_key) =>
+                    {
+                        Input::Open { secret, position, password }
                     }
                     _ => Input::InvalidOpen,
                 }
@@ -91,6 +97,11 @@ impl Request {
         };
         Ok(Self { origin, door: door.to_owned(), client: header("journal-view-client").parse().ok(), input })
     }
+}
+
+/// Whether the words are the key a password gives: 64 hexadecimal digits.
+fn valid_key(key: &str) -> bool {
+    key.len() == 64 && key.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
 }
 
 fn valid_host(host: &str) -> bool {

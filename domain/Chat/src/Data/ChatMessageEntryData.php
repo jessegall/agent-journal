@@ -61,6 +61,7 @@ final class ChatMessageEntryData extends ChatEntryData
      * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
      * @param  bool  $isMissed  whether it answers the viewer or is important, and was not on their screen yet
      * @param  Option<ChatAuthorData>  $writtenFor  the agent whose message started the turn these words open
+     * @param  list<WrittenPlaceData>  $places  the lines of its text that are drawn as links
      */
     public function __construct(
         string $id,
@@ -87,6 +88,8 @@ final class ChatMessageEntryData extends ChatEntryData
         public readonly bool $isNarration,
         public readonly bool $isMissed,
         public readonly Option $writtenFor,
+        #[DataCollectionOf(WrittenPlaceData::class)]
+        public readonly array $places = [],
     ) {
         parent::__construct($id, $position, $actorId, $author, $text, $at, $isByViewer);
     }

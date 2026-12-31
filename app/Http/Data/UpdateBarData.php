@@ -33,8 +33,6 @@ final class UpdateBarData extends JournalData
      * @param  Option<PageActionData>  $action  cancels what works or tries what failed again; none for an update
      * @param  string  $reloadLabel
      * @param  string  $closeLabel
-     * @param  Option<string>  $heartbeatAt  when the updater last wrote, as an ISO 8601 time; only while it works
-     * @param  Option<string>  $silentLabel  the line for an updater that wrote nothing for a minute
      */
     public function __construct(
         public readonly UpdateBarStatus $status,
@@ -48,7 +46,5 @@ final class UpdateBarData extends JournalData
         public readonly Option $action,
         public readonly string $reloadLabel,
         public readonly string $closeLabel,
-        public readonly Option $heartbeatAt = new None(),
-        public readonly Option $silentLabel = new None(),
     ) {}
 }

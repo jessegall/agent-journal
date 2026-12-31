@@ -103,6 +103,7 @@ use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\GetFilesDialog;
 use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
 use Domain\Projects\Http\Dialogs\SendFilesDialog;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
 use Domain\Projects\Models\Concerns\AssertsNoRunningWork;
@@ -172,6 +173,8 @@ use Override;
  * @property-read int|null $recent_moves_count
  * @property-read Collection<int, ProjectTransfer> $recentTransfers
  * @property-read int|null $recent_transfers_count
+ * @property-read Collection<int, ProjectStorage> $repositoryStorages
+ * @property-read int|null $repository_storages_count
  * @property-read StorageOperation|null $runningBackup
  * @property-read Collection<int, StorageOperation> $runningOperations
  * @property-read int|null $running_operations_count
@@ -865,7 +868,7 @@ final class Project extends RootModel implements
 
         $source = $parent
             ->map(static fn (ProjectCheckout $checkout): ProjectStorage => $checkout->repositoryStorage())
-            ->getOrCall($this->checkoutSource(...));
+            ->getOrCall($this->sourceForCheckout(...));
 
         $operation = match ($data->mode) {
             FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->actorId(), $source),
@@ -1246,6 +1249,16 @@ final class Project extends RootModel implements
     }
 
     /**
+     * The folders and volumes that hold the project's own repository.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function repositoryStorages(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->repository();
+    }
+
+    /**
      * The volumes that hold files of the project.
      *
      * @return HasMany<ProjectStorage, $this>
@@ -1622,12 +1635,24 @@ final class Project extends RootModel implements
     }
 
     /**
+     * The jobs that go on once the work ended or made a volume: those that fill it, and those of the checkouts that
+     * waited for its files.
+     *
+     * @param  StorageOperation  $operation
+     * @return list<StorageJob>
+     */
+    public function jobsAfter(StorageOperation $operation): array
+    {
+        return [...$this->fillJobsAfter($operation), ...$this->checkoutJobsAfter($operation)];
+    }
+
+    /**
      * The jobs that bring files into the volume the work just made; none after other work.
      *
      * @param  StorageOperation  $made
      * @return list<StorageJob>
      */
-    public function fillJobsAfter(StorageOperation $made): array
+    private function fillJobsAfter(StorageOperation $made): array
     {
         if (! $made->hasMadeVolume()) {
             return [];
@@ -1636,6 +1661,33 @@ final class Project extends RootModel implements
         $fills = $this->getStorage($made->storage_id)->allRunningFills();
 
         return $fills->map(fn (StorageOperation $fill): StorageJob => $fill->jobOf($this))->values()->all();
+    }
+
+    /**
+     * The jobs of the checkouts that waited for the files of the work's storage, once those are made or could not be.
+     *
+     * @param  StorageOperation  $ended
+     * @return list<StorageJob>
+     */
+    private function checkoutJobsAfter(StorageOperation $ended): array
+    {
+        if (! $ended->endsMakingFiles()) {
+            return [];
+        }
+
+        $source = $this->getStorage($ended->storage_id);
+
+        if ($source->isBeingMade()) {
+            return [];
+        }
+
+        $jobs = [];
+
+        foreach ($source->preparingCheckouts()->inPartsById() as $checkout) {
+            $jobs[] = new PrepareProjectCheckout($this->id, $checkout->operation_id);
+        }
+
+        return $jobs;
     }
 
     /**
@@ -2253,6 +2305,21 @@ final class Project extends RootModel implements
         }
 
         return $link->isWaitingOnCode() && ! $this->showsReadySources();
+    }
+
+    /**
+     * The folder a new checkout is made from: the ready one, else the repository that is being made or could not be
+     * made, so the checkout waits for it or fails with its reason.
+     */
+    private function sourceForCheckout(): ProjectStorage
+    {
+        foreach ($this->firstReadySource() as $ready) {
+            return $ready;
+        }
+
+        return $this->repositoryStorages()->latest('id')->option()
+            ->filter(static fn (ProjectStorage $storage): bool => $storage->unfinishedMaking()->isDefined())
+            ->getOrThrow(ProjectRefused::sourceUnreachable());
     }
 
     /**

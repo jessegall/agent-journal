@@ -11,7 +11,7 @@ use Domain\Chat\Http\Resolvers\Concerns\ReadsFileEditDetails;
 use Domain\Chat\Support\ChatFileChanges;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\WorkFileChanges;
+use Domain\Core\Agents\Contracts\WorkFileChanges;
 use Override;
 
 /**

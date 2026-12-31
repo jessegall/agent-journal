@@ -54,7 +54,7 @@ const emit = defineEmits<{
             </div>
             <slot name="search" />
         </header>
-        <div class="min-h-0 flex-1 overflow-y-auto px-2.5 pt-2.5 pb-6">
+        <div class="min-h-0 flex-1 overflow-y-auto px-2.5 pt-2.5 pb-6" scroll-region scroll-stays>
             <slot name="editor">
                 <ContentsList :contents="contents" :current-path="currentPath" :label="name" :counts="counts" />
             </slot>

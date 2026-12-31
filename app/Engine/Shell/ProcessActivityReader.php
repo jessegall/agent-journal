@@ -60,8 +60,7 @@ final readonly class ProcessActivityReader
         $actorId = $process->machineActorId();
         $latest = now()->subMinutes($minutes)->getTimestamp();
 
-        $hasPrinted = $this->machines->at($process->location())
-            ->lastPrintedAt()
+        $hasPrinted = $this->machineOf($process)->lastPrintedAt()
             ->filter(static fn (int $at): bool => $at > $latest)
             ->isDefined();
 
@@ -80,8 +79,7 @@ final readonly class ProcessActivityReader
      */
     public function lastLineOf(Process $process): Option
     {
-        return $this->machines->at($process->location())
-            ->output()
+        return $this->machineOf($process)->output()
             ->map($this->progress->withoutSequences(...))
             ->map(static fn (string $output): array => preg_split('/\R/', trim($output)) ?: [])
             ->map(static fn (array $lines): string => trim((string) array_last($lines)))
@@ -99,7 +97,15 @@ final readonly class ProcessActivityReader
     {
         $now = now()->getTimestamp();
 
-        return $this->machines->at($process->location())->lastPrintedAt()
+        return $this->machineOf($process)->lastPrintedAt()
             ->map(static fn (int $at): int => intdiv(max(0, $now - $at), 60));
+    }
+
+    /**
+     * The machine the process runs on.
+     */
+    private function machineOf(Process $process): ProcessMachine
+    {
+        return $this->machines->at($process->location());
     }
 }

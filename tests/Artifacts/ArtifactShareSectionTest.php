@@ -43,6 +43,8 @@ final class ArtifactShareSectionTest extends EngineTestCase
         $content = $section->content->toArray();
 
         $this->assertSame(1, $content['total']);
+        $this->assertContains('screens/home.html', $content['fileNames']);
+        $this->assertCount(1, $content['screenNames']);
         $this->assertSame(1, $content['drawn']);
         $this->assertStringContainsString('1 screen,', $content['goesOut']);
         $this->assertFalse($section->isUnderWay);

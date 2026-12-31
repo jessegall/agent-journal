@@ -13,6 +13,7 @@ use Domain\Artifacts\Http\Data\SourceFileData;
 use Domain\Artifacts\Http\Requests\ArtifactSourceRequest;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Still\LeftOutNote;
 use Domain\Artifacts\Support\ArtifactDisk;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Number;
@@ -113,14 +114,21 @@ final readonly class SourceReader
 
         foreach ($screens as $screen) {
             foreach ($screen->leftOutNotes() as $note) {
-                $names = implode(', ', $note->names);
-                $line = __("artifacts.left_out.{$note->reason->value}", ['name' => $names]);
+                $line = $this->lineOf($note);
 
                 $lines[$line] = $line;
             }
         }
 
         return array_values($lines);
+    }
+
+    /**
+     * The note as a line for a reader.
+     */
+    private function lineOf(LeftOutNote $note): string
+    {
+        return __("artifacts.left_out.{$note->reason->value}", ['name' => implode(', ', $note->names)]);
     }
 
     /**

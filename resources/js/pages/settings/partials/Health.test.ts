@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { HealthMeasureData, HealthMeasurePanelData, HealthData } from "@/generated/types/core";
+import { translate } from "@/shared/translate";
 
 const router = { post: vi.fn() };
 
@@ -118,7 +119,7 @@ describe("the health of the journal in the settings", () => {
 
         expect(items).toHaveLength(3);
         expect(items[0].get("[data-health-value]").text()).toBe("23.1 GB");
-        expect(items[0].text()).toContain("Journal's share: 8.2 GB");
+        expect(items[0].text()).toContain(translate("core.frontend.pages.settings.health.journal_share", { value: "8.2 GB" }));
         expect(items[0].get("[data-health-since]").text()).toContain("42 min");
         expect(items[2].get("[data-health-since]").text()).toBe("");
         expect(view.get("[data-health-solved-item]").text()).toContain("18 min");
@@ -136,7 +137,7 @@ describe("the health of the journal in the settings", () => {
         const groups: HealthData["groups"] = [{ state: "fine", label: "Fine", count: 1, measures: [measure()] }];
         const view = mount(Health, { props: { healthMeasures: health({ isWell: true, groups }) } });
 
-        expect(view.get("[data-health-well]").text()).toContain("All fine");
+        expect(view.get("[data-health-well]").text()).toContain(translate("core.frontend.pages.settings.health.all_fine"));
         expect(view.get("[data-health-well]").text()).toContain("Last alert");
         expect(view.find("[data-health-group]").exists()).toBe(false);
     });

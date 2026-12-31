@@ -11,7 +11,7 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Commands\DockIfRoom\DockIfRoomCommand;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Http\Menus\DockedProcessMenuExtension;
 use Domain\Chat\Models\DockItem;
@@ -29,7 +29,7 @@ final class DockedProcessMenuExtensionTest extends EngineTestCase
         $chatId = $this->workingChat();
         $record = RecordReference::to(Process::class, $this->commandIn($chatId, 'call-1'));
 
-        $this->dispatch(new DockIfRoomCommand($chatId, new ImmediateDockable($record)));
+        $this->dispatch(new DockIfRoomCommand($chatId, new Dockable($record)));
 
         $docked = $this->itemsOf(DockItem::query()->openIn($chatId)->firstOrFail()->id);
         $task = $this->itemsOf($this->dockBookmark($chatId)->id);

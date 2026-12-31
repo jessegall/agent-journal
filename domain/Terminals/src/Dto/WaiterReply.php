@@ -35,7 +35,10 @@ final class WaiterReply extends JournalDto
      */
     public function with(WaiterHeader $header, string $value): self
     {
-        return clone ($this, ['headers' => [...$this->headers, $header->value => $value]]);
+        return clone ($this, ['headers' => [
+            ...$this->headers,
+            $header->value => $value,
+        ]]);
     }
 
     /**
@@ -59,12 +62,10 @@ final class WaiterReply extends JournalDto
      */
     public function withUpdateQuestion(): self
     {
-        $headers = [
+        return new self($this->work, [
             ...$this->headers,
             __('terminals.update_offer.question_header') => 'yes',
-        ];
-
-        return new self($this->work, $headers, $this->line);
+        ], $this->line);
     }
 
     /**

@@ -20,6 +20,22 @@ final class NotesRefused extends DomainRefusal
     }
 
     /**
+     * No user let the extension add programs.
+     */
+    public static function programsOff(): self
+    {
+        return new self('notes.programs_off', __('test_extension.refused.programs_off'));
+    }
+
+    /**
+     * The one who asks may not change the agent.
+     */
+    public static function notYourAgent(): self
+    {
+        return new self('notes.not_your_agent', __('test_extension.refused.not_your_agent'));
+    }
+
+    /**
      * The plan to read the notes with is gone, or has no phase.
      */
     public static function withoutPlan(): self

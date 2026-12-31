@@ -20,15 +20,15 @@ return [
 
     // ----------[ Chat Panel ]----------
 
-    'chat_panel.empty_notice.text' => 'Plans in this chat',
-    'chat_panel.empty_notice.title' => 'No plans here',
+    'chat_panel.empty_notice.text' => 'Plans from this chat appear here',
+    'chat_panel.empty_notice.title' => 'No plans yet',
     'chat_panel.label' => 'Plans',
 
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label.brief' => 'Brief',
     'creation_forms.label.title' => 'Title',
-    'creation_forms.placeholder.brief' => 'Goal and success criteria',
+    'creation_forms.placeholder.brief' => 'Goal and acceptance criteria',
     'creation_forms.placeholder.title' => 'Plan title',
     'creation_forms.submit' => 'Create plan',
     'creation_forms.title' => 'New plan',
@@ -40,7 +40,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Tasks arranged by goal',
+    'empty_notice.text' => 'Tasks grouped into phases',
     'empty_notice.title' => 'No plans yet',
 
     // ----------[ Filters ]----------
@@ -54,7 +54,7 @@ return [
 
     'example.easter.brief' => 'What we bake for Easter, and from which day people can order it.',
     'example.easter.title' => 'Bread for Easter',
-    'example.mill-street.brief' => 'A larger oven and room for a counter, without a day without bread.',
+    'example.mill-street.brief' => 'A larger oven and room for a counter, without closing for a day.',
     'example.mill-street.phase_1.goal' => 'We can bake at Mill Street.',
     'example.mill-street.phase_1.task_1' => 'Place the oven',
     'example.mill-street.phase_1.task_2' => 'Have the power checked',
@@ -63,25 +63,25 @@ return [
     'example.mill-street.phase_2.goal' => 'Customers find us at the new address.',
     'example.mill-street.phase_2.task_1' => 'Tell our customers',
     'example.mill-street.phase_2.task_2' => 'Move on a Sunday',
-    'example.mill-street.phase_2.task_3' => 'Change the address on the site',
+    'example.mill-street.phase_2.task_3' => 'Update the address on the site',
     'example.mill-street.phase_2.title' => 'Move',
     'example.mill-street.title' => 'Move the bakery to Mill Street',
     'example.web-shop.brief' => 'People order bread on their phone and pick it up. We start with one shop and what we bake every day.',
     'example.web-shop.phase_1.goal' => 'Customers see today’s bread and what it costs.',
-    'example.web-shop.phase_1.task_1' => 'Put the opening hours on the site',
+    'example.web-shop.phase_1.task_1' => 'Add opening hours to the site',
     'example.web-shop.phase_1.task_2' => 'Show today’s bread',
     'example.web-shop.phase_1.task_3' => 'Add a price to every bread',
-    'example.web-shop.phase_1.task_4' => 'Make the order page work on a phone',
+    'example.web-shop.phase_1.task_4' => 'Fix the order page on mobile',
     'example.web-shop.phase_1.title' => 'Show what we bake',
-    'example.web-shop.phase_2.goal' => 'Somebody orders bread on a phone and pays for it.',
-    'example.web-shop.phase_2.task_1' => 'Take payments with a card',
+    'example.web-shop.phase_2.goal' => 'Customers can order and pay on their phone.',
+    'example.web-shop.phase_2.task_1' => 'Accept card payments',
     'example.web-shop.phase_2.task_2' => 'Show which bread is sold out',
     'example.web-shop.phase_2.task_3' => 'Let customers choose a pick-up time',
     'example.web-shop.phase_2.title' => 'Take orders',
     'example.web-shop.phase_3.goal' => 'We hand out fifty orders on one Saturday.',
     'example.web-shop.phase_3.task_1' => 'Try one Saturday with regular customers',
     'example.web-shop.phase_3.task_2' => 'Hang a sign in the shop',
-    'example.web-shop.phase_3.title' => 'Open the doors',
+    'example.web-shop.phase_3.title' => 'Launch',
     'example.web-shop.title' => 'Open the web shop',
     'example.wedding-cakes.brief' => 'Couples ask for a cake by phone now. Let them ask on the site, with the date and the number of guests.',
     'example.wedding-cakes.phase_1.goal' => 'Couples see six cakes and what they cost.',
@@ -90,8 +90,8 @@ return [
     'example.wedding-cakes.phase_1.title' => 'Show the cakes',
     'example.wedding-cakes.phase_2.goal' => 'A request arrives with a date and the number of guests.',
     'example.wedding-cakes.phase_2.task_1' => 'Make the request form',
-    'example.wedding-cakes.phase_2.task_2' => 'Leave out the days that are full',
-    'example.wedding-cakes.phase_2.title' => 'Take the requests',
+    'example.wedding-cakes.phase_2.task_2' => 'Hide fully booked days',
+    'example.wedding-cakes.phase_2.title' => 'Accept requests',
     'example.wedding-cakes.title' => 'Take orders for wedding cakes',
 
     // ----------[ From Plan ]----------
@@ -100,7 +100,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.awaiting_approval' => 'Awaiting approval',
+    'landing.awaiting_approval' => 'Needs approval',
     'landing.count' => '{1} :count plan|[2,*] :count plans',
     'landing.drafts' => 'Drafts',
     'landing.ended' => 'Done',
@@ -195,20 +195,20 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.approval_giver_gone' => 'The user who said yes is gone. Ask another user to approve the plan.',
-    'refused.approval_not_for_agent' => 'This agent may not work on the record the yes is about. Name an agent that may.',
-    'refused.approval_of_another_record' => 'This yes is about another record. Ask the user to approve the plan.',
-    'refused.approval_record_missing' => 'There is no such record to say yes to.',
+    'refused.approval_giver_gone' => 'The user who approved this was deleted. Ask another user to approve the plan.',
+    'refused.approval_not_for_agent' => 'This agent can’t work on the record that was approved. Name an agent that can.',
+    'refused.approval_of_another_record' => 'This approval is for another record. Ask the user to approve the plan.',
+    'refused.approval_record_missing' => 'This record does not exist, so it can’t be approved.',
     'refused.approval_unknown' => 'Approval not found.',
-    'refused.approval_used' => 'This yes belongs to another plan, or to none yet. Ask the user to approve this plan.',
-    'refused.approval_withdrawn' => 'This yes was taken back. Ask the user to approve the plan.',
-    'refused.only_users_decide' => 'Only a signed-in user says yes, by their own action. Never an agent, a job or an automation.',
-    'refused.only_users_take_back' => 'Only a user, a job or an automation takes a yes back. Never an agent.',
+    'refused.approval_used' => 'This approval belongs to another plan, or to none yet. Ask the user to approve this plan.',
+    'refused.approval_withdrawn' => 'This approval was withdrawn. Ask the user to approve the plan.',
+    'refused.only_users_decide' => 'Only a signed-in user can approve, by their own action. Never an agent, a job or an automation.',
+    'refused.only_users_take_back' => 'Only a user, a job or an automation can withdraw an approval. Never an agent.',
     'refused.ended' => 'Plan :number is done and cannot be changed to :status.',
     'refused.no_such_step' => 'Plan :number is :status and cannot become :next. A plan goes from draft to awaiting approval; a user approves it, and it starts with its first task.',
     'refused.not_approved' => 'This task belongs to plan :number, which is not approved yet.',
     'refused.not_draft' => 'Plan :number is :status and cannot be changed now. Set it back to draft first; it then needs approval again.',
-    'refused.only_users_approve' => 'Only a user approves plan :number. Wait for the approval before you start its tasks.',
+    'refused.only_users_approve' => 'Only a user can approve plan :number. Wait for the approval before you start its tasks.',
     'refused.task_already_planned' => 'Task :task_id is already in plan :number.',
     'refused.task_not_planned' => 'Task :task_id is not in plan :number.',
 
@@ -226,7 +226,7 @@ return [
 
     'status.group.ended' => 'Done',
     'status.label.approved' => 'Approved',
-    'status.label.awaiting_approval' => 'Awaiting approval',
+    'status.label.awaiting_approval' => 'Needs approval',
     'status.label.cancelled' => 'Cancelled',
     'status.label.completed' => 'Done',
     'status.label.draft' => 'Draft',
@@ -235,11 +235,11 @@ return [
     // ----------[ Task Priority ]----------
 
     'task_priority.decider' => 'Plan :number',
-    'task_priority.line' => 'The plan decides the order of this task.',
+    'task_priority.line' => 'Order set by plan',
 
     // ----------[ Status Action ]----------
 
-    'status_action.cancel_question' => 'Cancel this plan? Its tasks stay.',
+    'status_action.cancel_question' => 'Cancel this plan? Its tasks are kept.',
     'status_action.label.approve' => 'Approve',
     'status_action.label.back_to_draft' => 'Back to draft',
     'status_action.label.cancel_plan' => 'Cancel plan',
@@ -252,8 +252,8 @@ return [
     // ----------[ Task Wait ]----------
 
     'task_wait.approve' => 'Approve',
-    'task_wait.line' => 'Waits for plan :number',
-    'task_wait.over' => 'Plan :number ended',
+    'task_wait.line' => 'Waiting for plan :number',
+    'task_wait.over' => 'Plan :number is done',
 
     // ----------[ Yes ]----------
 
@@ -267,5 +267,5 @@ return [
 
     // ----------[ Triggers ]----------
 
-    'triggers.happenings.completed' => 'Plan completed',
+    'triggers.happenings.completed' => 'Plan done',
 ];

@@ -208,13 +208,13 @@ final class TunnelsPageTest extends EngineTestCase
         $this->page()->assertDontSee('A private matter')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.uses.0.name', 'Open invites')
             ->where('tunnels.uses.0.line', 'Delivery days, 1 from another user')
-            ->where('tunnels.uses.0.state', 'Working')
+            ->where('tunnels.uses.0.state', __('journal-links.tunnels.uses.works'))
             ->etc());
 
         $this->dispatch(new CloseTunnelCommand());
 
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('tunnels.uses.0.state', 'Links do not work')
+            ->where('tunnels.uses.0.state', __('journal-links.tunnels.uses.invites.stopped'))
             ->etc());
     }
 
@@ -229,7 +229,7 @@ final class TunnelsPageTest extends EngineTestCase
 
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.services.1.question.title', 'Switch to ngrok?')
-            ->where('tunnels.services.1.question.endsLabel', 'Ends for good')
+            ->where('tunnels.services.1.question.endsLabel', __('journal-links.tunnels.question.ends'))
             ->where('tunnels.services.1.question.confirm', 'End 1 chat and switch')
             ->where('tunnels.services.1.question.oldAddress', self::ADDRESS)
             ->where('tunnels.services.1.question.ends.0.journal', 'Journal of Ada')
@@ -307,7 +307,7 @@ final class TunnelsPageTest extends EngineTestCase
 
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.services', [])
-            ->where('tunnels.address.note', 'No service is on')
+            ->where('tunnels.address.note', __('journal-links.tunnels.none_on'))
             ->where('tunnels.offers.0.label', 'Turn on Tunler')
             ->etc());
     }

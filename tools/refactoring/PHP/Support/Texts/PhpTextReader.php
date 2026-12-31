@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support\Texts;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -62,6 +63,28 @@ final readonly class PhpTextReader
         'title',
         'titled',
     ];
+
+    /**
+     * A parameter with one of these words takes a name the code reads.
+     */
+    private const array NAMING_WORDS = [
+        'class',
+        'command',
+        'component',
+        'event',
+        'id',
+        'key',
+        'name',
+        'program',
+        'tool',
+        'type',
+        'value',
+    ];
+
+    /**
+     * One word with a capital, as a page shows it.
+     */
+    private const string SHOWN_WORD = '/^\p{Lu}\p{Ll}+…?$/u';
 
     /**
      * The attributes whose text an agent reads.
@@ -170,7 +193,9 @@ final readonly class PhpTextReader
             return null;
         }
 
-        if ($holder instanceof Arg && ! $this->isRefusalText($holder)) {
+        $isPageText = $holder instanceof Arg && $this->isPageValueText($holder, $words, $name);
+
+        if ($holder instanceof Arg && ! $isPageText && ! $this->isRefusalText($holder)) {
             $call = $holder->getAttribute('parent');
 
             if (! $call instanceof Attribute || ! self::isTextAttribute($call)) {
@@ -184,7 +209,7 @@ final readonly class PhpTextReader
             return ProjectText::left($words, $path, $line, $this->keyOf($node, $name), 'a single word in small letters, so a name');
         }
 
-        if ($isNamedText) {
+        if ($isNamedText || $isPageText) {
             return ProjectText::moved(
                 $words,
                 $path,
@@ -200,6 +225,31 @@ final readonly class PhpTextReader
         }
 
         return null;
+    }
+
+    /**
+     * Whether the argument gives a value of a page a sentence or a capitalised word, in a parameter that takes no name.
+     *
+     * @param  Arg  $argument
+     * @param  string  $words
+     * @param  Option<string>  $name
+     * @return bool
+     */
+    private function isPageValueText(Arg $argument, string $words, Option $name = new None()): bool
+    {
+        $call = $argument->getAttribute('parent');
+
+        $isShown = str_contains(trim($words), ' ') || preg_match(self::SHOWN_WORD, $words) === 1;
+
+        if (! $call instanceof Expr\New_ || ! $call->class instanceof Name || ! $isShown) {
+            return false;
+        }
+
+        $written = CodebaseTree::resolvedNameOf($call->class);
+        $classes = self::classWritten($written, $call)->map(self::ancestorsOf(...))->getOrElse([]);
+
+        return in_array(JournalData::class, $classes, true)
+            && array_intersect(self::wordsOf($name), self::NAMING_WORDS) === [];
     }
 
     /**

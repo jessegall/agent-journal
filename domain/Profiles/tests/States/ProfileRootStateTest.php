@@ -17,6 +17,7 @@ use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Shipping\ShippedProfiles;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Validation\ValidationException;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -117,6 +118,42 @@ final class ProfileRootStateTest extends EngineTestCase
             'task' => HookDecision::Neutral,
             'page' => HookDecision::Neutral,
         ], $decisions);
+    }
+
+    #[TestWith([false, 'refusedInContainer'])]
+    #[TestWith([true, 'refusedOnMachine'])]
+    public function test_a_reader_runs_what_the_table_says(bool $isOnMachine, string $column): void
+    {
+        if ($isOnMachine) {
+            $this->agent = $this->app->make(ActorResolver::class)->actorOf($this->terminalAgent()->actorId);
+        }
+
+        $this->limitTo(['onlyReads' => true]);
+
+        $table = $this->app->make(Filesystem::class)->json(base_path('tests/Fixtures/ToolCards/reader-requests.json'));
+        $expected = array_column($table, $column, 'command');
+        $refused = [];
+
+        // Only the profile's refusal counts: a line with an unknown command also leaves the agent to classify it.
+        $refusal = __('profiles.prompts.only_reads');
+
+        foreach (array_keys($expected) as $command) {
+            $refused[$command] = str_contains($this->runLine($command)->reason->getOrElse('-'), $refusal);
+        }
+
+        $this->assertSame($expected, $refused);
+    }
+
+    public function test_a_process_of_a_reader_is_judged_as_on_a_machine_wherever_it_runs(): void
+    {
+        $this->limitTo(['onlyReads' => true]);
+
+        $line = 'curl -d a=1 http://localhost:8000/book';
+
+        $this->assertSame([HookDecision::Neutral, HookDecision::Deny], [
+            $this->runLine($line)->decision,
+            $this->runProcess($line)->decision,
+        ]);
     }
 
     #[TestWith(['npm install', 'npm --version', 'npm test'])]

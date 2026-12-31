@@ -14,12 +14,11 @@ import PagePanel from "./PagePanel.vue";
 defineProps<{
     versions: EditorVersionData[];
     restore: PageActionData | null;
-    closeHref: string;
 }>();
 </script>
 
 <template>
-    <PagePanel icon="clock" :title="translate('core.frontend.editor.history')" :close-href="closeHref">
+    <PagePanel icon="clock" :title="translate('core.frontend.editor.history')">
         <VersionList :versions="versions" class="-mx-2 p-0!" />
         <template v-if="restore">
             <PageActionButton :action="restore" class="mt-3 @max-[1048px]/reading:w-full" />

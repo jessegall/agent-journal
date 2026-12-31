@@ -11,7 +11,9 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Layouts\Settings\JournalSectionRegistry;
 use App\Http\Pages\Settings\DomainSettingsPage;
+use Closure;
 use Domain\Memory\MemoryDomain;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
@@ -50,7 +52,7 @@ final class DomainSettingsPageTest extends EngineTestCase
             ->where('domainSwitch.line', trans_choice('core.pages.settings.domain_switch.off_line', 0, ['names' => '']))
             ->where('domainSwitch.action.href', $href)
             ->where('domainSwitch.action.method', 'post')
-            ->where('sectionGroups.1.links', self::marksMemory(...))
+            ->where('sectionGroups.1.links', self::marksLinkTo('memory'))
             ->etc());
     }
 
@@ -62,6 +64,21 @@ final class DomainSettingsPageTest extends EngineTestCase
 
         $this->get('/settings/domains/shared-chats')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('section.title', __('journal-links.domain.title'))
+            ->etc());
+    }
+
+    public function test_a_domain_with_a_section_of_its_own_has_one_page_while_it_is_on(): void
+    {
+        $this->actor();
+
+        $this->get('/settings/domains/machines')->assertRedirect('/settings/machines');
+
+        $this->switchOff('machines');
+
+        $this->get('/settings/domains/machines')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('section.title', __('machines.domain.title'))
+            ->where('domainSwitch.isOn', false)
+            ->where('sectionGroups.1.links', self::marksLinkTo('machines'))
             ->etc());
     }
 
@@ -84,7 +101,8 @@ final class DomainSettingsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $count = count($this->app->make(DomainRegistry::class)->listed());
+        $held = $this->app->make(JournalSectionRegistry::class)->holdingDomains();
+        $count = count($this->app->make(DomainRegistry::class)->listed()) - count($held);
 
         $this->get(route('settings.domains.show', 'memory'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sectionGroups.1.label', __('core.pages.settings.groups.domains'))
@@ -206,16 +224,16 @@ final class DomainSettingsPageTest extends EngineTestCase
     }
 
     /**
-     * Whether the Memory domain's link is the one marked open.
+     * Whether the link to the domain is the one marked as open.
      *
-     * @param  Collection<int, array<string, mixed>>  $links
-     * @return bool
+     * @param  string  $domain
+     * @return Closure(Collection<int, array<string, mixed>>): bool
      */
-    private static function marksMemory(Collection $links): bool
+    private static function marksLinkTo(string $domain): Closure
     {
-        $current = $links->where('isCurrent', true)->pluck('href')->values()->all();
+        $href = route('settings.domains.show', $domain);
 
-        return $current === [route('settings.domains.show', 'memory')];
+        return static fn (Collection $links): bool => $links->where('isCurrent', true)->pluck('href')->all() === [$href];
     }
 
     /**

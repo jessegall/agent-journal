@@ -96,30 +96,45 @@ final class ConnectProjectSetupPage extends SetupStepPageLayout
         return 'setups/Connect';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function title(): string
     {
         return __('projects.pages.setups.connect.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return '';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return new Some(route('setup.done', absolute: false));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function isWide(): bool
     {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function options(): array
     {

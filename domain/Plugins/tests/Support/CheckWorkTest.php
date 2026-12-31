@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
+use App\Engine\Health\Dto\HealthReading;
+use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
@@ -13,6 +16,7 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\Jobs\TryProcessLineAgain;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
@@ -36,6 +40,7 @@ use Domain\Plugins\Support\CheckLine;
 use Domain\Plugins\Support\CheckRunner;
 use Domain\Plugins\Support\CheckWork;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Drivers\AgentContainerTestCase;
@@ -63,6 +68,9 @@ final class CheckWorkTest extends AgentContainerTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // The queue of the tests has no later: it would try the line again in the middle of the command that filled it.
+        Queue::fake([TryProcessLineAgain::class]);
 
         $this->agentId = $this->workingAgent();
         $this->pluginId = $this->switchedOnPlugin(self::CAPTURED);
@@ -93,6 +101,17 @@ final class CheckWorkTest extends AgentContainerTestCase
         $this->assertSame([ProcessStatus::Finished, 0], [$process->status, $process->exit_code->get()]);
         $this->assertTrue($process->started_at->isDefined());
         $this->assertStringContainsString(__('plugins.states.passed'), $process->output->get());
+    }
+
+    public function test_the_page_of_a_scan_that_waits_for_the_processor_says_so(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 3));
+        $this->dispatch(new RecordHealthCommand([new HealthReading(HealthMeasure::Processor, 99, 90)]));
+        $this->startAsAgent();
+
+        $run = $this->startCheck();
+
+        $this->assertSame(__('core.engine.shell.line_wait.processor'), $this->shownLabelOf($run));
     }
 
     public function test_a_check_that_ended_frees_its_turn_for_a_process_of_an_agent(): void

@@ -42,9 +42,13 @@ final class ParsedTreeCache
      */
     public static function of(string $path, string $code): array
     {
+        $started = microtime(true);
         $traverser = new NodeTraverser(new NameResolver(), new ParentConnectingVisitor());
+        $statements = array_values($traverser->traverse(self::raw($path, $code)));
 
-        return array_values($traverser->traverse(self::raw($path, $code)));
+        WalkTimer::shared('file trees', $started);
+
+        return $statements;
     }
 
     /**
@@ -57,9 +61,13 @@ final class ParsedTreeCache
      */
     public static function written(string $path, string $code): array
     {
+        $started = microtime(true);
         $traverser = new NodeTraverser(new NameResolver(null, ['replaceNodes' => false]), new ParentConnectingVisitor());
+        $statements = array_values($traverser->traverse(self::raw($path, $code)));
 
-        return array_values($traverser->traverse(self::raw($path, $code)));
+        WalkTimer::shared('file trees', $started);
+
+        return $statements;
     }
 
     /**

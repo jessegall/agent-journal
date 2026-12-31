@@ -43,7 +43,8 @@ final class ProcessStateData extends JournalData
         $words = $observation->statusLabel($now);
 
         return match ($observation->stage()) {
-            ProcessStage::Queued, ProcessStage::Waiting => new self($words, StateTone::Waiting),
+            ProcessStage::Queued => new self($observation->rowLabel(), StateTone::Waiting),
+            ProcessStage::Waiting => new self($words, StateTone::Waiting),
             ProcessStage::Starting, ProcessStage::Stopping => new self($words, StateTone::Busy),
             ProcessStage::Running => self::ofRunning($observation),
             ProcessStage::Stopped => self::ofStopped($observation, $words),

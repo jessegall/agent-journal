@@ -20,6 +20,8 @@ final class WalkTimer
      */
     private static array $counts = [];
 
+    private static float $sharedSeconds = 0.0;
+
     /**
      * @param  string  $segment
      * @param  float  $started
@@ -29,6 +31,25 @@ final class WalkTimer
     {
         self::$seconds[$segment] = (self::$seconds[$segment] ?? 0.0) + microtime(true) - $started;
         self::$counts[$segment] = (self::$counts[$segment] ?? 0) + 1;
+    }
+
+    /**
+     * Adds a part that every rule reading the file profits from, such as its tree, so it is told apart from the rule
+     * that happened to ask first.
+     */
+    public static function shared(string $segment, float $started): void
+    {
+        self::$sharedSeconds += microtime(true) - $started;
+
+        self::add($segment, $started);
+    }
+
+    /**
+     * How long the shared parts of this process took so far.
+     */
+    public static function sharedSeconds(): float
+    {
+        return self::$sharedSeconds;
     }
 
     /**

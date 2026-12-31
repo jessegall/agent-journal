@@ -61,7 +61,7 @@ final readonly class DockMenuExtension implements MenuExtension
      */
     private function hasChat(Actor $viewer): bool
     {
-        $filters = InboxFilters::writableBy($viewer)->matching(ArchiveFilter::Active);
+        $filters = InboxFilters::writableBy($viewer)->listed()->matching(ArchiveFilter::Active);
 
         return $this->page->remember(self::class.$viewer->actorId(), fn (): bool => $this->inboxes->exists($filters));
     }

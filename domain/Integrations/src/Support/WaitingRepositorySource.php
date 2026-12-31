@@ -46,7 +46,7 @@ final readonly class WaitingRepositorySource extends WaitingQuerySource
     #[Override]
     protected function answerableBy(WaitingViewer $viewer, ModelQuery $waiting): ModelQuery
     {
-        return $waiting->ofAccountOwner($viewer->actor->actorId());
+        return $waiting->forAccountOwner($viewer->actor->actorId());
     }
 
     /**

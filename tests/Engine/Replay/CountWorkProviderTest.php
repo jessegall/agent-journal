@@ -18,10 +18,12 @@ use Illuminate\Support\Facades\Storage;
 use Laravel\Octane\Events\RequestReceived;
 use Laravel\Octane\Events\RequestTerminated;
 use Override;
+use Tests\Fixtures\DockCards\Bookmark;
 use Tests\Hooks\Counting\CountWorkProvider;
 use Tests\Hooks\Counting\HeldCounts;
 use Tests\Hooks\Counting\WorkCounts;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
@@ -60,6 +62,25 @@ final class CountWorkProviderTest extends EngineTestCase
         $this->assertSame(1, $took['models written']);
     }
 
+    #[WritesRecords('A save that changes nothing and one that changes a title, which no command does.')]
+    public function test_a_save_counts_as_written_only_when_it_changes_the_record(): void
+    {
+        $this->actor();
+
+        $bookmark = Bookmark::query()->findOrFail($this->bookmark()->id);
+
+        $this->seedAsCommand(static fn () => $bookmark->save());
+
+        $bookmark->title = 'Price list';
+
+        $this->seedAsCommand(static fn () => $bookmark->save());
+
+        // The counts are written down at the end of a command, and this one writes a second record.
+        $this->bookmark();
+
+        $this->assertSame(3, $this->kept->of('models written', 'Bookmark'));
+    }
+
     public function test_an_answer_counts_with_its_bytes_and_what_was_asked(): void
     {
         $id = '01jaaaaaaaaaaaaaaaaaaaaaaa';
@@ -84,6 +105,18 @@ final class CountWorkProviderTest extends EngineTestCase
 
         $this->assertSame(2, $this->kept->of(HeldCounts::TOOL_ERRORS, 'tool tasks_index'));
         $this->assertSame(1, $this->kept->of(HeldCounts::HOOK_ERRORS, 'PreToolUse'));
+    }
+
+    public function test_the_programs_of_hooks_in_a_container_count_for_their_event_and_not_as_a_request(): void
+    {
+        $this->answer(Request::create('/played/hook-programs/PreToolUse/10/20'), '');
+        $this->answer(Request::create('/played/hook-programs/PreToolUse/5/16'), '');
+
+        $took = $this->kept->costsOf('hook PreToolUse');
+
+        $this->assertSame(15, $took[WorkCounts::TIMES]);
+        $this->assertSame(36, $took[HeldCounts::PROGRAMS]);
+        $this->assertSame(0, $this->kept->of(WorkCounts::TOTALS, 'requests answered'));
     }
 
     public function test_files_count_by_their_folder_with_their_bytes(): void

@@ -11,6 +11,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Contracts\TasksApi;
+use Domain\Tasks\Contracts\TaskWaitContract;
 use Domain\Tasks\TaskFilters;
 use Domain\Tasks\TaskPlacesInLine;
 use Domain\Tasks\TasksDomain;
@@ -41,10 +42,11 @@ final readonly class NoteWaitingTasksHandler extends CommandHandler
     public function handle(NoteWaitingTasksData $data): void
     {
         $filters = TaskFilters::heldBy($data->agent)->limit(self::TASKS_LIMIT);
+        $withWaits = $filters->withWaits();
         $positions = $this->tasks->findMany($filters, $this->positions);
         $words = $this->tasks->findMany($filters, $this->words);
 
-        foreach ($this->tasks->findMany($filters) as $id => $task) {
+        foreach ($this->tasks->findMany($withWaits) as $id => $task) {
             $position = Option::fromValue($positions->get($id))->map(strval(...))->getOrElse('-');
             $why = implode(', ', $words->get($id, []));
             $line = Str::limit($this->lineOf($task, $position, $why), self::SHOWN_CHARACTERS);
@@ -58,12 +60,26 @@ final readonly class NoteWaitingTasksHandler extends CommandHandler
      */
     private function lineOf(TaskContract $task, string $position, string $why): string
     {
+        $waits = implode(', ', array_map(self::waitLineOf(...), $task->waits()));
+
         return __('test_extension.waiting_task', [
             'title' => $task->title,
             'place' => $position,
             'why' => $why,
+            'waits' => $waits === '' ? '-' : $waits,
             'since' => $task->waitingSince->getOrElse('-'),
             'ended' => $task->endedAt->getOrElse('-'),
         ]);
+    }
+
+    /**
+     * The type of the wait and what it names, with a mark when a user has to act.
+     */
+    private static function waitLineOf(TaskWaitContract $wait): string
+    {
+        $named = $wait->recordId->orElse($wait->until)->map(static fn (string $value): string => ":{$value}");
+        $asksYou = $wait->needsUser ? '!' : '';
+
+        return $wait->type.$named->getOrElse('').$asksYou;
     }
 }

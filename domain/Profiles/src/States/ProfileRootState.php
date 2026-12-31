@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\States;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Shell\Lines\Dto\ShellLine;
@@ -25,6 +27,10 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Events\AgentMoved;
 use Domain\Profiles\Enums\AddressRequestStatus;
 use Domain\Profiles\Events\AddressRequestDecided;
 use Domain\Profiles\Events\ProfileEvent;
@@ -37,7 +43,7 @@ use Override;
  * Holds an agent to its profile's access: refuses the tools it does not allow, starts the checks of its requirements
  * when it changes files, and gives it what a user decided about its addresses. The profile counts as it is at each call.
  */
-#[StaleAfter(ProfileEvent::class)]
+#[StaleAfter(ProfileEvent::class, AgentMoved::class)]
 #[State(AgentActorType::class, 'profiles.root', isRoot: true)]
 final class ProfileRootState extends ActorState implements ToolRuleSource
 {
@@ -45,6 +51,9 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
         private readonly StateBuilder $states,
         private readonly AgentAccessReader $access,
         private readonly ShellLineReader $lines,
+        private readonly AgentsApi $agents,
+        private readonly ActorResolver $actors,
+        private readonly WorkingFolderReader $folders,
     ) {}
 
     /**
@@ -57,8 +66,10 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
+        $access = $this->access->accessOf((string) $this->actorId);
+
         return [
-            ...$this->access->accessOf((string) $this->actorId)->toolRules(),
+            ...$access->toolRules($access->onlyReads() && $this->worksInOwnContainer()),
             ToolRuleData::allow(ToolConditionData::ofTypes(ToolType::Agent)),
         ];
     }
@@ -75,9 +86,15 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     public function onToolRequested(HookCall $call): Generator
     {
         // Most tools change no file, and those look up no profile.
-        if ($this->changesFiles($call) && $this->access->accessOf((string) $this->actorId)->onlyReads()) {
-            yield StateResponse::deny(__('profiles.prompts.only_reads'));
+        if (! $this->changesFiles($call, false) || ! $this->access->accessOf((string) $this->actorId)->onlyReads()) {
+            return;
         }
+
+        if ($this->worksInOwnContainer() && ! $this->changesFiles($call, true)) {
+            return;
+        }
+
+        yield StateResponse::deny(__('profiles.prompts.only_reads'));
     }
 
     /**
@@ -134,19 +151,42 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     // ----------[ Internals ]----------
 
     /**
+     * Whether the agent works in a container that mounts no folder of a project writable. A native agent works in that of
+     * the agent that started it, which may mount one.
+     */
+    private function worksInOwnContainer(): bool
+    {
+        return $this->agents->findFirst(AgentFilters::forActors((string) $this->actorId))
+            ->filter(static fn (AgentContract $agent): bool => ! $agent->isNative && $agent->worksInAgentContainer)
+            ->filter($this->mountsNothingWritable(...))
+            ->isDefined();
+    }
+
+    /**
+     * Whether no folder of a project is mounted writable in the agent's container.
+     */
+    private function mountsNothingWritable(AgentContract $agent): bool
+    {
+        return ! $this->folders->mountsWritableFolder($this->actors->actorOf($agent->actorId));
+    }
+
+    /**
      * Whether the tool writes, or runs a command that changes a file that stays.
      */
-    private function changesFiles(HookCall $call): bool
+    private function changesFiles(HookCall $call, bool $isContained): bool
     {
         if ($call->toolType->is(ToolType::Write)) {
             return true;
         }
 
+        // A process may name another machine, so its line is judged as one on a machine wherever the agent runs.
+        $isInShell = $call->shellCall->isDefined();
+
         return $call->shellCall
             ->map(static fn (ShellCall $shell): string => $shell->command)
             ->orElse($call->processCommand())
             ->map($this->lines->read(...))
-            ->filter(static fn (ShellLine $line): bool => $line->changesFiles)
+            ->filter(static fn (ShellLine $line): bool => $line->changesFilesWhere($isContained && $isInShell))
             ->isDefined();
     }
 

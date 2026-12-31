@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Resolvers;
 
 use App\Engine\Options\Option;
+use Domain\Artifacts\Data\SystemSheetData;
 use Domain\Artifacts\Enums\DrawingPart;
 use Domain\Artifacts\Http\Data\SystemComponentData;
 use Domain\Artifacts\Http\Data\SystemSiblingData;
@@ -47,51 +48,57 @@ final readonly class SystemComponentReader
         $siblings = [];
 
         foreach ($components as $other => $facts) {
-            if ($this->cards->groupName($facts->group) === $group) {
-                $href = $this->urls->route('artifacts.component', [$system->id, (string) $other], absolute: false);
-
-                $siblings[] = new SystemSiblingData((string) $other, $href, (string) $other === $name);
+            if ($this->cards->groupName($facts->group) !== $group) {
+                continue;
             }
+
+            $href = $this->urls->route('artifacts.component', [$system->id, (string) $other], absolute: false);
+
+            $siblings[] = SystemSiblingData::from([
+                'name' => (string) $other,
+                'href' => $href,
+                'isOpen' => (string) $other === $name,
+            ]);
         }
 
-        return new SystemComponentData(
-            $name,
-            $component->summary,
-            $group,
-            count($siblings),
-            $this->urls->route('artifacts.components', $system->id, absolute: false),
-            count($components),
-            $siblings,
-            $this->framesOf($system, $sheet->themes, $name, $component->hasPreview),
-            $this->catalog->sectionsOf($system, $system->version, $name),
-        );
+        return SystemComponentData::from([
+            'name' => $name,
+            'summary' => $component->summary,
+            'group' => $group,
+            'groupCount' => count($siblings),
+            'allHref' => $this->urls->route('artifacts.components', $system->id, absolute: false),
+            'total' => count($components),
+            'siblings' => $siblings,
+            'frames' => $this->framesOf($system, $sheet, $name),
+            'sections' => $this->catalog->sectionsOf($system, $system->version, $name),
+        ]);
     }
 
     /**
      * One frame for each of the first two themes, or one when the system names none.
      *
      * @param  Artifact  $system
-     * @param  list<string>  $themes
+     * @param  SystemSheetData  $sheet
      * @param  string  $name
-     * @param  bool  $hasPreview
      * @return list<SystemThemeFrameData>
      */
-    private function framesOf(Artifact $system, array $themes, string $name, bool $hasPreview): array
+    private function framesOf(Artifact $system, SystemSheetData $sheet, string $name): array
     {
         $screen = Option::fromValue($this->cards->screensOf($system)[$name] ?? null);
         $frames = [];
 
-        $everyTheme = $themes === [] ? [SystemToken::EVERY_THEME] : $themes;
+        $hasPreview = $sheet->components[$name]->hasPreview;
+        $everyTheme = $sheet->themes === [] ? [SystemToken::EVERY_THEME] : $sheet->themes;
 
         foreach (array_slice($everyTheme, 0, 2) as $theme) {
             $asked = Option::when($theme !== SystemToken::EVERY_THEME, static fn (): string => $theme);
 
-            $frames[] = new SystemThemeFrameData(
-                $theme,
-                Str::headline($theme),
-                $this->cards->frameOf(DrawingPart::Pane, $screen, $asked),
-                $this->cards->lineOf($hasPreview, $screen),
-            );
+            $frames[] = SystemThemeFrameData::from([
+                'id' => $theme,
+                'label' => Str::headline($theme),
+                'frame' => $this->cards->frameOf(DrawingPart::Pane, $screen, $asked),
+                'line' => $this->cards->lineOf($hasPreview, $screen),
+            ]);
         }
 
         return $frames;

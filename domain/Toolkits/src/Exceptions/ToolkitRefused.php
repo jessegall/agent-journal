@@ -20,6 +20,38 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a program allowed by someone who is no user.
+     */
+    public static function notAllowedByUser(): self
+    {
+        return new self('toolkit.not_allowed_by_user', __('toolkits.refused.not_allowed_by_user'));
+    }
+
+    /**
+     * Refuses a program for an agent the user who allowed it may not change.
+     */
+    public static function mayNotChangeAgent(): self
+    {
+        return new self('toolkit.may_not_change_agent', __('toolkits.refused.may_not_change_agent'));
+    }
+
+    /**
+     * Refuses a program the journal's own catalogue does not hold.
+     */
+    public static function notInCatalogue(string $program): self
+    {
+        return new self('toolkit.not_in_catalogue', __('toolkits.refused.not_in_catalogue', ['key' => $program]));
+    }
+
+    /**
+     * Refuses a program for an agent that works on a user's machine, where no image is used.
+     */
+    public static function agentOnMachine(): self
+    {
+        return new self('toolkit.agent_on_machine', __('toolkits.refused.agent_on_machine'));
+    }
+
+    /**
      * Refuses to build an image without toolkits.
      */
     public static function emptyImage(): self

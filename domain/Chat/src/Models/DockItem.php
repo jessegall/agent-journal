@@ -56,7 +56,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> forCardedTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> forCommands()
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
- * @method static \App\Engine\Domains\ModelQuery<static> forRecordType(string $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecordTypes(list<string> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordsOf(class-string<\App\Engine\Domains\RootModel> $recordClass)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()
@@ -429,15 +429,21 @@ final class DockItem extends RootModel implements Prunable
     }
 
     /**
-     * Limits the cards to those of records of one type.
+     * Limits the cards to those of records of the types; none for no type.
      *
      * @param  Builder<self>  $query
-     * @param  string  $type
+     * @param  list<string>  $types
      */
     #[Scope]
-    protected function forRecordType(Builder $query, string $type): void
+    protected function forRecordTypes(Builder $query, array $types): void
     {
-        $query->whereLike('record', addcslashes($type, '\\%_').':%');
+        $query->where(static function (Builder $any) use ($types): void {
+            $any->whereRaw('false');
+
+            foreach ($types as $type) {
+                $any->orWhereLike('record', addcslashes($type, '\\%_').':%');
+            }
+        });
     }
 
     /**

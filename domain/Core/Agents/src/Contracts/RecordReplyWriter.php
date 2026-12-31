@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Contracts;
 
 use App\Engine\Records\RecordReference;
+use Domain\Core\Agents\Dto\RecordNotice;
 
 /**
  * Writes in a chat what came of records agents wait for, such as the answer to a question. A domain that shows chats
@@ -13,11 +14,11 @@ use App\Engine\Records\RecordReference;
 interface RecordReplyWriter
 {
     /**
-     * Writes the words once in the chat, where it shows one of the records, as the actor who acts now.
+     * Writes the lines of the records the chat shows unanswered as one message, as the actor who acts now.
      *
      * @param  string  $inboxId
-     * @param  list<RecordReference>  $records
-     * @param  string  $body
+     * @param  list<RecordNotice>  $notices
+     * @return list<RecordReference> the records the chat shows nowhere
      */
-    public function writeReply(string $inboxId, array $records, string $body): void;
+    public function writeReply(string $inboxId, array $notices): array;
 }

@@ -43,7 +43,7 @@ final class JoinJournalControllerTest extends EngineTestCase
         $this->actor();
 
         $this->post('/journal-links', ['link' => $this->linkOf(LinkSecret::make())])
-            ->assertSessionHasErrors(['link' => 'Not found']);
+            ->assertSessionHasErrors(['link' => __('journal-links.join_refused.not_found')]);
     }
 
     public function test_who_is_not_signed_in_joins_nothing(): void

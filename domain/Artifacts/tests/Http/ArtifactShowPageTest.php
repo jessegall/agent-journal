@@ -58,7 +58,7 @@ final class ArtifactShowPageTest extends EngineTestCase
             ->where('heading', 'Payment screens')
             ->where('head.newest', 1)
             ->where('head.share.label', __('core.receivers.share.pill'))
-            ->where('line.madeBy', "Made by {$agent->name()} · Version 1")
+            ->where('line.madeBy', __('artifacts.page.made_by', ['name' => $agent->name(), 'version' => 1]))
             ->where('line.bringBack', null)
             ->where('sheet.total', 1)
             ->where('sheet.screen.line', null)
@@ -172,7 +172,7 @@ final class ArtifactShowPageTest extends EngineTestCase
             ArtifactPageLayout::class,
         ));
 
-        $this->assertCount(10, $pages);
+        $this->assertCount(9, $pages);
 
         foreach ($pages as $page) {
             $route = $this->app->make(PageRouteReader::class)->routeOf($page);

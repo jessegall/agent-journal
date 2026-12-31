@@ -45,7 +45,10 @@ final readonly class IconLinkReader
         $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
         $links = array_filter(iterator_to_array($document->querySelectorAll(self::SELECTOR)), self::isImage(...));
 
-        usort($links, static fn (Element $first, Element $second): int => self::sideOf($second) <=> self::sideOf($first));
+        usort(
+            $links,
+            static fn (Element $first, Element $second): int => self::sideOf($second) <=> self::sideOf($first),
+        );
 
         $addresses = [];
 

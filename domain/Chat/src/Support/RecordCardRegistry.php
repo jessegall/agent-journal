@@ -112,7 +112,7 @@ final readonly class RecordCardRegistry
             if ($recordIds !== []) {
                 $source = $card->make();
 
-                $seenIds = $this->seenAmong($viewer, $type, $recordIds, $source);
+                $seenIds = $this->seenAmong($viewer, $recordIds, $source);
 
                 $cards = [...$cards, ...self::cardsOfType($type, $source->cardsOf($seenIds))];
             }
@@ -262,12 +262,11 @@ final readonly class RecordCardRegistry
      * The records the viewer sees.
      *
      * @param  Actor  $viewer
-     * @param  string  $type
      * @param  list<string>  $recordIds
      * @param  RecordCard  $source
      * @return list<string>
      */
-    private function seenAmong(Actor $viewer, string $type, array $recordIds, RecordCard $source): array
+    private function seenAmong(Actor $viewer, array $recordIds, RecordCard $source): array
     {
         if ($this->permissions->readsEvery($viewer, $source->recordClass()->model)) {
             return $recordIds;

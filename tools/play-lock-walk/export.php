@@ -50,7 +50,13 @@ $linked = '<p>x</p><script>window.did={};window.seen={};const a=document.createE
 $pressed = static fn (string $body): string => $played('<button id="go" style="position:fixed;top:60px;right:20px;'
     .'width:80px;height:40px">Go</button><script>'.$body.'</script>');
 $go = 'document.getElementById("go").onclick=()=>';
+// A link to another artifact that the design names by itself and by a click of its own as it loads, before any hand does.
+$other = '01arz3ndektsv4rrffq69g5fav';
+$links = $played('<button id="go" data-artifact="'.$other.'" style="position:fixed;top:60px;right:20px;width:80px;'
+    .'height:40px">Go</button><script>parent.postMessage("artifact:'.$other.'","*");'
+    .'document.getElementById("go").click()</script>');
 $trials = [
+    'links' => $links,
     'leaves' => $pressed($go.'{for(const way of [()=>{top.location="JOURNAL/record?top"},()=>{parent.parent.location="JOURNAL/record?up"},'
         .'()=>open("JOURNAL/record?open"),()=>{const a=document.createElement("a");a.href="JOURNAL/record?link";a.target="_top";'
         .'document.body.append(a);a.click()},()=>top.close(),()=>history.go(-1)]){try{way()}catch{}}}'),

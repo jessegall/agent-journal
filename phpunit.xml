@@ -5,7 +5,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Machines,Terminals,App,Toolkits,Delegation,Plugins,Books,Code,Tags,Artifacts"
+         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Machines,Terminals,App,Toolkits,Delegation,Plugins,Books,Code,Tags,Artifacts,Screenshots,Metrics"
 >
     <extensions>
         <bootstrap class="Tests\Support\Subjects\TestSubjectExtension"/>
@@ -23,6 +23,9 @@
         </testsuite>
         <testsuite name="Inboxes">
             <directory>domain/Core/Inboxes/tests</directory>
+        </testsuite>
+        <testsuite name="Screenshots">
+            <directory>domain/Screenshots/tests</directory>
         </testsuite>
         <testsuite name="Artifacts">
             <directory>domain/Artifacts/tests</directory>
@@ -143,6 +146,9 @@
         </testsuite>
         <testsuite name="Delegation">
             <directory>domain/Delegation/tests</directory>
+        </testsuite>
+        <testsuite name="Metrics">
+            <directory>domain/Metrics/tests</directory>
         </testsuite>
     </testsuites>
     <!-- Tests on a real Docker run only when asked for: composer test:docker. -->

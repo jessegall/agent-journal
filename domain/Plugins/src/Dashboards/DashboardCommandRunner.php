@@ -52,8 +52,8 @@ final readonly class DashboardCommandRunner
             return $this->reader->read($this->printedBy($description, $choice), self::toolsOf($choice));
         } catch (PluginRefused $refused) {
             throw DashboardRefused::refusedWith($refused);
-        } catch (ImageBuildFailed) {
-            throw DashboardRefused::notStarted();
+        } catch (ImageBuildFailed $failed) {
+            throw DashboardRefused::notStarted($failed);
         }
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Enums\StartStep;
@@ -28,6 +29,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\UpdateProjectData;
+use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\FolderPreparing;
@@ -51,6 +53,25 @@ final class ProjectFolderSourceTest extends EngineTestCase
     use SeedsAgentProjects;
     use SeedsInbox;
     use SeedsNativeHosts;
+
+    #[WritesRecords('a checkout a reading child holds, which only a start makes')]
+    public function test_only_an_agent_with_a_checkout_it_may_write_mounts_a_writable_folder(): void
+    {
+        $this->actor();
+        $agent = $this->agentWithProjects($this->readyProject());
+        $actor = $this->app->make(ActorResolver::class)->actorOf($agent->actorId);
+        $source = $this->app->make(ProjectFolderSource::class);
+
+        $asWriter = $source->mountsWritableFolderFor($actor);
+
+        ProjectCheckout::query()->activeOf($agent->actorId)->update(['role' => CheckoutRole::Reader]);
+
+        $this->assertSame([true, false, false], [
+            $asWriter,
+            $source->mountsWritableFolderFor($actor),
+            $source->mountsWritableFolderFor($this->newActor()),
+        ]);
+    }
 
     #[WritesRecords('an address a machine reported for the folder')]
     public function test_an_agent_works_on_the_repository_of_its_project_however_the_address_is_written(): void

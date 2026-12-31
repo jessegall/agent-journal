@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Mcp;
 
+use App\Engine\Actors\CurrentActor;
 use App\Mcp\JournalServer;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Enums\AutomationStatus;
@@ -77,6 +78,33 @@ final class CreateAutomationToolTest extends EngineTestCase
         $this->assertSame(ReachDecision::Pending, $automation->decision);
         $this->assertTrue($automation->check_at->isEmpty());
         $this->assertSame('npm run lint', $automation->trigger->check()->get()->command);
+    }
+
+    public function test_an_agent_makes_one_that_repeats_every_twenty_minutes(): void
+    {
+        [$agent] = $this->workingHome();
+        $definition = self::creation();
+        $definition['limit'] = 'none';
+        $definition['trigger']['repeat'] = [
+            'type' => 'minutes',
+            'minutes' => 20,
+        ];
+
+        $this->asActor($agent, static function () use ($definition): void {
+            JournalServer::tool(CreateAutomationTool::class, $definition)->assertHasNoErrors();
+        });
+
+        $automation = Automation::query()->sole();
+
+        foreach (['09:00', '09:20', '09:40'] as $time) {
+            $this->travelTo("2027-02-01T{$time}:00+00:00");
+
+            $this->app->make(CurrentActor::class)->withoutActor(
+                fn () => $this->app->call([new StartDueAutomations(), 'handle']),
+            );
+        }
+
+        $this->assertSame(3, $automation->runs()->where('status', RunStatus::Succeeded)->count());
     }
 
     public function test_a_reminder_uses_its_verified_chat_and_wakes_the_agent(): void

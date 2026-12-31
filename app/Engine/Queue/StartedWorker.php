@@ -13,6 +13,11 @@ use Illuminate\Contracts\Process\InvokedProcess;
  */
 final readonly class StartedWorker
 {
+    /**
+     * How long a worker may take to claim its job after it started.
+     */
+    private const int STARTING_SECONDS = 10;
+
     public function __construct(private InvokedProcess $process, private CarbonImmutable $startedAt) {}
 
     /**
@@ -29,6 +34,14 @@ final readonly class StartedWorker
     public function isGrowing(): bool
     {
         return $this->startedAt->isAfter(CarbonImmutable::now()->subSeconds(FreeMemoryReader::GROWING_SECONDS));
+    }
+
+    /**
+     * Whether the worker started so recently that it may not have claimed its job yet.
+     */
+    public function isStarting(): bool
+    {
+        return $this->startedAt->isAfter(CarbonImmutable::now()->subSeconds(self::STARTING_SECONDS));
     }
 
     /**

@@ -4,7 +4,7 @@ import CompareView from "@components/editor/CompareView.vue";
 import TextEditor from "@components/editor/TextEditor.vue";
 import { useTextSaving } from "@components/editor/useTextSaving";
 import PageOutline from "@components/reading/PageOutline.vue";
-import type { EditorFieldsData, EditorTextData, ReadingArticleData } from "@generated/types/core";
+import type { EditorAddressData, EditorFieldsData, EditorTextData, ReadingArticleData } from "@generated/types/core";
 import { useReadingPage } from "@/composables/readingPage";
 import { useViewer } from "@/composables/useViewer";
 import { pageSaving } from "../../pageSaving";
@@ -19,6 +19,7 @@ import { pageSaving } from "../../pageSaving";
 const props = defineProps<{
     text: EditorTextData;
     textFields: EditorFieldsData;
+    textAddress: EditorAddressData;
     article: ReadingArticleData;
 }>();
 
@@ -26,7 +27,11 @@ const props = defineProps<{
 
 const viewer = useViewer();
 const reading = useReadingPage();
-const { title, body, state, save, keepTyped, loadSaved } = useTextSaving(() => props.text);
+
+const { title, body, state, save, keepTyped, loadSaved } = useTextSaving(
+    () => props.text,
+    () => props.textAddress,
+);
 
 // ----------[ Watchers ]----------
 

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
-import releases from './releases'
 import screens from './screens'
 import play from './play'
+import releases from './releases'
 import links from './links'
 import design_systems from './design_systems'
 /**
@@ -58,6 +58,63 @@ download.get = (args: { artifact: string | number, version: string | number } | 
 */
 download.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: download.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\OpenShareController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/share'
+*/
+export const share = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: share.url(args, options),
+    method: 'get',
+})
+
+share.definition = {
+    methods: ["get","head"],
+    url: '/artifacts/{artifact}/versions/{version}/share',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\OpenShareController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/share'
+*/
+share.url = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+            version: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+        version: args.version,
+    }
+
+    return share.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace('{version}', parsedArgs.version.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\OpenShareController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/share'
+*/
+share.get = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: share.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\OpenShareController::__invoke
+* @route '/artifacts/{artifact}/versions/{version}/share'
+*/
+share.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: share.url(args, options),
     method: 'head',
 })
 
@@ -620,68 +677,12 @@ comments.head = (args: { artifact: string | number } | [artifact: string | numbe
     method: 'head',
 })
 
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/artifacts/{artifact}/versions/{version}/share'
-*/
-export const share = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: share.url(args, options),
-    method: 'get',
-})
-
-share.definition = {
-    methods: ["get","head"],
-    url: '/artifacts/{artifact}/versions/{version}/share',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/artifacts/{artifact}/versions/{version}/share'
-*/
-share.url = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions) => {
-    if (Array.isArray(args)) {
-        args = {
-            artifact: args[0],
-            version: args[1],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        artifact: args.artifact,
-        version: args.version,
-    }
-
-    return share.definition.url
-            .replace('{artifact}', parsedArgs.artifact.toString())
-            .replace('{version}', parsedArgs.version.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/artifacts/{artifact}/versions/{version}/share'
-*/
-share.get = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: share.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/artifacts/{artifact}/versions/{version}/share'
-*/
-share.head = (args: { artifact: string | number, version: string | number } | [artifact: string | number, version: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: share.url(args, options),
-    method: 'head',
-})
-
 const artifacts = {
-    releases: Object.assign(releases, releases),
     screens: Object.assign(screens, screens),
     play: Object.assign(play, play),
     download: Object.assign(download, download),
+    share: Object.assign(share, share),
+    releases: Object.assign(releases, releases),
     links: Object.assign(links, links),
     design_systems: Object.assign(design_systems, design_systems),
     index: Object.assign(index, index),
@@ -694,7 +695,6 @@ const artifacts = {
     source: Object.assign(source, source),
     versions: Object.assign(versions, versions),
     comments: Object.assign(comments, comments),
-    share: Object.assign(share, share),
 }
 
 export default artifacts

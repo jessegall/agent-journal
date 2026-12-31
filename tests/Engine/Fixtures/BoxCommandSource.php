@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
+use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\RefusableCommandSource;
 use Override;
 
@@ -13,8 +14,8 @@ use Override;
 final readonly class BoxCommandSource implements RefusableCommandSource
 {
     #[Override]
-    public function isRefusable(string $command): bool
+    public function isRefusable(Command $command): bool
     {
-        return $command === StockBoxCommand::class;
+        return $command instanceof StockBoxCommand;
     }
 }

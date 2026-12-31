@@ -72,13 +72,13 @@ final class DashboardCommandRunnerTest extends PluginPageTestCase
         $failed = $this->madeFor($choice);
 
         $this->assertSame('Overview', $failed->pages[0]['title']);
-        $this->assertSame('Stopped · no such file', $failed->failure);
+        $this->assertSame(__('plugins.dashboard.refused.failed', ['errors' => 'no such file']), $failed->failure);
 
         $this->commandEnds(new ContainerResult(new None(), ''));
-        $this->assertSame('Time ran out', $this->madeFor($choice)->failure);
+        $this->assertSame(__('plugins.dashboard.refused.out_of_time'), $this->madeFor($choice)->failure);
 
         $this->commandEnds(new ContainerResult(new Some(0), 'Overview'));
-        $this->assertSame('Not JSON', $this->madeFor($choice)->failure);
+        $this->assertSame(__('plugins.dashboard.refused.not_json'), $this->madeFor($choice)->failure);
 
         $this->commandPrints('Again');
         $this->assertNull($this->madeFor($choice)->failure);
@@ -90,7 +90,7 @@ final class DashboardCommandRunnerTest extends PluginPageTestCase
 
         $this->commandPrints('Overview');
 
-        $this->assertSame('No check yet', $this->madeFor($choice)->failure);
+        $this->assertSame(__('plugins.dashboard.refused.not_checked'), $this->madeFor($choice)->failure);
 
         $this->checkRunOf($choice, [
             'state' => 'passed',

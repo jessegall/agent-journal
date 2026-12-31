@@ -22,6 +22,7 @@ use Domain\Tags\Commands\UntagTypes\UntagTypesCommand;
 use Domain\Tags\Data\TagChoicesPropsData;
 use Domain\Tags\Http\Pages\TagShowPage;
 use Domain\Tags\Http\Pages\TagsIndexPage;
+use Domain\Tags\Http\TagBadgeSource;
 use Domain\Tags\Http\TagFilterExtension;
 use Domain\Tags\Http\TagLineExtension;
 use Domain\Tags\Listeners\UntagDeletedTypes;
@@ -50,6 +51,7 @@ use Override;
     tools: [IndexTagsTool::class, ReadTagTool::class, AddTagsTool::class, RemoveTagsTool::class],
     pages: [TagsIndexPage::class, TagShowPage::class],
     extensions: [
+        TagBadgeSource::class,
         TagFilterExtension::class,
         TagLineExtension::class,
         TagOverviewSection::class,

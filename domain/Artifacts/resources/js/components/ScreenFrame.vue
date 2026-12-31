@@ -6,7 +6,9 @@ import type { ScreenFrameData } from "@generated/types/artifacts";
 
 /**
  * A still screen in a frame that may do nothing; contained, it stands whole in its room or covers it, grows where it is
- * pointed at, and takes no pointer or focus. After Back or Forward the frame is put in place anew.
+ * pointed at, and takes no pointer or focus. A picture drawn at its own height takes none either, so the page scrolls
+ * over it; one without a height keeps both, as it scrolls in its frame. After Back or Forward the frame is put in place
+ * anew. Where it is pointed at is given from 0 to 1 across its room, and it never grows past its own size.
  */
 
 // ----------[ Setup ]----------
@@ -17,7 +19,7 @@ const props = defineProps<{
     isLazy?: boolean;
     isContained?: boolean;
     isCovering?: boolean;
-    /** Where a contained screen is pointed at, each from 0 to 1 across its room. */
+    isPicture?: boolean;
     pointedAt?: { x: number; y: number } | null;
 }>();
 
@@ -26,8 +28,6 @@ const emit = defineEmits<{
 }>();
 
 const CONTAINED_SHAPE = 3 / 4;
-
-/** How many times a screen that is pointed at grows at most. */
 const MOST_GROWTH = 2.5;
 
 // ----------[ State ]----------
@@ -42,14 +42,24 @@ const motion = usePreferredReducedMotion();
 
 // ----------[ Computed ]----------
 
-const height = computed(() => props.frame.height ?? (props.isContained ? props.frame.width * CONTAINED_SHAPE : null));
+const height = computed(() => {
+    const whenContained = props.isContained ? props.frame.width * CONTAINED_SHAPE : null;
+
+    return props.frame.height ?? whenContained;
+});
+
 const isSized = computed(() => !props.fills && height.value !== null);
 const isStretched = computed(() => props.fills === true);
+const takesNothing = computed(() => props.isContained || (props.isPicture && isSized.value));
 
 const src = computed(() => {
     const { address } = props.frame;
 
-    return visit.value === 0 ? address : `${address}${address.includes("?") ? "&" : "?"}visit=${visit.value}`;
+    if (visit.value === 0) return address;
+
+    const join = address.includes("?") ? "&" : "?";
+
+    return `${address}${join}visit=${visit.value}`;
 });
 
 const isLoading = computed(() => drawnSrc.value !== src.value);
@@ -70,7 +80,6 @@ const heightScale = computed(() => {
     return !props.isContained || tall === 0 || height.value === null ? 1 : tall / height.value;
 });
 
-/** The move and growth of a screen that is pointed at, never past its own size. */
 const zoom = computed(() => {
     const at = props.pointedAt;
     const growth = Math.min(MOST_GROWTH, 1 / scale.value);
@@ -101,7 +110,6 @@ onUnmounted(() => {
 
 // ----------[ Methods ]----------
 
-/** How far a grown side moves from the middle so the part pointed at is in view. */
 function shift(grown: number, space: number, at: number): number {
     return Math.max(0, grown - space) * (0.5 - at);
 }
@@ -132,10 +140,8 @@ function wasReachedByHistory(): boolean {
         class="w-full min-w-0"
         :class="[
             isSized ? '' : 'flex min-h-0 flex-1 justify-center',
-            isContained && [
-                'pointer-events-none flex h-full',
-                isCovering ? 'items-start justify-center' : 'items-center',
-            ],
+            takesNothing && 'pointer-events-none',
+            isContained && ['flex h-full', isCovering ? 'items-start justify-center' : 'items-center'],
         ]"
     >
         <div
@@ -161,7 +167,7 @@ function wasReachedByHistory(): boolean {
                 :aria-label="frame.title"
                 :width="frame.width"
                 :height="isSized && height !== null ? height : undefined"
-                :tabindex="isContained ? -1 : undefined"
+                :tabindex="takesNothing ? -1 : undefined"
                 class="block shrink-0 origin-top-left bg-white bg-clip-padding"
                 :class="[
                     isStretched ? 'h-full w-full' : 'border border-border-1',

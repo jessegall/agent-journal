@@ -30,7 +30,7 @@ final class DocumentRevisionPageTest extends EngineTestCase
 
         $page = $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('text.body', self::FIRST_BODY)
-            ->where('text.saveHref', null)
+            ->where('textAddress.saveHref', null)
             ->where('text.previousBody', null)
             ->where('versions.1.isShown', true)
             ->where('panel.openKey', 'history'));

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use Domain\Plugins\Dto\FindingFile;
 use Domain\Plugins\Dto\FindingFilter;
 use Domain\Plugins\Dto\FindingGroup;
+use Domain\Plugins\Dto\FindingSum;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Illuminate\Container\Attributes\Scoped;
@@ -67,7 +68,7 @@ final readonly class FindingReader
     /**
      * How many findings the filter leaves, and in how many files.
      */
-    public function sumOf(PluginCheckRun $run, FindingFilter $filter): FindingGroup
+    public function sumOf(PluginCheckRun $run, FindingFilter $filter): FindingSum
     {
         $sum = $run->findings()->fitting($filter)->toBase()
             ->selectRaw('count(*) as findings')
@@ -75,7 +76,7 @@ final readonly class FindingReader
             ->selectRaw('count(*) filter (where is_new) as added')
             ->first();
 
-        return FindingGroup::ofAll((int) $sum?->findings, (int) $sum?->files, (int) $sum?->added);
+        return new FindingSum((int) $sum?->findings, (int) $sum?->files, (int) $sum?->added);
     }
 
     /**

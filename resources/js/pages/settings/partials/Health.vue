@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
-import EmptyState from "@components/feedback/EmptyState.vue";
+import SettingsBand from "@components/settings/SettingsBand.vue";
+import SettingsEmpty from "@components/settings/SettingsEmpty.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
 import { clockTime, dayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
@@ -49,30 +51,27 @@ const lastAlert = computed(() => {
 </script>
 
 <template>
-    <section class="@container/health pb-4" data-health>
+    <section class="@container/health" data-health>
         <template v-if="!healthMeasures.measuredAt">
-            <EmptyState :title="translate('core.frontend.pages.settings.health.not_measured')" />
+            <SettingsEmpty :title="translate('core.frontend.pages.settings.health.not_measured')" />
         </template>
         <template v-else>
             <template v-if="healthMeasures.isWell">
-                <div
-                    class="flex h-14 items-center gap-2.5 border-b border-line px-settings text-small text-text-3"
+                <SettingsItem
+                    :title="translate('core.frontend.pages.settings.health.all_fine')"
+                    :line="lastAlert || null"
                     data-health-well
                 >
-                    <Icon name="tick" :size="16" class="text-tone-good" />
-                    <span class="text-body font-medium text-text">
-                        {{ translate("core.frontend.pages.settings.health.all_fine") }}
-                    </span>
-                    <span class="min-w-0 flex-1 truncate">{{ lastAlert }}</span>
-                    <time class="tabular-nums">{{ updated }}</time>
-                </div>
+                    <template #lead><Icon name="tick" :size="16" class="text-tone-good" /></template>
+                    <time class="text-small text-text-3 tabular-nums">{{ updated }}</time>
+                </SettingsItem>
             </template>
-            <div
+            <SettingsBand
                 class="h-8 text-small font-medium text-text-3 max-[760px]:hidden!"
                 :class="MEASURE_COLUMNS"
                 aria-hidden="true"
             >
-                <span class="pl-6.5">{{ translate("core.frontend.pages.settings.health.check") }}</span>
+                <span>{{ translate("core.frontend.pages.settings.health.check") }}</span>
                 <span class="text-right">{{ translate("core.frontend.pages.settings.health.now") }}</span>
                 <span class="text-right" :class="HIDDEN_BESIDE_PANEL">
                     {{ translate("core.frontend.pages.settings.health.limit") }}
@@ -85,7 +84,7 @@ const lastAlert = computed(() => {
                         {{ translate("core.frontend.pages.settings.health.since") }}
                     </template>
                 </span>
-            </div>
+            </SettingsBand>
             <template v-for="(group, index) in healthMeasures.groups" :key="group.state">
                 <HealthMeasureGroup
                     :group="group"

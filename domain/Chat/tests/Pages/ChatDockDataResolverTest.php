@@ -14,7 +14,7 @@ use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Models\ChatMark;
@@ -68,7 +68,7 @@ final class ChatDockDataResolverTest extends EngineTestCase
         $chatId = $this->workingChat();
         $record = RecordReference::to(Process::class, $this->commandIn($chatId, 'call-1'));
 
-        $this->dispatch(new MarkAndDockRecordCommand($chatId, new ImmediateDockable($record)));
+        $this->dispatch(new MarkAndDockRecordCommand($chatId, new Dockable($record)));
 
         $place = ChatMark::query()->inInbox($chatId)->forRecord($record)->firstOrFail();
 

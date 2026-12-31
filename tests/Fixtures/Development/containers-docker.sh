@@ -9,7 +9,8 @@ main() {
         compose) shift && run_compose "$@" ;;
         inspect) shift && print_containers "$@" ;;
         stop) ;;
-        rm) rm "$HOME/containers/$2" ;;
+        rm) if [ "$2" = -f ]; then rm "$HOME/containers/$3"; else rm "$HOME/containers/$2"; fi ;;
+        exec) return 1 ;;
         *) return 1 ;;
     esac
 }

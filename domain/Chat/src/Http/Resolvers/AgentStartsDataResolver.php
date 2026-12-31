@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\AgentStartData;
 use Domain\Chat\Data\AgentStartFailureData;
+use Domain\Chat\Data\AgentStartHoldData;
 use Domain\Chat\Data\AgentStartsData;
 use Domain\Chat\Data\AgentStartStepData;
 use Domain\Chat\Support\AgentPlaceReader;
@@ -20,8 +24,10 @@ use Domain\Chat\Support\PendingChangeReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\TryRestartAgain\TryRestartAgainCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\AccountlessAgentData;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
@@ -47,6 +53,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         private DriverRegistry $drivers,
         private PendingChangeReader $changes,
         private AgentPlaceReader $places,
+        private ProcessReader $processes,
     ) {}
 
     /**
@@ -157,7 +164,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         Option $waiting = new None(),
     ): AgentStartData {
         $steps = array_map(AgentStartStepData::fromProgress(?, $agent->name), $start->steps);
-        $failure = $start->failure->map(self::failureOf(?, $agent, $isAlone, $waiting));
+        $failure = $start->failure->map($this->failureOf(?, $agent, $isAlone, $waiting));
 
         return AgentStartData::from([
             'id' => $start->id,
@@ -181,19 +188,23 @@ final readonly class AgentStartsDataResolver implements PageResolver
      * @param  Option<TurnDeliveryResource>  $waiting
      * @return AgentStartFailureData
      */
-    private static function failureOf(
+    private function failureOf(
         StartFailureData $failure,
         AgentContract $agent,
         bool $isAlone,
         Option $waiting = new None(),
     ): AgentStartFailureData {
+        if ($failure->isHeldByProcesses()) {
+            return AgentStartFailureData::forStart($failure, [], $this->holdingOf($failure, $agent));
+        }
+
         if ($isAlone) {
             $label = __('core.frontend.words.try_again');
         } else {
             $label = __('agents.starts.try_again_with', ['name' => $agent->name]);
         }
 
-        $tryAgain = $waiting->map(
+        $resend = $waiting->map(
             static fn (TurnDeliveryResource $delivery): PageActionData => PageActionData::ofCommand(
                 $label,
                 ResumeTurnDeliveryCommand::class,
@@ -202,12 +213,54 @@ final readonly class AgentStartsDataResolver implements PageResolver
             ),
         );
 
+        $startOver = Option::when(
+            $failure->isDroppedOut,
+            static fn (): PageActionData => PageActionData::ofCommand($label, TryRestartAgainCommand::class, $agent->id),
+        );
+
+        $tryAgain = $failure->isDroppedOut ? $startOver : $resend;
+
         $signIn = Option::when(
             $failure->isSignInNeeded,
             static fn (): PageActionData => AddAccountDialogData::signInAgainAction($agent->accountId),
         );
 
-        return AgentStartFailureData::forStart($failure, [...$signIn, ...$tryAgain]);
+        $elsewhere = AccountlessAgentData::of($agent->id)
+            ->map(static fn (AccountlessAgentData $accountless): array => $accountless->actions)
+            ->getOrElse([]);
+
+        return AgentStartFailureData::forStart($failure, [...$elsewhere, ...$signIn, ...$tryAgain]);
+    }
+
+    /**
+     * The processes the start waits for that still run, each with its button to stop it.
+     *
+     * @param  StartFailureData  $failure
+     * @param  AgentContract  $agent
+     * @return list<AgentStartHoldData>
+     */
+    private function holdingOf(StartFailureData $failure, AgentContract $agent): array
+    {
+        $runningIds = array_column($this->processes->runningInBackgroundOf($agent->actorId), 'id');
+
+        return collect($failure->holding)
+            ->filter(static fn (HoldingProcessData $process): bool => in_array($process->processId, $runningIds, true))
+            ->map(self::holdOf(...))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * One process the start waits for.
+     */
+    private static function holdOf(HoldingProcessData $process): AgentStartHoldData
+    {
+        $label = __('chat.command_card.stop');
+
+        return AgentStartHoldData::from([
+            'line' => __('agents.starts.waiting_for', ['name' => $process->name]),
+            'stop' => PageActionData::ofCommand($label, StopProcessCommand::class, $process->processId),
+        ]);
     }
 
     /**
@@ -224,12 +277,23 @@ final readonly class AgentStartsDataResolver implements PageResolver
         }
 
         $key = match (true) {
+            self::isHeld($first) => 'waiting',
             $failed > 0 => 'failed',
             self::isDone($first) => 'ready',
             default => 'preparing',
         };
 
         return __("agents.starts.title.{$key}", ['name' => $name]);
+    }
+
+    /**
+     * Whether the start waits for processes.
+     */
+    private static function isHeld(AgentStartResource $start): bool
+    {
+        return $start->failure
+            ->filter(static fn (StartFailureData $failure): bool => $failure->isHeldByProcesses())
+            ->isDefined();
     }
 
     /**

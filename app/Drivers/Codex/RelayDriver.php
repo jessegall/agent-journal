@@ -62,6 +62,10 @@ final readonly class RelayDriver extends Drivers\RelayDriver
     {
         $event = new ExecEvent($line);
 
-        return $event->isTurnCompleted() ? new Some($event->usedTokens()) : new None();
+        if ($event->isTurnCompleted()) {
+            return new Some($event->usedTokens());
+        }
+
+        return new None();
     }
 }

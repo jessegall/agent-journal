@@ -32,6 +32,19 @@ final readonly class TurnDeliveryFilters extends ResourceFilters
     }
 
     /**
+     * The newest delivery of each of the actors that still waits, in whatever inbox.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public static function forActors(array $actorIds): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->newestWaitingForActors($actorIds),
+        );
+    }
+
+    /**
      * The deliveries in the inbox that the driver of the actor took at the time or after it.
      */
     public static function takenSince(CarbonInterface $time, string $actorId, string $inboxId): self

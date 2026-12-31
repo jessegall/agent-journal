@@ -1,10 +1,10 @@
 {
     "key": "install-reach",
-    "title": "How will you open it?",
+    "title": "Access method",
     "sections": [
         {
             "type": "header",
-            "title": "How will you open it?",
+            "title": "Access method",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -295,5 +295,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

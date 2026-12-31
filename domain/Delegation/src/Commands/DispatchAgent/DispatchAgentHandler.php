@@ -222,6 +222,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
                 $conversation->agentActorId,
                 $conversation->inbox->id,
                 $mode,
+                $data->projectChoice(),
+                $data->commitChoice(),
             );
         }
 
@@ -241,7 +243,9 @@ final readonly class DispatchAgentHandler extends CommandHandler
      */
     private function startAt(AgentPlace $place, AgentChoice $choice, string $role): StartedConversationData
     {
-        return $this->agents->start($place, $choice, $role, role: new Some($role))->conversation();
+        return $this->agents
+            ->start($place, $choice, $role, role: new Some($role), isChildAgent: new Some(true))
+            ->conversation();
     }
 
     /**
@@ -320,7 +324,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $openFilters = $historyFilters->open()->unstopped();
 
         return $this->runs->findFirst($openFilters)->getOrCall(
-            fn (): DriverRunContract => $this->runs->findFirst($historyFilters)->getOrThrow(DelegationRefused::noRunHistory()),
+            fn (): DriverRunContract => $this->runs->findFirst($historyFilters)
+                ->getOrThrow(DelegationRefused::noRunHistory()),
         );
     }
 
@@ -333,12 +338,23 @@ final readonly class DispatchAgentHandler extends CommandHandler
      * @param  Option<mixed>  $run
      * @return WorkspaceMode
      */
-    private function modeOfWork(DispatchAgentData $data, ProfileContract $profile, Option $machine = new None(), Option $run = new None()): WorkspaceMode
+    private function modeOfWork(
+        DispatchAgentData $data,
+        ProfileContract $profile,
+        Option $machine = new None(),
+        Option $run = new None(),
+    ): WorkspaceMode
     {
         if ($machine->isDefined()) {
             return WorkspaceMode::Worktree;
         }
 
-        return $data->modeFor($profile->writesFiles() && self::worksInProject($run));
+        if ($data->commitChoice()->isDefined()) {
+            return $data->modeForCommit();
+        }
+
+        $hasFiles = $data->projectChoice()->isDefined() || self::worksInProject($run);
+
+        return $data->modeFor($profile->writesFiles() && $hasFiles);
     }
 }

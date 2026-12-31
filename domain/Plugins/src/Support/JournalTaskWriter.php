@@ -10,6 +10,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Support\RecordAddressReader;
 use Domain\Plugins\Contracts\FindingTaskWriter;
+use Domain\Plugins\Dto\FindingTaskDraft;
 use Domain\Plugins\Dto\FindingTaskMark;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Contracts\TasksApi;
@@ -33,9 +34,9 @@ final readonly class JournalTaskWriter implements FindingTaskWriter
      * {@inheritDoc}
      */
     #[Override]
-    public function write(string $title, string $brief, string $holderActorId, string $projectId): string
+    public function write(FindingTaskDraft $draft): string
     {
-        return $this->tasks->create($title, $brief, $holderActorId, $projectId)->id;
+        return $this->tasks->create($draft->title, $draft->brief, $draft->holderActorId, $draft->projectId)->id;
     }
 
     /**

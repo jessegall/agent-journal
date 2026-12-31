@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Support\Waits;
 
 /**
- * The types of waits that name no record; their subject is the wait itself.
+ * The types of waits that name no record.
  */
 final class TaskWaitTypes
 {
@@ -17,4 +17,9 @@ final class TaskWaitTypes
      * A check an agent asked for; its subject is what the user approves.
      */
     public const string APPROVED_CHECK = 'approved_check';
+
+    /**
+     * A block only a user opens, which has no kept wait.
+     */
+    public const string USER = 'user';
 }

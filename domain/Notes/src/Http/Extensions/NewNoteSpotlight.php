@@ -30,7 +30,8 @@ final readonly class NewNoteSpotlight implements SpotlightSource
     public function items(): array
     {
         $label = __('notes.actions.label');
-        $action = PageActionData::dialog($label, DialogReferenceData::to(CreateNoteCommand::class))->withIcon(Icon::Add);
+        $dialog = DialogReferenceData::to(CreateNoteCommand::class);
+        $action = PageActionData::dialog($label, $dialog)->withIcon(Icon::Add);
 
         $words = WordsMenuActionData::from([
             'page' => $action,

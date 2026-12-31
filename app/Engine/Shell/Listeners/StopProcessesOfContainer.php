@@ -4,24 +4,25 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Listeners;
 
+use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Events\AgentContainerStopped;
+use App\Engine\Shell\Commands\HoldProcess\HoldProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartReader;
 
 /**
- * Stops the background processes of an agent whose container is gone.
+ * Stops the background processes of an agent whose container is gone, and holds those that stay on for a new one.
  */
 final readonly class StopProcessesOfContainer
 {
     public function __construct(private CommandBus $commands, private ProcessStartReader $starts) {}
 
     /**
-     * Marks each background process that still ran in the container as stopped, also one of a native child there. One
-     * whose driver runs it elsewhere, such as on the user's machine, goes on, and one that did not begin yet starts in
-     * the next container.
+     * Marks each background process that still ran in the container as stopped, also one of a native child there; one
+     * that stays on waits for the new container instead. One that runs elsewhere goes on.
      */
     public function handle(AgentContainerStopped $stopped): void
     {
@@ -29,8 +30,24 @@ final readonly class StopProcessesOfContainer
         $inContainer = $running->filter($this->endsWithContainer(...));
 
         foreach ($inContainer as $process) {
-            $this->commands->dispatchAfterCommit(new StopProcessCommand($process->id, StopReason::ContainerGone));
+            $this->commands->dispatchAfterCommit($this->commandFor($process, $stopped));
         }
+    }
+
+    /**
+     * What happens to the process of the gone container.
+     *
+     * @param  Process  $process
+     * @param  AgentContainerStopped  $stopped
+     * @return Command<mixed>
+     */
+    private function commandFor(Process $process, AgentContainerStopped $stopped): Command
+    {
+        if ($stopped->isReplaced && $process->type->staysOn()) {
+            return new HoldProcessCommand($process->id);
+        }
+
+        return new StopProcessCommand($process->id, StopReason::ContainerGone);
     }
 
     /**

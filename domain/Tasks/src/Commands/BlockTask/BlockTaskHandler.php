@@ -41,7 +41,7 @@ final readonly class BlockTaskHandler extends CommandHandler
         $task->waits->each->delete();
 
         foreach ($planned as $wait) {
-            $made = $task->waitFor($actor, $wait->type, $wait->subjectId, $wait->value);
+            $made = $task->waitFor($actor, $wait->type, $wait->subjectId, $wait->value, $wait->inboxId);
 
             if ($wait->needsUser) {
                 $made->noteUserNeed();

@@ -64,8 +64,11 @@ final readonly class OpenRepositories
     /**
      * Whether the grant is of the account and covers the address.
      */
-    private static function isGrantFor(RepositoryGrant $grant, IntegrationAccount $account, RepositoryAddress $address): bool
-    {
+    private static function isGrantFor(
+        RepositoryGrant $grant,
+        IntegrationAccount $account,
+        RepositoryAddress $address,
+    ): bool {
         return $grant->account_id === $account->id && $grant->covers($address);
     }
 

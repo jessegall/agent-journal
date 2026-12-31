@@ -76,6 +76,11 @@ final class RelationApiWriter
     private const string LINK_TYPE = 'BelongsTo';
 
     /**
+     * The most arguments a generated call takes on one line.
+     */
+    private const int MOST_ARGUMENTS_ON_A_LINE = 5;
+
+    /**
      * The relation calls whose first argument names the related model.
      */
     private const array RELATION_CALLS = [
@@ -864,13 +869,11 @@ final class RelationApiWriter
         $words = Str::lower(Str::snake($record, ' '));
         $startsWithVowel = Str::startsWith($words, ['a', 'e', 'i', 'o', 'u']);
         $article = $startsWithVowel ? 'an' : 'a';
-        $passed = implode(', ', $arguments);
-
         $code = $this->method(
             "Creates {$article} {$words} of the record, with the record as its parent.",
             $tags,
             self::signatureOf($name, $signature, $relatedName),
-            "{$relatedName}::create({$passed})",
+            self::createCall($relatedName, $arguments),
             isProtected: true,
         );
 
@@ -880,6 +883,26 @@ final class RelationApiWriter
             'code' => $code,
             'imports' => [...$imports, ...$this->classesIn($parameterTags, $related)],
         ];
+    }
+
+    /**
+     * The call that creates the record, with one argument to a line when it takes many.
+     *
+     * @param  string  $relatedName
+     * @param  list<string>  $arguments
+     * @return string
+     */
+    private static function createCall(string $relatedName, array $arguments): string
+    {
+        if (count($arguments) <= self::MOST_ARGUMENTS_ON_A_LINE) {
+            $passed = implode(', ', $arguments);
+
+            return "{$relatedName}::create({$passed})";
+        }
+
+        $lines = implode(",\n            ", $arguments);
+
+        return "{$relatedName}::create(\n            {$lines},\n        )";
     }
 
     /**

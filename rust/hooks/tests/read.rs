@@ -109,7 +109,7 @@ async fn a_line_says_whether_it_changes_a_file_that_stays(app: Application) {
         "mkdir -p \"$TMPDIR/out\" && cp app/a.php \"$TMPDIR/out\"",
         "cd \"$TMPDIR\" && echo x > a",
         "D=$TMPDIR/out; echo x >> $D/a",
-        "echo x > /tmp/a 2>&1",
+        "echo x > \"$TMPDIR/a\" 2>&1",
         "echo x > /Users/ada/.local/share/journal/tmp/one/a",
         "for f in a b; do cat $f; done > \"$TMPDIR/all\"",
         "ls app 2> /dev/null",
@@ -126,6 +126,10 @@ async fn a_line_says_whether_it_changes_a_file_that_stays(app: Application) {
     for command in reading {
         assert_eq!(read(&app, command).await["changesFiles"], false, "{command}");
     }
+
+    let shared = read(&app, "echo x > /tmp/a 2>&1").await;
+
+    assert_eq!((&shared["changesFiles"], &shared["changesFilesInContainer"]), (&json!(true), &json!(false)));
 }
 
 #[laravel::test(app = common::create)]

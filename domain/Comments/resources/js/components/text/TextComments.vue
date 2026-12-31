@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import ChosenWordsButton from "@components/text/ChosenWordsButton.vue";
 import ChosenWordsOffer from "@components/text/ChosenWordsOffer.vue";
 import TextWordsOffers from "@components/text/TextWordsOffers.vue";
 import type { TextCommentsData } from "@generated/types/comments";
@@ -190,14 +191,14 @@ function pressKey(event: KeyboardEvent): void {
     <ChosenWordsOffer
         :chosen="isOffered ? chosen : null"
         :frame="text"
-        icon="speech"
-        :label="translate('comments.frontend.panel.comment')"
-        data-comment-offer
-        @choose="startWriting"
     >
-        <template #after>
-            <TextWordsOffers :offers="part.offers ?? []" :words="chosenWords" @taken="letGo" />
-        </template>
+        <ChosenWordsButton
+            icon="speech"
+            :label="translate('comments.frontend.panel.comment')"
+            data-comment-offer
+            @choose="startWriting"
+        />
+        <TextWordsOffers :offers="part.offers ?? []" :words="chosenWords" @taken="letGo" />
     </ChosenWordsOffer>
     <div :style="{ height: `${roomBelow}px` }" aria-hidden="true" />
     <CommentCardFrame

@@ -10,7 +10,7 @@ export interface WaitingPage {
 }
 
 /**
- * Tells the journal that this page shows a command and waits for its chat, until it is left or closed, and takes the
+ * Notifies the journal that this page shows a command and waits for its chat, until it is left or closed, and takes the
  * page to the chat of a project it waits for.
  */
 export function useWaitingPage(page: () => WaitingPage | null): void {

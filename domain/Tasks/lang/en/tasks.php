@@ -11,7 +11,7 @@ return [
     'actions.give' => 'Assign',
     'actions.label' => 'New task',
     'actions.move' => 'Move',
-    'actions.remove_wait' => 'Stop waiting',
+    'actions.remove_wait' => 'Remove',
     'actions.unblock' => 'Unblock',
 
     // ----------[ Addressed Record ]----------
@@ -41,21 +41,21 @@ return [
     'automation.made' => 'Task created',
     'automation.make' => 'Create task',
     'automation.needs_chat' => 'Choose a chat.',
-    'automation.open_on_check' => 'Open task',
-    'automation.opened_on_check' => 'Task opened',
+    'automation.open_on_check' => 'Unblock task',
+    'automation.opened_on_check' => 'Task unblocked',
     'automation.outside' => 'Creates a task in another project',
 
     // ----------[ Block Dialog ]----------
 
-    'block_dialog.check' => 'Until a command passes',
-    'block_dialog.check_hint' => 'Such as a test command',
-    'block_dialog.nothing' => 'Nothing',
+    'block_dialog.check' => 'Unblock when command passes',
+    'block_dialog.check_hint' => 'Test command',
+    'block_dialog.nothing' => 'None',
     'block_dialog.reason' => 'Reason',
-    'block_dialog.reason_placeholder' => 'What is blocking it',
+    'block_dialog.reason_placeholder' => 'Reason for blocking',
     'block_dialog.submit' => 'Block',
     'block_dialog.title' => 'Block task :task',
-    'block_dialog.until' => 'Until',
-    'block_dialog.waits_for' => 'Waits for',
+    'block_dialog.until' => 'Blocked until',
+    'block_dialog.waits_for' => 'Waiting for',
 
     // ----------[ Card ]----------
 
@@ -63,10 +63,10 @@ return [
 
     // ----------[ Chat Panel ]----------
 
-    'chat_panel.empty_notice.text' => 'Tasks in this chat',
-    'chat_panel.empty_notice.title' => 'No tasks here',
+    'chat_panel.empty_notice.text' => 'Tasks from this chat appear here',
+    'chat_panel.empty_notice.title' => 'No tasks yet',
     'chat_panel.ended_notice.text' => 'New tasks appear here',
-    'chat_panel.ended_notice.title' => 'All tasks are done',
+    'chat_panel.ended_notice.title' => 'All tasks done',
     'chat_panel.in_focus' => 'Current',
     'chat_panel.label' => 'Tasks',
 
@@ -77,11 +77,11 @@ return [
     'complexity.label.3' => 'Normal',
     'complexity.label.4' => 'Complex',
     'complexity.label.5' => 'Very complex',
-    'complexity.line.1' => 'A small change, nothing to decide',
+    'complexity.line.1' => 'Small change, no decisions',
     'complexity.line.2' => 'One file, clear approach',
     'complexity.line.3' => 'A few files in one area',
-    'complexity.line.4' => 'Several areas, or a choice to make',
-    'complexity.line.5' => 'Needs a design, or is risky',
+    'complexity.line.4' => 'Several areas or open decisions',
+    'complexity.line.5' => 'Requires a design or is high risk',
 
     // ----------[ Creation Forms ]----------
 
@@ -89,14 +89,14 @@ return [
     'creation_forms.label.holder' => 'Assignee',
     'creation_forms.label.project' => 'Project',
     'creation_forms.label.title' => 'Title',
-    'creation_forms.placeholder.what_done_looks' => 'Success criteria',
+    'creation_forms.placeholder.what_done_looks' => 'Acceptance criteria',
     'creation_forms.placeholder.what_needs_doing' => 'Description',
     'creation_forms.submit' => 'Create task',
     'creation_forms.title' => 'New task',
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Give agents work to do, and follow it from open to done.',
+    'domain.description' => 'Assign work to agents and track it until it’s done.',
     'domain.title' => 'Tasks',
 
     // ----------[ Empty Notice ]----------
@@ -106,21 +106,21 @@ return [
 
     // ----------[ Example ]----------
 
-    'example.card.brief' => 'Customers pay when they order, so nothing is baked for nobody.',
-    'example.card.outcome' => 'Works with the test card of the bank',
-    'example.card.title' => 'Take payments with a card',
-    'example.hours.brief' => 'Also the days we are closed.',
-    'example.hours.outcome' => 'On the first page, with the holidays',
-    'example.hours.title' => 'Put the opening hours on the site',
+    'example.card.brief' => 'Customers pay when they order, so no bread goes to waste.',
+    'example.card.outcome' => 'Tested with the bank’s test card',
+    'example.card.title' => 'Accept card payments',
+    'example.hours.brief' => 'Include the days we’re closed.',
+    'example.hours.outcome' => 'Added to the home page, including holidays',
+    'example.hours.title' => 'Add opening hours to the site',
     'example.message.brief' => 'A short message with the order number and the closing time of today.',
     'example.message.title' => 'Send a message when an order is ready',
     'example.names.olive' => 'Olive',
     'example.names.pepper' => 'Pepper',
     'example.needs.brief' => 'Customers with an allergy ask for this before they order. Name every bread with nuts, or that may touch them.',
-    'example.needs.title' => 'Say which bread has nuts in it',
-    'example.phone.brief' => 'The order button falls off the screen on a small phone.',
-    'example.phone.outcome' => 'Tried on three phones; the button stays in view',
-    'example.phone.title' => 'Make the order page work on a phone',
+    'example.needs.title' => 'Show which breads contain nuts',
+    'example.phone.brief' => 'The order button is cut off on small phones.',
+    'example.phone.outcome' => 'Tested on three phones',
+    'example.phone.title' => 'Fix the order page on mobile',
     'example.pick-up.brief' => 'Offer every half hour the shop is open. Leave out the times that are full.',
     'example.pick-up.log.ready' => 'Every half hour shows, and full times are left out. Ready to try.',
     'example.pick-up.title' => 'Let customers choose a pick-up time',
@@ -134,10 +134,10 @@ return [
     'example.sold-out.log.till' => 'The till already counts every loaf, so the shop reads that number. No new list to keep.',
     'example.sold-out.title' => 'Show which bread is sold out',
     'example.sourdough.brief' => 'Tell where the starter comes from and how long the dough rests. Half a page is enough.',
-    'example.sourdough.title' => 'Write the page about our sourdough, with the story of the starter',
+    'example.sourdough.title' => 'Write a page about our sourdough',
     'example.subscription.brief' => 'A loaf every week, paid once a month.',
     'example.subscription.outcome' => 'Not before the summer',
-    'example.subscription.title' => 'Sell bread by subscription',
+    'example.subscription.title' => 'Offer bread subscriptions',
 
     // ----------[ Filters ]----------
 
@@ -153,9 +153,9 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.model_levels.from' => 'From',
-    'frontend.model_levels.hint' => 'The simplest and hardest task for each model. An agent is asked first when a task is simpler.',
+    'frontend.model_levels.hint' => 'Task complexity range for each model. Agents must give a reason to use a model for simpler tasks.',
     'frontend.model_levels.level_of' => ':word level of :model',
-    'frontend.model_levels.range' => ':from up to :upTo',
+    'frontend.model_levels.range' => ':from – :upTo',
     'frontend.model_levels.title' => 'Model levels',
     'frontend.model_levels.up_to' => 'Up to',
     'frontend.words.from' => 'From :record',
@@ -171,7 +171,7 @@ return [
     'holder.anyone' => 'Unassigned',
     'holder.me' => 'Me',
     'holder.needed' => 'Needs an assignee',
-    'holder.waits_for_terminal' => 'Waiting for its terminal',
+    'holder.waits_for_terminal' => 'Waiting for terminal',
 
     // ----------[ Landing ]----------
 
@@ -188,7 +188,7 @@ return [
     'landing.task_line' => 'Task :number · :detail',
     'landing.waiting' => 'Needs you',
     'landing.write.label' => 'New task',
-    'landing.write.line' => 'Add a title and success criteria',
+    'landing.write.line' => 'Add a title and acceptance criteria',
 
     // ----------[ List Item ]----------
 
@@ -250,7 +250,7 @@ return [
     'mcp.tools.update.task.description' => 'The id of the task.',
     'mcp.tools.update.title.description' => 'The new title.',
     'mcp.tools.update.until.description' => 'With blocked: the time it opens at, such as 2026-12-30T09:00:00+00:00.',
-    'mcp.tools.update.waits_for.description' => 'With blocked: what it waits for, such as task:01J…, question:01J…, plan:01J…, process:01J…, agent:01J… or message:01J… (yours, asking for an answer). At most 10.',
+    'mcp.tools.update.waits_for.description' => 'With blocked: what it waits for, such as task:01J…, question:01J…, plan:01J…, process:01J…, agent:01J… (opens when it answers you, reports, or closes) or message:01J… (yours, asking for an answer). At most 10.',
 
     // ----------[ Menus ]----------
 
@@ -258,7 +258,7 @@ return [
 
     // ----------[ Model Log ]----------
 
-    'model_log.line' => 'Why :model: :reason',
+    'model_log.line' => 'Reason for :model: :reason',
 
     // ----------[ Move Dialog ]----------
 
@@ -273,28 +273,30 @@ return [
     // ----------[ Needs User ]----------
 
     'needs_user.open' => 'Needs you',
-    'needs_user.testing' => 'Ready for you to check',
+    'needs_user.testing' => 'Ready for review',
 
     // ----------[ Old Tasks ]----------
 
-    'old_tasks.choose' => 'Choose projects',
-    'old_tasks.chosen' => '{1} :count task got its project|[2,*] :count tasks got their project',
+    'old_tasks.choose' => 'Set projects',
+    'old_tasks.chosen' => '{1} Project set for :count task|[2,*] Project set for :count tasks',
     'old_tasks.later' => 'Choose later',
     'old_tasks.none_chosen' => 'No task selected',
     'old_tasks.others' => 'Other tasks',
-    'old_tasks.project' => 'Project of the other tasks',
-    'old_tasks.proposed' => 'Tasks with a suggested project',
-    'old_tasks.proposed_hint' => 'Agent worked in this project when the task was created · Remove incorrect choices',
-    'old_tasks.section' => 'Projects of older tasks',
+    'old_tasks.project' => 'Project for other tasks',
+    'old_tasks.proposed' => 'Suggested projects',
+    'old_tasks.proposed_hint' => 'Based on the project the agent worked in. Deselect any that are wrong.',
+    'old_tasks.section' => 'Older tasks without a project',
     'old_tasks.submit' => 'Save projects',
-    'old_tasks.title' => 'Choose the projects of older tasks',
+    'old_tasks.title' => 'Set projects for older tasks',
     'old_tasks.undo' => 'Undo',
-    'old_tasks.undo_tasks' => '{1} Undo the project of :count task|[2,*] Undo the projects of :count tasks',
-    'old_tasks.waiting' => '{1} :count task can get a project|[2,*] :count tasks can get a project',
-    'old_tasks.waiting_line' => 'These tasks don\'t start until you choose',
+    'old_tasks.undo_tasks' => '{1} Undo project for :count task|[2,*] Undo projects for :count tasks',
+    'old_tasks.waiting' => '{1} :count task without a project|[2,*] :count tasks without a project',
+    'old_tasks.waiting_line' => 'Agents can’t start these until a project is set',
 
     // ----------[ Overview ]----------
 
+    'overview.ended_elsewhere' => '- Task :number (task::id) ended while you ran on another program, :status: :title',
+    'overview.ended_elsewhere_left_out' => '{1} - One more ended meanwhile: find it with tasks_index.|[2,*] - :count more ended meanwhile: find them with tasks_index.',
     'overview.focus' => 'Your task in focus',
     'overview.heading' => 'Your other tasks',
     'overview.in_other_projects' => '{1} - You have one more task in another project: read it with tasks_index.|[2,*] - You have :count more tasks in other projects: read them with tasks_index.',
@@ -324,11 +326,11 @@ return [
 
     // ----------[ Project Records ]----------
 
-    'project_records.question' => '{1} Move its open task to|[2,*] Move its :count open tasks to',
+    'project_records.question' => '{1} Move open task to|[2,*] Move :count open tasks to',
 
     // ----------[ Reader ]----------
 
-    'reader.added' => 'Added',
+    'reader.added' => 'Created',
     'reader.brief' => 'Brief',
     'reader.changed' => 'Updated',
     'reader.complexity' => 'Complexity',
@@ -401,7 +403,7 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.agents_choose.description' => 'On: agents pick their next task. Off: the journal starts the next one in order.',
+    'settings.agents_choose.description' => 'Agents pick their next task. When off, the journal starts tasks in order.',
     'settings.agents_choose.label' => 'Let agents choose tasks',
     'settings.edits_before_log.description' => 'After this many edits without a log entry, the agent is asked for one. If it keeps editing, its edits are blocked.',
     'settings.edits_before_log.label' => 'Require a log entry after',
@@ -451,42 +453,43 @@ return [
 
     // ----------[ Waits ]----------
 
-    'waits.agent.line' => 'Waits for :name',
+    'waits.agent.line' => 'Waiting for :name',
     'waits.agent.over' => ':name is done',
+    'waits.agent_answered' => 'the agent answered',
     'waits.agent_done' => 'the agent is done',
     'waits.approval.about' => ':project · every :minutes min',
     'waits.approval.approve' => 'Approve',
-    'waits.approval.declined' => 'Check declined',
-    'waits.approval.ended_after_week' => 'Check ended after a week',
-    'waits.approval.ended_agent_gone' => 'Check ended: its agent was deleted',
-    'waits.approval.ended_not_allowed' => 'Check ended: not allowed any more',
+    'waits.approval.declined' => 'Check denied',
+    'waits.approval.ended_after_week' => 'Check expired after 7 days',
+    'waits.approval.ended_agent_gone' => 'Check ended · Agent deleted',
+    'waits.approval.ended_not_allowed' => 'Check ended · No longer allowed',
     'waits.approval.ended_removed' => 'Check removed',
     'waits.approval.needed' => 'Needs approval',
-    'waits.approval.not_yours' => 'Waits for a check somebody else has to approve.',
-    'waits.approval.off' => 'Check is off',
+    'waits.approval.not_yours' => 'Waiting for another user’s approval',
+    'waits.approval.off' => 'Check paused',
     'waits.approval.project_gone' => 'Project deleted',
-    'waits.approval.scripts_change' => 'Scripts it runs may change.',
+    'waits.approval.scripts_change' => 'Scripts called by this command can change after approval.',
     'waits.approval.title' => 'Check for task :number',
     'waits.by_hand' => 'Start manually',
-    'waits.check.line' => 'Waits for a check',
+    'waits.check.line' => 'Waiting for a check',
     'waits.check.problem' => 'Check can’t run · :reason',
-    'waits.check_passed' => 'the check passes',
+    'waits.check_passed' => 'the check passed',
     'waits.deleted' => 'what it waited for was deleted',
     'waits.message.answered' => 'the message was answered',
-    'waits.message.chat_gone' => 'the chat of the message is gone',
-    'waits.message.line' => 'Waits for an answer to message :number',
+    'waits.message.chat_gone' => 'the chat of the message was deleted',
+    'waits.message.line' => 'Waiting for an answer to message :number',
     'waits.message.over' => 'Message :number has no answer to wait for',
-    'waits.message.taken_back' => 'the message was taken back',
+    'waits.message.taken_back' => 'the message was deleted',
     'waits.no_agent' => 'No agent online',
     'waits.opened' => 'Unblocked: :line.',
-    'waits.process.line' => 'Waits for process :number',
+    'waits.process.line' => 'Waiting for process :number',
     'waits.process.over' => 'Process :number ended',
     'waits.stronger_model' => 'Needs a stronger model',
-    'waits.takes_no_new' => 'Takes no new tasks',
-    'waits.task.line' => 'Waits for task :number',
+    'waits.takes_no_new' => 'Not accepting tasks',
+    'waits.task.line' => 'Waiting for task :number',
     'waits.task.over' => 'Task :number is done',
-    'waits.time.line' => 'Waits until :time',
-    'waits.time_came' => 'the time came',
+    'waits.time.line' => 'Waiting until :time',
+    'waits.time_came' => 'the time was reached',
 
     // ----------[ Triggers ]----------
 

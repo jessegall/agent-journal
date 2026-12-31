@@ -33,7 +33,7 @@ return [
 
     // ----------[ Only Reads ]----------
 
-    'only_reads' => 'You only read here, and this may change a file. Use plain commands that change nothing, without a function or a `case`. Write what you need for a moment in "$TMPDIR", and tell the agent that started you what has to change.',
+    'only_reads' => 'You only read here; this may change something. No function or `case`. Temporary files go in "$TMPDIR". Own container: send forms with one curl without -L, to http://localhost:<port>/<path>. Tell who started you what must change.',
 
     // ----------[ Requirements ]----------
 

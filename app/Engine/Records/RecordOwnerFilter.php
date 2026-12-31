@@ -119,16 +119,29 @@ final readonly class RecordOwnerFilter
         $actorIds = $owners->actorIds($isPassedDown);
         $audiences = $owners->audiences($isPassedDown);
         $shared = RecordShare::query()->recordIdsWithAny($query->getModel()->getMorphClass(), $audiences);
-        $ofActors = self::keysOf($query)->whereIn($column, $actorIds);
+        $ofActors = self::keysWhere($query, $column, $actorIds);
         $finds = [$ofActors, $shared->toBase()];
 
         if ($isPassedDown) {
             // Their ids as values: a column of text compares with them by its index.
-            $finds[] = self::keysOf($query)->whereIn($column, $this->users->ids());
+            $finds[] = self::keysWhere($query, $column, $this->users->ids());
         }
 
         // Each find has an index of its own, which one condition with three choices has not.
         $query->where(static fn (Builder $found) => FoundByAny::keep($found, $finds));
+    }
+
+    /**
+     * A find of the keys of the records whose column holds one of the ids.
+     *
+     * @param  Builder<*>  $query
+     * @param  string  $column
+     * @param  list<string>  $ids
+     * @return \Illuminate\Database\Query\Builder
+     */
+    private static function keysWhere(Builder $query, string $column, array $ids): \Illuminate\Database\Query\Builder
+    {
+        return self::keysOf($query)->whereIn($column, $ids);
     }
 
     /**

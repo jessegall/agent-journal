@@ -25,7 +25,17 @@ interface SealedProgramSource
     public function sealed(): Option;
 
     /**
-     * Asks for the release this journal names, for a journal that does not have it.
+     * Asks for the release this journal names, for a journal that does not have it; a refused one only after a pause.
      */
     public function fetch(): void;
+
+    /**
+     * Asks for the release again at once, as a person does.
+     */
+    public function fetchAgain(): void;
+
+    /**
+     * Whether the last fetch of the release was refused and none is under way.
+     */
+    public function isRefused(): bool;
 }

@@ -769,8 +769,6 @@ final class JournalHookScriptTest extends EngineTestCase
     }
 
     #[TestWith(['Interrupt'])]
-    #[TestWith(['PreCompact'])]
-    #[TestWith(['PostCompact'])]
     #[TestWith(['PermissionRequest'])]
     public function test_a_hook_the_journal_does_nothing_with_ends_without_a_request(string $hookType): void
     {
@@ -785,6 +783,44 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $this->assertSame([0, '', ''], [$result->exitCode(), $result->output(), $result->errorOutput()]);
         $this->assertFileDoesNotExist($received);
+    }
+
+    #[TestWith(['claude', 'PreCompact'])]
+    #[TestWith(['claude', 'PostCompact'])]
+    #[TestWith(['codex', 'PreCompact'])]
+    #[TestWith(['codex', 'PostCompact'])]
+    public function test_the_hook_of_a_compaction_is_sent_as_it_came_and_prints_nothing(
+        string $provider,
+        string $moment,
+    ): void {
+        $received = "{$this->checkout}/received.json";
+        $payload = json_encode([
+            'hook_event_name' => $moment,
+            'trigger' => 'auto',
+            'session_id' => 'session_1',
+        ], JSON_THROW_ON_ERROR);
+        $environment = $this->countHelperPrograms();
+
+        File::put("{$this->checkout}/router.php", self::ROUTER);
+
+        $journal = MockServer::start("{$this->checkout}/router.php", ['RECEIVED' => $received, 'REPLY' => '{}']);
+        File::put("{$this->checkout}/origin", $journal->address()."\n");
+
+        $ended = $this->runOverSocket([$provider, $moment], $payload, [
+            'JOURNAL_BUNDLE' => resource_path('terminal'),
+            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
+            'JOURNAL_TOKEN' => 'token',
+            ...$environment,
+        ]);
+
+        // Nobody waits for the send, so the journal gets it after the hook ended.
+        $arrived = $this->awaitFile($received);
+        $journal->stop();
+
+        $this->assertSame([0, ''], $ended);
+        $this->assertTrue($arrived, 'The journal never got the hook.');
+        $this->assertSame("{$payload}\n", File::get($received));
+        $this->assertSame(['curl'], File::lines("{$this->checkout}/started")->filter()->values()->all());
     }
 
     public function test_the_tools_of_a_program_the_agent_starts_in_its_shell_follow_the_rules_of_the_agent(): void
@@ -1232,6 +1268,15 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $this->assertSame(2, $result->exitCode());
         $this->assertSame('', $result->output());
+    }
+
+    public function test_a_tool_of_the_journal_waits_minutes_for_it_and_a_shell_line_under_one(): void
+    {
+        [$tool, $toolTries] = $this->callJournalBackAfter(100, self::journalCall('tasks_delete'));
+        [$shell, $shellTries] = $this->callJournalBackAfter(100, self::shellCall('ls'));
+
+        $this->assertSame([0, 101], [$tool->exitCode(), $toolTries]);
+        $this->assertSame([2, 41], [$shell->exitCode(), $shellTries]);
     }
 
     public function test_a_journal_that_takes_the_call_and_never_answers_ends_in_a_refusal(): void
@@ -1870,6 +1915,35 @@ final class JournalHookScriptTest extends EngineTestCase
         ]), $printed);
     }
 
+    #[TestWith([1])]
+    #[TestWith([2])]
+    #[TestWith([3])]
+    public function test_the_files_a_line_names_are_kept_with_one_program(int $files): void
+    {
+        $environment = $this->countHelperPrograms();
+        $names = array_slice(['notes.md', 'more.md', 'last.md'], 0, $files);
+        $follows = array_map(fn (string $name): string => "{$this->checkout}/{$name}", $names);
+
+        foreach ($follows as $path) {
+            File::put($path, basename($path)."\n");
+        }
+
+        File::ensureDirectoryExists("{$this->checkout}/kept-files");
+
+        $named = [...$follows, "{$this->checkout}/new.md"];
+        $lines = "journal-hook-files\n".implode("\n", $named)."\n";
+
+        $this->runOnFiles('sh "$HOOK" codex PreToolUse < "$FOLDER/payload"', ['exitCode' => 0], $lines, $environment)->throw();
+
+        $programs = File::lines("{$this->checkout}/started")->filter()->all();
+        $kept = "{$this->checkout}/kept-files/session-1.main.toolu_1";
+        $written = File::lines("{$kept}.names")->filter()->values()->all();
+
+        $this->assertLessThanOrEqual(3, count($programs), implode(', ', $programs));
+        $this->assertSame($named, $written);
+        $this->assertStringContainsString("notes.md\n", File::get($files === 1 ? "{$kept}.1" : "{$kept}.before"));
+    }
+
     #[TestWith([true], 'file lines')]
     #[TestWith([false], 'JSON from an older journal')]
     public function test_claude_follows_named_files_only_in_the_nested_worktree(bool $usesLines): void
@@ -2073,6 +2147,8 @@ final class JournalHookScriptTest extends EngineTestCase
             'JOURNAL_BUNDLE' => resource_path('terminal'),
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => 'token',
+            // A folder of its own, as an earlier run in the same container leaves what it read behind.
+            'JOURNAL_CONTEXT_FOLDER' => "{$this->checkout}/context",
             ...$environment,
             'JOURNAL_CONTEXT_USAGE_READER' => base_path('app/Drivers/'.ucfirst($provider).'/resources/context-usage.jq'),
         ])
@@ -2089,6 +2165,48 @@ final class JournalHookScriptTest extends EngineTestCase
     }
 
     /**
+     * Runs the hook with its input over a socket, as Claude Code gives it: its exit code and what it printed.
+     *
+     * @param  list<string>  $arguments
+     * @param  string  $payload
+     * @param  array<string, string>  $environment
+     * @return array{int, string}
+     */
+    private function runOverSocket(array $arguments, string $payload, array $environment): array
+    {
+        $script = base_path('app/Drivers/resources/journal-hook.sh');
+        [$driver, $input] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
+        $streams = [$input, ['pipe', 'w'], ['redirect', 1]];
+        $hook = proc_open(['sh', $script, ...$arguments], $streams, $pipes, env_vars: [...getenv(), ...$environment]);
+
+        fclose($input);
+        fwrite($driver, $payload);
+        stream_socket_shutdown($driver, STREAM_SHUT_WR);
+
+        $printed = stream_get_contents($pipes[1]);
+
+        return [proc_close($hook), $printed];
+    }
+
+    /**
+     * Waits until a program that goes on by itself wrote the file; false when it never does.
+     */
+    private function awaitFile(string $path): bool
+    {
+        for ($look = 0; $look < 200; $look++) {
+            clearstatcache(true, $path);
+
+            if (is_file($path) && filesize($path) > 0) {
+                return true;
+            }
+
+            usleep(10_000);
+        }
+
+        return false;
+    }
+
+    /**
      * Runs the hook before a tool while no journal answers at its address.
      *
      * @param  string  $payload
@@ -2098,6 +2216,38 @@ final class JournalHookScriptTest extends EngineTestCase
     private function callWithoutJournal(string $payload, array $environment = ['JOURNAL_START_SECONDS' => '0']): ProcessResult
     {
         return $this->callAt('http://127.0.0.1:9', $payload, $environment);
+    }
+
+    /**
+     * Runs the hook before a tool with a journal that refuses the connection so many times, and waits for no time.
+     *
+     * @param  int  $refusals
+     * @param  string  $payload
+     * @return array{ProcessResult, int} the result and how often the journal was called
+     */
+    private function callJournalBackAfter(int $refusals, string $payload): array
+    {
+        $folder = sys_get_temp_dir().'/'.Str::random(12);
+        $curl = <<<SH
+        #!/bin/sh
+        cat > /dev/null
+        printf 'try\n' >> "{$folder}/tries"
+        [ "$(wc -l < "{$folder}/tries")" -gt {$refusals} ] || exit 7
+        printf '{"exitCode":0}\n200'
+        SH;
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/curl", $curl);
+        File::put("{$folder}/sleep", "#!/bin/sh\n");
+        File::chmod("{$folder}/curl", 0755);
+        File::chmod("{$folder}/sleep", 0755);
+
+        $result = $this->callAt('http://journal.invalid', $payload, ['PATH' => "{$folder}:".getenv('PATH')]);
+        $tries = count(File::lines("{$folder}/tries")->filter()->all());
+
+        File::deleteDirectory($folder);
+
+        return [$result, $tries];
     }
 
     /**

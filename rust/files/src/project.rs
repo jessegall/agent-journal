@@ -4,6 +4,8 @@ use std::fs::File;
 use std::io::Read;
 use std::os::fd::OwnedFd;
 use std::path::Path;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
@@ -15,16 +17,17 @@ use sha2::{Digest, Sha256};
 use crate::content::is_private_text;
 use crate::picture::{can_be_shown, media_of};
 use crate::place::GIT;
+use crate::search::{Lists, Stamp};
 use crate::{Place, Refusal};
 
 /// The most entries of one folder that are looked at.
 pub const ENTRIES_MOST: usize = 2_000;
 
 /// The names every folder has for itself and the one above it.
-const OWN_NAMES: usize = 2;
+pub(crate) const OWN_NAMES: usize = 2;
 
 /// The most bytes of a text.
-pub const TEXT_BYTES_MOST: u64 = 200_000;
+pub const TEXT_BYTES_MOST: u64 = 2_000_000;
 
 /// The most bytes of a picture.
 pub const PICTURE_BYTES_MOST: u64 = 2_000_000;
@@ -95,7 +98,10 @@ pub enum FileRead {
 #[derive(Debug)]
 pub struct Project {
     root: OwnedFd,
-    private_names: Vec<String>,
+    pub(crate) private_names: Vec<String>,
+    pub(crate) lists: Mutex<Lists>,
+    pub(crate) stamp: Stamp,
+    opened: AtomicUsize,
 }
 
 impl Project {
@@ -104,7 +110,9 @@ impl Project {
     pub fn open(folder: &Path, private_names: Vec<String>) -> Result<Self, Refusal> {
         let root = open(folder, FOLDER, Mode::empty()).map_err(refusal_of)?;
 
-        Ok(Self { root, private_names })
+        let (lists, stamp, opened) = Default::default();
+
+        Ok(Self { root, private_names, lists, stamp, opened })
     }
 
     /// What is in the folder at this path, itself alone and none of what its folders hold.
@@ -113,9 +121,8 @@ impl Project {
         let folder = self.folder_at(place.steps())?;
         let mut entries = Vec::new();
         let mut is_cut = false;
-        let mut seen = 0;
 
-        for found in Dir::read_from(&folder).map_err(refusal_of)? {
+        for (seen, found) in Dir::read_from(&folder).map_err(refusal_of)?.enumerate() {
             let found = found.map_err(refusal_of)?;
 
             // Also what is not shown counts, so a folder never takes longer than its limit.
@@ -124,8 +131,6 @@ impl Project {
 
                 break;
             }
-
-            seen += 1;
 
             // A name that is no text could not be asked for either.
             let Ok(name) = found.file_name().to_str() else { continue };
@@ -154,11 +159,20 @@ impl Project {
         Ok(Listed { entries, is_cut })
     }
 
+    /// How many files were opened.
+    pub fn files_opened(&self) -> usize {
+        self.opened.load(Ordering::Relaxed)
+    }
+
     /// The file at this path.
     pub fn read(&self, path: &str) -> Result<FileRead, Refusal> {
         let place = self.place(path)?;
         let (name, folders) = place.steps().split_last().ok_or(Refusal::Missing)?;
         let folder = self.folder_at(folders)?;
+
+        check_name(&folder, name)?;
+        self.opened.fetch_add(1, Ordering::Relaxed);
+
         let file = openat(&folder, name.as_str(), FILE, Mode::empty()).map_err(refusal_of)?;
         let status = fstat(&file).map_err(refusal_of)?;
 
@@ -170,10 +184,7 @@ impl Project {
         let mut bytes = Vec::new();
 
         // One byte more than is given, so a file that grows meanwhile is still found too large.
-        File::from(file)
-            .take(PICTURE_BYTES_MOST + 1)
-            .read_to_end(&mut bytes)
-            .map_err(|_| Refusal::Unreadable)?;
+        File::from(file).take(PICTURE_BYTES_MOST + 1).read_to_end(&mut bytes).map_err(|_| Refusal::Unreadable)?;
 
         given(bytes)
     }
@@ -182,10 +193,12 @@ impl Project {
         Place::of(path, &self.private_names)
     }
 
-    fn folder_at(&self, steps: &[String]) -> Result<OwnedFd, Refusal> {
+    pub(crate) fn folder_at(&self, steps: &[String]) -> Result<OwnedFd, Refusal> {
         let mut folder = openat(&self.root, ".", FOLDER, Mode::empty()).map_err(refusal_of)?;
 
         for step in steps {
+            check_name(&folder, step)?;
+
             folder = match openat(&folder, step.as_str(), FOLDER, Mode::empty()) {
                 Ok(next) => next,
                 Err(refused) => return Err(self.why_no_folder(&folder, step, refused)),
@@ -202,6 +215,19 @@ impl Project {
 
         if is_link { Refusal::Link } else { refusal_of(refused) }
     }
+}
+
+/// Lets a name pass that every disk reads as it is written. One a disk may take for another name has to stand in the
+/// folder exactly like that, as the tree gives it.
+fn check_name(folder: &OwnedFd, name: &str) -> Result<(), Refusal> {
+    if name.is_ascii() && !name.contains('~') {
+        return Ok(());
+    }
+
+    let mut entries = Dir::read_from(folder).map_err(refusal_of)?.take(ENTRIES_MOST + OWN_NAMES);
+    let is_listed = entries.any(|found| found.is_ok_and(|entry| entry.file_name().to_bytes() == name.as_bytes()));
+
+    if is_listed { Ok(()) } else { Err(Refusal::Missing) }
 }
 
 /// The bytes as they are given: a picture by how it begins, else a text.

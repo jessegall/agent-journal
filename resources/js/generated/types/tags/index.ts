@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, ReaderSectionData, PageLinkData, PageComponentData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, ReaderSectionData, PageLinkData, PageComponentData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type AddedTagsData = {
 readonly tags: string[],
 readonly newTags: string[],
@@ -75,7 +75,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type TagOverviewData = {
 readonly tag: string,

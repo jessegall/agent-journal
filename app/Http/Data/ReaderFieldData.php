@@ -23,5 +23,6 @@ final class ReaderFieldData extends JournalData
         public readonly bool $isTime,
         public readonly string|Optional $href = new Optional(),
         public readonly FieldChangeData|Optional $change = new Optional(),
+        public readonly bool|Optional $isDayTime = new Optional(),
     ) {}
 }

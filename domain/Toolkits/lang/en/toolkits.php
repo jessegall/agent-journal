@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
-    'actions.archive' => 'New tool from an archive',
+    'actions.archive' => 'New tool from archive',
     'actions.create' => 'New toolkit',
     'actions.new_tool' => 'New tool',
     'actions.remove_question' => 'Delete :name?',
@@ -18,7 +18,7 @@ return [
     // ----------[ Archive ]----------
 
     'archive.checked' => 'SHA-256 verified · :commands ready to save',
-    'archive.checking' => 'Downloading the archive and checking it',
+    'archive.checking' => 'Downloading and checking archive',
     'archive.refused' => 'This archive cannot be used.',
     'archive.saved' => '{1} 1 tool saved · Add it to a toolkit|[2,*] :count tools saved · Add them to a toolkit',
 
@@ -38,6 +38,10 @@ return [
     'archive_refused.unreachable' => 'The link doesn\'t download a file. Check it in a browser.',
     'archive_refused.unreadable' => 'This is not a ZIP or tar.gz file, or it is damaged or password-protected.',
 
+    // ----------[ Build ]----------
+
+    'build.cut_off' => 'Build stopped before it finished, as Docker or the journal restarted.',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Choose the command-line programs agents start with.',
@@ -52,7 +56,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Your toolkits',
+    'empty_notice.text' => 'Sets of command-line tools for agents',
     'empty_notice.title' => 'No toolkits yet',
 
     // ----------[ Filters ]----------
@@ -65,38 +69,38 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.archive.add' => 'Add a program',
+    'frontend.archive.add' => 'Add program',
     'frontend.archive.arguments' => 'Check arguments',
     'frontend.archive.arguments_placeholder' => '--version',
     'frontend.archive.command' => 'Command',
     'frontend.archive.command_placeholder' => 'duckdb',
-    'frontend.archive.line' => 'Prebuilt programs · Checked before unpacking · Nothing is run',
-    'frontend.archive.member' => 'File in the archive',
+    'frontend.archive.line' => 'Prebuilt programs · Verified before unpacking',
+    'frontend.archive.member' => 'Path in archive',
     'frontend.archive.member_placeholder' => 'duckdb',
     'frontend.archive.name' => 'Name',
     'frontend.archive.name_placeholder' => 'DuckDB',
     'frontend.archive.platform' => 'Platform',
-    'frontend.archive.programs' => 'Programs in the archive',
+    'frontend.archive.programs' => 'Programs',
     'frontend.archive.sha256' => 'SHA-256',
     'frontend.archive.sha256_hint' => 'From the release page',
-    'frontend.archive.title' => 'New tool from an archive',
-    'frontend.archive.url' => 'Archive link',
-    'frontend.archive.url_hint' => 'A .zip or .tar.gz file of at most 500 MB',
+    'frontend.archive.title' => 'New tool from archive',
+    'frontend.archive.url' => 'Archive URL',
+    'frontend.archive.url_hint' => '.zip or .tar.gz · Max 500 MB',
     'frontend.archive.verification' => 'Check archive',
     'frontend.editor.add_named' => 'Add :name',
-    'frontend.editor.choose' => 'Choose what to include',
+    'frontend.editor.choose' => 'No tools selected',
     'frontend.editor.copy_title' => 'Copy toolkit',
     'frontend.editor.create' => 'Create',
     'frontend.editor.create_title' => 'New toolkit',
     'frontend.editor.edit_title' => 'Edit toolkit',
     'frontend.editor.empty' => 'Add or create a tool',
     'frontend.editor.gives' => 'Commands: :commands',
-    'frontend.editor.held' => 'In this toolkit',
+    'frontend.editor.held' => 'Included',
     'frontend.editor.name' => 'Name',
     'frontend.editor.new_mark' => 'New',
     'frontend.editor.new_tool' => 'New tool',
-    'frontend.editor.no_tool' => 'No tool has “:words”',
-    'frontend.editor.others' => 'Add a tool',
+    'frontend.editor.no_tool' => 'No matches for “:words”',
+    'frontend.editor.others' => 'Add tools',
     'frontend.editor.search_tools' => 'Search tools',
     'frontend.editor.take_out' => 'Remove :name',
     'frontend.image_editor.add' => 'Add',
@@ -113,7 +117,7 @@ return [
     'frontend.image_editor.drop' => 'Drag or choose a toolkit',
     'frontend.image_editor.edit_tool' => 'Edit custom tool',
     'frontend.image_editor.failed' => 'Build failed',
-    'frontend.image_editor.keeps' => 'Last working version · Used at the next start',
+    'frontend.image_editor.keeps' => 'Agents use the last successful build',
     'frontend.image_editor.name' => 'Image name',
     'frontend.image_editor.new_tool' => 'New custom tool',
     'frontend.image_editor.new_tool_lines' => 'RUN apt-get update && apt-get install -y --no-install-recommends ',
@@ -129,22 +133,22 @@ return [
     'frontend.image_editor.used_by' => 'Used by',
     'frontend.tool.add' => 'Add to toolkit',
     'frontend.tool.add_command' => 'Add command',
-    'frontend.tool.back_label' => 'Back to the toolkit',
+    'frontend.tool.back_label' => 'Back to toolkit',
     'frontend.tool.command' => 'Command',
     'frontend.tool.commands' => 'Commands',
     'frontend.tool.commands_hint' => 'Commands agents use and their programs',
     'frontend.tool.create' => 'Create',
     'frontend.tool.for' => 'For :name',
-    'frontend.tool.for_new' => 'For the new toolkit',
+    'frontend.tool.for_new' => 'For new toolkit',
     'frontend.tool.name' => 'Name',
     'frontend.tool.name_placeholder' => 'ffmpeg',
     'frontend.tool.probe' => 'Check',
     'frontend.tool.probe_hint' => 'Run after installation to check each command',
     'frontend.tool.remove_command' => 'Remove :name',
     'frontend.tool.runs' => 'runs',
-    'frontend.tool.step' => 'Installed by',
+    'frontend.tool.step' => 'Installer',
     'frontend.tool.step_hint' => 'Install programs from the journal or an imported archive',
-    'frontend.tool.step_placeholder' => 'Choose an installer',
+    'frontend.tool.step_placeholder' => 'Select installer',
     'frontend.tool.title' => 'New tool',
 
     // ----------[ Groups ]----------
@@ -158,7 +162,7 @@ return [
 
     // ----------[ Health ]----------
 
-    'health.needs_build' => 'Needs a new build',
+    'health.needs_build' => 'Rebuild required',
 
     // ----------[ Image States ]----------
 
@@ -174,10 +178,11 @@ return [
     // ----------[ Images Page ]----------
 
     'images_page.added' => '+ :name',
+    'images_page.allowed_by' => 'Allowed by :name',
     'images_page.built' => 'Built :when',
     'images_page.delete_question' => 'Delete :name?',
     'images_page.deleted' => 'Image deleted',
-    'images_page.empty_text' => 'An image is a set of toolkits agents start on. Create one with New image.',
+    'images_page.empty_text' => 'An image is a set of toolkits for agents.',
     'images_page.empty_title' => 'No images yet',
     'images_page.from_archive' => 'From a release archive',
     'images_page.from_journal' => 'Built-in',
@@ -248,6 +253,10 @@ return [
 
     'navigation.words' => 'images, programs',
 
+    // ----------[ Programs ]----------
+
+    'programs.failed' => 'Couldn’t install the programs.',
+
     // ----------[ Reader ]----------
 
     'reader.about_base' => 'In every image',
@@ -279,31 +288,35 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.archived' => 'This toolkit was deleted. Copy it to make a new one.',
+    'refused.agent_on_machine' => 'This agent works on your machine. Install the program there.',
+    'refused.archived' => 'This toolkit was deleted. Copy it to create a new one.',
     'refused.argument' => 'A check argument of :pin is longer than 256 bytes or contains a control character.',
     'refused.build_failed' => 'The programs of :toolkits could not be installed. Build them again or turn off those toolkits.',
     'refused.build_pending' => 'The programs of this agent are being installed. The message is sent once they are ready.',
     'refused.build_ready' => 'This build already succeeded. There is nothing to try again.',
     'refused.catalogue_collision' => 'This release has a built-in :key, and you already use that key. Copy yours with another key, then delete the original.',
-    'refused.catalogue_damaged' => 'The built-in catalogue is damaged at :key. Install the release again.',
-    'refused.cycle' => ':path contains itself. Remove the last one.',
+    'refused.catalogue_damaged' => 'The built-in catalog is damaged at :key. Install the release again.',
+    'refused.cycle' => 'Circular dependency: :path. Remove the last item.',
     'refused.definition_keys' => 'This definition has unknown or missing fields.',
     'refused.empty_image' => 'Add a toolkit before you build this image.',
     'refused.exports' => 'Rename all of the tool\'s programs, and nothing else.',
-    'refused.image_in_use' => '{1} The profile :names starts on this image. Pick another image there first.|[2,*] The profiles :names start on this image. Pick another image there first.',
-    'refused.image_not_built' => 'The image :name has no good build yet. Build it, or choose another image.',
+    'refused.image_in_use' => '{1} The profile :names uses this image. Choose another image there first.|[2,*] The profiles :names use this image. Choose another image there first.',
+    'refused.image_not_built' => 'The image :name has no successful build yet. Build it, or choose another image.',
     'refused.in_use' => '{1} :names still uses this. Remove it there first.|[2,*] :count toolkits and tools still use this, such as :names. Remove it there first.',
-    'refused.key_taken' => 'The key :key is taken. Choose another key.',
-    'refused.missing' => ':path is not in the catalogue. Pick a version that exists.',
+    'refused.key_taken' => 'The key :key is already in use. Choose another key.',
+    'refused.may_not_change_agent' => 'The user who allowed this can’t change that agent.',
+    'refused.missing' => ':path is not in the catalog. Choose a version that exists.',
     'refused.mixed_versions' => ':key is selected in two versions, :first and :second. Choose one.',
+    'refused.not_allowed_by_user' => 'Needs approval from a user.',
     'refused.not_custom_tool' => 'Only custom tools made from Dockerfile lines can be edited here.',
+    'refused.not_in_catalogue' => ':key is not a program of the built-in catalog.',
     'refused.not_relocatable' => 'This installer is built-in and cannot be copied. Copy the tool that uses it instead.',
     'refused.not_shipped' => 'Built-in toolkits can\'t be changed.',
     'refused.not_toolkit' => 'Only a toolkit\'s contents can be changed. Copy this to rename its programs.',
-    'refused.platforms' => 'The installers chosen here have no platform in common.',
-    'refused.preview_changed' => 'The catalogue changed since you reviewed this. Review it again, then save.',
-    'refused.program_missing' => ':step can\'t provide :program as :name. Pick a program it installs, or keep the name of one the agent already has.',
-    'refused.program_name' => ':name cannot be a program name. Use small letters, digits, dots, dashes or plus signs.',
+    'refused.platforms' => 'The selected installers have no platform in common.',
+    'refused.preview_changed' => 'The catalog changed since you reviewed this. Review it again, then save.',
+    'refused.program_missing' => ':step can’t provide :program as :name. Choose a program it installs, or keep the name of one the agent already has.',
+    'refused.program_name' => ':name can’t be a program name. Use lowercase letters, digits, dots, dashes or plus signs.',
     'refused.program_taken' => ':owner already provides the program :name. Choose another name.',
     'refused.program_twice' => 'The program :name comes from both :first and :second. Remove one of them.',
     'refused.release_file_digest' => 'The file :member doesn\'t match the reviewed installer. Install the release again.',
@@ -319,14 +332,14 @@ return [
 
     // ----------[ Running Work ]----------
 
-    'running_work' => 'Building an image with :toolkits',
+    'running_work' => 'Building image with :toolkits',
 
     // ----------[ States ]----------
 
     'states.building' => 'Building',
     'states.failed' => 'Failed',
     'states.interrupted' => 'Interrupted',
-    'states.partial' => 'Partly ready',
+    'states.partial' => 'Partially ready',
     'states.queued' => 'Queued',
     'states.ready' => 'Ready',
 
@@ -376,7 +389,7 @@ return [
 
     // ----------[ Tool Review ]----------
 
-    'tool_review.choose_step' => 'Choose an installer',
+    'tool_review.choose_step' => 'Select an installer',
     'tool_review.command_needed' => 'At least one command required',
     'tool_review.fix' => 'Fix marked fields',
     'tool_review.gives' => 'Commands: :commands',

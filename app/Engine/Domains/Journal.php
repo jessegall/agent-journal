@@ -6,6 +6,7 @@ namespace App\Engine\Domains;
 
 use App\CoreClassRegistry;
 use App\Engine\Bus\Command;
+use App\Engine\Dispatching\JournalWorker;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Options\Option;
@@ -62,6 +63,13 @@ final class Journal implements Contracts\Journal
      * @var ClassSelection<object>
      */
     private ClassSelection $pages;
+
+    /**
+     * The dispatchers, once read.
+     *
+     * @var ClassSelection<JournalWorker>
+     */
+    private ClassSelection $dispatchers;
 
     /**
      * The running domains, once read.
@@ -157,6 +165,15 @@ final class Journal implements Contracts\Journal
      * {@inheritDoc}
      */
     #[Override]
+    public function dispatchers(): ClassSelection
+    {
+        return $this->dispatchers ??= $this->listedBy(static fn (Registers $named): array => $named->dispatchers);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function classes(): ClassSelection
     {
         return $this->everything ??= ClassSelection::joined(
@@ -166,6 +183,7 @@ final class Journal implements Contracts\Journal
             $this->states(),
             $this->pages(),
             $this->extensions(),
+            $this->dispatchers(),
         );
     }
 

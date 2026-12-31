@@ -13,7 +13,7 @@ use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Listeners\UndockPrunedProcess;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -74,7 +74,7 @@ final class UndockPrunedProcessTest extends EngineTestCase
     {
         $processId = $this->commandIn($chatId, $toolCallId);
 
-        $dockable = new ImmediateDockable(self::referenceOf($processId));
+        $dockable = new Dockable(self::referenceOf($processId));
 
         $this->travel(1)->seconds();
         $this->dispatch(new MarkAndDockRecordCommand($chatId, $dockable));

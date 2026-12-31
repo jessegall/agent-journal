@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
@@ -13,6 +16,7 @@ use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -72,5 +76,43 @@ final class EndTerminalChatControllerTest extends EngineTestCase
         $stopped = Process::query()->findOrFail($process->id);
         $this->assertSame(ProcessStatus::Stopped, $stopped->status);
         $this->assertSame(StopReason::RunEnded, $stopped->stop_reason->get());
+    }
+
+    public function test_a_terminal_closed_in_the_middle_of_work_has_its_agent_go_on(): void
+    {
+        $chat = $this->closedAfter(interrupted: 'no');
+
+        $this->assertTrue($chat->start_wanted_since->isDefined());
+    }
+
+    public function test_a_terminal_closed_after_a_person_interrupted_the_turn_stays_closed(): void
+    {
+        $chat = $this->closedAfter(interrupted: 'yes');
+
+        $this->assertTrue($chat->start_wanted_since->isEmpty());
+    }
+
+    /**
+     * The chat whose terminal closed during a turn, as its driver ends its session and then its program.
+     */
+    private function closedAfter(string $interrupted): TerminalChat
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
+        $this->dispatch(new RecordTerminalMachineCommand($chat->id, '0123456789abcdef0123456789abcdef'));
+
+        $calls = [
+            new HookCall('UserPromptSubmit', [], ToolType::Other),
+            new HookCall('SessionEnd', ['reason' => 'other', 'journal_interrupted' => $interrupted], ToolType::Other),
+        ];
+
+        foreach ($calls as $call) {
+            $this->dispatch(new ReceiveHookCallCommand($run->id, $call));
+        }
+
+        $this->withToken(self::TOKEN)->post(route('terminals.end'))->assertNoContent();
+
+        return $chat->refresh();
     }
 }

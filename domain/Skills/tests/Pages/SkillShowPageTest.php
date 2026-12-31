@@ -35,8 +35,9 @@ final class SkillShowPageTest extends EngineTestCase
             ->where('breadcrumbs.0.href', route('skills.index')));
 
         $text = $page->inertiaProps('text');
+        $saveHref = $page->inertiaProps('textAddress.saveHref');
 
-        $this->from($href)->post($text['saveHref'], [
+        $this->from($href)->post($saveHref, [
             'name' => 'Deploys',
             'body' => 'Tag it, then push.',
             'textVersion' => $text['textVersion'],

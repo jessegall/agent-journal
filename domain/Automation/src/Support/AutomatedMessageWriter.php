@@ -39,7 +39,8 @@ final readonly class AutomatedMessageWriter
      */
     private function writeLinked(string $chatId, string $runId, string $text): RecordReference
     {
-        $copy = MessageCopy::keyed($runId, 1);
+        $made = AutomationRun::query()->findOrFail($runId)->automation;
+        $copy = MessageCopy::keyed($runId, 1, workSubjects: $made->work_subjects);
         $chat = RecordReference::to(Inbox::class, $chatId);
         $written = $this->inboxes->send($chat->toText(), $text, copy: new Some($copy));
         $message = RecordReference::to(Message::class, $written->id);

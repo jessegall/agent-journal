@@ -11,6 +11,7 @@ use App\Engine\Utils\SensitiveTextMasker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\HeaderBag;
@@ -64,7 +65,8 @@ final class ServedContentReader
     }
 
     /**
-     * The JSON the request was answered with; none for any other answer, such as a page, a file or a stream.
+     * The JSON the request was answered with, without what a page is told once, which may be a link that opens
+     * something; none for any other answer, such as a page, a file or a stream.
      *
      * @param  Response  $response
      * @return Option<string>
@@ -81,7 +83,7 @@ final class ServedContentReader
             return new Some(self::leftOut($length));
         }
 
-        return self::keptValues((array) $response->getData(true));
+        return self::keptValues(Arr::except((array) $response->getData(true), 'flash'));
     }
 
     /**

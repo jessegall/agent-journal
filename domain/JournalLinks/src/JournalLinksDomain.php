@@ -15,6 +15,7 @@ use App\Enums\Icon;
 use App\Http\Attributes\SettingsAddress;
 use Domain\Artifacts\ArtifactsDomain;
 use Domain\Chat\ChatDomain;
+use Domain\Code\CodeDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
@@ -34,6 +35,7 @@ use Domain\JournalLinks\Commands\NoteOwnersNotified\NoteOwnersNotifiedCommand;
 use Domain\JournalLinks\Commands\NoteTunnelSeen\NoteTunnelSeenCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
+use Domain\JournalLinks\Commands\RecordTunnelReach\RecordTunnelReachCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
 use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
@@ -43,6 +45,7 @@ use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
+use Domain\JournalLinks\Http\Extensions\SharedEditorChats;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
 use Domain\JournalLinks\Http\Pages\TunnelsPage;
 use Domain\JournalLinks\Http\Settings\SharedChatsBlock;
@@ -64,6 +67,7 @@ use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
+use Domain\JournalLinks\Support\PublicAddressGauge;
 use Domain\JournalLinks\Support\ArtifactTunnelLinks;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\LinkedJournalSender;
@@ -114,6 +118,7 @@ use Override;
         RecordTunnelStateCommand::class,
         NoteOwnersNotifiedCommand::class,
         NoteTunnelSeenCommand::class,
+        RecordTunnelReachCommand::class,
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
     pages: [TunnelsPage::class],
@@ -125,6 +130,7 @@ use Override;
         NotifyOwnersOfClosedTunnel::class,
         SharedChatEntrySource::class,
         JournalChatConnection::class,
+        SharedEditorChats::class,
         LeaveChatMenuExtension::class,
         TunnelsSection::class,
         TunnelServiceSource::class,
@@ -133,6 +139,7 @@ use Override;
         ArtifactTunnelLinks::class,
         SharedChatsBlock::class,
         TunnelKeeper::class,
+        PublicAddressGauge::class,
         TunnelMachineAddress::class,
         LinkedJournalSender::class,
         Tunler::class,
@@ -165,7 +172,13 @@ final readonly class JournalLinksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ArtifactsDomain::class, ChatDomain::class, NotificationsDomain::class, MachinesDomain::class],
+            optional: [
+                ArtifactsDomain::class,
+                ChatDomain::class,
+                CodeDomain::class,
+                NotificationsDomain::class,
+                MachinesDomain::class,
+            ],
         );
     }
 

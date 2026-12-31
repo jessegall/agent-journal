@@ -9,6 +9,7 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\NamedFileReader;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
+use Domain\Projects\Contracts\ProjectsApi;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
 
@@ -70,6 +71,18 @@ final class NamedFileReaderTest extends PluginPageTestCase
         $this->expectExceptionMessage(__('plugins.refused.nothing_checked'));
 
         $this->filesFor($choice, ['src/Order.php']);
+    }
+
+    public function test_a_tool_gets_the_repository_with_its_owner_and_the_name_of_the_project(): void
+    {
+        $choice = $this->storedChoice($this->choiceWithRules());
+
+        $this->app->make(ProjectsApi::class)->changeRemote($choice->project_id, 'https://github.com/acme/webshop.git');
+
+        $names = $this->app->make(NamedFileReader::class)->projectNamesOf($choice);
+
+        $this->assertSame('acme/webshop', $names[0]);
+        $this->assertCount(2, $names);
     }
 
     /**

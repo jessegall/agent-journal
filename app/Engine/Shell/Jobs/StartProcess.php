@@ -123,7 +123,9 @@ final readonly class StartProcess implements Job
 
         $segments->start($this->processId, CarbonImmutable::now()->getTimestampMs() / 1000);
 
-        $hasStarted = $machine->start($process->command, $token, $process->is_external);
+        $workingFolder = $process->replaced_at->isDefined() ? $process->working_folder : new None();
+
+        $hasStarted = $machine->start($process->command, $token, $process->is_external, $workingFolder);
 
         if ($process->refresh()->status->isNot(ProcessStatus::Running)) {
             $machine->stop();

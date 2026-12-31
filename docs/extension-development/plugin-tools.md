@@ -78,7 +78,8 @@ tools" and the list of tools before they approve the plugin.
 | `{projectId}` | the id of the project |
 
 `{copy}` and `{report}` ask for the permission `project.read`. A copy that is on a user's machine is sent first: the agent
-is told so, and gets the answer when the tool ran. `{report}` is there once your
+is told so, and gets the answer when the tool ran. A tool with `{copy}` gets `JOURNAL_PROJECT_NAMES` too: what the project
+goes by, as a JSON list. Leave those names out of anything that may leave the journal. `{report}` is there once your
 [scanner wrote it](plugin-checkers.md#what-a-scanner-can-name).
 
 With a `checker`, your tools and your dashboard run in its image, without the files below `tools/`. For `{input}` that

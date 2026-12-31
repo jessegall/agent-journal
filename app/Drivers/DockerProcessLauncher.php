@@ -73,6 +73,11 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
      */
     private const int KILLED_EXIT_CODE = 137;
 
+    /**
+     * The endings of the files a start of a process writes that say how it went.
+     */
+    private const array START_FILES = ['group', 'code', 'left', 'used', 'memory', 'log'];
+
     public function __construct(
         private DockerService $docker,
         private JournalFilesystem $files,
@@ -109,9 +114,26 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         ];
 
         $environment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $start->token);
-        $exec = ExecStart::inContainerFolder($command, $environment);
+
+        $exec = $start->workingFolder
+            ->map(ExecStart::inFolder($command, ?, $environment))
+            ->getOrElse(ExecStart::inContainerFolder($command, $environment));
+
+        $this->removeEarlierFiles($start);
 
         return $this->run($start->actorId, $exec);
+    }
+
+    /**
+     * Removes what an earlier start of the process left, so it does not count for this one.
+     */
+    private function removeEarlierFiles(ProcessStartOptions $start): void
+    {
+        $folder = new AgentContainer($start->actorId)->processesFolderIn($this->sharedRoot);
+
+        foreach (self::START_FILES as $extension) {
+            $this->files->delete("{$folder}/{$start->processId}.{$extension}");
+        }
     }
 
     /**

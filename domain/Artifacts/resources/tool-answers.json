@@ -371,6 +371,27 @@
                         ]
                     }
                 },
+                "screens": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "state": {
+                                "type": "string"
+                            },
+                            "reason": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "state"
+                        ]
+                    }
+                },
                 "designSystem": {
                     "type": "string"
                 },
@@ -403,7 +424,8 @@
                 "title",
                 "version",
                 "newestVersion",
-                "files"
+                "files",
+                "screens"
             ]
         },
         "design_systems_index": {

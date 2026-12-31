@@ -87,7 +87,7 @@ final class SeenRecordCardReaderTest extends EngineTestCase
 
         $records = array_map(
             static fn (int $number): RecordReference => new RecordReference($type, "gone-{$number}"),
-            range(1, RecordCardReader::MOST_RECORDS),
+            range(1, RecordCardReader::RECORD_LIMIT),
         );
 
         $records[] = RecordReference::of($change);

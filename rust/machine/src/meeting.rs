@@ -12,18 +12,19 @@ use tokio::sync::{mpsc, oneshot, watch};
 use wire::{Digest, MeetingId, Request, four_words};
 
 use crate::allowed::shown_amount;
+use crate::answers::Answers;
 use crate::control::{self, Word};
 use crate::serving::{serve_until, watch_world};
 use crate::{
-    Allowed, Answer, Call, Clock, DockerAt, Enrolling, Folder, Journal, Keeper, MachineKey, Offer, Prepared, Refused,
-    Seals, Sigstore, System, Texts, Transport, Unsafe, amount_of, now, prepare, watch_docker,
+    Allowed, Answer, Call, Clock, DockerAt, Enrolling, Folder, Journal, Keeper, MachineKey, Offer, Owner, Prepared,
+    Refused, Seals, Sigstore, System, Texts, Transport, Unsafe, amount_of, now, prepare, watch_docker,
 };
 
 /// How long a line is good for.
 pub const LINE_LASTS: Duration = Duration::from_secs(300);
 
 /// The most characters the name of a machine has.
-const MOST_NAME_CHARACTERS: usize = 60;
+pub(crate) const MOST_NAME_CHARACTERS: usize = 60;
 
 /// What the script of a line hands to the program.
 pub struct Line {
@@ -39,6 +40,8 @@ pub struct Line {
     pub meeting: MeetingId,
     /// The code at its end.
     pub code: String,
+    /// The user whose line it is; none from a journal that does not name them.
+    pub owner: Option<Owner>,
 }
 
 impl Line {
@@ -72,6 +75,7 @@ impl Line {
             order_key: order_key?,
             meeting: MeetingId::try_from(meeting?).ok()?,
             code,
+            owner: None,
         })
     }
 }
@@ -80,6 +84,8 @@ impl Line {
 pub struct Window<R, W> {
     input: R,
     output: W,
+    /// What was answered before the program started; none asks the person.
+    answers: Option<Answers>,
     /// What the program says.
     pub texts: Texts,
 }
@@ -87,7 +93,12 @@ pub struct Window<R, W> {
 impl<R: BufRead, W: Write> Window<R, W> {
     /// The window of this input and output.
     pub fn new(input: R, output: W) -> Self {
-        Self { input, output, texts: Texts::default() }
+        Self { input, output, answers: None, texts: Texts::default() }
+    }
+
+    /// Takes these answers in place of asking the person.
+    pub fn answer_with(&mut self, answers: Answers) {
+        self.answers = Some(answers);
     }
 
     /// What was written to the window so far.
@@ -119,8 +130,13 @@ impl<R: BufRead, W: Write> Window<R, W> {
         Some(line.trim().to_owned())
     }
 
-    /// Asks and reads one line; the given one when nothing was typed. None once nobody can answer.
-    fn ask(&mut self, question: &str, given: Option<&str>) -> Option<String> {
+    /// Asks and reads one line; the given one when nothing was typed. None once nobody can answer. With answers from
+    /// before the start nothing is asked or read.
+    fn ask(&mut self, key: &str, question: &str, given: Option<&str>) -> Option<String> {
+        if let Some(answers) = &self.answers {
+            return answers.typed(key);
+        }
+
         match given {
             Some(given) => write!(self.output, "{question} [{given}]: ").ok()?,
             None => write!(self.output, "{question}: ").ok()?,
@@ -138,7 +154,7 @@ impl<R: BufRead, W: Write> Window<R, W> {
         let question = self.texts.of(key, &[]);
 
         loop {
-            let answer = self.ask(&question, given)?;
+            let answer = self.ask(key, &question, given)?;
 
             match read(&answer) {
                 Some(value) => return Some(value),
@@ -151,14 +167,14 @@ impl<R: BufRead, W: Write> Window<R, W> {
     fn ask_yes(&mut self, key: &str, values: &[(&str, &str)]) -> bool {
         let question = format!("{} ({})", self.texts.of(key, values), self.texts.of("yes_or_no", &[]));
 
-        self.ask(&question, None).is_some_and(|answer| answer.eq_ignore_ascii_case("y"))
+        self.ask(key, &question, None).is_some_and(|answer| answer.eq_ignore_ascii_case("y"))
     }
 
     /// Asks a yes or a no where nothing typed is a yes; a window nobody can answer counts as yes too.
     fn ask_unless_no(&mut self, key: &str) -> bool {
         let question = format!("{} ({})", self.texts.of(key, &[]), self.texts.of("yes_or_no", &[]));
 
-        !self.ask(&question, None).is_some_and(|answer| answer.eq_ignore_ascii_case("n"))
+        !self.ask(key, &question, None).is_some_and(|answer| answer.eq_ignore_ascii_case("n"))
     }
 
     fn name(&mut self) -> Option<String> {
@@ -188,6 +204,11 @@ impl<R: BufRead, W: Write> Window<R, W> {
             }
 
             self.say("invalid", &[]);
+
+            // Answers from before the start stay as they are, so asking again would never end.
+            if self.answers.is_some() {
+                return None;
+            }
         };
         let places = allowed.places.to_string();
         let memory = shown_amount(allowed.memory_bytes);
@@ -252,6 +273,7 @@ pub fn meet<R: BufRead, W: Write>(
     let (tell, asked) = oneshot::channel();
     let mut keeper = Keeper::new(folder, journal, key, allowed, Clock::built(), started)?;
 
+    keeper.expect_owner(line.owner);
     keeper.enroll_with(Enrolling { code: line.code, name, asked: Some(tell) });
 
     Ok(Some(Meeting { keeper, words, asked, starts_at_login, docker }))

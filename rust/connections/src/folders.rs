@@ -20,8 +20,8 @@ pub(crate) const PATH: &str = "/folder-files";
 /// The most bytes of a question.
 pub(crate) const MOST_QUESTION_BYTES: usize = 8 * 1024;
 
-/// The most bytes of an answer: the largest picture as it is written in it.
-const MOST_ANSWER_BYTES: usize = 4 * 1024 * 1024;
+/// The most bytes of an answer: a text of 2 MB of which every byte is written as six.
+const MOST_ANSWER_BYTES: usize = 13 * 1024 * 1024;
 
 /// The most folders that are expected or connected at once.
 const MOST_FOLDERS: usize = 200;

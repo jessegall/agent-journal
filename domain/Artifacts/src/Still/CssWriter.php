@@ -71,7 +71,7 @@ final readonly class CssWriter
             CssType::Hash => '#'.$this->hashOf($piece),
             CssType::Text => $this->text($piece->value),
             CssType::Url => 'url('.$piece->value.')',
-            CssType::Number => $piece->value.$this->unit($piece),
+            CssType::Number => $this->dimension($piece),
             CssType::Delim => $piece->value === '<' && $next->type !== CssType::Whitespace ? '< ' : $piece->value,
             CssType::Colon => ':',
             CssType::Semicolon => ';',
@@ -131,21 +131,33 @@ final readonly class CssWriter
     }
 
     /**
+     * A number with its unit behind it, when it has one.
+     */
+    private function dimension(CssPiece $number): string
+    {
+        foreach ($number->unit as $unit) {
+            return $number->value.$this->unit($unit);
+        }
+
+        return $number->value;
+    }
+
+    /**
      * The unit of a dimension, written so it is not read as a power.
      */
-    private function unit(CssPiece $number): string
+    private function unit(string $unit): string
     {
-        if ($number->unit === '%' || strlen($number->unit) === 0) {
-            return $number->unit;
+        if ($unit === '%') {
+            return $unit;
         }
 
-        $readsAsPower = preg_match('/^[eE][+-]?\d/', $number->unit) === 1;
+        $readsAsPower = preg_match('/^[eE][+-]?\d/', $unit) === 1;
 
         if ($readsAsPower) {
-            return $this->numbered($number->unit[0]).$this->name(substr($number->unit, 1));
+            return $this->numbered($unit[0]).$this->name(substr($unit, 1));
         }
 
-        return $this->name($number->unit);
+        return $this->name($unit);
     }
 
     /**

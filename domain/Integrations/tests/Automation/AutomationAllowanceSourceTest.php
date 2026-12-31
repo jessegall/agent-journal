@@ -114,7 +114,7 @@ final class AutomationAllowanceSourceTest extends EngineTestCase
         $run = AutomationRun::query()->sole();
 
         $this->assertSame(RunStatus::Failed, $run->status);
-        $this->assertSame('Weather has no sign-in', $run->reason->get());
+        $this->assertSame('Weather requires sign-in', $run->reason->get());
         $this->assertSame(AutomationStatus::NeedsYou, $automation->refresh()->status);
         $this->assertTrue($this->waiting()->isEmpty());
     }

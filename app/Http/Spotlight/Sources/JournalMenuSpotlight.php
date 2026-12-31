@@ -25,8 +25,8 @@ final readonly class JournalMenuSpotlight implements SpotlightSource
     #[Override]
     public function items(): array
     {
-        $groups = $this->shell->resolve()->journalMenu->groups;
-        $actions = array_filter($groups, static fn (MenuGroupData $group): bool => $group->key !== 'pages');
+        $menu = $this->shell->resolve()->journalMenu;
+        $actions = array_filter($menu->groups, static fn (MenuGroupData $group): bool => $group->key !== 'pages');
         $items = array_merge(...array_column($actions, 'items'));
 
         return array_map($this->lineOf(...), $items);

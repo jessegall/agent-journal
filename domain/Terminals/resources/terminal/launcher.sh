@@ -26,6 +26,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/start-screen.sh"
 . "$JOURNAL_BUNDLE/lib/continue-chat.sh"
 . "$JOURNAL_BUNDLE/lib/driver-flags.sh"
+. "$JOURNAL_BUNDLE/lib/start-again.sh"
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
 . "$JOURNAL_BUNDLE/lib/machine-drivers.sh"
 . "$JOURNAL_BUNDLE/lib/installed-programs.sh"
@@ -107,6 +108,7 @@ start_chat() {
     key=$2
     shift 2
     print_old_link_notice
+    [ -z "${JOURNAL_RESTART_CODE:-}" ] || go_on_after_restart "$origin" "$key" "$@"
     wait_for_journal "$origin"
     renew_client "$origin" "$key" "$@"
     if [ "${1:-}" = chat ]; then
@@ -221,7 +223,7 @@ register_chat() {
             --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
             --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' \
             "$origin/terminal/sessions") || return "$(register_failure "${reply##*[!0-9]}")"
-    printf '%s' "${reply%???}" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress, waitingPage}'
+    printf '%s' "${reply%???}" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress, waitingPage, loginKey}'
 }
 
 # The status register_chat ends with for the HTTP status the journal answered.

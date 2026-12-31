@@ -15,4 +15,6 @@ enum LinkedFolderState: string
 
     case Preparing = 'preparing';
     case NotConnected = 'not_connected';
+    case ProgramUnavailable = 'program_unavailable';
+    case ServiceUnreachable = 'service_unreachable';
 }

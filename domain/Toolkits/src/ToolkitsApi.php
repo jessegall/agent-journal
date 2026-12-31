@@ -7,6 +7,7 @@ namespace Domain\Toolkits;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
+use Domain\Toolkits\Commands\AddAgentProgram\AddAgentProgramCommand;
 use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
@@ -33,6 +34,15 @@ final readonly class ToolkitsApi implements Contracts\ToolkitsApi
     public function chooseImageFor(string $agentActorId, string $imageId): void
     {
         $this->commands->dispatch(new ChooseAgentImageCommand($imageId, $agentActorId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addProgramFor(string $agentActorId, string $program, string $allowedByActorId): void
+    {
+        $this->commands->dispatch(new AddAgentProgramCommand($agentActorId, $program, $allowedByActorId));
     }
 
     /**

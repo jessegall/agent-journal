@@ -16,6 +16,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TaskFilters;
@@ -170,6 +171,42 @@ final class TasksApiTest extends EngineTestCase
         $task = Task::query()->findOrFail($taskId);
 
         $this->assertSame([TaskStatus::Cancelled, $reason], [$task->status, $task->outcome->get()]);
+    }
+
+    public function test_another_domain_completes_a_blocked_task_and_its_wait_goes_with_it(): void
+    {
+        Queue::fake([HandOutTasks::class]);
+
+        $agent = $this->agentActor();
+        $taskId = $this->taskOf($agent);
+        $other = $this->taskOf($agent);
+        $tasks = $this->domain(Contracts\TasksApi::class);
+        $outcome = 'Every point was checked and met.';
+
+        $this->dispatch(new BlockTaskCommand($taskId, BlockTaskData::new('Follows.', waitsFor: ["task:{$other}"])));
+        $this->asActor($agent, fn () => $tasks->complete($taskId, $outcome));
+
+        $task = Task::query()->findOrFail($taskId);
+
+        $this->assertSame([TaskStatus::Completed, $outcome], [$task->status, $task->outcome->get()]);
+        $this->assertSame(0, $task->waits()->count());
+    }
+
+    public function test_an_agent_that_may_not_work_on_a_task_does_not_complete_it(): void
+    {
+        Queue::fake([HandOutTasks::class]);
+
+        $taskId = $this->taskOf($this->agentActor());
+        $tasks = $this->domain(Contracts\TasksApi::class);
+        $stranger = $this->agentActor();
+
+        try {
+            $this->asActor($stranger, fn () => $tasks->complete($taskId, 'Done.'));
+
+            $this->fail('Another agent completed the task.');
+        } catch (TaskRefused) {
+            $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($taskId)->status);
+        }
     }
 
     /**

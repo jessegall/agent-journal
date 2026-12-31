@@ -17,6 +17,8 @@ use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\ListBadgeData;
+use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -25,6 +27,7 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Support\RecordBadgeReader;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskLogEvent;
@@ -97,6 +100,9 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Hidden, FromContainer(TaskUserNeeds::class)]
     public TaskUserNeeds $userNeeds;
 
+    #[Hidden, FromContainer(RecordBadgeReader::class)]
+    public RecordBadgeReader $badges;
+
     /**
      * The first started tasks with their last log line, once they were read.
      *
@@ -120,6 +126,45 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         return new ListQuery(Task::query()->asListed()->withDecidedPriorities());
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The badges of all the tasks of the page are read together.
+     */
+    #[Override]
+    final protected function itemsOf(array $records): array
+    {
+        $ids = array_map(static fn (Task $task): string => $task->id, $records);
+        $badges = $this->badges->badgesOf(Task::class, $ids);
+
+        return array_map(self::badged(?, $badges), parent::itemsOf($records));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function resultReloadSignals(): array
+    {
+        return [...parent::resultReloadSignals(), ...$this->badges->reloadSignals(Task::class)];
+    }
+
+    /**
+     * The item with the badges of its task beside its facts.
+     *
+     * @param  ListPageItemData  $item
+     * @param  array<string, list<ListBadgeData>>  $badges
+     * @return ListPageItemData
+     */
+    private static function badged(ListPageItemData $item, array $badges): ListPageItemData
+    {
+        foreach ($item->facts as $facts) {
+            return $item->withFacts($facts->withBadges($badges[$item->key]));
+        }
+
+        return $item;
     }
 
     /**

@@ -12,7 +12,6 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Support\WaitingChatPages;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Machines\Tests\Concerns\ConnectsMachines;
 use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
 use Domain\Projects\Data\ChangeProjectCopyData;
@@ -20,6 +19,7 @@ use Domain\Projects\Models\Project;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Domain\Terminals\Tests\Concerns\SignsInOnMachines;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -29,7 +29,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
 {
     use ConnectsMachines;
     use LinksFolders;
-    use SeedsAccounts;
+    use SignsInOnMachines;
 
     private const string TOKEN = 'a-token-the-terminal-keeps-to-itself-00';
 
@@ -198,7 +198,48 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $this->assertDatabaseCount('driver_runs', 1);
     }
 
-    public function test_an_account_the_journal_holds_is_never_given_to_a_driver_on_the_machine(): void
+    public function test_a_start_on_an_account_of_the_journal_gives_the_key_to_its_login(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $chat = [
+            'command' => 'claude',
+            'name' => 'Grace',
+            'model' => 'haiku',
+            'effort' => 'low',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+            'account' => $this->claudeAccount('Work'),
+        ];
+
+        $started = $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
+        $login = ['key' => $started->json('loginKey')];
+
+        $this->withToken(self::TOKEN)->post(route('terminals.login'), $login)
+            ->assertOk()
+            ->assertJsonStructure(['token', 'refusal']);
+    }
+
+    public function test_a_start_on_the_login_of_the_machine_gives_no_key(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->claudeAccount('Work');
+
+        $chat = [
+            'command' => 'claude',
+            'name' => 'Grace',
+            'model' => 'haiku',
+            'effort' => 'low',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+            'account' => 'local',
+        ];
+
+        $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk()->assertJsonMissingPath('loginKey');
+    }
+
+    public function test_an_account_the_driver_cannot_use_on_the_machine_is_never_given_to_it(): void
     {
         $key = $this->linkedFolderKey($this->actor());
         $heldAccountId = $this->codexAccount('Work');

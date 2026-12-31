@@ -38,14 +38,7 @@ final class ImageBuildStep extends JournalDto
             return $this;
         }
 
-        return new self(
-            $this->stage,
-            $this->number,
-            $this->count,
-            $this->command,
-            $this->packages,
-            [...$this->compiled, $package],
-        );
+        return clone ($this, ['compiled' => [...$this->compiled, $package]]);
     }
 
     /**

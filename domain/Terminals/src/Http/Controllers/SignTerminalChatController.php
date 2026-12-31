@@ -17,6 +17,7 @@ use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MenuNavigator;
+use Domain\Terminals\Support\TerminalAccountChange;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Illuminate\Http\Response;
@@ -32,6 +33,7 @@ final readonly class SignTerminalChatController
         private TerminalUpdateOffer $offers,
         private TerminalUpdateLog $terminals,
         private MenuNavigator $menus,
+        private TerminalAccountChange $accountChanges,
     ) {}
 
     /**
@@ -59,6 +61,10 @@ final readonly class SignTerminalChatController
             }
 
             $headers = $this->menus->headersFor($chat, $run, $request);
+
+            if ($request->showsRefusedLogin() && $this->accountChanges->canUndoFor($run)) {
+                $headers[TerminalSignRequest::WAY_BACK_HEADER] = 'yes';
+            }
 
             if (! $request->namesFiles()) {
                 continue;

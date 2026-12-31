@@ -85,6 +85,14 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * Leaves out the chats that an extension keeps out of the lists.
+     */
+    public function listed(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->listed());
+    }
+
+    /**
      * Only the inboxes a user is in: what agents say among themselves is work, and no chat of anybody.
      */
     public function withUsers(): self

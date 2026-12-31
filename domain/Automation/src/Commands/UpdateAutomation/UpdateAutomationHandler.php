@@ -7,6 +7,7 @@ namespace Domain\Automation\Commands\UpdateAutomation;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\WriterWork;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationNamer;
@@ -25,6 +26,7 @@ final readonly class UpdateAutomationHandler extends CommandHandler
         private AutomationTriggers $triggers,
         private ServiceUseEditor $services,
         private AutomationNamer $names,
+        private WriterWork $work,
     ) {}
 
     /**
@@ -44,6 +46,8 @@ final readonly class UpdateAutomationHandler extends CommandHandler
         $services = $before->with($this->services->checked($actor, $place, $before, $data->integrations));
 
         $automation->updateWith($actor, $action, $data->named($this->names), $this->editorAccess, $services);
+
+        $automation->keepWork($this->work->subjects());
 
         return $automation;
     }

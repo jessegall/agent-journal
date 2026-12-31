@@ -8,7 +8,6 @@ use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
 use Tests\Architecture\Support\DocblockScan;
 use Tests\Architecture\Support\NameUse;
 use Tests\Support\ScanCache\Exceptions\ParseFailed;
@@ -52,6 +51,11 @@ final class ParsedFile
      * @var list<NameUse>|null
      */
     private array|null $docblockNames = null;
+
+    /**
+     * @var list<string>|null
+     */
+    private array|null $classNames = null;
 
     /**
      * The text of each other file a rule read, by its path.
@@ -118,7 +122,7 @@ final class ParsedFile
      */
     public function docblockNames(): array
     {
-        return $this->docblockNames ??= DocblockScan::of($this);
+        return $this->docblockNames ??= NodeIndex::uncounted(fn (): array => DocblockScan::of($this));
     }
 
     /**
@@ -128,11 +132,7 @@ final class ParsedFile
      */
     public function classNames(): array
     {
-        $finder = new NodeFinder();
-        $declarations = $finder->findInstanceOf($this->statements, ClassLike::class);
-        $named = array_filter($declarations, self::isNamed(...));
-
-        return array_values(array_map(self::nameOf(...), $named));
+        return $this->classNames ??= NodeIndex::uncounted($this->declaredNames(...));
     }
 
     /**
@@ -143,7 +143,12 @@ final class ParsedFile
      */
     public function reflectors(): array
     {
-        $loadable = array_filter($this->classNames(), Reflector::exists(...));
+        $names = $this->classNames();
+        $started = microtime(true);
+        $loadable = array_filter($names, Reflector::exists(...));
+
+        // A class is loaded once a process, whichever rule asks first.
+        WalkTimer::shared('class loading', $started);
 
         return array_values(array_map(Reflector::of(...), $loadable));
     }
@@ -243,6 +248,17 @@ final class ParsedFile
     public static function filesMatching(string $pattern): array
     {
         return self::$listings[$pattern] ??= DomainFileReader::pathsMatching($pattern);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function declaredNames(): array
+    {
+        $declarations = NodeIndex::findInstanceOf($this->statements, ClassLike::class);
+        $named = array_filter($declarations, self::isNamed(...));
+
+        return array_values(array_map(self::nameOf(...), $named));
     }
 
     /**

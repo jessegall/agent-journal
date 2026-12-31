@@ -17,18 +17,20 @@ use App\Http\Data\ShareSectionData;
 use App\Http\Dialogs\Contracts\ShareSectionSource;
 use Domain\Artifacts\Contracts\ArtifactLinkAddress;
 use Domain\Artifacts\Enums\ReleaseState;
+use Domain\Artifacts\Events\ArtifactLinkEvent;
 use Domain\Artifacts\Events\ArtifactReviewEvent;
 use Domain\Artifacts\Events\ArtifactScreenEvent;
 use Domain\Artifacts\Http\Data\ArtifactLinkStateData;
-use Domain\Artifacts\Http\Data\ArtifactReviewData;
-use Domain\Artifacts\Http\Data\ReleaseReviewData;
 use Domain\Artifacts\Http\Data\ArtifactShareData;
+use Domain\Artifacts\Http\Data\ArtifactSharingData;
+use Domain\Artifacts\Http\Data\ReleaseReviewData;
 use Domain\Artifacts\Http\Resolvers\ReviewReader;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Policies\ArtifactPolicy;
 use Domain\Artifacts\Support\ArtifactLimits;
+use Domain\Artifacts\Support\ReleaseLabel;
 use Domain\Artifacts\Support\StillRules;
 use Override;
 
@@ -68,20 +70,38 @@ final readonly class ArtifactShareSection implements ShareSectionSource
      */
     private function sectionOf(PageComponentData $component, ArtifactShareData $content): ShareSectionData
     {
-        $link = $content->review->flatMap(static fn (ArtifactReviewData $review): Option => $review->link);
-        $copy = $content->review->flatMap(static fn (ArtifactReviewData $review): Option => $review->copy);
+        $link = $content->sharing->flatMap(static fn (ArtifactSharingData $sharing): Option => $sharing->link);
 
         return new ShareSectionData(
             $component,
             $content,
             __('artifacts.frontend.share.public_link'),
-            __('artifacts.frontend.share.public_link_line'),
+            $this->lineOf($link),
             Icon::Link,
             $link->filterNot(static fn (ArtifactLinkStateData $open): bool => $open->isPaused)
-                ->map(static fn (ArtifactLinkStateData $open): string => $open->endsAt),
-            $copy->filter(static fn (ReleaseReviewData $release): bool => $release->isMine
+                ->flatMap(static fn (ArtifactLinkStateData $open): Option => $open->endsAt),
+            $content->copy->filter(static fn (ReleaseReviewData $release): bool => $release->isMine
                 && $release->state->is(ReleaseState::Preparing))->isDefined(),
         );
+    }
+
+    /**
+     * What the choice of the public link says while nothing of it ends at a time.
+     *
+     * @param  Option<ArtifactLinkStateData>  $link
+     * @return string
+     */
+    private function lineOf(Option $link = new None()): string
+    {
+        $isOpenForGood = $link->filterNot(static fn (ArtifactLinkStateData $open): bool => $open->isPaused)
+            ->filter(static fn (ArtifactLinkStateData $open): bool => $open->endsAt->isEmpty())
+            ->isDefined();
+
+        if ($isOpenForGood) {
+            return __('artifacts.frontend.share.active_for_good');
+        }
+
+        return __('artifacts.frontend.share.public_link_line');
     }
 
     /**
@@ -93,9 +113,15 @@ final readonly class ArtifactShareSection implements ShareSectionSource
             return $content;
         }
 
-        $groups = [ArtifactReviewEvent::class, ArtifactScreenEvent::class];
+        $groups = [ArtifactLinkEvent::class, ArtifactReviewEvent::class, ArtifactScreenEvent::class];
         $followed = DataResolver::broadcastNamesAt($groups, [RecordReference::of($artifact)]);
-        $shared = $content->withSharing($this->reviews->reviewOf($artifact, $artifact->version), $followed);
+
+        $shared = $content->withSharing(
+            $this->reviews->sharingOf($artifact),
+            $this->reviews->actionsFor($artifact, $artifact->version),
+            $this->reviews->copyOf($artifact, $artifact->version),
+            $followed,
+        );
 
         foreach ($artifact->versionNumbered($artifact->version) as $version) {
             return $this->withScreensOf($version, $shared);
@@ -115,14 +141,19 @@ final readonly class ArtifactShareSection implements ShareSectionSource
         $drawn = $screens->reject(static fn (ArtifactScreen $screen): bool => $screen->isWaiting()
             || $screen->isStale($rules));
 
-        $files = $version->files()->count();
+        $names = $screens->map(static fn (ArtifactScreen $screen): string => ReleaseLabel::orElse(
+            $screen->title,
+            $screen->name,
+        ))->values()->all();
+
+        $files = $version->files()->keys()->values()->all();
 
         $goesOut = __('artifacts.share.goes_out', [
             'screens' => trans_choice('artifacts.share.screens', $screens->count()),
-            'files' => trans_choice('artifacts.share.files', $files),
+            'files' => trans_choice('artifacts.share.files', count($files)),
         ]);
 
-        return $content->withScreens($drawn->count(), $screens->count(), $goesOut);
+        return $content->withScreens($drawn->count(), $names, $files, $goesOut);
     }
 
     /**

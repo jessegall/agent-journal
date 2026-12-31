@@ -13,8 +13,6 @@ use Domain\Integrations\Actions\ActionCaller;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Data\CallIntegrationActionData;
 use Domain\Integrations\Data\WaitingChangeData;
-use Domain\Integrations\Dto\ActionCallResult;
-use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Resources\IntegrationChangeResource;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -63,7 +61,9 @@ final class CallIntegrationActionTool extends JournalTool
         try {
             $data = CallIntegrationActionData::validateAndCreate($request->all());
 
-            return self::textResponseOf($this->outputOf($actions->call($data, $actor->actor())));
+            $result = $actions->call($data, $actor->actor());
+
+            return self::textResponseOf($result->readBy($this->waitingFactsOf(...)));
         } catch (DomainRefusal $refusal) {
             $refusals->report($this, $refusal->getMessage());
 
@@ -75,30 +75,6 @@ final class CallIntegrationActionTool extends JournalTool
 
             return Response::error($reason);
         }
-    }
-
-    /**
-     * What the agent reads of the result.
-     *
-     * @param  ActionCallResult  $result
-     * @return array<string, mixed>|WaitingChangeData
-     *
-     * @throws ActionRefused
-     */
-    private function outputOf(ActionCallResult $result): array|WaitingChangeData
-    {
-        foreach ($result->refusal as $refusal) {
-            throw $refusal;
-        }
-
-        foreach ($result->change as $change) {
-            return $this->waitingFactsOf($change);
-        }
-
-        return [
-            'external' => true,
-            ...$result->output->get()->toArray(),
-        ];
     }
 
     /**

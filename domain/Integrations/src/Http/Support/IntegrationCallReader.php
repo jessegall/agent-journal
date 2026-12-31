@@ -6,8 +6,6 @@ namespace Domain\Integrations\Http\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Data\IntegrationCallLineData;
@@ -54,37 +52,8 @@ final readonly class IntegrationCallReader
         $inboxes = $this->inboxes->findMany(InboxFilters::all()->only(...array_values(array_unique($inboxIds))));
 
         return $calls
-            ->map(self::lineOf(?, $names, $inboxes))
+            ->map(IntegrationCallLineData::ofCall(?, $names, $inboxes))
             ->values()
             ->all();
-    }
-
-    /**
-     * One call, by its agent in the chat it was made in.
-     *
-     * @param  IntegrationCall  $call
-     * @param  array<string, string>  $names
-     * @param  Collection<string, covariant InboxContract>  $inboxes
-     * @return IntegrationCallLineData
-     */
-    private static function lineOf(
-        IntegrationCall $call,
-        array $names,
-        Collection $inboxes,
-    ): IntegrationCallLineData {
-        $chat = $call->inbox_id
-            ->flatMap(static fn (string $id): Option => Option::fromValue($inboxes->get($id)))
-            ->map(static fn (InboxContract $inbox): string => $inbox->label);
-
-        $caller = [$names[$call->actor_id], ...$chat];
-
-        return IntegrationCallLineData::from([
-            'id' => $call->id,
-            'action' => $call->action,
-            'caller' => implode(' · ', $caller),
-            'outcome' => $call->outcome,
-            'outcomeLabel' => $call->outcome->label(),
-            'at' => $call->created_at->toIso8601String(),
-        ]);
     }
 }

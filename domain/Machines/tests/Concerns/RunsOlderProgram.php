@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Tests\Concerns;
 
 use App\Engine\Options\Some;
+use Domain\Machines\Commands\KeepProgram\KeepProgramCommand;
 use Domain\Machines\Commands\RecordMachineConnection\RecordMachineConnectionCommand;
 use Domain\Machines\Data\MachineConnectionData;
 use Domain\Machines\Models\Machine;
@@ -42,7 +43,9 @@ trait RunsOlderProgram
         $version = app(ProgramDownload::class)->version();
 
         MachineProgram::startFetch($version);
-        MachineProgram::keep($version, hash('sha256', 'manifest'), ['linux-arm' => hash('sha256', 'linux arm')]);
+        $digests = ['linux-arm' => hash('sha256', 'linux arm')];
+
+        $this->dispatch(new KeepProgramCommand($version, hash('sha256', 'manifest'), $digests));
 
         return $version;
     }

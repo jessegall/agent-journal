@@ -37,6 +37,9 @@ pub(crate) struct RefusedCommand {
     key: Option<String>,
     #[serde(default)]
     shared: Option<Shared>,
+    /// Options after the first word that let the command through, such as `-c`.
+    #[serde(default)]
+    unless_options: Vec<String>,
 }
 
 pub(crate) struct WrittenCommand {
@@ -114,7 +117,7 @@ impl RefusedCommand {
     /// The reason to refuse the command; none when the rule lets it through.
     fn refusal_of(&self, command: &WrittenCommand) -> Option<String> {
         // A Mac runs a program in any capitals.
-        if !self.program.eq_ignore_ascii_case(&command.program) {
+        if !self.program.eq_ignore_ascii_case(&command.program) || self.is_exempted(command) {
             return None;
         }
 
@@ -129,6 +132,23 @@ impl RefusedCommand {
         }
 
         self.matches(command).then(|| self.reason.clone())
+    }
+
+    /// Whether an option the rule lets through stands after the last writing of its first word and before `--`: alone, or with its value
+    /// joined to it, as `-cname` and `--create=name`.
+    fn is_exempted(&self, command: &WrittenCommand) -> bool {
+        let words = || command.arguments.iter().map(|word| word.as_deref().unwrap_or_default());
+        let start = match self.words.first().map(String::as_str) {
+            None | Some("*") => Some(0),
+            Some(first) => words().enumerate().filter(|(_, word)| *word == first).map(|(at, _)| at).next_back(),
+        };
+
+        start.is_some_and(|start| {
+            words()
+                .skip(start)
+                .take_while(|word| *word != "--")
+                .any(|word| self.unless_options.iter().any(|option| is_writing_of(option, word)))
+        })
     }
 
     fn has_option(&self, command: &WrittenCommand) -> bool {
@@ -154,6 +174,14 @@ impl RefusedCommand {
         });
 
         operands_match && paths_match && self.has_option(command)
+    }
+}
+
+/// Whether the word writes the option, alone or with its value joined to it.
+fn is_writing_of(option: &str, word: &str) -> bool {
+    match word.strip_prefix(option) {
+        Some(rest) => !option.starts_with("--") || rest.is_empty() || rest.starts_with('='),
+        None => false,
     }
 }
 

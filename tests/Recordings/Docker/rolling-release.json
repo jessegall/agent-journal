@@ -54,6 +54,10 @@
         "output": "app\nweb\npostgres\nreverb\nscheduler\nqueue\nbackground\n", "error": "", "exit": 0
     },
     {
+        "arguments": ["compose", "up", "-d", "--remove-orphans", "app", "postgres", "reverb", "scheduler", "queue", "background"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
         "arguments": ["compose", "up", "-d", "--no-deps", "queue"],
         "output": "", "error": "", "exit": 0
     },
@@ -114,5 +118,9 @@
     {"arguments": ["compose", "ps", "--all", "--quiet", "background"], "output": "journal-fake-background-1\njournal-fake-background-2\n", "error": "", "exit": 0},
     {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-background-2"], "output": "running healthy\n", "error": "", "exit": 0},
     {"arguments": ["compose", "ps", "--all", "--quiet", "queue"], "output": "journal-fake-queue-1\njournal-fake-queue-2\n", "error": "", "exit": 0},
-    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-queue-2"], "output": "running healthy\n", "error": "", "exit": 0}
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-queue-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {
+        "arguments": ["compose", "cp", ".docker/web/artifact-view.html", "web:/srv/artifact-view/artifact-view.html"],
+        "output": "", "error": "", "exit": 0
+    }
 ]

@@ -63,6 +63,7 @@ final readonly class VersionDataResolver implements PageResolver
                     'label' => __('core.pages.settings.version.installed_label'),
                     'value' => CommitFormatter::shownOf($status->installed),
                 ],
+                ...$status->updated->map($this->updatedField(...))->getOrElse([]),
                 [
                     'label' => __('core.pages.settings.version.newest_label'),
                     'value' => CommitFormatter::shownOf($status->newest),
@@ -73,6 +74,21 @@ final readonly class VersionDataResolver implements PageResolver
             'updateAction' => $this->updateAction($isUpToDate),
             'logAction' => $this->logAction(),
         ]);
+    }
+
+    /**
+     * The time of the last successful update, shown in the viewer's time zone.
+     *
+     * @param  CarbonImmutable  $updated
+     * @return list<ReaderFieldData>
+     */
+    private function updatedField(CarbonImmutable $updated): array
+    {
+        return [ReaderFieldData::from([
+            'label' => __('core.pages.settings.version.updated_label'),
+            'value' => $updated->toAtomString(),
+            'isDayTime' => true,
+        ])];
     }
 
     /**

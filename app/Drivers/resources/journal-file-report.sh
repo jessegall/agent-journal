@@ -1,6 +1,6 @@
 #!/bin/sh
-# Reports what a shell line changed in the files it names, with their texts before and after (rust/file-edits). The folder
-# holds the names, a path on each line, and beside them the text the first file had as 1, the second as 2:
+# Reports what a shell line changed in the files it names, with their texts before and after (rust/file-edits). The
+# folder holds the names, one a line, and the texts they had as 1, 2 and on, or all in the file before, as from head:
 #   journal-file-report <folder of the kept texts> <id of the tool call> <working folder>
 set -eu
 
@@ -22,7 +22,8 @@ main() {
     umask 077
     trap 'rm -rf -- "${KEPT:?}"' EXIT
     # What an agent that ended in the middle of a line left here goes after a day.
-    find "${KEPT%/*}" -mindepth 1 -maxdepth 1 -type d -mmin +1440 -exec rm -rf -- {} +
+    find "${KEPT%/*}" -mindepth 1 -maxdepth 1 -mmin +1440 -exec rm -rf -- {} +
+    [ ! -f "$KEPT/before" ] || split_texts
     origin=$(read_origin) && top=$(print_top "$3") || return 0
     describe_changes "$top" > "$KEPT/files"
     [ -s "$KEPT/files" ] || return 0
@@ -31,6 +32,48 @@ main() {
         printf '%s\n' "$report" > "$KEPT/report"
         send_report "$origin" "$KEPT/report"
     done < "$KEPT/reports"
+}
+
+# Gives each text in the file before a file of its own, by its place among the names. The name stands on a line above
+# each text and an empty line between two. Grep says at which byte, so a file that is no text comes out as it was.
+split_texts() {
+    local path place=0 found number='' start=0 offset header
+    set --
+    while IFS= read -r path; do
+        set -- "$@" -e "==> $path <=="
+    done < "$KEPT/names"
+    LC_ALL=C grep -abxF "$@" "$KEPT/before" > "$KEPT/places" || return 0
+    while IFS=: read -r offset header; do
+        found=$(find_place "$header" "$place") || continue
+        [ -z "$number" ] || cut_text "$number" "$start" "$((offset - 1 - start))"
+        place=$found
+        number=$found
+        start=$((offset + $(count_bytes "$header") + 1))
+    done < "$KEPT/places"
+    [ -z "$number" ] || tail -c "+$((start + 1))" "$KEPT/before" > "$KEPT/$number"
+}
+
+# The place of the name in the line among the names behind a place, as head keeps their order; it fails for a line of a
+# text that looks like one: find_place <line> <place>
+find_place() {
+    local path number=0
+    while IFS= read -r path; do
+        number=$((number + 1))
+        [ "$number" -gt "$2" ] && [ "$1" = "==> $path <==" ] || continue
+        printf '%s\n' "$number"
+        return 0
+    done < "$KEPT/names"
+    return 1
+}
+
+count_bytes() {
+    printf '%s' "$1" | wc -c
+}
+
+# cut_text <place> <byte it starts at> <bytes>
+cut_text() {
+    : > "$KEPT/$1"
+    [ "$3" -le 0 ] || tail -c "+$(($2 + 1))" "$KEPT/before" | head -c "$3" > "$KEPT/$1"
 }
 
 # The reports of the changes, one a line, each with an id of its own: print_reports <top> <id of the tool call>

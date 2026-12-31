@@ -72,6 +72,42 @@ final class ReadSkillToolTest extends EngineTestCase
         }
     }
 
+    public function test_a_skill_opens_by_its_id_its_name_and_its_folder_in_one_list(): void
+    {
+        $this->actor();
+
+        $first = $this->skillNamed('Messages', self::BODY);
+        $this->skillNamed('Release notes', '# Notes');
+        $this->skillNamed('Tasks', '# Tasks');
+
+        JournalServer::tool(ReadSkillTool::class, ['skill' => [$first, 'RELEASE NOTES', 'tasks']])
+            ->assertHasNoErrors()
+            ->assertSee([self::BODY, '# Notes', '# Tasks']);
+    }
+
+    public function test_a_name_no_skill_has_is_refused_as_such_and_nothing_is_read(): void
+    {
+        $this->actor();
+
+        $known = $this->skillNamed('Messages', self::BODY);
+        $this->recordEvents();
+
+        JournalServer::tool(ReadSkillTool::class, ['skill' => [$known, 'Artefacts']])
+            ->assertHasErrors([__('skills.refused.unknown_name', ['name' => 'Artefacts'])]);
+
+        $this->assertRaisedTimes(SkillRead::class, 0);
+    }
+
+    /**
+     * A new skill of that name, by its id.
+     */
+    private function skillNamed(string $name, string $body): string
+    {
+        $data = CreateSkillData::new(name: $name, description: 'Read before the work.', body: $body);
+
+        return $this->dispatch(new CreateSkillCommand($data))->id;
+    }
+
     public function test_an_agent_reads_the_body_of_the_version_it_has_in_use(): void
     {
         $root = sys_get_temp_dir().'/publishing-'.Str::random(8);

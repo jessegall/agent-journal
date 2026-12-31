@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Pages;
 
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
@@ -64,6 +65,29 @@ final class NotificationBellPropsDataTest extends EngineTestCase
             ->has('recentNotificationItems', 9)
             ->where('recentNotificationItems.8.key', $unread->id)
             ->where('recentNotificationItems.8.isUnread', true));
+    }
+
+    public function test_an_unread_item_carries_the_action_that_marks_it_read_when_opened(): void
+    {
+        $actor = $this->actor();
+
+        $unread = $this->notificationFor($actor->actorId());
+        $read = $this->notificationFor($actor->actorId());
+        $data = UpdateNotificationData::new(status: NotificationStatus::Read);
+
+        $this->dispatch(new UpdateNotificationCommand([$read->id], $data, $read->recipient));
+
+        $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('recentNotificationItems.0.key', $read->id)
+            ->where('recentNotificationItems.0.openAction', null)
+            ->where('recentNotificationItems.1.key', $unread->id)
+            ->where('recentNotificationItems.1.openAction.method', 'post')
+            ->where(
+                'recentNotificationItems.1.openAction.href',
+                ReaderActionAddress::of(UpdateNotificationCommand::class, $unread->id, [
+                    'status' => NotificationStatus::Read->value,
+                ]),
+            ));
     }
 
     public function test_the_page_names_the_alerts_above_its_list(): void

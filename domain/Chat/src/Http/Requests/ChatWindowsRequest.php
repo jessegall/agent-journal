@@ -50,7 +50,7 @@ final class ChatWindowsRequest extends TabRequest
     {
         $requested = $this->requestedWithin(OpenChatsPropsData::CONVERSATIONS);
 
-        return array_slice($requested, 0, OpenChatsPropsData::LIMIT, true);
+        return array_slice($requested, 0, OpenChatsPropsData::CONVERSATION_LIMIT, true);
     }
 
     /**

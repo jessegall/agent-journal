@@ -89,7 +89,7 @@ it("updates the minutes of a running step", async () => {
 });
 
 it("shows each agent of a group, and why the one that failed did", () => {
-    const failure = { reason: "No room", output: null, actions: [] };
+    const failure = { reason: "No room", output: null, actions: [], holding: [] };
     const starts = startsOf(start("Ada"), start("Grace", { status: "failed", failure }));
     const view = shallowMount(AgentStarts, { props: { starts } });
 

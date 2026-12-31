@@ -6,7 +6,7 @@ import { translate } from "@shared/translate";
 
 // What holds while a page shows its example: nothing changes, and a press shows what it would do.
 
-/** The header that tells the journal a request comes from an example. */
+/** The header that notifies the journal that a request comes from an example. */
 export const EXAMPLE_HEADER = "Journal-Example";
 
 /** The path all examples lie under. */
@@ -29,11 +29,11 @@ export const shownHint = shallowRef<ExampleHint | null>(null);
 
 const lastPress = shallowRef<{ control: Element; at: number } | null>(null);
 
-/** Whether the page shown is an example. */
+/** Whether the page shown is an example; a page may have a value of its own named example. */
 export function isExampleOpen(): boolean {
-    const props = usePage()?.props as { example?: ExampleFrameData } | undefined;
+    const props = usePage()?.props as { example?: Partial<ExampleFrameData> | null } | undefined;
 
-    return props?.example !== undefined;
+    return props?.example?.closeHref !== undefined;
 }
 
 /** Whether the address is one of an example. */

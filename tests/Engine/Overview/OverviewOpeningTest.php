@@ -39,7 +39,7 @@ final class OverviewOpeningTest extends EngineTestCase
     use SeedsAssignments;
     use StartsPlans;
 
-    public function test_it_opens_with_the_project_the_task_in_focus_and_its_plan_before_the_memories(): void
+    public function test_it_opens_with_plain_language_the_project_the_task_in_focus_and_its_plan_before_the_memories(): void
     {
         $this->actor();
 
@@ -58,20 +58,22 @@ final class OverviewOpeningTest extends EngineTestCase
 
         $texts = $this->app->make(OverviewReader::class)->textsFor($agent);
 
-        $this->assertStringContainsString($project->id, $texts[0]);
-        $this->assertStringContainsString('title: Fix the gate', $texts[1]);
-        $this->assertStringContainsString('title: Paint the house', $texts[2]);
-        $this->assertStringContainsString('The gate squeaks.', $texts[3]);
+        $this->assertStringContainsString(__('agents.overview.plain_language'), $texts[0]);
+        $this->assertStringContainsString($project->id, $texts[1]);
+        $this->assertStringContainsString('title: Fix the gate', $texts[2]);
+        $this->assertStringContainsString('title: Paint the house', $texts[3]);
+        $this->assertStringContainsString('The gate squeaks.', $texts[4]);
     }
 
-    public function test_an_agent_with_no_records_has_an_empty_overview(): void
+    public function test_an_agent_with_no_records_reads_only_how_to_write(): void
     {
         $this->actor();
 
         $overview = $this->app->make(OverviewReader::class);
-        $agent = $this->agentActor();
+        $texts = $overview->textsFor($this->agentActor());
 
-        $this->assertSame([], $overview->textsFor($agent));
+        $this->assertCount(1, $texts);
+        $this->assertStringContainsString(__('agents.overview.plain_language'), $texts[0]);
     }
 
     /**

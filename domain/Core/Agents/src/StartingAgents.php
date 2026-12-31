@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\None;
@@ -16,10 +15,8 @@ use Override;
 
 /**
  * Gives the ids of the actors that start for one inbox and do not read its message yet.
- *
- * @implements ResultFormat<list<string>>
  */
-final readonly class StartingAgents implements ResultFormat
+final readonly class StartingAgents implements Contracts\StartingAgents
 {
     /**
      * @param  AgentStartsReader  $starts
@@ -28,8 +25,9 @@ final readonly class StartingAgents implements ResultFormat
     public function __construct(private AgentStartsReader $starts, private Option $inboxId = new None()) {}
 
     /**
-     * Those that start for the inbox.
+     * {@inheritDoc}
      */
+    #[Override]
     public function forInbox(string $inboxId): self
     {
         return clone ($this, ['inboxId' => new Some($inboxId)]);

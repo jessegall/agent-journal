@@ -31,7 +31,7 @@ go_on_with_chat() {
 print_continued_values() {
     jq -c --slurpfile run "$1/run.json" --rawfile token "$1/token" \
         '.values + {session: $run[0].session, driverLabel: $run[0].driverLabel,
-            deliveryMethod: $run[0].deliveryMethod, token: ($token | rtrimstr("\n"))}' "$1/continue.json"
+            deliveryMethod: $run[0].deliveryMethod, loginKey: $run[0].loginKey, token: ($token | rtrimstr("\n"))}' "$1/continue.json"
 }
 
 # journal chat <id>: the chat with that id, as its page names it, goes on at once without the start screen.

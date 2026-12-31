@@ -287,6 +287,9 @@
                                 "hours": {
                                     "type": "integer"
                                 },
+                                "minutes": {
+                                    "type": "integer"
+                                },
                                 "days": {
                                     "type": "array"
                                 },
@@ -298,6 +301,7 @@
                             "required": [
                                 "type",
                                 "hours",
+                                "minutes",
                                 "days",
                                 "missedTimes"
                             ]
@@ -535,6 +539,9 @@
                                 "hours": {
                                     "type": "integer"
                                 },
+                                "minutes": {
+                                    "type": "integer"
+                                },
                                 "days": {
                                     "type": "array"
                                 },
@@ -546,6 +553,7 @@
                             "required": [
                                 "type",
                                 "hours",
+                                "minutes",
                                 "days",
                                 "missedTimes"
                             ]
@@ -839,6 +847,9 @@
                                 "hours": {
                                     "type": "integer"
                                 },
+                                "minutes": {
+                                    "type": "integer"
+                                },
                                 "days": {
                                     "type": "array"
                                 },
@@ -850,6 +861,7 @@
                             "required": [
                                 "type",
                                 "hours",
+                                "minutes",
                                 "days",
                                 "missedTimes"
                             ]
@@ -999,6 +1011,9 @@
                                 "hours": {
                                     "type": "integer"
                                 },
+                                "minutes": {
+                                    "type": "integer"
+                                },
                                 "days": {
                                     "type": "array"
                                 },
@@ -1010,6 +1025,7 @@
                             "required": [
                                 "type",
                                 "hours",
+                                "minutes",
                                 "days",
                                 "missedTimes"
                             ]

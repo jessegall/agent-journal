@@ -526,10 +526,14 @@ final class DriverRunHookCall extends ChildModel implements Prunable
 
     /**
      * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that begins a turn by
-     * itself, requests a native agent, or moves work to the background.
+     * itself, requests a native agent, or moves work to the background. A compaction has events of its own.
      */
     private static function changesWhatShows(DriverRun $run, HookCall $call): bool
     {
+        if ($call->isOfCompaction()) {
+            return false;
+        }
+
         $isToolUse = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
 
         return ! $isToolUse
@@ -754,13 +758,13 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             ->where(static fn (Builder $open): Builder => $open
                 ->whereNull('decision')
                 ->orWhereNot('decision', HookDecision::Deny))
-            ->whereNotExists(self::endsOfTheCall(...));
+            ->whereNotExists(self::keepEndsOfTheCall(...));
     }
 
     /**
      * The finishes of the driver call of the row the outer query is at.
      */
-    private static function endsOfTheCall(Query\Builder $ends): void
+    private static function keepEndsOfTheCall(Query\Builder $ends): void
     {
         $ends->from('driver_run_hook_calls as ends')
             ->whereColumn('ends.driver_run_id', 'driver_run_hook_calls.driver_run_id')

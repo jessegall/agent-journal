@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingItem from "@components/display/SettingItem.vue";
 import QuietSelect from "@components/form/QuietSelect.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
+import SettingsSection from "@components/settings/SettingsSection.vue";
 import { translate } from "@shared/translate";
 import { useAppearance, type Appearance } from "@shared/useAppearance";
 
@@ -37,9 +37,9 @@ const chosen = computed({
 </script>
 
 <template>
-    <SettingGroup class="-mb-6 pt-6" data-theme-choice>
-        <SettingItem :title="LABEL" :hint="translate('core.frontend.pages.settings.theme.line')" start>
+    <SettingsSection data-theme-choice>
+        <SettingsItem :title="LABEL" :line="translate('core.frontend.pages.settings.theme.line')">
             <QuietSelect v-model="chosen" :label="LABEL" :options="CHOICES" />
-        </SettingItem>
-    </SettingGroup>
+        </SettingsItem>
+    </SettingsSection>
 </template>

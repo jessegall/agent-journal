@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Terminals\Dto\Builders\StartSelectionBuilder;
 use Domain\Terminals\Enums\StartFolder;
 use Domain\Terminals\Enums\StartItem;
@@ -113,6 +114,19 @@ final class StartSelection extends JournalDto
             account: new Some($agent->accountId),
             model: new Some($agent->model->key()),
             effort: new Some($agent->effort->key()),
+        );
+    }
+
+    /**
+     * What was chosen for an agent to run on.
+     */
+    public static function ofChoice(UsedChoiceData $choice): self
+    {
+        return new self(
+            driver: new Some($choice->provider),
+            account: new Some($choice->accountId),
+            model: new Some($choice->model),
+            effort: new Some($choice->effort),
         );
     }
 

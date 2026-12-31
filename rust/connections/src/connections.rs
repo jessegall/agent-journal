@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::sync::oneshot;
 use tokio::task::AbortHandle;
 use tokio::time::Instant;
 use wire::MachineId;
@@ -249,30 +250,34 @@ impl<J: Journal> Connections<J> {
                     self.refresh().await;
                 }
             }
-            (Answered::UnknownMachine, Some(machine)) => self.hub.close(machine),
-            (Answered::UnknownMachine | Answered::LineTaken, _) => {}
+            (Answered::UnknownMachine | Answered::Refused, Some(machine)) => self.hub.close(machine),
+            (Answered::UnknownMachine | Answered::LineTaken | Answered::Refused, _) => {}
         }
     }
 
     /// Tells PHP beside whatever else happens. A newer report of the same sort about the same machine takes the place
-    /// of one that still waits.
-    pub(crate) fn post(self: &Arc<Self>, report: Report) {
+    /// of one that still waits. Gives what comes once PHP answered, and ends without a word when another took its place.
+    pub(crate) fn post(self: &Arc<Self>, report: Report) -> oneshot::Receiver<()> {
         let (word, machine) = report.subject();
         let subject = (word, machine.map(|machine| machine.as_str().to_owned()));
         let arrives = matches!(report, Report::Connected { .. } | Report::Twice { .. });
         let arriving = subject.1.clone().filter(|_| arrives);
         let service = self.clone();
+        let (answered, stored) = oneshot::channel();
         let sending = self.journal.spawn(async move {
             if let Some(machine) = arriving {
                 service.wait_to_arrive(&machine).await;
             }
 
             service.deliver(&report).await;
+            answered.send(()).ok();
         });
 
         if let Some(older) = held(&self.waiting).insert(subject, sending) {
             older.abort();
         }
+
+        stored
     }
 
     /// Tells PHP in a minute that the machine is gone, unless it has its connection then. A machine that came back and

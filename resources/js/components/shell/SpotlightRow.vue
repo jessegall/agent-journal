@@ -3,6 +3,7 @@ import KeyboardKey from "@components/text/KeyboardKey.vue";
 import { keyLabel } from "@shared/keyLabel";
 import { translate } from "@shared/translate";
 import { useShellOverlays } from "@/composables/useShellOverlays";
+import { useSidebarMini } from "./sidebarMini";
 import SidebarRow from "./SidebarRow.vue";
 
 /**
@@ -11,16 +12,13 @@ import SidebarRow from "./SidebarRow.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{
-    isMini: boolean;
-}>();
-
 const LABEL = translate("core.frontend.spotlight.label");
 const KEYS = keyLabel(translate("core.frontend.shell.app_sidebar.search_shortcut"));
 
 // ----------[ Composables ]----------
 
 const { isSearchOpen } = useShellOverlays();
+const isMini = useSidebarMini();
 </script>
 
 <template>

@@ -13,6 +13,10 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Architecture\Support\ScriptLabelReader;
+use Tests\Architecture\Support\TextWords;
+use Tests\Architecture\Support\VueAttribute;
+use Tests\Architecture\Support\VueTemplateReader;
+use Tests\Architecture\Support\VueText;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -47,22 +51,78 @@ final readonly class ScreenTextValidator extends CodeValidator
 
     /**
      * The words a screen says in another way: Your machine for what is local or native, Built-in for what is shipped,
-     * Done for completed, Try again for a retry and Folder for a workspace. A keyword of a script, written in capitals,
-     * is none of them.
+     * Done for Completed, Try again for a retry and Folder for a workspace; and please, successfully and whoever, which
+     * no dashboard writes. A keyword of a script, written in capitals, is none of them.
      */
-    private const string REFUSED_WORDS = '/(?<!:)\b(?:[Ll]ocal(?:ly)?|[Nn]ative(?:ly)?'
-        .'|[Ss]hipped|[Ss]hips with|[Cc]omes with the journal|[Rr]etr(?:y|ied)|[Ww]orkspace|Completed)\b/';
+    private const array REFUSED_WORDS = [
+        'local',
+        'locally',
+        'native',
+        'natively',
+        'shipped',
+        'retry',
+        'retried',
+        'workspace',
+        'Completed',
+        'please',
+        'successfully',
+        'whoever',
+        'hand-in',
+        'hand-ins',
+        'ready-made',
+    ];
 
     /**
-     * A label that is half a sentence, such as "It adds" or "Its data", and one that ends in three dots without naming
-     * what is going on, such as "Delete…" where "Deleting…" is fine.
+     * Homemade phrases that stood on the screens, each with a usual term in its place, such as Timed out for Time ran
+     * out, No matches for Nothing found and Rolled back for Everything is as it was.
      */
-    private const string REFUSED_LABELS = '/^(?:Its?|They|Their) \w+(?: \w+)?$|^(?!.*ing\b).*…$/u';
+    private const array REFUSED_PHRASES = [
+        ['ships', 'with'],
+        ['comes', 'with', 'the', 'journal'],
+        ['fit', 'your', 'journal'],
+        ['fits', 'your', 'journal'],
+        ['fits', 'this', 'journal'],
+        ['fits', 'the', 'journal'],
+        ['nothing', 'found'],
+        ['time', 'ran', 'out'],
+        ['took', 'too', 'long'],
+        ['for', 'good', TextWords::END],
+        ['keeps', 'working'],
+        ['the', 'rest', 'works'],
+        ['as', 'it', 'was', TextWords::END],
+        ['say', 'yes'],
+        ['says', 'yes'],
+        ['said', 'yes'],
+        ['stands', 'around'],
+        ['line', 'the', 'same'],
+        ['lines', 'the', 'same'],
+        ['is', 'no', 'number'],
+        ['all', 'fine'],
+        ['look', 'now'],
+        ['takes', 'no', 'news'],
+        ['no', 'updates', 'for'],
+    ];
 
     /**
-     * What the keys of the texts for an agent hold.
+     * What a label that is half a sentence begins with, such as "It adds" or "Its data".
      */
-    private const string AGENT_KEYS = '/(?:^|\.)mcp\./';
+    private const array HALF_SENTENCE_STARTS = ['It', 'Its', 'They', 'Their'];
+
+    private const int HALF_SENTENCE_WORDS_LIMIT = 3;
+
+    private const string DOTS = '…';
+
+    /**
+     * The ends of the keys that name a button.
+     */
+    private const array BUTTON_KEYS = ['button', 'submit', 'submit_label', 'primary.label'];
+
+    private const int BUTTON_WORDS_LIMIT = 3;
+
+    /**
+     * The part of a key that says its text is for an agent.
+     */
+    private const string AGENT_KEY = 'mcp';
 
     // ----------[ Rule ]----------
 
@@ -72,7 +132,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'screen-texts:3';
+        return 'screen-texts:5';
     }
 
     /**
@@ -130,8 +190,10 @@ final readonly class ScreenTextValidator extends CodeValidator
         return 'Read each screen text aloud, rewrite what a user would not say (a label is the short word a dashboard '
             .'shows, an explanation a plain sentence), then record them with: php tools/refactor accept-screen-texts. '
             .'In a language file say Your machine, not local or native, Built-in, not shipped, Done, not completed, '
-            .'Try again, not retry, and Folder, not workspace. A label is no half sentence such as Its data, and has no '
-            .'three dots unless work goes on.';
+            .'Try again, not retry, and Folder, not workspace. A label is no half sentence such as Its data, and has '
+            .'no three dots unless work goes on. Write the term a good dashboard uses, never a phrase of your own such '
+            .'as Everything is as it was. Leave out please, successfully and exclamation marks, and give a button '
+            .'three words at most.';
     }
 
     /**
@@ -198,32 +260,44 @@ final readonly class ScreenTextValidator extends CodeValidator
      */
     private static function inTemplate(string $source): array
     {
-        if (self::regexMatch('/<template>(.*)<\/template>/s', $source, $template, PREG_OFFSET_CAPTURE) !== 1) {
-            return [];
-        }
-
-        [$markup, $offset] = $template[1];
+        $elements = VueTemplateReader::templateOf($source)?->withDescendants() ?? [];
         $texts = [];
 
-        self::regexMatchAll('/>([^<>]+)</', $markup, $between, PREG_OFFSET_CAPTURE);
+        foreach ($elements as $element) {
+            foreach ($element->children as $child) {
+                $texts[] = $child instanceof VueText ? self::textAt($child->text, $source, $child->start) : null;
+            }
 
-        foreach ($between[1] as [$text, $at]) {
-            $texts[] = self::textAt($text, $source, $offset + $at);
-        }
-
-        $attributePattern = '/\s:?(?:'.FrontendTextScan::LABEL_KEYS.')="(?:\'([^\'"]+)\'|([^"{}]+))"/';
-
-        self::regexMatchAll($attributePattern, $markup, $attributes, PREG_OFFSET_CAPTURE);
-
-        foreach ($attributes[0] as $index => [$whole, $at]) {
-            $quoted = $attributes[1][$index][0];
-            $value = $quoted !== '' ? $quoted : $attributes[2][$index][0];
-            $isBound = str_starts_with(ltrim($whole), ':');
-
-            $texts[] = $isBound && $quoted === '' ? null : self::textAt($value, $source, $offset + $at);
+            foreach ($element->attributes as $attribute) {
+                $texts[] = self::textAt(self::labelOf($attribute), $source, $attribute->start);
+            }
         }
 
         return array_values(array_filter($texts));
+    }
+
+    /**
+     * The text a label-like attribute writes itself; empty for another attribute and for one that takes its value from
+     * the script.
+     *
+     * @param  VueAttribute  $attribute
+     * @return string
+     */
+    private static function labelOf(VueAttribute $attribute): string
+    {
+        $labels = explode('|', FrontendTextScan::LABEL_KEYS);
+
+        if ($attribute->value === null || ! in_array($attribute->plainName(), $labels, true)) {
+            return '';
+        }
+
+        if (! $attribute->isBound()) {
+            return $attribute->value;
+        }
+
+        $text = trim($attribute->value, "'");
+
+        return $attribute->value === "'{$text}'" && ! str_contains($text, "'") ? $text : '';
     }
 
     /**
@@ -287,10 +361,11 @@ final readonly class ScreenTextValidator extends CodeValidator
                 continue;
             }
 
-            $isForAgent = self::regexMatch(self::AGENT_KEYS, $item->key->value) === 1;
-
-            $isRefused = self::regexMatch(self::REFUSED_WORDS, $item->value->value) === 1
-                || self::regexMatch(self::REFUSED_LABELS, $item->value->value) === 1;
+            $isForAgent = in_array(self::AGENT_KEY, explode('.', $item->key->value), true);
+            $words = TextWords::of($item->value->value);
+            $isRefused = self::isRefused($words)
+                || self::isRefusedLabel($item->value->value, $words)
+                || self::isLongButton($item->key->value, $words);
 
             if (! $isForAgent && $isRefused) {
                 $texts[] = [$item->value->getStartLine(), FrontendTextScan::oneLine($item->value->value)];
@@ -298,6 +373,59 @@ final readonly class ScreenTextValidator extends CodeValidator
         }
 
         return $texts;
+    }
+
+    /**
+     * Whether a text holds a word or a phrase no screen shows, or an exclamation mark.
+     *
+     * @param  TextWords  $words
+     * @return bool
+     */
+    private static function isRefused(TextWords $words): bool
+    {
+        $isCalledOut = static fn (string $word): bool => $word !== '!' && str_ends_with($word, '!');
+
+        return $words->holdsWord(self::REFUSED_WORDS)
+            || array_any(self::REFUSED_PHRASES, $words->holdsPhrase(...))
+            || array_any($words->words, $isCalledOut);
+    }
+
+    /**
+     * Whether a text is a label of half a sentence, such as "Its data", or one that ends in three dots without naming
+     * what is going on, such as "Delete…" where "Deleting…" is fine.
+     *
+     * @param  string  $text
+     * @param  TextWords  $words
+     * @return bool
+     */
+    private static function isRefusedLabel(string $text, TextWords $words): bool
+    {
+        $namesOngoingWork = array_any($words->words, static fn (string $word): bool => str_ends_with($word, 'ing'));
+
+        if (str_ends_with($text, self::DOTS) && ! $namesOngoingWork) {
+            return true;
+        }
+
+        $count = count($words->words);
+
+        return in_array($words->words[0] ?? '', self::HALF_SENTENCE_STARTS, true)
+            && $count > 1
+            && $count <= self::HALF_SENTENCE_WORDS_LIMIT
+            && array_all($words->words, ctype_alnum(?));
+    }
+
+    /**
+     * Whether a text stands on a button and has more words than a button shows.
+     *
+     * @param  string  $key
+     * @param  TextWords  $words
+     * @return bool
+     */
+    private static function isLongButton(string $key, TextWords $words): bool
+    {
+        $isButton = array_any(self::BUTTON_KEYS, static fn (string $end): bool => str_ends_with(".{$key}", ".{$end}"));
+
+        return $isButton && $words->count() > self::BUTTON_WORDS_LIMIT;
     }
 
     /**
@@ -333,7 +461,7 @@ final readonly class ScreenTextValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a second word for a thing is found, and a keyword or a text for an agent is not',
+                        'a second word, a homemade phrase and a long button are found, a keyword and an agent text not',
                         ['tests/Fixtures/ScreenTextWords/lang/en/crates.php'],
                         [
                             "8\tOn a local machine",
@@ -343,6 +471,11 @@ final readonly class ScreenTextValidator extends CodeValidator
                             "14\tWorkspace",
                             "15\tIts data",
                             "16\tDelete…",
+                            "18\tPlease choose a crate",
+                            "19\tCrate saved!",
+                            "20\tTime ran out",
+                            "21\tEverything is as it was",
+                            "22\tSave the crate for later",
                         ],
                     ),
                 ];

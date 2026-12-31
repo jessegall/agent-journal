@@ -6,7 +6,6 @@ namespace App\Drivers\Claude;
 
 use App\Drivers;
 use App\Drivers\JsonLine;
-use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Dto\UsageReporting;
 use App\Engine\Options\None;
@@ -45,12 +44,6 @@ final readonly class RelayDriver extends Drivers\RelayDriver
     }
 
     #[Override]
-    public static function driverOn(AccountContract $account): Option
-    {
-        return new Some($account->provider->relayDriver());
-    }
-
-    #[Override]
     public static function sessionKey(): string
     {
         return StreamJsonDriver::key();
@@ -67,6 +60,10 @@ final readonly class RelayDriver extends Drivers\RelayDriver
     {
         $event = StreamJsonEvent::of($line);
 
-        return $event->isResult() ? new Some($event->usedTokens()) : new None();
+        if ($event->isResult()) {
+            return new Some($event->usedTokens());
+        }
+
+        return new None();
     }
 }

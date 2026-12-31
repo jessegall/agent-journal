@@ -35,9 +35,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forPoints(list<string> $pointIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofPoints(list<string> $pointIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -122,7 +122,7 @@ final class MetricPointChange extends ChildModel
      * @param  list<string>  $pointIds
      */
     #[Scope]
-    protected function ofPoints(Builder $query, array $pointIds): void
+    protected function forPoints(Builder $query, array $pointIds): void
     {
         $query->whereIn('point_id', $pointIds);
     }

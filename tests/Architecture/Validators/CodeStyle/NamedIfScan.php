@@ -63,7 +63,11 @@ final readonly class NamedIfScan extends CodeValidator
      */
     public static function conditionsIn(ParsedFile $file): Generator
     {
-        foreach (NodeIndex::find($file->statements, self::isConditional(...)) as $statement) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Stmt\If_::class, Node\Stmt\ElseIf_::class],
+            self::isConditional(...),
+        ) as $statement) {
             if (($statement instanceof Stmt\If_ || $statement instanceof Stmt\ElseIf_)
                 && ! self::isShortQuestion($statement->cond)) {
                 yield $statement->cond;

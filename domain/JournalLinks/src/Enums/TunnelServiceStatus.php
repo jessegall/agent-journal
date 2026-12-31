@@ -44,6 +44,16 @@ enum TunnelServiceStatus: string
     case InUse = 'in-use';
 
     /**
+     * Its tunnel is open, and the public address does not show the page of shared records.
+     */
+    case PagesUnreachable = 'pages-unreachable';
+
+    /**
+     * Its tunnel is open, and what shows a shared record does not answer there.
+     */
+    case ViewerUnreachable = 'viewer-unreachable';
+
+    /**
      * The journal goes through it, and its tunnel does not open.
      */
     case Failed = 'failed';
@@ -71,11 +81,23 @@ enum TunnelServiceStatus: string
             ! $tunnel->is_turned_on => self::TurnedOff,
             default => match ($tunnel->state) {
                 TunnelStatus::Starting => self::Starting,
-                TunnelStatus::Open => self::InUse,
+                TunnelStatus::Open => self::ofOpen($tunnel),
                 TunnelStatus::Refused => self::NeedsUser,
                 TunnelStatus::Stopped => self::Failed,
             },
         };
+    }
+
+    /**
+     * What an open tunnel says: it counts as in use only once its address was opened.
+     */
+    private static function ofOpen(JournalTunnel $tunnel): self
+    {
+        return $tunnel->reach->map(static fn (TunnelReach $reach): self => match ($reach) {
+            TunnelReach::PageUnreachable => self::PagesUnreachable,
+            TunnelReach::ViewerUnreachable => self::ViewerUnreachable,
+            TunnelReach::Reached, TunnelReach::Unverified => self::InUse,
+        })->getOrElse(self::Starting);
     }
 
     /**
@@ -95,7 +117,7 @@ enum TunnelServiceStatus: string
             self::Off, self::SignedOut, self::TurnedOff => StateTone::Waiting,
             self::SignedIn, self::InUse => StateTone::Good,
             self::Starting => StateTone::Busy,
-            self::Failed => StateTone::Danger,
+            self::Failed, self::PagesUnreachable, self::ViewerUnreachable => StateTone::Danger,
             self::NeedsUser => StateTone::Warn,
         };
     }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Domain\Terminals\Tests\Concerns\SignsInOnMachines;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -19,7 +19,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
     private const string CHAT_NAME = 'My chat';
 
     use LinksFolders;
-    use SeedsAccounts;
+    use SignsInOnMachines;
 
     private const string START = '/terminal/menus/v1/start';
 
@@ -225,6 +225,26 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
             'button' => 'unknown',
             'values' => $start->json('values'),
         ])->assertUnprocessable();
+    }
+
+    public function test_a_start_on_the_machine_offers_the_accounts_that_sign_in_anywhere_after_its_own_login(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $workId = $this->claudeAccount('Work');
+        $this->claudeAccount('Renewed by its driver', ['refreshToken' => 'renews-it']);
+
+        $start = $this->withToken($key)->getJson(self::START.'?driver=claude')->assertOk();
+
+        $list = $this->withToken($key)->postJson(self::START, [
+            'version' => '1',
+            'screen' => 'start',
+            'button' => 'account',
+            'values' => $start->json('values'),
+        ])->assertSuccessful();
+
+        $this->assertSame('local', $start->json('values.account'));
+        $this->assertSame(['local', $workId], array_column($list->json('sections.1.items'), 'key'));
     }
 
     public function test_a_start_on_the_machine_offers_only_its_own_login_for_a_driver_that_cannot_use_another(): void

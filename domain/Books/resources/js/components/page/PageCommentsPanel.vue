@@ -11,12 +11,11 @@ import PagePanel from "./PagePanel.vue";
 
 defineProps<{
     part: ReaderTextPartData;
-    closeHref: string;
 }>();
 </script>
 
 <template>
-    <PagePanel icon="speech" :title="part.title" :close-href="closeHref">
+    <PagePanel icon="speech" :title="part.title">
         <PageComponent :named="part.listComponent" :part="part" class="-mx-2" />
     </PagePanel>
 </template>

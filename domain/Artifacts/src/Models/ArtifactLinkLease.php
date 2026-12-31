@@ -19,9 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Override;
 
 /**
- * The journal's one lease: at which address links open and until when; no link opens once it ran out.
- *
- * Every change of the address writes this row first, so it and an issued link never miss each other.
+ * The journal's one lease, written first at every change of the address: at which address links open and until when.
  *
  * @property string $id
  * @property Carbon|null $leased_until
@@ -32,6 +30,7 @@ use Override;
  * @property int $revision
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property int $oldest_safe_copy
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -80,6 +79,7 @@ final class ArtifactLinkLease extends RootModel
         string $viewerBuild,
         int $seconds,
         int $revision,
+        int $oldestSafe,
     ): bool {
         self::query()->insertOrIgnore([
             'id' => self::ONLY,
@@ -92,6 +92,7 @@ final class ArtifactLinkLease extends RootModel
             'door' => $address->door->value,
             'writer_rules' => $rules,
             'viewer_build' => $viewerBuild,
+            'oldest_safe_copy' => $oldestSafe,
             'leased_until' => DB::query()->selectRaw('now() + make_interval(secs => ?)', [$seconds]),
         ]) === 1;
     }
@@ -164,6 +165,18 @@ final class ArtifactLinkLease extends RootModel
         $rules = self::query()->whereKey(self::ONLY)->value('writer_rules');
 
         return Option::fromValue($rules);
+    }
+
+    /**
+     * The oldest safe copy the lease was last given for; none for one never given.
+     *
+     * @return Option<int>
+     */
+    public static function lastOldestSafeCopy(): Option
+    {
+        $oldestSafe = self::query()->whereKey(self::ONLY)->value('oldest_safe_copy');
+
+        return Option::fromValue($oldestSafe);
     }
 
     /**

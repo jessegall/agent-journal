@@ -40,11 +40,27 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the agents that dropped out in the middle of work and have not come back.
+     */
+    public function droppedOut(): self
+    {
+        return $this->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->droppedOut());
+    }
+
+    /**
      * The agents given their work in the inbox, as child agents are.
      */
     public static function givenWorkIn(string $inboxId): self
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->givenWorkIn($inboxId));
+    }
+
+    /**
+     * The agents the actor gave work itself, the newest first.
+     */
+    public static function givenWorkBy(string $actorId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->givenWorkBy($actorId));
     }
 
     /**

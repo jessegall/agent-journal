@@ -62,7 +62,7 @@ final class PlanShowPageTest extends EngineTestCase
 
         DB::disableQueryLog();
 
-        $this->assertLessThanOrEqual(19, count($queries));
+        $this->assertLessThanOrEqual(22, count($queries));
 
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -79,6 +79,9 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('phases.phases.0.isCurrent', false)
             ->where('phases.phases.0.progress.total', 1)
             ->where('phases.phases.0.tasks.0.text', "Task {$task->number} · Fix the socket")
+            ->where('phases.phases.0.tasks.0.facts.priority.label', 'Normal')
+            ->where('phases.phases.0.tasks.0.facts.assignee', 'Tester')
+            ->where('phases.phases.0.tasks.0.facts.badges', [])
             ->where('reader.contextMenu.mark', $this->opensMenu(
                 static fn (AssertableJson $menu): AssertableJson => $menu->where(
                     'groups',

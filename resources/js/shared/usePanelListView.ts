@@ -4,16 +4,15 @@ import { keepStored, readStored } from "@shared/browserStorage";
 import { translate } from "@shared/translate";
 import type { ViewOption } from "@shared/useViewOption";
 import { useStoredChoice } from "@shared/useStoredChoice";
-import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 /** How large the lists beside a page are drawn, the same for every list. */
 export type PanelListSize = "compact" | "normal" | "large";
 
 /** What a line of a list shows besides its icon, its title and what stands at its end. */
-export type PanelListPart = "line" | "priority" | "complexity";
+export type PanelListPart = "line" | "priority";
 
 const SIZES: readonly PanelListSize[] = ["compact", "normal", "large"];
-const PARTS: readonly PanelListPart[] = ["line", "priority", "complexity"];
+const PARTS: readonly PanelListPart[] = ["line", "priority"];
 const ON = "on";
 const OFF = "off";
 
@@ -64,10 +63,8 @@ export function usePanelListView(
 
     function offerParts(listed: PanelItemData[]): void {
         for (const item of listed) {
-            if (item.line !== null) offered.add("line");
-            for (const { mark } of item.settings) {
-                if (mark !== null) offered.add(mark);
-            }
+            if (item.line !== null || item.facts !== null) offered.add("line");
+            if (item.facts !== null) offered.add("priority");
         }
     }
 
@@ -105,11 +102,11 @@ export function usePanelListView(
     return { size, parts, options };
 }
 
-/** A compact line starts as an icon, a name and a number; on a phone the complexity would cost the title a line. */
+/** A compact line starts as an icon, a name and a number. */
 function startingParts(size: PanelListSize, hasMarks: boolean): PanelListPart[] {
     if (size === "compact") return hasMarks ? ["line"] : [];
 
-    return window.matchMedia(PHONE_WIDTH).matches ? ["line", "priority"] : [...PARTS];
+    return [...PARTS];
 }
 
 function sizeLabel(size: PanelListSize): string {
@@ -124,6 +121,5 @@ function partLabel(part: PanelListPart): string {
     return {
         line: translate("core.frontend.shared.use_panel_list_view.line"),
         priority: translate("core.frontend.shared.use_panel_list_view.priority"),
-        complexity: translate("core.frontend.shared.use_panel_list_view.complexity"),
     }[part];
 }

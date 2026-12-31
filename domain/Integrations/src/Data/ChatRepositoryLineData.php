@@ -6,6 +6,7 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Chat\ChatDomain;
@@ -38,4 +39,27 @@ final class ChatRepositoryLineData extends JournalData
         public readonly Option $undo,
         public readonly Option $ask,
     ) {}
+
+    /**
+     * A line with nothing to press.
+     *
+     * @param  string  $key
+     * @param  string  $name
+     * @param  Option<string>  $line
+     * @param  string  $note
+     * @return self
+     */
+    public static function withoutActions(string $key, string $name, Option $line, string $note): self
+    {
+        return self::from([
+            'key' => $key,
+            'owner' => new None(),
+            'name' => $name,
+            'line' => $line,
+            'note' => $note,
+            'remove' => new None(),
+            'undo' => new None(),
+            'ask' => new None(),
+        ]);
+    }
 }

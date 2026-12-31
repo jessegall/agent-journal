@@ -128,6 +128,28 @@ final class RollingReleaseScriptTest extends EngineTestCase
         $this->assertSame(['compose ps -a -q images'], $calls);
     }
 
+    public function test_a_retired_dispatcher_goes_once_its_turns_ended_and_stays_while_they_run(): void
+    {
+        $docker = RecordedDocker::missing();
+        $docker->addExecutable('docker', File::get(base_path('tests/Fixtures/Development/containers-docker.sh')));
+
+        File::ensureDirectoryExists("{$docker->home}/containers");
+        File::put("{$docker->home}/containers/busy", "running healthy\n");
+        File::put("{$docker->home}/containers/ended", "exited none\n");
+        File::put("{$docker->home}/retired", "busy\nended\ngone\n");
+
+        $run = $docker->run(base_path('tests/Fixtures/Development/remove-drained-turns.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+        $this->assertSame("busy\n", File::get("{$docker->home}/retired"));
+        $this->assertFileExists("{$docker->home}/containers/busy");
+        $this->assertFileDoesNotExist("{$docker->home}/containers/ended");
+
+        $docker->stop();
+    }
+
     /**
      * Takes one road of an update against a service with these old containers and gives the containers it leaves.
      *

@@ -120,7 +120,7 @@ function addAccount(): void {
 <template>
     <ChatPageLayout :layout="layout" :panel="panel">
         <div
-            class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3 overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end"
+            class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3 overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end" scroll-region
             data-new-chat-page
         >
             <template v-if="where === 'asked'">
@@ -145,7 +145,9 @@ function addAccount(): void {
                     :offers-link="form.offersLink"
                 >
                     <template #link="{ line: linkLine }">
-                        <component :is="terminalStart" v-if="terminalStart" :section="startSection" :line="linkLine" />
+                        <template v-if="terminalStart">
+                            <component :is="terminalStart" :section="startSection" :line="linkLine" />
+                        </template>
                     </template>
                 </NewChatTerminal>
             </template>

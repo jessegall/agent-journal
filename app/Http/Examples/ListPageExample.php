@@ -83,10 +83,7 @@ abstract class ListPageExample implements PageExample
             return [];
         }
 
-        return array_map(
-            static fn (ListPageItemData $item): string => ExampleId::keyIn($item->key),
-            $this->items(),
-        );
+        return array_map(static fn (ListPageItemData $item): string => ExampleId::keyIn($item->key), $this->items());
     }
 
     /**

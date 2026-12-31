@@ -37,8 +37,12 @@ final class ProposalReviewDialogTest extends EngineTestCase
             ->where('dialog.proposalForm.groups.0.actions.0.reason', null)
             ->where('dialog.proposalForm.groups.1.actions.0.key', 'createAlert')
             ->where('dialog.proposalForm.groups.1.actions.0.request', 'POST /alerts')
-            ->where('dialog.proposalForm.groups.1.actions.0.fields.0.type', 'Text')
-            ->where('dialog.proposalForm.groups.1.actions.0.fields.1.type', 'Whole number, from 1, up to 5'));
+            ->where('dialog.proposalForm.groups.1.actions.0.fields.0.type', __('integrations.field_types.string'))
+            ->where('dialog.proposalForm.groups.1.actions.0.fields.1.type', implode(', ', [
+                __('integrations.field_types.integer'),
+                __('integrations.field_types.minimum', ['number' => 1]),
+                __('integrations.field_types.maximum', ['number' => 5]),
+            ])));
 
         $this->assertStringNotContainsString(self::WEATHER_KEY, json_encode($values, JSON_THROW_ON_ERROR));
     }

@@ -3,7 +3,7 @@ import DomainSwitchItem from "./DomainSwitchItem.vue";
 import type { DomainSwitchData } from "@/generated/types/core";
 
 /**
- * The open domain's own row above its settings.
+ * The open domain's own item above its settings.
  */
 
 // ----------[ Setup ]----------
@@ -18,7 +18,5 @@ defineOptions({
 </script>
 
 <template>
-    <div class="pt-2" data-domain-switch>
-        <DomainSwitchItem :domain-switch="domainSwitch" />
-    </div>
+    <DomainSwitchItem :domain-switch="domainSwitch" data-domain-switch />
 </template>

@@ -28,6 +28,7 @@ use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
 use Domain\Artifacts\Commands\EndArtifactLinks\EndArtifactLinksCommand;
 use Domain\Artifacts\Commands\FailArtifactRelease\FailArtifactReleaseCommand;
 use Domain\Artifacts\Commands\FinishArtifactRelease\FinishArtifactReleaseCommand;
+use Domain\Artifacts\Commands\ForgetLinkSecret\ForgetLinkSecretCommand;
 use Domain\Artifacts\Commands\GiveBackStillScreens\GiveBackStillScreensCommand;
 use Domain\Artifacts\Commands\ImportDesignSystem\ImportDesignSystemCommand;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
@@ -36,14 +37,15 @@ use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseComma
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Commands\RecordPlayingFile\RecordPlayingFileCommand;
 use Domain\Artifacts\Commands\RecordStillScreens\RecordStillScreensCommand;
-use Domain\Artifacts\Commands\RelabelArtifactRelease\RelabelArtifactReleaseCommand;
 use Domain\Artifacts\Commands\RemakeStillScreen\RemakeStillScreenCommand;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
+use Domain\Artifacts\Commands\ReportBrokenScreens\ReportBrokenScreensCommand;
 use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Commands\ReserveImportedFiles\ReserveImportedFilesCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
+use Domain\Artifacts\Commands\SearchForInteractions\SearchForInteractionsCommand;
 use Domain\Artifacts\Commands\SettleArtifactFileRemovals\SettleArtifactFileRemovalsCommand;
 use Domain\Artifacts\Commands\SweepArtifactLinks\SweepArtifactLinksCommand;
 use Domain\Artifacts\Commands\TakePlayTicket\TakePlayTicketCommand;
@@ -53,7 +55,6 @@ use Domain\Artifacts\Data\ArtifactPreviewsPropsData;
 use Domain\Artifacts\Http\ArtifactCard;
 use Domain\Artifacts\Http\ArtifactCommentsLink;
 use Domain\Artifacts\Http\Pages\ArtifactCommentsPage;
-use Domain\Artifacts\Http\Pages\ArtifactSharePage;
 use Domain\Artifacts\Http\Pages\ArtifactShowPage;
 use Domain\Artifacts\Http\Pages\ArtifactsIndexPage;
 use Domain\Artifacts\Http\Pages\ArtifactSourcePage;
@@ -67,6 +68,7 @@ use Domain\Artifacts\Http\Pages\SystemStylesPage;
 use Domain\Artifacts\Http\Projects\ProjectDesignSystemPart;
 use Domain\Artifacts\Http\Settings\DesignSystemSettingsBlock;
 use Domain\Artifacts\Http\Support\ArtifactShareSection;
+use Domain\Artifacts\Jobs\ResumeInteractionSearches;
 use Domain\Artifacts\Jobs\ResumeStillScreens;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
 use Domain\Artifacts\Jobs\SweepArtifactLinks;
@@ -82,14 +84,17 @@ use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\States\ArtifactsRootState;
+use Domain\Artifacts\States\RepairScreensState;
 use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
 use Domain\Artifacts\Support\ProjectNames;
+use Domain\Artifacts\Support\ScreenPages;
 use Domain\Artifacts\Support\StillRules;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Screenshots\ScreenshotsDomain;
 use Domain\Tags\TagsDomain;
 use Override;
 
@@ -110,7 +115,6 @@ use Override;
         ArtifactSourcePage::class,
         ArtifactVersionsPage::class,
         ArtifactCommentsPage::class,
-        ArtifactSharePage::class,
     ],
     tools: [
         CreateArtifactTool::class,
@@ -131,6 +135,7 @@ use Override;
         RestoreArtifactVersionCommand::class,
         RemakeStillScreenCommand::class,
         TryStillScreenAgainCommand::class,
+        ReportBrokenScreensCommand::class,
         RemoveArtifactFilesCommand::class,
         DeferArtifactFileRemovalCommand::class,
         SettleArtifactFileRemovalsCommand::class,
@@ -148,20 +153,22 @@ use Override;
         PauseArtifactLinksCommand::class,
         RenewArtifactLinkLeaseCommand::class,
         SweepArtifactLinksCommand::class,
+        ForgetLinkSecretCommand::class,
         FinishArtifactReleaseCommand::class,
         FailArtifactReleaseCommand::class,
-        RelabelArtifactReleaseCommand::class,
         AskToPlayCommand::class,
         ClaimPlayingFileCommand::class,
         RecordPlayingFileCommand::class,
         TakePlayTicketCommand::class,
+        SearchForInteractionsCommand::class,
     ],
-    states: [ArtifactsRootState::class],
+    states: [ArtifactsRootState::class, RepairScreensState::class],
     extensions: [
         StillRules::class,
         ArtifactVersion::class,
         SweepArtifactFiles::class,
         ResumeStillScreens::class,
+        ResumeInteractionSearches::class,
         ProjectNames::class,
         DesignSystemSettingsBlock::class,
         ProjectDesignSystemPart::class,
@@ -170,6 +177,7 @@ use Override;
         ArtifactShareSection::class,
         ArtifactLinkLeaseKeeper::class,
         SweepArtifactLinks::class,
+        ScreenPages::class,
     ],
 )]
 final readonly class ArtifactsDomain implements Domain, SharedPropsProvider
@@ -191,7 +199,13 @@ final readonly class ArtifactsDomain implements Domain, SharedPropsProvider
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class, ProjectsDomain::class, TagsDomain::class],
+            optional: [
+                ChatDomain::class,
+                CommentsDomain::class,
+                ProjectsDomain::class,
+                ScreenshotsDomain::class,
+                TagsDomain::class,
+            ],
         );
     }
 
@@ -229,6 +243,13 @@ final readonly class ArtifactsDomain implements Domain, SharedPropsProvider
                 __('artifacts.settings.description.room'),
                 5_120,
                 __('artifacts.settings.unit.megabytes'),
+            ),
+            SettingDeclaration::number(
+                RepairScreensState::TOOL_USES_PER_REMINDER,
+                __('artifacts.settings.label.screen_reminder'),
+                __('artifacts.settings.description.screen_reminder'),
+                10,
+                __('artifacts.settings.unit.tool_uses'),
             ),
             SettingDeclaration::number(
                 ArtifactVersion::KEPT_EACH,

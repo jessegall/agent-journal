@@ -3,8 +3,12 @@ import { useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import SwitchLine from "@components/form/SwitchLine.vue";
+import Toggle from "@components/form/Toggle.vue";
 import Icon from "@components/icon/Icon.vue";
+import SettingsContent from "@components/settings/SettingsContent.vue";
+import SettingsFooter from "@components/settings/SettingsFooter.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
+import SettingsSection from "@components/settings/SettingsSection.vue";
 import { translate } from "@shared/translate";
 import { apply } from "@/routes/settings/resources";
 import type { ResourcesData } from "@/generated/types/core";
@@ -59,7 +63,6 @@ const form = useForm<Choices>(storedChoices());
 const agentsShare = computed(() => props.resources.agents);
 const commandsShare = computed(() => props.resources.commands);
 const shortShare = computed(() => props.resources.shortCommands);
-
 const total = computed(() => form.total ?? props.resources.calculated);
 const division = computed(() => divisionOf(total.value, props.resources.divisions));
 const agentMemory = computed(() => form.agentMemory ?? division.value.agents);
@@ -87,6 +90,10 @@ const coresNote = computed(() =>
         count: props.resources.containerCores,
         cores: props.resources.cores,
     }),
+);
+
+const memoryNote = computed(() =>
+    form.waitsForMemory ? null : translate("core.frontend.pages.settings.resources.wait_for_memory_off"),
 );
 
 const restartsDocker = computed(() => props.resources.canResizeDocker && total.value !== props.resources.current);
@@ -194,46 +201,40 @@ function writeMemory(value: number): string {
 
 <template>
     <div class="contents" data-resources>
-        <div class="flex flex-col gap-8 pt-6 pb-2">
-            <section>
-                <h3 class="mb-1.5 px-settings text-[13px] font-semibold text-text">
-                    {{ translate("core.frontend.pages.settings.resources.memory") }}
-                </h3>
-                <div class="px-settings-item">
-                    <ResourceSlider
-                        v-model="form.total"
-                        :label="translate('core.frontend.pages.settings.resources.total')"
-                        :stops="totalStops"
-                        :calculated="resources.calculated"
-                        :scale="[0, resources.computer]"
-                        :warn-from="resources.comfortable"
-                        :write="writeTotal"
-                        :write-calculated="writeWhole"
-                        :write-number="writeAmount"
-                        :read="readTotal"
-                        :disabled="form.processing"
-                    />
-                    <ResourceBar :parts="parts" />
-                    <ResourceSlider
-                        v-model="form.agentMemory"
-                        class="mt-3.5"
-                        :label="translate('core.frontend.pages.settings.resources.agents_and_commands')"
-                        :note="coresNote"
-                        :stops="agentMemoryStops"
-                        :calculated="division.agents"
-                        :write="writeMemory"
-                        :write-calculated="writeMemory"
-                        :write-number="writeAmount"
-                        :read="megabytesIn"
-                        :disabled="form.processing"
-                    />
-                </div>
-            </section>
-            <section>
-                <h3 class="mb-1.5 px-settings text-[13px] font-semibold text-text">
-                    {{ translate("core.frontend.pages.settings.resources.at_once") }}
-                </h3>
-                <div class="grid grid-cols-1 gap-x-10 px-settings-item @2xl/page:grid-cols-2">
+        <SettingsSection :title="translate('core.frontend.pages.settings.resources.memory')">
+            <SettingsContent>
+                <ResourceSlider
+                    v-model="form.total"
+                    :label="translate('core.frontend.pages.settings.resources.total')"
+                    :stops="totalStops"
+                    :calculated="resources.calculated"
+                    :scale="[0, resources.computer]"
+                    :warn-from="resources.comfortable"
+                    :write="writeTotal"
+                    :write-calculated="writeWhole"
+                    :write-number="writeAmount"
+                    :read="readTotal"
+                    :disabled="form.processing"
+                />
+                <ResourceBar class="mt-2" :parts="parts" />
+                <ResourceSlider
+                    v-model="form.agentMemory"
+                    class="mt-6"
+                    :label="translate('core.frontend.pages.settings.resources.agents_and_commands')"
+                    :note="coresNote"
+                    :stops="agentMemoryStops"
+                    :calculated="division.agents"
+                    :write="writeMemory"
+                    :write-calculated="writeMemory"
+                    :write-number="writeAmount"
+                    :read="megabytesIn"
+                    :disabled="form.processing"
+                />
+            </SettingsContent>
+        </SettingsSection>
+        <SettingsSection :title="translate('core.frontend.pages.settings.resources.at_once')">
+            <SettingsContent>
+                <div class="grid grid-cols-1 gap-x-10 gap-y-3 @2xl/page:grid-cols-2">
                     <ResourceSlider
                         v-model="form.agents"
                         :label="translate('core.frontend.pages.settings.resources.working_agents')"
@@ -271,49 +272,48 @@ function writeMemory(value: number): string {
                         :read="wholeNumberIn"
                         :disabled="form.processing"
                     />
-                    <div class="@2xl/page:col-start-2" data-resources-wait>
-                        <SwitchLine
-                            v-model="form.waitsForMemory"
-                            :label="translate('core.frontend.pages.settings.resources.wait_for_memory')"
-                            :disabled="form.processing"
-                        />
-                        <template v-if="!form.waitsForMemory">
-                            <p class="px-2 text-small text-tone-warn" role="status">
-                                {{ translate("core.frontend.pages.settings.resources.wait_for_memory_off") }}
-                            </p>
-                        </template>
-                        <SwitchLine
-                            v-model="form.waitsForProcessor"
-                            :label="translate('core.frontend.pages.settings.resources.wait_for_processor')"
-                            :disabled="form.processing"
-                        />
-                    </div>
                 </div>
-            </section>
-        </div>
+            </SettingsContent>
+            <SettingsItem
+                :title="translate('core.frontend.pages.settings.resources.wait_for_memory')"
+                :line="memoryNote"
+                data-resources-wait
+            >
+                <Toggle
+                    v-model="form.waitsForMemory"
+                    :label="translate('core.frontend.pages.settings.resources.wait_for_memory')"
+                    :disabled="form.processing"
+                />
+            </SettingsItem>
+            <SettingsItem :title="translate('core.frontend.pages.settings.resources.wait_for_processor')">
+                <Toggle
+                    v-model="form.waitsForProcessor"
+                    :label="translate('core.frontend.pages.settings.resources.wait_for_processor')"
+                    :disabled="form.processing"
+                />
+            </SettingsItem>
+        </SettingsSection>
         <template v-if="form.isDirty">
-            <div class="sticky bottom-0 order-last mt-auto border-t border-line bg-bg-2" data-resources-apply>
-                <div class="flex min-h-13 items-center gap-2 px-settings py-2 text-small text-text-2">
-                    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4.5 gap-y-0.5">
-                        <template v-if="restartsDocker">
-                            <span class="inline-flex items-center gap-1.5" data-resources-restart>
-                                <Icon name="refresh" :size="14" class="text-text-3" />
-                                {{ translate("core.frontend.pages.settings.resources.restart.note") }}
-                            </span>
-                            <span class="inline-flex items-center gap-1.5">
-                                <Icon name="agents" :size="14" class="text-text-3" />
-                                {{ translate("core.frontend.pages.settings.resources.restart.note_agents") }}
-                            </span>
-                        </template>
-                    </div>
+            <SettingsFooter data-resources-apply>
+                <template v-if="restartsDocker">
+                    <span class="inline-flex items-center gap-1.5" data-resources-restart>
+                        <Icon name="refresh" :size="14" class="text-text-3" />
+                        {{ translate("core.frontend.pages.settings.resources.restart.note") }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <Icon name="agents" :size="14" class="text-text-3" />
+                        {{ translate("core.frontend.pages.settings.resources.restart.note_agents") }}
+                    </span>
+                </template>
+                <template #actions>
                     <SecondaryButton size="small" :disabled="form.processing" @click="cancel">
                         {{ translate("core.frontend.words.cancel") }}
                     </SecondaryButton>
                     <PrimaryButton size="small" :disabled="form.processing" @click="applyChoices">
                         {{ translate("core.frontend.pages.settings.resources.apply") }}
                     </PrimaryButton>
-                </div>
-            </div>
+                </template>
+            </SettingsFooter>
         </template>
         <ResourceRestartDialog
             :open="isAsking"

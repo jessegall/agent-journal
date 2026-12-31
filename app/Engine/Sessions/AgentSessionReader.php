@@ -35,4 +35,13 @@ final readonly class AgentSessionReader implements Contracts\AgentSessionReader
 
         return $session->flatMap(static fn (AgentSession $kept): Option => Option::fromValue($kept->updated_at));
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function driversOf(Actor $agent): array
+    {
+        return AgentSession::query()->forActor($agent)->get()->pluck('driver')->values()->all();
+    }
 }

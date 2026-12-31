@@ -40,7 +40,7 @@ const tint = computed(() => {
 <template>
     <InitialsAvatar
         :initials="initialsOf(user.name)"
-        class="size-11 text-empty font-medium"
+        class="size-11 font-medium"
         :class="look"
         :style="tint"
         data-user-face

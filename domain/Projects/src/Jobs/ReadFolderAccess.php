@@ -19,6 +19,7 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FolderAccessGateway;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads what scripts/folder-access.sh on the server did with the folders that wait for access, and records it.
@@ -36,9 +37,12 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
 
         self::awaitAccessAgain($outcomes, $commands);
 
-        foreach (Project::query()->havingFoldersAwaitingAccess()->get()->load('foldersAwaitingAccess') as $project) {
-            self::recordOutcomesOf($project, $outcomes, $commands, $jobs);
-        }
+        ProjectStorage::queryUnder(Project::query())->folder()->waitingForAccess()
+            ->chunkById(100, static function (Collection $folders) use ($outcomes, $commands, $jobs): void {
+                foreach ($folders->groupBy('project_id') as $projectId => $storages) {
+                    self::recordOutcomesOf($projectId, $storages, $outcomes, $commands, $jobs);
+                }
+            });
     }
 
     /**
@@ -50,18 +54,18 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
             return;
         }
 
-        foreach (Project::query()->havingFolderStorages()->get()->load('folderStorages') as $project) {
-            $inspections = $project->folderStorages
-                ->filter(static fn (ProjectStorage $storage): bool => $outcomes->isUnconfirmed($storage->id))
-                ->reject(static fn (ProjectStorage $storage): bool => $storage->awaitsAccess())
-                ->map(self::confirmationOf(...))
-                ->values()
-                ->all();
+        foreach (array_chunk($outcomes->unconfirmedIds, 100) as $ids) {
+            $folders = ProjectStorage::queryUnder(Project::query())->folder()->whereKey($ids)->get();
 
-            if ($inspections !== []) {
-                $data = RecordStorageInspectionData::new($inspections);
+            foreach ($folders->groupBy('project_id') as $projectId => $storages) {
+                $inspections = $storages->reject(static fn (ProjectStorage $storage): bool => $storage->awaitsAccess())
+                    ->map(self::confirmationOf(...))->values()->all();
 
-                $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
+                if ($inspections !== []) {
+                    $data = RecordStorageInspectionData::new($inspections);
+
+                    $commands->dispatch(new RecordStorageInspectionCommand($projectId, $data));
+                }
             }
         }
     }
@@ -82,9 +86,17 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
     /**
      * Writes down what the server did with each waiting folder of the project, and checks each folder it gave once that
      * is written.
+     *
+     * @param  string  $projectId
+     * @param  Collection<int, ProjectStorage>  $storages
+     * @param  FolderAccessReading  $outcomes
+     * @param  CommandBus  $commands
+     * @param  Dispatcher  $jobs
+     * @return void
      */
     private static function recordOutcomesOf(
-        Project $project,
+        string $projectId,
+        Collection $storages,
         FolderAccessReading $outcomes,
         CommandBus $commands,
         Dispatcher $jobs,
@@ -92,7 +104,7 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
         $inspections = [];
         $given = [];
 
-        foreach ($project->foldersAwaitingAccess as $storage) {
+        foreach ($storages as $storage) {
             foreach ($outcomes->inspectionOf($storage) as $inspection) {
                 $inspections[] = $inspection;
             }
@@ -105,11 +117,11 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
         if ($inspections !== []) {
             $data = RecordStorageInspectionData::new($inspections);
 
-            $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
+            $commands->dispatch(new RecordStorageInspectionCommand($projectId, $data));
         }
 
         foreach ($given as $storage) {
-            $jobs->dispatch(new InspectFolder($project->id, $storage->id));
+            $jobs->dispatch(new InspectFolder($projectId, $storage->id));
         }
     }
 }

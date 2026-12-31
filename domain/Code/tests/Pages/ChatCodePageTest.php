@@ -7,9 +7,14 @@ namespace Domain\Code\Tests\Pages;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Tests\Support\OpensChatWindows;
+use Domain\Code\Commands\ChooseCodeChat\ChooseCodeChatCommand;
+use Domain\Code\Commands\CommentOnCode\CommentOnCodeCommand;
 use Domain\Code\Http\Pages\ChatCodePage;
 use Domain\Code\Jobs\ReadProjectFiles;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Contracts\ProjectFileReader;
 use Domain\Projects\Dto\FilesPlace;
@@ -29,6 +34,7 @@ use Tests\Support\EngineTestCase;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class ChatCodePageTest extends EngineTestCase
 {
+    use OpensChatWindows;
     use SeedsAgentProjects;
     use SeedsInbox;
     use SeedsNativeHosts;
@@ -48,6 +54,14 @@ final class ChatCodePageTest extends EngineTestCase
             ->where('place.address', route('code.chat', $chat->id))
             ->where('project.filesKey', $project->id)
             ->where('place.folders', [])
+            ->where('chatPlace.chosen.inboxId', $chat->id)
+            ->where('chatPlace.chosen.label', 'Talk')
+            ->where('chatPlace.chosen.agentName', $agent->name)
+            ->where('chatPlace.sendHref', ReaderActionAddress::of(
+                CommentOnCodeCommand::class,
+                $project->id,
+                ReaderActionAddress::QUIET,
+            ))
             ->etc());
     }
 
@@ -58,6 +72,7 @@ final class ChatCodePageTest extends EngineTestCase
         $agent = $this->agentWithProjects($project);
 
         $this->mountedRunOf($agent, 'claude');
+
         $this->giveCopies();
 
         $chat = $this->openInbox('Talk', [$user, $agent]);
@@ -86,6 +101,7 @@ final class ChatCodePageTest extends EngineTestCase
     public function test_a_chat_the_viewer_finds_nowhere_opens_no_files(): void
     {
         $this->actor();
+
         $this->giveCopies();
 
         Queue::fake([ReadProjectFiles::class]);
@@ -97,12 +113,61 @@ final class ChatCodePageTest extends EngineTestCase
         Queue::assertNotPushed(ReadProjectFiles::class);
     }
 
+    public function test_the_chat_it_was_opened_from_goes_with_it_until_another_is_chosen_there(): void
+    {
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agent = $this->agentWithProjects($project);
+
+        $this->mountedRunOf($agent, 'claude');
+
+        $opened = $this->openInbox('Talk', [$user, $agent]);
+        $other = $this->openInbox('Other', [$user]);
+        $choose = ReaderActionAddress::of(ChooseCodeChatCommand::class, $project->id);
+
+        $this->post($choose, ['inbox' => $other->id])->assertRedirect();
+
+        $this->get("/chats/{$opened->id}/code")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('chatPlace.chosen.inboxId', $opened->id)
+            ->where('chatPlace.newChatHref', route('chats.new'))
+            ->etc());
+
+        $this->get("/chats/{$opened->id}/code?chat=chosen")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('chatPlace.chosen.inboxId', $other->id)
+            ->where('place.address', route('code.chat', [$opened->id, 'chat' => 'chosen']))
+            ->where('place.backHref', route('chats.show', $opened->id))
+            ->etc());
+    }
+
+    public function test_the_editor_brings_a_conversation_only_when_the_tab_asks_and_reads_no_file_for_it(): void
+    {
+        $user = $this->actor();
+        $chat = $this->openInbox('Talk', [$user]);
+        $message = $this->domain(InboxesApi::class)->send($chat->id, 'Round this.');
+
+        Queue::fake([ReadProjectFiles::class]);
+
+        $this->get("/chats/{$chat->id}/code?files[]=a.ts")->assertInertia(
+            static fn (AssertableInertia $page) => $page->missing('openConversations')->etc(),
+        );
+
+        $read = $this->tabValues("openConversations.{$chat->id}");
+
+        $conversation = $read['props']['openConversations'][$chat->id];
+
+        $this->assertSame([$message->id], array_column($conversation['entries']['items'], 'id'));
+        $this->assertArrayNotHasKey('project', $read['props']);
+        $this->assertArrayNotHasKey('comments', $read['props']);
+
+        Queue::assertNotPushed(ReadProjectFiles::class);
+    }
+
     /**
      * Has each agent work in a copy of its project.
      */
     private function giveCopies(): void
     {
-        $this->app->instance(ProjectFileReader::class, new readonly class() implements ProjectFileReader
+        $this->app->instance(ProjectFileReader::class, new readonly class implements ProjectFileReader
         {
             #[Override]
             public function read(FilesPlace $place, ProjectQuestion $question): ProjectAnswer
@@ -115,6 +180,21 @@ final class ChatCodePageTest extends EngineTestCase
             {
                 return FilesPlace::ofProject($projectId);
             }
+
+            #[Override]
+            public function hasProgram(): bool
+            {
+                return false;
+            }
+
+            #[Override]
+            public function programSignals(): array
+            {
+                return [];
+            }
+
+            #[Override]
+            public function fetchProgramAgain(): void {}
 
             #[Override]
             public function copyOf(string $projectId, string $agentActorId): Option

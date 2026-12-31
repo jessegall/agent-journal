@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Jobs;
 
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Sessions\TurnLock;
@@ -26,22 +25,27 @@ final class StartForHeldNotices implements BusMessage, ShouldQueue
      */
     public function handle(
         KnownFrameReader $frames,
-        ActorResolver $actors,
         OwnerInboxReader $ownerInboxes,
         TurnLock $lock,
         Dispatcher $jobs,
     ): void {
-        $holderIds = $frames->allHoldersOf(HeldNoticesState::class);
+        foreach ($frames->batchesOf(HeldNoticesState::class) as $batch) {
+            $ready = [];
 
-        foreach ($frames->statesLikeEach($holderIds, HeldNoticesState::class) as $actorId => $states) {
-            $sources = array_merge(...array_map(self::startingSourcesOf(...), $states));
+            foreach ($batch as $actorId => $states) {
+                $sources = array_merge(...array_map(self::startingSourcesOf(...), $states));
 
-            if ($sources === [] || $lock->isTaken($actorId)) {
-                continue;
+                if ($sources === [] || $lock->isTaken($actorId)) {
+                    continue;
+                }
+
+                $ready[$actorId] = $sources[0];
             }
 
-            foreach ($ownerInboxes->inboxAwaiting($actors->actorOf($actorId)) as $inboxId) {
-                $jobs->dispatch(new StartWithNotice($actorId, $inboxId, $sources[0], isRetriedByRound: true));
+            $inboxes = $ownerInboxes->inboxesAwaiting(array_keys($ready));
+
+            foreach ($inboxes as $actorId => $inboxId) {
+                $jobs->dispatch(new StartWithNotice($actorId, $inboxId, $ready[$actorId], isRetriedByRound: true));
             }
         }
     }

@@ -42,6 +42,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> joinedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestShared(array<string, string> $companions)
  * @method static \App\Engine\Domains\ModelQuery<static> oldestWithUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyJoinedSecond()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -213,6 +214,32 @@ final class InboxMember extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the newest active inbox shared by each actor and its companion.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<string, string>  $companions
+     */
+    #[Scope]
+    protected function newestShared(Builder $query, array $companions): void
+    {
+        $query->select('inbox_members.*')
+            ->join('inboxes', 'inboxes.id', '=', 'inbox_members.inbox_id')
+            ->join('inbox_members as companions', 'companions.inbox_id', '=', 'inboxes.id')
+            ->where('inboxes.is_archived', false)
+            ->where(static function (Builder $pairs) use ($companions): void {
+                foreach ($companions as $actorId => $companionId) {
+                    $pairs->orWhere(static fn (Builder $pair): Builder => $pair
+                        ->where('inbox_members.actor_id', $actorId)
+                        ->where('companions.actor_id', $companionId));
+                }
+            })
+            ->distinct('inbox_members.actor_id')
+            ->orderBy('inbox_members.actor_id')
+            ->orderByDesc('inboxes.created_at')
+            ->orderByDesc('inboxes.id');
+    }
 
     /**
      * Limits the query to the members of the inbox.

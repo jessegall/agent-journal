@@ -31,6 +31,8 @@ final class EnrollMachineData extends CommandData
         public readonly string $door,
         #[Max(45)]
         public readonly string $caller,
+        #[IntegerType, Min(1), Max(2147483647)]
+        public readonly int $protocol = 1,
     ) {}
 
     /**

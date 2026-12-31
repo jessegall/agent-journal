@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
-import BreadcrumbBack from "@components/navigation/BreadcrumbBack.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import SectionNavigation from "@components/navigation/SectionNavigation.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
+import SettingsBack from "@components/settings/SettingsBack.vue";
 import HeaderSearch from "./partials/HeaderSearch.vue";
 import { provideSettingList } from "./partials/settingList";
 import SectionHeader from "./partials/SectionHeader.vue";
@@ -107,12 +107,11 @@ function clearSearch(): void {
                     :class="phoneShows === 'section' ? 'flex' : 'hidden'"
                 >
                     <template v-if="!isSearching">
-                        <div
-                            class="flex flex-none px-2.5 pt-1 @2xl/page:px-settings @2xl/page:pt-3"
+                        <SettingsBack
                             :class="{ '@2xl/page:hidden': !section.back }"
-                        >
-                            <BreadcrumbBack :label="phoneBack.label" :href="phoneBack.href" />
-                        </div>
+                            :label="phoneBack.label"
+                            :href="phoneBack.href"
+                        />
                         <template v-if="!section.isHeadless">
                             <SectionHeader
                                 v-bind="$attrs"

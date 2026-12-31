@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Keep numbers over time under names, and chart them.',
+    'domain.description' => 'Track values over time and show them in charts.',
     'domain.title' => 'Metrics',
 
     // ----------[ Chart ]----------
@@ -24,7 +24,7 @@ return [
     // ----------[ Empty Notice ]----------
 
     'empty_notice.title' => 'No metrics yet',
-    'empty_notice.text' => 'They fill in as agents save numbers.',
+    'empty_notice.text' => 'Metrics appear when agents save values.',
 
     // ----------[ Filters ]----------
 
@@ -45,21 +45,21 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete' => 'Delete metric',
-    'actions.delete_question' => 'Delete this metric and every number in it?',
+    'actions.delete_question' => 'Delete this metric and all its values?',
     'actions.deleted' => 'Metric deleted',
-    'actions.delete_number_question' => 'Delete this number?',
-    'actions.number_deleted' => 'Number deleted',
+    'actions.delete_number_question' => 'Delete this value?',
+    'actions.number_deleted' => 'Value deleted',
 
     // ----------[ Frontend ]----------
 
-    'frontend.record.numbers' => 'Numbers',
-    'frontend.record.empty' => 'No numbers yet',
-    'frontend.record.value' => 'Number',
-    'frontend.record.correct' => 'Correct :value',
-    'frontend.record.was' => 'Was :value · :by · :when',
+    'frontend.record.numbers' => 'Values',
+    'frontend.record.empty' => 'No data yet',
+    'frontend.record.value' => 'Value',
+    'frontend.record.correct' => 'Edit :value',
+    'frontend.record.was' => 'Previously :value · :by · :when',
     'frontend.record.save' => 'Save',
     'frontend.record.cancel' => 'Cancel',
-    'frontend.record.not_saved' => 'Not saved · check the number and try again',
+    'frontend.record.not_saved' => 'Couldn’t save. Check the value and try again.',
     'frontend.record.newer' => 'Newer',
     'frontend.record.older' => 'Older',
     'frontend.record.page' => 'Page :page of :pages',
@@ -67,7 +67,7 @@ return [
 
     // ----------[ Project Records ]----------
 
-    'project_records.question' => '{1} Move its metric to|[2,*] Move its :count metrics to',
+    'project_records.question' => '{1} Move metric to|[2,*] Move :count metrics to',
 
     // ----------[ Refused ]----------
 
@@ -76,9 +76,9 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.automatic_points_kept.description' => 'The newest numbers that feeds sent by themselves. Older ones are deleted, never what a user or an agent entered.',
-    'settings.automatic_points_kept.label' => 'Automatic numbers kept',
-    'settings.automatic_points_kept.unit' => 'numbers',
+    'settings.automatic_points_kept.description' => 'Older ones are deleted, except values entered by a user or an agent.',
+    'settings.automatic_points_kept.label' => 'Automatic values kept',
+    'settings.automatic_points_kept.unit' => 'values',
 
     // ----------[ Mcp ]----------
 

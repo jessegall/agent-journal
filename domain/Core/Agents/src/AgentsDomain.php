@@ -38,6 +38,11 @@ use App\Events\ActorRetired;
 use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Commands\NoteCameBack\NoteCameBackCommand;
+use Domain\Core\Agents\Commands\NoteDropOut\NoteDropOutCommand;
+use Domain\Core\Agents\Commands\RestartDroppedAgent\RestartDroppedAgentCommand;
+use Domain\Core\Agents\Commands\TellOfGivenUpAgent\TellOfGivenUpAgentCommand;
+use Domain\Core\Agents\Commands\TryRestartAgain\TryRestartAgainCommand;
 use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
 use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -46,7 +51,10 @@ use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
 use Domain\Core\Agents\Commands\ForceAgentCleanUp\ForceAgentCleanUpCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\InterruptQuietAgent\InterruptQuietAgentCommand;
+use Domain\Core\Agents\Commands\EndRecordShareWithAgent\EndRecordShareWithAgentCommand;
+use Domain\Core\Agents\Commands\HandOverRecordToAgent\HandOverRecordToAgentCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
+use Domain\Core\Agents\Commands\ShareRecordWithAgent\ShareRecordWithAgentCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\MoveBusyTurn\MoveBusyTurnCommand;
 use Domain\Core\Agents\Commands\NoteUntakenNews\NoteUntakenNewsCommand;
@@ -73,7 +81,13 @@ use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand;
+use Domain\Core\Agents\Commands\ConfirmAccount\ConfirmAccountCommand;
+use Domain\Core\Agents\Commands\ReturnToAccount\ReturnToAccountCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Commands\TakeChosenAccount\TakeChosenAccountCommand;
+use Domain\Core\Agents\Commands\StopStartedAgents\StopStartedAgentsCommand;
+use Domain\Core\Agents\Commands\NoteStoppedWith\NoteStoppedWithCommand;
+use Domain\Core\Agents\Commands\GoOnAfterStop\GoOnAfterStopCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
@@ -100,9 +114,11 @@ use Domain\Core\Agents\Jobs\InterruptQuietAgents;
 use Domain\Core\Agents\Jobs\LeftReadingCommandCleanup;
 use Domain\Core\Agents\Jobs\NotifyWorkProgress;
 use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
+use Domain\Core\Agents\Jobs\RestartDueAgents;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
 use Domain\Core\Agents\Jobs\SendSlowQuerySummary;
 use Domain\Core\Agents\Jobs\StartForHeldNotices;
+use Domain\Core\Agents\Jobs\WakeEndedWaits;
 use Domain\Core\Agents\Listeners\ShowHeldBackStarts;
 use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
@@ -111,11 +127,13 @@ use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Listeners\FollowCutOffTurn;
+use Domain\Core\Agents\Listeners\FollowDroppedOutRun;
 use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Listeners\ForgetRetiredAgent;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepRefusedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
+use Domain\Core\Agents\Listeners\StopStartedAgentsWithTurn;
 use Domain\Core\Agents\Listeners\KeepTextBeforeMessage;
 use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
@@ -154,7 +172,9 @@ use Domain\Core\Agents\Overview\AwaitedAnswerSection;
 use Domain\Core\Agents\Overview\ConversationOverviewSection;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\Overview\LastSaidSection;
+use Domain\Core\Agents\Overview\PlainLanguageSection;
 use Domain\Core\Agents\Overview\StartedAgentSection;
+use Domain\Core\Agents\Overview\StoppedAgentSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
@@ -187,6 +207,7 @@ use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentUsers;
 use Domain\Core\Agents\Support\AwaitedMessageSource;
+use Domain\Core\Agents\Support\UnansweredMessageSource;
 use Domain\Core\Agents\Support\CopySizeGauge;
 use Domain\Core\Agents\Support\NativeAgentRunner;
 use Domain\Core\Agents\Support\NativeParticipantSource;
@@ -227,9 +248,18 @@ use Override;
         InterruptQuietAgentCommand::class,
         MoveAgentsToAccountCommand::class,
         SwitchAgentAccountCommand::class,
+        TakeChosenAccountCommand::class,
+        StopStartedAgentsCommand::class,
+        NoteStoppedWithCommand::class,
+        GoOnAfterStopCommand::class,
+        ConfirmAccountCommand::class,
+        ReturnToAccountCommand::class,
         HoldAgentNoticeCommand::class,
         StartWithNoticeCommand::class,
         LinkAgentToRecordCommand::class,
+        ShareRecordWithAgentCommand::class,
+        HandOverRecordToAgentCommand::class,
+        EndRecordShareWithAgentCommand::class,
         WithdrawAgentNoticeCommand::class,
         RecordAgentStartCommand::class,
         FailLateStartCommand::class,
@@ -248,6 +278,11 @@ use Override;
         AwaitProcessCommand::class,
         StopAgentProcessesCommand::class,
         NoticeProcessLineCommand::class,
+        NoteDropOutCommand::class,
+        NoteCameBackCommand::class,
+        RestartDroppedAgentCommand::class,
+        TryRestartAgainCommand::class,
+        TellOfGivenUpAgentCommand::class,
     ],
     tools: [
         IndexAgentsTool::class,
@@ -310,11 +345,16 @@ use Override;
         SendSlowQuerySummary::class,
         FailEachLostStart::class,
         EndLateStarts::class,
+        WakeEndedWaits::class,
         StartForHeldNotices::class,
         RemoveFolderOfDeletedAccount::class,
         ResumeCutOffTurns::class,
+        RestartDueAgents::class,
+        UnansweredMessageSource::class,
         AssignedWorkSection::class,
+        PlainLanguageSection::class,
         StartedAgentSection::class,
+        StoppedAgentSection::class,
         ConversationOverviewSection::class,
         LastSaidSection::class,
         AwaitedAnswerSection::class,
@@ -400,18 +440,20 @@ final readonly class AgentsDomain implements Domain
                 KeepRefusedText::class,
                 KeepTextBeforePrompt::class,
                 RecordNativeAgentMessage::class,
+                FollowDroppedOutRun::class,
             ],
             DriverRunEnded::class => [
                 EndNativeAgent::class,
                 ForgetStoppedText::class,
                 FinishAbandonedStart::class,
                 CloseFinishedWork::class,
+                FollowDroppedOutRun::class,
             ],
             MessageRead::class => [RecordReceivedInstruction::class, AddReadChatToRun::class],
             MessageReopened::class => [AddReadChatToRun::class],
             MessageCreated::class => [RecordAssignmentMessage::class, KeepTextBeforeMessage::class],
             MessageRepeated::class => [WithdrawRepeatedText::class],
-            DriverRunStopRequested::class => [KeepStoppedText::class],
+            DriverRunStopRequested::class => [KeepStoppedText::class, StopStartedAgentsWithTurn::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
             DriverRunModelReported::class => [RecordRunModel::class],
             HealthAlertShown::class => [NoticeHealthAlert::class],

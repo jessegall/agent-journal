@@ -12,13 +12,12 @@ use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Contracts\ConversationChat;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
-use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Data\ChatIntegrationsData;
 use Domain\Integrations\Data\ChatRepositoryLineData;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -38,7 +37,7 @@ use Override;
 final readonly class ChatIntegrationsResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
-        private ChatRequest $request,
+        private ConversationChat $chat,
         private CurrentActor $current,
         private AgentsApi $agents,
         private InboxesApi $inboxes,
@@ -52,7 +51,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver, PlacedRes
     #[Override]
     public function place(): RecordReference
     {
-        return RecordReference::to(Inbox::class, $this->request->recordId());
+        return $this->chat->place();
     }
 
     /**
@@ -61,7 +60,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver, PlacedRes
     #[Override]
     public function resolve(): ChatIntegrationsData
     {
-        $chatId = $this->request->recordId();
+        $chatId = $this->chat->recordId();
         $viewer = $this->current->actor();
         $accounts = $this->accounts->accountsIn($chatId, $viewer);
 
@@ -114,7 +113,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver, PlacedRes
         $viewerId = $this->current->actor()->actorId();
 
         return $this->hasRequestFor($viewerId)
-            || $this->request->record()->ownerActorId->select($viewerId)->isDefined()
+            || $this->chat->record()->ownerActorId->select($viewerId)->isDefined()
             && IntegrationAccount::query()
                 ->forOwners([$viewerId])
                 ->withStatus(IntegrationAccountStatus::Waiting)
@@ -127,8 +126,8 @@ final readonly class ChatIntegrationsResolver implements PageResolver, PlacedRes
     private function hasRequestFor(string $userId): bool
     {
         return RepositoryRequest::query()
-            ->forChat($this->request->recordId())
-            ->ofAccountOwner($userId)
+            ->forChat($this->chat->recordId())
+            ->forAccountOwner($userId)
             ->waiting()
             ->exists();
     }

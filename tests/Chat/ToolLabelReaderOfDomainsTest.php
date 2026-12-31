@@ -13,13 +13,20 @@ use Tests\Support\EngineTestCase;
 final class ToolLabelReaderOfDomainsTest extends EngineTestCase
 {
     #[TestWith(['Bash', 'Ran'])]
-    #[TestWith(['apply_patch', 'Changed'])]
     #[TestWith(['Frobnicate', 'Frobnicate'])]
     #[TestWith(['mcp__journal__tasks_update', 'Updated'])]
     #[TestWith(['mcp__journal__memories_create', 'Created'])]
     public function test_a_tool_is_named_by_whoever_owns_it_or_else_by_its_name(string $tool, string $word): void
     {
         $this->assertStringContainsString($word, $this->domain(ToolLabelReader::class)->labelOf($tool));
+    }
+
+    public function test_a_tool_of_a_driver_is_named_in_the_words_of_the_driver(): void
+    {
+        $this->assertSame(
+            __('core.drivers.codex.account.tool_labels.apply_patch'),
+            $this->domain(ToolLabelReader::class)->labelOf('apply_patch'),
+        );
     }
 
     #[TestWith(['tasks_index', 'Listed tasks'])]

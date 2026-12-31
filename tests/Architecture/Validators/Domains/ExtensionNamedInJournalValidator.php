@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Domains\DomainFolder;
+use ArrayObject;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node\Name;
@@ -24,6 +25,51 @@ use Tests\Support\ScanCache\ParsedFile;
 final readonly class ExtensionNamedInJournalValidator extends CodeValidator
 {
     /**
+     * The characters a part of a class name or namespace is made of; no other text names a class.
+     */
+    private const string NAME_CHARACTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_';
+
+    /**
+     * The ways the example extensions are written: their package folder in kebab, snake and studly case.
+     *
+     * @var list<string>
+     */
+    private array $exampleNames;
+
+    /**
+     * Whether a class under each start of a name stands in an extension, asked once a run.
+     *
+     * @var ArrayObject<string, bool>
+     */
+    private ArrayObject $rootsFound;
+
+    /**
+     * @param  list<string>  $exampleFolders  the package folder of each example extension
+     */
+    public function __construct(array $exampleFolders)
+    {
+        $names = [];
+
+        foreach ($exampleFolders as $folder) {
+            $key = basename($folder);
+
+            array_push($names, $key, Str::snake(Str::studly($key)), Str::studly($key));
+        }
+
+        $this->exampleNames = array_values(array_unique($names));
+        $this->rootsFound = new ArrayObject();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return self::class.':'.implode(',', $this->exampleNames);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -31,7 +77,7 @@ final readonly class ExtensionNamedInJournalValidator extends CodeValidator
     {
         $relative = substr($file->path, strlen(base_path()) + 1);
         $faults = [];
-        $examples = self::exampleNames();
+        $named = [];
 
         $written = [
             ...NodeIndex::findInstanceOf($file->statements, Name::class),
@@ -41,10 +87,7 @@ final readonly class ExtensionNamedInJournalValidator extends CodeValidator
         foreach ($written as $node) {
             $text = $node instanceof String_ ? $node->value : $node->toString();
 
-            $isNamed = DomainFolder::isInExtension($text)
-                || array_any($examples, static fn (string $name): bool => str_contains($text, $name));
-
-            if ($isNamed) {
+            if ($named[$text] ??= $this->namesExtension($text)) {
                 $faults[] = "{$relative}:{$node->getStartLine()}\t{$text} names an extension";
             }
         }
@@ -53,21 +96,29 @@ final readonly class ExtensionNamedInJournalValidator extends CodeValidator
     }
 
     /**
-     * The ways the example extensions are written: their package folder in kebab, snake and studly case.
-     *
-     * @return list<string>
+     * Whether the text is a class or namespace of an extension, or writes the name of an example one.
      */
-    private static function exampleNames(): array
+    private function namesExtension(string $text): bool
     {
-        $names = [];
+        return $this->standsInExtension($text)
+            || array_any($this->exampleNames, static fn (string $name): bool => str_contains($text, $name));
+    }
 
-        foreach (ParsedFile::filesMatching(base_path('tests/Fixtures/Packages/*')) as $folder) {
-            $key = basename($folder);
+    /**
+     * Whether the text stands in an extension of several domains, which its first two parts alone decide.
+     */
+    private function standsInExtension(string $text): bool
+    {
+        $segments = explode('\\', trim($text, '\\'), 3);
 
-            array_push($names, $key, Str::snake(Str::studly($key)), Str::studly($key));
+        // A text that does not start as a namespace, such as a sentence, is no class, so nothing is loaded for it.
+        if ($segments[0] === '' || strspn($segments[0], self::NAME_CHARACTERS) !== strlen($segments[0])) {
+            return false;
         }
 
-        return $names;
+        $start = implode('\\', array_slice($segments, 0, 2));
+
+        return $this->rootsFound[$start] ??= DomainFolder::isInExtension($start);
     }
 
     /**

@@ -21,6 +21,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\NameStart;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -34,7 +35,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ThrowOnlyGuardScan extends CodeValidator
 {
-    private const string GUARD_NAME = '/^(require|ensure|check|guard|refuse)[A-Z]/';
+    private const array GUARD_VERBS = ['require', 'ensure', 'check', 'guard', 'refuse'];
 
     // ----------[ Rule ]----------
 
@@ -73,7 +74,7 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
     {
         $returnsVoid = $method->returnType instanceof Identifier && $method->returnType->toLowerString() === 'void';
         $body = $method->stmts ?? [];
-        $hasGuardName = self::regexMatch(self::GUARD_NAME, $method->name->toString()) === 1;
+        $hasGuardName = NameStart::isWordBefore($method->name->toString(), self::GUARD_VERBS);
 
         return $hasGuardName
             && $returnsVoid

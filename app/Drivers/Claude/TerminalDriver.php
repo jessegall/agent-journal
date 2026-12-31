@@ -104,7 +104,9 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     #[Override]
     public static function driverOn(AccountContract $account): Option
     {
-        return Option::when($account->isLocal, $account->provider->terminalDriver());
+        $signsInHere = $account->isLocal || $account->provider->signIn()->worksOnOtherMachines();
+
+        return Option::when($signsInHere, $account->provider->terminalDriver());
     }
 
     #[Override]
@@ -122,7 +124,7 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     #[Override]
     public static function signsInWithHeldAccounts(): bool
     {
-        return false;
+        return true;
     }
 
     #[Override]

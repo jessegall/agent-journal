@@ -20,6 +20,8 @@ use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Illuminate\Support\Carbon;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Exceptions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -71,6 +73,24 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
 
         $this->assertSame([], $removedWhileRunning);
         $this->assertSame(['container-1'], $docker->removedContainers);
+    }
+
+    public function test_a_container_that_cannot_be_counted_keeps_its_agent_and_stops_no_other_from_going_offline(): void
+    {
+        $docker = $this->seenDocker();
+
+        $this->agentWithContainer();
+        $this->startContainerOf($this->newActor()->actorId());
+
+        $docker->unansweringContainers = ['container-1'];
+
+        Exceptions::fake();
+
+        $this->travel(16)->minutes();
+        $this->app->make(SetStaleActorsOffline::class)();
+
+        $this->assertSame(['container-2'], $docker->removedContainers);
+        Exceptions::assertReported(ConnectionException::class);
     }
 
     public function test_a_command_that_never_told_of_its_end_keeps_no_agent_online(): void

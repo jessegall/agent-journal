@@ -91,7 +91,7 @@ function editFailedTool(): void {
             />
         </div>
         <div class="flex min-h-0 flex-1 flex-col @3xl:flex-row">
-            <section class="min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5" :class="imageClass">
+            <section class="min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5" scroll-region :class="imageClass">
                 <header class="flex flex-col gap-2">
                     <div class="-mx-2 flex items-center gap-3">
                         <div class="min-w-0 flex-1">

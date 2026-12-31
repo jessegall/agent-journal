@@ -74,6 +74,12 @@ final class CountWorkProvider extends ServiceProvider
     private const string FAILED_HOOK = 'played/hook-failed/';
 
     /**
+     * The address the played driver asks for at the end of its work, once for each event: the event, how many hooks it
+     * sent and how many programs they started.
+     */
+    private const string HOOK_PROGRAMS = 'played/hook-programs/';
+
+    /**
      * How an answer of a tool says that it is an error.
      */
     private const string ERROR_ANSWER = '/"isError":true|"error":\{"code"/';
@@ -114,7 +120,7 @@ final class CountWorkProvider extends ServiceProvider
             fn (BindAuthenticatedActorMiddleware $first): CommandCounter => new CommandCounter(
                 $first,
                 $this->counts,
-                $this->write(...),
+                $this->writeDown(...),
             ),
         );
     }
@@ -159,7 +165,7 @@ final class CountWorkProvider extends ServiceProvider
     {
         $events->listen(QueryExecuted::class, $this->countQuery(...));
         $events->listen('eloquent.retrieved: *', $this->countLoaded(...));
-        $events->listen('eloquent.saved: *', $this->countModel('models written', ...));
+        $events->listen('eloquent.saved: *', $this->countSaved(...));
         $events->listen('eloquent.deleted: *', $this->countModel('models deleted', ...));
     }
 
@@ -198,7 +204,7 @@ final class CountWorkProvider extends ServiceProvider
         // A worker is a command that never ends, so what it does counts for its jobs and not for itself.
         $events->listen(CommandFinished::class, function (CommandFinished $done): void {
             $this->counts->count('console commands', (string) $done->command);
-            $this->write();
+            $this->writeDown();
         });
     }
 
@@ -218,6 +224,12 @@ final class CountWorkProvider extends ServiceProvider
         });
 
         $events->listen(RequestHandled::class, function (RequestHandled $handled): void {
+            if (str_starts_with($handled->request->path(), self::HOOK_PROGRAMS)) {
+                $this->countPrograms(Str::after($handled->request->path(), self::HOOK_PROGRAMS));
+
+                return;
+            }
+
             $name = self::requestOf($handled->request);
 
             $this->counts->count('requests answered', $name);
@@ -228,6 +240,18 @@ final class CountWorkProvider extends ServiceProvider
         });
 
         $events->listen(RequestTerminated::class, fn () => $this->finish('after an answer'));
+    }
+
+    /**
+     * Counts the programs the hooks of a played agent started in its container. The request itself is none of the
+     * journal's work.
+     */
+    private function countPrograms(string $counted): void
+    {
+        [$event, $hooks, $programs] = [...explode('/', $counted), '0', '0'];
+
+        $this->counts->addCosts("hook {$event}", (int) $hooks, HeldCounts::PROGRAMS, (int) $programs);
+        $this->writeDown();
     }
 
     /**
@@ -306,7 +330,7 @@ final class CountWorkProvider extends ServiceProvider
         }
 
         if (microtime(true) - $this->writtenAt > self::KEPT_SECONDS) {
-            $this->write();
+            $this->writeDown();
         }
     }
 
@@ -352,6 +376,19 @@ final class CountWorkProvider extends ServiceProvider
     }
 
     /**
+     * Counts a record that was saved with a change; a save without one sends nothing to the database.
+     *
+     * @param  string  $event
+     * @param  array{Model}  $payload
+     */
+    private function countSaved(string $event, array $payload): void
+    {
+        if ($payload[0]->isDirty()) {
+            $this->countModel('models written', $event);
+        }
+    }
+
+    /**
      * Counts the model that an event of Eloquent names.
      *
      * @param  string  $kind
@@ -367,13 +404,21 @@ final class CountWorkProvider extends ServiceProvider
     {
         $this->counts->finish($name);
 
-        $this->write();
+        $this->writeDown();
+    }
+
+    /**
+     * Where the counts are added up, for a player that counts what only it can see.
+     */
+    public function counts(): WorkCounts
+    {
+        return $this->counts;
     }
 
     /**
      * Writes all counts down in one go.
      */
-    private function write(): void
+    public function writeDown(): void
     {
         $counts = $this->counts->take();
 

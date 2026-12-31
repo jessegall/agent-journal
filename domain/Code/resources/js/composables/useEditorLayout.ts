@@ -9,8 +9,8 @@ const STORAGE_KEY = "code-layout";
  * place that keeps it.
  */
 export function useEditorLayout(starts: PanelStart[]): { layout: ShallowRef<EditorLayout>; reset: () => void } {
-    const kept = readStoredJson("local", STORAGE_KEY, (decoded) => layoutFrom(decoded, starts));
-    const layout = shallowRef(kept ?? firstLayout(starts));
+    const kept = readStoredJson("local", STORAGE_KEY, (decoded) => layoutFrom(decoded, starts, window.innerWidth));
+    const layout = shallowRef(kept ?? firstLayout(starts, window.innerWidth));
 
     watch(layout, (changed) => keepStoredJson("local", STORAGE_KEY, changed));
 

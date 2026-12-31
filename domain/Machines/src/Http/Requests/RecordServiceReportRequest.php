@@ -78,6 +78,7 @@ final class RecordServiceReportRequest extends ConnectionServiceRequest
             'diskBytes' => $this->input('disk_bytes'),
             'door' => $this->input('door'),
             'caller' => $this->input('caller'),
+            'protocol' => $this->input('protocol', 1),
         ]);
     }
 
@@ -104,6 +105,7 @@ final class RecordServiceReportRequest extends ConnectionServiceRequest
             'clock' => $this->input('hello.clock'),
             'attended' => $this->input('hello.attended'),
             'byItself' => $this->input('hello.by_itself'),
+            'heardAt' => $this->input('heard_at'),
         ]);
     }
 
@@ -129,6 +131,8 @@ final class RecordServiceReportRequest extends ConnectionServiceRequest
             'docker' => $this->input('event.docker'),
             'freeMemoryBytes' => $this->input('event.free_memory_bytes', 0),
             'freeDiskBytes' => $this->input('event.free_disk_bytes', 0),
+            'at' => $this->input('event.at'),
+            'heardAt' => $this->input('heard_at'),
         ]);
     }
 }

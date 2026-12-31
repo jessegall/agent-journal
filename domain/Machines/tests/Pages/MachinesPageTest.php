@@ -14,6 +14,7 @@ use Domain\Machines\Http\Pages\MachinesPage;
 use Domain\Machines\Jobs\FetchProgram;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineLineRequest;
+use Domain\Machines\Models\MachineLogLine;
 use Domain\Machines\Models\MachineProgram;
 use Domain\Machines\Support\ConnectDoors;
 use Domain\Machines\Support\MachineNetwork;
@@ -272,6 +273,26 @@ final class MachinesPageTest extends EngineTestCase
         $this->app->forgetScopedInstances();
 
         $this->assertContains('machines.internet', $keys());
+    }
+
+    public function test_an_owner_finds_every_setting_and_the_switch_of_machines_here_and_nobody_else_does(): void
+    {
+        $this->actingOwner();
+
+        $page = $this->get('/settings/machines');
+
+        $this->assertContains(MachineLogLine::KEPT, array_column($page->inertiaProps('section')['settings'], 'key'));
+        $this->assertTrue($page->inertiaProps('domainSwitch')['isOn']);
+        $this->assertSame('pages/settings/partials/DomainSwitch', $page->inertiaProps('sectionFooterComponent')['path']);
+
+        $this->app->forgetScopedInstances();
+        $this->actor();
+
+        $this->get('/settings/machines')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('section.settings', [])
+            ->where('domainSwitch', null)
+            ->where('sectionFooterComponent', null)
+            ->etc());
     }
 
     #[TestWith([MachineNetwork::SETTING, 'network', 'off'])]

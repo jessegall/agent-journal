@@ -69,11 +69,7 @@ final readonly class AgentSwitchReader implements Contracts\AgentSwitchReader
             $choices[] = ReaderChoiceData::ofAction($action, $isOn === $agent->hearsJournalErrors);
         }
 
-        return ReaderSettingData::from([
-            'title' => __('agents.switches.errors'),
-            'choices' => $choices,
-            'isSwitch' => true,
-        ]);
+        return ReaderSettingData::switchOf(__('agents.switches.errors'), $choices);
     }
 
     /**

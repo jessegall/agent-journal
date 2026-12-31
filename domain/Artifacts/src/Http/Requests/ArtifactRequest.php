@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Http\Requests;
 use App\Engine\Options\Option;
 use App\Http\Requests\OptionalInput;
 use App\Http\Requests\RecordRequest;
+use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
@@ -89,6 +90,14 @@ class ArtifactRequest extends RecordRequest
     public function screenNumber(): int
     {
         return max(1, $this->integer('screen', 1));
+    }
+
+    /**
+     * Whether the artifact of the address is a design system.
+     */
+    public function isSystem(): bool
+    {
+        return $this->record()->type->is(ArtifactType::System);
     }
 
     /**

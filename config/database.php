@@ -109,11 +109,8 @@ return [
         | Engine Connection
         |--------------------------------------------------------------------------
         |
-        | The engine's own connection: one PostgreSQL session holds the
-        | engine's advisory lock and runs its writes for the life of the
-        | process, and it never reconnects. It must reach PostgreSQL directly
-        | or through a session-pinned proxy; a transaction-pooling proxy
-        | breaks the lock.
+        | The connection of journal:engine alone: it listens on it, so it must
+        | reach PostgreSQL directly or through a session-pinned proxy.
         |
         */
 

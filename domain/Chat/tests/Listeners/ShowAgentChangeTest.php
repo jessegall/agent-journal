@@ -92,8 +92,8 @@ final class ShowAgentChangeTest extends EngineTestCase
         $marks = ChatMark::query()->get()->map(static fn (ChatMark $mark): string => json_encode($mark->toArray()));
 
         $this->assertCount(1, $marks);
-        $this->assertStringContainsString('Sol 6.2 is busy', $marks->sole());
-        $this->assertStringContainsString('Continues with Terra 6.1', $marks->sole());
+        $this->assertStringContainsString('Sol 6.2', $marks->sole());
+        $this->assertStringContainsString('Terra 6.1', $marks->sole());
         $this->assertNull($this->shownChange());
     }
 

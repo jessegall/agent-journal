@@ -28,4 +28,37 @@ final class ExtensionStepData extends JournalData
         public readonly Option $note = new None(),
         public readonly Option $took = new None(),
     ) {}
+
+    /**
+     * The step where it stands now, with how long it took once it is done.
+     *
+     * @param  string  $name
+     * @param  ExtensionStepState  $state
+     * @param  Option<string>  $took
+     * @return self
+     */
+    public static function at(string $name, ExtensionStepState $state, Option $took = new None()): self
+    {
+        return self::from([
+            'name' => $name,
+            'state' => $state,
+            'took' => $took,
+        ]);
+    }
+
+    /**
+     * The step it failed at, with why.
+     *
+     * @param  string  $name
+     * @param  Option<string>  $note
+     * @return self
+     */
+    public static function failedAt(string $name, Option $note = new None()): self
+    {
+        return self::from([
+            'name' => $name,
+            'state' => ExtensionStepState::Failed,
+            'note' => $note,
+        ]);
+    }
 }

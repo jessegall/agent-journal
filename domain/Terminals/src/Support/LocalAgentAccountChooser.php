@@ -140,7 +140,7 @@ final readonly class LocalAgentAccountChooser
      * @param  AccountProvider  $provider
      * @return list<AccountContract>
      */
-    private function heldSigningIn(string $ownerId, AccountProvider $provider): array
+    public function heldSigningIn(string $ownerId, AccountProvider $provider): array
     {
         return $this->accounts->findMany(AccountFilters::offeredTo($provider, $ownerId))
             ->filter($this->signsInAnywhere(?, $provider))

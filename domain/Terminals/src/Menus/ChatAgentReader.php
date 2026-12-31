@@ -63,6 +63,16 @@ final readonly class ChatAgentReader
     }
 
     /**
+     * What was chosen last for the agent, which it may still have to start again for.
+     */
+    public function chosenOf(AgentContract $agent): StartSelection
+    {
+        return $agent->nextChoice
+            ->map(StartSelection::ofChoice(...))
+            ->getOrCall(fn (): StartSelection => $this->selectionOf($agent));
+    }
+
+    /**
      * What each agent runs on, by the same keys as the agents.
      *
      * @param  array<string, AgentContract>  $agents

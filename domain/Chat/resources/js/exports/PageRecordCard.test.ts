@@ -33,7 +33,7 @@ const card: RecordCardData = {
     label: "Question 3",
     title: "Release it?",
     icon: "speech",
-    badge: { label: "Open", tone: "waiting" },
+    badge: { label: "Open", tone: "waiting", href: null },
     status: "waiting",
     href: "/questions/3",
     body: { owner: "Questions", path: "exports/QuestionCardBody" },

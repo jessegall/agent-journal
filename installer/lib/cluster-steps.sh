@@ -165,6 +165,9 @@ keep_cluster_installation() {
         keep_warning "$(print_text install.no_updater folder "$folder")"
     (cd "$folder" && make_agent_images > /dev/null 2>&1) || fail "$(print_text install.cluster_agent_images_failed)"
     (cd "$folder" && build_agent_images > /dev/null 2>&1) || :
+    mkdir -p "$folder/storage/installation/reports"
+    write_status "$folder/storage/installation/reports" "$(read_value "$install" commit)" \
+        "$(read_value "$install" commit)" no updated "" "" "" "$(date +%s)" "" yes
 }
 
 print_cluster_folder() {

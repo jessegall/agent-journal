@@ -280,9 +280,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      */
     public function createSuccessor(ProjectPlugin $choice, string $actorId): self
     {
-        if (! $this->state->isEnded()) {
-            throw PluginRefused::runNotEnded();
-        }
+        $this->assertEnded();
 
         $run = new self();
 
@@ -366,6 +364,16 @@ final class PluginCheckRun extends ChildModel implements Prunable
         return $this->stage
             ->filter(fn (): bool => $this->state->is(CheckRunState::Running))
             ->map(fn (ScanStage $stage): string => $stage->label($this->stage_percentage));
+    }
+
+    /**
+     * How many files the run judges, as a page says it; none before its files are known.
+     *
+     * @return Option<string>
+     */
+    public function filesLabel(): Option
+    {
+        return Option::when($this->files_total > 0, fn (): string => $this->reach->filesLabel($this->files_total));
     }
 
     /**
@@ -674,6 +682,18 @@ final class PluginCheckRun extends ChildModel implements Prunable
     public function asResource(): PluginCheckRunResource
     {
         return PluginCheckRunResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a run that has not ended yet.
+     */
+    private function assertEnded(): void
+    {
+        if (! $this->state->isEnded()) {
+            throw PluginRefused::runNotEnded();
+        }
     }
 
     // ----------[ Internals ]----------

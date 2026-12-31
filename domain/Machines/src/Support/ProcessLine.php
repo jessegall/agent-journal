@@ -161,6 +161,8 @@ final readonly class ProcessLine
         $program = ProgramTextsData::from($this->files->json(base_path(self::TEXTS)));
 
         return array_map(escapeshellarg(...), [
+            '@ASK_ATTENDED@' => $program->askAttended,
+            '@ASK_BY_ITSELF@' => $program->askByItself,
             '@ASK_LOGIN@' => $program->askLogin,
             '@OTHER_JOURNAL@' => $program->otherJournal,
             '@INVALID@' => $program->invalid,
@@ -170,6 +172,7 @@ final readonly class ProcessLine
             '@KEEP_OPEN@' => $program->keepOpen,
             '@STARTED@' => $program->started,
             '@STARTED_LINE@' => __('machines.script_starts_at_login'),
+            '@START_AGAIN@' => __('machines.script_start_again'),
             '@LINE_EXPIRED@' => $program->lineExpired,
             '@UNREACHABLE_AGAIN@' => $program->unreachable,
             '@CLOCK_WRONG@' => $program->clockWrong,

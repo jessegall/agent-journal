@@ -20,6 +20,8 @@ import type { MetricData, MetricNumberData, MetricNumbersData } from "@/generate
 
 const props = defineProps<{
     metric: MetricData;
+    line: string;
+    chart: string | null;
     numbers: MetricNumbersData;
 }>();
 
@@ -66,7 +68,7 @@ function save(number: MetricNumberData): void {
 </script>
 
 <template>
-    <article class="@container/metric flex min-w-0 flex-col gap-4 overflow-y-auto p-4" data-metric>
+    <article class="@container/metric flex min-w-0 flex-col gap-4 overflow-y-auto p-4" scroll-region data-metric>
         <Link :href="index().url" class="text-small text-text-3 @2xl/page:hidden">
             ‹ {{ translate("metrics.frontend.record.back") }}
         </Link>
@@ -74,13 +76,13 @@ function save(number: MetricNumberData): void {
         <header class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
                 <h1 class="m-0 text-[17px] font-medium break-words text-text">{{ metric.name }}</h1>
-                <p class="m-0 text-small text-text-3">{{ metric.line }}</p>
+                <p class="m-0 text-small text-text-3">{{ line }}</p>
             </div>
             <PageActionButton :action="metric.delete" is-outlined />
         </header>
 
-        <template v-if="metric.chart">
-            <LiveChartCard :key="metric.chart" :code="metric.chart" />
+        <template v-if="chart">
+            <LiveChartCard :key="chart" :code="chart" />
         </template>
 
         <section :aria-label="translate('metrics.frontend.record.numbers')">

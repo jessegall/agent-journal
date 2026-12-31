@@ -43,6 +43,18 @@ final readonly class ToolMarkReader
 
     public const string COMPACT = 'compact';
 
+    public const string COMPACTING = 'compacting';
+
+    /**
+     * The line of a compaction that went on below it, or never came to its end.
+     */
+    public const string COMPACTION_LEFT = 'compaction_left';
+
+    /**
+     * The marks that stand across the conversation.
+     */
+    public const array BOUNDARIES = [self::COMPACT, self::COMPACTING, self::COMPACTION_LEFT];
+
     public const string DONE = 'done';
 
     public const string STOPPED = 'stopped';
@@ -109,7 +121,15 @@ final readonly class ToolMarkReader
     public function isBoundary(ChatMarkResource $mark): bool
     {
         return $mark->owner->select(ChatDomain::class)->isDefined()
-            && $mark->markKey->select(self::COMPACT)->isDefined();
+            && $mark->markKey->filter(static fn (string $key): bool => in_array($key, self::BOUNDARIES, true))->isDefined();
+    }
+
+    /**
+     * Whether the mark is the line of a compaction that goes on.
+     */
+    public function isRunning(ChatMarkResource $mark): bool
+    {
+        return $this->isBoundary($mark) && $mark->markKey->select(self::COMPACTING)->isDefined();
     }
 
     /**

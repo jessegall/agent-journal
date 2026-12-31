@@ -17,11 +17,11 @@ config="$folder/server/chats/run2"
 export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_ORIGIN_FILE JOURNAL_TOKEN REFUSAL SEEN
 # The user's own ways to sign in, one of which would win over the token.
 ANTHROPIC_API_KEY=key-of-the-user
-SUBAGENT_LOGIN_KEY=left-by-another
-SUBAGENT_LOGIN=left-by-another
-export ANTHROPIC_API_KEY SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
+AGENT_LOGIN_KEY=left-by-another
+AGENT_LOGIN=left-by-another
+export ANTHROPIC_API_KEY AGENT_LOGIN_KEY AGENT_LOGIN
 
-mkdir -p "$JOURNAL_BUNDLE/lib" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config" "$JOURNAL_PROJECT_ROOT"
+mkdir -p "$JOURNAL_BUNDLE/lib/wake" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config" "$JOURNAL_PROJECT_ROOT"
 printf '%s\n' "$3" > "$JOURNAL_ORIGIN_FILE"
 printf '{"oauthAccount":{"emailAddress":"ada@example.com"},"projects":{}}\n' > "$config/.claude.json"
 : > "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
@@ -32,6 +32,7 @@ printf 'Count twice.\n' > "$JOURNAL_PROJECT_ROOT/CLAUDE.md"
 cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
 cp "$root/domain/Terminals/resources/terminal/lib/session-folder.sh" "$JOURNAL_BUNDLE/lib/"
 cp "$root/resources/terminal-drivers/claude/lib/claude-settings.sh" "$JOURNAL_BUNDLE/lib/"
+cp "$root/resources/terminal-drivers/claude/lib/wake/claude.sh" "$JOURNAL_BUNDLE/lib/wake/"
 
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
 printf 'the work' > "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
@@ -46,7 +47,7 @@ cat > "$folder/tools/claude" <<'MOCK'
 token=
 [ -z "${CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR:-}" ] || token=$(cat <&"$CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR")
 {
-    printf 'prompt=%s\n' "$(cat)"
+    printf 'prompt=%s\n' "$(head -n 1 | jq -r '.message.content')"
     printf 'token=%s\n' "$token"
     printf 'login folder=%s\n' "${CLAUDE_SECURESTORAGE_CONFIG_DIR-of the chat}"
     printf 'own key=%s\n' "${ANTHROPIC_API_KEY:-}"

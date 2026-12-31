@@ -17,6 +17,7 @@ use Domain\Plugins\Dto\FindingFile;
 use Domain\Plugins\Dto\FindingFilter;
 use Domain\Plugins\Dto\FindingStep;
 use Domain\Plugins\Dto\RuleBook;
+use Domain\Plugins\Dto\RuleDescription;
 use Domain\Plugins\Dto\RuleSkill;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -67,7 +68,9 @@ final readonly class FindingListReader
             'count' => $sum->findings,
             'total' => $run->findings_count,
             'filter' => FindingFilterData::from($filter),
-            'rule' => $filter->onlyRule()->map($this->ruleOf($run, $filter, ?, $book)),
+            'rule' => $filter->onlyRule()
+                ->map($book->ruleOf(...))
+                ->map($this->ruleDataOf($run, $filter, ?)),
             'files' => $this->lines->filesOf($run, $files, $book),
             'fileCount' => $sum->files,
             'folders' => $this->lines->folderGroups($this->findings->byFolder($run, $filter)),
@@ -175,7 +178,7 @@ final readonly class FindingListReader
             'line' => $finding->line,
             'isNew' => $finding->is_new === true,
             'text' => $finding->text,
-            'rule' => $this->ruleOf($run, $filter, $finding->rule, $book),
+            'rule' => $this->ruleDataOf($run, $filter, $book->ruleOf($finding->rule)),
             'position' => $step->position,
             'count' => $step->count,
             'previousId' => $step->previousId,
@@ -209,14 +212,13 @@ final readonly class FindingListReader
     /**
      * The rule with what the filter leaves of it.
      */
-    private function ruleOf(PluginCheckRun $run, FindingFilter $filter, string $code, RuleBook $book): FindingRuleData
+    private function ruleDataOf(PluginCheckRun $run, FindingFilter $filter, RuleDescription $rule): FindingRuleData
     {
-        $rule = $book->ruleOf($code);
-        $ofRule = $filter->withRule($code);
+        $ofRule = $filter->withRule($rule->code);
         $sum = $this->findings->sumOf($run, $ofRule);
 
         return FindingRuleData::from([
-            'code' => $code,
+            'code' => $rule->code,
             'name' => $rule->name,
             'meaning' => $rule->meaning,
             'repair' => $rule->repair,
@@ -226,7 +228,7 @@ final readonly class FindingListReader
             'count' => $sum->findings,
             'files' => $sum->files,
             'new' => $sum->new,
-            'gone' => $this->lines->goneFor($run, $ofRule)->map(static fn (array $gone): int => $gone[$code] ?? 0),
+            'gone' => FindingLineBuilder::goneOf($rule->code, $this->lines->goneFor($run, $ofRule)),
         ]);
     }
 

@@ -6,35 +6,36 @@ namespace Domain\Core\Agents\Turns;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\AccountChooser;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
-use Domain\Core\Agents\Contracts\AgentChoiceSource;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\AccountlessAgentMover;
 use Domain\Core\Agents\Support\AgentAccountAccess;
+use Domain\Core\Agents\Support\OtherDriverChoices;
 
 /**
- * Moves an agent whose account has no usage left before its next turn: to another account of the same driver, or else to
- * another driver of its choice.
+ * Moves an agent before its next turn: from a deleted account to another of its provider, and from a used up one to
+ * another account of the same driver, or else to another driver of its choice.
  */
 final readonly class UsedUpAccountSwitcher
 {
     public function __construct(
         private AgentAccountAccess $access,
         private AccountChooser $chooser,
-        private Journal $journal,
+        private OtherDriverChoices $choicesElsewhere,
+        private AccountlessAgentMover $mover,
         private CommandBus $commands,
         private CurrentActor $current,
     ) {}
 
     /**
-     * Switches the agent when its account is used up and another has usage left; an agent whose account or model a user
-     * picked by hand stays.
+     * Switches the agent when its account is gone or used up and another can take it; an agent whose account or model
+     * a user picked by hand stays on one that is used up.
      *
      * @param  string  $agentId
      * @return void
@@ -42,14 +43,14 @@ final readonly class UsedUpAccountSwitcher
     public function switchWhenUsedUp(string $agentId): void
     {
         $agent = Agent::query()->findOrFail($agentId);
-        $account = $agent->presentAccount()->getOrThrow(AccountRefused::deleted());
+        $account = $agent->presentAccount()->getOrCall(fn (): Account => $this->accountAfterMove($agent));
 
         if ($agent->is_choice_by_hand || $this->chooser->hasUsageLeft($account->asResource())) {
             return;
         }
 
         $own = new AgentChoice($account->provider, $agent->model->key(), $agent->effort->key());
-        $choices = [$own, ...$this->otherChoicesOf($agent)];
+        $choices = [$own, ...$this->choicesElsewhere->besides($agent->actorId(), $account->provider)];
 
         foreach ($choices as $choice) {
             foreach ($this->freeAccountOf($agent, $choice) as $free) {
@@ -64,22 +65,17 @@ final readonly class UsedUpAccountSwitcher
     }
 
     /**
-     * The choices for the other drivers that the agent may take.
-     *
-     * @param  Agent  $agent
-     * @return list<AgentChoice>
+     * The account the agent without one went to; refused while no account of its provider can take it.
      */
-    private function otherChoicesOf(Agent $agent): array
+    private function accountAfterMove(Agent $agent): Account
     {
-        foreach ($this->journal->extensions()->implementing(AgentChoiceSource::class)->make() as $source) {
-            foreach ($source->choiceOf($agent->actorId()) as $choice) {
-                $provider = $agent->account->provider;
+        $provider = $agent->driver::provider();
 
-                return $choice->besides($provider);
-            }
-        }
+        $this->mover->moveTo(new $provider());
 
-        return [];
+        $agent->refresh();
+
+        return $agent->presentAccount()->getOrThrow(AccountRefused::deleted());
     }
 
     /**

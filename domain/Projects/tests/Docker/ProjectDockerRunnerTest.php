@@ -5,10 +5,17 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Docker;
 
 use App\Drivers\DockerDriverLauncher;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Projects\Contracts\ScratchVolumeResolver;
+use App\Engine\Projects\WorkingFolderReader;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
+use Domain\Projects\Enums\CheckoutRole;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
@@ -18,6 +25,7 @@ use Override;
 use Psr\Log\LoggerInterface;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ProjectDockerRunner::class)]
@@ -51,7 +59,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(0, $this->dockerStores()->count());
     }
 
-    public function test_an_agent_that_may_not_use_docker_gets_none_and_the_system_log_says_why(): void
+    public function test_an_agent_that_may_not_use_docker_gets_none_and_nothing_is_noted(): void
     {
         $agent = $this->dockerWriter();
 
@@ -65,8 +73,26 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertTrue($this->runner()->folderFor($this->startOf($agent))->isEmpty());
         $this->assertSame([], $this->runner()->extend($container, $this->startOf($agent))->mounts);
 
+        $log->shouldNotHaveReceived('info');
+    }
+
+    public function test_an_agent_that_starts_before_its_copy_is_ready_is_noted_with_the_copys_status(): void
+    {
+        $agent = $this->agentActor();
+        $projectId = $this->readyProject()->id;
+        $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
+
+        $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($projectId, $data)));
+
+        $container = new ContainerStart(image: 'agent', name: 'agent', command: []);
+        $log = Mockery::spy(LoggerInterface::class);
+
+        $this->app->instance(LoggerInterface::class, $log);
+
+        $this->runner()->extend($container, $this->startOf($agent));
+
         $log->shouldHaveReceived('info')
-            ->with(Mockery::type('string'), ['actor' => $agent->actorId(), 'checkoutStatus' => 'ready']);
+            ->with(Mockery::type('string'), ['actor' => $agent->actorId(), 'checkoutStatus' => 'preparing']);
     }
 
     public function test_the_container_that_starts_holds_the_store_until_it_is_removed(): void
@@ -134,6 +160,41 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->assertTrue($docker->inspectNamed($daemonStart->name)->isEmpty());
         $this->assertSame(0, $this->dockerStores()->heldBy($agentId)->count());
+    }
+
+    public function test_the_docker_of_an_agents_own_copy_has_that_agents_scratch_folder(): void
+    {
+        $agent = $this->copyWriter($this->readyProject());
+        $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
+
+        $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');
+
+        $this->assertEquals([$this->scratchOf($agent)], $this->scratchMountsIn($daemonStart));
+    }
+
+    public function test_the_docker_of_the_project_folder_has_no_scratch_folder(): void
+    {
+        $agent = $this->dockerWriter();
+        $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
+
+        $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');
+
+        $this->assertSame([], $this->scratchMountsIn($daemonStart));
+        $this->assertContainsEquals(Mount::writable('/projects/atlas', '/projects/current'), $daemonStart->mounts);
+    }
+
+    #[WritesRecords('only a delegation starts a checkout that reads')]
+    public function test_an_agent_that_only_reads_gets_no_docker(): void
+    {
+        $agent = $this->dockerWriter();
+
+        $this->checkoutOf($agent)->forceFill(['role' => CheckoutRole::Reader])->save();
+
+        $this->assertTrue($this->runner()->folderFor($this->startOf($agent))->isEmpty());
     }
 
     public function test_a_terminal_of_the_writer_gets_its_folders_docker_and_lets_it_go_when_it_closes(): void
@@ -333,34 +394,33 @@ final class ProjectDockerRunnerTest extends EngineTestCase
     }
 
     /**
-     * @param  SeenDocker  $docker
-     * @param  string  $prefix
-     * @return ContainerStart
-     */
-    private function startedNamed(SeenDocker $docker, string $prefix): ContainerStart
-    {
-        $starts = $this->startsNamed($docker, $prefix);
-
-        return $starts[array_key_last($starts)];
-    }
-
-    /**
-     * @param  SeenDocker  $docker
-     * @param  string  $prefix
-     * @return array<int, ContainerStart>
-     */
-    private function startsNamed(SeenDocker $docker, string $prefix): array
-    {
-        $isNamed = static fn (ContainerStart $start): bool => str_starts_with($start->name, $prefix);
-
-        return array_filter($docker->startedContainers, $isNamed);
-    }
-
-    /**
      * @return ProjectDockerRunner
      */
     private function runner(): ProjectDockerRunner
     {
         return $this->app->make(ProjectDockerRunner::class);
+    }
+
+    /**
+     * The mount of the agent's scratch folder, as its own container has it.
+     */
+    private function scratchOf(Actor $agent): Mount
+    {
+        $volume = $this->app->make(ScratchVolumeResolver::class)->volumeOf($agent->actorId());
+
+        return Mount::writable($volume, WorkingFolderReader::SCRATCH_FOLDER);
+    }
+
+    /**
+     * The mounts of a container that stand at the path of a scratch folder.
+     *
+     * @param  ContainerStart  $start
+     * @return list<Mount>
+     */
+    private function scratchMountsIn(ContainerStart $start): array
+    {
+        $isScratch = static fn (Mount $mount): bool => $mount->target === WorkingFolderReader::SCRATCH_FOLDER;
+
+        return array_values(array_filter($start->mounts, $isScratch));
     }
 }

@@ -1,4 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, CreationOptionData, DialogReferenceData, PageComponentData, SettingData, DriverMarkData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, CreationOptionData, DialogReferenceData, PageComponentData, SettingData, DriverMarkData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListFactsData, ListItemGroupData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results: ListResultsData,
@@ -201,6 +201,7 @@ readonly subjectId: string,
 readonly value: string | null,
 readonly opensAt: undefined | null,
 readonly needsUser: boolean,
+readonly inboxId: string | null,
 };
 export type ProjectTasksPage = {
 results: ListResultsData,
@@ -288,7 +289,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type TaskLogResource = {
 readonly id: string,
@@ -309,7 +312,6 @@ export type TaskNews = 'given' | 'work_over' | 'moved' | 'opened' | 'next' | 'st
 export type TaskPanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
-readonly settings: PanelItemSettingData[],
 readonly number: number | null,
 readonly mark: PanelItemMarkData | null,
 readonly aside: string | null,
@@ -318,6 +320,7 @@ readonly version: string | null,
 readonly hasEnded: boolean,
 readonly noteTime: string | null,
 readonly focus: PanelItemFocusData | null,
+readonly lineHref: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -336,7 +339,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type TaskPlace = 'project' | 'outside' | 'unknown';
 export type TaskPriority = 10 | 20 | 30 | 40;
@@ -446,11 +451,19 @@ readonly address: string | null,
 readonly waitId: string | null,
 readonly userStep: TaskUserStep | null,
 };
+export type TaskWaitRecord = {
+readonly type: string,
+readonly isMet: boolean,
+readonly needsUser: boolean,
+readonly recordId: string | null,
+readonly until: string | null,
+};
 export type TaskWaitResource = {
 readonly id: string,
 readonly taskId: string,
 readonly subjectId: string,
 readonly actorId: string,
+readonly inboxId: string | null,
 readonly type: string,
 readonly value: string | null,
 readonly isMet: boolean,
@@ -467,6 +480,7 @@ readonly overLine: string,
 readonly isOver: boolean,
 readonly address: string | null,
 readonly userStep: TaskUserStep | null,
+readonly inboxId: string | null,
 };
 export type TasksIndexPage = {
 results: ListResultsData,

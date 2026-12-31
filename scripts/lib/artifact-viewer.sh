@@ -16,7 +16,7 @@ prepare_viewer_files() {
     write_viewer_password && write_viewer_build && mark_viewer_building
 }
 
-# Says when the viewer was last said to be on its way, which the journal believes for a while.
+# Records when the viewer was last reported on its way, which the journal believes for a while.
 mark_viewer_building() {
     mkdir -p "$(dirname "$VIEWER_BUILDING_FILE")" && date +%s > "$VIEWER_BUILDING_FILE"
 }

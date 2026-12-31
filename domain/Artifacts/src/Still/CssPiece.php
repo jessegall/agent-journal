@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Still;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Closure;
 
 /**
@@ -21,14 +23,14 @@ final class CssPiece
     /**
      * @param  CssType  $type
      * @param  string  $value  the words of the piece with its escapes read
-     * @param  string  $unit  what follows the digits of a number
      * @param  bool  $isId  whether a hash is also a name on its own
+     * @param  Option<string>  $unit  what follows the digits of a number
      */
     public function __construct(
         public CssType $type,
         public string $value = self::EMPTY_TEXT,
-        public readonly string $unit = self::EMPTY_TEXT,
         public readonly bool $isId = false,
+        public readonly Option $unit = new None(),
     ) {}
 
     /**

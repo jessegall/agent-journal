@@ -6,8 +6,8 @@ import { isPanelShown, type EditorLayout, type PlaceName } from "../../editorLay
 import type { EditorPanel } from "./editorPanel";
 
 /**
- * The narrow bar with an icon for each panel, in the order of the places: left on top, then right, and bottom at the
- * foot. A press opens the panel and the next one folds it.
+ * The bar with an icon for each panel, in the order of the places: left on top, then right, and bottom at the
+ * end. A press opens the panel and the next one folds it.
  */
 
 // ----------[ Setup ]----------

@@ -13,14 +13,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SystemLogData extends JournalData
 {
-    /**
-     * @param  ListFiltersData  $filters
-     * @param  string  $severityLabel
-     * @param  string  $messageLabel
-     * @param  string  $timesLabel
-     * @param  string  $timeLabel
-     * @param  string  $emptyText
-     */
     public function __construct(
         public readonly ListFiltersData $filters,
         public readonly string $severityLabel,

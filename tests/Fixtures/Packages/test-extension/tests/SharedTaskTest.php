@@ -35,4 +35,15 @@ final class SharedTaskTest extends EngineTestCase
         $this->assertSame(['Agree the price', TaskStatus::Open], [$left->title, $left->status]);
         $this->assertSame(['Agree the price', TaskStatus::Cancelled], [$gone->title, $gone->status]);
     }
+
+    public function test_a_part_that_is_met_is_completed(): void
+    {
+        $finance = $this->task();
+
+        $this->app->make(SharedTask::class)->complete($finance->id, 'The price is agreed.');
+
+        $done = $this->domain(TasksApi::class)->findOrFailById($finance->id);
+
+        $this->assertSame(TaskStatus::Completed, $done->status);
+    }
 }

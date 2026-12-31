@@ -69,7 +69,7 @@ final readonly class AutomationApi implements Contracts\AutomationApi
 
         $data = CreateAutomationData::new($title, $place, $trigger, $action, $limit);
 
-        return $this->commands->dispatch(new CreateAutomationCommand($data));
+        return $this->commands->dispatch(new CreateAutomationCommand($data, isCheck: true));
     }
 
     /**

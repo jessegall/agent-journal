@@ -36,6 +36,8 @@ final readonly class StopAgentHandler extends CommandHandler
 
         $agent->noteStopRequested();
 
+        $agent->forgetStop();
+
         foreach ($open as $run) {
             if ($run->isInTurn && ! $run->waitsForMessage()) {
                 yield new StopDriverRunCommand($run->id, $command->work);

@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Go On With ]----------
+
+    'go_on_with' => 'Go on with :task.',
+
     // ----------[ Handed ]----------
 
     'handed' => 'You are free, so this task is yours and started: :task. Read it with task_overview.',
@@ -97,7 +101,7 @@ return [
 
     // ----------[ Still Started ]----------
 
-    'still_started' => ':named is still started: log where it stands and close it, or block it with the reason, before you stop.',
+    'still_started' => ':named is still started. Done? Close it. Waiting for a command or an answer? Block it with process: or message: in waitsFor, or call processes_await.',
 
     // ----------[ Still Testing ]----------
 

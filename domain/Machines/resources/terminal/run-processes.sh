@@ -135,15 +135,23 @@ end_process() {
     [ ! -f "$1" ] || kill "$(cat "$1")" 2> /dev/null || :
 }
 
-# Asks a yes or a no, No first.
+# Asks a yes or a no; Enter gives No, or Yes when the second word says so.
 ask_choice() {
+    local screen="$screens/offline/machine-choice.json"
+    if [ "${2:-}" = yes ]; then
+        jq '.focus = "yes"' "$screen" > "$TMPDIR/machine-choice.json"
+        screen="$TMPDIR/machine-choice.json"
+    fi
     jq -nc --arg question "$1" '{question: $question}' > "$TMPDIR/choice.json"
-    run_screen_alone "$screens/offline/machine-choice.json" "$TMPDIR/choice.json" > /dev/null || cancel
+    run_screen_alone "$screen" "$TMPDIR/choice.json" > /dev/null || cancel
 }
 
-# Prints the answer to the question asked last.
+# Prints yes or no for the question asked last; the given letter counts when nothing was chosen.
 chosen_answer() {
-    jq -r '.answer // "n"' "$TMPDIR/choice.json"
+    case "$(jq -r --arg otherwise "${1:-n}" '.answer // $otherwise' "$TMPDIR/choice.json")" in
+        y) printf 'yes' ;;
+        *) printf 'no' ;;
+    esac
 }
 
 is_name() {
@@ -201,7 +209,7 @@ ask_meeting() {
         host=$(jq -r '.address | sub("^[^:]*://"; "") | split("/")[0]' "$served/journal.json")
         question=$(jq -nr --arg text @OTHER_JOURNAL@ --arg host "$host" '$text | sub(":host"; $host)')
         ask_choice "$question"
-        [ "$(chosen_answer)" = y ] || cancel
+        [ "$(chosen_answer)" = yes ] || cancel
         : > "$TMPDIR/other"
     fi
     if [ -f "$served/allowed.json" ]; then
@@ -210,7 +218,12 @@ ask_meeting() {
         disk=$(shown_amount "$(jq -r '.disk_bytes' "$served/allowed.json")")
     fi
     ask_setup "${machine_name%%.*}" "$places" "$memory" "$disk"
+    ask_choice @ASK_ATTENDED@ yes
+    chosen_answer y > "$TMPDIR/attended"
+    ask_choice @ASK_BY_ITSELF@
+    chosen_answer > "$TMPDIR/by_itself"
     ask_choice @ASK_LOGIN@
+    chosen_answer > "$TMPDIR/login"
 }
 
 # Follows what the program says, and shows it on the progress screen; once that is gone, in the terminal.
@@ -250,16 +263,16 @@ meet_journal() {
     mv -f "$TMPDIR/program" "$folder/journal-machine"
     readlink "$HOME/.local/bin/journal-machine" > "$TMPDIR/linked" 2> /dev/null || :
     ln -sfn "$folder/journal-machine" "$HOME/.local/bin/journal-machine"
-    {
-        [ ! -f "$TMPDIR/other" ] || printf 'y\n'
-        jq -r '.name, .places, .memory, .disk' "$typed"
-        chosen_answer
-    } > "$TMPDIR/answers"
     mkfifo "$TMPDIR/said"
     set -- meet --address "wss://${address#https://}/connect" --journal-key @JOURNAL_KEY@ --order-key @ORDER_KEY@ \
         --meeting @NUMBER@
     [ -z "$pin" ] || set -- "$@" --pin "$pin"
-    JOURNAL_MACHINE_CODE=@CODE@ "$folder/journal-machine" "$@" < "$TMPDIR/answers" > "$TMPDIR/said" 2>&1 &
+    set -- "$@" --answer "name=$(jq -r '.name' "$typed")" --answer "places=$(jq -r '.places' "$typed")" \
+        --answer "memory=$(jq -r '.memory' "$typed")" --answer "disk=$(jq -r '.disk' "$typed")" \
+        --answer "attended=$(cat "$TMPDIR/attended")" --answer "by_itself=$(cat "$TMPDIR/by_itself")" \
+        --answer "login=$(cat "$TMPDIR/login")"
+    [ ! -f "$TMPDIR/other" ] || set -- "$@" --answer other_journal=yes
+    JOURNAL_MACHINE_CODE=@CODE@ "$folder/journal-machine" "$@" < /dev/null > "$TMPDIR/said" 2>&1 &
     printf '%s' "$!" > "$TMPDIR/meeting"
     start_progress @STEP_CONNECT@
     set_value step_program Done
@@ -278,6 +291,15 @@ restore_link() {
     fi
 }
 
+# Prints the command that starts the program again: its name alone only when this shell finds it.
+start_command() {
+    if command -v journal-machine > /dev/null 2>&1; then
+        printf 'journal-machine run'
+    else
+        printf '%s run' "$HOME/.local/bin/journal-machine"
+    fi
+}
+
 # Shows that the machine is connected; a program that did not start at login goes on in this window.
 show_connected() {
     rm -f "$TMPDIR/linked"
@@ -290,7 +312,7 @@ show_connected() {
         return 0
     fi
     release_menu
-    printf '✓ %s\n%s\n' @CONNECTED@ @KEEP_OPEN@ > /dev/tty
+    printf '✓ %s\n%s\n%s: %s\n' @CONNECTED@ @KEEP_OPEN@ @START_AGAIN@ "$(start_command)" > /dev/tty
     : > "$TMPDIR/after"
     wait "$(cat "$TMPDIR/meeting")"
 }
@@ -308,6 +330,9 @@ clean_up() {
 
 main() {
     local picked system digest bytes outcome machine_name machine_root values
+
+    # The user of the line, whom the program holds the journal's yes to.
+    export JOURNAL_MACHINE_OWNER=@OWNER@ JOURNAL_MACHINE_OWNER_NAME=@OWNER_NAME@
 
     picked=$(pick_system) || fail @UNSUPPORTED@
     system=${picked%% *}

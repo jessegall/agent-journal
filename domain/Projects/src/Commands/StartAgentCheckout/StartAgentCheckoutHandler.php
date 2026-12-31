@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\StartAgentCheckout;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -42,12 +43,14 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         private CheckoutGitRunner $git,
         private LinkReader $links,
         private WorkingProjectReader $working,
+        private ActorUserReader $users,
     ) {}
 
     /**
      * The child agent's share of the checkout its parent's run mounted, or its own copy of it on a branch of its own
      * from the commit the parent stands on. A child agent that only reads gets none when the run works in no project,
-     * and one of a terminal gets a copy of the project of its chat, or reads the project's own folder.
+     * and one of a terminal gets a copy of the project of its chat, or reads the project's own folder. A named project
+     * other than the one of the run gets the same, and a named commit is where its copy starts.
      *
      * @param  StartAgentCheckoutCommand  $command
      * @param  DriverRun  $run
@@ -62,6 +65,14 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         StartAgentCheckoutData $data,
     ): Generator {
         $mounted = ProjectCheckout::findMountedFor($run->asResource());
+        $named = Option::given($data->project)->map($this->projectOfUser($run, ?));
+        $commit = Option::given($data->commit);
+
+        foreach ($named as $project) {
+            if (! self::isMounted($project, $mounted)) {
+                return yield from $this->folderOfProject($project, $childActor, $command->inboxId, $data->mode, $commit);
+            }
+        }
 
         if ($mounted->isEmpty() && $run->folder_key->isDefined()) {
             throw ProjectRefused::noCheckout();
@@ -76,19 +87,7 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
         if ($mounted->isEmpty()) {
             $project = $this->projectOfTerminal($run)->getOrThrow(ProjectRefused::noCheckout());
 
-            if ($data->mode->is(WorkspaceMode::Direct)) {
-                $folder = self::readingOf($project, $childActor, $command->inboxId);
-
-                yield PrepareProjectCheckout::forReader($folder->project_id, $folder->operation_id);
-
-                return new Some($folder);
-            }
-
-            $copy = $this->copyOfProject($project, $childActor, $command->inboxId);
-
-            yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
-
-            return new Some($copy);
+            return yield from $this->folderOfProject($project, $childActor, $command->inboxId, $data->mode, $commit);
         }
 
         $owner = $mounted->get();
@@ -114,8 +113,67 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
             CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
             $this->volumes->room(),
             new Some($owner),
-            new Some(new CheckoutAssignment($command->inboxId, $parentState->commit)),
+            new Some(new CheckoutAssignment($command->inboxId, $commit->orElse($parentState->commit))),
         );
+
+        yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
+
+        return new Some($copy);
+    }
+
+    /**
+     * The named project, refused unless it is one of the user the parent works for.
+     */
+    private function projectOfUser(DriverRun $run, string $projectId): Project
+    {
+        $userId = $this->users->userIdOf($run->actor_id);
+
+        return Project::findById($projectId)
+            ->filter(fn (Project $project): bool => $this->users->userIdOf($project->actor_id) === $userId)
+            ->getOrThrow(ProjectRefused::projectNotFound());
+    }
+
+    /**
+     * Whether the run mounted a checkout of the project.
+     *
+     * @param  Project  $project
+     * @param  Option<ProjectCheckout>  $mounted
+     * @return bool
+     */
+    private static function isMounted(Project $project, Option $mounted = new None()): bool
+    {
+        return $mounted->filter(
+            static fn (ProjectCheckout $checkout): bool => $checkout->project_id === $project->id,
+        )->isDefined();
+    }
+
+    /**
+     * The child agent's folder of a project its parent's run mounted none of: the project's own folder to read, or a
+     * copy of its own.
+     *
+     * @param  Project  $project
+     * @param  Actor  $childActor
+     * @param  string  $inboxId
+     * @param  WorkspaceMode  $mode
+     * @param  Option<string>  $commit
+     * @return Generator<mixed, PrepareProjectCheckout, mixed, Option<ProjectCheckout>>
+     */
+    private function folderOfProject(
+        Project $project,
+        Actor $childActor,
+        string $inboxId,
+        WorkspaceMode $mode,
+        Option $commit = new None(),
+    ): Generator {
+        if ($mode->is(WorkspaceMode::Direct)) {
+            $folder = self::readingOf($project, $childActor, $inboxId);
+
+            yield PrepareProjectCheckout::forReader($folder->project_id, $folder->operation_id);
+
+            return new Some($folder);
+        }
+
+        $copy = $this->copyOfProject($project, $childActor, $inboxId, $commit);
 
         yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
 
@@ -183,18 +241,28 @@ final readonly class StartAgentCheckoutHandler extends CommandHandler
     }
 
     /**
-     * The child agent's own copy of the project's folder, from its newest commit; refused, with where to change it,
-     * while agents cannot reach the folder.
+     * The child agent's own copy of the project's folder, from the commit or else its newest one; refused, with where
+     * to change it, while agents cannot reach the folder.
+     *
+     * @param  Project  $project
+     * @param  Actor  $childActor
+     * @param  string  $inboxId
+     * @param  Option<string>  $commit
+     * @return ProjectCheckout
      */
-    private function copyOfProject(Project $project, Actor $childActor, string $inboxId): ProjectCheckout
-    {
+    private function copyOfProject(
+        Project $project,
+        Actor $childActor,
+        string $inboxId,
+        Option $commit = new None(),
+    ): ProjectCheckout {
         $project->firstReadySource()->getOrThrow(ProjectRefused::folderNotShared($project));
 
         return $project->startCheckoutFor(
             $childActor,
             CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
             $this->volumes->room(),
-            assignment: new Some(new CheckoutAssignment($inboxId)),
+            assignment: new Some(new CheckoutAssignment($inboxId, $commit)),
         );
     }
 }

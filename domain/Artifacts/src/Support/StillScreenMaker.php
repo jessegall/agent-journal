@@ -33,6 +33,8 @@ final readonly class StillScreenMaker
 
     private const int FILE_LIMIT = 5 * 1024 * 1024;
 
+    private const int CIRCLE_ID_LIMIT = 5;
+
     private const int RESULT_LIMIT = 64 * 1024;
 
     /**
@@ -298,7 +300,7 @@ final readonly class StillScreenMaker
         if (is_array($result) && is_string($result['reason'] ?? null)) {
             $reason = NotShownReason::tryFrom($result['reason']);
 
-            return $this->failed($id, $reason->value ?? ScreenFault::NotChecked->value, $tookMs);
+            return $this->failed($id, $reason->value ?? ScreenFault::NotChecked->value, $tookMs, $this->circleOf($result));
         }
 
         $html = "{$folder}/out/{$number}.html";
@@ -388,11 +390,32 @@ final readonly class StillScreenMaker
      * @param  string  $id
      * @param  string  $reason
      * @param  int  $tookMs
+     * @param  list<LeftOutNote>  $notes
      * @return ScreenOutcome
      */
-    private function failed(string $id, string $reason, int $tookMs): ScreenOutcome
+    private function failed(string $id, string $reason, int $tookMs, array $notes = []): ScreenOutcome
     {
-        return new ScreenOutcome($id, $tookMs, reason: new Some($reason));
+        return new ScreenOutcome($id, $tookMs, leftOut: $notes, reason: new Some($reason));
+    }
+
+    /**
+     * A note of the first ids that lead back to each other, when the result names any.
+     *
+     * @param  array<string, mixed>  $result
+     * @return list<LeftOutNote>
+     */
+    private function circleOf(array $result): array
+    {
+        if (! is_array($result['circle'] ?? null) || $result['circle'] === []) {
+            return [];
+        }
+
+        $ids = array_slice(array_filter($result['circle'], is_string(...)), 0, self::CIRCLE_ID_LIMIT);
+        $notes = new LeftOut();
+
+        $notes->add(LeftOutReason::Circle, implode(', ', $ids));
+
+        return $notes->notes();
     }
 
     /**

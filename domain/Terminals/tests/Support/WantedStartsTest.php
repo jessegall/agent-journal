@@ -8,6 +8,7 @@ use Domain\Terminals\Support\WantedStarts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -42,6 +43,22 @@ final class WantedStartsTest extends EngineTestCase
 
         $this->assertTrue($wanted->waitOn('mac'));
         $this->assertDirectoryDoesNotExist($this->folder);
+    }
+
+    public function test_every_service_that_runs_jobs_may_leave_the_signal(): void
+    {
+        $services = Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS)['services'];
+        $mount = './storage/installation/requests:/app/storage/installation/requests';
+
+        foreach (['queue', 'turns', 'background', 'long', 'images', 'copies', 'checks', 'signins'] as $service) {
+            $this->assertContains($mount, $services[$service]['volumes'], $service);
+        }
+
+        $helpers = File::get(base_path('installer/helm/journal/templates/_helpers.tpl'));
+        $worker = Str::between($helpers, 'define "journal.worker"', '{{- if eq .name "background" }}
+    - {name: installation-data');
+
+        $this->assertStringContainsString('subPath: requests, mountPath: /app/storage/installation/requests', $worker);
     }
 
     public function test_the_web_server_leaves_the_signal_for_the_service_of_the_machine(): void

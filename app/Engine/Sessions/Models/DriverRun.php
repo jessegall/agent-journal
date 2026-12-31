@@ -36,7 +36,9 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\GitMove;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Enums\CompactionEnd;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\RunCompaction;
 use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -46,6 +48,9 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\RunCompactionBesideWork;
+use App\Engine\Sessions\Events\RunCompactionEnded;
+use App\Engine\Sessions\Events\RunCompactionStarted;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -104,6 +109,8 @@ use Override;
  * @property bool $is_guarded
  * @property ClearableOption<bool> $skips_permissions
  * @property StoppedWork $stopped_work
+ * @property RunCompaction $compaction
+ * @property bool $is_cut_short
  * @property-read Collection<int, DriverRunHookCall> $awaitingNativeRequests
  * @property-read int|null $awaiting_native_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -124,6 +131,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $since)
+ * @method static \App\Engine\Domains\ModelQuery<static> cutShort()
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -185,11 +193,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         'is_ended' => false,
         'is_stop_requested' => false,
         'stopped_work' => StoppedWork::Ended,
+        'compaction' => RunCompaction::NotCompacting,
         'is_in_turn' => false,
         'is_guarded' => false,
         'has_failed' => false,
         'times_cut_off' => 0,
         'is_to_go_on' => false,
+        'is_cut_short' => false,
         'added_subjects' => '[]',
     ];
 
@@ -234,11 +244,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             'is_ended' => 'boolean',
             'is_stop_requested' => 'boolean',
             'stopped_work' => StoppedWork::class,
+            'compaction' => RunCompaction::class,
             'is_in_turn' => 'boolean',
             'has_failed' => 'boolean',
             'is_guarded' => 'boolean',
             'times_cut_off' => 'integer',
             'is_to_go_on' => 'boolean',
+            'is_cut_short' => 'boolean',
             'added_subjects' => 'array',
             'reused_token_hash' => ClearableOption::class,
             'current_turn_id' => ClearableOption::class,
@@ -281,6 +293,10 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $run->is_in_turn = $run->type->isNot(DriverRunType::Terminal);
 
         $run->save();
+
+        // The new run takes up the work, so an earlier cut of it no longer counts.
+        self::query()->forActorId($run->actor_id)->withSubject($run->subject)->cutShort()
+            ->update(['is_cut_short' => false]);
 
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type, $run->working_folder));
 
@@ -371,6 +387,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         }
 
         $paths = $recorded->pluck('path')->all();
+        $named = $files->inProject($recorded);
 
         $this->raise(new FileChangesRecorded(
             $this->id,
@@ -378,15 +395,17 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             $this->subject,
             $this->machineRun()->actor_id,
             array_any($paths, FileChangesRecorded::isInstruction(...)),
-            array_column($files->inProject($recorded), 'path'),
+            array_column($named, 'path'),
             $nativeKey->isDefined(),
+            $files->movedFrom($named),
         ));
     }
 
     /**
      * Records one hook call of the run, after the ones it has, and links the native child it shows to the tool call that
      * started it. It keeps whether a turn runs and the context fill the call reports, and lets a terminal's next prompt
-     * undo a stop of the turn before, unless a newer call was recorded first.
+     * undo a stop of the turn before, unless a newer call was recorded first. A session that ends on an interrupted turn
+     * counts as stopped by a person.
      */
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
@@ -397,14 +416,23 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $nativeKey = $this->hooks()->callingNativeOf($call->payload)->map($this->nativeKeyOf(...));
 
         if (! $isLate) {
-            $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
-            $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
+            if (! $call->isOfCompaction()) {
+                $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
+            }
+
+            $this->is_stop_requested = $this->staysStopped($call) || $call->endsInterrupted();
             $this->added_subjects = $this->isPromptOfUser($call) ? [] : $this->added_subjects;
             $this->is_in_turn = $this->turn()->isOpenAfter($observed);
+
+            $this->is_cut_short = $this->is_cut_short
+                && ! $observed->endsTurn()
+                && ! $this->isNewTerminalTurn($call);
 
             // What a native child reports is about its own context, never about that of the agent.
             if ($nativeKey->isEmpty()) {
                 $this->takeContextOf($call);
+
+                $this->followCompaction($call);
             }
 
             $this->save();
@@ -445,13 +473,17 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             return;
         }
 
+        $this->is_cut_short = $this->isEndingCutShort();
+
+        $this->endCompaction(CompactionEnd::Died);
+
         $this->is_ended = true;
         $this->is_in_turn = false;
         $this->context_percent = $contextPercent->orElse($this->context_percent);
 
         $this->save();
 
-        $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
+        $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject, $this->hasDroppedOut()));
 
         $this->observedRuns()->notEnded()->get()->each(static fn (self $run) => $run->end());
     }
@@ -561,8 +593,11 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $isTerminal = $this->type->is(DriverRunType::Terminal);
         $endedTurnId = $this->current_turn_id->filter(static fn (): bool => $isTerminal);
 
+        $this->endCompaction(CompactionEnd::Stopped);
+
         $this->is_stop_requested = true;
         $this->stopped_work = $work;
+        $this->is_cut_short = $isTerminal && $work === StoppedWork::Paused;
         $this->is_in_turn = $this->is_in_turn && ! $isTerminal;
         $this->current_turn_id = $this->current_turn_id->filter(static fn (): bool => $endedTurnId->isEmpty());
 
@@ -1302,6 +1337,68 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     // ----------[ Internals ]----------
 
     /**
+     * Takes from a call of the agent itself where a compaction stands; the caller saves.
+     */
+    private function followCompaction(HookCall $call): void
+    {
+        if ($call->isOf(HookType::CompactionStarted) && $this->compaction->is(RunCompaction::NotCompacting)) {
+            $this->compaction = RunCompaction::StandsStill;
+
+            $this->raise(new RunCompactionStarted($this->id, $this->actor_id, $this->subject));
+
+            return;
+        }
+
+        if ($call->isOf(HookType::CompactionFinished) || $this->isStartAfterCompaction($call)) {
+            $this->endCompaction(CompactionEnd::Finished);
+
+            return;
+        }
+
+        // A driver that was interrupted says nothing, so the next prompt or stop shows the compaction is over.
+        if ($call->isOf(HookType::PromptSubmitted) || $call->isOf(HookType::StopRequested)) {
+            $this->endCompaction(CompactionEnd::Stopped);
+
+            return;
+        }
+
+        if ($call->isOf(HookType::SessionEnded)) {
+            $this->endCompaction(CompactionEnd::Died);
+
+            return;
+        }
+
+        // A tool asked for meanwhile shows that the agent does not stand still.
+        if ($call->isOf(HookType::ToolRequested) && $this->compaction->is(RunCompaction::StandsStill)) {
+            $this->compaction = RunCompaction::BesideWork;
+
+            $this->raise(new RunCompactionBesideWork($this->id, $this->actor_id, $this->subject));
+        }
+    }
+
+    /**
+     * Whether the call starts a session again because its context was compacted.
+     */
+    private function isStartAfterCompaction(HookCall $call): bool
+    {
+        return $call->isOf(HookType::SessionStarted) && $call->isAfterCompaction();
+    }
+
+    /**
+     * Keeps that a compaction is over, when one goes on; the caller saves.
+     */
+    private function endCompaction(CompactionEnd $end): void
+    {
+        if ($this->compaction->is(RunCompaction::NotCompacting)) {
+            return;
+        }
+
+        $this->compaction = RunCompaction::NotCompacting;
+
+        $this->raise(new RunCompactionEnded($this->id, $this->actor_id, $this->subject, $end));
+    }
+
+    /**
      * Keeps a reported diagnostic on the one request that has no result yet.
      */
     private function recordReportedToolFailures(HookCall $call): void
@@ -1377,15 +1474,23 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     private function reportedFolderOf(HookCall $call): Option
     {
-        if ($this->type->isNot(DriverRunType::Terminal)) {
-            return new None();
-        }
-
-        if (! $this->isStart($call) && $this->working_folder->isDefined()) {
+        if (! $this->takesFolderFrom($call)) {
             return new None();
         }
 
         return $call->workingFolder()->filter(str_starts_with(?, '/'));
+    }
+
+    /**
+     * Whether the call can say the folder of this run: a terminal's, at its start or while no folder is known.
+     */
+    private function takesFolderFrom(HookCall $call): bool
+    {
+        if ($this->type->isNot(DriverRunType::Terminal)) {
+            return false;
+        }
+
+        return $this->isStart($call) || $this->working_folder->isEmpty();
     }
 
     /**
@@ -1397,6 +1502,19 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     private function isStart(HookCall $call): bool
     {
         return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionStarted);
+    }
+
+    /**
+     * Whether its turn broke off, as it failed or never came to its stop; not for one that was stopped, or one cut off,
+     * which goes on by its own road.
+     */
+    private function hasDroppedOut(): bool
+    {
+        if ($this->is_stop_requested || $this->times_cut_off > 0) {
+            return false;
+        }
+
+        return $this->has_failed || $this->hasUnfinishedTurn();
     }
 
     /**
@@ -1593,6 +1711,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether a stop asked before the call still holds after it, which a terminal's next turn undoes.
+     */
+    private function staysStopped(HookCall $call): bool
+    {
+        return $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
+    }
+
+    /**
      * Whether the call is a prompt to a terminal's driver, which starts a new turn.
      */
     private function isNewTerminalTurn(HookCall $call): bool
@@ -1681,6 +1807,18 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         }
 
         return Option::fromValue(array_first($this->newestMade));
+    }
+
+    /**
+     * Whether the turn ends before it came to its stop, or because the agent above stopped it.
+     */
+    private function isEndingCutShort(): bool
+    {
+        if ($this->is_stop_requested) {
+            return $this->stopped_work === StoppedWork::Paused;
+        }
+
+        return $this->has_failed || $this->times_cut_off > 0 || $this->turn()->isUnfinished();
     }
 
     // ----------[ Scopes ]----------
@@ -2038,10 +2176,28 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             ): Query\Builder => $calls->from('driver_run_hook_calls')
                 ->selectRaw('max(driver_run_hook_calls.number)')
                 ->whereColumn('driver_run_hook_calls.driver_run_id', 'driver_runs.id'),
+            'has_done_work' => static fn (
+                Query\Builder $calls,
+            ): Query\Builder => $calls->from('driver_run_hook_calls')
+                ->selectRaw('count(*) > 0')
+                ->whereColumn('driver_run_hook_calls.driver_run_id', 'driver_runs.id')
+                ->whereIn('driver_run_hook_calls.tool_type', [ToolType::Write, ToolType::Shell, ToolType::Agent]),
         ])->withCasts([
             'newest_call_at' => 'datetime',
             'newest_call_number' => 'integer',
+            'has_done_work' => 'boolean',
         ]);
+    }
+
+    /**
+     * Limits the runs to those whose turn was cut short and whose work no other run took up.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function cutShort(Builder $query): void
+    {
+        $query->where('is_cut_short', true);
     }
 
     /**

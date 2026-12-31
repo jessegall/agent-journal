@@ -6,7 +6,7 @@ import SettingLine from "@components/form/SettingLine.vue";
 import Toggle from "@components/form/Toggle.vue";
 import ReaderPill from "@components/reader/ReaderPill.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { EditorDetailData, EditorTextData } from "@generated/types/core";
+import type { EditorAddressData, EditorDetailData } from "@generated/types/core";
 
 /**
  * What belongs to a text beside its words. A change is saved at once.
@@ -16,7 +16,7 @@ import type { EditorDetailData, EditorTextData } from "@generated/types/core";
 
 const props = defineProps<{
     details: EditorDetailData[];
-    text: EditorTextData;
+    textAddress: EditorAddressData;
 }>();
 
 defineOptions({
@@ -26,7 +26,7 @@ defineOptions({
 // ----------[ Methods ]----------
 
 function save(detail: EditorDetailData, value: string): void {
-    const href = detail.saveHref ?? props.text.saveHref;
+    const href = detail.saveHref ?? props.textAddress.saveHref;
 
     if (!href) return;
 

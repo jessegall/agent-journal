@@ -83,7 +83,7 @@ it("shows the value it has, and reads the others once its menu opens", async () 
     expect(items.map((item) => item.attributes("aria-checked"))).toEqual(["true", "false"]);
 
     await items[1].trigger("click");
-    expect(choose).toHaveBeenCalledWith(VALUES.choices[1].action);
+    expect(choose).toHaveBeenCalledWith(VALUES.choices[1].action, undefined, "Priority");
 
     const { onFinish } = rememberAsked(VALUES.choices[1].action);
     await flushPromises();

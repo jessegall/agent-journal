@@ -58,11 +58,19 @@ final readonly class GlobalEventValidator extends CodeValidator
 
         $faults = [];
 
-        foreach (NodeIndex::find($file->statements, self::isGlobalEvent(...)) as $call) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\FuncCall::class],
+            self::isGlobalEvent(...),
+        ) as $call) {
             $faults[] = "{$call->getStartLine()}\tevent()";
         }
 
-        foreach (NodeIndex::find($file->statements, self::isFacadeDispatch(...)) as $call) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\StaticCall::class],
+            self::isFacadeDispatch(...),
+        ) as $call) {
             $faults[] = "{$call->getStartLine()}\tEvent::dispatch()";
         }
 

@@ -40,6 +40,26 @@ final class TurnDeliveryFiltersTest extends EngineTestCase
         $this->assertSame([$newest], $found->keys()->all());
     }
 
+    public function test_the_newest_delivery_of_each_actor_that_waits_in_any_inbox_is_found(): void
+    {
+        $first = $this->actor();
+        $second = $this->newActor();
+        $inboxId = $this->openInbox('Deliveries')->id;
+        $elsewhereId = $this->openInbox('Elsewhere')->id;
+
+        $this->record($first, $inboxId, 'message-1');
+
+        $newest = $this->record($first, $elsewhereId, 'message-2');
+
+        $this->record($second, $inboxId, 'message-3', TurnDeliveryStatus::Accepted);
+
+        $found = $this->domain(AgentsApi::class)->findTurnDeliveries(
+            TurnDeliveryFilters::forActors([$first->actorId(), $second->actorId()]),
+        );
+
+        $this->assertSame([$newest], $found->keys()->all());
+    }
+
     /**
      * Records what became of the message for the actor, and gives the id of its delivery.
      */

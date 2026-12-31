@@ -25,7 +25,7 @@ final readonly class RequestTerminalChatContinuationHandler extends CommandHandl
      */
     public function handle(RequestTerminalChatContinuationCommand $command, TerminalChat $terminalChat): Generator
     {
-        $terminalChat->requestToContinue($command->data);
+        $terminalChat->requestToContinue($command->data, $command->restartDigest);
 
         if ($terminalChat->isWaitingForOwner()) {
             yield new EndLongWait($command->terminalChatId, $command->data->continueSecretDigest);

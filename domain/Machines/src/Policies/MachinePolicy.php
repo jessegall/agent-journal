@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Policies;
 
 use App\Engine\Actors\ActorUserReader;
+use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\UserActorType;
@@ -13,6 +14,7 @@ use Domain\Machines\Models\Machine;
 /**
  * A user manages their own machines, and a journal owner may remove any machine.
  */
+#[DecidesForUsers]
 final readonly class MachinePolicy
 {
     public function __construct(

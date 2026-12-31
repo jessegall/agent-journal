@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Automation;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
@@ -30,6 +31,7 @@ use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationProposal;
+use Domain\Integrations\Support\AgentServiceLimitReader;
 use Override;
 
 /**
@@ -43,6 +45,8 @@ final readonly class AccountServiceSource implements ServiceSource
         private InboxesApi $inboxes,
         private NamedAccountFinder $named,
         private ServiceChoiceReader $choices,
+        private CurrentActor $current,
+        private AgentServiceLimitReader $limits,
     ) {}
 
     /**
@@ -145,7 +149,15 @@ final readonly class AccountServiceSource implements ServiceSource
      */
     private function accountsOf(RecordReference $home): ModelQuery
     {
-        return IntegrationAccount::query()->forOwners($this->ownerIdsOf($home))->loadingDescribedService();
+        $accounts = IntegrationAccount::query()->forOwners($this->ownerIdsOf($home))->loadingDescribedService();
+
+        foreach ($this->current->actingId() as $actorId) {
+            foreach ($this->limits->limitOf($actorId)->listedIds() as $listedIds) {
+                $accounts->whereKey($listedIds);
+            }
+        }
+
+        return $accounts;
     }
 
     /**

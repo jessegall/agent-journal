@@ -41,7 +41,15 @@ final class IntegrationAccountPolicy
     {
         $isOfUser = new UserActorType()->includes($actor) && $this->view($actor, $account);
 
-        return $isOfUser || $account->isOwnedBy($actor) || $this->accounts->includes($actor, $account);
+        return $isOfUser || $this->isOpenOwn($actor, $account) || $this->accounts->includes($actor, $account);
+    }
+
+    /**
+     * Whether the account is the actor's own and its lists leave it that one.
+     */
+    private function isOpenOwn(Actor $actor, IntegrationAccount $account): bool
+    {
+        return $account->isOwnedBy($actor) && $this->accounts->isListedFor($actor, $account->id);
     }
 
     /**

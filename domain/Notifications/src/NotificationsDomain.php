@@ -14,6 +14,7 @@ use App\Engine\Extensions\Events\ExtensionInstallEnded;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Artifacts\ArtifactsDomain;
+use Domain\Artifacts\Events\ArtifactLeftBroken;
 use Domain\Artifacts\Events\ArtifactShared;
 use Domain\Automation\AutomationDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -28,6 +29,7 @@ use Domain\Notifications\Http\Pages\NotificationShowPage;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
 use Domain\Notifications\Jobs\NotifyOwnersOfLeftOutExtension;
 use Domain\Notifications\Jobs\NotifyOwnersOfStoppedService;
+use Domain\Notifications\Listeners\NotifyOfBrokenScreens;
 use Domain\Notifications\Listeners\NotifyOfEndedInstall;
 use Domain\Notifications\Listeners\NotifyOfSharedArtifact;
 use Domain\Notifications\Listeners\NotifyOfUntakenNews;
@@ -94,6 +96,7 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
             AgentNewsLeftUntaken::class => [NotifyOfUntakenNews::class],
             ExtensionInstallEnded::class => [NotifyOfEndedInstall::class],
             ArtifactShared::class => [NotifyOfSharedArtifact::class],
+            ArtifactLeftBroken::class => [NotifyOfBrokenScreens::class],
         ];
     }
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Notifications;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Override;
@@ -22,9 +24,9 @@ final readonly class NotificationsApi implements Contracts\NotificationsApi
      * {@inheritDoc}
      */
     #[Override]
-    public function create(string $title, string $text, string $recipientId): void
+    public function create(string $title, string $text, string $recipientId, Option $occurrence = new None()): void
     {
-        $data = CreateNotificationData::new($title, $text, $recipientId);
+        $data = CreateNotificationData::new($title, $text, $recipientId, $occurrence);
 
         $this->commands->dispatch(new CreateNotificationCommand($data));
     }

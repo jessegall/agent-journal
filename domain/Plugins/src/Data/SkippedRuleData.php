@@ -26,6 +26,11 @@ final class SkippedRuleData extends JournalData
     private const string RULE_STOPPED = 'rule-failed';
 
     /**
+     * The most characters kept of what the checker wrote about a rule.
+     */
+    private const int DETAIL_LIMIT = 300;
+
+    /**
      * @param  Option<string>  $rule
      * @param  Option<string>  $file  none for a rule left out for every file
      * @param  Option<string>  $reason
@@ -37,11 +42,6 @@ final class SkippedRuleData extends JournalData
         public readonly Option $reason,
         public readonly Option $detail = new None(),
     ) {}
-
-    /**
-     * The most characters kept of what the checker wrote about a rule.
-     */
-    private const int DETAIL_LIMIT = 300;
 
     /**
      * The file no rule looked at.

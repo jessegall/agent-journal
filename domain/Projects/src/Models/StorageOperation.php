@@ -67,6 +67,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> filling()
  * @method static \App\Engine\Domains\ModelQuery<static> finishedMove()
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> makingFiles()
  * @method static \App\Engine\Domains\ModelQuery<static> makingVolume()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -360,6 +361,22 @@ final class StorageOperation extends ChildModel
     }
 
     /**
+     * Whether it ended and the storage's first files hung on it; a volume that could not be made fails its filling.
+     */
+    public function endsMakingFiles(): bool
+    {
+        if ($this->isRunning()) {
+            return false;
+        }
+
+        return match ($this->type) {
+            StorageOperationType::PrepareRepository, StorageOperationType::Fill => true,
+            StorageOperationType::PrepareVolume => $this->hasFailed(),
+            default => false,
+        };
+    }
+
+    /**
      * Whether it was to make the project's repository and failed.
      */
     public function hasFailedRepository(): bool
@@ -507,6 +524,17 @@ final class StorageOperation extends ChildModel
     protected function makingVolume(Builder $query): void
     {
         $query->whereIn('type', [StorageOperationType::PrepareVolume, StorageOperationType::PrepareRepository]);
+    }
+
+    /**
+     * Limits the records to those that bring a storage its first files.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function makingFiles(Builder $query): void
+    {
+        $query->whereIn('type', [StorageOperationType::PrepareRepository, StorageOperationType::Fill]);
     }
 
     /**

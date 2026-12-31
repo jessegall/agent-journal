@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Automation;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
@@ -19,12 +21,14 @@ use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\LimitAgent\LimitAgentCommand;
 use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\ServiceDraftData;
@@ -75,6 +79,23 @@ final class AccountServiceSourceTest extends EngineTestCase
         $this->assertSame([$reference], array_map(static fn (ServiceStanding $one): string => $one->reference->get(), $offered));
         $this->assertTrue($offered[0]->hasChanges);
         $this->assertSame(ServiceState::Connected, $offered[0]->state);
+    }
+
+    public function test_an_agent_with_a_list_finds_no_service_the_list_closes(): void
+    {
+        $this->startProposing();
+        $this->weatherAccount($this->user);
+
+        $accountId = $this->codexAccount('Agents');
+        $agent = $this->asActor($this->user, fn (): AgentResource => $this->agentOn($accountId));
+        $actor = $this->app->make(ActorResolver::class)->actorOf($agent->actorId);
+        $offered = fn (): array => $this->asActor($actor, fn (): array => $this->services()->offeredIn($this->chat()));
+
+        $this->assertCount(1, $offered());
+
+        $this->asActor($this->user, fn () => $this->dispatch(new LimitAgentCommand($agent->id, new Some([]))));
+
+        $this->assertSame([], $offered());
     }
 
     public function test_only_the_owner_of_a_service_allows_all_of_its_changes(): void
@@ -250,7 +271,7 @@ final class AccountServiceSourceTest extends EngineTestCase
 
         $useHere = AutomationIntegrationData::choice($standing, $this->user->actorId())->action->get();
 
-        $this->assertSame('Use here', $useHere->label);
+        $this->assertSame(__('integrations.automation.use_here'), $useHere->label);
 
         $this->actingAs($this->user);
         $this->post($useHere->href->get())->assertSessionHasNoErrors();

@@ -38,6 +38,22 @@ final class ReaderSettingData extends JournalData implements ActionOffer
     ) {}
 
     /**
+     * A setting that is on or off, drawn as a switch.
+     *
+     * @param  string  $title
+     * @param  list<ReaderChoiceData>  $choices  the one that turns it on first
+     * @return self
+     */
+    public static function switchOf(string $title, array $choices): self
+    {
+        return self::from([
+            'title' => $title,
+            'choices' => $choices,
+            'isSwitch' => true,
+        ]);
+    }
+
+    /**
      * The settings that have a value to choose.
      *
      * @param  list<self>  $settings

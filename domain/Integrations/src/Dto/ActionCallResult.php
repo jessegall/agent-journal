@@ -8,7 +8,9 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Closure;
 use Domain\Integrations\Data\ActionOutputData;
+use Domain\Integrations\Data\WaitingChangeData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Resources\IntegrationChangeResource;
 
@@ -51,5 +53,29 @@ final class ActionCallResult extends JournalDto
     public static function ofRefusal(ActionRefused $refusal): self
     {
         return new self(refusal: new Some($refusal));
+    }
+
+    /**
+     * What the agent reads of the result: the answer of the service, or what waits for the user.
+     *
+     * @param  Closure(IntegrationChangeResource): WaitingChangeData  $waiting
+     * @return array<string, mixed>|WaitingChangeData
+     *
+     * @throws ActionRefused
+     */
+    public function readBy(Closure $waiting): array|WaitingChangeData
+    {
+        foreach ($this->refusal as $refusal) {
+            throw $refusal;
+        }
+
+        foreach ($this->change as $change) {
+            return $waiting($change);
+        }
+
+        return [
+            'external' => true,
+            ...$this->output->get()->toArray(),
+        ];
     }
 }

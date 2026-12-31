@@ -1,4 +1,4 @@
-import { PageActionData, DriverMarkData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, TextBlockData, CreationFormData, ReaderSettingData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, GitMoveType, IconStatus, DialogHeight, PageNoticeData, ProcessListData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, PanelListData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, ElsewhereCardData, TerminalProgramData, CreationOptionData, StateTone, ProcessMemoryData, ProcessProgressData, ChildScreenTabData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
+import { PageActionData, DriverMarkData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, TextBlockData, CreationFormData, ReaderSettingData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, GitMoveType, IconStatus, ListFactsData, DialogHeight, PageNoticeData, ProcessListData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, PanelListData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, ElsewhereCardData, TerminalProgramData, CreationOptionData, StateTone, ProcessMemoryData, ProcessProgressData, ChildScreenTabData, PanelItemData, ListItemGroupData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
 import { AgentStartStatus, AgentWaitData, StartStepStatus, AgentSwitchesData, WorkStatus, WorkMessageContent, WorkMessageType } from '../agents';
 export type AgentAccessLineData = {
 readonly title: string,
@@ -13,6 +13,9 @@ readonly driver: string,
 readonly models: AgentChoiceData[],
 readonly efforts: AgentChoiceData[],
 readonly defaultEffort: string,
+readonly usage: string | null,
+readonly note: string | null,
+readonly lockedBy: string | null,
 };
 export type AgentChangeData = {
 readonly text: string,
@@ -106,6 +109,11 @@ export type AgentStartFailureData = {
 readonly reason: string,
 readonly output: string | null,
 readonly actions: PageActionData[],
+readonly holding: AgentStartHoldData[],
+};
+export type AgentStartHoldData = {
+readonly line: string,
+readonly stop: PageActionData,
 };
 export type AgentStartStepData = {
 readonly key: string,
@@ -235,6 +243,7 @@ readonly account: string,
 readonly model: string,
 readonly effort: string,
 readonly saveHref: string,
+readonly wait: string | null,
 };
 export type ChatAgentData = {
 readonly actorId: string,
@@ -489,7 +498,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type ChatMachineData = {
 readonly name: string,
@@ -507,6 +518,7 @@ readonly icon: Icon,
 readonly details: ChatMarkDetailData[],
 readonly dialogHeight: DialogHeight,
 readonly isBoundary: boolean,
+readonly isRunning: boolean,
 readonly isInline: boolean,
 readonly href: string | null,
 readonly groupLine: string | null,
@@ -562,6 +574,7 @@ readonly isImportant: boolean,
 readonly isNarration: boolean,
 readonly isMissed: boolean,
 readonly writtenFor: ChatAuthorData | null,
+readonly places: WrittenPlaceData[],
 readonly id: string,
 readonly position: string,
 readonly actorId: string,
@@ -622,6 +635,11 @@ readonly detail: string | null,
 readonly refusal: PageActionData | null,
 readonly isBusy: boolean,
 readonly blocker: string | null,
+readonly choice: ChatNoticeChoiceData | null,
+};
+export type ChatNoticeChoiceData = {
+readonly title: string,
+readonly place: string,
 };
 export type ChatNoticeData = {
 readonly text: string,
@@ -631,6 +649,7 @@ readonly action: PageActionData | null,
 readonly refusal: PageActionData | null,
 readonly isBusy: boolean,
 readonly blocker: string | null,
+readonly choice: ChatNoticeChoiceData | null,
 };
 export type ChatPageLayout = {
 wordsOffers: WordsOfferData[],
@@ -1017,6 +1036,7 @@ readonly position: number | null,
 readonly lastWrittenAt: string | null,
 readonly isNaming?: boolean,
 };
+export type ChatTabSide = 'others' | 'left' | 'right' | 'all';
 export type ChatTabStandingData = {
 readonly isWaiting: boolean,
 readonly displayStatus: ChatTabStatus | null,
@@ -1265,7 +1285,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type FilesIndexPage = {
 results: ListResultsData,
@@ -1864,7 +1886,6 @@ hasTopBar: boolean,
 export type StartedAgentPanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
-readonly settings: PanelItemSettingData[],
 readonly number: number | null,
 readonly mark: PanelItemMarkData | null,
 readonly aside: string | null,
@@ -1873,6 +1894,7 @@ readonly version: string | null,
 readonly hasEnded: boolean,
 readonly noteTime: string | null,
 readonly focus: PanelItemFocusData | null,
+readonly lineHref: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -1891,7 +1913,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type StartedAgentReaderData = {
 readonly title: string,
@@ -1931,6 +1955,7 @@ readonly title: string | null,
 readonly workingSince: string | null,
 readonly menu: MenuReferenceData,
 readonly isDismissed: boolean,
+readonly labelHref: string | null,
 };
 export type StartedAgentTabPageLayout = {
 child: StartedAgentData,
@@ -2095,6 +2120,11 @@ readonly site: string,
 };
 export type WordsOfferData = {
 readonly component: PageComponentData,
+};
+export type WrittenPlaceData = {
+readonly line: string,
+readonly label: string,
+readonly href: string,
 };
 export type WrittenReplyData = {
 readonly beganAt: string,

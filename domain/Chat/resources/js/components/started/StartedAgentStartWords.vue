@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import InnerLink from "@components/button/InnerLink.vue";
 import Chip from "@components/display/Chip.vue";
 import type { TalkEntryData, StartedAgentStateData } from "@generated/types/chat";
 
@@ -64,7 +65,12 @@ const message = computed(() => props.entry.message);
         <template v-if="state">
             <span class="mt-0.5 flex min-w-0 items-baseline gap-1.5" data-started-agent-state>
                 <i class="size-1.5 flex-none self-center rounded-full" :class="DOTS[state.status] ?? 'bg-text-4'" />
-                <span class="min-w-0" :class="{ truncate: state.status === 'running' }">{{ state.label }}</span>
+                <span class="min-w-0" :class="{ truncate: state.status === 'running' }">
+                    <template v-if="state.labelHref">
+                        <InnerLink :href="state.labelHref">{{ state.label }}</InnerLink>
+                    </template>
+                    <template v-else>{{ state.label }}</template>
+                </span>
                 <template v-if="time">
                     <span class="ml-auto flex-none pl-2 tabular-nums">{{ time }}</span>
                 </template>

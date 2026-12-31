@@ -426,11 +426,10 @@ final class DriverImage extends RootModel
     #[Scope]
     protected function winnerFor(Builder $query, ImageChange $change): void
     {
-        $query->where('installation', $change->installation)
+        $query->published()->where('installation', $change->installation)
             ->where('machine', $change->machine)
             ->where('platform', $change->platform)
-            ->where('content_key', $change->key)
-            ->where('status', DriverImageStatus::Published);
+            ->where('content_key', $change->key);
     }
 
     /**
@@ -492,6 +491,10 @@ final class DriverImage extends RootModel
      * Limits the images to the published builds of one image on an installation's machine and platform.
      *
      * @param  Builder<self>  $query
+     * @param  string  $installation
+     * @param  string  $machine
+     * @param  string  $platform
+     * @param  string  $name
      */
     #[Scope]
     protected function buildsOf(
@@ -501,11 +504,10 @@ final class DriverImage extends RootModel
         string $platform,
         string $name,
     ): void {
-        $query->where('installation', $installation)
+        $query->published()->where('installation', $installation)
             ->where('machine', $machine)
             ->where('platform', $platform)
-            ->where('name', $name)
-            ->where('status', DriverImageStatus::Published);
+            ->where('name', $name);
     }
 
     /**

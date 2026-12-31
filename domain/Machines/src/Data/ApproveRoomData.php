@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * The room the machine reported when its owner said yes to it.
+ * The room the machine reported when its owner approved it.
  */
 final class ApproveRoomData extends CommandData
 {

@@ -100,37 +100,102 @@ final class TurnDispatcherTest extends EngineTestCase
         Process::assertRanTimes(self::isTurnWorker(...), 1);
     }
 
-    public function test_no_turn_starts_from_the_moment_an_update_is_asked_for_until_it_ended(): void
+    #[TestWith(["running=yes\n", 1], 'an update the old release serves through')]
+    #[TestWith(["running=yes\nholds=yes\n", 0], 'an update that waits for the agents to end')]
+    #[TestWith(["running=no\nholds=yes\n", 1], 'an update that ended')]
+    public function test_turns_wait_only_for_an_update_that_waits_for_the_agents(string $status, int $workers): void
     {
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
 
         $folder = sys_get_temp_dir().'/journal-updates-'.Str::random(8);
 
         File::ensureDirectoryExists("{$folder}/reports");
+        File::put("{$folder}/reports/status", $status.'beat='.time()."\n");
 
         config(['journal.updates.folder' => $folder]);
 
         $this->turns->pending = 1;
 
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), $workers);
+    }
+
+    public function test_no_turn_starts_while_requests_are_held(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $this->turns->pending = 1;
         $dispatcher = $this->dispatcher();
 
-        $this->app->make(UpdateFolder::class)->requestUpdate(CarbonImmutable::now());
+        $this->app->maintenanceMode()->activate([]);
 
         $dispatcher->dispatch(self::ignoreOutput(...));
 
-        File::delete("{$folder}/requests/request");
-
-        File::put("{$folder}/reports/status", "running=yes\nbeat=".time()."\n");
-
-        $dispatcher->dispatch(self::ignoreOutput(...));
+        $this->app->maintenanceMode()->deactivate();
 
         Process::assertNothingRan();
+    }
 
-        File::put("{$folder}/reports/status", "running=no\nresult=updated\n");
+    public function test_a_turn_another_dispatcher_runs_is_never_taken_twice(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $queue = $this->redisTurns();
+        $lock = $this->lockOfAnotherWorker();
+
+        // A worker of the dispatcher before claimed the turn and runs it.
+        $queue->push(self::turnOn('running'));
+        $queue->pop();
+        $lock->hasTaken(self::AGENT);
+
+        $this->travel(1)->minutes();
+
+        $this->dispatcher()->releaseClaimedTurns();
+
+        $this->assertSame([0, 1], [$queue->pendingSize(), $queue->reservedSize()]);
+
+        // That worker is gone.
+        $lock->release(self::AGENT);
+
+        $this->dispatcher()->releaseClaimedTurns();
+
+        $this->assertSame([1, 0], [$queue->pendingSize(), $queue->reservedSize()]);
+
+        $queue->clear(null);
+    }
+
+    public function test_a_turn_claimed_a_moment_ago_is_left_to_its_worker(): void
+    {
+        $queue = $this->redisTurns();
+
+        $queue->push(self::turnOn('just-claimed'));
+        $queue->pop();
+
+        $this->dispatcher()->releaseClaimedTurns();
+
+        $this->assertSame([0, 1], [$queue->pendingSize(), $queue->reservedSize()]);
+
+        $queue->clear(null);
+    }
+
+    public function test_a_claim_of_another_dispatcher_that_ends_keeps_no_turn_waiting(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $this->turns->reserved = 1;
+        $this->turns->pending = 1;
+
+        $dispatcher = $this->dispatcher();
 
         $dispatcher->dispatch(self::ignoreOutput(...));
 
-        Process::assertRanTimes(self::isTurnWorker(...), 1);
+        $this->travel(1)->minutes();
+
+        // The other dispatcher's turn ended, and this one's worker holds the claim it made.
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 2);
     }
 
     public function test_what_a_worker_prints_reaches_the_output_handler(): void
@@ -562,6 +627,8 @@ final class TurnDispatcherTest extends EngineTestCase
         $queue->pop();
         $queue->push(self::turnOn('agent'));
 
+        $this->travel(1)->minutes();
+
         $dispatcher->releaseClaimedTurns();
         $dispatcher->dispatch(self::ignoreOutput(...));
 
@@ -644,6 +711,8 @@ final class TurnDispatcherTest extends EngineTestCase
         $queue->pop();
 
         $this->assertSame(1, $queue->reservedSize());
+
+        $this->travel(1)->minutes();
 
         $this->dispatcher()->releaseClaimedTurns();
 

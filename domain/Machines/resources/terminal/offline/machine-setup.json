@@ -46,7 +46,7 @@
             "type": "field",
             "field": {
                 "name": "memory",
-                "label": "Memory for each",
+                "label": "Memory per process",
                 "type": "text",
                 "placeholder": null,
                 "value": "{state.memory}",
@@ -312,5 +312,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

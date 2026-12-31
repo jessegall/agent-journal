@@ -20,6 +20,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\CallableMethodReader;
+use Tests\Architecture\Support\NameStart;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -66,6 +67,8 @@ final readonly class UnusedParameterValidator extends CodeValidator
             array_push($faults, ...self::familyFactsOf($file, $type));
         }
 
+        $passed = CallableMethodReader::passedMethodsOf(NodeIndex::findInstanceOf($file->statements, CallLike::class));
+
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $className = $class->namespacedName?->toString() ?? '';
 
@@ -74,7 +77,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
             }
 
             foreach ($class->getMethods() as $method) {
-                $isPassed = in_array($method->name->toString(), CallableMethodReader::passedMethodsOf(NodeIndex::findInstanceOf($file->statements, CallLike::class)), true);
+                $isPassed = in_array($method->name->toString(), $passed, true);
 
                 $isSetElsewhere = self::isFilledByFramework($method)
                     || self::isCalledByGate($className, $method)
@@ -84,8 +87,10 @@ final readonly class UnusedParameterValidator extends CodeValidator
                     continue;
                 }
 
-                foreach ($method->params as $parameter) {
-                    if (! self::isRead($method, $parameter)) {
+                $read = self::readFlagsOf($method);
+
+                foreach ($method->params as $position => $parameter) {
+                    if (! $read[$position]) {
                         $faults[] = [
                             'fault',
                             "{$parameter->getStartLine()}\t{$class->name}::{$method->name} \$".self::nameOf($parameter),
@@ -161,7 +166,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
                     'implementation',
                     $above,
                     $methodName,
-                    array_map(self::isRead($method, ?), $method->params),
+                    self::readFlagsOf($method),
                 ];
             }
         }
@@ -237,7 +242,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
     public static function isFilledByFramework(ClassMethod $method): bool
     {
         $name = $method->name->toString();
-        $isHook = self::regexMatch('/^on[A-Z]/', $name) === 1;
+        $isHook = NameStart::isWordBefore($name, ['on']);
 
         return $isHook || in_array($name, ['__invoke', 'terminate'], true) || ($name === 'handle' && count($method->params) === 1);
     }
@@ -247,19 +252,47 @@ final readonly class UnusedParameterValidator extends CodeValidator
      */
     public static function isRead(ClassMethod $method, Param $parameter): bool
     {
-        $name = $parameter->var instanceof Variable ? $parameter->var->name : null;
+        return self::flagsOf($method, [$parameter])[0];
+    }
 
-        if ($parameter->flags !== 0 || ! is_string($name)) {
-            return true;
+    /**
+     * Whether the method's body reads each of its parameters, in their order.
+     *
+     * @return list<bool>
+     */
+    private static function readFlagsOf(ClassMethod $method): array
+    {
+        return self::flagsOf($method, array_values($method->params));
+    }
+
+    /**
+     * Whether the method reads each of the parameters, its body searched once for all of them.
+     *
+     * @param  list<Param>  $parameters
+     * @return list<bool>
+     */
+    private static function flagsOf(ClassMethod $method, array $parameters): array
+    {
+        if ($parameters === []) {
+            return [];
         }
 
-        if (self::callsOf($method, self::EVERY_VARIABLE) !== [] || in_array($name, self::compactedIn($method), true)) {
-            return true;
+        $takesAll = self::callsOf($method, self::EVERY_VARIABLE) !== [];
+        $names = self::compactedIn($method);
+
+        foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class) as $read) {
+            if (is_string($read->name)) {
+                $names[] = $read->name;
+            }
         }
 
-        $reads = NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class);
+        $read = array_fill_keys($names, true);
 
-        return array_any($reads, static fn (Variable $read): bool => $read->name === $name);
+        return array_map(static function (Param $parameter) use ($takesAll, $read): bool {
+            $name = $parameter->var instanceof Variable ? $parameter->var->name : null;
+
+            return $parameter->flags !== 0 || ! is_string($name) || $takesAll || isset($read[$name]);
+        }, $parameters);
     }
 
     /**

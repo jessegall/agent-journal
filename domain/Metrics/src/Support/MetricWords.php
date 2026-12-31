@@ -56,6 +56,9 @@ final readonly class MetricWords
     }
 
     /**
+     * @param  string  $words
+     * @param  string  $pattern
+     * @param  int  $limit
      * @return bool
      */
     private static function fits(string $words, string $pattern, int $limit): bool

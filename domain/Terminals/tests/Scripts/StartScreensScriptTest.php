@@ -18,6 +18,28 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TestSubject('domain/Terminals/resources/terminal/lib/start-screens.sh')]
 final class StartScreensScriptTest extends EngineTestCase
 {
+    /**
+     * What Claude 2.1.358 shows as it starts with a token that is refused, at 120 columns.
+     */
+    private const string REFUSED_AT_START = <<<'SCREEN'
+        ▝▜██████▀  Haiku 5.5 · Claude subscription
+        ⚠ Remote managed settings failed to load (authentication rejected (401)) · no remote policy applied · /status for
+          details
+        ❯ Ask anything
+        SCREEN;
+
+    /**
+     * What it shows after the first message.
+     */
+    private const string REFUSED_IN_TURN = <<<'SCREEN'
+        ❯ Say only the word heron.
+        ∷ Please run /login · API Error: 401 OAuth access token is invalid.
+        ────────────────────────────────
+        ❯ Once fixed, send a message
+        ────────────────────────────────
+          ⏸ manual mode on · ? for shortcuts
+        SCREEN;
+
     private string $folder;
 
     #[TimeLimit(seconds: 20, reason: 'The watch looks at the screen and presses a key at a time, as it does for real.')]
@@ -52,6 +74,35 @@ final class StartScreensScriptTest extends EngineTestCase
             'header = "Journal-Screen-Question: Accept the new terms? / ❯ No / Yes / enter to confirm"',
             trim(File::get("{$this->folder}/told")),
         );
+    }
+
+    #[TestWith(['start', self::REFUSED_AT_START, 'left'])]
+    #[TestWith(['turn', self::REFUSED_IN_TURN, 'left'])]
+    #[TestWith(['turn', "⏺ Please run /login · API Error: 401\n❯ And now?\n⏺ Fine.\n❯ Ask\n  ? for shortcuts", 'kept'])]
+    #[TestWith(['turn', "⏺ It said: Please run /login · API Error: 401\n❯ Ask\n  ? for shortcuts", 'kept'])]
+    public function test_a_refused_login_is_known_by_the_words_of_claude(string $place, string $screen, string $end): void
+    {
+        $result = $this->checked(<<<'SHELL'
+            may_go_back() { return 0; }
+            JOURNAL_CHAT_FOLDER=$1
+            place=${2%%|*}
+            leave_refused_login "$1" "${2#*|}" "$place" && [ -e "$1/login-refused" ] && [ -e "$1/disconnected" ] &&
+                echo left || echo kept
+            SHELL, "{$place}|{$screen}");
+
+        $this->assertSame($end, trim($result));
+    }
+
+    public function test_a_refused_login_stays_when_there_is_no_account_to_go_back_to(): void
+    {
+        $result = $this->checked(<<<'SHELL'
+            may_go_back() { return 1; }
+            JOURNAL_CHAT_FOLDER=$1
+            leave_refused_login "$1" "$2" turn || echo kept
+            [ -e "$1/disconnected" ] || echo open
+            SHELL, self::REFUSED_IN_TURN);
+
+        $this->assertSame("kept\nopen\n", $result);
     }
 
     public function test_a_quiet_terminal_is_looked_at_once_until_it_prints_again(): void
@@ -90,11 +141,13 @@ final class StartScreensScriptTest extends EngineTestCase
     {
         $folder = sys_get_temp_dir().'/standing-screen-'.Str::random(8);
         $watch = base_path('domain/Terminals/resources/terminal/lib/start-screens.sh');
+        $table = base_path('domain/Terminals/resources/terminal/screens/claude.json');
+
         File::ensureDirectoryExists($folder);
         File::put("{$folder}/terminal", '');
         File::put("{$folder}/tty", "{$folder}/terminal\n");
 
-        return Process::env(['JOURNAL_SCREEN_DRIVER' => 'claude'])
+        return Process::env(['JOURNAL_SCREEN_DRIVER' => 'claude', 'SCREEN_MENUS' => $table])
             ->run(['sh', '-c', ". '{$watch}'\n{$steps}", 'sh', $folder, $argument])
             ->output();
     }

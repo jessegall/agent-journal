@@ -51,7 +51,8 @@ final readonly class BlockShape
      */
     public static function ofType(DashboardBlockType $type): self
     {
-        $title = ['title' => BlockField::text(self::LABEL_LIMIT)->optional()];
+        $label = BlockField::text(self::LABEL_LIMIT);
+        $title = ['title' => $label->optional()];
 
         $fields = match ($type) {
             DashboardBlockType::SideBySide => ['blocks' => BlockField::anything()],
@@ -59,10 +60,10 @@ final readonly class BlockShape
                 ...$title,
                 'blocks' => BlockField::anything(),
             ],
-            DashboardBlockType::Heading => ['text' => BlockField::text(self::LABEL_LIMIT)],
+            DashboardBlockType::Heading => ['text' => $label],
             DashboardBlockType::Text => ['text' => BlockField::text(self::TEXT_LIMIT)],
             DashboardBlockType::Number => [
-                'label' => BlockField::text(self::LABEL_LIMIT),
+                'label' => $label,
                 'value' => BlockField::value()->optional(),
                 'note' => BlockField::text(self::NOTE_LIMIT)->optional(),
                 'since' => BlockField::date()->optional(),
@@ -72,7 +73,7 @@ final readonly class BlockShape
                 ...$title,
                 'order' => BlockField::choice(DashboardBarOrder::class)->optional(),
                 'items' => self::entriesOf([
-                    'label' => BlockField::text(self::LABEL_LIMIT),
+                    'label' => $label,
                     'value' => BlockField::amount(),
                     'note' => BlockField::text(self::NOTE_LIMIT)->optional(),
                     self::OPEN => BlockField::page()->optional(),
@@ -81,7 +82,7 @@ final readonly class BlockShape
             DashboardBlockType::Progress => [
                 ...$title,
                 'items' => self::entriesOf([
-                    'label' => BlockField::text(self::LABEL_LIMIT),
+                    'label' => $label,
                     'value' => BlockField::amount(),
                     'of' => BlockField::amount(),
                     ...self::markedLink(),
@@ -96,7 +97,7 @@ final readonly class BlockShape
             DashboardBlockType::List => [
                 ...$title,
                 'items' => self::entriesOf([
-                    'title' => BlockField::text(self::LABEL_LIMIT),
+                    'title' => $label,
                     'note' => BlockField::text(self::NOTE_LIMIT)->optional(),
                     ...self::markedLink(),
                 ]),
@@ -104,7 +105,7 @@ final readonly class BlockShape
             DashboardBlockType::Facts => [
                 ...$title,
                 'items' => self::entriesOf([
-                    'label' => BlockField::text(self::LABEL_LIMIT),
+                    'label' => $label,
                     'value' => BlockField::value(),
                     'type' => BlockField::choice(DashboardValueType::class)->optional(),
                 ]),

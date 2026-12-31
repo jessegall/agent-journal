@@ -21,6 +21,7 @@ import { keepPageBefore } from "@shared/pageBefore";
 import { useAppContext } from "@/framework/appContext";
 import { useAppearance } from "@shared/useAppearance";
 import { useCodeTheme } from "@shared/codeTheme";
+import { useFullScreen } from "@shared/fullScreen";
 import { provideMenuHost } from "@shared/useContextMenu";
 import { isOverlayFrame } from "@shared/overlay";
 import { translate } from "@shared/translate";
@@ -53,6 +54,7 @@ const page = usePage<{
 
 const { installation } = useAppContext();
 const documentTitle = useDocumentTitle(() => tabTitle.value);
+const { isFullScreen } = useFullScreen();
 
 // ----------[ Computed ]----------
 
@@ -95,16 +97,19 @@ function keepWayBack(): void {
             <AppUpdateBar />
             <div class="flex min-h-0 flex-1">
                 <template v-if="!page.props.isFullScreen && !IS_FRAMED">
-                    <AppSidebar :shell="page.props.shell" />
+                    <div v-show="!isFullScreen" class="contents" data-shell-rail>
+                        <AppSidebar :shell="page.props.shell" />
+                    </div>
                 </template>
                 <div class="relative flex min-w-0 flex-1 flex-col">
                     <template v-if="page.props.hasTopBar && !IS_FRAMED">
-                        <AppTopbar :title="title" :breadcrumbs="page.props.breadcrumbs ?? []" />
+                        <AppTopbar v-show="!isFullScreen" :title="title" :breadcrumbs="page.props.breadcrumbs ?? []" />
                     </template>
                     <main
                         ref="content"
                         tabindex="-1"
-                        class="outline-none min-h-0 flex-1 overflow-hidden max-[760px]:pb-(--open-chats-height,0px)"
+                        class="outline-none min-h-0 flex-1 overflow-hidden"
+                        :class="{ 'max-[760px]:pb-(--open-chats-height,0px)': !isFullScreen }"
                     >
                         <template v-if="page.props.example">
                             <ExampleFrame :example="page.props.example"><slot /></ExampleFrame>

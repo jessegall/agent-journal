@@ -36,6 +36,7 @@ final class ArtifactReleaseResource extends JournalResource
      * @param  Option<ReleaseFault>  $fault
      * @param  bool  $holdsSystem
      * @param  Option<string>  $privateRules
+     * @param  int  $safeCopyNumber
      * @param  Option<string>  $isPending
      */
     public function __construct(
@@ -58,6 +59,7 @@ final class ArtifactReleaseResource extends JournalResource
         public readonly Option $fault,
         public readonly bool $holdsSystem,
         public readonly Option $privateRules,
+        public readonly int $safeCopyNumber,
         public readonly Option $isPending,
     ) {}
 }

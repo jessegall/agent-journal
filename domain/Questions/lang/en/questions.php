@@ -6,8 +6,8 @@ return [
     // ----------[ Automation ]----------
 
     'automation.answered' => 'Question answered',
-    'automation.example.decisions.name' => 'Keep decisions',
-    'automation.example.decisions.line' => 'Writes each answer in a document',
+    'automation.example.decisions.name' => 'Log decisions',
+    'automation.example.decisions.line' => 'Saves each answer to a document',
     'automation.example.decisions.when' => 'Question answered',
     'automation.example.decisions.text' => "Add the question and the answer to the document Decisions.\nWrite the date and why.",
 
@@ -17,7 +17,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Agents ask you to make a decision and wait for your answer.',
+    'domain.description' => 'Answer questions from agents.',
     'domain.title' => 'Questions',
 
     // ----------[ Actions ]----------
@@ -63,14 +63,14 @@ return [
     'frontend.exports.card_body.answer' => 'Answer',
     'frontend.exports.card_body.not_sent' => 'Not sent',
     'frontend.exports.card_body.own_words' => 'Your answer',
-    'frontend.exports.card_body.several' => 'Select multiple',
+    'frontend.exports.card_body.several' => 'Select all that apply',
     'frontend.exports.card_body.write_your_answer' => 'Write your answer',
 
     // ----------[ Landing ]----------
 
     'landing.line' => '{0} No open questions|{1} 1 open question|[2,*] :count open questions',
     'landing.open' => 'Open',
-    'landing.waiting' => 'Waiting for an answer',
+    'landing.waiting' => 'Needs answer',
 
     // ----------[ List Item ]----------
 
@@ -101,8 +101,9 @@ return [
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Question :number is closed and cannot be changed to :status.',
-    'refused.for_the_user' => 'Question :number is for the user: they switched off that you answer for your agents. Leave it to them.',
-    'refused.user_only' => 'Only a user answers question :number. Leave it to your user. Only who asked it can withdraw it.',
+    'refused.for_the_user' => 'Question :number is for the user, who turned off that you answer for your agents. Leave it to them.',
+    'refused.not_yours' => 'You cannot withdraw question :number. Only who asked it can, or a user who may change it.',
+    'refused.user_only' => 'Only a user can answer question :number. Leave it to your user. Only who asked it can withdraw it.',
     'refused.without_answer' => 'Question :number has no answer yet. Write an answer first.',
 
     // ----------[ Status ]----------
@@ -114,7 +115,7 @@ return [
     // ----------[ Switch ]----------
 
     'switch.answers' => 'Answer subagent questions',
-    'switch.answers_off' => 'Leave subagent questions to you',
+    'switch.answers_off' => 'Don’t answer subagent questions',
     'switch.answers_on' => 'Answer subagent questions',
 
     // ----------[ Title ]----------
@@ -140,7 +141,7 @@ return [
     // ----------[ Task Wait ]----------
 
     'task_wait.answer' => 'Answer',
-    'task_wait.line' => 'Waits for your answer',
+    'task_wait.line' => 'Needs answer',
     'task_wait.over' => 'Question :number is answered',
 
     // ----------[ Search ]----------

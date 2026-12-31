@@ -6,6 +6,8 @@ namespace App\Engine\Shell\Policies;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordOwnerAccess;
 use App\Engine\Shell\Models\Process;
 
 /**
@@ -13,7 +15,7 @@ use App\Engine\Shell\Models\Process;
  */
 final readonly class ProcessPolicy
 {
-    public function __construct(private ActorUserReader $users) {}
+    public function __construct(private ActorUserReader $users, private RecordOwnerAccess $line) {}
 
     /**
      * Whether the actor may read what the process prints.
@@ -24,10 +26,10 @@ final readonly class ProcessPolicy
     }
 
     /**
-     * Whether the actor may change or stop the process.
+     * Whether the actor may change or stop the process; an agent only its own and those of the agents below it.
      */
     public function update(Actor $actor, Process $process): bool
     {
-        return $this->view($actor, $process);
+        return $this->view($actor, $process) && $this->line->decidesAbout($actor, new Some($process->actor_id));
     }
 }

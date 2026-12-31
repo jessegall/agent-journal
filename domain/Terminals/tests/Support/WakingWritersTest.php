@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Dto\ActorOrigin;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
@@ -20,12 +21,18 @@ use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\WakingWriters;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\Engine\Fixtures\KnownOrigins;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(WakingWriters::class)]
 final class WakingWritersTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use DispatchesLocalAgents;
     use SeedsInbox;
     use SeedsOutsiders;
@@ -83,6 +90,74 @@ final class WakingWritersTest extends EngineTestCase
         $this->write($this->actor(), $inboxId);
 
         $this->assertTrue($this->domain(WakingWriters::class)->mayWake($stopped, $inboxId, []));
+    }
+
+    #[WritesRecords('more repeated messages than a test has time to send one by one')]
+    public function test_repeated_outsider_writes_are_read_as_distinct_writers(): void
+    {
+        $chat = $this->closedChat();
+        $agent = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $this->dispatch(new StopAgentCommand($agent->id));
+        $chat = $chat->fresh();
+        $outsider = $this->outsider();
+        $terminalActor = $this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $inboxId = $this->sharedInbox($outsider, $terminalActor, $this->actor())->id;
+        $this->travel(1)->seconds();
+        $this->write($outsider, $inboxId);
+        $message = (array) DB::table('messages')->where('inbox_id', $inboxId)->first();
+        $rows = [];
+
+        foreach (range(1, 501) as $number) {
+            $rows[] = [...$message, 'id' => strtolower((string) Str::ulid()), 'number' => $message['number'] + $number];
+        }
+
+        DB::table('messages')->insert($rows);
+        $reader = $this->domain(WakingWriters::class);
+        $allowed = true;
+        $queries = $this->queriesOn('messages', function () use ($reader, $chat, $inboxId, &$allowed): void {
+            $allowed = $reader->mayWake($chat, $inboxId, []);
+        });
+
+        $this->assertFalse($allowed);
+        $this->assertLessThanOrEqual(1, count($queries));
+    }
+
+    #[WritesRecords('more distinct outside writers than a test has time to create one by one')]
+    public function test_a_later_owner_is_found_after_a_page_of_outside_writers(): void
+    {
+        $chat = $this->closedChat();
+        $agent = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $this->dispatch(new StopAgentCommand($agent->id));
+        $chat = $chat->fresh();
+        $outsider = $this->outsider();
+        $terminalActor = $this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $inboxId = $this->sharedInbox($outsider, $terminalActor, $this->actor())->id;
+        $this->travel(1)->seconds();
+        $this->write($outsider, $inboxId);
+        $message = (array) DB::table('messages')->where('inbox_id', $inboxId)->first();
+        $rows = [];
+
+        foreach (range(1, 101) as $number) {
+            $actorId = sprintf('%026d', $number);
+            KnownOrigins::$origins[$actorId] = new ActorOrigin('Other journal', false);
+            $rows[] = [
+                ...$message,
+                'id' => strtolower((string) Str::ulid()),
+                'actor_id' => $actorId,
+                'number' => $message['number'] + $number,
+            ];
+        }
+
+        DB::table('messages')->insert($rows);
+        $this->write($this->actor(), $inboxId);
+        $reader = $this->domain(WakingWriters::class);
+        $allowed = false;
+        $queries = $this->queriesOn('messages', function () use ($reader, $chat, $inboxId, &$allowed): void {
+            $allowed = $reader->mayWake($chat, $inboxId, []);
+        });
+
+        $this->assertTrue($allowed);
+        $this->assertCount(2, $queries);
     }
 
     private function holdNewsOf(TerminalChat $chat, string $source, string $writerId): void

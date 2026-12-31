@@ -71,8 +71,10 @@ final class ExamplePlan extends JournalDto
      */
     public function toPhases(): PlanPhasesData
     {
+        $started = $this->status->needsApproval() ? [] : $this->phases;
+
         $current = array_find(
-            $this->status->needsApproval() ? [] : $this->phases,
+            $started,
             static fn (ExamplePhase $phase): bool => ! $phase->isFinished(),
         );
 

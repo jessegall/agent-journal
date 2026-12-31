@@ -63,8 +63,8 @@ function amountOf(size: number): string {
 </script>
 
 <template>
-    <div class="mx-4 mt-1" data-resource-bar>
-        <div class="flex h-4 overflow-hidden rounded" role="img" :aria-label="description">
+    <div data-resource-bar>
+        <div class="mx-2 flex h-4 overflow-hidden rounded" role="img" :aria-label="description">
             <template v-for="part in parts" :key="part.key">
                 <span
                     class="block border-r-2 border-bg bg-clip-padding last:border-r-0"
@@ -74,7 +74,7 @@ function amountOf(size: number): string {
                 </span>
             </template>
         </div>
-        <div class="relative mt-0.75 h-0.75" aria-hidden="true">
+        <div class="relative mx-2 mt-0.75 h-0.75" aria-hidden="true">
             <template v-for="line in used" :key="line.key">
                 <span
                     class="absolute top-0 h-0.75 rounded-full bg-text-4"

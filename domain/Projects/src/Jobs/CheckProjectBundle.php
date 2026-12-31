@@ -98,8 +98,12 @@ final readonly class CheckProjectBundle implements BusMessage, ShouldQueue
      * @param  BundleGitRunner  $git
      * @return Option<mixed>
      */
-    private function packedBundle(ProjectBundle $bundle, PrivateBundleFiles $privateFiles, ProjectBundleResource $resource, BundleGitRunner $git): Option
-    {
+    private function packedBundle(
+        ProjectBundle $bundle,
+        PrivateBundleFiles $privateFiles,
+        ProjectBundleResource $resource,
+        BundleGitRunner $git,
+    ): Option {
         if ($bundle->hasPrivateFiles()) {
             return $privateFiles->inspect($resource);
         }

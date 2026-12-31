@@ -6,8 +6,8 @@ namespace Domain\Chat\Support;
 
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\AgentsAtWork;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentsAtWork;
 use Domain\Core\Agents\Dto\WorkProgress;
 
 /**

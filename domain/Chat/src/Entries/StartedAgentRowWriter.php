@@ -27,8 +27,10 @@ final readonly class StartedAgentRowWriter
             'record' => $agent->id,
         ]);
 
+        $awaited = $progress->awaitedAgentId()->map(TalkAddress::ofStarted($inboxId, ?));
+
         $driver = $this->drivers->markOf($agent->driver);
 
-        return StartedAgentPanelItemData::ofChild($agent, $progress, $driver, $address);
+        return StartedAgentPanelItemData::ofChild($agent, $progress, $driver, $address, $awaited);
     }
 }

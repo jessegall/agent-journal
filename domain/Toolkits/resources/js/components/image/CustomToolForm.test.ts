@@ -18,13 +18,13 @@ vi.mock("@inertiajs/vue3", () => ({
 const draft: CustomToolData = { name: "kubectx", lines: "RUN apt-get install -y kubectx", check: "kubectx --help" };
 
 function running(toolkit: string): ImageTestData {
-    return { toolkit, state: { label: "Test build…", tone: "busy" }, isRunning: true, output: null };
+    return { toolkit, state: { label: "Test build…", tone: "busy", href: null }, isRunning: true, output: null };
 }
 
 function failed(toolkit: string): ImageTestData {
     const output = "E: Unable to locate package kubectx";
 
-    return { toolkit, state: { label: "Test failed", tone: "danger" }, isRunning: false, output };
+    return { toolkit, state: { label: "Test failed", tone: "danger", href: null }, isRunning: false, output };
 }
 
 beforeEach(() => post.mockClear());

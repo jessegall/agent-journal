@@ -7,7 +7,7 @@
         screens.set(template.dataset.journalScreen, template);
     }
 
-    const ownWays = "a, button, input, select, textarea, summary";
+    const ownWays = "a[href], button, input, select, textarea, summary";
     const kept = new Map();
     const start = screens.keys().next().value;
     let shown;
@@ -30,6 +30,15 @@
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) event.preventDefault();
     }, true);
 
+    // A link to a place in the screen scrolls to it here, as following it would add an entry to the journal's history.
+    addEventListener("click", (event) => {
+        const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+        if (link === null) return;
+
+        event.preventDefault();
+        document.getElementById(link.getAttribute("href").slice(1))?.scrollIntoView();
+    }, true);
+
     function show(name) {
         const template = screens.get(name);
         if (template === undefined || name === shown) return false;
@@ -44,7 +53,7 @@
         document.body.append(...(kept.get(name) ?? [document.importNode(template.content, true)]));
         scrollTo(0, 0);
 
-        for (const element of document.body.querySelectorAll("[data-screen]:not([tabindex])")) {
+        for (const element of document.body.querySelectorAll("[data-screen]:not([tabindex]), [data-artifact]:not([tabindex])")) {
             if (!element.matches(ownWays)) element.setAttribute("tabindex", "0");
         }
 
@@ -53,18 +62,35 @@
 
     // No entry in the history for a screen: it would be one of the journal's own, which Back would have to get past.
     document.addEventListener("click", (event) => {
-        const target = event.target instanceof Element ? event.target.closest("[data-screen]") : null;
-        if (target !== null) show(target.getAttribute("data-screen"));
+        const target = event.target instanceof Element ? event.target.closest("[data-screen], [data-artifact]") : null;
+        if (target === null) return;
+
+        // Another artifact is only named: the journal decides whether the person gets it.
+        const artifact = target.getAttribute("data-artifact");
+        if (artifact !== null) return parent.postMessage(`artifact:${artifact}`, "*");
+
+        const name = target.getAttribute("data-screen");
+
+        // Only the name goes up: the journal looks it up in the screens it knows.
+        if (show(name)) parent.postMessage(`screen:${name}`, "*");
+    });
+
+    // The journal's own Back and Forward, which the page around this screen passes down.
+    addEventListener("message", (event) => {
+        if (event.source !== parent || typeof event.data !== "string" || !event.data.startsWith("screen:")) return;
+
+        show(event.data.slice("screen:".length));
     });
 
     document.addEventListener("keydown", (event) => {
         const target = event.target;
         if (event.key !== "Enter" && event.key !== " ") return;
-        if (!(target instanceof Element) || !target.matches("[data-screen]") || target.matches(ownWays)) return;
+        if (!(target instanceof Element) || !target.matches("[data-screen], [data-artifact]") || target.matches(ownWays)) return;
 
         event.preventDefault();
         target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    show(start);
+    // The first name sent up says that this screen listens now, so the journal can pass down the one to start at.
+    if (show(start)) parent.postMessage(`screen:${start}`, "*");
 })();

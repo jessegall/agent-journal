@@ -14,6 +14,8 @@ use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Data\DraftRunData;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Models\AutomationDraft;
+use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
+use Override;
 
 /**
  * Runs a complete draft once, now, without turning it on. The same request runs it once.
@@ -22,7 +24,8 @@ use Domain\Automation\Models\AutomationDraft;
  */
 #[PageCommand]
 #[Policy(AutomationDraft::class, Authorize::Update)]
-final readonly class RunAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand
+final readonly class RunAutomationDraftCommand extends AutomationCommand
+    implements AuthenticatedCommand, StartsOutsideDispatch
 {
     use HasAuthenticatedActor;
 
@@ -32,4 +35,13 @@ final readonly class RunAutomationDraftCommand extends AutomationCommand impleme
         public int $version,
         public RunNowData $data,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startsOutsideDispatch(): bool
+    {
+        return true;
+    }
 }

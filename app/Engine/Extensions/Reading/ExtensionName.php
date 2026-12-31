@@ -36,7 +36,10 @@ final class ExtensionName extends JournalDto
 
         $key = Str::after($package, '/');
 
-        return Option::when($isName, static fn (): self => new self($package, $key, ExtensionRoot::of(Str::studly($key))));
+        return Option::when(
+            $isName,
+            static fn (): self => new self($package, $key, ExtensionRoot::of(Str::studly($key))),
+        );
     }
 
     /**
@@ -47,7 +50,7 @@ final class ExtensionName extends JournalDto
      */
     public function declaring(array $namespaces): self
     {
-        return new self($this->package, $this->key, ExtensionRoot::declaredFor($this->studly(), $namespaces));
+        return clone ($this, ['root' => ExtensionRoot::declaredFor($this->studly(), $namespaces)]);
     }
 
     /**
@@ -55,7 +58,7 @@ final class ExtensionName extends JournalDto
      */
     public function byMakerOf(self $other): self
     {
-        return new self($this->package, $this->key, $other->root->renamed($this->studly()));
+        return clone ($this, ['root' => $other->root->renamed($this->studly())]);
     }
 
     /**

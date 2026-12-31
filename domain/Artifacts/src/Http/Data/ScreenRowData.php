@@ -18,12 +18,12 @@ final class ScreenRowData extends JournalData
     /**
      * @param  Option<string>  $title
      * @param  Option<string>  $note
-     * @param  list<ScreenEntryData>  $screens
+     * @param  list<ArtifactPreviewData>  $screens
      */
     public function __construct(
         public readonly Option $title,
         public readonly Option $note,
-        #[DataCollectionOf(ScreenEntryData::class)]
+        #[DataCollectionOf(ArtifactPreviewData::class)]
         public readonly array $screens,
     ) {}
 }

@@ -5,9 +5,8 @@ import SplitButton from "@components/button/SplitButton.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import Toggle from "@components/form/Toggle.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
-import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import TwoColumns from "@components/layout/TwoColumns.vue";
-import type { RunReach, CheckRuns, PluginProjectPage, RunSchedule } from "@generated/types/plugins";
+import type { RunReach, PluginProjectPage } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginAccess from "../../components/PluginAccess.vue";
 import PluginBar from "../../components/PluginBar.vue";
@@ -17,6 +16,7 @@ import PluginPage from "../../components/PluginPage.vue";
 import PluginProjectRelease from "../../components/PluginProjectRelease.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
 import PluginReviewConsent from "../../components/PluginReviewConsent.vue";
+import PluginSchedule from "../../components/PluginSchedule.vue";
 import PluginSection from "../../components/PluginSection.vue";
 import PluginSettings from "../../components/PluginSettings.vue";
 import PluginTop from "../../components/PluginTop.vue";
@@ -33,17 +33,6 @@ import { provideProjectSaves } from "../../composables/projectSaves";
 
 const props = defineProps<PluginProjectPage>();
 
-const RUNS: readonly { value: CheckRuns; label: string }[] = [
-    { value: "manual", label: translate("plugins.frontend.project.by_hand") },
-    { value: "after_edits", label: translate("plugins.frontend.project.after_edits") },
-];
-
-const RUN_SCHEDULES: readonly { value: RunSchedule; label: string }[] = [
-    { value: "never", label: translate("plugins.frontend.project.never") },
-    { value: "weekly", label: translate("plugins.frontend.project.weekly") },
-    { value: "daily", label: translate("plugins.frontend.project.daily") },
-];
-
 // ----------[ State ]----------
 
 const start = useForm<{
@@ -56,7 +45,7 @@ const start = useForm<{
 
 const send = usePluginSend();
 const flashed = usePluginRefusal();
-const { status, refusal, save } = provideProjectSaves(() => props.choice.settings);
+const { status, refusal } = provideProjectSaves(() => props.choice.settings);
 
 // ----------[ Computed ]----------
 
@@ -120,26 +109,7 @@ function startRun(reach: RunReach): void {
         <PluginRefusal :refusal="shownRefusal" />
         <TwoColumns has-line>
             <template #main>
-                <PluginSection :title="translate('plugins.frontend.project.when')">
-                    <SegmentedControl
-                        class="mt-1 self-start"
-                        :label="translate('plugins.frontend.project.when')"
-                        :items="RUNS"
-                        :model-value="choice.settings.checkRuns"
-                        :disabled="isLocked"
-                        @update:model-value="save({ checkRuns: $event })"
-                    />
-                </PluginSection>
-                <PluginSection :title="translate('plugins.frontend.project.whole')">
-                    <SegmentedControl
-                        class="mt-1 self-start"
-                        :label="translate('plugins.frontend.project.whole')"
-                        :items="RUN_SCHEDULES"
-                        :model-value="choice.settings.wholeRuns"
-                        :disabled="isLocked"
-                        @update:model-value="save({ wholeRuns: $event })"
-                    />
-                </PluginSection>
+                <PluginSchedule :settings="choice.settings" :disabled="isLocked" />
                 <PluginFolders :folders="choice.folders" :disabled="isLocked" />
                 <PluginSettings :fields="choice.settings.fields" :disabled="isLocked" />
                 <template v-if="choice.review"><PluginReviewConsent :review="choice.review" /></template>

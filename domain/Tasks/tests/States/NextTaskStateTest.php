@@ -42,15 +42,22 @@ use Domain\Tasks\Support\TaskReceivers;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(NextTaskState::class)]
 final class NextTaskStateTest extends EngineTestCase
 {
     use CallsHooksWithTasks;
+    use CountsDatabaseQueries;
     use SeedsAssignments;
     use SeedsInbox;
     use StartsBackgroundProcesses;
+
+    /**
+     * The most queries a stop of an agent with a started task asks, as many as a refused one always did.
+     */
+    private const int MOST_QUERIES = 8;
 
     public function test_a_stop_with_a_task_started_is_refused_once_and_then_passes(): void
     {
@@ -137,6 +144,53 @@ final class NextTaskStateTest extends EngineTestCase
 
         $this->assertSame(HookDecision::Allow, $waiting->decision);
         $this->assertSame(HookDecision::Deny, $refused->decision);
+    }
+
+    public function test_an_agent_may_stop_while_one_it_started_is_at_work_and_is_woken_by_its_answer(): void
+    {
+        $this->actor();
+
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $task = $this->taskOf($parent, 'Ship the poster');
+
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
+
+        $waiting = $this->dispatch(new ListenHookCommand($parent->actorId(), $this->stopCall(false)));
+
+        $this->asActor($child, fn (): string => $this->replyTo($inboxId, 'The poster is done.', $briefId));
+
+        $after = $this->dispatch(new ListenHookCommand($parent->actorId(), $this->stopCall(false)));
+
+        $this->assertNotSame(HookDecision::Deny, $waiting->decision);
+        $this->assertSame(HookDecision::Deny, $after->decision);
+        Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $job): bool => $job->actorId === $parent->actorId,
+        );
+    }
+
+    public function test_a_stop_asks_no_more_queries_while_an_agent_it_started_is_at_work(): void
+    {
+        $this->actor();
+
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
+
+        [$parent] = $this->assignedFamily();
+
+        $task = $this->taskOf($parent, 'Ship the poster');
+
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
+
+        $stop = new ListenHookCommand($parent->actorId(), $this->stopCall(false));
+
+        $first = $this->questionsOf(fn () => $this->dispatch($stop));
+        $second = $this->questionsOf(fn () => $this->dispatch($stop));
+
+        $this->assertLessThanOrEqual(self::MOST_QUERIES, count($first));
+        $this->assertLessThanOrEqual(self::MOST_QUERIES, count($second));
     }
 
     public function test_a_stop_with_no_task_started_passes(): void

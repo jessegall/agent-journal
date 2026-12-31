@@ -6,6 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Data\PageLinkData;
@@ -58,5 +59,17 @@ final class SettingGroupData extends JournalData
             'line' => $group->line(),
             'settings' => $settings,
         ]);
+    }
+
+    /**
+     * The same section with a label above its settings, for one that shows more than those; itself without settings.
+     */
+    public function withSettingsLabel(): self
+    {
+        if ($this->settings === []) {
+            return $this;
+        }
+
+        return clone($this, ['settingsLabel' => new Some(__('core.pages.settings.domain.settings_label'))]);
     }
 }

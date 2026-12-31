@@ -32,6 +32,7 @@ final class MachineConnectionData extends CommandData
      * @param  Option<int>  $clock  the time on the machine
      * @param  Option<bool>  $attended  whether somebody works there, from protocol 2 on
      * @param  Option<bool>  $byItself  whether tests nobody named it for may come, from protocol 2 on
+     * @param  Option<int>  $heardAt  when the service heard it
      */
     public function __construct(
         #[In('front', 'network')]
@@ -40,7 +41,7 @@ final class MachineConnectionData extends CommandData
         public readonly string $caller,
         #[Max(40)]
         public readonly string $version,
-        #[IntegerType, Min(1)]
+        #[IntegerType, Min(1), Max(2147483647)]
         public readonly int $protocol,
         #[Max(20)]
         public readonly string $system,
@@ -59,5 +60,7 @@ final class MachineConnectionData extends CommandData
         public readonly Option $clock = new None(),
         public readonly Option $attended = new None(),
         public readonly Option $byItself = new None(),
+        #[IntegerType, Min(0)]
+        public readonly Option $heardAt = new None(),
     ) {}
 }

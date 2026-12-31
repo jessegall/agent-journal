@@ -34,8 +34,7 @@ final readonly class RunSubagents
     private function __construct(private DriverRun $run) {}
 
     /**
-     * @param  DriverRun  $run
-     * @return self
+     * The native children of the run.
      */
     public static function of(DriverRun $run): self
     {

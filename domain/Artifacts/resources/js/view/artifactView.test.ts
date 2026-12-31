@@ -23,11 +23,22 @@ const submitted: { action: string; ticket: string }[] = [];
 let visibility = "visible";
 
 const address = { hash: "" };
-const history = {
-    replaceState: vi.fn((_state: unknown, _title: string, path: string) => {
-        address.hash = path.includes("#") ? path.slice(path.indexOf("#")) : "";
-    }),
-};
+const history = { replaceState: vi.fn(), pushState: vi.fn() };
+
+/** What the page watches to see which pictures of the strip are in sight. */
+const watched: { see: (entries: { target: Element; isIntersecting: boolean }[]) => void }[] = [];
+
+class Sight {
+    constructor(see: (entries: { target: Element; isIntersecting: boolean }[]) => void) {
+        watched.push({ see });
+    }
+
+    observe(): void {}
+
+    unobserve(): void {}
+
+    disconnect(): void {}
+}
 
 function screen(position: number, width = 1440, height = 900) {
     return { position, caption: `Screen ${position}`, width, height };
@@ -49,6 +60,20 @@ function answers(answer: number | Record<string, unknown>): void {
 const asked = () => fetched.mock.calls.map(([, options]) => JSON.parse(options.body).position);
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 const settle = () => vi.advanceTimersByTimeAsync(0);
+const openFrame = () => document.querySelector("#stage iframe") as HTMLIFrameElement;
+const press = (key: string) => window.dispatchEvent(new KeyboardEvent("keydown", { key }));
+
+/** Brings every screen of the strip in sight. */
+function scrollStrip(): void {
+    const items = [...document.querySelectorAll("#screens > li")];
+    watched.at(-1)?.see(items.map((target) => ({ target, isIntersecting: true })));
+}
+
+function pointAt(type: string, points: { clientX: number; clientY: number }[], left = 0): void {
+    const event = new Event(type, { cancelable: true });
+    Object.assign(event, { touches: points.slice(0, points.length - left), changedTouches: points });
+    element("stage").dispatchEvent(event);
+}
 
 async function arrive(hash = secret, width = 320): Promise<void> {
     browser.happyDOM.setViewport({ width });
@@ -78,8 +103,13 @@ describe("The page a friend opens", () => {
         visibility = "visible";
         document.body.innerHTML = markup;
         Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visibility });
+        document.body.className = "";
+        document.documentElement.className = "";
+        watched.length = 0;
         Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 320 });
+        Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, get: () => 600 });
         vi.stubGlobal("fetch", fetched);
+        vi.stubGlobal("IntersectionObserver", Sight);
         vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(function (this: HTMLFormElement) {
             submitted.push({ action: this.action, ticket: (this.firstElementChild as HTMLInputElement).value });
         });
@@ -96,26 +126,44 @@ describe("The page a friend opens", () => {
     afterEach(() => {
         for (const [target, type, listener] of listeners.splice(0)) target.removeEventListener(type, listener);
         vi.restoreAllMocks();
+        vi.unstubAllGlobals();
         vi.useRealTimers();
     });
 
-    it("takes the secret out of the address and keeps the approved size at 320 pixels, scaled from outside", async () => {
-        answers({ screens: [screen(1), screen(2)] });
+    it("keeps the approved size at 320 pixels, scaled from outside, in a frame with no rights", async () => {
+        answers({ version: 3, screens: [screen(1), screen(2)] });
 
         await arrive();
 
-        const frame = document.querySelector("iframe") as HTMLIFrameElement;
+        const frame = openFrame();
 
-        expect(history.replaceState).toHaveBeenCalledWith(null, "", "/view");
-        expect(address.hash).toBe("");
         expect([frame.getAttribute("width"), frame.getAttribute("height")]).toEqual(["1440", "900"]);
         expect(frame.getAttribute("sandbox")).toBe("");
-        expect(frame.style.transform).toBe(`scale(${296 / 1440})`);
+        expect(frame.style.transform).toBe(`scale(${304 / 1440})`);
         expect(page).not.toMatch(/iframe\s*\{[^}]*(max-width|width:)/);
         expect(element("title").textContent).toBe("Checkout");
-        expect(element("type").textContent).toBe("Shared design");
-        expect(document.querySelector("input")).toBeNull();
+        expect(element("version").textContent).toBe("Version 3");
+        expect(element("type").textContent).toBe("Design");
+        expect(element("lock").hidden).toBe(true);
+        expect(document.querySelectorAll("input:not(#password)")).toHaveLength(0);
         expect(submitted).toEqual([{ action: expect.stringContaining("/view/screen"), ticket: "t" }]);
+    });
+
+    it("keeps the link in the address, so a refresh and Back show the same screen", async () => {
+        answers({ screens: [screen(1)] });
+
+        await arrive();
+        await arrive();
+
+        const back = Object.assign(new Event("pageshow"), { persisted: true });
+        window.dispatchEvent(new Event("pagehide"));
+        window.dispatchEvent(back);
+        await settle();
+
+        expect(address.hash).toBe(`#${secret}`);
+        expect([history.replaceState, history.pushState].map((change) => change.mock.calls)).toEqual([[], []]);
+        expect(openFrame().getAttribute("aria-label")).toBe("Screen 1");
+        expect(script).not.toMatch(/localStorage|sessionStorage|document\.cookie/);
     });
 
     it("turns to another screen with a fresh read, and zooms without touching the frame's size", async () => {
@@ -127,8 +175,9 @@ describe("The page a friend opens", () => {
         element("actual").click();
 
         expect(asked()).toEqual([1, 2]);
-        expect((document.querySelector("iframe") as HTMLIFrameElement).style.transform).toBe("scale(1)");
-        expect(document.querySelector("iframe")?.getAttribute("width")).toBe("1440");
+        expect(element("position").textContent).toBe("2 of 2");
+        expect(openFrame().style.transform).toBe("scale(1)");
+        expect(openFrame().getAttribute("width")).toBe("1440");
     });
 
     it("gives a report its narrow file on a phone and its wide one on a desk, with no pager", async () => {
@@ -139,13 +188,14 @@ describe("The page a friend opens", () => {
         expect(asked()).toEqual([1, 2]);
         expect(document.querySelector("iframe")?.getAttribute("width")).toBe("960");
         expect(element("pager").hidden).toBe(true);
-        expect(element("type").textContent).toBe("Shared report");
+        expect(element("strip").hidden).toBe(true);
+        expect(element("type").textContent).toBe("Report");
     });
 
     it.each([
         ["", 0, "Open the link again"],
         ["short", 0, "Open the link again"],
-        [secret, 404, "This link is unavailable"],
+        [secret, 404, "Link unavailable"],
         [secret, 429, "Try again later"],
         [secret, 503, "Couldn’t load"],
     ])("says what stands in the way (%#)", async (hash, status, words) => {
@@ -192,6 +242,50 @@ describe("The page a friend opens", () => {
         expect(element("continue").hidden).toBe(false);
     });
 
+    it("asks for a password a link needs, and sends what it gives in place of it", async () => {
+        const fetcher = vi.fn(async () => ({ ok: false, status: 401, json: async () => ({}) }));
+        vi.stubGlobal("fetch", fetcher);
+        await arrive();
+
+        expect(element("lock").hidden).toBe(false);
+
+        (element("password") as HTMLInputElement).value = "abcd-efgh";
+        element("unlock").click();
+
+        await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+
+        const sent = JSON.parse(String((fetcher.mock.calls[1] as unknown as [string, RequestInit])[1].body));
+
+        expect(sent.password).toMatch(/^[0-9a-f]{64}$/);
+        expect(element("status").textContent).toBe("Incorrect password");
+        expect(element("password").getAttribute("aria-invalid")).toBe("true");
+    });
+
+    it("leaves the password step open after too many tries, without calling the password wrong", async () => {
+        answers(401);
+        await arrive();
+        answers(429);
+
+        (element("password") as HTMLInputElement).value = "abcd-efgh";
+        element("unlock").click();
+
+        await vi.waitFor(() => expect(element("status").textContent).toBe("Try again later"));
+
+        expect(element("lock").hidden).toBe(false);
+        expect(element("password").getAttribute("aria-invalid")).toBe("false");
+    });
+
+    it("says no end and never clears by itself for a link that never ends", async () => {
+        answers({ screens: [screen(1)], expiresAt: null });
+        await arrive();
+
+        expect(element("expires").textContent).toBe("");
+
+        await vi.advanceTimersByTimeAsync(5 * 60_000);
+
+        expect(document.querySelector("iframe")).not.toBeNull();
+    });
+
     it("clears the screen when the check finds the link ended", async () => {
         answers({ screens: [screen(1)] });
         await arrive();
@@ -200,7 +294,7 @@ describe("The page a friend opens", () => {
         await vi.advanceTimersByTimeAsync(5 * 60_000);
 
         expect(document.querySelector("iframe")).toBeNull();
-        expect(element("status").textContent).toBe("This link is unavailable");
+        expect(element("status").textContent).toBe("Link unavailable");
     });
 
     it("forgets the earlier link when another is pasted into the tab, also when its reply comes late", async () => {
@@ -216,6 +310,156 @@ describe("The page a friend opens", () => {
         await settle();
 
         expect(element("title").textContent).toBe("");
-        expect(element("status").textContent).toBe("This link is unavailable");
+        expect(element("status").textContent).toBe("Link unavailable");
+    });
+
+    it("says a link expired once its own time has passed", async () => {
+        answers({ screens: [screen(1)], expiresAt: new Date(Date.now() + 60_000).toISOString() });
+        await arrive();
+
+        await vi.advanceTimersByTimeAsync(60_000);
+
+        expect(openFrame()).toBeNull();
+        expect(element("status").textContent).toBe("Link expired");
+    });
+
+    it("says it is offline, and loads by itself once the network is back", async () => {
+        const network = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+        fetched.mockRejectedValue(new TypeError("no network"));
+        await arrive();
+
+        expect(element("status").textContent).toBe("Offline");
+        expect(element("retry").hidden).toBe(false);
+
+        network.mockReturnValue(true);
+        answers({ screens: [screen(1)] });
+        window.dispatchEvent(new Event("online"));
+        await settle();
+
+        expect(openFrame()).not.toBeNull();
+    });
+
+    it("draws the pictures of the strip one after another, after the open screen", async () => {
+        answers({ screens: [screen(1), screen(2), screen(3)] });
+        await arrive();
+        const pictures = () => document.querySelectorAll("#screens iframe");
+
+        scrollStrip();
+        await settle();
+        expect(pictures()).toHaveLength(1);
+
+        pictures()[0].dispatchEvent(new Event("load"));
+        await settle();
+        expect(pictures()).toHaveLength(2);
+
+        pictures()[1].dispatchEvent(new Event("load"));
+        await settle();
+
+        expect(asked()).toEqual([1, 1, 2, 3]);
+        expect([...pictures()].every((frame) => frame.getAttribute("sandbox") === "")).toBe(true);
+    });
+
+    it("keeps the open screen when a picture of the strip is refused, and asks for no other for a while", async () => {
+        answers({ screens: [screen(1), screen(2)] });
+        await arrive();
+        answers(429);
+
+        scrollStrip();
+        await settle();
+        openFrame().dispatchEvent(new Event("load"));
+        await settle();
+
+        expect(asked()).toEqual([1, 1]);
+        expect(openFrame()).not.toBeNull();
+        expect(document.querySelectorAll("#screens iframe")).toHaveLength(0);
+    });
+
+    it("opens the screen pressed in the strip and marks it, with the pictures left as they are", async () => {
+        answers({ screens: [screen(1), screen(2)] });
+        await arrive();
+        const items = [...document.querySelectorAll("#screens > li")];
+
+        items[1].querySelector("button")?.click();
+        await settle();
+
+        expect(openFrame().getAttribute("aria-label")).toBe("Screen 2");
+        expect([...document.querySelectorAll("#screens > li")]).toEqual(items);
+        expect(items.map((item) => item.querySelector("[aria-current=true]") !== null)).toEqual([false, true]);
+    });
+
+    it("fills the window where a browser gives no full screen, and leaves it with Escape", async () => {
+        answers({ screens: [screen(1), screen(2)] });
+        await arrive();
+        document.documentElement.requestFullscreen = vi.fn(async () => Promise.reject(new TypeError("refused")));
+
+        press("f");
+        await settle();
+
+        expect(document.body.classList.contains("is-full")).toBe(true);
+        expect(element("leave").hidden).toBe(false);
+
+        press("Escape");
+
+        expect(document.body.classList.contains("is-full")).toBe(false);
+        expect(element("leave").hidden).toBe(true);
+    });
+
+    it("is dark as the system of the visitor is, until they switch", async () => {
+        const system = Object.assign(new EventTarget(), { matches: true });
+        vi.stubGlobal("matchMedia", () => system);
+        answers({ screens: [screen(1)] });
+        const isDark = () => document.documentElement.classList.contains("dark");
+        await arrive();
+
+        expect(isDark()).toBe(true);
+
+        system.matches = false;
+        system.dispatchEvent(new Event("change"));
+        expect(isDark()).toBe(false);
+
+        element("theme").click();
+        system.dispatchEvent(new Event("change"));
+        expect(isDark()).toBe(true);
+    });
+
+    it("zooms with a pinch of the trackpad or of two fingers, and scrolls with a plain wheel", async () => {
+        answers({ screens: [screen(1)] });
+        await arrive();
+        const fitted = openFrame().style.transform;
+        const wheel = (ctrlKey: boolean) =>
+            Object.assign(new Event("wheel", { cancelable: true }), { deltaY: -20, ctrlKey, clientX: 0, clientY: 0 });
+
+        element("stage").dispatchEvent(wheel(false));
+        expect(openFrame().style.transform).toBe(fitted);
+
+        element("actual").click();
+        element("stage").dispatchEvent(wheel(true));
+        expect(element("scale").textContent).toBe("122%");
+
+        element("actual").click();
+        pointAt("touchstart", [
+            { clientX: 100, clientY: 100 },
+            { clientX: 200, clientY: 100 },
+        ]);
+        pointAt("touchmove", [
+            { clientX: 50, clientY: 100 },
+            { clientX: 250, clientY: 100 },
+        ]);
+        expect(element("scale").textContent).toBe("200%");
+    });
+
+    it("turns with a swipe sideways, never with one that goes down", async () => {
+        answers({ screens: [screen(1), screen(2)] });
+        await arrive();
+
+        pointAt("touchstart", [{ clientX: 300, clientY: 100 }]);
+        pointAt("touchend", [{ clientX: 220, clientY: 300 }], 1);
+        await settle();
+        expect(asked()).toEqual([1]);
+
+        pointAt("touchstart", [{ clientX: 300, clientY: 100 }]);
+        pointAt("touchend", [{ clientX: 180, clientY: 110 }], 1);
+        await settle();
+        expect(asked()).toEqual([1, 2]);
     });
 });

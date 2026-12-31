@@ -7,6 +7,7 @@ namespace Domain\Tasks\Commands\CreateTask;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\WriterWork;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\Option;
@@ -41,6 +42,7 @@ final readonly class CreateTaskHandler extends CommandHandler
         private WorkingProjectReader $workingProjects,
         private InboxesApi $inboxes,
         private CommandBus $commands,
+        private WriterWork $work,
     ) {}
 
     /**
@@ -64,6 +66,8 @@ final readonly class CreateTaskHandler extends CommandHandler
             ->getOrCall(fn (): Option => $this->workingProjects->projectOf($actor->actorId()));
 
         $task = Task::create($actor, $holder, $projectId, $data);
+
+        $task->keepWork($this->work->subjects());
 
         if ($command->inboxId->isEmpty()) {
             yield new LinkTaskToInbox($task->id);

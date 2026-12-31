@@ -86,7 +86,7 @@ final readonly class CommandTestRequestScan extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $calls = NodeIndex::find($file->statements, self::sendsRequestCall(...));
+        $calls = NodeIndex::findOfTypes($file->statements, [Node\Expr\MethodCall::class], self::sendsRequestCall(...));
         $lines = array_unique(array_map(self::lineOf(...), $calls));
 
         sort($lines);

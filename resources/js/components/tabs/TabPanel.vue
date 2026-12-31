@@ -24,6 +24,7 @@ const group = inject(tabsKey);
         tabindex="0"
         class="outline-none focus-visible:outline-2 focus-visible:outline-focus"
         :class="{ 'min-h-0 flex-1 overflow-y-auto': scroll }"
+        :scroll-region="scroll ? '' : undefined"
     >
         <slot />
     </div>

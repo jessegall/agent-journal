@@ -13,6 +13,22 @@ use Domain\Core\Inboxes\Contracts\AgentMessageGuard;
 final class InboxRefused extends DomainRefusal
 {
     /**
+     * The refusal for changing by hand a chat that an extension keeps out of the lists.
+     */
+    public static function kept(): self
+    {
+        return new self('inbox.kept', __('inboxes.inbox_refused.kept'));
+    }
+
+    /**
+     * The refusal for an extension that changes a chat that is not its own.
+     */
+    public static function ofAnotherMaker(): self
+    {
+        return new self('inbox.of_another_maker', __('inboxes.inbox_refused.of_another_maker'));
+    }
+
+    /**
      * The refusal of a guard of another domain, in its own words.
      */
     public static function heldBack(string $reason): self

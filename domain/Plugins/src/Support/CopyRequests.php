@@ -16,9 +16,9 @@ use Illuminate\Contracts\Cache\Repository;
 final readonly class CopyRequests
 {
     /**
-     * How long a machine has to send the files, in seconds.
+     * How long a call is kept, in seconds: longer than sending the files and running the tool take together.
      */
-    private const int KEPT_SECONDS = 900;
+    private const int KEPT_SECONDS = 3600;
 
     public function __construct(private Repository $cache) {}
 
@@ -36,6 +36,17 @@ final readonly class CopyRequests
     public function isAwaited(string $processId): bool
     {
         return $this->cache->has(self::keyOf($processId));
+    }
+
+    /**
+     * The call of the process, which goes on waiting; none when it did not wait.
+     *
+     * @param  string  $processId
+     * @return Option<PendingCopy>
+     */
+    public function find(string $processId): Option
+    {
+        return Option::fromValue($this->cache->get(self::keyOf($processId)))->map(self::callOf(...));
     }
 
     /**

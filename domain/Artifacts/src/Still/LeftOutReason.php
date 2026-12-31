@@ -32,6 +32,7 @@ enum LeftOutReason: string
     case StyleAddress = 'style_address';
     case ShapeFunction = 'shape_function';
     case ShapeInSheet = 'shape_in_sheet';
+    case Circle = 'circle';
 
     /**
      * Whether the name that was left out for this reason comes out of CSS.

@@ -47,7 +47,7 @@ final class ArtifactAddressSourceTest extends EngineTestCase
         $this->assertTrue($tunler->action->isEmpty());
         $this->assertSame('Starting…', $tunler->state);
         $this->assertSame('Use', $ngrok->action->get()->label);
-        $this->assertSame('Signed in, not in use', $ngrok->state);
+        $this->assertSame(__('journal-links.service.states.signed-in'), $ngrok->state);
         $this->assertSame('Another device can use this address', $ngrok->caution->get());
 
         $this->dispatch(new SwitchTunnelServiceCommand('ngrok', false));

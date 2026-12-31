@@ -72,6 +72,12 @@ describe("the words of a press in an example", () => {
 });
 
 describe("what may leave an example", () => {
+    it("holds nothing on a page of an extension with a value of its own named example", () => {
+        page.props = { example: { name: "Pebble Works", people: 4 } };
+
+        expect(visited("/companies", { method: "post" })).toBe(true);
+    });
+
     it("holds every visit that changes something, but signing out", () => {
         expect(visited(DONE, { method: "post" })).toBe(false);
         expect(visited("/settings/theme", { method: "post" })).toBe(false);

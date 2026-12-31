@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useCopy } from "@shared/useCopy";
 import { translate } from "@shared/translate";
 import type { SystemColourData } from "@generated/types/artifacts";
@@ -18,6 +19,15 @@ const props = defineProps<{
 // ----------[ Composables ]----------
 
 const { outcome, copy } = useCopy();
+
+// ----------[ Computed ]----------
+
+const drawn = computed(() => {
+    if (props.colour.look === "fill") return { background: props.value };
+    if (props.colour.look === "line") return { borderColor: props.value, borderWidth: "2px" };
+
+    return { color: props.value, background: props.ground, borderColor: "transparent" };
+});
 </script>
 
 <template>
@@ -32,13 +42,7 @@ const { outcome, copy } = useCopy();
         <span
             class="mb-1.5 flex h-13 items-center rounded-field border border-border-2"
             :class="{ 'justify-center': colour.look !== 'word' }"
-            :style="
-                colour.look === 'fill'
-                    ? { background: props.value }
-                    : colour.look === 'line'
-                      ? { borderColor: props.value, borderWidth: '2px' }
-                      : { color: props.value, background: ground, borderColor: 'transparent' }
-            "
+            :style="drawn"
         >
             <template v-if="colour.look === 'word'">
                 <span class="px-1 text-[34px] font-semibold">{{ translate("artifacts.frontend.system.specimen") }}</span>

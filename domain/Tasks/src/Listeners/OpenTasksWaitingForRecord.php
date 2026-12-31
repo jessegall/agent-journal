@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\QueryLimit;
+use App\Engine\Options\Option;
 use App\Engine\Records\DeletedRecords;
 use App\Engine\Records\Events\RecordDeletedEvent;
 use App\Engine\Records\Events\RecordsDeletedEvent;
@@ -13,7 +13,7 @@ use App\Engine\Records\Events\RecordSettledEvent;
 use App\Engine\Records\RecordReference;
 use Domain\Tasks\Commands\MeetTaskWaits\MeetTaskWaitsCommand;
 use Domain\Tasks\Events\TaskRecordEvent;
-use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Support\Waits\TaskWaitSources;
 use Illuminate\Support\Collection;
 
@@ -35,52 +35,33 @@ final readonly class OpenTasksWaitingForRecord
 
         if ($event instanceof RecordSettledEvent) {
             foreach ($event->settledRecord() as $record) {
-                foreach (self::awaitedAmong([$record]) as $awaited) {
-                    $this->meet($awaited, $this->lineOf($awaited));
+                foreach (TaskWait::awaitedSubjects($record->type, [$record->id]) as $id) {
+                    $this->meet($record->type, [$id], $this->lineOf($record));
                 }
             }
 
             return;
         }
 
-        foreach (self::awaitedAmong(DeletedRecords::of($event)) as $record) {
-            $this->meet($record, __('tasks.waits.deleted'));
+        foreach (new Collection(DeletedRecords::of($event))->groupBy('type') as $type => $records) {
+            $ids = TaskWait::awaitedSubjects($type, $records->pluck('id')->values()->all());
+
+            $this->meet($type, $ids, __('tasks.waits.deleted'));
         }
     }
 
     /**
-     * Those of the records a task waits for; read together with the tasks.
+     * Meets the waits on the records of one type; nothing for none.
      *
-     * @param  list<RecordReference>  $records
-     * @return list<RecordReference>
+     * @param  string  $type
+     * @param  list<string>  $ids
+     * @param  string  $line
      */
-    private static function awaitedAmong(array $records): array
+    private function meet(string $type, array $ids, string $line): void
     {
-        $awaited = [];
-
-        foreach (new Collection($records)->groupBy('type') as $type => $ofType) {
-            foreach ($ofType->pluck('id')->chunk(QueryLimit::RECORD_LIMIT) as $ids) {
-                $tasks = Task::query()->awaiting($type, ...$ids->values())->with('waits')->inPartsById();
-
-                foreach ($tasks as $task) {
-                    $waits = $task->unmetWaits()->where('type', $type)->whereIn('subject_id', $ids);
-
-                    foreach ($waits->pluck('subject_id') as $id) {
-                        $awaited[$id] = new RecordReference($type, $id);
-                    }
-                }
-            }
+        if ($ids !== []) {
+            $this->commands->dispatch(new MeetTaskWaitsCommand($type, $ids, $line));
         }
-
-        return array_values($awaited);
-    }
-
-    /**
-     * Meets the waits on the record.
-     */
-    private function meet(RecordReference $record, string $line): void
-    {
-        $this->commands->dispatch(new MeetTaskWaitsCommand($record->type, $record->id, $line));
     }
 
     /**
@@ -91,8 +72,8 @@ final readonly class OpenTasksWaitingForRecord
         foreach ($this->sources->of($record->type) as $source) {
             $targets = $source->targets([$record->id]);
 
-            if (isset($targets[$record->id])) {
-                return $targets[$record->id]->overLine;
+            foreach (Option::fromArraysValue($targets, $record->id) as $target) {
+                return $target->overLine;
             }
         }
 

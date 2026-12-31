@@ -39,8 +39,8 @@ final readonly class ChatGithubAccountReader
     {
         $chats = $this->turns->chatsOfCaller($caller);
 
-        $whole = array_find($this->accountsIn($chats), fn (IntegrationAccount $account): bool => $this->chatAccounts
-            ->leastIn([...$chats->offeringIds, ...$chats->limitingIds], $account)
+        $whole = array_find($this->accountsIn($chats), fn (IntegrationAccount $account): bool => $chats->limit
+            ->accessOf($account->id, $this->chatAccounts->leastIn($chats->allIds(), $account))
             ->is(ChatAccountAccess::All));
 
         return Option::fromValue($whole);
@@ -71,7 +71,10 @@ final readonly class ChatGithubAccountReader
             return [];
         }
 
-        $lent = $this->chatAccounts->lentIn([...$chats->offeringIds, ...$chats->limitingIds]);
+        $lent = array_filter(
+            $this->chatAccounts->lentIn([...$chats->offeringIds, ...$chats->limitingIds]),
+            static fn (IntegrationAccount $account): bool => $chats->limit->allows($account->id),
+        );
 
         $accounts = array_column([...$this->accountsIn($chats), ...$lent], null, 'id');
 
@@ -85,7 +88,7 @@ final readonly class ChatGithubAccountReader
     {
         $chats = $this->turns->chatsOfCaller($caller);
 
-        return $this->accountsIn($chats) === [] && $this->accountsIn(new TurnChats($chats->offeringIds)) !== [];
+        return $this->accountsIn($chats) === [] && $this->accountsIn($chats->offeringOnly()) !== [];
     }
 
     /**
@@ -115,7 +118,12 @@ final readonly class ChatGithubAccountReader
             }
         }
 
-        $offered = new Collection(array_values($accounts));
+        $listed = array_filter(
+            $accounts,
+            static fn (IntegrationAccount $account): bool => $chats->limit->allows($account->id),
+        );
+
+        $offered = new Collection(array_values($listed));
 
         return $this->chatAccounts->onAmong($chats->limitingIds, $offered)->values()->all();
     }

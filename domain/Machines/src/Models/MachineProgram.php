@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Models;
 
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use Domain\Machines\Enums\MachineProgramState;
+use Domain\Machines\Events\MachineProgramKept;
 use Domain\Machines\Resources\MachineProgramResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
@@ -34,6 +36,11 @@ use Override;
 #[Table('machine_programs')]
 final class MachineProgram extends RootModel
 {
+    /**
+     * The least time between two fetches of a release that was refused.
+     */
+    private const int RETRY_PAUSE_SECONDS = 60;
+
     /**
      * {@inheritDoc}
      */
@@ -82,9 +89,40 @@ final class MachineProgram extends RootModel
     }
 
     /**
-     * Reserves another fetch when the previous attempt ended without keeping the release.
+     * Whether the last fetch of the version ended without keeping the release.
+     */
+    public static function isRefused(string $version): bool
+    {
+        return self::refused($version)->exists();
+    }
+
+    /**
+     * The refused release of the version.
+     *
+     * @param  string  $version
+     * @return ModelQuery<self>
+     */
+    public static function refused(string $version): ModelQuery
+    {
+        return self::query()->where('version', $version)->where('state', MachineProgramState::Refused);
+    }
+
+    /**
+     * Reserves another fetch of a refused release once a pause has passed since it was refused.
      */
     public static function retryRefused(string $version): bool
+    {
+        return self::query()
+            ->where('version', $version)
+            ->where('state', MachineProgramState::Refused)
+            ->where('updated_at', '<=', now()->subSeconds(self::RETRY_PAUSE_SECONDS))
+            ->update(['state' => MachineProgramState::Fetching]) === 1;
+    }
+
+    /**
+     * Reserves another fetch of a refused release without any pause, for a person who asks for it.
+     */
+    public static function retryRefusedNow(string $version): bool
     {
         return self::query()
             ->where('version', $version)
@@ -101,7 +139,7 @@ final class MachineProgram extends RootModel
      */
     public static function keep(string $version, string $listDigest, array $digests): void
     {
-        self::query()
+        $kept = self::query()
             ->where('version', $version)
             ->where('state', '!=', MachineProgramState::Kept)
             ->update([
@@ -110,6 +148,10 @@ final class MachineProgram extends RootModel
                 'state' => MachineProgramState::Kept,
                 'reason' => null,
             ]);
+
+        if ($kept === 1) {
+            self::query()->where('version', $version)->firstOrFail()->raise(new MachineProgramKept($version));
+        }
     }
 
     /**

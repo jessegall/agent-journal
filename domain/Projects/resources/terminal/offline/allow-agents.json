@@ -25,7 +25,7 @@
         {
             "type": "text",
             "lines": [
-                "Agents can read and change all files and run commands · In this folder · A closed terminal’s agent goes on here, outside the container · First start may take a minute"
+                "Agents can change files and run commands in this folder, outside Docker · When a terminal closes, its agent continues headless"
             ],
             "look": "note"
         },
@@ -237,5 +237,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

@@ -70,14 +70,14 @@ final readonly class ExampleAutomationList
     private static function morningPlan(): ExampleAutomation
     {
         $time = self::timeAt('08:30', new RepeatData(RepeatType::Weekdays));
-        $last = self::today('08:30')->subWeekday();
+        $at = self::today('08:30')->subWeekday();
         $reason = __('automation.example_page.morning-plan.reason');
 
         return self::sending('morning-plan', 5, $time, [
-            new ExampleRun($last, RunCause::Time),
-            new ExampleRun($last->subWeekdays(1), RunCause::Time),
-            new ExampleRun($last->subWeekdays(2), RunCause::Time, RunStatus::Failed, new Some($reason)),
-            new ExampleRun($last->subWeekdays(3), RunCause::Time),
+            new ExampleRun($at, RunCause::Time),
+            new ExampleRun($at->subWeekdays(1), RunCause::Time),
+            new ExampleRun($at->subWeekdays(2), RunCause::Time, RunStatus::Failed, new Some($reason)),
+            new ExampleRun($at->subWeekdays(3), RunCause::Time),
         ]);
     }
 
@@ -87,11 +87,11 @@ final readonly class ExampleAutomationList
     private static function releaseNotes(): ExampleAutomation
     {
         $time = self::timeAt('16:00', new RepeatData(RepeatType::ChosenDays, days: [self::FRIDAY]));
-        $last = self::today('16:00')->previous(self::FRIDAY)->setTime(16, 0);
+        $at = self::today('16:00')->previous(self::FRIDAY)->setTime(16, 0);
 
         return self::sending('release-notes', 3, $time, [
-            new ExampleRun($last, RunCause::Time),
-            new ExampleRun($last->subWeek(), RunCause::Time),
+            new ExampleRun($at, RunCause::Time),
+            new ExampleRun($at->subWeek(), RunCause::Time),
         ]);
     }
 
@@ -100,17 +100,17 @@ final readonly class ExampleAutomationList
      */
     private static function failingTests(): ExampleAutomation
     {
-        $command = __('automation.example.tests.command');
+        $shownCommand = __('automation.example.tests.command');
         $interval = CheckTriggerData::intervalLabel(self::CHECK_MINUTES);
         $listed = __('automation.check.listed', ['interval' => $interval]);
 
         $trigger = new ChatAutomationTriggerData(
             TriggerType::Check,
-            command: new Some($command),
+            command: new Some($shownCommand),
             everyMinutes: self::CHECK_MINUTES,
             interval: new Some($interval),
             explanation: __('automation.example.tests.explanation'),
-            shownCommand: $command,
+            shownCommand: $shownCommand,
             targetName: new Some(__('automation.example_page.place')),
         );
 
@@ -151,7 +151,7 @@ final readonly class ExampleAutomationList
     private static function finishedWork(): ExampleAutomation
     {
         $when = __('automation.example_page.finished-work.when');
-        $yesterday = CarbonImmutable::now()->subDay();
+        $at = CarbonImmutable::now()->subDay();
 
         return new ExampleAutomation(
             key: 'finished-work',
@@ -163,10 +163,7 @@ final readonly class ExampleAutomationList
             actionKey: 'example.start_agent',
             actionLabel: __('automation.example_page.finished-work.action'),
             doneLabel: RunStatus::Succeeded->label(),
-            runs: [
-                new ExampleRun($yesterday, RunCause::Event),
-                new ExampleRun($yesterday->subHours(5), RunCause::Event),
-            ],
+            runs: [new ExampleRun($at, RunCause::Event), new ExampleRun($at->subHours(5), RunCause::Event)],
         );
     }
 

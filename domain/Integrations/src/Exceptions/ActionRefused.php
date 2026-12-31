@@ -76,6 +76,17 @@ final class ActionRefused extends DomainRefusal
     }
 
     /**
+     * An action of a service that is not on the list of the agent.
+     */
+    public static function notOnList(string $service, string $user): self
+    {
+        return new self('action.not_on_list', __('integrations.action_refused.not_on_list', [
+            'service' => $service,
+            'user' => $user,
+        ]));
+    }
+
+    /**
      * An argument that is missing, unknown or does not fit.
      *
      * @param  list<array-key>  $path  the names that lead to it

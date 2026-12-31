@@ -23,6 +23,7 @@ use Domain\Chat\Models\ChatStartReceipt;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -32,6 +33,7 @@ use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepServiceIcon\KeepServiceIconCommand;
+use Domain\Integrations\Commands\LimitAgent\LimitAgentCommand;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\AddChatRepositoryData;
@@ -51,6 +53,10 @@ use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\JournalLinks\Dto\NewLinkedMessage;
 use Domain\JournalLinks\Models\LinkedMessage;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
+use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
+use Domain\Metrics\Commands\CorrectMetricPoint\CorrectMetricPointCommand;
+use Domain\Metrics\Dto\PointCorrection;
+use Domain\Metrics\Models\Metric;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Data\CreatePhaseData;
@@ -72,6 +78,8 @@ use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Data\ChooseTaskProjectsData;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Models\Task;
+use Domain\Terminals\Dto\TerminalScreen;
+use Domain\Terminals\Models\TerminalMenu;
 use Tests\Support\Attributes\WritesRecords;
 
 /**
@@ -106,8 +114,14 @@ trait MakesRarerRecords
             'messages on their way to an agent' => $this->deliverMessages(...),
             'a chat with a GitHub account' => $this->useGithubInChat(...),
             'a described service' => $this->describeService(...),
+            'the services an agent may use' => $this->limitServices(...),
             'a chat with another journal' => $this->linkJournal(...),
             'a task in a plan' => $this->putTaskInPlan(...),
+            'a machine that was removed' => fn () => $this->dispatch(
+                new RemoveMachineCommand($this->connectedMachine('Removed')->id),
+            ),
+            'a number that was corrected' => $this->correctNumber(...),
+            'a menu of a program in a terminal' => $this->keepMenu(...),
             'a plugin with a check' => $this->checkWithPlugin(...),
             'a plugin an agent proposes' => $this->proposePlugin(...),
             'an address an agent requests' => $this->requestAddress(...),
@@ -216,6 +230,16 @@ trait MakesRarerRecords
     }
 
     /**
+     * Gives an agent of its own an empty list of services, as a limited one makes no chats.
+     */
+    private function limitServices(): void
+    {
+        $agent = Agent::query()->forActorId($this->agentActor()->actorId())->sole();
+
+        $this->dispatch(new LimitAgentCommand($agent->id, new Some([])));
+    }
+
+    /**
      * @return void
      */
     private function describeService(): void
@@ -279,6 +303,28 @@ trait MakesRarerRecords
         $phaseId = $this->dispatch(new CreatePhaseCommand($planId, CreatePhaseData::new('Build', 'It runs.')))->id;
 
         $this->dispatch(new AddPhaseTaskCommand($planId, $phaseId, $this->task()));
+    }
+
+    /**
+     * @return void
+     */
+    private function correctNumber(): void
+    {
+        $metric = Metric::query()->has('points')->firstOrFail();
+        $point = $metric->points()->firstOrFail();
+
+        $this->dispatch(new CorrectMetricPointCommand($metric->id, new PointCorrection($point->id, $point->version, '1')));
+    }
+
+    /**
+     * @return void
+     */
+    private function keepMenu(): void
+    {
+        $menu = base64_encode("1. Yes\n2. No");
+        $screen = TerminalScreen::ofSent("{$menu} {$menu}")->get();
+
+        $this->seedAsCommand(static fn () => TerminalMenu::startAsking('claude', $screen));
     }
 
     /**

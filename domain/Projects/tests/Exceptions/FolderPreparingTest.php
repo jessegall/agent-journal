@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Exceptions;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -30,6 +31,8 @@ use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
+use Override;
+use Tests\Drivers\SeenFileSource;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -44,6 +47,18 @@ final class FolderPreparingTest extends EngineTestCase
      * The separate copy the agent asked for.
      */
     private string $checkoutId = '';
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Starting an agent builds its image, whose files are otherwise downloaded.
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
+    }
 
     public function test_an_agent_whose_folder_is_being_prepared_writes_nothing_in_the_chat_and_keeps_the_message_unread(): void
     {
@@ -177,33 +192,37 @@ final class FolderPreparingTest extends EngineTestCase
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->isEarly);
     }
 
-    public function test_the_start_of_an_agent_whose_copy_failed_says_why_and_its_copy_is_prepared_again(): void
+    public function test_a_message_to_an_agent_whose_copy_failed_waits_for_a_new_copy_and_says_why_that_one_failed(): void
     {
+        Queue::fakeExcept([DeliverMessage::class]);
+
         $user = $this->actor();
         $project = $this->readyProject();
         $agentActor = $this->agentWithCopyOf($project);
         $checkout = $project->getCheckout($this->checkoutId);
 
         $this->agentsDocker()->exitCode = 4;
-
-        $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
-
-        $this->app->call($job->handle(...));
+        $this->app->call(new PrepareProjectCheckout($project->id, $checkout->operation_id)->handle(...));
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->openInbox('Talk', [$user, $agentActor]);
-
-        $inboxes->send($inbox->id, 'Run the tests');
-
+        $message = $inboxes->send($inbox->id, 'Run the tests');
         $filters = AgentStartFilters::inInbox($inbox->id);
-        $starts = $this->domain(AgentsApi::class)->findAgentStarts($filters)->values();
-        $this->assertCount(1, $starts);
-        $start = $starts[0];
+
+        $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id), 'handle']);
+
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts($filters);
+
+        $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->fresh()->status);
+        $this->assertSame([AgentStartStatus::Running], $starts->pluck('status')->values()->all());
+
+        $this->app->call(new PrepareProjectCheckout($project->id, $checkout->fresh()->operation_id)->handle(...));
+        $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id, 1), 'handle']);
+
+        $start = $this->domain(AgentsApi::class)->findAgentStarts($filters)->values()[0];
 
         $this->assertSame(ProjectRefused::emptyRepository()->getMessage(), $start->failure->get()->reason);
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));
-
-        $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->fresh()->status);
     }
 
     /**

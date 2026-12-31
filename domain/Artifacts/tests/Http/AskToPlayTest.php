@@ -83,7 +83,9 @@ final class AskToPlayTest extends EngineTestCase
         $page = $this->withHeaders(['Sec-CH-UA' => self::CHROME])->get($address)->assertOk()
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown
-                ->where('play.doorAddress', self::DOOR.'/play'));
+                ->where('play.doorAddress', self::DOOR.'/play')
+                ->where('play.screens.1.name', 'done')
+                ->where('play.screens.1.href', self::JOURNAL."/artifacts/{$id}/versions/1?screen=2"));
 
         $this->assertStringContainsString(
             "form-action 'self' ".self::DOOR.'/play;',
@@ -104,6 +106,22 @@ final class AskToPlayTest extends EngineTestCase
         $this->withHeaders(['Sec-CH-UA' => self::CHROME])->get($address)
             ->assertHeader('Referrer-Policy', 'same-origin')
             ->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null));
+    }
+
+    public function test_the_page_offers_no_play_for_a_design_with_nothing_to_play(): void
+    {
+        [$user, $id] = $this->playableDesign();
+
+        $this->publish($user, $id, 1, [
+            [
+                'path' => 'screens/home.html',
+                'text' => '<style>a:hover{color:red}</style><h1>Home</h1>',
+            ],
+        ]);
+
+        $page = $this->withHeaders(['Sec-CH-UA' => self::CHROME])->get(self::JOURNAL."/artifacts/{$id}");
+
+        $page->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null));
     }
 
     /**

@@ -8,10 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads whether an actor may see a record, such as a chat it is not in.
  */
+#[Scoped]
 final readonly class HiddenRecordReader
 {
     public function __construct(private RecordTypeRegistry $recordTypes, private CurrentActor $current) {}

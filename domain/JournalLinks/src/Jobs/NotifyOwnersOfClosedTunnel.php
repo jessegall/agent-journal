@@ -56,9 +56,10 @@ final class NotifyOwnersOfClosedTunnel implements BusMessage, ShouldQueue
 
             $title = __('journal-links.tunnels.told.title');
             $reason = $tunnel->reasonClosed($service);
+            $occurrence = $tunnel->closedOccurrence();
 
             foreach ($owners->ids() as $ownerId) {
-                $current->actingAsJournal(static fn () => $notifications->create($title, $reason, $ownerId));
+                $current->actingAsJournal(static fn () => $notifications->create($title, $reason, $ownerId, $occurrence));
             }
 
             $commands->dispatch(new NoteOwnersNotifiedCommand($tunnel->id));

@@ -88,6 +88,16 @@ final class ServedContentReaderTest extends EngineTestCase
         $this->assertTrue($page->isEmpty());
     }
 
+    public function test_what_a_page_is_told_once_is_left_out(): void
+    {
+        $kept = ServedContentReader::bodyOfResponse(new JsonResponse([
+            'component' => 'artifacts/Show',
+            'flash' => ['madeLink' => 'https://journal.example/view#a-very-secret-word'],
+        ]));
+
+        $this->assertSame(['component' => 'artifacts/Show'], json_decode($kept->get(), true));
+    }
+
     public function test_a_long_text_is_cut(): void
     {
         $request = Request::create('/messages', 'POST', ['text' => str_repeat('a', 30000)]);

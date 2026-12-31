@@ -43,9 +43,11 @@ empty? Repair that, once.
 ## What stays
 
 - Text, tables, fields and SVG. Styles in `style.css`. Fonts as WOFF2 in `fonts/`.
-- No link leads anywhere: leave `href` out.
-- A button or a row that opens another screen names it: `data-screen="done"`, the name in `artifact.json`. Make every
-  way through the design work like that; you write no script for it.
+- No link leads anywhere: leave `href` out. Only a link to a place in the same screen keeps it, `href="#terms"`, and
+  scrolls there when somebody plays it.
+- What opens another screen is a link to it: `<a href="screen:done">`, with the name in `artifact.json`, also around a
+  whole row. Make every way through the design work like that; you write no script for it. A button says it with
+  `data-screen="done"`. A link to another artifact is `<a href="artifact:<id>">`, with `/name` for one screen of it.
 - A `<script>` in a screen runs only when somebody plays it, the first time its screen is shown. All screens share one
   page, so give what a script declares at the top a name no other screen uses. Nothing is loaded or sent, and there is
   no storage.

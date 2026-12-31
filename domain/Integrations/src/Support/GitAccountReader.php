@@ -133,7 +133,7 @@ final readonly class GitAccountReader
      */
     private function openAccountOfProject(string $agentId, TurnChats $chats, RepositoryAddress $address): Option
     {
-        $chatIds = [...$chats->offeringIds, ...$chats->limitingIds];
+        $chatIds = $chats->allIds();
 
         return $this->projects->projectOf($agentId)
             ->flatMap(static fn (string $projectId): Option => ProjectGithubAccount::query()
@@ -142,7 +142,7 @@ final readonly class GitAccountReader
                 ->option())
             ->flatMap(static fn (ProjectGithubAccount $use): Option => $use->findAccount())
             ->filter(static fn (IntegrationAccount $account): bool => $account->isOnServerOf($address))
-            ->filter($this->chatAccounts->opensIn($chatIds, ?, $address));
+            ->filter($this->chatAccounts->narrowedTo($chats->limit)->opensIn($chatIds, ?, $address));
     }
 
     /**
@@ -170,8 +170,20 @@ final readonly class GitAccountReader
      */
     private function choiceAmong(Collection $accounts, TurnChats $chats, RepositoryAddress $address): GitAccountChoice
     {
-        $open = $accounts->filter($this->chatAccounts->opensIn($chats->offeringIds, ?, $address));
-        $allowed = $open->filter($this->chatAccounts->opensIn($chats->limitingIds, ?, $address));
+        $listed = $accounts->filter(
+            static fn (IntegrationAccount $account): bool => $chats->limit->allows($account->id),
+        );
+
+        foreach ($accounts->diff($listed)->filter($this->chatAccounts->isOnIn($chats->offeringIds, ?)) as $closed) {
+            if ($listed->isEmpty()) {
+                return GitAccountChoice::refused(IntegrationAccountRefused::notOnList($closed->displayName()));
+            }
+        }
+
+        $accounts = $listed;
+        $narrowed = $this->chatAccounts->narrowedTo($chats->limit);
+        $open = $accounts->filter($narrowed->opensIn($chats->offeringIds, ?, $address));
+        $allowed = $open->filter($narrowed->opensIn($chats->limitingIds, ?, $address));
 
         if ($allowed->isNotEmpty()) {
             return new GitAccountChoice($allowed->values()->all());

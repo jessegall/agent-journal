@@ -56,6 +56,8 @@ final readonly class StopExtensionInstallHandler extends CommandHandler
     private static function isPastStopping(ExtensionRun $run, string $target): bool
     {
         return $run->id === $target
-            && $run->step->filter(static fn (ExtensionStep $found): bool => ! $found->canStop($run->change))->isDefined();
+            && $run->step
+                ->filterNot(static fn (ExtensionStep $found): bool => $found->canStop($run->change))
+                ->isDefined();
     }
 }

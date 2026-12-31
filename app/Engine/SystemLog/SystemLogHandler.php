@@ -10,6 +10,7 @@ use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\SystemLog\Enums\LogSeverity;
 use App\Engine\SystemLog\Jobs\WriteSystemLogEntry;
 use App\Engine\Utils\SensitiveTextMasker;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Str;
 use Monolog\Formatter\NormalizerFormatter;
@@ -37,7 +38,6 @@ final class SystemLogHandler extends AbstractProcessingHandler
     private const int DATA_LIMIT = 50000;
 
     public function __construct(
-        private readonly Dispatcher $jobs,
         private readonly LogSourceReader $sources,
         int|string|Level $level = Level::Info,
     ) {
@@ -45,12 +45,15 @@ final class SystemLogHandler extends AbstractProcessingHandler
     }
 
     /**
-     * Queues the entry, so whoever logs does not wait for it.
+     * Queues the entry, so whoever logs does not wait for it. The log outlives a request, and the bus of the jobs does
+     * not.
      */
     #[Override]
     protected function write(LogRecord $record): void
     {
-        $this->jobs->dispatch(new WriteSystemLogEntry($this->entryOf($record)));
+        $jobs = Container::getInstance()->make(Dispatcher::class);
+
+        $jobs->dispatch(new WriteSystemLogEntry($this->entryOf($record)));
     }
 
     /**

@@ -12,7 +12,6 @@ use Domain\Plugins\Data\PluginChangeData;
 use Domain\Plugins\Data\PluginFactData;
 use Domain\Plugins\Data\PluginRefusalData;
 use Domain\Plugins\Data\PluginUpdateData;
-use Domain\Plugins\Data\PluginUpdateFormData;
 use Domain\Plugins\Data\PluginUpdateProjectData;
 use Domain\Plugins\Data\ReleaseComparisonData;
 use Domain\Plugins\Models\Plugin;
@@ -60,7 +59,7 @@ final readonly class PluginUpdateReader
             'changes' => self::changesOf($comparison),
             'projects' => $projects->getOrElse([]),
             'details' => self::detailsOf($comparison, $release),
-            'form' => PluginUpdateFormData::from([
+            'form' => [
                 'href' => route('plugins.projects.apply', [$plugin->id, $choice->project_id, $release->id]),
                 'digest' => $release->digest,
                 'seenRevision' => $choice->grant_revision,
@@ -68,7 +67,7 @@ final readonly class PluginUpdateReader
                 'isReady' => $block->isEmpty() && $comparison->isCompatible,
                 'misfits' => $comparison->misfitSettings,
                 'settingsHref' => route('plugins.projects.settings', [$plugin->id, $choice->project_id]),
-            ]),
+            ],
         ]);
     }
 

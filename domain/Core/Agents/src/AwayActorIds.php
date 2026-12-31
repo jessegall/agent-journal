@@ -4,22 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Presence\Contracts\PresenceReader;
 use Closure;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Gives the actors of the agents that run in a place of their own, such as a terminal, and are offline.
- *
- * @implements ResultFormat<list<string>>
  */
 #[Scoped]
-final readonly class AwayActorIds implements ResultFormat
+final readonly class AwayActorIds implements Contracts\AwayActorIds
 {
     public function __construct(
         private AgentRunnerResolver $runners,

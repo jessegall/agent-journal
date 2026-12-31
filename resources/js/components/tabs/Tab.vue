@@ -11,7 +11,8 @@ import { translate } from "@shared/translate";
 
 /**
  * One tab of a Tabs list: a long label ellipsized, the chosen tab underlined, closable by its button or Delete. A pill
- * tab is rounded with a background when chosen; alone it is a heading.
+ * tab is rounded with a background when chosen; alone it is a heading. In a reorderable list a pinned tab moves only
+ * among the pinned ones, and a fixed tab keeps its place.
  */
 
 // ----------[ Setup ]----------
@@ -28,6 +29,8 @@ const props = defineProps<{
     bare?: boolean;
     href?: string;
     only?: string[];
+    pinned?: boolean;
+    fixed?: boolean;
 }>();
 
 defineOptions({
@@ -53,6 +56,7 @@ const group = inject(tabsKey);
 // ----------[ Computed ]----------
 
 const isChosen = computed(() => group?.active.value === props.value);
+const isDraggable = computed(() => group?.isReorderable.value === true && !props.fixed);
 
 const pillState = computed(() => {
     if (!isChosen.value) return "idle";
@@ -124,40 +128,16 @@ const linkOptions = computed(() =>
 
 // ----------[ Methods ]----------
 
-function startDrag(event: DragEvent): void {
-    if (group === undefined || !group.isReorderable.value) {
+function press(event: KeyboardEvent): void {
+    const step = { PageUp: -1 as const, PageDown: 1 as const }[event.key as "PageUp" | "PageDown"];
+
+    if (step !== undefined && event.ctrlKey && event.shiftKey && isDraggable.value) {
         event.preventDefault();
+        group?.moveBy(props.value, step);
 
         return;
     }
 
-    group.dragged.value = props.value;
-    event.dataTransfer?.setData("text/plain", props.value);
-}
-
-function allowDrop(event: DragEvent): void {
-    if (group?.dragged.value !== null && group?.dragged.value !== undefined) {
-        event.preventDefault();
-    }
-}
-
-function dropOn(event: DragEvent): void {
-    const tab = event.currentTarget as HTMLElement;
-    const bounds = tab.getBoundingClientRect();
-    const isLeftHalf = event.clientX < bounds.left + bounds.width / 2;
-    const next = tab.nextElementSibling?.getAttribute("data-tab-key") ?? null;
-
-    event.preventDefault();
-    group?.drop(isLeftHalf ? props.value : next);
-}
-
-function endDrag(): void {
-    if (group !== undefined) {
-        group.dragged.value = null;
-    }
-}
-
-function press(event: KeyboardEvent): void {
     if (props.closable && (event.key === "Delete" || event.key === "Backspace")) {
         event.preventDefault();
         group?.close(props.value);
@@ -189,13 +169,16 @@ function middleClick(event: MouseEvent): void {
 <template>
     <div
         class="group/tab inline-flex"
-        :class="pill ? pillLook : 'items-center'"
+        :class="[
+            pill ? pillLook : 'items-center',
+            isDraggable
+                ? 'select-none [-webkit-touch-callout:none] data-tab-lifted:relative data-tab-lifted:z-10 data-tab-lifted:cursor-grabbing data-tab-lifted:rounded-lg data-tab-lifted:bg-raised data-tab-lifted:shadow-pop data-tab-lifted:ring-1 data-tab-lifted:ring-line data-tab-lifted:ring-inset data-tab-lifted:-translate-y-px'
+                : '',
+        ]"
         :data-tab-key="value"
-        :draggable="group?.isReorderable.value ? 'true' : undefined"
-        @dragstart="startDrag"
-        @dragover="allowDrop"
-        @drop="dropOn"
-        @dragend="endDrag"
+        :data-tab-draggable="isDraggable ? '' : undefined"
+        :data-tab-pinned="pinned ? '' : undefined"
+        @dragstart="isDraggable && $event.preventDefault()"
     >
         <component
             :is="href === undefined ? 'div' : Link"
@@ -221,7 +204,7 @@ function middleClick(event: MouseEvent): void {
             </slot>
         </component>
         <template v-if="closable">
-            <span :class="closeClass" @click.stop>
+            <span :class="closeClass" data-tab-close @click.stop>
                 <slot name="close" :close="() => group?.close(value)">
                     <CloseButton
                         :label="translate('core.frontend.tabs.close', { label })"

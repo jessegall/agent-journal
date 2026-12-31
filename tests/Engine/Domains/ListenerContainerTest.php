@@ -7,6 +7,7 @@ namespace Tests\Engine\Domains;
 use App\Drivers\Listeners\BuildImagesAtStart;
 use App\Drivers\Listeners\SweepAtStart;
 use App\Engine\Domains\RequestContainerListener;
+use App\Http\Octane\LeftServiceRemover;
 use App\Http\Octane\RequestTimeLimit;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Support\Str;
@@ -23,7 +24,12 @@ final class ListenerContainerTest extends EngineTestCase
     /**
      * Those of the server itself, and those that run as a console command starts, where one app does everything.
      */
-    private const array OF_THE_SERVER = [RequestTimeLimit::class, SweepAtStart::class, BuildImagesAtStart::class];
+    private const array OF_THE_SERVER = [
+        LeftServiceRemover::class,
+        RequestTimeLimit::class,
+        SweepAtStart::class,
+        BuildImagesAtStart::class,
+    ];
 
     public function test_every_listener_of_the_journal_is_made_for_the_request_it_runs_in(): void
     {

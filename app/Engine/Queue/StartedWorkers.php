@@ -83,7 +83,8 @@ final class StartedWorkers
         // No more are stray than are taken, as a claim that was cleared later is not there any more.
         $this->strayJobs = min($takenJobs, max($this->strayJobs, $takenJobs - $running));
 
-        return $running - ($takenJobs - $this->strayJobs);
+        // One that started a while ago has its job, also when a claim of another program ended meanwhile.
+        return min($running - ($takenJobs - $this->strayJobs), count(array_filter($this->workers, self::isStarting(...))));
     }
 
     /**
@@ -116,6 +117,14 @@ final class StartedWorkers
     private static function isRunning(StartedWorker $worker): bool
     {
         return $worker->isRunning();
+    }
+
+    /**
+     * Whether the worker may not have claimed its job yet.
+     */
+    private static function isStarting(StartedWorker $worker): bool
+    {
+        return $worker->isStarting();
     }
 
     /**

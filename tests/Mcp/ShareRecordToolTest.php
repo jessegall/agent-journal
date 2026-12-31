@@ -12,18 +12,22 @@ use App\Engine\Records\Dto\Audience;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\ShareRecordTool;
+use Domain\Artifacts\Mcp\Tools\ReadArtifactTool;
+use Domain\Artifacts\Tests\Support\PublishesArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Models\Document;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ShareRecordTool::class)]
 final class ShareRecordToolTest extends EngineTestCase
 {
+    use PublishesArtifacts;
     use SeedsAccounts;
     use SeedsAssignments;
 
@@ -51,6 +55,30 @@ final class ShareRecordToolTest extends EngineTestCase
 
         $this->workInProject();
         $this->assertFound($parent, SearchTool::class, ['words' => 'socket'], self::WRITERS);
+    }
+
+    public function test_the_maker_of_an_artifact_lets_another_agent_read_it(): void
+    {
+        Storage::fake('artifacts');
+
+        $this->actor();
+
+        $maker = $this->agentActor();
+        $checker = $this->agentActor();
+        $id = $this->artifactOf($maker)->id;
+
+        $this->publish($maker, $id, 0, [$this->index('home'), ['path' => 'screens/home.html', 'text' => 'Poster']]);
+
+        $read = fn () => JournalServer::tool(ReadArtifactTool::class, ['artifact' => $id]);
+
+        $this->asActor($checker, $read)->assertHasErrors([__('core.policy.unavailable')]);
+
+        $this->asActor($maker, fn () => JournalServer::tool(ShareRecordTool::class, [
+            'record' => "artifact:{$id}",
+            'with' => $checker->actorId(),
+        ]))->assertHasNoErrors();
+
+        $this->asActor($checker, $read)->assertHasNoErrors();
     }
 
     /**

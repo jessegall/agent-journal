@@ -47,16 +47,21 @@ use Domain\Documents\Enums\DocumentScope;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Models\Document;
 use Domain\Machines\Commands\HearConnectionService\HearConnectionServiceCommand;
+use Domain\Machines\Commands\KeepProgram\KeepProgramCommand;
 use Domain\Machines\Commands\MakeMachineKeys\MakeMachineKeysCommand;
 use Domain\Machines\Commands\NoteSilentService\NoteSilentServiceCommand;
 use Domain\Machines\Commands\RecordMachineReport\RecordMachineReportCommand;
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
 use Domain\Machines\Commands\RenameMachine\RenameMachineCommand;
 use Domain\Machines\Commands\StopMachineRight\StopMachineRightCommand;
+use Domain\Machines\Contracts\SealedProgramSource;
 use Domain\Machines\Data\MachineStateData;
 use Domain\Machines\Data\RenameMachineData;
+use Domain\Machines\Dto\SealedProgram;
 use Domain\Machines\Enums\MachineRight;
 use Domain\Machines\Models\Machine;
+use Domain\Machines\Models\MachineProgram;
+use Domain\Machines\Support\ProgramDownload;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\UpdateMemoryData;
@@ -357,10 +362,24 @@ trait MakesRecordEvents
             return;
         }
 
-        if (! $this->takesTags($record)) {
-            return;
+        if ($this->takesTags($record)) {
+            yield from $this->taggedRecordEvents($record);
         }
 
+        foreach ($this->taskBeside($event) as $task) {
+            yield 'the page lists a task';
+
+            yield from $this->taggedRecordEvents($task);
+        }
+    }
+
+    /**
+     * The record gets a tag and loses it again.
+     *
+     * @return Generator<int, string>
+     */
+    private function taggedRecordEvents(string $record): Generator
+    {
         $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$record], ['login'], true)));
 
         yield 'a record is tagged';
@@ -368,6 +387,47 @@ trait MakesRecordEvents
         $this->dispatch(new UntagRecordsCommand(UntagRecordsData::new([$record], ['login'])));
 
         yield 'a tag is taken away';
+    }
+
+    /**
+     * A new task in the plan of the page, or of the agent in its chat; none for a page about neither.
+     *
+     * @return Option<string>
+     */
+    private function taskBeside(PageEvent $event): Option
+    {
+        foreach ($event->idOf('plan') as $planId) {
+            $status = Plan::query()->findOrFail($planId)->status;
+
+            // Nothing joins a plan that ended, and nobody makes it a draft again.
+            if ($status->isEnded()) {
+                continue;
+            }
+
+            if ($status->isOneOf(PlanStatus::AwaitingApproval, PlanStatus::Approved)) {
+                $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::fromPlanStatus(PlanStatus::Draft)));
+            }
+
+            $this->dispatch(new CreatePhaseCommand($planId, CreatePhaseData::new('Tagged', 'It stands.')));
+
+            $phaseId = Plan::query()->findOrFail($planId)->phases()->get()->sortBy('id')->last()->id;
+            $taskId = $this->task();
+
+            $this->dispatch(new AddPhaseTaskCommand($planId, $phaseId, $taskId));
+
+            return new Some("task:{$taskId}");
+        }
+
+        return $event->idOf('inbox')->map(function (string $chatId): string {
+            $agent = $this->agentIn($chatId);
+            $run = $this->openRunsIn($chatId, $agent)->firstOrFail();
+
+            return $this->asActor($agent, function () use ($run): string {
+                $this->app->make(CurrentRun::class)->enter($run->asResource());
+
+                return "task:{$this->task()}";
+            });
+        });
     }
 
     /**
@@ -763,6 +823,31 @@ trait MakesRecordEvents
         $this->dispatch(new HearConnectionServiceCommand());
 
         yield 'the connection service is heard again';
+    }
+
+    /**
+     * The release of the machine program this journal names is fetched and kept.
+     *
+     * @return Generator<int, string>
+     */
+    private function machineProgramEvents(): Generator
+    {
+        $version = $this->app->make(ProgramDownload::class)->version();
+        $digests = array_fill_keys(ProgramDownload::SYSTEMS, hash('sha256', 'program'));
+        $program = new SealedProgram($version, $digests, array_fill_keys(ProgramDownload::SYSTEMS, '/programs/made'));
+
+        MachineProgram::startFetch($version);
+
+        // Its files stand in a volume a test has none of.
+        $programs = $this->createStub(SealedProgramSource::class);
+        $programs->method('sealed')->willReturn(new Some($program));
+
+        // Bound anew, as each request forgets the instance it was given.
+        $this->app->scoped(SealedProgramSource::class, static fn (): SealedProgramSource => $programs);
+
+        $this->dispatch(new KeepProgramCommand($version, hash('sha256', 'list'), $digests));
+
+        yield 'the machine program is kept';
     }
 
     /**

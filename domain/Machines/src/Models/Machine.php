@@ -26,6 +26,7 @@ use Domain\Machines\Data\MachineRoomReportData;
 use Domain\Machines\Data\MachineStateData;
 use Domain\Machines\Data\ProgramRefusedData;
 use Domain\Machines\Data\RenameMachineData;
+use Domain\Machines\Enums\MachineLogType;
 use Domain\Machines\Enums\MachineRight;
 use Domain\Machines\Enums\MachineStatus;
 use Domain\Machines\Events\MachineConnectionChanged;
@@ -371,6 +372,8 @@ final class Machine extends RootModel implements ApiRecordProvider
         $this->process_key_digest = $key;
         $this->process_meeting_id = $offer->id;
         $this->process_allowed_at = now()->startOfSecond()->toIso8601String();
+        // The protocol its line named, so the first yes names the owner to a program that reads that.
+        $this->protocol = $offer->protocol;
         $this->allowed_places = $offer->places->get();
         $this->allowed_memory_bytes = $offer->memory_bytes->get();
         $this->allowed_disk_bytes = $offer->disk_bytes->get();
@@ -423,7 +426,10 @@ final class Machine extends RootModel implements ApiRecordProvider
         $this->allowed_disk_bytes = $data->diskBytes;
         $this->is_attended = $data->attended->getOrElse(true);
         $this->allows_by_itself = $data->byItself->getOrElse(false);
-        $this->is_clock_off = $data->clock->filter(self::isFarOff(...))->isDefined();
+
+        $heardAt = $data->heardAt->getOrElse(now()->getTimestamp());
+
+        $this->is_clock_off = $data->clock->filter(self::isFarOff(?, $heardAt))->isDefined();
 
         $this->gone_at->clear();
         $this->update_refused->clear();
@@ -464,7 +470,11 @@ final class Machine extends RootModel implements ApiRecordProvider
             return;
         }
 
-        $isSame = $this->hasRoom($data);
+        $isNews = $this->isNewsOfRoom($data);
+
+        if ($this->isClockSetRightBy($data)) {
+            $this->is_clock_off = false;
+        }
 
         $this->events_from = $data->number + 1;
         $this->allowed_places = $data->places;
@@ -478,9 +488,25 @@ final class Machine extends RootModel implements ApiRecordProvider
 
         $this->save();
 
-        if (! $isSame) {
+        if ($isNews) {
             $this->raise(new MachineRoomChanged($this->id, $this->actor_id));
         }
+    }
+
+    /**
+     * Whether the event changes something of the room the record holds.
+     */
+    private function isNewsOfRoom(MachineRoomReportData $data): bool
+    {
+        return ! $this->hasRoom($data) || $this->isClockSetRightBy($data);
+    }
+
+    /**
+     * Whether the event shows a good clock for a machine whose clock was off.
+     */
+    private function isClockSetRightBy(MachineRoomReportData $data): bool
+    {
+        return $this->is_clock_off && self::showsGoodClock($data);
     }
 
     /**
@@ -490,11 +516,7 @@ final class Machine extends RootModel implements ApiRecordProvider
     {
         $this->assertOwnedBy($actor);
 
-        $isAsShown = $this->allowed_places->select($seen->places)->isDefined()
-            && $this->allowed_memory_bytes->select($seen->memoryBytes)->isDefined()
-            && $this->allowed_disk_bytes->select($seen->diskBytes)->isDefined();
-
-        if (! $isAsShown) {
+        if (! $this->isAsShown($seen)) {
             throw MachineRefused::roomChanged();
         }
 
@@ -751,11 +773,26 @@ final class Machine extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether a time told by the machine is more than two minutes from that of the journal.
+     * Whether a time told by the machine is more than two minutes from when the journal got it.
      */
-    private static function isFarOff(int $clock): bool
+    private static function isFarOff(int $clock, int $heardAt): bool
     {
-        return abs($clock - now()->getTimestamp()) > self::MOST_CLOCK_DIFFERENCE_SECONDS;
+        return abs($clock - $heardAt) > self::MOST_CLOCK_DIFFERENCE_SECONDS;
+    }
+
+    /**
+     * Whether the event shows a clock that is right. One that waited on the machine shows nothing, so no event marks a
+     * clock as off.
+     */
+    private static function showsGoodClock(MachineRoomReportData $data): bool
+    {
+        foreach ($data->at as $at) {
+            foreach ($data->heardAt as $heardAt) {
+                return ! self::isFarOff($at, $heardAt);
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -796,6 +833,54 @@ final class Machine extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * The line with the two answers given at the machine added; only the line while the machine has not given them.
+     */
+    public function withAnswers(string $line): string
+    {
+        if ($this->connected_at->isEmpty() || $this->protocol->getOrElse(1) < 2) {
+            return $line;
+        }
+
+        $attended = $this->is_attended ? __('machines.somebody_works') : __('machines.nobody_works');
+        $tests = $this->allows_by_itself ? __('machines.tests_by_itself') : __('machines.tests_named_only');
+
+        return __('machines.with_answers', [
+            'line' => $line,
+            'attended' => $attended,
+            'tests' => $tests,
+        ]);
+    }
+
+    /**
+     * What the log keeps of the answers this hello turns around; nothing for a first one or one that carries none.
+     *
+     * @param  MachineConnectionData  $data
+     * @return list<MachineLogType>
+     */
+    public function turnedAnswers(MachineConnectionData $data): array
+    {
+        if ($this->connected_at->isEmpty()) {
+            return [];
+        }
+
+        $turned = [];
+
+        foreach ($data->attended as $attended) {
+            if ($attended !== $this->is_attended) {
+                $turned[] = $attended ? MachineLogType::SomebodyWorks : MachineLogType::NobodyWorks;
+            }
+        }
+
+        foreach ($data->byItself as $byItself) {
+            if ($byItself !== $this->allows_by_itself) {
+                $turned[] = $byItself ? MachineLogType::TakesByItself : MachineLogType::TakesNamedOnly;
+            }
+        }
+
+        return $turned;
+    }
+
+    /**
      * How many runs it may have at once: what was approved, less what it reports, 2 at most on a personal machine and
      * none while its clock is off.
      */
@@ -807,7 +892,11 @@ final class Machine extends RootModel implements ApiRecordProvider
 
         $places = min($this->approved_places->getOrElse(0), $this->allowed_places->getOrElse(0));
 
-        return $this->is_attended ? min($places, self::PERSONAL_PLACES_LIMIT) : $places;
+        if ($this->is_attended) {
+            return min($places, self::PERSONAL_PLACES_LIMIT);
+        }
+
+        return $places;
     }
 
     /**
@@ -839,7 +928,10 @@ final class Machine extends RootModel implements ApiRecordProvider
             return __('machines.places', ['places' => $places]);
         }
 
-        return __('machines.personal_places', ['places' => $places, 'approved' => $approved]);
+        return __('machines.personal_places', [
+            'places' => $places,
+            'approved' => $approved,
+        ]);
     }
 
     /**
@@ -915,6 +1007,16 @@ final class Machine extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the machine still reports the room its owner saw.
+     */
+    private function isAsShown(ApproveRoomData $seen): bool
+    {
+        return $this->allowed_places->select($seen->places)->isDefined()
+            && $this->allowed_memory_bytes->select($seen->memoryBytes)->isDefined()
+            && $this->allowed_disk_bytes->select($seen->diskBytes)->isDefined();
+    }
 
     /**
      * Whether the machine already allows the places and the Docker setting of the report.

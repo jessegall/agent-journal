@@ -52,8 +52,16 @@ final readonly class StartedAgentSwitchResolver implements PageResolver
     {
         $names = $this->chatAgents->agentOf($this->request->record())
             ->map(static fn (AgentContract $agent): RecordReference => RecordReference::to(Agent::class, $agent->id))
-            ->map(static fn (RecordReference $place): string => DataResolver::broadcastNameAt(AgentEvent::class, $place));
+            ->map(self::broadcastNameOf(...));
 
         return [...$names];
+    }
+
+    /**
+     * The name the events of the agent are broadcast under.
+     */
+    private static function broadcastNameOf(RecordReference $place): string
+    {
+        return DataResolver::broadcastNameAt(AgentEvent::class, $place);
     }
 }

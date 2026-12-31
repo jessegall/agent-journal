@@ -98,6 +98,7 @@ priorityClassName: {{ . | quote }}
 {{- define "journal.workers" -}}
 {{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--sleep=1" "--tries=3" "--backoff=5")) -}}
 {{- $workers = append $workers (dict "name" "turns" "args" (list "php" "artisan" "journal:dispatch-turns")) -}}
+{{- if .Values.engine.enabled }}{{ $workers = append $workers (dict "name" "engine" "args" (list "php" "artisan" "journal:engine")) }}{{ end -}}
 {{- $workers = append $workers (dict "name" "signal-listener" "args" (list "php" "artisan" "journal:listen-signals")) -}}
 {{- $workers = append $workers (dict "name" "background" "args" (list "php" "artisan" "journal:run-background")) -}}
 {{- range $name := .Files.Get "workers.json" | fromJsonArray -}}
@@ -150,6 +151,7 @@ priorityClassName: {{ . | quote }}
     - {name: installation-data, subPath: sockets/credentials, mountPath: /run/journal-credentials}
     - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
     - {name: installation-data, mountPath: /app/storage/installation, readOnly: true}
+    - {name: installation-data, subPath: requests, mountPath: /app/storage/installation/requests}
     {{- if eq .name "background" }}
     - {name: installation-data, subPath: tunnel-switch, mountPath: /app/storage/installation/tunnel-switch}
     - {name: work-data, subPath: tunnel-control, mountPath: /run/journal-tunnel, readOnly: true}

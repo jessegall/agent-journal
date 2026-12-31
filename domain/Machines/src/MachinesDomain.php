@@ -20,6 +20,7 @@ use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Machines\Commands\ConnectMachine\ConnectMachineCommand;
 use Domain\Machines\Commands\EnrollMachine\EnrollMachineCommand;
 use Domain\Machines\Commands\HearConnectionService\HearConnectionServiceCommand;
+use Domain\Machines\Commands\KeepProgram\KeepProgramCommand;
 use Domain\Machines\Commands\MakeMachineKeys\MakeMachineKeysCommand;
 use Domain\Machines\Commands\NoteQuietWorker\NoteQuietWorkerCommand;
 use Domain\Machines\Commands\NoteSilentService\NoteSilentServiceCommand;
@@ -60,6 +61,7 @@ use Domain\Machines\Models\MachineOffer;
 use Domain\Machines\Models\MachineProgram;
 use Domain\Machines\Support\ConnectDoors;
 use Domain\Machines\Support\MachineNetwork;
+use Domain\Machines\Support\MachineProgramGauge;
 use Domain\Machines\Support\MachineProviderSource;
 use Domain\Projects\ProjectsDomain;
 use Override;
@@ -100,6 +102,7 @@ use Override;
         NoteSilentServiceCommand::class,
         NoteQuietWorkerCommand::class,
         TellLineRequestsCommand::class,
+        KeepProgramCommand::class,
     ],
     tools: [IndexMachinesTool::class],
     pages: [MachinesPage::class, MachinePage::class],
@@ -110,6 +113,7 @@ use Override;
         MachineProviderSource::class,
         MachineLogLine::class,
         FetchWantedProgram::class,
+        MachineProgramGauge::class,
         NoticeSilentService::class,
         MachineChoiceMenu::class,
         MachineConnectedMenu::class,

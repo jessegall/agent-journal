@@ -81,15 +81,18 @@ print_known_copy_size() {
     cat "$note"
 }
 
-# The commits of the copy with their subjects, the newest first, whose change is on no other branch: not as the same commit,
-# and not as one taken over under another id on the branch it came from or on that of the project folder.
+# The copy's commits, newest first, whose change is on no other branch, on the remote's copy of its base, or taken over
+# under another id on that base or the project folder's branch.
 #   print_unmerged <copy> <branch>
 print_unmerged() {
     local copy=$1 branch=$2 root base upstream taken='' commit commits
     root=$(print_project_of "$copy") || return 1
     base=$(run_git_in "$copy" config --get "branch.$branch.journalBase") || base=
+    # One that is gone, such as a branch deleted at the remote, holds nothing.
+    run_git_in "$copy" rev-parse --verify --quiet "$base^{commit}" > /dev/null || base=
     if [ -n "$branch" ]; then
-        commits=$(run_git_in "$copy" rev-list HEAD "refs/heads/$branch" --not --exclude="$branch" --branches) || return 1
+        commits=$(run_git_in "$copy" rev-list HEAD "refs/heads/$branch" --not --exclude="$branch" --branches \
+            ${base:+"$base"}) || return 1
     else
         commits=$(run_git_in "$copy" rev-list HEAD --not --branches) || return 1
     fi
@@ -124,9 +127,8 @@ print_project_of() {
     case "$listed" in 'worktree '?*) printf '%s\n' "${listed#worktree }" ;; *) return 1 ;; esac
 }
 
-# Keeps the loose files of the copy as a patch that names the commit it stands on, and prints its path; prints nothing
-# when there are none. What is staged and differs from the files gets a patch of its own beside it. Fails when either could
-# not be kept.
+# Keeps the copy's loose files as a patch that names its commit, staged changes that differ in one beside it, and prints
+# the path; nothing without loose files. Fails when a patch could not be kept.
 #   keep_changes <copy> <branch> <folder of the patches>
 keep_changes() {
     local file staged folder status=0

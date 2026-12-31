@@ -6,7 +6,7 @@ namespace Domain\Notifications\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\QueryLimit;
-use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Actions\Contracts\PageCommandRunner;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
@@ -21,7 +21,7 @@ use Illuminate\Http\RedirectResponse;
 final readonly class UpdateUnreadNotificationsController
 {
     public function __construct(
-        private PageCommandDispatcher $commands,
+        private PageCommandRunner $commands,
         private CurrentActor $current,
         private PageActionResponder $responder,
     ) {}

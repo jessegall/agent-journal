@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
+use Domain\Integrations\Models\RepositoryGrant;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,4 +29,30 @@ final class AccountGrantLineData extends JournalData
         public readonly string $line,
         public readonly PageActionData $stop,
     ) {}
+
+    /**
+     * What one grant gives, with the button that stops it.
+     *
+     * @param  RepositoryGrant  $grant
+     * @param  array<string, string>  $chatNames
+     * @return self
+     */
+    public static function ofGrant(RepositoryGrant $grant, array $chatNames): AccountGrantLineData
+    {
+        $chatName = $grant->inbox_id->map(
+            static fn (string $inboxId): string => Option::fromArraysValue($chatNames, $inboxId)
+                ->getOrElse(__('integrations.account_chats.deleted_chat')),
+        );
+
+        return self::from([
+            'key' => $grant->id,
+            'name' => $grant->displayName(),
+            'line' => $chatName->getOrElse(__('integrations.account_chats.every_chat')),
+            'stop' => PageActionData::ofCommand(
+                __('integrations.account_chats.stop'),
+                DeleteRepositoryGrantCommand::class,
+                $grant->id,
+            ),
+        ]);
+    }
 }

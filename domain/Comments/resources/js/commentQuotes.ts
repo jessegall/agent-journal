@@ -1,8 +1,8 @@
 import type { QuotedWords } from "@shared/quotedWords";
-import type { PanelCommentData } from "@generated/types/comments";
+import type { ShownComment } from "./commentTalks";
 
 /** The words a comment is about, with what stood around them; none for a comment on the whole. */
-export function quotedWordsOf(comment: PanelCommentData): QuotedWords | null {
+export function quotedWordsOf(comment: ShownComment): QuotedWords | null {
     if (comment.quote === null) return null;
 
     return {

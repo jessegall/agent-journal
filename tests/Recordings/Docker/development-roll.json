@@ -247,5 +247,37 @@
     {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "images"], "output": "journal-fake-images-1\njournal-fake-images-2\n", "error": "", "exit": 0},
     {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-images-2"], "output": "running healthy\n", "error": "", "exit": 0},
     {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "long"], "output": "journal-fake-long-1\njournal-fake-long-2\n", "error": "", "exit": 0},
-    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-long-2"], "output": "running healthy\n", "error": "", "exit": 0}
+    {"arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-long-2"], "output": "running healthy\n", "error": "", "exit": 0},
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "-a", "-q", "turns"],
+        "output": "journal-fake-turns-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "--no-recreate", "--scale", "turns=2", "turns"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "ps", "--all", "--quiet", "turns"],
+        "output": "journal-fake-turns-1\njournal-fake-turns-2\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "up", "-d", "--no-deps", "turns"],
+        "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.Id}}", "journal-fake-turns-1"],
+        "output": "journal-fake-turns-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["inspect", "--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}", "journal-fake-turns-2"],
+        "output": "running healthy\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["update", "--restart=no", "journal-fake-turns-1"],
+        "output": "journal-fake-turns-1\n", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["kill", "-s", "USR1", "journal-fake-turns-1"],
+        "output": "journal-fake-turns-1\n", "error": "", "exit": 0
+    }
 ]

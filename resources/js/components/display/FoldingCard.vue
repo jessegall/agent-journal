@@ -12,7 +12,8 @@ import { useShownPaths } from "@shared/shownPath";
 /**
  * A card that folds to one line: its icon with its state, its kind, its title, and what can be done at once. Open, its
  * body stands under it. A changed state colours the card once; its parent draws the frame. In a window it fills the height
- * it is given. What else a place wants to say goes in a slot: a value at the end of the line, facts under the line.
+ * it is given. What else a place wants to say goes in a slot: a value at the end of the line, facts under the line. A list
+ * from edge to edge says with --card-edge where the text of its cards starts and ends.
  */
 
 // ----------[ Setup ]----------
@@ -95,10 +96,10 @@ function wash(): void {
             />
         </template>
         <div
-            class="sticky top-0 z-1 flex min-h-9 items-start gap-0.5 bg-(--card-ground,var(--bg-2)) pr-2 @max-[480px]:min-h-11 @max-[480px]:pr-1"
+            class="sticky top-0 z-1 flex min-h-9 items-start gap-0.5 bg-(--card-ground,var(--bg-2)) pr-[calc(var(--card-edge,1rem)-0.5rem)] @max-[480px]:min-h-11 @max-[480px]:pr-[calc(var(--card-edge,0.75rem)-0.5rem)]"
         >
             <div
-                class="relative flex min-h-9 min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 pl-3 text-small text-text-3 @max-[480px]:min-h-11"
+                class="relative flex min-h-9 min-w-0 flex-1 items-center gap-2 py-1.5 pr-2 pl-(--card-edge,0.75rem) text-small text-text-3 @max-[480px]:min-h-11"
                 :class="slots.facts && 'flex-wrap gap-y-0'"
             >
                 <template v-if="hasBody">

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { ref } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { JournalInviteItemData } from "@generated/types/journallinks";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 import { untilTime } from "../../composables/inviteTime";
+import { useInviteWithdrawal } from "../../composables/inviteWithdrawal";
 
 /**
  * The invites of the user that still work, each with the way to take it back.
@@ -17,29 +16,10 @@ defineProps<{
     invites: readonly JournalInviteItemData[];
 }>();
 
-// ----------[ State ]----------
-
-const withdrawing = ref<string | null>(null);
-
 // ----------[ Composables ]----------
 
 const now = useNow();
-
-// ----------[ Methods ]----------
-
-function takeBack(invite: JournalInviteItemData): void {
-    withdrawing.value = invite.id;
-
-    router.post(
-        invite.withdrawHref,
-        {},
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onFinish: () => (withdrawing.value = null),
-        },
-    );
-}
+const { withdrawing, withdraw } = useInviteWithdrawal();
 </script>
 
 <template>
@@ -55,7 +35,7 @@ function takeBack(invite: JournalInviteItemData): void {
                         <span class="truncate text-field text-text">{{ invite.label }}</span>
                         <span class="text-small text-text-3">{{ untilTime(invite.expiresAt, now) }}</span>
                     </div>
-                    <SecondaryButton size="small" :pending="withdrawing === invite.id" @click="takeBack(invite)">
+                    <SecondaryButton size="small" :pending="withdrawing === invite.id" @click="withdraw(invite)">
                         {{ translate("journal-links.frontend.invite.withdraw") }}
                     </SecondaryButton>
                 </li>

@@ -15,22 +15,16 @@ use App\Engine\Updates\Dto\ReportedContainer;
 use App\Http\Data\PageActionData;
 use App\Http\Support\OwnerCheck;
 use Domain\Artifacts\Dto\LinkAddress;
-use Domain\Artifacts\Dto\ReleaseScreen;
 use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkEndReason;
-use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Http\Data\ArtifactLinkStateData;
-use Domain\Artifacts\Http\Data\ArtifactReviewData;
-use Domain\Artifacts\Http\Data\ReleaseFileData;
+use Domain\Artifacts\Http\Data\ArtifactShareActionsData;
+use Domain\Artifacts\Http\Data\ArtifactSharingData;
 use Domain\Artifacts\Http\Data\ReleaseReviewData;
-use Domain\Artifacts\Http\Data\ReleaseWordsData;
-use Domain\Artifacts\Http\Data\ScreenFrameData;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Models\ArtifactRelease;
-use Domain\Artifacts\Models\ArtifactReleaseScreen;
-use Domain\Artifacts\Support\ReleaseDisk;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Carbon;
@@ -47,7 +41,6 @@ final readonly class ReviewReader
 
     public function __construct(
         private CurrentActor $viewer,
-        private ReleaseDisk $disk,
         private UrlGenerator $urls,
         private Factory $disks,
         private Settings $settings,
@@ -57,36 +50,61 @@ final readonly class ReviewReader
     ) {}
 
     /**
-     * The address links open at, the link the artifact has and the review of it.
+     * What the page of one version can do.
      */
-    public function reviewOf(Artifact $artifact, int $version): ArtifactReviewData
+    public function actionsFor(Artifact $artifact, int $version): ArtifactShareActionsData
+    {
+        return ArtifactShareActionsData::from([
+            'version' => $version,
+            'prepare' => $this->prepareAction($artifact, ['version' => $version]),
+            'turnOn' => $this->turnOnAction($artifact),
+            'issueHref' => $this->urls->route('artifacts.links.issue', $artifact->id),
+            'endHref' => $this->urls->route('artifacts.links.end', $artifact->id),
+            'showHref' => $this->urls->route('artifacts.links.show', $artifact->id),
+        ]);
+    }
+
+    /**
+     * The address links open at and the link the artifact has.
+     */
+    public function sharingOf(Artifact $artifact): ArtifactSharingData
     {
         $link = ArtifactLink::findById($artifact->id);
         $open = $link->filter(static fn (ArtifactLink $link): bool => $link->secret_digest->isDefined());
         $release = $open->flatMap(static fn (ArtifactLink $link): Option => $link->release_id);
 
-        $address = ArtifactLinkLease::runningAddress()->map(static fn (LinkAddress $running): string => $running->origin);
+        $address = ArtifactLinkLease::runningAddress()->map(
+            static fn (LinkAddress $running): string => $running->origin,
+        );
 
         $isOff = ! $this->settings->switchOf(ArtifactLink::ON_SETTING);
         $offReason = $isOff ? $this->whyNotTurnedOnHere() : new None();
 
-        return ArtifactReviewData::from([
+        return ArtifactSharingData::from([
             'address' => $address,
             'link' => $open->flatMap($this->stateOf(?, $address)),
             'generation' => $link->map(static fn (ArtifactLink $link): int => $link->generation)->getOrElse(0),
-            'version' => $version,
-            'prepare' => $this->prepareAction($artifact, ['version' => $version]),
-            'issueHref' => $this->urls->route('artifacts.links.issue', $artifact->id),
-            'endHref' => $this->urls->route('artifacts.links.end', $artifact->id),
-            'copy' => $this->releaseOf($artifact)->map($this->reviewDataOf(?, $artifact, $version)),
             'limitResetsAt' => $release->flatMap($this->limitOf(...)),
             'isEndedByUpdate' => $link->flatMap(static fn (ArtifactLink $link): Option => $link->end_reason)
                 ->filter(static fn (LinkEndReason $reason): bool => $reason === LinkEndReason::Updated)
                 ->isDefined(),
             'isOff' => $isOff,
-            'turnOn' => $this->turnOnAction($artifact, $isOff && $offReason->isEmpty()),
+            'canTurnOn' => $isOff && $offReason->isEmpty(),
             'offReason' => $offReason,
         ]);
+    }
+
+    /**
+     * The review that is open for the artifact, or the person's last that made no copy.
+     *
+     * @param  Artifact  $artifact
+     * @param  int  $version
+     * @return Option<ReleaseReviewData>
+     */
+    public function copyOf(Artifact $artifact, int $version): Option
+    {
+        return ArtifactRelease::currentFor($artifact, $this->viewer->actor())
+            ->map($this->reviewDataOf(?, $artifact, $version));
     }
 
     /**
@@ -98,7 +116,11 @@ final readonly class ReviewReader
     private function whyNotTurnedOnHere(): Option
     {
         $containers = $this->folder->containers();
-        $isRunning = array_any($containers, static fn (ReportedContainer $container): bool => $container->runs(self::VIEWER));
+
+        $isRunning = array_any(
+            $containers,
+            static fn (ReportedContainer $container): bool => $container->runs(self::VIEWER),
+        );
 
         if (! $isRunning && $this->folder->isBuilding(self::VIEWER)) {
             return new Some(__('artifacts.link.still_building'));
@@ -116,22 +138,14 @@ final readonly class ReviewReader
     }
 
     /**
-     * The press that turns links on, when whoever looks can.
-     *
-     * @param  Artifact  $artifact
-     * @param  bool  $isOffered
-     * @return Option<PageActionData>
+     * The press that turns links on.
      */
-    private function turnOnAction(Artifact $artifact, bool $isOffered): Option
+    private function turnOnAction(Artifact $artifact): PageActionData
     {
-        if (! $isOffered) {
-            return new None();
-        }
-
         $href = $this->urls->route('artifacts.links.turn_on', $artifact->id);
 
-        // Turning links on changes a setting, which the review does not listen for, so the press asks for it.
-        return new Some(PageActionData::post(__('artifacts.frontend.review.turn_on'), $href, ['review']));
+        // Turning links on changes a setting, which the link does not listen for, so the press asks for it.
+        return PageActionData::post(__('artifacts.frontend.review.turn_on'), $href, ['sharing']);
     }
 
     /**
@@ -165,8 +179,11 @@ final readonly class ReviewReader
                 'sharedBy' => $this->names->nameOrGone($link->issuer_actor_id),
                 'version' => $release->version,
                 'origin' => $release->origin,
-                'endsAt' => $link->expires_at->utc()->toIso8601String(),
+                'endsAt' => Option::fromValue($link->expires_at)
+                    ->map(static fn (Carbon $end): string => $end->utc()->toIso8601String()),
                 'isTemporary' => $release->door->is(LinkDoor::Tunnel),
+                'asksPassword' => $link->password_digest->isDefined(),
+            'canBeShown' => $link->secret_reference->isDefined(),
                 'isPaused' => ! $running->isSameAs(new Some($release->origin)),
             ]));
     }
@@ -185,44 +202,6 @@ final readonly class ReviewReader
     }
 
     /**
-     * The words of each file of the person's own copy.
-     *
-     * @param  Artifact  $artifact
-     * @return list<ReleaseWordsData>
-     */
-    public function wordsOf(Artifact $artifact): array
-    {
-        foreach ($this->releaseOf($artifact) as $release) {
-            if (! $this->isMine($release)) {
-                return [];
-            }
-
-            return array_map($this->wordsOfScreen($release->id, ?), ArtifactReleaseScreen::screensOf($release->id));
-        }
-
-        return [];
-    }
-
-    /**
-     * The review that is open for the artifact, or else the person's last that made no copy while it lasts.
-     *
-     * @param  Artifact  $artifact
-     * @return Option<ArtifactRelease>
-     */
-    private function releaseOf(Artifact $artifact): Option
-    {
-        $open = ArtifactRelease::query()->forArtifact($artifact->id)->reviewOpen()->pending()->option();
-
-        if ($open->isDefined()) {
-            return $open;
-        }
-
-        return ArtifactRelease::query()->forArtifact($artifact->id)->reviewOpen()
-            ->where('state', ReleaseState::Failed)->where('reviewer_actor_id', $this->viewer->actor()->actorId())
-            ->orderByDesc('id')->option();
-    }
-
-    /**
      * Whether the release is of the person's own copy.
      */
     private function isMine(ArtifactRelease $release): bool
@@ -231,7 +210,7 @@ final readonly class ReviewReader
     }
 
     /**
-     * The review as the page shows it; the files of another person's review are not included.
+     * The review as the share dialog shows it.
      */
     private function reviewDataOf(ArtifactRelease $release, Artifact $artifact, int $version): ReleaseReviewData
     {
@@ -242,63 +221,17 @@ final readonly class ReviewReader
             'version' => $release->version,
             'origin' => $release->origin,
             'isMine' => $isMine,
-            'discard' => $this->prepareAction($artifact, [
-                'version' => $version,
-                'replaces' => $release->id,
-            ]),
+            'discard' => $this->prepareAction($artifact, ['version' => $version, 'replaces' => $release->id]),
             'state' => $release->state,
             'fault' => $release->fault->map(static fn ($fault): string => $fault->label()),
-            'title' => $release->title,
             'manifest' => $release->manifest_hash->map(static fn (string $hash): string => $hash),
-            'holdsSystem' => $release->holds_system,
-            'labelsHref' => $this->urls->route('artifacts.releases.labels', [$release->artifact_id, $release->id]),
-            'files' => $this->files($isMine, $release),
         ]);
-    }
-
-    /**
-     * @param  ArtifactRelease  $release
-     * @return list<ReleaseFileData>
-     */
-    private function filesOf(ArtifactRelease $release): array
-    {
-        return array_map(fn ($screen): ReleaseFileData => ReleaseFileData::from([
-            'position' => $screen->position,
-            'caption' => $screen->caption,
-            'frame' => ScreenFrameData::from([
-                'address' => $this->urls->route('artifacts.releases.screen', [$release->id, $screen->position], false),
-                'title' => $screen->caption,
-                'width' => $screen->width,
-                'height' => $screen->height,
-            ]),
-            'fileHref' => $this->urls->route('artifacts.releases.file', [
-                $release->artifact_id,
-                $release->id,
-                $screen->position,
-            ]),
-        ]), ArtifactReleaseScreen::screensOf($release->id));
-    }
-
-    /**
-     * The files of the release, for its maker only.
-     *
-     * @param  bool  $isMine
-     * @param  ArtifactRelease  $release
-     * @return list<ReleaseFileData>
-     */
-    private function files(bool $isMine, ArtifactRelease $release): array
-    {
-        if (! $isMine) {
-            return [];
-        }
-
-        return $this->filesOf($release);
     }
 
     /**
      * When each limited copy starts again, as the summary gives them.
      *
-     * @return array<array-key, mixed>
+     * @return array<array-key, int>
      */
     private function limits(): array
     {
@@ -308,15 +241,15 @@ final readonly class ReviewReader
             return [];
         }
 
-        return (array) json_decode($summary, true);
+        return array_filter((array) json_decode($summary, true), is_int(...));
     }
 
     /**
      * Whether a limit starts again later than now.
      */
-    private static function isAhead(mixed $until): bool
+    private static function isAhead(int $until): bool
     {
-        return is_int($until) && $until > Carbon::now()->timestamp;
+        return $until > Carbon::now()->timestamp;
     }
 
     /**
@@ -325,19 +258,5 @@ final readonly class ReviewReader
     private static function timeOf(int $until): string
     {
         return Carbon::createFromTimestampUTC($until)->toIso8601String();
-    }
-
-    /**
-     * The caption and words of the screen of the release.
-     */
-    private function wordsOfScreen(string $releaseId, ReleaseScreen $screen): ReleaseWordsData
-    {
-        return ReleaseWordsData::from([
-            'position' => $screen->position,
-            'caption' => $screen->caption,
-            'words' => $this->disk->words($releaseId, $screen->position)
-                ->map(json_decode(?, true))
-                ->getOrElse([]),
-        ]);
     }
 }

@@ -119,9 +119,8 @@ final class ReplyToMessageState extends OwedReplyState implements ToolRuleSource
     }
 
     /**
-     * Refuses once a stop that would answer the message with words that say nothing.
-     * Keeps the agent working while a user's newest open message has no answer, and once for an agent's that needs one,
-     * which else comes back in a turn of its own. Any other debt to an agent ends with the turn that took its message.
+     * Refuses once a stop that answers with words that say nothing. Keeps the agent working while a user's newest open
+     * message has no answer, and once for an agent's that needs one; any other debt to an agent ends with its turn.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse|OnDelivery>

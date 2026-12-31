@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["artifact-viewer", "connections", "file-edits", "files", "hooks", "machine", "paths", "seal", "service", "shell", "socket", "wire"]
+members = ["artifact-viewer", "connections", "file-edits", "files", "hooks", "machine", "message-center", "paths", "seal", "service", "shell", "socket", "wire"]
 
 [workspace.package]
 version = "0.1.0"

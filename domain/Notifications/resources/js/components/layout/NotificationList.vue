@@ -4,13 +4,15 @@ import ListPageItem from "@components/list/ListPageItem.vue";
 import PanelHeader from "@components/panel/PanelHeader.vue";
 import { Link } from "@inertiajs/vue3";
 import { LIST_MOTION } from "@shared/listMotion";
+import type { ListPageItemData } from "@generated/types/core";
 import type { NotificationBellPropsData } from "@generated/types/notifications";
 import { useBellEntries } from "../../composables/useBellEntries";
+import { openNotification } from "../../composables/openNotification";
 import NotificationAlerts from "./NotificationAlerts.vue";
 
 /**
  * The open alerts and then the newest and the unread notifications under their heading, each title in up to two lines
- * and opening its own, with a link to them all.
+ * and opening its own, with a link to them all. Opening a notification marks it read; opening the panel alone does not.
  */
 
 // ----------[ Setup ]----------
@@ -24,16 +26,25 @@ const isOpen = defineModel<boolean>("isOpen", { required: true });
 // ----------[ Composables ]----------
 
 const { alerts, notifications } = useBellEntries();
+
+// ----------[ Methods ]----------
+
+/** Marks the notification read when it is opened, and closes the panel when it leads somewhere. */
+function openItem(event: MouseEvent, item: ListPageItemData): void {
+    openNotification(event, item);
+
+    if (item.href !== null) isOpen.value = false;
+}
 </script>
 
 <template>
     <div class="flex max-h-[420px] flex-col" data-notification-list>
         <PanelHeader :title="bell.label" data-notification-list-title @close="isOpen = false" />
-        <div class="min-h-0 flex-1 overflow-y-auto">
+        <div class="min-h-0 flex-1 overflow-y-auto" scroll-region>
             <div @click="isOpen = false"><NotificationAlerts /></div>
             <ul v-auto-animate="LIST_MOTION" role="list">
                 <template v-for="item in notifications" :key="item.key">
-                    <li @click="isOpen = false"><ListPageItem :item="item" /></li>
+                    <li @click.capture="openItem($event, item)"><ListPageItem :item="item" /></li>
                 </template>
             </ul>
             <template v-if="notifications.length === 0 && alerts.length === 0">

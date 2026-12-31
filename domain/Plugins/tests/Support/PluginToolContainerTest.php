@@ -9,11 +9,13 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ImageInspection;
+use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Plugins\Dto\CheckImage;
+use Domain\Plugins\Dto\PluginToolCaller;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
@@ -138,6 +140,26 @@ final class PluginToolContainerTest extends EngineTestCase
         $this->runTool(['recipes', 'scale', '{input}'], ['steps' => str_repeat('a', 8 * PackedFiles::BYTES_LIMIT)]);
     }
 
+    public function test_a_tool_that_reads_the_copy_gets_the_names_of_the_project_and_another_does_not(): void
+    {
+        $copy = MountSource::of('copies')->readOnlyAt(PluginToolContainer::COPY_FOLDER);
+
+        $reading = new PluginToolCaller('actor', 'project', [], [$copy]);
+        $other = new PluginToolCaller('actor', 'project', []);
+
+        $this->imageStartsWith(new None());
+
+        $this->runTool(['recipes', 'report'], self::VALUES, new Some($reading));
+
+        $names = $this->start->environment->valueOf('JOURNAL_PROJECT_NAMES')->get();
+
+        $this->assertSame(['Orchard'], json_decode($names, true));
+
+        $this->runTool(['recipes', 'report'], self::VALUES, new Some($other));
+
+        $this->assertTrue($this->start->environment->valueOf('JOURNAL_PROJECT_NAMES')->isEmpty());
+    }
+
     /**
      * Has Docker report an image with the entrypoint, or none.
      *
@@ -164,13 +186,16 @@ final class PluginToolContainerTest extends EngineTestCase
      *
      * @param  non-empty-list<string>  $command
      * @param  array<string, mixed>  $input
+     * @param  Option<PluginToolCaller>  $caller
      */
-    private function runTool(array $command, array $input): void
+    private function runTool(array $command, array $input, Option $caller = new None()): void
     {
         $this->app->make(PluginToolContainer::class)->resultOf(
             $this->release,
             $command,
             $input,
+            projectNames: ['Orchard'],
+            caller: $caller,
             image: new Some(CheckImage::declared(self::IMAGE, ['recipes'])),
         );
     }

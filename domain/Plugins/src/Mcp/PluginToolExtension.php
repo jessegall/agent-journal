@@ -26,22 +26,30 @@ final readonly class PluginToolExtension implements ToolExtension
     #[Override]
     public function tools(): array
     {
+        return $this->current->acting()
+            ->flatMap(fn (Actor $agent): Option => $this->working->projectOf($agent->actorId()))
+            ->map(self::toolsIn(...))
+            ->getOrElse([]);
+    }
+
+    /**
+     * The tools of the plugins that are on for the project.
+     *
+     * @param  string  $projectId
+     * @return list<DeclaredTool>
+     */
+    private static function toolsIn(string $projectId): array
+    {
+        $plugins = ProjectPlugin::queryUnder(Plugin::query())
+            ->forProject($projectId)
+            ->switchedOn()
+            ->with('release')
+            ->get();
+
         $tools = [];
 
-        $projectIds = $this->current->acting()->flatMap(
-            fn (Actor $agent): Option => $this->working->projectOf($agent->actorId()),
-        );
-
-        foreach ($projectIds as $projectId) {
-            $plugins = ProjectPlugin::queryUnder(Plugin::query())
-                ->forProject($projectId)
-                ->switchedOn()
-                ->with('release')
-                ->get();
-
-            foreach ($plugins as $plugin) {
-                array_push($tools, ...array_map(DeclaredTool::of($plugin, ?), $plugin->tools()));
-            }
+        foreach ($plugins as $plugin) {
+            array_push($tools, ...array_map(DeclaredTool::of($plugin, ?), $plugin->tools()));
         }
 
         return $tools;

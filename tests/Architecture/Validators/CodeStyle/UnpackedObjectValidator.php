@@ -91,12 +91,14 @@ final readonly class UnpackedObjectValidator extends CodeValidator
     {
         $unpackings = [];
 
-        foreach ($class instanceof Trait_ ? [] : $class->getMethods() as $method) {
-            if (! $method->isPrivate()) {
-                continue;
-            }
+        $private = $class instanceof Trait_
+            ? []
+            : array_filter($class->getMethods(), static fn (ClassMethod $method): bool => $method->isPrivate());
 
-            $calls = self::callsOf($class, $method->name->toString());
+        $selfCalls = $private === [] ? [] : self::selfCallsIn($class);
+
+        foreach ($private as $method) {
+            $calls = $selfCalls[$method->name->toString()] ?? [];
             $positions = $calls === [] ? [] : self::sharedPositions($calls);
 
             if ($positions !== []) {
@@ -138,13 +140,12 @@ final readonly class UnpackedObjectValidator extends CodeValidator
     }
 
     /**
-     * The calls of the class's own method by its name: on $this, self or static.
+     * The calls of the class's own methods, on $this, self or static, by the name called.
      *
      * @param  ClassLike  $class
-     * @param  string  $name
-     * @return list<MethodCall|StaticCall>
+     * @return array<string, list<MethodCall|StaticCall>>
      */
-    private static function callsOf(ClassLike $class, string $name): array
+    private static function selfCallsIn(ClassLike $class): array
     {
         $calls = [];
 
@@ -154,7 +155,6 @@ final readonly class UnpackedObjectValidator extends CodeValidator
         ];
 
         foreach ($candidates as $call) {
-            $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === $name;
 
             $isClassCall = $call instanceof MethodCall
                 ? $call->var instanceof Variable && $call->var->name === 'this'
@@ -163,8 +163,8 @@ final readonly class UnpackedObjectValidator extends CodeValidator
                     'static',
                 ], true);
 
-            if ($isNamed && $isClassCall && ! $call->isPartialFunctionApplication()) {
-                $calls[] = $call;
+            if ($call->name instanceof Node\Identifier && $isClassCall && ! $call->isPartialFunctionApplication()) {
+                $calls[$call->name->toString()][] = $call;
             }
         }
 

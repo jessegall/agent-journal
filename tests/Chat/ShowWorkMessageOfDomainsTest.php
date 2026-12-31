@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Chat;
 
 use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
@@ -12,9 +14,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use Domain\Chat\Broadcasts\CardBadgeShown;
+use Domain\Chat\Contracts\AgentWorkReader;
 use Domain\Chat\Broadcasts\ChildStateShown;
+use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Listeners\ShowWorkMessage;
+use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -24,7 +29,12 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Delegation\Contracts\DelegationApi;
+use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Illuminate\Support\Facades\Event;
@@ -38,8 +48,8 @@ use Tests\Support\EngineTestCase;
 final class ShowWorkMessageOfDomainsTest extends EngineTestCase
 {
     use OpensCards;
-    use SeedsAccounts;
     use SeedsInbox;
+    use SeedsProfiles;
 
     /**
      * {@inheritDoc}
@@ -139,6 +149,76 @@ final class ShowWorkMessageOfDomainsTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('child.reader.state.label', $this->waitLabel())
                 ->where('child.reader.state.tone', StateTone::Warn->value));
+    }
+
+    public function test_an_agent_that_was_given_work_gets_the_card_of_an_agent_started_for_it_in_its_own_chat(): void
+    {
+        $this->endedRunOfChild($this->workId, 'lead');
+
+        $receipt = $this->dispatchForChild('review', 'Review the texts.');
+
+        $this->assertCount(1, $this->workMarksIn($this->workId));
+
+        $answer = 'The texts are fine.';
+        $grandchild = $this->domain(InboxesApi::class)->findMembers(
+            InboxMemberFilters::inInbox($receipt->inboxId),
+            new ActorIds(),
+        );
+        $grandchildActorId = collect($grandchild)->reject(fn (string $id): bool => $id === $this->child->actorId)->sole();
+        $writer = $this->app->make(ActorResolver::class)->actorOf($grandchildActorId);
+
+        $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->send($receipt->inboxId, $answer));
+
+        $talk = $this->app->make(AgentWorkReader::class)->talkOf($receipt->agentId);
+
+        $this->assertSame(['Review the texts.', $answer], array_column($talk, 'text'));
+
+        $this->endedRunOfChild($receipt->inboxId, 'report');
+        $this->dispatchForChild('proofread', 'Proofread the texts.');
+
+        $this->assertCount(3, $this->workMarksIn($this->workId));
+        $this->assertSame([], $this->workMarksIn($receipt->inboxId));
+    }
+
+    /**
+     * Records a turn of the child agent in the inbox that has ended.
+     */
+    private function endedRunOfChild(string $inboxId, string $token): void
+    {
+        $hash = DriverRun::hashOf($token);
+        $open = new CreateDriverRunCommand($this->child->actorId, $inboxId, $hash, AppServerDriver::class);
+
+        $this->dispatch(new EndDriverRunCommand($this->dispatch($open)->id));
+    }
+
+    /**
+     * Has an agent started for the child agent, as an extension does after an event.
+     */
+    private function dispatchForChild(string $key, string $work): DispatchedAgentData
+    {
+        $profile = $this->profile([
+            'name' => $key,
+            'driver' => 'codex',
+            'model' => 'gpt-6-luna',
+            'access' => ['tools' => ['read']],
+        ]);
+
+        $delegation = $this->domain(DelegationApi::class);
+
+        return $delegation->dispatchFor($this->child->actorId, $profile->id, 'Reviewer', $work, $key);
+    }
+
+    /**
+     * The marks of messages about work in the chat.
+     *
+     * @return list<ChatMark>
+     */
+    private function workMarksIn(string $inboxId): array
+    {
+        return ChatMark::query()->inInbox($inboxId)->firstUpTo(20)->get()
+            ->filter(static fn (ChatMark $mark): bool => $mark->type === ChatMarkType::WorkMessage)
+            ->values()
+            ->all();
     }
 
     /**

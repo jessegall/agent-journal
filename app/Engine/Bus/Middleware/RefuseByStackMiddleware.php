@@ -56,7 +56,7 @@ final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddlew
         $states = $this->frames->statesLike($actor, CommandRequestReceiver::class);
         $result = $this->walk->requestStates($states, CommandRequestReceiver::METHOD, $call->command);
 
-        if ($result->isDenied()) {
+        if ($result->isRefused()) {
             $reason = $result->reason()->getOrCall(static fn (): string => __('core.engine.bus.refused_by_state'));
 
             throw CommandRefusedByState::withReason($reason);

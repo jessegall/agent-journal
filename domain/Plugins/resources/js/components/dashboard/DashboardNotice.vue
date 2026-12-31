@@ -5,6 +5,7 @@ import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 import type { ProjectDashboardData } from "@generated/types/plugins";
 import PluginBand from "../PluginBand.vue";
+import DashboardFailure from "./DashboardFailure.vue";
 import DashboardRefresh from "./DashboardRefresh.vue";
 
 /**
@@ -45,20 +46,22 @@ const lastCheck = computed(() => {
 
 <template>
     <template v-if="dashboard.failure && !isBusy">
-        <PluginBand
-            icon="alert"
-            tone="danger"
-            :title="translate('plugins.frontend.dashboard.not_refreshed')"
-            :detail="dashboard.failure"
-            data-dashboard-failed
-        >
-            <template v-if="dashboard.refreshHref">
-                <DashboardRefresh
-                    :href="dashboard.refreshHref"
-                    :label="translate('plugins.frontend.dashboard.try_again')"
-                />
-            </template>
-        </PluginBand>
+        <div>
+            <PluginBand
+                icon="alert"
+                tone="danger"
+                :title="translate('plugins.frontend.dashboard.couldnt_load')"
+                data-dashboard-failed
+            >
+                <template v-if="dashboard.refreshHref">
+                    <DashboardRefresh
+                        :href="dashboard.refreshHref"
+                        :label="translate('plugins.frontend.dashboard.try_again')"
+                    />
+                </template>
+            </PluginBand>
+            <DashboardFailure :failure="dashboard.failure" />
+        </div>
     </template>
     <template v-else-if="dashboard.newerCheckAt && !isBusy">
         <PluginBand icon="clock" tone="warn" :title="age" :detail="lastCheck" data-dashboard-old>

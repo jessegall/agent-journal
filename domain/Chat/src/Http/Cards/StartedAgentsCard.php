@@ -70,7 +70,10 @@ final class StartedAgentsCard extends ChatCard
     #[Computed]
     #[TypeScriptType(Option::class.'<'.ReaderSettingData::class.'>')]
     public LiveProp|Option $startSwitch {
-        get => DataResolver::liveReadWithLateEvents($this->switchReader->resolve(...), $this->switchReader->events(...));
+        get => DataResolver::liveReadWithLateEvents(
+            $this->switchReader->resolve(...),
+            $this->switchReader->events(...),
+        );
     }
 
     /**

@@ -22,6 +22,9 @@ const windows: Ref<OpenChatWindow[]> = ref(readStoredJson("session", STORAGE_KEY
 
 const isChooserOpen = ref(false);
 
+/** The chat a panel of the page shows now, which no window shows beside it; null while none does. */
+const panelKey = ref<string | null>(null);
+
 /** The chat the viewer opened last, until its window took the focus. */
 const justOpened = ref<string | null>(null);
 
@@ -32,11 +35,30 @@ const frontKey = computed(() => shownWindows().toSorted(byLevel).at(-1)?.key ?? 
  * out of sight. They stand where they stood as the viewer goes on or loads the page again.
  */
 export function useOpenChats() {
-    return { windows, frontKey, isChooserOpen, justOpened, isOpen, open, undock, minimise, close, move, bringToFront };
+    return {
+        windows,
+        frontKey,
+        panelKey,
+        isChooserOpen,
+        justOpened,
+        isOpen,
+        open,
+        undock,
+        minimise,
+        close,
+        move,
+        bringToFront,
+        holdInPanel,
+    };
 }
 
 function isOpen(key: string): boolean {
     return windows.value.some((window) => window.key === key);
+}
+
+/** Says which chat a panel of the page shows, or with null that it shows none any more. */
+function holdInPanel(key: string | null): void {
+    panelKey.value = key;
 }
 
 /** Opens the chat, or brings it to the front when it stands open already. */

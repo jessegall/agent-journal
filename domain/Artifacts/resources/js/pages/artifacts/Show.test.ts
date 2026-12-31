@@ -6,7 +6,7 @@ import { nextTick, reactive } from "vue";
 const page = reactive({ url: "/artifacts/1/screens/1", props: {} });
 const visit = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, usePage: () => page, router: { visit } }));
+vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, usePage: () => page, router: { visit }, useForm: () => ({ post: vi.fn() }) }));
 
 const { default: Show } = await import("./Show.vue");
 
@@ -18,12 +18,15 @@ function sheet(position: number) {
         rows: [],
         position,
         total: 3,
+        allScreensHref: `/artifacts/1?view=screens&screen=${position}`,
         previousHref: position > 1 ? `/artifacts/1/screens/${position - 1}` : null,
         nextHref: position < 3 ? `/artifacts/1/screens/${position + 1}` : null,
     };
 }
 
-function mounted(shownSheet: object) {
+const play = { askHref: "/artifacts/1/play", doorAddress: "http://127.0.0.1:54710/play", screens: [], followHref: "/artifacts/1/play/follow" };
+
+function mounted(shownSheet: object, offered: object | null = null) {
     return mount(Show, {
         attachTo: document.body,
         props: {
@@ -33,7 +36,7 @@ function mounted(shownSheet: object) {
             sheet: shownSheet,
             system: null,
             systemHead: null,
-            play: null,
+            play: offered,
         } as never,
         global: {
             stubs: {
@@ -57,6 +60,29 @@ describe("The page of an artifact", () => {
         window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
 
         expect(visit).toHaveBeenCalledWith("/artifacts/1/screens/2", { preserveState: true });
+        shown.unmount();
+    });
+
+    it("offers all screens beside the pager, and none where there is one screen", () => {
+        const several = mounted(sheet(2));
+        const one = mounted({ ...sheet(1), total: 1, allScreensHref: null });
+
+        expect(several.find("[data-all-screens]").exists()).toBe(true);
+        expect(one.find("[data-all-screens]").exists()).toBe(false);
+        several.unmount();
+        one.unmount();
+    });
+
+    it("goes back from all screens to the open one with Escape, and opens no other with the arrows", () => {
+        const shown = mounted({ ...sheet(2), screen: null, rows: [{}] });
+
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+
+        expect(visit).not.toHaveBeenCalled();
+
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+
+        expect(visit).toHaveBeenCalledWith("/artifacts/1?view=screens&screen=2", { preserveState: true });
         shown.unmount();
     });
 
@@ -103,7 +129,7 @@ describe("The page of an artifact", () => {
 
     it("uses the arrow keys while the screen fills the window", async () => {
         const shown = mounted(sheet(2));
-        await shown.get("[data-play]").trigger("click");
+        await shown.get("[data-full-screen]").trigger("click");
         window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }));
 
         expect(visit).toHaveBeenCalledWith("/artifacts/1/screens/1", { preserveState: true });
@@ -111,13 +137,36 @@ describe("The page of an artifact", () => {
         shown.unmount();
     });
 
-    it("offers Play without a door only where one screen is open, and then fills the window with the still", () => {
-        expect(mounted(sheet(1)).find("header [data-play]").exists()).toBe(true);
+    it("offers full screen, and no Play anywhere, for a design with nothing to play", () => {
+        const shown = mounted(sheet(1));
+
+        expect(shown.find("header [data-full-screen]").exists()).toBe(true);
+        expect(shown.find("[data-play]").exists()).toBe(false);
+        expect(shown.find("[data-play-over]").exists()).toBe(false);
         expect(
             mounted({ ...sheet(1), screen: null, rows: [{}] })
-                .find("[data-play]")
+                .find("[data-full-screen]")
                 .exists(),
         ).toBe(false);
+    });
+
+    it("offers Play in the header and over the screen, which takes nothing before that", () => {
+        const shown = mounted(sheet(1), play);
+
+        expect(shown.find("header [data-play]").exists()).toBe(true);
+        expect(shown.find("[data-play-over]").exists()).toBe(true);
+        expect(shown.find("[data-full-screen]").exists()).toBe(false);
+        expect(shown.get("iframe").attributes("tabindex")).toBe("-1");
+        expect(shown.find("[data-screen-stage] .pointer-events-none [data-screen-frame]").exists()).toBe(true);
+    });
+
+    it("leaves a screen without a height to be scrolled in its frame", () => {
+        const long = sheet(1);
+        const frame = { ...long.screen.frame, height: null };
+        const shown = mounted({ ...long, screen: { ...long.screen, frame } }, play);
+
+        expect(shown.get("iframe").attributes("tabindex")).toBeUndefined();
+        expect(shown.find(".pointer-events-none [data-screen-frame]").exists()).toBe(false);
     });
 
     it("offers to try again under the line of a screen that was given up", () => {
@@ -130,7 +179,7 @@ describe("The page of an artifact", () => {
 
     it("stays in full screen on another screen, and goes there without the page being made anew", async () => {
         const shown = mounted(sheet(1));
-        await shown.get("[data-play]").trigger("click");
+        await shown.get("[data-full-screen]").trigger("click");
         await nextTick();
         const stage = shown.get("[data-screen-stage]").element;
 
@@ -143,5 +192,14 @@ describe("The page of an artifact", () => {
         expect(shown.get("[data-screen-stage]").element).toBe(stage);
         expect(shown.find("[data-full-screen-bar]").exists()).toBe(true);
         expect(shown.get("iframe").attributes("src")).toBe("/artifact-screens/2");
+    });
+
+    it("keeps the screens Play goes to with the version that is shown", async () => {
+        const shown = mounted(sheet(1), { ...play, screens: [{ name: "old", href: "/old" }] });
+
+        await shown.setProps({ line: { version: 2 }, play: { ...play, screens: [] } } as never);
+
+        expect(shown.findComponent({ name: "PlayButton" }).props("play").screens).toHaveLength(1);
+        shown.unmount();
     });
 });

@@ -99,3 +99,21 @@ it("keeps a file that is shown while the program starts again, and takes nothing
 
     expect(files.file("a.ts")?.refusal).toBe("missing");
 });
+
+it("tries again as a person, and reads by itself what waited for the program", () => {
+    const { files, show } = editor();
+
+    show(refused("a.ts", "program_unavailable"), "a.ts");
+    show(refused("b.ts", "missing"), "b.ts");
+    reload.mockClear();
+    files.retry([{ type: "file", path: "a.ts" }]);
+
+    expect(reload.mock.calls[0][0].data).toMatchObject({ files: ["a.ts"], again: 1 });
+
+    show(refused("a.ts", "program_unavailable"), "a.ts");
+    reload.mockClear();
+    files.askUnloadable();
+
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(reload.mock.calls[0][0].data).toEqual({ folders: [], files: ["a.ts"] });
+});

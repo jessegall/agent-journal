@@ -376,6 +376,26 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::BRANCH, $this->git(['branch', '--list', self::BRANCH])->output());
     }
 
+    public function test_a_worktree_that_starts_ahead_of_the_project_names_only_commits_of_its_own(): void
+    {
+        $newest = $this->remoteWithNewerCommit(self::REMOTE);
+
+        $this->git(['fetch', '-q', "{$this->root}/remote", '+refs/heads/main:refs/remotes/origin/main']);
+        $this->scriptProcess('worktree', self::LOCK_REASON, ['BASE' => $newest])->throw();
+
+        $untouched = $this->scriptProcess('unmerged', self::LOCK_REASON, ['BASE' => $newest]);
+
+        $this->assertStringNotContainsString('unmerged ', $untouched->output(), $untouched->errorOutput());
+
+        File::put("{$this->root}/tree/notes.txt", 'work');
+        $this->commitInTree('Work of its own');
+        $this->git(['update-ref', 'refs/remotes/origin/'.self::BRANCH, self::BRANCH]);
+
+        $worked = $this->scriptProcess('unmerged', self::LOCK_REASON, ['BASE' => $newest]);
+
+        $this->assertMatchesRegularExpression('/^unmerged [0-9a-f]+ Work of its own$/', trim($worked->output()));
+    }
+
     #[TestWith(["base\n"])]
     #[TestWith(["working\n"])]
     public function test_work_that_is_only_staged_is_named_and_stays_as_a_patch_beside_the_loose_files(string $working): void

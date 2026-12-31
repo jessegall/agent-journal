@@ -133,9 +133,6 @@ final readonly class WorkMessageEntryFactory implements MarkEntryFactory
             return TalkAddress::ofChild($mark->inbox_id, $content->agentId, $mark->id);
         }
 
-        return route('chats.subagents.show', [
-            'inbox' => $mark->inbox_id,
-            'record' => $content->agentId,
-        ], absolute: false);
+        return TalkAddress::ofStarted($mark->inbox_id, $content->agentId);
     }
 }

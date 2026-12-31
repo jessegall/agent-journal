@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Data\ContainerConfigData;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeInspection;
@@ -30,10 +31,13 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\WritesMachineFiles;
 
 #[TestSubject(CheckImageRunner::class)]
 final class CheckImageRunnerTest extends EngineTestCase
 {
+    use WritesMachineFiles;
+
     private const string IMAGE = 'ghcr.io/someone/checker@sha256:'
         .'0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
@@ -99,6 +103,42 @@ final class CheckImageRunnerTest extends EngineTestCase
             PluginMemoryVolume::of(self::PROJECT)->mountAt('/cache', false),
             self::data()->mountAt('/data', false),
         ], $start->mounts);
+    }
+
+    #[TestWith([1, 1])]
+    #[TestWith([4, 2])]
+    #[TestWith([8, 4])]
+    public function test_a_scan_can_use_half_of_the_processors(int $processors, int $allowed): void
+    {
+        $this->writeMachine(8, 8, $processors);
+
+        $this->report();
+
+        $scan = $this->scan();
+        $hostConfig = ContainerConfigData::fromStart($scan)->toArray()['HostConfig'];
+
+        $this->assertSame($allowed * 1_000_000_000, $hostConfig['NanoCpus']);
+        $this->assertSame(128, $hostConfig['CpuShares']);
+        $this->assertSame(1, $this->docker->capacityReads);
+    }
+
+    #[TestWith([false, true])]
+    #[TestWith([true, false])]
+    #[TestWith([false, false])]
+    public function test_a_scan_keeps_the_earlier_limit_when_docker_cannot_make_it_give_way(
+        bool $shares,
+        bool $quota,
+    ): void {
+        $this->writeMachine(8, 8, 8);
+        $this->docker->hasCpuShares = $shares;
+        $this->docker->hasCpuQuota = $quota;
+
+        $this->report();
+
+        $hostConfig = ContainerConfigData::fromStart($this->scan())->toArray()['HostConfig'];
+
+        $this->assertLessThanOrEqual(2_000_000_000, $hostConfig['NanoCpus']);
+        $this->assertArrayNotHasKey('CpuShares', $hostConfig);
     }
 
     #[TestWith(["reach\tproject\n", []])]

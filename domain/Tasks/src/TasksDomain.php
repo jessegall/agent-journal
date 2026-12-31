@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
+use Domain\Tasks\Support\TaskWords;
 use Domain\Tasks\Triggers\TaskMade;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
@@ -97,6 +98,7 @@ use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\Settings\ModelLevelsBlock;
 use Domain\Tasks\Http\StartedAgentTaskSource;
 use Domain\Tasks\Http\TaskCard;
+use Domain\Tasks\Http\TaskFactsSource;
 use Domain\Tasks\Http\TaskPanelItemSource;
 use Domain\Tasks\Jobs\EndTaskChecks;
 use Domain\Tasks\Jobs\ReleaseTasksOfAwayHolders;
@@ -135,6 +137,7 @@ use Domain\Tasks\States\ReadTaskState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
 use Domain\Tasks\Support\OpenTaskSource;
+use Domain\Tasks\Support\StartedTaskSource;
 use Domain\Tasks\Support\ProfileOwnModels;
 use Domain\Tasks\Support\ProjectTasks;
 use Domain\Tasks\Support\TaskBriefSource;
@@ -210,6 +213,7 @@ use Override;
         ChatTaskPage::class,
     ],
     extensions: [
+        TaskWords::class,
         TasksExample::class,
         TaskMade::class,
         NewTaskSpotlight::class,
@@ -226,10 +230,12 @@ use Override;
         CreatedTaskMark::class,
         ChatTaskSource::class,
         TaskPanelItemSource::class,
+        TaskFactsSource::class,
         StartedAgentTaskSource::class,
         AgentTasksMenuExtension::class,
         DispatchedTasks::class,
         OpenTaskSource::class,
+        StartedTaskSource::class,
         TaskBriefSource::class,
         ProjectTasks::class,
         ProjectTasksMenuExtension::class,
@@ -324,7 +330,7 @@ final readonly class TasksDomain implements Domain
                 OpenTasksWaitingForMessage::class,
             ],
             InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class, OpenTasksWaitingForAgent::class],
-            MessageCreated::class => [OpenTasksWaitingForMessage::class],
+            MessageCreated::class => [OpenTasksWaitingForMessage::class, OpenTasksWaitingForAgent::class],
             MessageDeleted::class => [OpenTasksWaitingForMessage::class],
             ProjectFolderLinked::class => [JoinTasksOfLinkedProject::class],
             ActorLeft::class => [ReleaseTasksOfDeletedHolder::class],

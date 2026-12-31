@@ -6,8 +6,6 @@ namespace Domain\Integrations\Http\Support;
 
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Options\Option;
-use App\Http\Data\PageActionData;
-use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
 use Domain\Integrations\Data\AccountGrantLineData;
 use Domain\Integrations\Data\AccountRequestLineData;
 use Domain\Integrations\Data\RequestedRepositoryLineData;
@@ -56,32 +54,7 @@ final readonly class AccountRequestReader
         $inboxIds = $grants->flatMap(static fn (RepositoryGrant $grant): array => [...$grant->inbox_id]);
         $chatNames = $this->decisions->chatNamesOf($inboxIds->unique()->values()->all());
 
-        return $grants->map(self::lineOfGrant(?, $chatNames))->values()->all();
-    }
-
-    /**
-     * What one grant gives, with the button that stops it.
-     *
-     * @param  RepositoryGrant  $grant
-     * @param  array<string, string>  $chatNames
-     * @return AccountGrantLineData
-     */
-    private static function lineOfGrant(RepositoryGrant $grant, array $chatNames): AccountGrantLineData
-    {
-        $chatName = $grant->inbox_id->map(
-            static fn (string $inboxId): string => Option::fromArraysValue($chatNames, $inboxId)->getOrElse(''),
-        );
-
-        return AccountGrantLineData::from([
-            'key' => $grant->id,
-            'name' => $grant->displayName(),
-            'line' => $chatName->getOrElse(__('integrations.account_chats.every_chat')),
-            'stop' => PageActionData::ofCommand(
-                __('integrations.account_chats.stop'),
-                DeleteRepositoryGrantCommand::class,
-                $grant->id,
-            ),
-        ]);
+        return $grants->map(AccountGrantLineData::ofGrant(?, $chatNames))->values()->all();
     }
 
     /**

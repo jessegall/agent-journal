@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
+use Domain\Terminals\Tests\Concerns\SignsInOnMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -13,9 +15,15 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ChooseSettingsMenuController::class)]
 final class ChooseSettingsMenuControllerTest extends EngineTestCase
 {
+    use SignsInOnMachines;
     use StartsTerminalChats;
 
     private const string SETTINGS = '/terminal/menus/v1/settings';
+
+    /**
+     * The token the driver of the Claude chat calls with.
+     */
+    private const string CLAUDE_TOKEN = 'a-terminal-token';
 
     public function test_a_changed_model_is_there_when_the_settings_are_opened_again(): void
     {
@@ -155,6 +163,26 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $this->assertSame(DeliveryMethod::Queue->value, $elsewhere->json('values.wake'));
     }
 
+    public function test_a_chosen_account_shows_at_once_and_the_old_one_takes_the_change_back(): void
+    {
+        $this->actor();
+
+        $accountId = $this->claudeAccount('Work');
+
+        $this->startedClaudeChat();
+
+        $agent = Agent::query()->sole();
+
+        $this->chooseAccount($accountId);
+
+        $this->assertSame($accountId, $this->withToken(self::CLAUDE_TOKEN)->getJson(self::SETTINGS)->json('values.account'));
+        $this->assertSame($agent->account_id, $agent->fresh()->account_id);
+
+        $this->chooseAccount($agent->account_id);
+
+        $this->assertTrue($agent->fresh()->next_choice->isEmpty());
+    }
+
     public function test_a_change_is_kept_only_for_the_conversation_of_the_run(): void
     {
         $this->actor();
@@ -180,5 +208,27 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
 
         $this->assertSame('high', $this->withToken('first-token')->getJson(self::SETTINGS)->json('values.effort'));
         $this->assertSame('low', $this->withToken('second-token')->getJson(self::SETTINGS)->json('values.effort'));
+    }
+
+    /**
+     * Chooses the account on the settings of the Claude chat, as its terminal does.
+     */
+    private function chooseAccount(string $accountId): void
+    {
+        $settings = $this->withToken(self::CLAUDE_TOKEN)->getJson(self::SETTINGS)->assertOk();
+
+        $list = $this->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'settings',
+            'button' => 'account',
+            'values' => $settings->json('values'),
+        ])->assertSuccessful();
+
+        $this->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'start-choice',
+            'button' => $accountId,
+            'values' => $list->json('values'),
+        ])->assertSuccessful();
     }
 }

@@ -17,7 +17,7 @@ import { PHONE_WIDTH } from "@shared/useMediaMatch";
 
 /**
  * The shell's one context menu: a right click, a long press, Shift+F10 or the Menu key anywhere opens the menu the
- * server sends, in place of the browser's: a field's or a selection's text menu, a marked record's menu with the page's
+ * server sends, in place of the browser's (a tab that can be dragged asks for it itself): a field's or a selection's text menu, a marked record's menu with the page's
  * below it, or the page's menu. On a phone it is a sheet with the name of its record, and it closes when its target goes away or the page changes.
  */
 
@@ -95,8 +95,8 @@ function openFromKeys(event: KeyboardEvent): void {
     host.openWithPage(target, { left: box.left, top: box.bottom });
 }
 
-function allowsLongPress(): boolean {
-    return true;
+function allowsLongPress(element: Element): boolean {
+    return element.closest("[data-tab-draggable]") === null;
 }
 
 function openFromLongPress(press: LongPress): void {

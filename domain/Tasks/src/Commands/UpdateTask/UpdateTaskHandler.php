@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\WriterWork;
 use App\Engine\Bus\Data\EventOrigin;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -41,6 +42,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
     public function __construct(
         private TaskAccess $access,
         private TaskStartHolds $startHolds,
+        private WriterWork $work,
         private TaskEndHolds $endHolds,
         private LinkReader $links,
         private CauseReader $causes,
@@ -74,6 +76,11 @@ final readonly class UpdateTaskHandler extends CommandHandler
 
         $hold = $this->holdOf($task, $actor, $data);
         $texts = $data->textsBeside([...$task->brief, ...$task->outcome]);
+
+        // Only new words add to where the task's words came from.
+        if (is_string($data->title) || is_string($data->brief)) {
+            $task->keepWork($this->work->subjects());
+        }
 
         if ($task->updateWith($data, new Some($actor), $hold)) {
             $record = RecordReference::of($task);

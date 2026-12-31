@@ -113,7 +113,11 @@ final readonly class ArchitectureTestValidator extends CodeValidator
             return [];
         }
 
-        $judging = NodeIndex::find($file->statements, self::isJudging(...));
+        $judging = NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\FuncCall::class, Node\Expr\StaticCall::class, Node\Expr\New_::class],
+            self::isJudging(...),
+        );
 
         return array_map(self::findingOf(...), $judging);
     }

@@ -212,4 +212,46 @@ final readonly class ProposalStanding
             ->flatMap(PluginSwitches::workingFolderFor($choice, ?))
             ->flatMap(static fn (PluginCheckoutData $folder): Option => $folder->id);
     }
+
+    /**
+     * What is asked, with the project it is for, such as Update plugin · Webshop.
+     */
+    public function cardLabel(): string
+    {
+        $asked = $this->inUse()->isDefined()
+            ? __('plugins.proposal_card.update')
+            : __('plugins.proposal_card.install');
+
+        $project = $this->project->map(static fn (ProjectContract $contract): string => $contract->name);
+
+        return implode(' · ', [$asked, ...$project]);
+    }
+
+    /**
+     * The plugin with its version, and for an update the version it moves from too.
+     */
+    public function cardTitle(): string
+    {
+        foreach ($this->release as $release) {
+            $versions = $this->versionsBefore();
+
+            return "{$release->pluginName()} ".implode(' → ', [...$versions, $release->version]);
+        }
+
+        return SourcePlace::of($this->proposal->source_location);
+    }
+
+    /**
+     * The version in use before, while the proposal still waits.
+     *
+     * @return Option<string>
+     */
+    private function versionsBefore(): Option
+    {
+        if (! $this->proposal->isWaiting()) {
+            return new None();
+        }
+
+        return $this->inUse()->map(static fn (ProjectPlugin $choice): string => $choice->release->version);
+    }
 }

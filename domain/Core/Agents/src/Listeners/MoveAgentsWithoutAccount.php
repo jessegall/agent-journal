@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Listeners;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
-use App\Engine\Drivers\Accounts\Models\Account;
-use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
+use Domain\Core\Agents\Support\AccountlessAgentMover;
 use Domain\Core\Agents\Support\AgentsWithoutAccount;
 
 /**
@@ -18,7 +16,7 @@ use Domain\Core\Agents\Support\AgentsWithoutAccount;
  */
 final readonly class MoveAgentsWithoutAccount
 {
-    public function __construct(private CommandBus $commands, private AgentsWithoutAccount $agents) {}
+    public function __construct(private AccountlessAgentMover $mover, private AgentsWithoutAccount $agents) {}
 
     /**
      * Moves the agents whose account is gone, each to the newest account its users may use; one without such an account
@@ -30,8 +28,6 @@ final readonly class MoveAgentsWithoutAccount
             return;
         }
 
-        foreach (Account::query()->heldFor($event->provider)->newestFirst()->get() as $found) {
-            $this->commands->dispatch(new MoveAgentsToAccountCommand($found->id));
-        }
+        $this->mover->moveTo($event->provider);
     }
 }

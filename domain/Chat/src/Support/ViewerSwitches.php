@@ -7,7 +7,6 @@ namespace Domain\Chat\Support;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Actions\PageActionAccess;
-use App\Http\Data\ReaderSettingData;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentSwitchReader;
 use Domain\Core\Agents\Data\AgentSwitchesData;
@@ -42,11 +41,7 @@ final readonly class ViewerSwitches
     private function limited(AgentSwitchesData $data): AgentSwitchesData
     {
         $viewer = $this->current->actor();
-        $offered = $this->access->limit(?, $viewer);
-        $whileStarting = ReaderSettingData::withChoices(array_map($offered, $data->whileStarting));
 
-        $apart = array_map($offered, $data->apart);
-
-        return new AgentSwitchesData($offered($data->starting), $whileStarting, $data->isStarting, $apart);
+        return $data->limitedBy($this->access->limit(?, $viewer));
     }
 }

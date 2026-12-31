@@ -13,6 +13,7 @@ use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChange
 use Domain\Integrations\Data\FinishIntegrationChangeData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Support\AgentServiceLimitReader;
 use Domain\Integrations\Support\ChatAccess;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -41,9 +42,10 @@ final class SendIntegrationChange implements Job, ShouldQueue
         ActionSender $sender,
         ChatAccess $access,
         CommandBus $commands,
+        AgentServiceLimitReader $limits,
     ): void {
         foreach (IntegrationChange::query()->sendingInTime()->whereKey($this->changeId)->option() as $change) {
-            $data = $this->send($change, $offers, $sender, $access);
+            $data = $this->send($change, $offers, $sender, $access, $limits);
 
             $commands->dispatch(new FinishIntegrationChangeCommand($change->id, $data));
         }
@@ -57,20 +59,37 @@ final class SendIntegrationChange implements Job, ShouldQueue
         OfferedActionReader $offers,
         ActionSender $sender,
         ChatAccess $access,
+        AgentServiceLimitReader $limits,
     ): FinishIntegrationChangeData {
         try {
             $offer = $offers->getForChange($change);
 
+            $permit = $access->permitToSend($change);
+            $offeredNow = fn (): OfferedAction => $this->offeredNow($change, $offers, $limits);
+
             $sent = $sender->send(
                 $offer,
-                $access->permitToSend($change),
+                $permit,
                 $change->request,
-                static fn (): OfferedAction => $offers->getForChange($change),
+                $offeredNow,
             );
         } catch (ActionRefused $refused) {
             return FinishIntegrationChangeData::ofRefusal($refused);
         }
 
         return FinishIntegrationChangeData::ofOutput($sent);
+    }
+
+    /**
+     * The action of the change as it is offered now, with the lists read again, as a request may have changed them.
+     */
+    private function offeredNow(
+        IntegrationChange $change,
+        OfferedActionReader $offers,
+        AgentServiceLimitReader $limits,
+    ): OfferedAction {
+        $limits->forget();
+
+        return $offers->getForChange($change);
     }
 }

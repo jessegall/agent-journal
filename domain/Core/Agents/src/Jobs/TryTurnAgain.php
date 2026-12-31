@@ -9,7 +9,10 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\StartNotReady;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Concerns\StartsFirstForPerson;
+use App\Engine\Sessions\Contracts\AgentTurn;
 use App\Engine\Sessions\Contracts\TurnForPerson;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Data\StartFailureData;
@@ -23,12 +26,13 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
+use Override;
 
 /**
  * A turn that no provider answered, made again half a minute later. It holds no place in between.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(3)]
-final class TryTurnAgain implements BusMessage, ShouldQueue, TurnForPerson
+final class TryTurnAgain implements AgentTurn, BusMessage, ShouldQueue, TurnForPerson
 {
     use Queueable;
     use StartsFirstForPerson;
@@ -131,5 +135,14 @@ final class TryTurnAgain implements BusMessage, ShouldQueue, TurnForPerson
         $failure = StartFailureData::ofRefusal($refusal);
 
         $runner->keepWaiting($turn->actorId, $turn->inboxId, $turn->messageIds, $failure);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function turnActorId(): Option
+    {
+        return new Some($this->turn->actorId);
     }
 }

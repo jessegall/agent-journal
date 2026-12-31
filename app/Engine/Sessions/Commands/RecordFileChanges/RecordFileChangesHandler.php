@@ -11,7 +11,6 @@ use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\GitMove;
 use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Sessions\GitMoveReader;
-use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Sessions\RunFiles;
@@ -29,7 +28,7 @@ final readonly class RecordFileChangesHandler extends CommandHandler
     public function __construct(
         private CacheManager $cache,
         private DatabaseManager $database,
-        private ShellLineReader $lines,
+        private GitMoveReader $gitMoves,
     ) {}
 
     /**
@@ -48,7 +47,7 @@ final readonly class RecordFileChangesHandler extends CommandHandler
 
         $own = RunFiles::of($run)->withoutChangesOfOthers($data, $nativeKey);
 
-        $gitMove = $data->call->flatMap(fn (string $id): Option => $this->gitMoveOf($run, $id));
+        $gitMove = $data->call->flatMap($this->gitMoveOf($run, ?));
 
         $run->recordFileChanges($own, $nativeKey, $gitMove);
 
@@ -73,7 +72,7 @@ final readonly class RecordFileChangesHandler extends CommandHandler
         return $run->toolCallsWithDriverIds([$callId])
             ->option()
             ->flatMap(static fn (DriverRunHookCall $call): Option => $call->shellCommand())
-            ->flatMap(fn (string $line): Option => GitMoveReader::read($this->lines, $line))
+            ->flatMap($this->gitMoves->read(?))
             ->map(static fn (GitMoveType $type): GitMove => new GitMove($type, $callId));
     }
 }

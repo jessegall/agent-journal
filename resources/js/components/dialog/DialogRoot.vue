@@ -16,6 +16,7 @@ const props = withDefaults(
         suspended?: boolean;
         raised?: boolean;
         appears?: boolean;
+        leavesFocus?: boolean;
     }>(),
     {
         position: "top",
@@ -25,6 +26,7 @@ const props = withDefaults(
         suspended: false,
         raised: false,
         appears: true,
+        leavesFocus: false,
     },
 );
 
@@ -97,7 +99,7 @@ async function show(): Promise<void> {
 
     if (isAbovePanel.value && content.value !== null) showInTopLayer(content.value);
 
-    takeFocus();
+    if (!props.leavesFocus) takeFocus();
 }
 
 function takeFocus(): void {

@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -23,7 +23,7 @@ final class MarkAndDockRecordTest extends EngineTestCase
         $chatId = $this->workingChat();
         $record = RecordReference::fromText($this->bookmarkRecord());
 
-        $this->dispatch(new MarkAndDockRecordCommand($chatId, new ImmediateDockable($record, isWaiting: true)));
+        $this->dispatch(new MarkAndDockRecordCommand($chatId, new Dockable($record, isWaiting: true)));
 
         $this->assertSame(1, ChatMark::query()->forRecord($record)->count());
         $this->assertTrue(DockItem::query()->openIn($chatId)->option()->isDefined());

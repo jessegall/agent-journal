@@ -145,7 +145,9 @@ final readonly class ChatAccess
      */
     public function permitForWork(Actor $agent, TurnChats $chats, IntegrationAccount $account): KeyPermit
     {
-        if (! $account->isOwnedBy($agent) && ! $this->ownerAccounts->includesIn($chats, $agent, $account)) {
+        $isOwn = $account->isOwnedBy($agent) && $chats->limit->allows($account->id);
+
+        if (! $isOwn && ! $this->ownerAccounts->includesIn($chats, $agent, $account)) {
             throw IntegrationAccountRefused::unavailable();
         }
 
@@ -236,10 +238,14 @@ final readonly class ChatAccess
         IntegrationAccount $account,
         string $repository,
     ): void {
-        $inboxIds = [...$chats->offeringIds, ...$chats->limitingIds];
+        if (! $chats->limit->allows($account->id)) {
+            throw IntegrationAccountRefused::notOnList($account->displayName());
+        }
+
+        $inboxIds = $chats->allIds();
 
         $address = RepositoryAddress::on($account->repositoryHost(), $repository);
-        $isOpen = $address->filter($this->onInChats->opensIn($inboxIds, $account, ?))->isDefined();
+        $isOpen = $address->filter($this->onInChats->narrowedTo($chats->limit)->opensIn($inboxIds, $account, ?))->isDefined();
 
         if (! $isOpen) {
             $name = $address->map(static fn (RepositoryAddress $found): string => $found->displayName())

@@ -227,7 +227,7 @@ final class SearchDesignSystemsTool extends JournalTool
     }
 
     /**
-     * @return string
+     * The words that say no system was found.
      */
     private function noSystemPrompt(): string
     {
@@ -235,7 +235,7 @@ final class SearchDesignSystemsTool extends JournalTool
     }
 
     /**
-     * @return string
+     * The words that say what was found comes from outside the project.
      */
     private function fromOutsidePrompt(): string
     {

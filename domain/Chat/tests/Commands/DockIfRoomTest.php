@@ -15,7 +15,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
@@ -107,7 +107,7 @@ final class DockIfRoomTest extends EngineTestCase
             new CreateChatMarkCommand($inboxId, $data, $process->run_id, new Some($process->tool_call_id)),
         );
 
-        $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));
+        $dockable = new Dockable(RecordReference::to(Process::class, $processId));
 
         $this->dispatch(new DockIfRoomCommand($inboxId, $dockable));
 
@@ -119,7 +119,7 @@ final class DockIfRoomTest extends EngineTestCase
      */
     private function offer(string $chatId, string $record): void
     {
-        $dockable = new ImmediateDockable(RecordReference::fromText($record));
+        $dockable = new Dockable(RecordReference::fromText($record));
 
         $this->dispatch(new DockIfRoomCommand($chatId, $dockable));
     }

@@ -107,14 +107,18 @@ final readonly class MisfitArgumentReader
      */
     private static function misfitsIn(array $schema, mixed $value, array $path): array
     {
-        $type = $schema['type'] ?? '';
+        $choices = self::choicesOf($schema);
 
-        if (in_array($value, [null, ''], true) || ! is_string($type)) {
+        $isLeftOut = $value === null || (is_string($value) && strlen($value) === 0);
+
+        if ($isLeftOut || $choices === []) {
             return [];
         }
 
-        if (! self::isOfType($type, $value)) {
-            return [implode('.', $path) => $type];
+        $fitting = array_find($choices, static fn (array $choice): bool => self::isOfType($choice['type'], $value));
+
+        if ($fitting === null) {
+            return [implode('.', $path) => implode(' or ', array_column($choices, 'type'))];
         }
 
         if (! is_array($value)) {
@@ -124,10 +128,28 @@ final readonly class MisfitArgumentReader
         $misfits = [];
 
         foreach ($value as $name => $part) {
-            $misfits = [...$misfits, ...self::misfitsIn(self::schemaOfPart($schema, $name), $part, [...$path, $name])];
+            $misfits = [...$misfits, ...self::misfitsIn(self::schemaOfPart($fitting, $name), $part, [...$path, $name])];
         }
 
         return $misfits;
+    }
+
+    /**
+     * What the schema lets a value be, each with one type; nothing when it leaves one of them open.
+     *
+     * @param  array<string, mixed>  $schema
+     * @return list<array<string, mixed>>
+     */
+    private static function choicesOf(array $schema): array
+    {
+        $choices = (array) ($schema['anyOf'] ?? [$schema]);
+        $isNamed = array_all($choices, static fn (array $choice): bool => is_string($choice['type'] ?? null));
+
+        if ($isNamed) {
+            return array_values($choices);
+        }
+
+        return [];
     }
 
     /**

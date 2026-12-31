@@ -35,10 +35,13 @@ final readonly class ChooseAgentSettingsHandler extends CommandHandler
     }
 
     /**
-     * Whether the chosen account is another than the agent's own, which the driver's login on the machine never is.
+     * Whether the chosen account is another than the agent's own, or takes back a change that still waits. The driver's
+     * login on the machine never is.
      */
     private static function isAccountSwitch(AgentContract $agent, string $accountId): bool
     {
-        return $accountId !== $agent->accountId && $accountId !== StartSelection::MACHINE_LOGIN;
+        $isOther = $accountId !== $agent->accountId || $agent->nextChoice->isDefined();
+
+        return $isOther && $accountId !== StartSelection::MACHINE_LOGIN;
     }
 }

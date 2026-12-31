@@ -8,10 +8,15 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Options\Some;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\SettingDeclaration;
 use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Delegation\Automation\AutomationChildStartStateSource;
 use Domain\Delegation\Automation\BranchExample;
 use Domain\Delegation\Automation\StartAgent;
 use Domain\Delegation\Automation\StartAgentWaiters;
@@ -23,6 +28,7 @@ use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Delegation\Mcp\Tools\DispatchManyAgentsTool;
 use Domain\Delegation\States\DelegationRootState;
 use Domain\Delegation\States\StartChildState;
+use Domain\Delegation\States\StoppedAgentsState;
 use Domain\Delegation\Triggers\BeforeDispatch;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
@@ -35,7 +41,7 @@ use Override;
 #[Registers(
     commands: [DispatchAgentCommand::class, DispatchForCommand::class],
     tools: [DispatchAgentTool::class, DispatchManyAgentsTool::class],
-    states: [DelegationRootState::class, StartChildState::class],
+    states: [DelegationRootState::class, StartChildState::class, StoppedAgentsState::class],
     extensions: [
         StartedAgentInstructionFilter::class,
         StartedAgentMark::class,
@@ -43,6 +49,7 @@ use Override;
         BranchExample::class,
         StartAgentWaiters::class,
         BeforeDispatch::class,
+        AutomationChildStartStateSource::class,
     ],
 )]
 final readonly class DelegationDomain implements Domain
@@ -95,7 +102,18 @@ final readonly class DelegationDomain implements Domain
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            new SettingDeclaration(
+                StoppedAgentsState::TOOL_USES_BEFORE_REMINDING,
+                __('delegation.settings.stopped_reminder.label'),
+                __('delegation.settings.stopped_reminder.description'),
+                SettingGroup::Domain,
+                SettingType::Number,
+                200,
+                isForUsers: true,
+                unit: new Some(__('delegation.settings.stopped_reminder.unit')),
+            ),
+        ];
     }
 
     #[Override]

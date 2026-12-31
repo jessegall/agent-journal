@@ -21,7 +21,7 @@ final class AddTextFileRequest extends TextFileRequest
     #[Override]
     public function rules(): array
     {
-        return ['file' => ['required', 'file', FileSizeLimit::RULE]];
+        return ['file' => ['required', 'file', FileSizeLimit::MAX_RULE]];
     }
 
     /**

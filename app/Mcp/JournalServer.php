@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
-use Illuminate\Container\Container;
 use Laravel\Mcp\Server;
+use Laravel\Mcp\Server\Contracts\Transport;
 use Laravel\Mcp\Server\ServerContext;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Transport\JsonRpcRequest;
@@ -33,6 +33,14 @@ final class JournalServer extends Server
 
     public int $defaultPaginationLength = self::TOOLS_LIMIT;
 
+    public function __construct(
+        Transport $transport,
+        private readonly ToolIndex $index,
+        private readonly ToolListNotice $notice,
+    ) {
+        parent::__construct($transport);
+    }
+
     /**
      * Gives the server its name and the line an agent reads about it.
      */
@@ -52,7 +60,7 @@ final class JournalServer extends Server
     #[Override]
     public function createContext(): ServerContext
     {
-        $this->tools = Container::getInstance()->make(ToolIndex::class)->classes();
+        $this->tools = $this->index->classes();
 
         return parent::createContext();
     }
@@ -75,24 +83,21 @@ final class JournalServer extends Server
     #[Override]
     protected function runMethodHandle(JsonRpcRequest $request, ServerContext $context): iterable|JsonRpcResponse
     {
-        $index = Container::getInstance()->make(ToolIndex::class);
-
         $served = $context;
 
-        if (self::needsAddedTools($request, $index)) {
-            $this->tools = [...$index->classes(), ...$index->added()];
+        if (self::needsAddedTools($request, $this->index)) {
+            $this->tools = [...$this->index->classes(), ...$this->index->added()];
 
             $served = parent::createContext();
         }
 
         $response = parent::runMethodHandle($request, $served);
-        $notice = Container::getInstance()->make(ToolListNotice::class);
 
         if ($request->method === 'tools/list') {
-            $notice->rememberRead();
+            $this->notice->rememberRead();
         }
 
-        if ($request->method !== 'tools/call' || ! $notice->isDue()) {
+        if ($request->method !== 'tools/call' || ! $this->notice->isDue()) {
             return $response;
         }
 

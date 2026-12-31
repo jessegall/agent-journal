@@ -45,7 +45,11 @@ final readonly class OptionalInterfaceScan extends CodeValidator
         $printer = new Standard();
         $findings = [];
 
-        foreach (NodeIndex::find($file->statements, self::isConditional(...)) as $node) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\Ternary::class, Node\Stmt\If_::class],
+            self::isConditional(...),
+        ) as $node) {
             if (($node instanceof Expr\Ternary || $node instanceof Stmt\If_) && self::hasDefault($node, $printer)) {
                 $findings[] = $node->getStartLine();
             }

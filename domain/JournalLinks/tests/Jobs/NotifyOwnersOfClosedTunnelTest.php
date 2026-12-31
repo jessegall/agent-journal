@@ -15,6 +15,9 @@ use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\Notifications\Contracts\NotificationsApi;
 use Domain\Notifications\Models\Notification;
+use Domain\Notifications\Tests\Support\InterruptsNotifications;
+use Mockery;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -23,6 +26,7 @@ final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
 {
     use SeedsJournalLinks;
     use SeedsJournalTunnels;
+    use InterruptsNotifications;
 
     protected function setUp(): void
     {
@@ -41,10 +45,12 @@ final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
 
         $this->report($tunnel, new TunnelReading(TunnelStatus::Refused));
 
+        $refused = __('journal-links.tunnel.refused', ['service' => 'Tunler']);
+
         $this->mock(NotificationsApi::class)
             ->expects('create')
             ->once()
-            ->with('Tunnel closed','Sign-in refused by Tunler', $owner->actorId());
+            ->with(__('journal-links.tunnels.told.title'), $refused, $owner->actorId(), Mockery::type(Some::class));
 
         $this->lookEveryMinuteFor(3);
     }
@@ -85,6 +91,30 @@ final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
         $notifications->expects('create')->once();
 
         $this->lookEveryMinuteFor(12);
+    }
+
+    #[TestWith([1], 'before the first owner')]
+    #[TestWith([2], 'between the two owners')]
+    public function test_an_interrupted_notice_reaches_each_owner_once_for_each_outage(int $interruptedAt): void
+    {
+        $owners = [$this->actingOwner()->actorId(), $this->makeOwner($this->newActor())->actorId()];
+
+        $this->fakeSecrets();
+
+        $tunnel = $this->chosenTunnel('tunler');
+
+        $this->report($tunnel, new TunnelReading(TunnelStatus::Refused));
+        $this->dispatchInterrupted($interruptedAt, new NotifyOwnersOfClosedTunnel());
+        $this->lookEveryMinuteFor(2);
+
+        $this->assertSame([1, 1], $this->notificationsOfEach($owners));
+
+        $this->report($tunnel, new TunnelReading(TunnelStatus::Open, new Some('https://a.tunler.example')));
+        $this->travel(1)->minutes();
+        $this->report($tunnel, new TunnelReading(TunnelStatus::Refused));
+        $this->lookEveryMinuteFor(2);
+
+        $this->assertSame([2, 2], $this->notificationsOfEach($owners));
     }
 
     public function test_nobody_is_told_of_a_closed_tunnel_nothing_uses(): void

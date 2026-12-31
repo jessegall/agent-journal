@@ -15,8 +15,8 @@ use Domain\Chat\Support\KnownMembers;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\WorkProgresses;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\WorkProgresses;
 
 /**
  * Reads what the agents of an inbox do now: one that works, or a child agent that is done.

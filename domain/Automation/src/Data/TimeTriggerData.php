@@ -73,7 +73,7 @@ final class TimeTriggerData extends TriggerData
 
         $frequency = $this->repeatLabel();
 
-        if ($this->repeat->type->is(RepeatType::Hours)) {
+        if ($this->repeat->type->isInterval()) {
             return $frequency;
         }
 
@@ -102,12 +102,13 @@ final class TimeTriggerData extends TriggerData
     }
 
     /**
-     * The frequency, including the hours or weekdays chosen in the definition.
+     * The frequency, including the hours, minutes or weekdays chosen in the definition.
      */
     private function repeatLabel(): string
     {
         return match ($this->repeat->type) {
             RepeatType::Hours => trans_choice('automation.frontend.repeat.every_hours', $this->repeat->hours),
+            RepeatType::Minutes => trans_choice('automation.frontend.repeat.every_minutes', $this->repeat->minutes),
             RepeatType::ChosenDays => $this->chosenDaysLabel(),
             default => __("automation.frontend.repeat.type.{$this->repeat->type->value}"),
         };
@@ -179,12 +180,12 @@ final class TimeTriggerData extends TriggerData
     }
 
     /**
-     * Whether the clock shows another time then than the one that was chosen. A repeat by hours holds to no
-     * time on the clock.
+     * Whether the clock shows another time then than the one that was chosen. A repeat by hours or minutes holds
+     * to no time on the clock.
      */
     public function isMovedAt(CarbonInterface $time): bool
     {
-        return $this->repeat->type->isNot(RepeatType::Hours)
+        return ! $this->repeat->type->isInterval()
             && substr($this->localTimeOf($time), 10) !== substr($this->localTime, 10);
     }
 

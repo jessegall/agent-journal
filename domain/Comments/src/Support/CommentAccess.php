@@ -13,10 +13,12 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Decides who may comment on a record: who may see it, and on a message who may write in its chat.
  */
+#[Scoped]
 final readonly class CommentAccess
 {
     public function __construct(
@@ -41,6 +43,16 @@ final readonly class CommentAccess
     }
 
     /**
+     * Whether the record is a chat the actor may write in, as a reply to a comment on one of its messages needs.
+     */
+    public function mayWriteIn(Actor $actor, string $record): bool
+    {
+        $chat = RecordReference::fromText($record);
+
+        return $this->inboxes->exists(InboxFilters::writableBy($actor)->only($chat->id));
+    }
+
+    /**
      * Refuses a record that does not exist, and a private one the actor may not see.
      */
     public function assertVisible(Actor $actor, string $record): void
@@ -57,11 +69,10 @@ final readonly class CommentAccess
      */
     private function allows(Actor $actor, RecordReference $chat, string $messageId): bool
     {
-        if (! $chat->isOf(Inbox::class)) {
-            return false;
-        }
-
-        if (! $this->inboxes->exists(InboxFilters::writableBy($actor)->only($chat->id))) {
+        if (
+            ! $chat->isOf(Inbox::class)
+            || ! $this->inboxes->exists(InboxFilters::writableBy($actor)->only($chat->id))
+        ) {
             return false;
         }
 

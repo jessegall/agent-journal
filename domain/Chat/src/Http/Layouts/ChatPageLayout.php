@@ -35,6 +35,7 @@ use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\MessageExtensionData;
 use Domain\Chat\Data\WordsOfferData;
+use Domain\Chat\Dto\ChatNotice;
 use Domain\Chat\Events\ChatPinEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
@@ -508,7 +509,24 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
         return $this->chatAgents->agentOf($inbox)
             ->filter(self::isLocalAgent(...))
             ->flatMap(fn (AgentContract $agent): Option => $this->notices->noticeOf($inbox->id, $agent->actorId))
+            ->map($this->noticeForViewer(?, $inbox->id))
             ->map(ChatNoticeData::fromChatNotice(...));
+    }
+
+    /**
+     * The notice as the viewer gets it: without a choice to make for one who may not write in the chat.
+     *
+     * @param  ChatNotice  $notice
+     * @param  string  $chatId
+     * @return ChatNotice
+     */
+    private function noticeForViewer(ChatNotice $notice, string $chatId): ChatNotice
+    {
+        if ($notice->choice->isEmpty() || $this->chatPolicy->write($chatId)) {
+            return $notice;
+        }
+
+        return $notice->withoutChoice();
     }
 
     /**

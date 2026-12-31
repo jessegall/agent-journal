@@ -15,3 +15,15 @@ it("leaves a text without a quote as it was typed", () => {
 it("keeps quotes apart that the writer answers one by one", () => {
     expect(writtenBlocksOf("> One\nYes\n> Two\nNo").map(({ isQuote }) => isQuote)).toEqual([true, false, true, false]);
 });
+
+it("takes fenced code and a line that names a place out of the typed words", () => {
+    const place = { line: "a.ts, line 4, in your project folder", label: "a.ts · line 4", href: "/c#L4" };
+    const text = `${place.line}\n\n\`\`\`ts lines=4 project=p file=a.ts\n  one();\n\`\`\`\n\nWhy **this**?`;
+
+    expect(writtenBlocksOf(text, [place])).toEqual([
+        { text: place.line, isQuote: false, place },
+        { text: "  one();", isQuote: false, code: { code: "  one();", language: "ts", firstLine: 4 } },
+        { text: "Why **this**?", isQuote: false },
+    ]);
+    expect(writtenBlocksOf("```\nnever closed")).toEqual([{ text: "```\nnever closed", isQuote: false }]);
+});

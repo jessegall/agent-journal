@@ -19,6 +19,14 @@ use Illuminate\Container\Attributes\Scoped;
 interface KnownFrameReader
 {
     /**
+     * The states of one kind in batches of holders, in actor id order.
+     *
+     * @param  class-string<ActorState>  $state
+     * @return iterable<array<string, list<ActorState>>>
+     */
+    public function batchesOf(string $state): iterable;
+
+    /**
      * The states of the actor's stack, top first, as their frames hold them.
      *
      * @param  Actor  $actor

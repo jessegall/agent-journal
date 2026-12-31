@@ -25,7 +25,7 @@ final class JournalLinkFileRequest extends FormRequest
     {
         return [
             'id' => ['required', 'string', 'regex:'.SharedId::FORM],
-            'file' => ['required', 'file', FileSizeLimit::RULE],
+            'file' => ['required', 'file', FileSizeLimit::MAX_RULE],
         ];
     }
 

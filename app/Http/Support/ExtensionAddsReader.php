@@ -8,6 +8,7 @@ use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\ExtensionTableName;
 use App\Engine\Extensions\Reading\ExtensionName;
 use App\Engine\Options\Option;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -158,7 +159,7 @@ final readonly class ExtensionAddsReader
      */
     private static function tablesWithoutSequencesOf(ExtensionFacts $facts): array
     {
-        return array_values(array_filter($facts->tables, static fn (string $name): bool => ! self::isSequenceOf($name, $facts)));
+        return array_values(Arr::reject($facts->tables, self::isSequenceOf(?, $facts)));
     }
 
     /**

@@ -22,6 +22,7 @@ trait ProjectRelationApi
     use ProjectOperationsApi;
     use ProjectRunningOperationsApi;
     use ProjectPreparingOperationApi;
+    use ProjectRepositoryStoragesApi;
     use ProjectVolumeStoragesApi;
     use ProjectNewestVolumeStorageApi;
     use ProjectCheckoutsApi;

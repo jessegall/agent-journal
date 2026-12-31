@@ -92,6 +92,16 @@ final class RecordShare extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Ends the share of the record with them; nothing happens to one that is not shared with them.
+     */
+    public static function endBetween(RecordReference $record, Audience $audience): void
+    {
+        foreach (self::query()->ofRecord($record)->havingAudience($audience)->get() as $share) {
+            $share->delete();
+        }
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

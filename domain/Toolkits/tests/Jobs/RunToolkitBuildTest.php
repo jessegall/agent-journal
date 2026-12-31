@@ -13,7 +13,10 @@ use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Tests\Support\RefusingFileSource;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
+use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Queue\Jobs\SyncJob;
+use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -26,6 +29,7 @@ final class RunToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
     use UsesTestCatalogues;
+    use WorksToolkitAttempts;
 
     /**
      * @return void
@@ -136,7 +140,62 @@ final class RunToolkitBuildTest extends EngineTestCase
 
         $this->requestWhileDownloadsStop(new ConnectionException('Connection reset'));
 
-        $this->assertTrue($this->buildsOf(['both-kit@1'])->sole()->status->is(BuildStatus::Interrupted));
+        $build = $this->buildsOf(['both-kit@1'])->sole();
+
+        $this->assertTrue($build->status->is(BuildStatus::Queued));
+        $this->assertSame(1, $build->recoveries);
+    }
+
+    public function test_a_job_handed_out_again_after_its_worker_was_killed_does_nothing_and_does_not_fail(): void
+    {
+        $this->holdBuilds();
+        $this->requestBuild(['demo-kit@1']);
+
+        $build = $this->buildsOf(['demo-kit@1'])->sole();
+        $job = new RunToolkitBuild($build->id, $build->version);
+
+        $this->claim($build, 'secret-1');
+        $this->travel(63)->minutes();
+
+        $this->assertSame([], $this->handledAgain($job));
+    }
+
+    /**
+     * What a worker reports when it takes the job for the second time.
+     *
+     * @return list<Throwable>
+     */
+    private function handledAgain(RunToolkitBuild $job): array
+    {
+        $payload = json_encode([
+            'displayName' => RunToolkitBuild::class,
+            'job' => 'Illuminate\\Queue\\CallQueuedHandler@call',
+            'maxTries' => $job->tries,
+            'maxExceptions' => $job->maxExceptions,
+            'data' => [
+                'commandName' => RunToolkitBuild::class,
+                'command' => serialize($job),
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $delivered = new class($this->app, $payload, 'images', 'images') extends SyncJob
+        {
+            #[Override]
+            public function attempts(): int
+            {
+                return 2;
+            }
+        };
+
+        $failures = [];
+
+        try {
+            $this->app->make('queue.worker')->process('images', $delivered, new WorkerOptions());
+        } catch (Throwable $failure) {
+            $failures[] = $failure;
+        }
+
+        return $failures;
     }
 
     public function test_a_worker_that_is_told_to_stop_halfway_puts_the_build_back_in_the_line_at_once(): void

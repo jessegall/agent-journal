@@ -26,6 +26,7 @@ final class ShellLine extends JournalData
      * @param  bool  $isSingleCommand  whether it is one command, with nothing around it
      * @param  bool  $hasTokens  whether it holds a secret
      * @param  list<string>  $unfilledTokens  the secrets in it whose value cannot be filled in as it runs
+     * @param  bool  $changesFilesInContainer  the same as changesFiles for an agent in its own container
      */
     public function __construct(
         public readonly string $source,
@@ -41,7 +42,21 @@ final class ShellLine extends JournalData
         public readonly bool $isSingleCommand,
         public readonly bool $hasTokens,
         public readonly array $unfilledTokens,
+        public readonly bool $changesFilesInContainer = true,
     ) {}
+
+    /**
+     * Whether it changes a file outside the temporary folders, or may do so, where the agent runs. In its own container
+     * a request to its own program changes none.
+     */
+    public function changesFilesWhere(bool $isContained): bool
+    {
+        if ($isContained) {
+            return $this->changesFilesInContainer;
+        }
+
+        return $this->changesFiles;
+    }
 
     /**
      * The line with these segments in the place of its own.

@@ -109,25 +109,25 @@ final readonly class Timetable
     {
         return match ($this->trigger->repeat->type) {
             RepeatType::Once => [$this->trigger->moment()],
-            RepeatType::Hours => $this->hoursFrom($start),
+            RepeatType::Hours, RepeatType::Minutes => $this->intervalsFrom($start),
             default => $this->daysFrom($start),
         };
     }
 
     /**
-     * The first time and each one so many hours later, from the last one that is not after the start.
+     * The first time and each one so many hours or minutes later, from the last one that is not after the start.
      *
      * @param  CarbonInterface  $start
      * @return Generator<int, CarbonImmutable>
      */
-    private function hoursFrom(CarbonInterface $start): Generator
+    private function intervalsFrom(CarbonInterface $start): Generator
     {
-        $hours = $this->trigger->repeat->hours;
+        $seconds = $this->trigger->repeat->secondsBetween();
         $first = $this->trigger->moment();
-        $passed = intdiv(max(0, $start->getTimestamp() - $first->getTimestamp()), $hours * 3600);
+        $passed = intdiv(max(0, $start->getTimestamp() - $first->getTimestamp()), $seconds);
 
         while (true) {
-            yield $first->addHours($passed * $hours);
+            yield $first->addSeconds($passed * $seconds);
 
             $passed++;
         }

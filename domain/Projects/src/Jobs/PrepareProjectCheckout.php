@@ -12,7 +12,7 @@ use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\TurnQueue;
+use App\Engine\Queue\Enums\WorkerLine;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
@@ -20,8 +20,10 @@ use Domain\Projects\Dto\CheckoutSettings;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
@@ -43,7 +45,9 @@ final class PrepareProjectCheckout extends StorageJob
     /**
      * Agents that start together have their copies made side by side, and none waits behind a backup.
      */
-    public string $connection = 'copies';
+    public string $connection = WorkerLine::Copies->value;
+
+    public string $queue = WorkerLine::Copies->value;
 
     /**
      * Whether the remote of the repository could not be read while the copy was made.
@@ -58,14 +62,14 @@ final class PrepareProjectCheckout extends StorageJob
     private array $moved = [];
 
     /**
-     * The job of an agent that only reads the project folder. It runs where the turn of that agent runs after it, so it
-     * never stands in line behind the copies of others.
+     * The job of an agent that only reads the project folder, which goes ahead of the copies of others and never waits
+     * for a free place for a turn.
      */
     public static function forReader(string $projectId, string $operationId): self
     {
         $job = new self($projectId, $operationId);
 
-        $job->connection = TurnQueue::CONNECTION;
+        $job->queue = WorkerLine::AWAITED_QUEUE;
 
         return $job;
     }
@@ -94,6 +98,8 @@ final class PrepareProjectCheckout extends StorageJob
         NewestCommitReader $newest,
     ): StorageStepResultData {
         $checkout = self::checkoutOf($operation);
+
+        self::waitForSource($project, $checkout);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder) && ! $checkout->wasPrepared()) {
             $storage = $project->getStorage($checkout->storage_id);
@@ -211,6 +217,7 @@ final class PrepareProjectCheckout extends StorageJob
             $start = $agentGit->addWorktree(
                 $folder,
                 $commit,
+                $project->name,
                 self::settingsOf($checkout),
                 $cleanVolume,
                 $project->also_send,
@@ -267,6 +274,27 @@ final class PrepareProjectCheckout extends StorageJob
         }
 
         return new Some($folders->sourceOf($project->getStorage($checkout->source_id)->asResource()));
+    }
+
+    /**
+     * Waits while the files the checkout is made from are on their way, and refuses with the reason when they could not
+     * be made.
+     */
+    private static function waitForSource(Project $project, ProjectCheckout $checkout): void
+    {
+        $source = $project->getStorage($checkout->source_id);
+
+        if ($source->status->is(ProjectStorageStatus::Ready)) {
+            return;
+        }
+
+        foreach ($source->unfinishedMaking() as $making) {
+            if ($making->hasFailed()) {
+                throw ProjectRefused::sourceNotMade($making->outcome);
+            }
+
+            throw StorageWorkWaiting::forVolume();
+        }
     }
 
     /**

@@ -295,7 +295,7 @@ final class ListedGraphqlRelayTest extends EngineTestCase
         $this->graphqlRequest('{ viewer { login } }')
             ->assertForbidden()
             ->assertExactJson([
-                'message' => __('integrations.prompts.github_api.sign_in', ['name' => self::FAKE_LOGIN]),
+                'message' => __('integrations.account_refused.sign_in_again', ['name' => self::FAKE_LOGIN]),
             ]);
     }
 

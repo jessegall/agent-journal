@@ -64,7 +64,7 @@ abstract class JournalTool extends Tool
     public function mergeMeta(array $baseArray): array
     {
         if ($this->resolveAttribute(WholeOutput::class) !== null) {
-            $this->setMeta(WholeOutput::META);
+            $this->setMeta(WholeOutput::MAX_SIZE_META);
         }
 
         if ($this->resolveAttribute(AlwaysLoaded::class) !== null) {

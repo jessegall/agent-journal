@@ -130,7 +130,7 @@ final readonly class SystemTokens
     {
         $tokens = self::decodedTokens($json);
 
-        if (! is_array($tokens) || array_is_list($tokens)) {
+        if (array_is_list($tokens)) {
             return new None();
         }
 
@@ -341,16 +341,18 @@ final readonly class SystemTokens
      */
     private static function valueOfName(mixed $text, array $named, Option $theme = new None()): mixed
     {
+        $value = $text;
+
         for ($followed = 0; $followed < self::REFERENCE_LIMIT; $followed++) {
-            if (! is_string($text) || preg_match(self::REFERENCE, $text, $found) !== 1) {
-                return $text;
+            if (! is_string($value) || preg_match(self::REFERENCE, $value, $found) !== 1) {
+                return $value;
             }
 
             $next = $named[$found[1]] ?? null;
-            $text = self::valueIn($next, $theme);
+            $value = self::valueIn($next, $theme);
         }
 
-        return $text;
+        return $value;
     }
 
     /**
@@ -462,15 +464,24 @@ final readonly class SystemTokens
     }
 
     /**
-     * The tokens of the file, none when it is too large.
+     * The tokens of the file; empty when it is too large or holds no object or list.
+     *
+     * @param  string  $json
+     * @return array<array-key, mixed>
      */
-    private static function decodedTokens(string $json): mixed
+    private static function decodedTokens(string $json): array
     {
         if (strlen($json) > self::BYTE_LIMIT) {
             return [];
         }
 
-        return json_decode($json, true, 32);
+        $tokens = json_decode($json, true, 32);
+
+        if (! is_array($tokens)) {
+            return [];
+        }
+
+        return $tokens;
     }
 
     /**

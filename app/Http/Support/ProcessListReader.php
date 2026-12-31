@@ -158,6 +158,7 @@ final readonly class ProcessListReader
                 lane: $process->laneBeside($shortSlotHolderIds),
                 memory: Option::fromArraysValue($memories, $process->id),
                 isShortOfMemory: $this->waits->isShortOfMemory($place),
+                lineWait: $this->waits->holdingUp($place),
             );
 
             $agentName = $names[$process->actor_id];

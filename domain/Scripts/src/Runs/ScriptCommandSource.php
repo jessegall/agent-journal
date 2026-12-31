@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\RefusableCommandSource;
 use Override;
 
@@ -15,8 +16,8 @@ final readonly class ScriptCommandSource implements RefusableCommandSource
     public function __construct(private ScriptTriggerRunner $scripts) {}
 
     #[Override]
-    public function isRefusable(string $command): bool
+    public function isRefusable(Command $command): bool
     {
-        return $this->scripts->isWaitedFor($command);
+        return $this->scripts->isWaitedFor($command::class);
     }
 }

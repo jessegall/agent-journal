@@ -14,6 +14,7 @@ import FindingMissed from "../../components/findings/FindingMissed.vue";
 import FindingOverview from "../../components/findings/FindingOverview.vue";
 import FindingRunActions from "../../components/findings/FindingRunActions.vue";
 import FindingSelectionBar from "../../components/findings/FindingSelectionBar.vue";
+import FindingReview from "../../components/findings/FindingReview.vue";
 import FindingTabs from "../../components/findings/FindingTabs.vue";
 import GiveFindingsDialog from "../../components/findings/GiveFindingsDialog.vue";
 import PluginBar from "../../components/PluginBar.vue";
@@ -141,7 +142,10 @@ function finishGiving(): void {
         </template>
         <template v-if="!given"><PluginRefusal :refusal="refusal" /></template>
         <FindingHead :run="props.run" :findings="isLast ? null : findings" />
-        <FindingTabs :review="review" :pending="action.processing" @stop="send">
+        <FindingTabs :review="review">
+            <template #review="{ review: asked }">
+                <FindingReview :review="asked" :pending="action.processing" @stop="send" />
+            </template>
             <template v-if="findings && isLast"><FindingLastCheck :findings="findings" /></template>
             <template v-if="findings && !isClean">
                 <FindingFilters v-model:view="view" :findings="findings" @filter="visit($event)" />

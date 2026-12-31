@@ -28,7 +28,8 @@ final class MetricShowPageTest extends EngineTestCase
 
         $this->get("/metrics/{$metric->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('title', 'Queries')
-            ->where('metric.chart', "lines: Queries\nmetric: metric:{$metric->id} by update, split variant")
+            ->where('line', str_contains(?, 'queries'))
+            ->where('chart', "lines: Queries\nmetric: metric:{$metric->id} by update, split variant")
             ->where('numbers.total', 2)
             ->where('numbers.pages', 1)
             ->has('numbers.rows', 2)

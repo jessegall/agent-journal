@@ -13,6 +13,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Commands\NoteMissingPrograms\NoteMissingProgramsCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\MoveProjectBranch\MoveProjectBranchCommand;
@@ -22,13 +25,16 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Contracts\ImportOperation;
 use Domain\Projects\Contracts\ProjectBundleContract;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Data\ChooseProjectTransferData;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\MoveProjectBranchData;
 use Domain\Projects\Data\OpenProjectBundleData;
 use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\BundleSource;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBundle;
@@ -106,8 +112,11 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         string $childActorId,
         string $inboxId,
         WorkspaceMode $mode,
+        Option $projectId = new None(),
+        Option $commit = new None(),
     ): Option {
-        $data = StartAgentCheckoutData::new($mode);
+        $unset = Optional::create();
+        $data = StartAgentCheckoutData::new($mode, $projectId->getOrElse($unset), $commit->getOrElse($unset));
 
         return $this->commands->dispatch(new StartAgentCheckoutCommand($runId, $childActorId, $inboxId, $data));
     }
@@ -121,6 +130,40 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
         $data = CreateProjectData::clonedFrom($remote, $branch);
 
         return $this->commands->dispatch(new ImportProjectCommand($data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startRepository(string $name): ProjectContract
+    {
+        $data = CreateProjectData::newRepository($name);
+
+        return $this->commands->dispatch(new CreateProjectCommand($data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function giveToChat(string $projectId, string $inboxId): void
+    {
+        $this->commands->dispatch(new GiveProjectToChatCommand($projectId, $inboxId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function createCheckout(
+        string $projectId,
+        FolderMode $mode,
+        Option $inboxId = new None(),
+    ): ProjectCheckoutContract {
+        $data = CreateProjectCheckoutData::fromFolderMode($mode);
+
+        return $this->commands->dispatch(new CreateProjectCheckoutCommand($projectId, $data, $inboxId));
     }
 
     /**

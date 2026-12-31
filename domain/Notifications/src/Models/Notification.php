@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
@@ -55,6 +56,7 @@ use Override;
  * @property NotificationStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $occurrence
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(string $recipient)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -70,6 +72,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> unread()
  * @method static \App\Engine\Domains\ModelQuery<static> unreadFor(string $recipient)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  *
  * @mixin \Eloquent
  */
@@ -104,16 +107,26 @@ final class Notification extends RootModel implements
     #[Override]
     protected function casts(): array
     {
-        return ['status' => NotificationStatus::class];
+        return [
+            'status' => NotificationStatus::class,
+            'occurrence' => ClearableOption::class,
+        ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A new notification with the next notification number.
+     * A new notification with the next notification number; the one made before when the recipient was told of the
+     * same occurrence.
      */
     public static function create(Actor $actor, CreateNotificationData $data): self
     {
+        foreach ($data->occurrence as $occurrence) {
+            foreach (self::query()->addressedTo($data->recipient)->withOccurrence($occurrence)->option() as $told) {
+                return $told;
+            }
+        }
+
         $notification = new self();
 
         $notification->setActor($actor);
@@ -266,6 +279,18 @@ final class Notification extends RootModel implements
     protected function addressedTo(Builder $query, string $recipient): void
     {
         $query->where('recipient', $recipient);
+    }
+
+    /**
+     * Keeps the notifications about the occurrence.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $occurrence
+     */
+    #[Scope]
+    protected function withOccurrence(Builder $query, string $occurrence): void
+    {
+        $query->where('occurrence', $occurrence);
     }
 
     /**

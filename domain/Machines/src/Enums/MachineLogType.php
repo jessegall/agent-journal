@@ -18,4 +18,8 @@ enum MachineLogType: string
     case Allowed = 'allowed';
     case Removed = 'removed';
     case RemovedUnclean = 'removed_unclean';
+    case SomebodyWorks = 'somebody_works';
+    case NobodyWorks = 'nobody_works';
+    case TakesByItself = 'takes_by_itself';
+    case TakesNamedOnly = 'takes_named_only';
 }

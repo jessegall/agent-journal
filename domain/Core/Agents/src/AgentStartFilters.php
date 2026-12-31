@@ -37,6 +37,14 @@ final readonly class AgentStartFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the starts that wait for a free place to run, that of a new agent and of a turn held back alike.
+     */
+    public function waitsForPlace(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->waitingForPlace());
+    }
+
+    /**
      * The first started first.
      */
     #[Override]

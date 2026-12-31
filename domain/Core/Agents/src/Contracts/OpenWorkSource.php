@@ -17,4 +17,12 @@ interface OpenWorkSource
      * @return list<string>
      */
     public function actorIdsWithOpenWork(array $actorIds): array;
+
+    /**
+     * Which of the actors have work there that waits for something the journal opens it on, by their ids.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function actorIdsWithAwaitedWork(array $actorIds): array;
 }

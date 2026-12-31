@@ -65,6 +65,7 @@ final class AutomationToolSchema
         $repeat = $schema->object([
             'type' => $schema->string()->enum(RepeatType::class),
             'hours' => $schema->integer()->min(1)->max(RepeatData::HOURS_LIMIT),
+            'minutes' => $schema->integer()->min(RepeatData::MINUTES_MINIMUM)->max(RepeatData::MINUTES_LIMIT),
             'days' => $schema->array()
                 ->items($schema->integer()->min(1)->max(7))
                 ->description(__('automation.mcp.days')),

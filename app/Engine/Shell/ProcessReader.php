@@ -17,6 +17,7 @@ use App\Engine\Shell\Progress\ProcessProgressReader;
 use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
+use Carbon\CarbonImmutable;
 use Override;
 
 /**
@@ -151,11 +152,42 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      * {@inheritDoc}
      */
     #[Override]
+    public function endedBetween(array $processIds, CarbonImmutable $after, CarbonImmutable $before): array
+    {
+        return Process::query()->whereKey($processIds)
+            ->ended()
+            ->whereBetween('updated_at', [$after, $before])
+            ->pluck('id')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function runningInBackgroundOf(string $actorId): array
     {
         return Process::query()->forActor($actorId)
             ->inRuns()
             ->pendingInBackground()
+            ->get()
+            ->map
+            ->asResource()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function runningInBackgroundOfAny(array $actorIds): array
+    {
+        return Process::query()->whereIn('actor_id', $actorIds)
+            ->inRuns()
+            ->pendingInBackground()
+            ->oldest('id')
             ->get()
             ->map
             ->asResource()
@@ -293,6 +325,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
                 lane: $process->laneBeside($shortSlots[$host]),
                 memory: Option::fromArraysValue($memories, $process->id),
                 waitSignal: $resource->output->flatMap($this->progress->waitIn(...)),
+                lineWait: $this->waits->holdingUp($place),
             );
         }
 

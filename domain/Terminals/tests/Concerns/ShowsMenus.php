@@ -62,7 +62,7 @@ trait ShowsMenus
     }
 
     /**
-     * Asserts what the answer tells the terminal to do with the menu.
+     * Asserts what the answer has the terminal do with the menu.
      */
     private function assertAnswer(string $answer, string $menu, TestResponse $response): void
     {
@@ -73,6 +73,7 @@ trait ShowsMenus
      * Has every disposable agent answer with the number of the line; without one no account gives an answer.
      *
      * @param  Option<int>  $line
+     * @return MockNavigator
      */
     private function navigatorSays(Option $line): MockNavigator
     {

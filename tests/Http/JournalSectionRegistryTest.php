@@ -12,6 +12,8 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Http\Layouts\Settings\JournalSectionRegistry;
+use Domain\Machines\Http\Settings\MachinesSection;
+use Domain\Machines\MachinesDomain;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -35,6 +37,16 @@ final class JournalSectionRegistryTest extends EngineTestCase
         );
 
         $this->assertSame([], array_column($unseen, 'key'), 'A setting needs a group of its page, or a domain.');
+    }
+
+    public function test_a_section_that_holds_the_settings_of_a_domain_is_found_by_that_domain(): void
+    {
+        $this->actingOwner();
+
+        $held = $this->app->make(JournalSectionRegistry::class)->holdingDomains();
+
+        $this->assertSame([MachinesDomain::class], array_keys($held));
+        $this->assertInstanceOf(MachinesSection::class, $held[MachinesDomain::class]);
     }
 
     /**

@@ -140,7 +140,7 @@
         "journal_links_leave": {
             "type": "string",
             "examples": [
-                "Left"
+                "Left shared chat"
             ]
         }
     }

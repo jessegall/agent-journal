@@ -9,6 +9,7 @@ use App\Engine\Domains\ValuesDigest;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Delegation\Data\DispatchAgentData;
+use Domain\Delegation\Enums\DispatchPlace;
 
 /**
  * The digests that recognise a repeat dispatch and detect a change of inputs under the same key.
@@ -18,7 +19,7 @@ final class DispatchRequest extends JournalDto
     /**
      * @param  string  $requestDigest  the digest of the dispatch key in its scope
      * @param  string  $inputDigest  the digest of the profile, name, work, mode and task, and of the image, provider, model
-     *                               and effort the parent chose
+     *                               and effort the parent chose, and of Docker when it asked for that
      */
     public function __construct(
         public readonly string $requestDigest,
@@ -70,6 +71,10 @@ final class DispatchRequest extends JournalDto
             ...$data->machineChoice()->map(static fn (string $machine): array => ['machine' => $machine]),
             ...$data->commitChoice()->map(static fn (string $commit): array => ['commit' => $commit]),
             ...$data->projectChoice()->map(static fn (string $project): array => ['project' => $project]),
+            ...Option::when(
+                $data->startsIn === DispatchPlace::Docker,
+                static fn (): array => ['startsIn' => DispatchPlace::Docker->value],
+            ),
         ]);
     }
 

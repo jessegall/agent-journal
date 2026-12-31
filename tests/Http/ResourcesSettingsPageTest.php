@@ -193,7 +193,9 @@ final class ResourcesSettingsPageTest extends EngineTestCase
 
         $bar = $this->get(self::PAGE)->inertiaProps('updateBar');
 
-        $this->assertSame(['failed', 'Still 14 GB'], [$bar['status'], $bar['detail']]);
+        $detail = __('core.pages.settings.resize_bar.detail.failed', ['from' => '14']);
+
+        $this->assertSame(['failed', $detail], [$bar['status'], $bar['detail']]);
 
         $this->from(self::PAGE)->post($bar['action']['href'])->assertRedirect(self::PAGE);
 

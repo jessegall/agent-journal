@@ -117,7 +117,7 @@ final readonly class PluginToolContainer
      * @param  array<string, mixed>  $input
      * @param  Option<string>  $snapshotFolder  the copy of the project in the volume of the snapshots
      * @param  array<string, string>  $namedFiles  the texts of the files of the project the agent named, by path
-     * @param  list<string>  $projectNames  the names a tool that reads those files hides in what it writes
+     * @param  list<string>  $projectNames  the names a tool that reads files of the project hides in what it writes
      * @param  Option<PluginToolCaller>  $caller  the agent that called the tool; none for a command of the journal
      * @param  Option<CheckImage>  $image  the image of the plugin's scanner, in which its tools then run
      * @return ContainerResult
@@ -141,9 +141,11 @@ final readonly class PluginToolContainer
             $environment = $environment->with("INPUT_{$number}", $piece);
         }
 
-        if ($namedFiles !== []) {
+        if ($namedFiles !== [] || self::readsCopy($caller)) {
             $environment = $environment->with('JOURNAL_PROJECT_NAMES', (string) json_encode($projectNames));
+        }
 
+        if ($namedFiles !== []) {
             $named = PackedFiles::of((object) array_map(base64_encode(...), $namedFiles), JSON_THROW_ON_ERROR);
 
             foreach (self::piecesOf($named) as $number => $piece) {
@@ -208,6 +210,19 @@ final readonly class PluginToolContainer
         }
 
         return $this->containers->run($container);
+    }
+
+    /**
+     * Whether the tool reads the copy of the project its caller works in.
+     *
+     * @param  Option<PluginToolCaller>  $caller
+     * @return bool
+     */
+    private static function readsCopy(Option $caller = new None()): bool
+    {
+        return $caller
+            ->filter(static fn (PluginToolCaller $calling): bool => $calling->copyMounts !== [])
+            ->isDefined();
     }
 
     /**
@@ -331,7 +346,7 @@ final readonly class PluginToolContainer
     }
 
     /**
-     * The input in pieces: plain JSON for a script that cannot unpack, packed for ours.
+     * The input in pieces: plain JSON for a script that cannot unpack, packed for the journal's own.
      *
      * @param  object  $input
      * @param  bool  $isPlain

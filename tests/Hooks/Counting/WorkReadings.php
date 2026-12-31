@@ -79,6 +79,17 @@ final readonly class WorkReadings
      */
     public function workWith(array $counted): array
     {
+        return array_replace_recursive(self::grouped($counted), $this->work());
+    }
+
+    /**
+     * The counts of the programs by group and name.
+     *
+     * @param  array<string, int>  $counted  what stands in Redis, by the fields of WorkCounts
+     * @return array<string, array<string, int|array<string, int>>>
+     */
+    public static function grouped(array $counted): array
+    {
         $work = [];
 
         foreach ($counted as $field => $count) {
@@ -91,7 +102,7 @@ final readonly class WorkReadings
             }
         }
 
-        return array_replace_recursive($work, $this->work());
+        return $work;
     }
 
     /**

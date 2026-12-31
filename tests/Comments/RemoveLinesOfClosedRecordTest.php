@@ -8,7 +8,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Tests\Support\SeedsArtifacts;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -38,7 +38,7 @@ final class RemoveLinesOfClosedRecordTest extends EngineTestCase
         $data = CreateCommentData::new('Too wide.', $record);
         $commentId = $this->dispatch(new CreateCommentCommand($data))->id;
         $kept = RecordReference::fromText($this->bookmarkRecord());
-        $this->dispatch(new MarkAndDockRecordCommand($chatId, new ImmediateDockable($kept, isWaiting: true)));
+        $this->dispatch(new MarkAndDockRecordCommand($chatId, new Dockable($kept, isWaiting: true)));
         $this->seedCommentsWithLines($commentId, $chatId, $otherChatId, $kept);
 
         $this->dispatch(new DeleteArtifactCommand($artifactId));

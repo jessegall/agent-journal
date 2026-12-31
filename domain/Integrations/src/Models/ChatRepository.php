@@ -97,20 +97,20 @@ final class ChatRepository extends RootModel
     ): self {
         $listed = self::query()->forChat($inboxId)->named($address)->option();
 
-        $again = $listed->map(self::listedAgain(...));
+        foreach ($listed as $line) {
+            return self::listedAgain($line);
+        }
 
-        return $again->getOrCall(static function () use ($inboxId, $actorId, $address, $projectId): self {
-            $repository = self::lineFor($inboxId, $actorId, $address->host, $address->owner);
+        $repository = self::lineFor($inboxId, $actorId, $address->host, $address->owner);
 
-            $repository->name = $address->name;
-            $repository->project_id = $projectId;
+        $repository->name = $address->name;
+        $repository->project_id = $projectId;
 
-            $repository->save();
+        $repository->save();
 
-            $repository->raise(new ChatRepositoryUpdated($repository->id, $repository->inbox_id));
+        $repository->raise(new ChatRepositoryUpdated($repository->id, $repository->inbox_id));
 
-            return $repository;
-        });
+        return $repository;
     }
 
     /**

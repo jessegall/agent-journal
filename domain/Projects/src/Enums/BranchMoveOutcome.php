@@ -55,6 +55,7 @@ enum BranchMoveOutcome: string
     public static function fromPrinted(string $printed): self
     {
         $line = Str::of($printed)->trim()->afterLast("\n")->toString();
+
         if (! Str::startsWith($line, 'move ')) {
             return self::Failed;
         }

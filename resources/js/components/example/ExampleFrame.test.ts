@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import type { VisitOptions } from "@inertiajs/core";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ExampleFrameData } from "@/generated/types/core";
+import { translate } from "@shared/translate";
 
 const { visit, open } = vi.hoisted(() => ({ visit: vi.fn(), open: vi.fn() }));
 
@@ -37,10 +38,10 @@ it("leaves the example before it opens the dialog that takes it over", async () 
 
     void options.onSuccess?.({} as never);
 
-    expect(open).toHaveBeenCalledWith(DIALOG, { title: "Use this" });
+    expect(open).toHaveBeenCalledWith(DIALOG, { title: translate("core.frontend.example.use") });
 });
 
-it("offers no Use this for an example that is only to look at, and always a way back", () => {
+it("offers no Use example for an example that is only to look at, and always a way back", () => {
     const view = frame(null);
 
     expect(view.find("[data-example-use]").exists()).toBe(false);

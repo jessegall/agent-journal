@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useHttp } from "@inertiajs/vue3";
-import { computed, onMounted, onUnmounted, watch } from "vue";
+import { computed, onMounted, onUnmounted, provide, watch } from "vue";
 import TextChanges from "@components/editor/TextChanges.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import ReadingArticle from "@components/reading/ReadingArticle.vue";
 import type {
+    EditorAddressData,
     EditorFieldsData,
     EditorTextData,
     EditorVersionData,
@@ -18,6 +19,7 @@ import { useRoomForChat } from "../../composables/useRoomForChat";
 import { seenPage } from "../../seenPage";
 import DeletedTools from "../../components/page/DeletedTools.vue";
 import GonePage from "../../components/page/GonePage.vue";
+import { panelCloseHrefKey } from "../../components/page/panelCloseHref";
 import PageCommentsPanel from "../../components/page/PageCommentsPanel.vue";
 import PageEditor from "../../components/page/PageEditor.vue";
 import PageHistoryPanel from "../../components/page/PageHistoryPanel.vue";
@@ -35,6 +37,7 @@ const props = defineProps<{
     recordComments: ReaderAdditionData;
     text?: EditorTextData;
     textFields?: EditorFieldsData;
+    textAddress?: EditorAddressData;
     versions?: EditorVersionData[];
 }>();
 
@@ -43,6 +46,11 @@ defineOptions({
 });
 
 // ----------[ Composables ]----------
+
+provide(
+    panelCloseHrefKey,
+    computed(() => props.pageState.href),
+);
 
 const reading = useHttp({});
 
@@ -88,8 +96,8 @@ function keepAsRead(): void {
     <template v-if="pageState.deletion && seenPage !== pageState.href">
         <GonePage :deletion="pageState.deletion" :book-href="pageState.bookHref" />
     </template>
-    <template v-else-if="pageState.panel === 'edit' && text && textFields">
-        <PageEditor :text="text" :text-fields="textFields" :article="article" />
+    <template v-else-if="pageState.panel === 'edit' && text && textFields && textAddress">
+        <PageEditor :text="text" :text-fields="textFields" :text-address="textAddress" :article="article" />
     </template>
     <template v-else>
         <ReadingArticle
@@ -109,14 +117,10 @@ function keepAsRead(): void {
             </template>
             <template v-if="pageState.panel" #aside>
                 <template v-if="pageState.panel === 'comments' && recordComments.textPart">
-                    <PageCommentsPanel :part="recordComments.textPart" :close-href="pageState.href" />
+                    <PageCommentsPanel :part="recordComments.textPart" />
                 </template>
                 <template v-else-if="versions">
-                    <PageHistoryPanel
-                        :versions="versions"
-                        :restore="text?.primaryAction ?? null"
-                        :close-href="pageState.href"
-                    />
+                    <PageHistoryPanel :versions="versions" :restore="text?.primaryAction ?? null" />
                 </template>
             </template>
         </ReadingArticle>

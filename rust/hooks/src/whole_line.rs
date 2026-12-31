@@ -6,7 +6,7 @@ use shell::{
     SegmentClassification, ShellLine, Span, Unresolved, Value, ValueType, Wrapping, shape_of,
 };
 
-use crate::changes::Changes;
+use crate::changes::{Changes, RunsOn};
 use crate::shell_line::TOKEN_TYPES;
 
 /// How the journal looks for the secrets in a line.
@@ -32,6 +32,8 @@ pub struct WholeLine {
     is_read_only: bool,
     /// Whether it changes a file that stays; also for one that cannot be taken apart.
     changes_files: bool,
+    /// The same for an agent in its own container, which may send its own program what it likes.
+    changes_files_in_container: bool,
     /// Whether it is one command, with nothing around it.
     is_single_command: bool,
     /// Whether it holds a secret.
@@ -150,7 +152,8 @@ impl WholeLine {
             actions: names_of(does.actions()),
             is_known: does.is_known(),
             is_read_only: rules.proves_reading(&line, &does, dialect),
-            changes_files: Changes::of(rules, &line, &does, learned) == Changes::Some,
+            changes_files: Changes::of(rules, &line, &does, learned, RunsOn::Machine) == Changes::Some,
+            changes_files_in_container: Changes::of(rules, &line, &does, learned, RunsOn::Container) == Changes::Some,
             is_single_command: ShellLine::is_single_command(line.source),
             has_tokens: TOKENS.has_tokens(&line),
             unfilled_tokens: TOKENS.unfilled_tokens_of(&line),

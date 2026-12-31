@@ -555,7 +555,7 @@ final class Conversation
             ->changeMessageHref($changeHref)
             ->mayWrite($mayWrite)
             ->unarchive(Option::when(
-                $mayWrite && $inbox->isArchived,
+                $mayWrite && $inbox->isArchived && $inbox->isListed(),
                 static fn (): PageActionData => ChatActionsData::archivingOf($inbox),
             ))
             ->build();

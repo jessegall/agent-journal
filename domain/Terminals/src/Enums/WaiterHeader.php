@@ -65,6 +65,12 @@ enum WaiterHeader: string
     case ProcessorTimes = 'Journal-Processor-Times';
 
     /**
+     * The agent runs behind the other programs of its machine: rests when it has no window and nothing of it runs, else
+     * busy.
+     */
+    case LowPriority = 'Journal-Low-Priority';
+
+    /**
      * All the memory in bytes and whether the machine is short of it, as total=<bytes>,short=<yes or no>.
      */
     case MachineMemory = 'Journal-Machine-Memory';
@@ -94,6 +100,16 @@ enum WaiterHeader: string
      * The answer has the program without a window end after its turn.
      */
     case Leave = 'Journal-Leave';
+
+    /**
+     * Whether the terminal of the waiter can start its program again: yes, or typing while something is typed there.
+     */
+    case Restarts = 'Journal-Restarts';
+
+    /**
+     * The answer has the terminal start its program again on another account, with the chat and a code that works once.
+     */
+    case ChangeAccount = 'Journal-Change-Account';
 
     /**
      * What the next turn of a program without a window runs on, as <model> <effort> <other models, split by commas>.

@@ -181,7 +181,22 @@ final readonly class RawReflectionScan extends CodeValidator
 
         $found = [];
 
-        foreach (NodeIndex::find($file->statements, self::isJudged(...)) as $node) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [
+                Node\Expr\New_::class,
+                Node\Expr\StaticCall::class,
+                Node\Expr\FuncCall::class,
+                Node\Expr\Instanceof_::class,
+                Node\Expr\MethodCall::class,
+                Node\Expr\NullsafeMethodCall::class,
+                Node\Param::class,
+                Node\FunctionLike::class,
+                Node\Stmt\Property::class,
+                Node\Stmt\Class_::class,
+            ],
+            self::isJudged(...),
+        ) as $node) {
             array_push($found, ...$this->findingsOf($node));
         }
 

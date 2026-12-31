@@ -1,17 +1,26 @@
-//! Reads one folder or one file of a project. It writes nothing, starts nothing, follows no link and gives nothing
-//! private.
+//! Reads one folder or one file of a project, or finds its files by name. It writes nothing, starts nothing, follows
+//! no link and gives nothing private.
 
 mod content;
+mod deadline;
+mod matching;
+mod names;
 mod picture;
 mod place;
 mod project;
 mod question;
+mod search;
 mod serving;
+mod text;
 
+pub use deadline::{ANSWER_LIMIT, within};
+pub use names::{NAMES_BYTES_MOST, NAMES_DEPTH_MOST, NAMES_ENTRIES_MOST, NAMES_SLICE};
 pub use place::Place;
 pub use project::{ENTRIES_MOST, Entry, EntryType, FileRead, Listed, PICTURE_BYTES_MOST, Project, TEXT_BYTES_MOST};
 pub use question::{Answer, QUESTION_BYTES_MOST, Question, answer};
+pub use search::{Found, NAMES_ROWS_MOST, NAMES_VERSION, NamedFile, QUERY_BYTES_MOST, Sought};
 pub use serving::serve;
+pub use text::{Matched, SoughtText, TEXT_FILES_SLICE, TEXT_QUERY_BYTES_MOST, TEXT_ROWS_MOST, TextMatch};
 
 use serde::Serialize;
 
@@ -33,4 +42,6 @@ pub enum Refusal {
     Binary,
     /// The disk refused.
     Unreadable,
+    /// This reader is older than the question.
+    NotAble,
 }

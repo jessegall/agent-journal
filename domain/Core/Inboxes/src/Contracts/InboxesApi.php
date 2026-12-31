@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ById;
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Paginated;
@@ -15,6 +16,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\Enums\InboxListing;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxFilters;
@@ -25,8 +27,8 @@ use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * What the inboxes offer other domains. Reading what a message says, as an actor, opens it for that actor; reading its
@@ -66,6 +68,16 @@ interface InboxesApi extends ResourceApi
      * @return InboxContract
      */
     public function createFor(Actor $owner, string $label, Actor|array ...$members): InboxContract;
+
+    /**
+     * Keeps a chat out of the lists or puts it back; refused unless the chat is of that extension or is new.
+     *
+     * @param  string  $inboxId
+     * @param  class-string<Domain>  $extensionDomain  a domain of the extension that asks
+     * @param  InboxListing  $listing
+     * @return void
+     */
+    public function changeListing(string $inboxId, string $extensionDomain, InboxListing $listing): void;
 
     /**
      * Gives the inbox another label, unless it got one since the revision expected.
@@ -173,6 +185,11 @@ interface InboxesApi extends ResourceApi
         Option $key = new None(),
         Option $writtenForActorId = new None(),
     ): void;
+
+    /**
+     * Stores a file of the acting actor in the inbox.
+     */
+    public function keepUpload(string $inboxId, UploadedFile $file): UploadContract;
 
     /**
      * Adds the actor to the inbox as a member with full access.

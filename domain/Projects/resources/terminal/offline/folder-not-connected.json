@@ -1,17 +1,17 @@
 {
     "key": "folder-not-connected",
-    "title": "Folder not connected",
+    "title": "Folder not linked",
     "sections": [
         {
             "type": "header",
-            "title": "Folder not connected",
+            "title": "Folder not linked",
             "line": "{state.folder}",
             "isDone": false
         },
         {
             "type": "text",
             "lines": [
-                "Open its project on your journal's Projects page and choose Link folder.",
+                "In the journal, open the project and choose Link folder.",
                 "Paste the command here"
             ],
             "look": "lead"
@@ -224,5 +224,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

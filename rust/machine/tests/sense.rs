@@ -170,9 +170,8 @@ fn a_mac_is_in_a_call_while_sound_comes_in_or_a_camera_runs() {
 #[test]
 fn linux_is_in_a_call_while_a_source_of_pipewire_runs() {
     let capture = |objects: &str| linux(&[("pw-dump", objects)]).capture.look();
-    let node = |class: &str, state: &str| {
-        format!(r#"[{{"info":{{"state":"{state}","props":{{"media.class":"{class}"}}}}}}]"#)
-    };
+    let node =
+        |class: &str, state: &str| format!(r#"[{{"info":{{"state":"{state}","props":{{"media.class":"{class}"}}}}}}]"#);
 
     assert_eq!(capture(&node("Audio/Source", "running")), Found::Busy);
     assert_eq!(capture(&node("Video/Source", "running")), Found::Busy);
@@ -257,6 +256,28 @@ fn linux_reads_what_is_available_the_limit_of_its_container_and_the_pressure() {
     assert_eq!(memory(), (Found::Free, Some(8 * GIGABYTE)));
 }
 
+#[test]
+fn a_linux_without_a_mains_supply_is_on_battery_while_its_own_battery_runs_down() {
+    let root = Root::new("linux-power");
+    let power = || of(&Made::new(&[]), &setup(false, &root.0)).power.look();
+
+    root.write("sys/class/power_supply/mouse/type", "Battery\n");
+    root.write("sys/class/power_supply/mouse/scope", "Device\n");
+    root.write("sys/class/power_supply/mouse/status", "Discharging\n");
+    assert_eq!(power(), Found::Free);
+
+    root.write("sys/class/power_supply/BAT0/type", "Battery\n");
+    root.write("sys/class/power_supply/BAT0/status", "Charging\n");
+    assert_eq!(power(), Found::Free);
+
+    root.write("sys/class/power_supply/BAT0/status", "Discharging\n");
+    assert_eq!(power(), Found::Busy);
+
+    root.write("sys/class/power_supply/AC/type", "Mains\n");
+    root.write("sys/class/power_supply/AC/online", "1\n");
+    assert_eq!(power(), Found::Free);
+}
+
 /// A Docker that answers one request with this.
 fn docker(socket: &Path, answer: &'static str) {
     let listener = UnixListener::bind(socket).unwrap();
@@ -264,7 +285,7 @@ fn docker(socket: &Path, answer: &'static str) {
     thread::spawn(move || {
         let (mut stream, _) = listener.accept().unwrap();
 
-        stream.read(&mut [0; 1024]).unwrap();
+        assert!(stream.read(&mut [0; 1024]).unwrap() > 0);
         stream.write_all(answer.as_bytes()).unwrap();
     });
 }

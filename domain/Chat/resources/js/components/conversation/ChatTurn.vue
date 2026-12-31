@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import IconText from "@components/text/IconText.vue";
 import TypeCase from "@components/tabs/TypeCase.vue";
 import { pageComponent } from "@layouts/pageComponents";
-import { translate } from "@shared/translate";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import ChatBubble from "../display/ChatBubble.vue";
 import RecordCard from "../display/RecordCard.vue";
@@ -13,6 +11,7 @@ import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
 import HeldMessageLine from "./HeldMessageLine.vue";
+import WaitingLine from "./WaitingLine.vue";
 import type {
     ChatCardEntryData,
     ChatHeldMessageData,
@@ -61,7 +60,6 @@ const emit = defineEmits<{
     toggleCard: [entryId: string];
 }>();
 
-const WAITING = translate("chat.frontend.connection.waiting");
 const NO_CHILD_STATES: StartedAgentStateData[] = [];
 
 const NO_PLACES: CardPlaces = {
@@ -127,7 +125,12 @@ function momentsOf(entries: ChatMomentEntryData[]) {
         </template>
         <template #mark="{ item }">
             <template v-if="item.isBoundary">
-                <ChatBoundary :text="item.text" :data-context-menu="item.contextMenu?.mark" />
+                <ChatBoundary
+                    :text="item.text"
+                    :is-running="item.isRunning"
+                    :icon="item.icon"
+                    :data-context-menu="item.contextMenu?.mark"
+                />
             </template>
             <template v-else-if="turn.marks.length > 1">
                 <ChatMarkGroup :marks="alike(item)" @open="emit('openMark', $event.id)" />
@@ -154,14 +157,7 @@ function momentsOf(entries: ChatMomentEntryData[]) {
                         @edit="emit('edit', item)"
                         @react="emit('react', item, $event)"
                     />
-                    <template v-if="waitsElsewhere(item) || item.delivery.state === 'waiting'">
-                        <IconText
-                            icon="clock"
-                            :text="waitsElsewhere(item) ? WAITING : item.delivery.label"
-                            class="text-badge text-text-3"
-                            data-chat-waiting
-                        />
-                    </template>
+                    <WaitingLine :delivery="item.delivery" :is-waiting-elsewhere="waitsElsewhere(item)" />
                 </div>
             </template>
             <template v-else>

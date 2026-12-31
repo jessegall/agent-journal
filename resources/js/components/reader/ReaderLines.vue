@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { dateTime, timeAgo } from "@shared/format";
 import PageActionButton from "@components/button/PageActionButton.vue";
+import ListItemFacts from "@components/list/ListItemFacts.vue";
 import ReaderLineText from "@components/reader/ReaderLineText.vue";
 import UsageBar from "@components/feedback/UsageBar.vue";
 import type { ReaderLineData } from "@/generated/types/core";
@@ -10,7 +11,8 @@ import { useShownPaths } from "@shared/shownPath";
 /**
  * The lines of a reader's section, one under the other: each its text with a line under it, and at its right end a
  * value, such as a time or a number, cut short past half the line, and its action, such as Restore; a line about
- * something that fills up has a bar of how full it is, and a line about a record is a link to it, whole.
+ * something that fills up has a bar of how full it is, a line about a record is a link to it, whole, and a line with
+ * facts, such as a task's, shows them under its text.
  */
 
 // ----------[ Setup ]----------
@@ -40,6 +42,15 @@ const { shown } = useShownPaths();
                             class="text-small whitespace-pre-line text-text-3"
                             data-line-under
                             v-text="shown(line.line)"
+                        />
+                    </template>
+                    <template v-if="line.facts">
+                        <ListItemFacts
+                            class="mt-1 text-small text-text-3"
+                            :facts="line.facts"
+                            shows-priority
+                            shows-details
+                            draws-priority
                         />
                     </template>
                     <template v-if="line.time">

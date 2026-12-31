@@ -28,8 +28,6 @@ function bar(status: UpdateBarData["status"]): UpdateBarData {
         action: null,
         reloadLabel: "Reload",
         closeLabel: "Hide",
-        heartbeatAt: null,
-        silentLabel: null,
     };
 }
 

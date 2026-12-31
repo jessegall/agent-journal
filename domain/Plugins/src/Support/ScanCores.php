@@ -17,10 +17,14 @@ final readonly class ScanCores
     public function __construct(private ProcessQueue $queue, private MachineShares $shares) {}
 
     /**
-     * Two where the machine has them to spare, else one.
+     * Half the processors when the scan can give way, otherwise the earlier limit.
      */
-    public function now(): int
+    public function now(bool $canGiveWay): int
     {
+        if ($canGiveWay) {
+            return $this->shares->coresPerContainer()->getOrElse(1);
+        }
+
         if (! $this->queue->hasRoomToSpare()) {
             return 1;
         }

@@ -114,6 +114,27 @@ final class ContextReportTest extends EngineTestCase
         $this->assertSame([50, 80, 90], $reminders);
     }
 
+    public function test_an_agent_that_goes_on_without_its_terminal_reports_its_own_context(): void
+    {
+        $this->folder = sys_get_temp_dir().'/context-report-'.Str::random(8);
+
+        File::ensureDirectoryExists($this->folder);
+
+        $inTerminal = $this->payloadOf(Claude\TerminalDriver::class, intdiv(self::SIZE * 37, 100));
+
+        // What the terminal kept stays behind, as the session goes on without a window.
+        File::put("{$this->folder}/headless", '');
+
+        $withoutWindow = $this->payloadOf(Claude\RelayDriver::class, intdiv(self::SIZE * 94, 100));
+
+        File::deleteDirectory($this->folder);
+
+        $this->assertSame(37, $inTerminal['journal_context_percent']);
+        $this->assertArrayNotHasKey('journal_context_percent', $withoutWindow);
+        $this->assertSame(intdiv(self::SIZE * 94, 100), $withoutWindow['journal_context_tokens']);
+        $this->assertSame(self::SIZE, $withoutWindow['journal_context_window']);
+    }
+
     #[TestWith([Codex\TerminalDriver::class, 'gpt-6.2-sol'])]
     #[TestWith([Claude\TerminalDriver::class, 'claude-sonnet-5-6'])]
     public function test_the_hook_names_the_model_that_did_the_newest_work(string $driver, string $model): void
@@ -133,6 +154,69 @@ final class ContextReportTest extends EngineTestCase
         File::deleteDirectory($this->folder);
 
         $this->assertSame($model, $payload['journal_answering_model']);
+    }
+
+    #[TestWith([Claude\TerminalDriver::class, true])]
+    #[TestWith([Claude\TerminalDriver::class, false])]
+    #[TestWith([Codex\TerminalDriver::class, true])]
+    #[TestWith([Codex\TerminalDriver::class, false])]
+    public function test_the_hook_says_whether_a_person_interrupted_the_last_turn(string $driver, bool $interrupted): void
+    {
+        $this->folder = sys_get_temp_dir().'/context-report-'.Str::random(8);
+
+        File::ensureDirectoryExists($this->folder);
+
+        $provider = new ($driver::provider())();
+        $isClaude = $provider instanceof Claude\ClaudeAccountProvider;
+        $record = $isClaude ? self::claudeEnd($interrupted) : self::codexEnd($interrupted);
+
+        File::put("{$this->folder}/transcript.jsonl", $record);
+
+        $payload = $this->relayed("{$provider->files()->resourceFolder()}/context-usage.jq", $provider->key(), 0);
+
+        File::deleteDirectory($this->folder);
+
+        $this->assertSame($interrupted ? 'yes' : 'no', $payload['journal_interrupted']);
+    }
+
+    /**
+     * Claude's transcript of a turn that a person interrupted and then left, or that was still at work.
+     */
+    private static function claudeEnd(bool $interrupted): string
+    {
+        $words = static fn (string $type, string $text): array => [
+            'type' => $type,
+            'message' => ['content' => [['type' => 'text', 'text' => $text]]],
+        ];
+
+        $lines = [$words('user', 'Build it.'), $words('assistant', 'Building.')];
+
+        if ($interrupted) {
+            $lines[] = $words('user', '[Request interrupted by user]');
+            $lines[] = [
+                'type' => 'user',
+                'message' => ['content' => '<command-name>/exit</command-name>'],
+            ];
+        }
+
+        $encoded = array_map(static fn (array $line): string => json_encode($line, JSON_THROW_ON_ERROR), $lines);
+
+        return implode("\n", $encoded)."\n";
+    }
+
+    /**
+     * Codex's rollout of a turn that a person interrupted, or that was still at work.
+     */
+    private static function codexEnd(bool $interrupted): string
+    {
+        $types = $interrupted ? ['task_started', 'turn_aborted'] : ['turn_aborted', 'task_started'];
+
+        $lines = array_map(static fn (string $type): string => json_encode([
+            'type' => 'event_msg',
+            'payload' => ['type' => $type],
+        ], JSON_THROW_ON_ERROR), $types);
+
+        return implode("\n", $lines)."\n";
     }
 
     /**
@@ -317,6 +401,7 @@ final class ContextReportTest extends EngineTestCase
         return [
             'CLAUDE_CONFIG_DIR' => $this->folder,
             'JOURNAL_CONTEXT_FOLDER' => "{$this->folder}/context",
+            'JOURNAL_SESSION_FILE' => "{$this->folder}/session",
         ];
     }
 

@@ -17,12 +17,16 @@ final readonly class FailArtifactReleaseHandler extends CommandHandler
      */
     public function handle(FailArtifactReleaseCommand $command): void
     {
-        foreach (ArtifactRelease::findById($command->releaseId) as $release) {
-            if ($release->isPreparing()) {
-                $artifact = Artifact::query()->findOrFail($release->artifact_id);
+        $waiting = ArtifactRelease::findById($command->releaseId)
+            ->filter(static fn (ArtifactRelease $release): bool => $release->isPreparing());
 
-                $release->fail($artifact, $command->fault);
-            }
+        if ($waiting->isEmpty()) {
+            return;
         }
+
+        $release = $waiting->get();
+        $artifact = Artifact::query()->findOrFail($release->artifact_id);
+
+        $release->fail($artifact, $command->fault);
     }
 }

@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Deserializer, Serialize};
 
-use crate::changes::{Changes, is_temporary};
+use crate::changes::{Changes, RunsOn, is_temporary_on};
 use crate::hook::Event;
 use crate::places::folded;
 use crate::reach::{MOST_PATCH_FILES, Reach, Unchecked, files_of};
@@ -84,6 +84,9 @@ struct Rule {
     /// The only commands a line may run, each as its program and first words.
     #[serde(default, rename = "allowedCommands")]
     allowed_commands: Vec<String>,
+    /// Whether the agent works in its own container, for a rule about an agent that only reads.
+    #[serde(default, rename = "isContained")]
+    is_contained: bool,
 }
 
 /// What the agent reads for each fault of a line; a fault without a text refuses nothing.
@@ -481,8 +484,8 @@ impl Rule {
             }
             Effect::OnlyReads => {
                 let changes_files = match tool.sort {
-                    ToolType::Write => writes_lasting_file(tool),
-                    _ => findings.line?.changes == Changes::Some,
+                    ToolType::Write => writes_lasting_file(tool, self.runs_on()),
+                    _ => findings.line?.changes_on(self.runs_on()) == Changes::Some,
                 };
 
                 if changes_files {
@@ -510,6 +513,11 @@ impl Rule {
         }
 
         Some(())
+    }
+
+    /// Where the agent the rule is about runs.
+    const fn runs_on(&self) -> RunsOn {
+        if self.is_contained { RunsOn::Container } else { RunsOn::Machine }
     }
 
     /// The shared refusal with the name of the tool filled in.
@@ -639,10 +647,10 @@ fn shortened(path: &str) -> String {
 }
 
 /// Whether a tool that writes changes a file that stays; also when it does not say which.
-fn writes_lasting_file(tool: &ToolUse) -> bool {
+fn writes_lasting_file(tool: &ToolUse, runs_on: RunsOn) -> bool {
     let files = tool.target_files.as_deref().unwrap_or_default();
 
-    files.is_empty() || !files.iter().all(|file| is_temporary(file))
+    files.is_empty() || !files.iter().all(|file| is_temporary_on(file, runs_on))
 }
 
 /// The paths a tool writes, those of a patch included; none when it writes and does not say which.

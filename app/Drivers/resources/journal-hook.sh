@@ -82,6 +82,9 @@ PANIC_SECONDS=2
 # How many seconds a hook waits for a journal that is starting, such as after an update.
 START_SECONDS=${JOURNAL_START_SECONDS:-40}
 
+# How many seconds one of the journal's own tools waits, as a driver that calls a journal that is gone drops its tools.
+TOOL_START_SECONDS=${JOURNAL_START_SECONDS:-300}
+
 # The most seconds a hook asks the journal, however often it tries. A driver gives a hook 600, and lets the tool run when
 # the hook did not end by then: also a tool the journal would have refused.
 HOOK_SECONDS=${JOURNAL_HOOK_SECONDS:-540}
@@ -106,6 +109,12 @@ main() {
         cat > /dev/null
         exit 0
     fi
+    case "$hook_type" in
+        PreCompact | PostCompact)
+            send_compaction "$protocol" "$hook_type"
+            exit 0
+            ;;
+    esac
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
     load_driver_facts
     read_hook "$hook_type" || exit 1
@@ -115,6 +124,7 @@ main() {
         exit 0
     fi
     forget_question
+    [ "$hook_type" != PreToolUse ] || await_longer_for_journal_tools
     if follow_panic "$hook_type"; then
         IN_PANIC=yes
         START_SECONDS=0
@@ -127,6 +137,25 @@ main() {
         exit 0
     fi
     answer_hook "$protocol" "$hook_type" "$limit" "$failure" "$blocking"
+}
+
+# Gives a tool of the journal the longer wait, as Claude Code drops all of them after a few calls that fail to connect.
+await_longer_for_journal_tools() {
+    case "$HOOK_TOOL" in mcp__journal__*) START_SECONDS=$TOOL_START_SECONDS ;; esac
+}
+
+# Sends the hook of a compaction as it came, and does not wait for the journal: send_compaction <protocol> <type>
+# Nothing is printed, as a driver puts what this hook prints into its instructions for the summary. The hook is read
+# here: what a driver gives can be a socket, which Linux never lets a program open again by its name.
+send_compaction() {
+    local origin payload=
+    origin=$(read_origin) || return 0
+    IFS= read -r payload || [ -n "$payload" ] || return 0
+    send_signed "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --header 'Content-Type: application/json' \
+        --header "Journal-Hook-Event: $2" --data-binary @/dev/fd/3 --output /dev/null "$origin/hooks/$1" \
+        < /dev/null > /dev/null 2>&1 3<<EOF &
+$payload
+EOF
 }
 
 # Sends a hook that nobody waits for, in half a minute at most: relay_afterwards <protocol> <type>
@@ -244,7 +273,7 @@ is_nested() {
 # Whether the journal does nothing with the hook. A driver that reads its hooks only at its start names these all the same,
 # so that a later version of this script can use them in a terminal that runs.
 is_unused() {
-    case "$1" in PermissionRequest | PreCompact | PostCompact | Interrupt) return 0 ;; esac
+    case "$1" in PermissionRequest | Interrupt) return 0 ;; esac
     return 1
 }
 
@@ -360,34 +389,49 @@ follow_files() {
     esac
 }
 
-# Keeps the named files up to one byte more than can be shown. Claude already reports files in its starting repository:
-#   keep_files <protocol>
+# Keeps the named files up to one byte more than can be shown, with one program for all of them: head writes the name
+# above each when there are more. Claude already reports files in its starting repository: keep_files <protocol>
 keep_files() {
-    local kept='' path number=0
+    local kept path names='' number=0 place=0
+    set -- "$1"
     while IFS= read -r path; do
         if [ "$1" = claude ]; then
             crosses_repository "$HOOK_FOLDER" "${path%/*}" || continue
         fi
 
-        if [ -z "$kept" ]; then
-            kept=$(name_kept) && (umask 077 && mkdir -p "$kept") || return 1
-            : > "$kept/names"
-        fi
-
-        printf '%s\n' "$path" >> "$kept/names"
+        names=$names$path$NEWLINE
         number=$((number + 1))
-        [ ! -f "$path" ] || [ -L "$path" ] || head -c 1048577 < "$path" > "$kept/$number" 2> /dev/null || :
+        [ -f "$path" ] && [ ! -L "$path" ] || continue
+        place=$number
+        set -- "$@" "$path"
     done <<EOF
 $REPLY_FOLLOWS
 EOF
+    [ -n "$names" ] || return 0
+    kept=$(name_kept) && make_kept_folder || return 1
+    shift
+    umask 077
+    printf '%s' "$names" > "$kept.names"
+    case "$#" in
+        0) ;;
+        1) head -c 1048577 < "$1" > "$kept.$place" 2> /dev/null || : ;;
+        *) head -c 1048577 "$@" > "$kept.before" 2> /dev/null || : ;;
+    esac
+}
+
+# The folder of all that is kept stays, so mostly it is there already.
+make_kept_folder() {
+    local folder
+    folder=$(print_kept_folder)
+    [ -d "$folder" ] || (umask 077 && mkdir -p "$folder")
 }
 
 # A new file had no text before, so naming it is enough for its lines to be reported.
 keep_unlined() {
     local kept
     [ -n "$HOOK_UNLINED" ] || return 0
-    kept=$(name_kept) && (umask 077 && mkdir -p "$kept") || return 1
-    printf '%s\n' "$HOOK_UNLINED" >> "$kept/names"
+    kept=$(name_kept) && make_kept_folder || return 1
+    (umask 077 && printf '%s\n' "$HOOK_UNLINED" >> "$kept.names")
 }
 
 # Whether a named destination is in a repository distinct from where the line started.
@@ -409,26 +453,45 @@ crosses_repository() {
     [ -n "$repository" ] && [ "$repository" != "$start" ]
 }
 
-# In the background goes the command alone: a whole line there would keep the hook's output open until it ends, and a
-# driver throws an answer away whose output does not close. The name of the folder changes, so it stays when the turn ends.
+# Behind the answer, what was kept goes in a folder of its own, which the script removes. Nothing there keeps the output
+# of the hook open, as a driver throws an answer away whose output does not close. The mark says that the line ended, so
+# it stays when the turn ends. An older client leaves a whole folder, which is taken as it is.
 report_files() {
-    local kept script=/usr/local/bin/journal-file-report
-    [ -d "$(print_kept_folder)" ] && kept=$(name_kept) && [ -d "$kept" ] || return 0
+    local kept ended file script=/usr/local/bin/journal-file-report
+    [ -d "$(print_kept_folder)" ] && kept=$(name_kept) || return 0
+    [ -f "$kept.names" ] || [ -d "$kept" ] || return 0
     [ -z "${JOURNAL_SERVER_FOLDER:-}" ] || script=${JOURNAL_BUNDLE:-}/journal-file-report.sh
-    [ -f "$script" ] && mv "$kept" "${kept%/*}/ended-${kept##*/}" || return 0
-    nohup sh "$script" "${kept%/*}/ended-${kept##*/}" "$HOOK_CALL" "$HOOK_FOLDER" > /dev/null 2>&1 &
+    [ -f "$script" ] || return 0
+    ended=${kept%/*}/ended-${kept##*/}
+    : > "$kept.ended"
+    (
+        trap '' HUP
+        umask 077
+        if [ -d "$kept" ]; then mv "$kept" "$ended"; else mkdir "$ended"; fi
+        for file in "$kept".*; do
+            [ "$file" = "$kept.ended" ] || mv "$file" "$ended/${file##*.}"
+        done
+        rm -f -- "$kept.ended"
+        exec sh "$script" "$ended" "$HOOK_CALL" "$HOOK_FOLDER"
+    ) > /dev/null 2>&1 < /dev/null &
 }
 
 # A tool the user refused or interrupted never ends, so what was kept for it goes with the turn of its agent.
 forget_files() {
     local kept
+    set --
     for kept in "$(print_kept_folder)/$HOOK_SESSION.${HOOK_AGENT:-main}".*; do
-        [ ! -d "$kept" ] || rm -rf -- "${kept:?}"
+        if [ -d "$kept" ]; then
+            [ -e "$kept.ended" ] || set -- "$@" "$kept"
+        elif [ -f "$kept" ]; then
+            [ -e "${kept%.*}.ended" ] || set -- "$@" "$kept"
+        fi
     done
+    [ "$#" -eq 0 ] || rm -rf -- "$@"
 }
 
-# The folder of the call. An agent the driver runs by itself has the session of the agent that started it, so its own id
-# stands in the name too. It fails for a call without a name of its own.
+# The name of what is kept for the call. An agent the driver runs by itself has the session of the agent that started
+# it, so its own id stands in the name too. It fails for a call without a name of its own.
 name_kept() {
     case "$HOOK_CALL" in '' | *[!0-9A-Za-z_-]*) return 1 ;; esac
     case "$HOOK_SESSION$HOOK_AGENT" in *[!0-9A-Za-z_-]*) return 1 ;; esac

@@ -14,6 +14,7 @@ use App\Engine\Records\Dto\OwnerFacts;
 use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Contracts\PrivateRecord;
+use App\Engine\Search\Contracts\SearchLimitedRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Dto\SearchQuery;
 use Illuminate\Container\Container;
@@ -170,6 +171,15 @@ final readonly class ModelSearch
             $permissions = Container::getInstance()->make(UserPermissions::class);
 
             $query->viewer->forAll($permissions->limitToViewer($private, $this->model, ?));
+        }
+
+        if (is_a($this->model, SearchLimitedRecord::class, true)) {
+            /**
+             * @var ModelQuery<SearchLimitedRecord&TModel> $limited
+             */
+            $limited = $found;
+
+            $query->viewer->forAll($this->model::limitSearch($limited, ?));
         }
 
         foreach ($query->viewer as $viewer) {

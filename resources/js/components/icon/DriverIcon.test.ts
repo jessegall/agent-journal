@@ -18,4 +18,13 @@ describe("DriverIcon", () => {
         expect(masked.get("span").attributes("style")).toContain("/codex.svg");
         expect(none.find("svg").exists()).toBe(true);
     });
+
+    it("draws a coloured mark in the text colour when requested", () => {
+        const icon = mount(DriverIcon, {
+            props: { mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true }, isMonochrome: true },
+        });
+
+        expect(icon.find("img").exists()).toBe(false);
+        expect(icon.get("span").attributes("style")).toContain("/claude.svg");
+    });
 });

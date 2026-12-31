@@ -15,6 +15,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProgramTextsData extends JournalData
 {
     public function __construct(
+        public readonly string $askAttended,
+        public readonly string $askByItself,
         public readonly string $askLogin,
         public readonly string $otherJournal,
         public readonly string $invalid,

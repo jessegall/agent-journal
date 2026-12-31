@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { shallowRef, useTemplateRef, watch } from "vue";
-import type { IconName } from "@components/icon/Icon.vue";
 import { overlayTarget } from "@shared/overlayLayer";
 import { useMediaMatch } from "@shared/useMediaMatch";
 import { boxOfWords, WORDS_GAP } from "@shared/wordsBox";
-import ChosenWordsButton from "./ChosenWordsButton.vue";
 
 /**
  * What to do with the words someone chose in a text, in one bar under the end of them. On a touch screen it stands at the
@@ -17,16 +15,6 @@ import ChosenWordsButton from "./ChosenWordsButton.vue";
 const props = defineProps<{
     chosen: Range | null;
     frame: HTMLElement | null;
-    icon: IconName;
-    label: string;
-}>();
-
-defineOptions({
-    inheritAttrs: false,
-});
-
-const emit = defineEmits<{
-    choose: [];
 }>();
 
 const TOUCH_SCREEN = "(pointer: coarse)";
@@ -66,7 +54,7 @@ function placeUnder(chosen: Range | null): void {
         <template v-if="chosen">
             <div
                 ref="bar"
-                class="z-(--z-comment) flex gap-0.5 rounded-[10px] border border-border-2 bg-raised p-1 shadow-pop"
+                class="z-(--z-comment) flex gap-0.5 font-sans rounded-[10px] border border-border-2 bg-raised p-1 shadow-pop"
                 :class="
                     isTouch
                         ? 'fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] flex-col'
@@ -74,8 +62,7 @@ function placeUnder(chosen: Range | null): void {
                 "
                 :style="isTouch ? undefined : place"
             >
-                <ChosenWordsButton v-bind="$attrs" :icon="icon" :label="label" @choose="emit('choose')" />
-                <slot name="after" />
+                <slot />
             </div>
         </template>
     </Teleport>

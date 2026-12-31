@@ -160,9 +160,15 @@ final class ToolkitAttempt extends ChildModel
 
     /**
      * Ends the attempt without a result, as its worker stopped; the checks it made stay.
+     *
+     * @param  Option<string>  $reason  what a user reads of it, when the build does not go on
      */
-    public function interrupt(): void
+    public function interrupt(Option $reason = new None()): void
     {
+        foreach ($reason as $text) {
+            $this->tail = $text;
+        }
+
         $this->status = BuildStatus::Interrupted;
         $this->ended_at = now();
 

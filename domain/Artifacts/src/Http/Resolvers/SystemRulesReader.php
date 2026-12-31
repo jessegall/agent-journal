@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Command;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -20,6 +21,7 @@ use Domain\Artifacts\Http\Data\SystemChangesData;
 use Domain\Artifacts\Http\Data\SystemColourChangeData;
 use Domain\Artifacts\Http\Data\SystemFactData;
 use Domain\Artifacts\Http\Data\SystemRulesData;
+use Domain\Artifacts\Http\Data\SystemStandingData;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Support\SystemCatalog;
 use Domain\Artifacts\Support\SystemStandings;
@@ -37,26 +39,34 @@ final readonly class SystemRulesReader
     ) {}
 
     /**
-     * @param  Artifact  $system
-     * @param  Actor  $person
-     * @return SystemRulesData
+     * The rules of the newest version of the system.
      */
-    public function rulesOf(Artifact $system, Actor $person): SystemRulesData
+    public function rulesOf(Artifact $system): SystemRulesData
     {
         $sheet = $this->catalog->of($system, $system->version);
+
+        return SystemRulesData::from([
+            'html' => $sheet->rulesHtml,
+            'outline' => $sheet->outline,
+        ]);
+    }
+
+    /**
+     * Where the person stands, with what changed since the version approved.
+     */
+    public function standingOf(Artifact $system, Actor $person): SystemStandingData
+    {
         $standing = $this->standings->of($system, $person);
         $base = $this->baseOf($standing);
         $changes = Option::when($base > 0, fn (): SystemChangesData => $this->changesOf($system, $base));
 
-        return new SystemRulesData(
-            $this->stateOf($standing),
-            $this->noticeOf($standing),
-            $this->actionOf($system, $standing),
-            $standing->asks(),
-            $sheet->rulesHtml,
-            $sheet->outline,
-            $changes,
-        );
+        return SystemStandingData::from([
+            'state' => $this->stateOf($standing),
+            'notice' => $this->noticeOf($standing),
+            'action' => $this->actionOf($system, $standing),
+            'asks' => $standing->asks(),
+            'changes' => $changes,
+        ]);
     }
 
     /**
@@ -70,7 +80,7 @@ final readonly class SystemRulesReader
 
         $approved = $standing->approvedVersion();
 
-        if ($standing->waitsForYes() && $approved < $standing->version) {
+        if ($standing->isWaitingForYes() && $approved < $standing->version) {
             return $approved;
         }
 
@@ -110,7 +120,7 @@ final readonly class SystemRulesReader
             return new Some(__('artifacts.system.you_use', ['version' => $standing->versionBehind()]));
         }
 
-        return Option::when($standing->waitsForYes(), static fn (): string => __('artifacts.system.not_given'));
+        return Option::when($standing->isWaitingForYes(), static fn (): string => __('artifacts.system.not_given'));
     }
 
     /**
@@ -123,20 +133,34 @@ final readonly class SystemRulesReader
     private function actionOf(Artifact $system, SystemStanding $standing): Option
     {
         if ($standing->versionBehind() > 0) {
-            return new Some(new SystemActionData(
-                __('artifacts.system.use_version', ['version' => $system->version]),
-                ReaderActionAddress::of(UseDesignSystemVersionCommand::class, $system->id),
-                $system->version,
-                new None(),
-            ));
+            $label = __('artifacts.system.use_version', ['version' => $system->version]);
+
+            return new Some($this->action($system, $label, UseDesignSystemVersionCommand::class));
         }
 
-        return Option::when($standing->waitsForYes(), static fn (): SystemActionData => new SystemActionData(
+        return Option::when($standing->isWaitingForYes(), fn (): SystemActionData => $this->action(
+            $system,
             __('artifacts.system.use_rules'),
-            ReaderActionAddress::of(ApproveDesignSystemRulesCommand::class, $system->id),
-            $system->version,
-            new None(),
+            ApproveDesignSystemRulesCommand::class,
         ));
+    }
+
+    /**
+     * The press with this label that runs the command for the newest version.
+     *
+     * @param  Artifact  $system
+     * @param  string  $label
+     * @param  class-string<Command>  $command
+     * @return SystemActionData
+     */
+    private function action(Artifact $system, string $label, string $command): SystemActionData
+    {
+        return SystemActionData::from([
+            'label' => $label,
+            'href' => ReaderActionAddress::of($command, $system->id),
+            'version' => $system->version,
+            'note' => new None(),
+        ]);
     }
 
     /**
@@ -152,14 +176,14 @@ final readonly class SystemRulesReader
         $colours = $this->colourChanges($before, $after);
         $components = $this->componentChanges($before->components, $after->components);
 
-        return new SystemChangesData(
-            __('artifacts.system.changes_in', ['version' => $system->version]),
-            trans_choice('artifacts.system.lines', $changed, ['count' => $changed]),
-            $changed + count($colours) + count($components),
-            $colours,
-            $components,
-            $lines,
-        );
+        return SystemChangesData::from([
+            'title' => __('artifacts.system.changes_in', ['version' => $system->version]),
+            'summary' => trans_choice('artifacts.system.lines', $changed, ['count' => $changed]),
+            'count' => $changed + count($colours) + count($components),
+            'colours' => $colours,
+            'components' => $components,
+            'lines' => $lines,
+        ]);
     }
 
     /**
@@ -184,7 +208,11 @@ final readonly class SystemRulesReader
             $was = $earlier[$colour->name] ?? $now;
 
             if ($was !== $now) {
-                $changes[] = new SystemColourChangeData($colour->name, $was, $now);
+                $changes[] = SystemColourChangeData::from([
+                    'name' => $colour->name,
+                    'before' => $was,
+                    'after' => $now,
+                ]);
             }
         }
 
@@ -206,16 +234,14 @@ final readonly class SystemRulesReader
             $earlier = $before[$name] ?? null;
 
             if ($earlier === null) {
-                $changes[] = new SystemFactData((string) $name, new Some((string) __('artifacts.system.added')), true);
+                $changes[] = SystemFactData::good((string) $name, __('artifacts.system.added'));
             } elseif ($earlier->digest !== $component->digest) {
-                $value = new Some((string) __('artifacts.system.component_changed'));
-
-                $changes[] = new SystemFactData((string) $name, $value, false);
+                $changes[] = SystemFactData::plain((string) $name, __('artifacts.system.component_changed'));
             }
         }
 
         foreach (array_diff_key($before, $after) as $name => $component) {
-            $changes[] = new SystemFactData((string) $name, new Some((string) __('artifacts.system.removed')), false);
+            $changes[] = SystemFactData::plain((string) $name, __('artifacts.system.removed'));
         }
 
         return $changes;

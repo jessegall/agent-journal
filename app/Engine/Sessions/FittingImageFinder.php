@@ -70,6 +70,7 @@ final readonly class FittingImageFinder
     {
         $contract = $this->describer->contractOf($provider);
         $found = $this->docker->inspectImage($digest);
+
         $labelled = $found->flatMap(
             static fn (ImageInspection $image): Option => $image->label(ProviderImageDescriber::CONTRACT_LABEL),
         );
@@ -79,6 +80,7 @@ final readonly class FittingImageFinder
         }
 
         $machine = $this->docker->imageMachine();
+
         $receipt = DriverImageData::from([
             'providerDigest' => $digest,
             'machine' => $machine->id,

@@ -36,7 +36,7 @@ final readonly class ReleaseChecker
     public function reportOn(PluginCheckRun $run, CheckoutSnapshot $snapshot, Closure $advance): CheckReport
     {
         $manifest = PluginManifest::of($run->release->manifest);
-        $files = $this->choiceOf($run)->filesToCheck($manifest, $run->check_key);
+        $files = $this->choiceOf($run)->withinFolders($manifest->filesToCheck($run->check_key));
 
         if ($snapshot->reach->is(RunReach::Changes) && $snapshot->filesToCheck($files) === []) {
             return CheckReport::withoutChanges();

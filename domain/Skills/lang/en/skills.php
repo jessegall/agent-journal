@@ -11,7 +11,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Teach agents how to do a kind of work, with guides they read when needed.',
+    'domain.description' => 'Guides that agents read when a task needs them.',
     'domain.title' => 'Skills',
 
     // ----------[ Empty Notice ]----------
@@ -32,10 +32,10 @@ return [
     'frontend.triggers.already' => 'Already read at start',
     'frontend.triggers.at_start' => 'At session start',
     'frontend.triggers.built_in' => 'Built-in',
-    'frontend.triggers.change' => 'Change',
+    'frontend.triggers.change' => 'Edit',
     'frontend.triggers.elsewhere' => 'Changed elsewhere',
     'frontend.triggers.example' => 'Example',
-    'frontend.triggers.heading' => 'Read this skill when…',
+    'frontend.triggers.heading' => 'Triggers',
     'frontend.triggers.only' => 'Only :name',
     'frontend.triggers.original' => 'Original',
     'frontend.triggers.reload' => 'Reload',
@@ -48,7 +48,7 @@ return [
 
     // ----------[ From Skill ]----------
 
-    'from_skill.agents' => '{0} No agent has it yet|{1} :count agent has it|[2,*] :count agents have it',
+    'from_skill.agents' => '{0} Not used by any agent yet|{1} Used by :count agent|[2,*] Used by :count agents',
     'from_skill.agents_label' => 'Agents',
     'from_skill.with_meta' => 'Skill :number · folder :folder',
 
@@ -58,7 +58,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Teach agents a job',
+    'landing.way_line' => 'Write a guide for agents',
 
     // ----------[ Notices ]----------
 
@@ -81,7 +81,7 @@ return [
     'mcp.tools.delete.skill.description' => 'The id of the skill.',
     'mcp.tools.index.description' => 'Lists the skills a page at a time, newest first, with their id, number, name and description.',
     'mcp.tools.read.description' => 'Opens one or more skills and gives back their instructions, which records you as their reader.',
-    'mcp.tools.read.skill.description' => 'The id of the skill, or a list of ids to read them all with one call.',
+    'mcp.tools.read.skill.description' => 'The id or name of the skill, such as Artifacts or journal-artifacts, or a list of them to read all with one call.',
     'mcp.tools.update.body.description' => 'The instructions, in Markdown.',
     'mcp.tools.update.description.changes_a_skill' => 'Changes a skill; what is left out stays.',
     'mcp.tools.update.description.when_to_read' => 'When to read it, in one line.',
@@ -107,6 +107,7 @@ return [
 
     'refused.folder_taken' => ':name would use the folder :folder, which :other already uses. Give it another name.',
     'refused.triggers_changed' => 'Changed elsewhere',
+    'refused.unknown_name' => 'No skill has the name ":name". skills_index lists them.',
 
     // ----------[ Requirement ]----------
 
@@ -122,7 +123,7 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.description' => 'An agent must read the skills marked Required within this many steps of starting.',
+    'settings.description' => 'New agents must read their required skills within this many steps.',
     'settings.label' => 'Read required skills within',
     'settings.unit' => 'steps',
 
@@ -134,8 +135,8 @@ return [
 
     'editor.folder' => 'Folder',
     'editor.required' => 'Required for every agent',
-    'editor.when_to_read' => 'When to read it',
-    'editor.when_to_read_placeholder' => 'When to read',
+    'editor.when_to_read' => 'When to use',
+    'editor.when_to_read_placeholder' => 'Tasks this skill is for',
 
     // ----------[ Parts ]----------
 

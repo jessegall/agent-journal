@@ -1,6 +1,7 @@
 import { PageActionData, TerminalMenuItemData, MenuNoticeData, TerminalProcessWorkData } from '../core';
 import { BundleSource, TransferChangeData, TransferDirection, TransferStep } from '../projects';
 import { MachineStatus, MachineRoomData } from '../machines';
+export type AccountChangeWait = 'turn' | 'question' | 'process' | 'typing' | 'reopening';
 export type AgentLoginData = {
 readonly refusal: string,
 readonly token: string | null,
@@ -8,6 +9,9 @@ readonly account: string | null,
 };
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
+};
+export type AllowTerminalRestartData = {
+readonly codeDigest: string,
 };
 export type AtApprovedTerminal = {
 readonly chatId: string,
@@ -26,6 +30,14 @@ readonly tokenHash: string | null,
 export type ClientCommitData = {
 readonly commit: string | null,
 readonly digest: string | null,
+};
+export type ClosedTerminal = {
+readonly chatId: string,
+readonly ownerId: string,
+readonly driverRunId: string,
+readonly hasOwnFlags: boolean,
+readonly machineMark: string | null,
+readonly isContinuableByHand: boolean,
 };
 export type ComposeProject = {
 readonly branch: string,
@@ -64,6 +76,7 @@ readonly isInCopy: boolean,
 readonly hasTerminalWindow: boolean,
 readonly endsWithReport: boolean,
 };
+export type CutOffCause = 'sign-in-refused' | 'program-ended';
 export type DriverLine = {
 readonly text: string,
 readonly deliveryMethod: string | null,
@@ -328,8 +341,10 @@ readonly copyBranch: string | null,
 readonly isInCopy: boolean,
 readonly hasTerminalWindow: boolean,
 readonly copiesRemade: number,
+readonly worksWithoutTerminal: boolean,
 readonly runsWithoutTerminal: boolean,
 readonly hasOwnFlags: boolean,
+readonly accountChangeWait: AccountChangeWait | null,
 };
 export type TerminalMachineData = {
 readonly machineMark: string,
@@ -382,7 +397,7 @@ readonly typesSettings: boolean,
 readonly room: LineRoom,
 };
 export type WaiterAction = 'interrupt' | 'settings';
-export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Leave' | 'Journal-Started-At';
+export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Low-Priority' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Leave' | 'Journal-Restarts' | 'Journal-Change-Account' | 'Journal-Turn-Choice' | 'Journal-Started-At';
 export type WaiterReply = {
 readonly work: TerminalProcessWorkData,
 readonly headers: Record<string, string>,
@@ -390,6 +405,9 @@ readonly line: string | null,
 };
 export const allowTerminalChatContinuationLimits = {
     "continueCode": 16
+}
+export const allowTerminalRestartLimits = {
+    "codeDigest": 64
 }
 export const createTerminalChatLimits = {
     "startCode": 64,

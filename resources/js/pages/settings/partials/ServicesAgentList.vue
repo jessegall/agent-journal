@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DataTable from "@components/display/DataTable.vue";
-import EmptyState from "@components/feedback/EmptyState.vue";
+import SettingsEmpty from "@components/settings/SettingsEmpty.vue";
 import type { DataTableColumn } from "@components/display/DataTableCells.vue";
 import type { AgentContainerItemData, AgentServicesData, ServicesLabelsData } from "@/generated/types/core";
 import { computed } from "vue";
@@ -19,18 +19,16 @@ const props = defineProps<{
     chosen: string | null;
 }>();
 
-const SHOWN_BESIDE_LOG = 3;
-
 // ----------[ Computed ]----------
 
 const allColumns = computed<DataTableColumn[]>(() => [
     { key: "container", label: props.labels.container },
     { key: "purpose", label: props.labels.purpose },
     { key: "status", label: props.labels.status },
-    { key: "since", label: props.labels.since },
+    { key: "since", label: props.labels.since, isExtra: true },
 ]);
 
-const columns = computed(() => (props.chosen ? allColumns.value.slice(0, SHOWN_BESIDE_LOG) : allColumns.value));
+const columns = computed(() => (props.chosen ? allColumns.value.filter(({ isExtra }) => !isExtra) : allColumns.value));
 
 // ----------[ Methods ]----------
 
@@ -56,6 +54,6 @@ function isChosen(item: AgentContainerItemData): boolean {
         </DataTable>
     </template>
     <template v-else>
-        <EmptyState :title="agents.noAgentsTitle" :text="agents.noAgentsText" />
+        <SettingsEmpty :title="agents.noAgentsTitle" :line="agents.noAgentsText" />
     </template>
 </template>

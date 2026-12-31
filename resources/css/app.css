@@ -90,6 +90,13 @@
     --color-tone-warn: var(--tone-warn);
     --color-tone-work: var(--tone-work);
     --color-tone-commit: var(--tone-commit);
+    --color-badge-lime: var(--badge-lime);
+    --color-badge-pink: var(--badge-pink);
+    --color-badge-yellow: var(--badge-yellow);
+    --color-badge-teal: var(--badge-teal);
+    --color-badge-green: var(--badge-green);
+    --color-badge-orange: var(--badge-orange);
+    --color-badge-violet: var(--badge-violet);
     --color-tone-started-agent: var(--tone-started-agent);
     --color-danger: var(--danger);
     --color-danger-text: var(--danger-text);
@@ -177,6 +184,13 @@
     --tone-warn: #a4731a;
     --tone-work: #2f6cc9;
     --tone-commit: #1f7f8c;
+    --badge-lime: #6b8a20;
+    --badge-pink: #ad5389;
+    --badge-yellow: #9a7c00;
+    --badge-teal: #1f7f8c;
+    --badge-green: #2e8a4e;
+    --badge-orange: #b9641b;
+    --badge-violet: #7f60b8;
     --tone-started-agent: #1f8a7e;
     --danger: #bf4f3d;
     --danger-text: #b04433;
@@ -229,6 +243,13 @@
     --tone-warn: #d8a94a;
     --tone-work: #82b1f5;
     --tone-commit: #56b6c2;
+    --badge-lime: #a8c96c;
+    --badge-pink: #ed93c6;
+    --badge-yellow: #e8c864;
+    --badge-teal: #56b6c2;
+    --badge-green: #63b37c;
+    --badge-orange: #ea975c;
+    --badge-violet: #bb9ff6;
     --tone-started-agent: #4fb8ab;
     --danger: #eb6b6b;
     --danger-text: #eb6b6b;
@@ -245,7 +266,10 @@
     --term-out: #d0d6e0;
 }
 
-/* The one left and right edge of a settings page: its title, headings, rows and tables start and end there. */
+/*
+ * The one left and right edge of a settings page: its headings, items, facts and tables start and end there. Only the
+ * pieces in components/settings and the table use these measures; a page never does.
+ */
 @utility px-settings {
     padding-inline: --spacing(4);
 
@@ -254,13 +278,29 @@
     }
 }
 
-/* Around items with 8 px of room of their own, such as a line that lights up, so their text stands on that same edge. */
-@utility px-settings-item {
-    padding-inline: --spacing(2);
+@utility pl-settings {
+    padding-left: --spacing(4);
 
     @container page (width >= 42rem) {
-        padding-inline: --spacing(6);
+        padding-left: --spacing(8);
     }
+}
+
+@utility pr-settings {
+    padding-right: --spacing(4);
+
+    @container page (width >= 42rem) {
+        padding-right: --spacing(8);
+    }
+}
+
+/* The room above and below what stands in an item of a settings page, and around content of a page's own. */
+@utility py-settings-item {
+    padding-block: --spacing(2.5);
+}
+
+@utility py-settings-content {
+    padding-block: --spacing(5);
 }
 
 /* A square for a drawn icon. The picture of a service stands in its place, flat: no square, border or edge around it. */
@@ -870,6 +910,12 @@
         padding-right: var(--code-end, 0px);
     }
 
+    .code-lines-framed {
+        @apply rounded-card border border-line py-2.5;
+        --code-end: 0.75rem;
+        --number-left: 0.75rem;
+    }
+
     .code-lines-wrapped .code-line {
         @apply wrap-anywhere whitespace-pre-wrap;
     }
@@ -932,6 +978,17 @@
 
     .code-line[data-tone="quiet"] {
         opacity: 0.6;
+    }
+
+    /* Lines a comment stands on, yellow as commented words are, with the number of comments at the end of the first. */
+    .code-line[data-tone="marked"] {
+        background: color-mix(in srgb, var(--color-tone-warn) 12%, transparent);
+    }
+
+    .code-count {
+        @apply ml-2 inline-flex min-w-5 cursor-pointer justify-center rounded-full px-1.5 font-sans text-[11px] leading-4;
+        background: color-mix(in srgb, var(--color-tone-warn) 26%, transparent);
+        color: var(--color-text);
     }
 
     .code-dot {
@@ -1130,6 +1187,11 @@
     border-color: var(--scheme-code-line, var(--color-line));
 }
 
+/* A count in place of a number on a phone, where a press on the number chooses the line. */
+.code-file .cm-editor .cm-lineNumbers .code-count {
+    @apply ml-0;
+}
+
 .code-file .cm-editor .cm-lineNumbers .cm-gutterElement {
     @apply pl-4;
 }
@@ -1152,6 +1214,11 @@
     border: 1px solid var(--scheme-code-line, var(--color-border-2));
 }
 
+/* The find bar stands over the code at the top right, and fits a phone. */
+.code-file .cm-editor .cm-panels.cm-panels-top:has(.code-find) {
+    @apply absolute right-2 left-auto w-[min(27rem,calc(100%-1rem))] rounded-b-lg border-t-0 shadow-pop;
+}
+
 .code-file .cm-editor .cm-tooltip {
     @apply rounded-lg shadow-pop;
 }
@@ -1170,10 +1237,20 @@
     border: 1px solid var(--scheme-code-line, var(--color-border-2));
 }
 
+/* The dots of a folded block, on a quiet ground a little lighter than the code. */
 .code-file .cm-editor .cm-foldPlaceholder {
+    @apply mx-0.5 cursor-pointer rounded-[3px] border-0 px-1;
+    font: inherit;
     color: var(--scheme-code-quiet, var(--color-text-3));
-    background: transparent;
-    border-color: var(--scheme-code-line, var(--color-line));
+    background: color-mix(in srgb, var(--scheme-code-text, var(--color-text)) 10%, transparent);
+}
+
+.code-file .cm-editor .cm-foldGutter .cm-gutterElement {
+    @apply flex w-4 cursor-pointer items-center justify-center p-0;
+}
+
+.code-file .cm-editor .code-fold-arrow svg {
+    @apply size-3;
 }
 
 .code-file .cm-editor .cm-tooltip.cm-tooltip-autocomplete ul {
@@ -1212,6 +1289,10 @@
 
 .code-file .cm-editor .cm-line[data-tone="removed"] {
     background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+.code-file .cm-editor .cm-line[data-tone="marked"] {
+    background: color-mix(in srgb, var(--color-tone-warn) 12%, transparent);
 }
 
 .code-file .cm-editor .cm-line[data-tone="quiet"] {

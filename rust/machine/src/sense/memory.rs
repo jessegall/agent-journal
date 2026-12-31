@@ -136,7 +136,7 @@ fn used_bytes(line: &str) -> Option<u64> {
     };
     let number: f64 = number.parse().ok()?;
 
-    (number.is_finite() && number >= 0.0).then(|| (number * size as f64) as u64)
+    (number.is_finite() && number >= 0.0).then_some((number * size as f64) as u64)
 }
 
 /// All the memory Docker has, asked at its socket; none when it does not say.

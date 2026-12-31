@@ -123,10 +123,7 @@ final readonly class ArtifactPreviewsResolver implements PageResolver
     }
 
     /**
-     * @param  Artifact  $artifact
-     * @param  ArtifactVersion  $version
-     * @param  int  $first
-     * @return ArtifactPreviewPageData
+     * A page of previews of the version, from the screen with that number.
      */
     private function previewsOf(Artifact $artifact, ArtifactVersion $version, int $first): ArtifactPreviewPageData
     {
@@ -141,9 +138,17 @@ final readonly class ArtifactPreviewsResolver implements PageResolver
             $shown = $this->reader->shownScreenOf($artifact, $screen);
             $href = $this->reader->screenHref($artifact, $version->number, $first + $index);
 
-            $previews[] = new ArtifactPreviewData($shown->title, $shown->frame, $shown->line, $href);
+            $previews[] = ArtifactPreviewData::from([
+                'title' => $shown->title,
+                'frame' => $shown->frame,
+                'line' => $shown->line,
+                'href' => $href,
+            ]);
         }
 
-        return new ArtifactPreviewPageData($total, $previews);
+        return ArtifactPreviewPageData::from([
+            'total' => $total,
+            'screens' => $previews,
+        ]);
     }
 }

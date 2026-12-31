@@ -62,7 +62,7 @@ final readonly class OpenTaskOnCheck implements OpensOnPass
     public function perform(Execution $execution): OutcomeData
     {
         $line = __('tasks.waits.check_passed');
-        $meet = new MeetTaskWaitsCommand(TaskWaitTypes::APPROVED_CHECK, $execution->automationId, $line);
+        $meet = new MeetTaskWaitsCommand(TaskWaitTypes::APPROVED_CHECK, [$execution->automationId], $line);
 
         $this->commands->dispatch($meet);
 

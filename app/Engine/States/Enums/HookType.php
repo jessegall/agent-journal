@@ -25,4 +25,6 @@ enum HookType: string
     case InterruptRequested = 'Interrupt';
     case NativeStarted = 'SubagentStart';
     case NativeStopped = 'SubagentStop';
+    case CompactionStarted = 'PreCompact';
+    case CompactionFinished = 'PostCompact';
 }

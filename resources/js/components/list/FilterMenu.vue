@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
-import FilterGroupItems from "@components/list/FilterGroupItems.vue";
+import FilterMenuChoices from "@components/list/FilterMenuChoices.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
-import MenuSeparator from "@components/menu/MenuSeparator.vue";
-import OwnerFilterItems from "@components/list/OwnerFilterItems.vue";
 import type { ListFiltersData, PageLinkData } from "@/generated/types/core";
 import { readPropsAt } from "@shared/partialReloads";
 
@@ -58,24 +55,7 @@ function choose(href: string): void {
                     <span class="max-w-30 truncate sm:max-w-64" data-chosen-filter>{{ chosen }}</span>
                 </template>
             </template>
-            <template v-for="filter in filters.choices" :key="filter.label">
-                <MenuItem radio :checked="filter.isCurrent" @click="choose(filter.href)">
-                    {{ filter.label }}
-                    <template v-if="filter.count !== undefined" #trailing>
-                        <span class="tabular-nums" data-filter-count>{{ filter.count }}</span>
-                    </template>
-                </MenuItem>
-            </template>
-            <template v-for="(group, index) in filters.groups" :key="group.title">
-                <template v-if="index > 0 || filters.choices.length > 0">
-                    <MenuSeparator />
-                </template>
-                <FilterGroupItems :group="group" @choose="choose" />
-            </template>
-            <template v-if="filters.owners">
-                <template v-if="filters.choices.length > 0 || filters.groups.length > 0"><MenuSeparator /></template>
-                <OwnerFilterItems :filter="filters.owners" @choose="choose" />
-            </template>
+            <FilterMenuChoices :filters="filters" @choose="choose" />
         </Menu>
         <template v-if="chosen">
             <BaseButton

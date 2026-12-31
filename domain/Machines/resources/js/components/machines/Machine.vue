@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
+import Icon from "@components/icon/Icon.vue";
+import SettingsContent from "@components/settings/SettingsContent.vue";
+import SettingsHeading from "@components/settings/SettingsHeading.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
 import type { MachinePage } from "@generated/types/machines";
 import { translate } from "@shared/translate";
 import MachineLimit from "./MachineLimit.vue";
@@ -8,9 +12,17 @@ import MachineLines from "./MachineLines.vue";
 import MachineName from "./MachineName.vue";
 import MachineRight from "./MachineRight.vue";
 
+/**
+ * One machine of the user: its name, the command that waits for it, what it may do with whether that is up, and removing it.
+ */
+
 // ----------[ Setup ]----------
 
 const props = defineProps<Pick<MachinePage, "name" | "rights" | "presence" | "lines" | "room" | "allowed">>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 
 // ----------[ Computed ]----------
 
@@ -20,14 +32,13 @@ const connects = computed(() =>
 </script>
 
 <template>
-    <div class="px-settings pt-5.5 pb-8" data-machine>
-        <h2 class="m-0 truncate text-title font-medium">{{ name.name }}</h2>
+    <div data-machine>
+        <SettingsHeading :title="name.name" />
         <MachineName :machine="name" />
         <template v-if="presence.updateNotice">
-            <p class="text-tone-warn">{{ presence.updateNotice }}</p>
-        </template>
-        <template v-if="presence.updateNotice">
-            <p class="text-text-3">{{ translate("machines.frontend.status_advice") }}</p>
+            <SettingsItem :title="presence.updateNotice" :line="translate('machines.frontend.status_advice')">
+                <template #lead><Icon name="warning" :size="16" class="text-tone-warn" /></template>
+            </SettingsItem>
         </template>
         <MachineLines :lines="lines" :actions="connects" />
         <MachineRight
@@ -35,20 +46,20 @@ const connects = computed(() =>
             :right="rights.runsProcesses"
             :status="presence.runsProcesses"
         >
-            <template v-if="rights.runsProcesses.isOn">
+            <template v-if="rights.runsProcesses.isOn" #default>
                 <template v-if="allowed.allowed">
-                    <p class="text-text-3">{{ allowed.allowed }}</p>
+                    <p class="m-0">{{ allowed.allowed }}</p>
                 </template>
                 <template v-if="allowed.asks">
-                    <p class="text-tone-warn">{{ allowed.asks }}</p>
+                    <p class="m-0 text-tone-warn">{{ allowed.asks }}</p>
                 </template>
                 <template v-if="allowed.allow">
-                    <PageActionButton :action="allowed.allow" is-outlined />
+                    <PageActionButton class="self-start" :action="allowed.allow" is-outlined />
                 </template>
                 <template v-if="allowed.walls">
-                    <p class="text-text-3">{{ allowed.walls }}</p>
+                    <p class="m-0">{{ allowed.walls }}</p>
                 </template>
-                <p class="text-text-3">{{ translate("machines.frontend.who") }}</p>
+                <p class="m-0">{{ translate("machines.frontend.who") }}</p>
             </template>
         </MachineRight>
         <MachineRight
@@ -56,13 +67,15 @@ const connects = computed(() =>
             :right="rights.hostsAgents"
             :status="presence.hostsAgents"
         >
-            <template v-if="rights.hostsAgents.isOn">
-                <p class="text-text-3">{{ room.line }}</p>
-                <MachineLimit :room="room" />
+            <template v-if="rights.hostsAgents.isOn && room.line" #default>
+                <p class="m-0">{{ room.line }}</p>
             </template>
         </MachineRight>
-        <div class="mt-4">
+        <template v-if="rights.hostsAgents.isOn">
+            <MachineLimit :room="room" />
+        </template>
+        <SettingsContent>
             <PageActionButton :action="rights.remove" is-outlined />
-        </div>
+        </SettingsContent>
     </div>
 </template>

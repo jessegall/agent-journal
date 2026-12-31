@@ -62,7 +62,7 @@ The file holds:
 `kept` holds the numbers the earlier dashboards of the project kept, by their name and day.
 
 `{project}` becomes the folder of the project, read only: the copy which that check read. It needs a `checker` and the
-permission `project.read` too, and gives "No check yet" until a check ran.
+permission `project.read` too, and gives "No checks yet" until a check ran.
 
 ## When it is made
 
@@ -148,4 +148,4 @@ for 100 days. A `trend` draws one of them.
 
 A block of a type the journal does not know shows as "Not supported", and the others still show. Anything else that is
 wrong refuses the whole dashboard, and the last good one stays. The refusal names the block and where it stands, such as
-`Wrong value in bars · pages.overview.blocks.2.items.0.value`.
+`Invalid value in bars · pages.overview.blocks.2.items.0.value`.

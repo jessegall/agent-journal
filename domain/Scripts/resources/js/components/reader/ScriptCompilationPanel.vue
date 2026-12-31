@@ -42,7 +42,7 @@ const line = computed(() =>
 </script>
 
 <template>
-    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto" data-script-compilation>
+    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto" scroll-region data-script-compilation>
         <section class="p-4">
             <h3 class="mb-2 text-body font-semibold">
                 {{ translate("scripts.frontend.reader.compilation_panel.check") }}

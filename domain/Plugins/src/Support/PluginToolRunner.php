@@ -18,6 +18,7 @@ use Domain\Plugins\Dto\PendingCopy;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Dto\ToolOutcome;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -49,7 +50,7 @@ final readonly class PluginToolRunner
     public function run(ProjectPlugin $plugin, PluginToolDescription $tool, array $input): Response
     {
         if ($tool->runs->is(PluginToolRun::Process)) {
-            return $this->startRun($plugin, $tool, $input);
+            return $this->startRun($plugin, $tool->reachOf($input));
         }
 
         if ($this->callers->isCopyElsewhere($tool)) {
@@ -76,7 +77,10 @@ final readonly class PluginToolRunner
      */
     public function textFor(ProjectPlugin $plugin, PendingCopy $call, array $copy): string
     {
-        $tool = array_find($plugin->tools(), static fn (PluginToolDescription $one): bool => $one->name === $call->toolName);
+        $tool = array_find(
+            $plugin->tools(),
+            static fn (PluginToolDescription $one): bool => $one->name === $call->toolName,
+        );
 
         if ($tool === null) {
             return self::unreadablePrompt();
@@ -157,13 +161,11 @@ final readonly class PluginToolRunner
      * the default the plugin names, else the whole project.
      *
      * @param  ProjectPlugin  $plugin
-     * @param  PluginToolDescription  $tool
-     * @param  array<string, mixed>  $input
+     * @param  RunReach  $reach
      * @return Response
      */
-    private function startRun(ProjectPlugin $plugin, PluginToolDescription $tool, array $input): Response
+    private function startRun(ProjectPlugin $plugin, RunReach $reach): Response
     {
-        $reach = $tool->reachOf($input);
         $run = $this->commands->dispatch(new StartToolRunCommand($plugin->plugin_id, $plugin->id, $reach));
 
         return Response::text(__('plugins.mcp.declared_tool.started', ['run' => $run->id]));

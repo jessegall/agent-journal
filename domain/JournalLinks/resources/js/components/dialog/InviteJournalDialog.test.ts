@@ -4,9 +4,10 @@ import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeOpenedDialog, mountOpenedDialog } from "@shared/testing/openedDialog";
 import type { SubmittedForm } from "@shared/testing/inertiaForms";
-import { resetInertiaPage, visits } from "@shared/testing/inertiaPage";
+import { resetInertiaPage } from "@shared/testing/inertiaPage";
 import type { InviteJournalContentData, MadeInviteData } from "@generated/types/journallinks";
 import InviteJournalDialog from "./InviteJournalDialog.vue";
+import { translate } from "@shared/translate";
 
 const submitted: SubmittedForm[] = vi.hoisted(() => []);
 
@@ -72,10 +73,10 @@ describe("inviting a journal", () => {
     it("makes an invite with the name of the chat and shows its link", async () => {
         view = await mountOpenedDialog(InviteJournalDialog, content);
 
-        expect(button("Invite").disabled).toBe(true);
+        expect(button(translate("journal-links.frontend.invite.send")).disabled).toBe(true);
 
         await write("Website");
-        button("Invite").click();
+        button(translate("journal-links.frontend.invite.send")).click();
 
         expect(submitted[0].url).toBe("/journal-invites");
 
@@ -95,7 +96,7 @@ describe("inviting a journal", () => {
 
         button("Withdraw").click();
 
-        expect(visits[0].href).toBe("/withdraw/01invite");
+        expect(submitted[0].url).toBe("/withdraw/01invite");
     });
 
     it("offers no invite while nobody outside can reach the journal", async () => {
@@ -106,9 +107,9 @@ describe("inviting a journal", () => {
             invites: [],
         });
 
-        expect(document.body.textContent).toContain("Needs a public address");
+        expect(document.body.textContent).toContain(translate("journal-links.frontend.invite.unreachable"));
         expect(document.body.textContent).toContain("http://localhost");
-        expect(button("Invite")).toBeUndefined();
+        expect(button(translate("journal-links.frontend.invite.send"))).toBeUndefined();
     });
 
     it("leads an owner to the settings of the tunnel", async () => {
@@ -122,14 +123,14 @@ describe("inviting a journal", () => {
         const link = document.body.querySelector<HTMLAnchorElement>("[data-set-up-tunnel]")!;
 
         expect(link.getAttribute("href")).toBe("/settings/tunnels");
-        expect(link.textContent?.trim()).toBe("Set up a tunnel");
+        expect(link.textContent?.trim()).toBe(translate("journal-links.frontend.invite.tunnel"));
     });
 
     it("warns at a link that breaks when the tunnel restarts", async () => {
         view = await mountOpenedDialog(InviteJournalDialog, content);
 
         await write("Website");
-        button("Invite").click();
+        button(translate("journal-links.frontend.invite.send")).click();
 
         submitted[0].options.onSuccess!({ flash: { madeJournalInvite: { ...made, isTemporary: true } } });
         await flushPromises();

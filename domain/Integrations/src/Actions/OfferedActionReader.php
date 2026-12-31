@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Actions;
 
+use App\Engine\Actors\ActorUserReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Contracts\ActionLimit;
 use Domain\Integrations\Contracts\ActionOfferSource;
 use Domain\Integrations\Contracts\WorkAllowanceSource;
+use Domain\Integrations\Dto\ServiceLimit;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Exceptions\ActionRefused;
@@ -32,6 +36,8 @@ final readonly class OfferedActionReader
         private Journal $journal,
         private ChatOwnerAccountReader $ownerAccounts,
         private TurnChatReader $turns,
+        private ActorUserReader $users,
+        private ActorResolver $actors,
     ) {}
 
     /**
@@ -56,6 +62,51 @@ final readonly class OfferedActionReader
      */
     private function allIn(TurnChats $chats, string $actorId, Option $accountId = new None()): array
     {
+        $kept = $this->offeredIn($chats, $actorId, $accountId);
+
+        foreach ($this->journal->extensions()->implementing(ActionLimit::class)->make() as $limit) {
+            $kept = $limit->keep($actorId, $kept);
+        }
+
+        return self::listedIn($chats->limit, $kept);
+    }
+
+    /**
+     * Those of the actions whose service the lists of the agent leave it, each asking first where a list says so.
+     *
+     * @param  ServiceLimit  $limit
+     * @param  list<OfferedAction>  $offers
+     * @return list<OfferedAction>
+     */
+    private static function listedIn(ServiceLimit $limit, array $offers): array
+    {
+        $kept = array_filter($offers, static fn (OfferedAction $offer): bool => $limit->allows($offer->accountId));
+
+        return array_values(array_map(self::asListed(?, $limit), $kept));
+    }
+
+    /**
+     * The action, which waits for approval when a list says so.
+     */
+    private static function asListed(OfferedAction $offer, ServiceLimit $limit): OfferedAction
+    {
+        if ($limit->asksFirst($offer->accountId)) {
+            return $offer->withApproval();
+        }
+
+        return $offer;
+    }
+
+    /**
+     * The actions a turn offers the agent, before anything closes some of them to it.
+     *
+     * @param  TurnChats  $chats
+     * @param  string  $actorId
+     * @param  Option<string>  $accountId
+     * @return list<OfferedAction>
+     */
+    private function offeredIn(TurnChats $chats, string $actorId, Option $accountId = new None()): array
+    {
         $offers = [];
 
         foreach ($this->journal->extensions()->implementing(ActionOfferSource::class)->make() as $source) {
@@ -70,13 +121,7 @@ final readonly class OfferedActionReader
             $offers[$offer->reference()] ??= $offer;
         }
 
-        $kept = array_values($offers);
-
-        foreach ($this->journal->extensions()->implementing(ActionLimit::class)->make() as $limit) {
-            $kept = $limit->keep($actorId, $kept);
-        }
-
-        return $kept;
+        return array_values($offers);
     }
 
     /**
@@ -147,6 +192,43 @@ final readonly class OfferedActionReader
             static fn (OfferedAction $offered): bool => $offered->reference() === $reference,
         );
 
-        return $offer ?? throw ActionRefused::unavailable();
+        return $offer ?? throw $this->refusalOf($chats, $actorId, $reference, $accountId);
+    }
+
+    /**
+     * Why the action is not offered: its service is not on the list of the agent, though its chats have it, or else it is
+     * not available.
+     *
+     * @param  TurnChats  $chats
+     * @param  string  $actorId
+     * @param  string  $reference
+     * @param  Option<string>  $accountId
+     * @return ActionRefused
+     */
+    private function refusalOf(
+        TurnChats $chats,
+        string $actorId,
+        string $reference,
+        Option $accountId = new None(),
+    ): ActionRefused {
+        foreach ($accountId->filterNot($chats->limit->allows(...)) as $id) {
+            $open = $this->offeredIn($chats->narrowedTo(new ServiceLimit()), $actorId, new Some($id));
+
+            foreach ($open as $offer) {
+                if ($offer->reference() === $reference) {
+                    return ActionRefused::notOnList($offer->service, $this->userNameOf($actorId));
+                }
+            }
+        }
+
+        return ActionRefused::unavailable();
+    }
+
+    /**
+     * The name of the user the agent works for.
+     */
+    private function userNameOf(string $actorId): string
+    {
+        return $this->actors->actorOf($this->users->userIdOf($actorId))->name();
     }
 }

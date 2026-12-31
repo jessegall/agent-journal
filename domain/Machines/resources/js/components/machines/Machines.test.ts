@@ -6,6 +6,7 @@ import { rememberAsked } from "@shared/askedActions";
 import type { PageActionData } from "@generated/types/core";
 import type { MachineLinesData } from "@generated/types/machines";
 import MachineLines from "./MachineLines.vue";
+import { translate } from "@shared/translate";
 
 const page = vi.hoisted(() => ({ props: { errors: {} as Record<string, string> } }));
 
@@ -68,8 +69,12 @@ describe("what waits for a machine", () => {
     });
 
     it("says what to do when the command for runs doesn’t answer, and not for the one that hosts agents", () => {
-        expect(mountLines({ ...EMPTY, runsProcesses: LINE }).text()).toContain("No answer? Get a new command");
-        expect(mountLines({ ...EMPTY, hostsAgents: LINE }).text()).not.toContain("No answer?");
+        expect(mountLines({ ...EMPTY, runsProcesses: LINE }).text()).toContain(
+            translate("machines.frontend.no_answer"),
+        );
+        expect(mountLines({ ...EMPTY, hostsAgents: LINE }).text()).not.toContain(
+            translate("machines.frontend.no_answer"),
+        );
     });
 
     it("shows the four words of the machine that asks", () => {

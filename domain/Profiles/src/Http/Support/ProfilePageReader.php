@@ -39,6 +39,7 @@ use Domain\Profiles\Data\ProfileGrantChoicesData;
 use Domain\Profiles\Data\ProfileImageChoiceData;
 use Domain\Profiles\Data\ProfileImageData;
 use Domain\Profiles\Data\ProfileOptionsData;
+use Domain\Profiles\Data\ProfileOriginData;
 use Domain\Profiles\Data\ProfilePageData;
 use Domain\Profiles\Data\ProfileSkillsData;
 use Domain\Profiles\Data\ProfileTopData;
@@ -259,9 +260,7 @@ final readonly class ProfilePageReader
             'brief' => $profile->brief,
             'briefHtml' => SafeMarkdown::htmlOf($profile->brief),
             'agentsLabel' => $this->agentsLabelOf($profile),
-            'broughtBy' => $this->shipped->broughtByOf($profile)->map(
-                static fn (string $name): string => __('profiles.profile_page.brought_by', ['name' => $name]),
-            ),
+            'origin' => ProfileOriginData::ofProfile($profile, $this->shipped),
         ]);
     }
 

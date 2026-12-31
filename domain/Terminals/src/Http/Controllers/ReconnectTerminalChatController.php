@@ -12,6 +12,7 @@ use Domain\Terminals\Http\Requests\ReconnectTerminalChatRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\AgentLoginReader;
 use Domain\Terminals\Support\MachineMark;
 use Illuminate\Http\JsonResponse;
 
@@ -26,6 +27,7 @@ final readonly class ReconnectTerminalChatController
         private CommandBus $commands,
         private ChatAgentReader $chatAgents,
         private SettingsMenuReader $settings,
+        private AgentLoginReader $logins,
     ) {}
 
     /**
@@ -42,11 +44,17 @@ final readonly class ReconnectTerminalChatController
 
         $run = $this->reconnect($request, $chat);
 
-        return new JsonResponse([
+        $reply = [
             'session' => strtolower($run->id),
             'driverLabel' => $this->chatAgents->driverLabelOf($chat->asResource()),
             'deliveryMethod' => $this->settings->deliveryMethodOf($run->id)->get(),
-        ]);
+        ];
+
+        foreach ($this->logins->keyOf($run->id) as $loginKey) {
+            $reply['loginKey'] = $loginKey;
+        }
+
+        return new JsonResponse($reply, headers: ['Cache-Control' => 'no-store']);
     }
 
     /**

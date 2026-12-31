@@ -16,11 +16,15 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Inboxes\Commands\AwaitInboxName\AwaitInboxNameCommand;
+use Domain\Core\Inboxes\Commands\ChangeInboxListing\ChangeInboxListingCommand;
+use Domain\Core\Inboxes\Data\InboxListingData;
+use Domain\Core\Inboxes\Enums\InboxListing;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\AwaitInboxName\AwaitInboxNameCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
@@ -37,6 +41,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
@@ -53,9 +58,9 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
-use Illuminate\Support\Carbon;
 
 /**
  * The reads and writes of the inboxes for other domains.
@@ -114,6 +119,17 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         $ownerId = new Some($owner->actorId());
 
         return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds, $ownerId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function changeListing(string $inboxId, string $extensionDomain, InboxListing $listing): void
+    {
+        $data = InboxListingData::new($extensionDomain, $listing);
+
+        $this->commands->dispatch(new ChangeInboxListingCommand($inboxId, $data));
     }
 
     /**
@@ -244,6 +260,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
                 bulkId: $sent->bulkId,
                 writtenForActorId: $sent->writtenForActorId,
                 isNarration: $sent->isNarration,
+                workSubjects: $sent->workSubjects,
             ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
@@ -265,6 +282,17 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         $command = new WriteTaggedWordsCommand($inboxId, $runId, $data, $writtenAt, $key, $writtenForActorId);
 
         $this->commands->dispatch($command);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keepUpload(string $inboxId, UploadedFile $file): UploadContract
+    {
+        $data = CreateUploadData::new($file);
+
+        return $this->commands->dispatch(new CreateUploadCommand($inboxId, $data));
     }
 
     /**

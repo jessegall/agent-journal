@@ -15,7 +15,7 @@
             "type": "text",
             "lines": [
                 "Your journal runs on this machine.",
-                "You open it in your browser when it is ready."
+                "Opens in your browser when ready."
             ],
             "look": "greeting"
         },
@@ -227,5 +227,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

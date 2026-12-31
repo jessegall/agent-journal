@@ -27,7 +27,8 @@ class AccountRequest extends RecordRequest
      */
     private function allowedAccount(): Account
     {
-        $userId = (string) $this->user()?->getAuthIdentifier();
+        $user = $this->user();
+        $userId = (string) $user?->getAuthIdentifier();
 
         return Account::query()->allowedFor($userId)->findOrFail($this->recordId());
     }

@@ -6,10 +6,9 @@ namespace Domain\Comments\Http;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
-use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
@@ -18,19 +17,17 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordMoments;
-use Domain\Comments\Data\CommentExcerptData;
 use Domain\Comments\Data\CommentMomentData;
+use Domain\Comments\Data\PanelCommentData;
 use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Support\CommentAccess;
 use Domain\Comments\Support\HiddenRecordReader;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
- * The comments users sent to agents, and the answers agents gave in a conversation.
+ * The talks of comments that came up in a conversation.
  */
 #[ReloadSignal(CommentEvent::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -39,7 +36,8 @@ final readonly class CommentMoments implements RecordMoments
     public function __construct(
         private RecordTypeRegistry $types,
         private ActorNameReader $names,
-        private AgentsApi $agents,
+        private CurrentActor $current,
+        private CommentAccess $access,
         private UserReader $users,
         private RecordNumberWriter $numbers,
         private HiddenRecordReader $hidden,
@@ -60,74 +58,81 @@ final readonly class CommentMoments implements RecordMoments
     #[Override]
     public function momentsOf(array $recordIds): array
     {
-        $comments = Comment::query()->findMany($recordIds)->load('parentComment');
+        $comments = Comment::query()->inTalksOf($recordIds)->oldestNumberFirst()->inParts()->collect();
+        $talks = $this->talksOf($comments);
         $writerIds = $comments->pluck('actor_id')->unique()->values()->all();
         $users = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($writerIds));
-        $userComments = $comments->whereIn('actor_id', $users);
-
-        $this->loadAgentReplies($userComments);
-
-        $parents = $comments->pluck('parentComment')->filter();
-        $replies = $userComments->pluck('replies')->collapse();
-        $shownComments = $comments->concat($parents)->concat($replies);
-        $names = $this->names->namesOfOwnersOrGone($shownComments);
-        $texts = $this->numbers->textsOf($shownComments->pluck('text', 'id')->all());
+        $names = $this->names->namesOfOwnersOrGone($comments);
+        $texts = $this->numbers->textsOf($comments->pluck('text', 'id')->all());
         $records = $this->recordsOf($comments);
+        $repliable = $this->repliableAmong(array_column($talks, 0));
         $moments = [];
 
-        foreach ($comments->whereIn('record', array_keys($records)) as $shown) {
-            $isUser = in_array($shown->actor_id, $users, true);
-            $comment = $isUser ? $shown : $shown->parentComment;
+        foreach (array_intersect_key($talks, array_flip($recordIds)) as $shownId => $talk) {
+            $start = $talk[0];
+            $replies = array_slice($talk, 1);
+            $isUser = in_array($start->actor_id, $users, true);
+            $isShown = isset($records[$start->record]) && ($isUser || $replies !== []);
 
-            if ($comment === null) {
+            if (! $isShown) {
                 continue;
             }
 
-            $question = CommentExcerptData::of($comment, $names[$comment->actor_id], $texts[$comment->id]);
-            $reply = $isUser ? $shown->replies->first() : $shown;
+            $comment = PanelCommentData::ofComment($start, $names[$start->actor_id], $texts[$start->id]);
+            $shown = isset($repliable[$start->id]) ? $comment : $comment->withoutReplying();
 
-            $answer = Option::fromValue($reply)->map(
-                static fn (Comment $one): CommentExcerptData => CommentExcerptData::of(
-                    $one,
-                    $names[$one->actor_id],
-                    $texts[$one->id],
-                ),
-            );
+            $answers = array_map(static fn (Comment $one): PanelCommentData => PanelCommentData::ofComment(
+                $one,
+                $names[$one->actor_id],
+                $texts[$one->id],
+            ), $replies);
 
-            $moments[$shown->id] = CommentMomentData::of(
-                $shown,
-                $records[$shown->record],
-                $question,
-                $comment->is_resolved,
-                $answer,
-            );
+            $moments[$shownId] = CommentMomentData::of($start, $records[$start->record], $shown, $isUser, $answers);
         }
 
         return $moments;
     }
 
     /**
-     * Loads the newest direct reply by an agent for each comment that has one.
+     * The talk each comment stands in, by the id of the comment: the one that starts it first, then the oldest.
      *
-     * @param  Collection<int, Comment>  $comments
-     * @return void
+     * @param  Collection<int, Comment>  $comments  whole talks, the oldest comment first
+     * @return array<string, non-empty-list<Comment>>
      */
-    private function loadAgentReplies(Collection $comments): void
+    private function talksOf(Collection $comments): array
     {
-        if ($comments->isEmpty()) {
-            return;
+        $startIds = [];
+        $talks = [];
+
+        foreach ($comments as $comment) {
+            $startId = $comment->startIdAmong($startIds);
+
+            $startIds[$comment->id] = $startId;
+
+            $talks[$startId][] = $comment;
         }
 
-        $replies = Comment::query()->replyingTo($comments);
-        $writerIds = $replies->distinct()->pluck('actor_id')->map(strval(...))->values()->all();
-        $filters = AgentFilters::forActors($writerIds);
-        $agentIds = $this->agents->findMany($filters, new ActorIds());
+        return array_map(static fn (string $startId): array => $talks[$startId], $startIds);
+    }
 
-        $comments->load([
-            'replies' => static fn (HasMany $replies) => $replies->whereIn('actor_id', $agentIds)
-                ->latest('number')
-                ->limit(1),
-        ]);
+    /**
+     * The starts of talks the viewer may reply to, by their id.
+     *
+     * @param  list<Comment>  $starts
+     * @return array<string, true>
+     */
+    private function repliableAmong(array $starts): array
+    {
+        $viewer = $this->current->actor();
+        $repliable = [];
+
+        foreach (array_column($starts, null, 'id') as $id => $start) {
+            if ($start->message_id->isEmpty() || $this->access->mayWriteIn($viewer, $start->record)) {
+                $repliable[$id] = true;
+            }
+        }
+
+        return $repliable;
     }
 
     /**

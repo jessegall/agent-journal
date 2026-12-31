@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\None;
@@ -20,10 +19,8 @@ use Override;
 /**
  * Gives how each of the agents stands as a child agent, by its id, read in the same few queries however many there are.
  * How far one is, is read only when its work may go on; one that was given no work is left out.
- *
- * @implements ResultFormat<Collection<string, WorkStanding>>
  */
-final readonly class WorkStandings implements ResultFormat
+final readonly class WorkStandings implements Contracts\WorkStandings
 {
     public function __construct(private WorkProgressReader $progress) {}
 

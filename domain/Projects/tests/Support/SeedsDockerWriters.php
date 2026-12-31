@@ -8,6 +8,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerDriverLauncher;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\ModelQuery;
@@ -53,8 +54,15 @@ trait SeedsDockerWriters
      */
     private function dockerWriter(string $folder = '/projects/atlas'): Actor
     {
+        return $this->writerOf($this->readyProject($folder));
+    }
+
+    /**
+     * An agent that may use Docker, holding a ready checkout of this project's own folder.
+     */
+    private function writerOf(Project $project): Actor
+    {
         $agent = $this->agentActor();
-        $project = $this->readyProject($folder);
         $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
 
         $created = $this->asActor(
@@ -174,5 +182,29 @@ trait SeedsDockerWriters
     private function checkoutOf(Actor $agent): ProjectCheckout
     {
         return ProjectCheckout::query()->activeOf($agent->actorId())->firstOrFail();
+    }
+
+    /**
+     * @param  SeenDocker  $docker
+     * @param  string  $prefix
+     * @return ContainerStart
+     */
+    private function startedNamed(SeenDocker $docker, string $prefix): ContainerStart
+    {
+        $starts = $this->startsNamed($docker, $prefix);
+
+        return $starts[array_key_last($starts)];
+    }
+
+    /**
+     * @param  SeenDocker  $docker
+     * @param  string  $prefix
+     * @return array<int, ContainerStart>
+     */
+    private function startsNamed(SeenDocker $docker, string $prefix): array
+    {
+        $isNamed = static fn (ContainerStart $start): bool => str_starts_with($start->name, $prefix);
+
+        return array_filter($docker->startedContainers, $isNamed);
     }
 }

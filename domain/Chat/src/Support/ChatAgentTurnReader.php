@@ -10,13 +10,14 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Enums\RunCompaction;
 use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatRunMomentData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\StartingAgents;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\StartingAgents;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -129,7 +130,8 @@ final readonly class ChatAgentTurnReader
      */
     private function turnOf(DriverRunContract $run, bool $isWorking, Option $moment = new None()): ChatAgentTurnData
     {
-        $stop = ChatStopData::ofRun($run);
+        // A turn that stands still for a compaction offers no stop, as one would throw the compaction away.
+        $stop = Option::when($run->compaction->isNot(RunCompaction::StandsStill), ChatStopData::ofRun($run));
 
         return ChatAgentTurnData::from([
             'isWorking' => $isWorking,

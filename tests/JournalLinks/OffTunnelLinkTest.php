@@ -33,7 +33,9 @@ final class OffTunnelLinkTest extends EngineTestCase
 
         $links = $this->app->make(TunnelsDataResolver::class)->resolve()->disabled;
 
-        $this->assertSame(['Tunler is off · Integrations'], array_column($links, 'label'));
+        $label = __('journal-links.tunnels.off_service', ['service' => 'Tunler']);
+
+        $this->assertSame([$label], array_column($links, 'label'));
         $this->assertSame(route('integrations.services.show', 'tunler'), $links[0]->href->get());
     }
 }

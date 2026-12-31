@@ -4,6 +4,7 @@ import { useCurrentNavigation } from "@/composables/useCurrentNavigation";
 import { useMenuFolds } from "@/composables/useMenuFolds";
 import { useAppContext } from "@/framework/appContext";
 import type { NavigationGroupData, NavigationPlaceData, NavigationRowData } from "@/generated/types/all";
+import { provideSidebarMini } from "./sidebarMini";
 import SidebarGroup from "./SidebarGroup.vue";
 import SidebarItem from "./SidebarItem.vue";
 import SidebarPlace from "./SidebarPlace.vue";
@@ -28,7 +29,7 @@ type NavigationBlock = {
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     isMini: boolean;
 }>();
 
@@ -50,6 +51,7 @@ watch(inside, folds.leaveAllBut, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
+provideSidebarMini(() => props.isMini);
 onBeforeUnmount(folds.release);
 
 // ----------[ Methods ]----------
@@ -87,12 +89,10 @@ function rowsInside(): string[] {
     );
 }
 
-/** The rows, at every level, that are the open one or hold it. */
 function rowsHolding(rows: NavigationRowData[]): NavigationRowData[] {
     return rows.filter(holds).flatMap((row) => [row, ...rowsHolding(row.rows)]);
 }
 
-/** Holds what is open above a row the mouse presses; an arrow moves nothing above itself. */
 function onPress(event: MouseEvent): void {
     const pressed = event.target as Element;
 
@@ -108,7 +108,7 @@ function startsSection(index: number): boolean {
 
 <template>
     <nav
-        class="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-px overflow-y-auto px-2 pt-1 pb-2 max-[760px]:gap-0 max-[760px]:px-1.5 max-[760px]:pb-5 max-[760px]:mask-t-from-[calc(100%-36px)]"
+        class="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-px overflow-y-auto px-2 pt-1 pb-2 max-[760px]:gap-0 max-[760px]:px-1.5 max-[760px]:pb-5 max-[760px]:mask-t-from-[calc(100%-36px)]" scroll-region scroll-stays
         :aria-label="translate('core.frontend.shell.navigation_list.pages')"
         @click.capture="onPress"
         @pointerleave="folds.release"
@@ -119,14 +119,14 @@ function startsSection(index: number): boolean {
                 <div class="h-[13px] flex-none max-[760px]:h-2" data-navigation-section />
             </template>
             <template v-if="block.group">
-                <SidebarGroup :group="block.group" :is-mini="isMini" :holds-current="block.places.some(isCurrentIn)">
+                <SidebarGroup :group="block.group" :holds-current="block.places.some(isCurrentIn)">
                     <template v-for="place in block.places" :key="place.key">
-                        <SidebarPlace :place="place" :is-mini="isMini" :depth="block.group.icon === null ? 0 : 1" />
+                        <SidebarPlace :place="place" :depth="block.group.icon === null ? 0 : 1" />
                     </template>
                 </SidebarGroup>
             </template>
             <template v-else>
-                <SidebarPlace :place="block.places[0]" :is-mini="isMini" :depth="0" />
+                <SidebarPlace :place="block.places[0]" :depth="0" />
             </template>
         </template>
     </nav>
@@ -135,8 +135,8 @@ function startsSection(index: number): boolean {
         :aria-label="translate('core.frontend.shell.navigation_list.more_pages')"
     >
         <template v-for="item in bottomItems" :key="item.key">
-            <SidebarItem :item="item" :current-key="currentKey" :is-mini="isMini" :depth="0" />
+            <SidebarItem :item="item" :current-key="currentKey" :depth="0" />
         </template>
-        <SpotlightRow :is-mini="isMini" />
+        <SpotlightRow />
     </nav>
 </template>

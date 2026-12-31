@@ -20,6 +20,14 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses an actor id that no agent has, where an agent has to be named.
+     */
+    public static function noSuchAgent(string $actorId): self
+    {
+        return new self('agent.no_such_agent', __('agents.refused.no_such_agent', ['id' => $actorId]));
+    }
+
+    /**
      * Refuses stopping an agent the one who asks may not stop.
      */
     public static function cannotStop(): self

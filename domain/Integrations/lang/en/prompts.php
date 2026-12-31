@@ -15,6 +15,10 @@ return [
 
     'proposal_waits' => 'Nothing works yet. Tell the user it waits for them. You read the outcome in the chat.',
 
+    // ----------[ Start Refused ]----------
+
+    'start_refused.listed' => 'You have a list of services, so you make no chats or automations, and start agents with agents_dispatch alone, without `machine`.',
+
     // ----------[ Read ]----------
 
     'read.argument' => 'Use one of these reads: :operations. Keep words to :limit characters or fewer.',

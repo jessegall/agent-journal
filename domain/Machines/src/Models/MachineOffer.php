@@ -47,6 +47,7 @@ use Override;
  * @property ClearableOption<string> $settled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property int $protocol
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -85,6 +86,7 @@ final class MachineOffer extends RootModel
         'caller' => Option::NONE,
         'requested_at' => Option::NONE,
         'settled_at' => Option::NONE,
+        'protocol' => 1,
     ];
 
     /**
@@ -115,6 +117,7 @@ final class MachineOffer extends RootModel
     {
         return [
             'code_expires_at' => 'datetime',
+            'protocol' => 'integer',
             'code_digest' => ClearableOption::class,
             'machine_id' => ClearableOption::class,
             'pin' => ClearableOption::class,
@@ -200,6 +203,7 @@ final class MachineOffer extends RootModel
         $this->disk_bytes = $data->diskBytes;
         $this->door = $data->door;
         $this->caller = $data->caller;
+        $this->protocol = $data->protocol;
         $this->requested_at = now()->toIso8601String();
 
         $this->save();

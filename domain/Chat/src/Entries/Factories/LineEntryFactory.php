@@ -63,6 +63,7 @@ final readonly class LineEntryFactory implements MarkEntryFactory
             'details' => $this->summaries->publicDetails($resource),
             'dialogHeight' => $this->marks->dialogHeightOf($resource),
             'isBoundary' => $this->marks->isBoundary($resource),
+            'isRunning' => $this->marks->isRunning($resource),
             'isInline' => $mark->is_inline,
             'href' => $address,
             'groupLine' => $this->marks->groupLineOf($resource),

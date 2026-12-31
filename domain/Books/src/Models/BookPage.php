@@ -22,6 +22,7 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
+use App\Http\Data\Reading\ReadingMark;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Support\ReadingText;
@@ -372,6 +373,16 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The mark its status gives it in a list; none for a status that has none.
+     *
+     * @return Option<ReadingMark>
+     */
+    public function statusMark(): Option
+    {
+        return $this->status->mark();
+    }
 
     /**
      * Who writes the book of the page.

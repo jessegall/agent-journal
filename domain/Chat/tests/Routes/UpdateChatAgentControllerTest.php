@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex;
 use App\Drivers\Codex\TerminalDriver;
 use Domain\Chat\Http\Controllers\UpdateChatAgentController;
@@ -72,6 +74,25 @@ final class UpdateChatAgentControllerTest extends EngineTestCase
             ...$choices,
             'account' => 'missing',
         ])->assertNotFound();
+    }
+
+    public function test_an_agent_goes_on_with_another_provider_as_the_same_agent(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentOn($this->codexAccount('First'));
+        $chat = $this->openInbox('Talk', [$user, $agent]);
+        $claudeId = $this->heldAccount(new ClaudeAccountProvider(), 'Second');
+
+        $this->post(route('chats.agent.update', $chat->id), [
+            'account' => $claudeId,
+            'model' => 'sonnet',
+            'effort' => 'high',
+        ])->assertRedirect();
+
+        $changed = $this->domain(AgentsApi::class)->findOrFailById($agent->id);
+
+        $this->assertSame([$claudeId, StreamJsonDriver::class], [$changed->accountId, $changed->driver]);
+        $this->assertSame($agent->actorId(), $changed->actorId);
     }
 
     public function test_a_missing_choice_is_refused(): void

@@ -126,6 +126,7 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
                     'reason' => $refused->getMessage(),
                     RecordSystemLogEntryData::COULD_NOT_WORK => true,
                 ]);
+
                 $firstWordsName->give($this->inboxId, $this->messageId, $this->labelRevision);
 
                 return;

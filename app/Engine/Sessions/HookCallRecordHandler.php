@@ -22,7 +22,6 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
-use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Support\ProcessMentions;
@@ -39,7 +38,7 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
         private DriverRegistry $drivers,
         private SensitiveToolReader $sensitiveTools,
         private RunWorkReader $work,
-        private ShellLineReader $lines,
+        private GitMoveReader $gitMoves,
     ) {}
 
     /**
@@ -114,11 +113,9 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
      */
     private function isEndedBy(DriverRun $run, HookCall $call): bool
     {
-        if (! $run->type->is(DriverRunType::Terminal) || ! $call->isOf(HookType::SessionEnded)) {
-            return false;
-        }
+        $isTerminalEnd = $run->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
 
-        if ($call->isSessionSwitch()) {
+        if (! $isTerminalEnd || $call->isSessionSwitch()) {
             return false;
         }
 
@@ -168,7 +165,7 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
     private function moveOfCall(string $id, Option $command = new None()): Option
     {
         return $command
-            ->flatMap(GitMoveReader::read($this->lines, ?))
+            ->flatMap($this->gitMoves->read(...))
             ->map(self::moveFor(?, $id));
     }
 

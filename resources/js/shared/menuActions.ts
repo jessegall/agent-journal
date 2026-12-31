@@ -1,3 +1,4 @@
+import { toggleBrowserFullScreen } from "@shared/fullScreen";
 import type {
     AppearanceMenuActionData,
     CodeThemeMenuActionData,
@@ -234,7 +235,7 @@ export const coreExecutors = {
         },
     },
     "full-screen": {
-        execute: (action: FullScreenMenuActionData) => toggleFullScreen(),
+        execute: (action: FullScreenMenuActionData) => toggleBrowserFullScreen(),
     },
     "keyboard-help": {
         execute: (action: KeyboardHelpMenuActionData) => openKeyboardHelp(),
@@ -271,17 +272,6 @@ function openWithWords({ page, field }: WordsMenuActionData, context: Execution)
 /** The form with the words as the value of its field. */
 function filledForm(form: CreationFormData, name: string, value: string): CreationFormData {
     return { ...form, fields: form.fields.map((field) => (field.name === name ? { ...field, value } : field)) };
-}
-
-/** Turns the browser's full screen on, or off while it is on. */
-function toggleFullScreen(): void {
-    if (document.fullscreenElement) {
-        void document.exitFullscreen();
-
-        return;
-    }
-
-    void document.documentElement.requestFullscreen();
 }
 
 /** Opens the list of keyboard shortcuts. */

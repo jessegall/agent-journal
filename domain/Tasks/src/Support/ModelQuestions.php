@@ -52,7 +52,10 @@ final readonly class ModelQuestions
      */
     public function aboveAmong(array $assignments): array
     {
-        return array_values(array_filter($assignments, fn (ModelAssignment $assignment): bool => $assignment->isAbove($this->settings)));
+        return array_values(array_filter(
+            $assignments,
+            fn (ModelAssignment $assignment): bool => $assignment->isAbove($this->settings),
+        ));
     }
 
     /**

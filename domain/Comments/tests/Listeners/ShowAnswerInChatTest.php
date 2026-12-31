@@ -24,7 +24,7 @@ final class ShowAnswerInChatTest extends EngineTestCase
     use CommentsOnBookmark;
     use SeedsInbox;
 
-    public function test_an_answer_shows_in_a_chat_without_its_comment_and_a_first_comment_does_not(): void
+    public function test_an_answer_shows_its_talk_in_a_chat_without_it_and_a_first_comment_does_not(): void
     {
         Queue::fake([StartWithNotice::class]);
 
@@ -36,21 +36,24 @@ final class ShowAnswerInChatTest extends EngineTestCase
         // The chat is opened after the comment, so it does not show that.
         $chatId = $this->openInbox('Talk', [$user, $agent])->id;
 
-        [$first, $answer] = $this->asActor($agent, function () use ($agent, $chatId, $record, $comment): array {
+        $first = $this->asActor($agent, function () use ($agent, $chatId, $record, $comment): CommentResource {
             $this->workInRun($agent, $chatId);
 
             $data = CreateCommentData::new('Done.', $record);
+            $first = $this->dispatch(new CreateCommentCommand($data));
 
-            return [
-                $this->dispatch(new CreateCommentCommand($data)),
-                $this->dispatch(new CreateCommentCommand($data, new Some($comment->id))),
-            ];
+            $this->dispatch(new CreateCommentCommand($data, new Some($comment->id)));
+            $this->dispatch(new CreateCommentCommand($data, new Some($comment->id)));
+
+            return $first;
         });
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $chatId,
-            'subject' => "comment:{$answer->id}",
+            'subject' => "comment:{$comment->id}",
         ]);
+
+        $this->assertDatabaseCount('chat_marks', 1);
 
         $this->assertDatabaseMissing('chat_marks', ['subject' => "comment:{$first->id}"]);
     }
@@ -80,8 +83,8 @@ final class ShowAnswerInChatTest extends EngineTestCase
 
         $page->assertInertia(fn (AssertableInertia $props) => $props
             ->has('entries.items', 1)
-            ->where('entries.items.0.moment.comment.id', $comment->id)
-            ->where('entries.items.0.moment.answer.id', $answer->id));
+            ->where('entries.items.0.moment.comment.key', $comment->id)
+            ->where('entries.items.0.moment.replies.0.key', $answer->id));
 
         // An open page reads the card again once the comment is answered.
         $this->assertStringContainsString(

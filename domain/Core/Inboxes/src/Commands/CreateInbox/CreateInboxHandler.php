@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Support\NewInboxOwner;
 use Domain\Core\Inboxes\Support\OutsiderPlaces;
-use Domain\Core\Inboxes\Support\WriterWork;
+use App\Engine\Sessions\WriterWork;
 
 #[Handles(CreateInboxCommand::class)]
 final readonly class CreateInboxHandler extends CommandHandler

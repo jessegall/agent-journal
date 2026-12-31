@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
+use Tests\Support\Terminal\TerminalSession;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
@@ -78,6 +79,39 @@ final class AgentLoginScriptTest extends EngineTestCase
             'full at=800000, hooks say 800000',
             'failure=',
         ], $seen);
+    }
+
+    #[TimeLimit(30, 'it starts a terminal and the display around the driver, as it does for real')]
+    public function test_claude_in_a_terminal_gets_the_token_and_nothing_else_shows_it(): void
+    {
+        $server = $this->journalWith($this->login());
+        $script = base_path('tests/Fixtures/Terminals/terminal-login.sh');
+        $command = "sh '{$script}' '{$this->folder}' '".base_path()."' '{$server->address()}'";
+        $terminal = new TerminalSession($command, ['PATH' => (string) getenv('PATH')]);
+
+        $terminal->waitFor('finished');
+        $terminal->waitForExit();
+        $server->stop();
+
+        $this->assertSame([
+            'terminal=yes',
+            'token='.self::TOKEN,
+            'login folder=of the chat',
+            'own key=',
+            'named account=',
+            'login file=',
+            'status=7',
+            'own key after=key-of-the-user',
+        ], explode("\n", trim(File::get("{$this->folder}/seen"))));
+
+        $this->assertStringNotContainsString(self::TOKEN, File::get("{$this->folder}/seen.processes"));
+
+        // What the mocks themselves wrote down.
+        File::delete(["{$this->folder}/seen", "{$this->folder}/response"]);
+
+        $kept = Process::run(['grep', '-rlE', self::TOKEN.'|key-of-the-launcher', $this->folder]);
+
+        $this->assertSame('', $kept->output());
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
@@ -170,18 +204,7 @@ final class AgentLoginScriptTest extends EngineTestCase
      */
     private function turnWith(string $response, bool $isRefused = false, string $status = '200'): array
     {
-        $this->folder = sys_get_temp_dir().'/subagent-login-'.Str::random(8);
-
-        File::ensureDirectoryExists($this->folder);
-
-        File::put("{$this->folder}/response", $response);
-
-        $server = MockServer::start(base_path('tests/Fixtures/Terminals/login-journal.php'), [
-            'REPORT_FILE' => "{$this->folder}/requests",
-            'RESPONSE_FILE' => "{$this->folder}/response",
-            'STATUS' => $status,
-            'CONTEXT_WINDOW' => '800000',
-        ]);
+        $server = $this->journalWith($response, $status);
 
         $script = base_path('tests/Fixtures/Terminals/subagent-login.sh');
 
@@ -202,6 +225,25 @@ final class AgentLoginScriptTest extends EngineTestCase
         $this->assertStringNotContainsString(self::TOKEN, $result->errorOutput());
 
         return explode("\n", trim($result->output()));
+    }
+
+    /**
+     * A mock journal that gives back the response, with a new folder for all the test writes.
+     */
+    private function journalWith(string $response, string $status = '200'): MockServer
+    {
+        $this->folder = sys_get_temp_dir().'/agent-login-'.Str::random(8);
+
+        File::ensureDirectoryExists($this->folder);
+
+        File::put("{$this->folder}/response", $response);
+
+        return MockServer::start(base_path('tests/Fixtures/Terminals/login-journal.php'), [
+            'REPORT_FILE' => "{$this->folder}/requests",
+            'RESPONSE_FILE' => "{$this->folder}/response",
+            'STATUS' => $status,
+            'CONTEXT_WINDOW' => '800000',
+        ]);
     }
 
     /**

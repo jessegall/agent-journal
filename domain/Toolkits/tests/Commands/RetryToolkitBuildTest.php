@@ -44,9 +44,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
     public function test_two_retries_at_once_leave_one_queued_attempt(): void
     {
-        $this->claim($this->build, 'secret-1');
-
-        $this->finish($this->build, 1, 'secret-1');
+        $this->cutOffTwice();
 
         $version = $this->build->refresh()->version;
         $data = RetryToolkitBuildData::new($version);
@@ -58,7 +56,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->assertTrue($build->status->is(BuildStatus::Queued));
         $this->assertSame($version + 1, $build->version);
-        $this->assertSame(1, $build->countAttempts());
+        $this->assertSame(2, $build->countAttempts());
     }
 
     public function test_retrying_a_partial_build_stops_new_starts_using_its_image_and_a_ready_build_refuses(): void
@@ -92,9 +90,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
     public function test_a_retry_requested_at_an_older_version_is_refused(): void
     {
-        $this->claim($this->build, 'secret-1');
-
-        $this->finish($this->build, 1, 'secret-1');
+        $this->cutOffTwice();
 
         $data = RetryToolkitBuildData::new(1);
 
@@ -107,9 +103,7 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
     public function test_a_retry_without_a_version_retries_the_build_as_it_is_now(): void
     {
-        $this->claim($this->build, 'secret-1');
-
-        $this->finish($this->build, 1, 'secret-1');
+        $this->cutOffTwice();
 
         $version = $this->build->refresh()->version;
 
@@ -119,5 +113,19 @@ final class RetryToolkitBuildTest extends EngineTestCase
 
         $this->assertTrue($build->status->is(BuildStatus::Queued));
         $this->assertSame($version + 1, $build->version);
+    }
+
+    /**
+     * Cuts the build off as often as it needs to stay so, as it is queued once more by itself the first time.
+     */
+    private function cutOffTwice(): void
+    {
+        $this->claim($this->build, 'secret-1');
+
+        $this->finish($this->build, 1, 'secret-1');
+
+        $this->claim($this->build, 'secret-2');
+
+        $this->finish($this->build, 2, 'secret-2');
     }
 }

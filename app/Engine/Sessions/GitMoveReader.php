@@ -11,11 +11,12 @@ use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Lines\Dto\Argument;
 use App\Engine\Shell\Lines\Dto\CommandSegment;
-use App\Engine\Shell\Lines\Enums\Action;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads whether the files a shell line changed were brought in by Git.
  */
+#[Scoped]
 final readonly class GitMoveReader
 {
     /**
@@ -33,14 +34,15 @@ final readonly class GitMoveReader
      */
     private const array STASH_LOOKS = ['list', 'show', 'drop', 'clear', 'create', 'store'];
 
+    public function __construct(private ShellLineReader $lines) {}
+
     /**
      * The Git command of the line that moved files; none when it has none or another part of the line writes files too.
      *
-     * @param  ShellLineReader  $lines
      * @param  string  $command
      * @return Option<GitMoveType>
      */
-    public static function read(ShellLineReader $lines, string $command): Option
+    public function read(string $command): Option
     {
         if (! str_contains($command, 'git')) {
             return new None();
@@ -48,10 +50,10 @@ final readonly class GitMoveReader
 
         $found = new None();
 
-        foreach ($lines->read($command)->segments as $segment) {
+        foreach ($this->lines->read($command)->segments as $segment) {
             $type = self::typeOf($segment);
 
-            if ($type->isEmpty() && self::writesFiles($segment)) {
+            if ($type->isEmpty() && $segment->does->changesFiles()) {
                 return new None();
             }
 
@@ -105,17 +107,6 @@ final readonly class GitMoveReader
             'stash' => self::stashMove($after),
             default => new None(),
         };
-    }
-
-    /**
-     * Whether the segment writes, edits or deletes files.
-     */
-    private static function writesFiles(CommandSegment $segment): bool
-    {
-        return array_any(
-            $segment->does->actions,
-            static fn (Action $action): bool => in_array($action, [Action::Write, Action::Edit, Action::Delete], true),
-        );
     }
 
     /**

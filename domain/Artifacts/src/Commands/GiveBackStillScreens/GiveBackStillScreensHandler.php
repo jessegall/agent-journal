@@ -24,8 +24,10 @@ final readonly class GiveBackStillScreensHandler extends CommandHandler
             $version->root->announceRemade($version);
         }
 
+        $pending = ArtifactScreen::pendingVersionsAmong($given->first);
+
         foreach ($this->versionsOf($given->first) as $version) {
-            if (! ArtifactScreen::query()->pendingFor($version->actor_id)->where('version_id', $version->id)->exists()) {
+            if (! in_array($version->id, $pending, true)) {
                 $version->root->announceScreens($version);
             }
         }

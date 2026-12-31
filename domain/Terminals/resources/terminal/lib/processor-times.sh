@@ -11,8 +11,10 @@ processor_times() {
     runners=
     for file in "$1"/processes/*.log.pid; do
         [ -f "$file" ] || continue
-        pid=$(cat "$file" 2> /dev/null)
-        [ -z "$pid" ] || runners="$runners $pid=$(basename "$file" .log.pid)"
+        pid=''
+        { read -r pid < "$file"; } 2> /dev/null || :
+        file=${file##*/}
+        [ -z "$pid" ] || runners="$runners $pid=${file%.log.pid}"
     done
     times=
     for entry in $(ps -xww -o pid=,ppid=,time=,args= -U "$(id -u)" 2> /dev/null |

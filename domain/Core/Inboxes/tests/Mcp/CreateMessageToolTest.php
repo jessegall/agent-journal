@@ -70,6 +70,38 @@ final class CreateMessageToolTest extends EngineTestCase
         JournalServer::tool(CreateMessageTool::class, $message)->assertHasNoErrors();
     }
 
+    public function test_an_agent_writes_by_its_id_to_an_agent_it_shares_a_chat_with_beside_a_user(): void
+    {
+        Queue::fake();
+
+        $user = $this->actor();
+        $above = $this->agentOn($this->codexAccount('Above'));
+        $writer = $this->agentOn($this->codexAccount('Writer'));
+        $this->inboxWith($user, $above, $writer);
+        $message = [
+            'to' => $above->id,
+            'body' => 'The part is ready.',
+        ];
+
+        $this->asActor($writer, fn () => JournalServer::tool(CreateMessageTool::class, $message)->assertHasNoErrors());
+
+        $this->assertDatabaseHas('messages', ['actor_id' => $writer->actorId(), 'body' => 'The part is ready.']);
+    }
+
+    public function test_who_cannot_be_written_to_is_told_what_to_give(): void
+    {
+        $this->actor();
+
+        $message = [
+            'to' => 'Noor',
+            'body' => 'Hello',
+        ];
+        $refusal = __('inboxes.inbox_refused.recipient_unavailable', ['recipient_id' => 'Noor']);
+
+        $this->asActor($this->agentActor(), fn () => JournalServer::tool(CreateMessageTool::class, $message)
+            ->assertHasErrors([$refusal]));
+    }
+
     public function test_a_message_answers_another(): void
     {
         $inbox = $this->inboxWith($this->actor());

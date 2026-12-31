@@ -6,10 +6,16 @@ namespace Domain\Code\Tests\Pages;
 
 use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Code\Commands\ReplyToCodeComment\ReplyToCodeCommentCommand;
 use Domain\Code\Data\CodeAnswerData;
 use Domain\Code\Http\Pages\ProjectCodePage;
 use Domain\Code\Jobs\ReadProjectFiles;
+use Domain\Code\Jobs\SearchProjectFiles;
 use Domain\Code\Support\KeptAnswers;
+use Domain\Code\Support\ProjectSearches;
+use Domain\Code\Tests\Support\SeedsCodeComments;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Dto\FilesPlace;
 use Domain\Projects\Dto\ProjectAnswer;
 use Domain\Projects\Dto\ProjectQuestion;
@@ -20,11 +26,15 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ProjectCodePage::class)]
 final class ProjectCodePageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+    use SeedsCodeComments;
+    use SeedsInbox;
     use SeedsProjects;
 
     public function test_it_opens_on_the_whole_screen_with_the_way_back_and_reads_no_file_itself(): void
@@ -41,6 +51,11 @@ final class ProjectCodePageTest extends EngineTestCase
                 ->where('project.name', $project->name)
                 ->where('place.address', route('code.project', $project->id))
                 ->where('place.backHref', route('projects.show', $project->id))
+                ->where('hasProgram', false)
+                ->where('chatPlace', null)
+                ->where('tabMenu.groups.0.items.0.key', 'close')
+                ->has('tabMenu.groups.0.items', 5)
+                ->has('tabMenu.groups.1.items', 2)
                 ->missing('isReading')
                 ->missing('answers')
                 ->etc(),
@@ -55,7 +70,7 @@ final class ProjectCodePageTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->app->bind(ProjectPolicy::class, static fn (): object => new #[DecidesForUsers] class()
+        $this->app->bind(ProjectPolicy::class, static fn (): object => new #[DecidesForUsers] class
         {
             public function use(Actor $actor, Project $project): bool
             {
@@ -73,7 +88,10 @@ final class ProjectCodePageTest extends EngineTestCase
 
         Queue::fake([ReadProjectFiles::class]);
 
-        $asked = http_build_query(['folders' => ['', 'web'], 'files' => ['web/a.ts']]);
+        $asked = http_build_query([
+            'folders' => ['', 'web'],
+            'files' => ['web/a.ts'],
+        ]);
 
         $this->get("/projects/{$project->id}/code?{$asked}")->assertInertia(
             static fn (AssertableInertia $page) => $page->reloadOnly(
@@ -85,11 +103,62 @@ final class ProjectCodePageTest extends EngineTestCase
         $expected = [ProjectQuestion::folder(''), ProjectQuestion::folder('web'), ProjectQuestion::file('web/a.ts')];
 
         Queue::assertPushed(ReadProjectFiles::class, 1);
+
         Queue::assertPushed(
             static fn (ReadProjectFiles $job): bool => $job->place->key() === $project->id
                 && $job->viewerId === $viewerId
                 && $job->questions == $expected,
         );
+    }
+
+    public function test_a_search_starts_one_job_and_giving_it_up_leaves_nothing_wanted(): void
+    {
+        $project = $this->project();
+        $viewerId = $this->actor()->actorId();
+        $place = FilesPlace::ofProject($project->id);
+
+        Queue::fake([SearchProjectFiles::class]);
+
+        $asked = http_build_query(['search' => ['handle' => 'abc123', 'query' => 'inv', 'recent' => ['a.ts']]]);
+
+        $this->assertSearching("/projects/{$project->id}/code?{$asked}", true);
+
+        Queue::assertPushed(static fn (SearchProjectFiles $job): bool => $job->handle === 'abc123');
+
+        $searches = $this->app->make(ProjectSearches::class);
+
+        $this->assertSame('inv', $searches->wanted($viewerId, $place, 'abc123')->get()->query);
+
+        $this->assertSearching("/projects/{$project->id}/code?giveUp=1", false);
+
+        $this->assertTrue($searches->wanted($viewerId, $place, 'abc123')->isEmpty());
+        Queue::assertPushed(SearchProjectFiles::class, 1);
+    }
+
+    private function assertSearching(string $address, bool $isSearching): void
+    {
+        $this->get($address)->assertInertia(
+            static fn (AssertableInertia $page) => $page->reloadOnly(
+                'isSearching',
+                static fn (AssertableInertia $reload) => $reload->where('isSearching', $isSearching),
+            ),
+        );
+    }
+
+    public function test_a_person_who_tries_again_is_heard_by_the_job(): void
+    {
+        $project = $this->project();
+
+        Queue::fake([ReadProjectFiles::class]);
+
+        $this->get("/projects/{$project->id}/code?files[]=a.ts&again=1")->assertInertia(
+            static fn (AssertableInertia $page) => $page->reloadOnly(
+                'isReading',
+                static fn (AssertableInertia $reload) => $reload->where('isReading', true),
+            ),
+        );
+
+        Queue::assertPushed(static fn (ReadProjectFiles $job): bool => $job->fetchesAgain);
     }
 
     public function test_a_file_too_big_for_a_broadcast_is_fetched_from_what_was_kept(): void
@@ -115,7 +184,9 @@ final class ProjectCodePageTest extends EngineTestCase
     public function test_more_files_than_an_editor_shows_at_once_are_refused(): void
     {
         $project = $this->project();
-        $asked = http_build_query(['files' => array_map(static fn (int $number): string => "{$number}.ts", range(1, 11))]);
+        $asked = http_build_query([
+            'files' => array_map(static fn (int $number): string => "{$number}.ts", range(1, 11)),
+        ]);
 
         Queue::fake([ReadProjectFiles::class]);
 
@@ -129,5 +200,63 @@ final class ProjectCodePageTest extends EngineTestCase
         $this->actor();
 
         $this->withExceptionHandling()->get('/projects/'.Str::lower((string) Str::ulid()).'/code')->assertNotFound();
+    }
+
+    public function test_a_file_shows_its_comments_with_their_answers_and_without_the_quoted_lines(): void
+    {
+        $project = $this->project();
+        $person = $this->actor();
+        $chat = $this->openInbox('Shop', [$person]);
+        $comment = $this->commentOn($project->id, $chat->id, 'a.ts', 3, 'Round this.');
+
+        $this->commentOn($project->id, $chat->id, 'b.ts', 1, 'Another file.');
+
+        $this->post(ReaderActionAddress::of(ReplyToCodeCommentCommand::class, $comment->id), ['text' => 'To cents.']);
+
+        $this->get("/projects/{$project->id}/code/a.ts")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('comments', 2)
+            ->where('comments.0.key', $comment->id)
+            ->where('comments.0.text', 'Round this.')
+            ->where('comments.0.firstLine', 3)
+            ->where('comments.1.text', 'To cents.')
+            ->where('comments.1.replyHref', null)
+            ->etc());
+    }
+
+    public function test_the_comments_of_a_chat_the_viewer_may_not_see_stay_hidden(): void
+    {
+        $project = $this->project();
+        $owner = $this->actor();
+        $chat = $this->openInbox('Private', [$owner]);
+
+        $this->commentOn($project->id, $chat->id, 'a.ts', 1, 'Only for me.');
+
+        $this->actor();
+
+        $this->get("/projects/{$project->id}/code/a.ts")->assertInertia(
+            static fn (AssertableInertia $page) => $page->has('comments', 0)->etc(),
+        );
+    }
+
+    public function test_fifty_comments_on_one_file_are_read_with_no_more_queries_than_two(): void
+    {
+        $project = $this->project();
+        $person = $this->actor();
+        $chat = $this->openInbox('Shop', [$person]);
+
+        $this->commentOn($project->id, $chat->id, 'a.ts', 1, 'First.');
+        $this->commentOn($project->id, $chat->id, 'a.ts', 2, 'Second.');
+
+        $this->get("/projects/{$project->id}/code/a.ts")->assertOk();
+
+        $few = $this->questionsOf(fn () => $this->get("/projects/{$project->id}/code/a.ts")->assertOk());
+
+        foreach (range(3, 50) as $line) {
+            $this->commentOn($project->id, $chat->id, 'a.ts', $line, "Line {$line}.");
+        }
+
+        $many = $this->questionsOf(fn () => $this->get("/projects/{$project->id}/code/a.ts")->assertOk());
+
+        $this->assertSame(count($few), count($many), implode("\n", $many));
     }
 }

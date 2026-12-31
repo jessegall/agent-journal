@@ -62,7 +62,19 @@ final readonly class StaticCacheScan extends CodeValidator
             ];
         }
 
-        foreach (NodeIndex::find($file->statements, self::writesStaticProperty(...)) as $write) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [
+                Node\Expr\Assign::class,
+                Node\Expr\AssignOp::class,
+                Node\Expr\AssignRef::class,
+                Node\Expr\PreInc::class,
+                Node\Expr\PreDec::class,
+                Node\Expr\PostInc::class,
+                Node\Expr\PostDec::class,
+            ],
+            self::writesStaticProperty(...),
+        ) as $write) {
             $results[] = [
                 'line' => $write->getStartLine(),
                 'fault' => 'a static property written: keep the value in a scoped binding',

@@ -104,7 +104,9 @@ final readonly class CallScan extends CodeValidator
             $lines = file($path) ?: [];
 
             foreach ($fakes as $call) {
-                if (self::regexMatch('/::fake\(\s*\)/', $lines[$call['line'] - 1] ?? '') === 1) {
+                $written = str_replace([' ', "\t"], '', $lines[$call['line'] - 1] ?? '');
+
+                if (str_contains($written, '::fake()')) {
                     $bare[] = CodeValidatorRegistry::relativePathOf($path).":{$call['line']}";
                 }
             }

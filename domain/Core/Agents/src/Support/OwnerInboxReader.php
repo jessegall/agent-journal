@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -118,6 +119,52 @@ final readonly class OwnerInboxReader
             ->latest('id')
             ->option()
             ->map(static fn (AgentAssignment $work): string => $work->inbox_id);
+    }
+
+    /**
+     * The inbox where work waits for each of the agents, by actor id.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    public function inboxesAwaiting(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $companions = [];
+
+        foreach (Agent::query()->forActorIds($actorIds)->get() as $agent) {
+            foreach ($agent->owner_actor_id as $ownerId) {
+                $companions[$agent->actor_id] = $ownerId;
+            }
+        }
+
+        $inboxes = [];
+
+        if ($companions !== []) {
+            $filters = InboxMemberFilters::newestShared($companions);
+
+            foreach ($this->inboxes->findMembers($filters) as $member) {
+                $inboxes[$member->actorId] = $member->inboxId;
+            }
+        }
+
+        $remaining = array_values(array_diff($actorIds, array_keys($inboxes)));
+
+        if ($remaining === []) {
+            return $inboxes;
+        }
+
+        $assignments = AgentAssignment::query()->whereIn('child_actor_id', $remaining)
+            ->distinct('child_actor_id')->orderBy('child_actor_id')->orderByDesc('id')->get();
+
+        foreach ($assignments as $assignment) {
+            $inboxes[$assignment->child_actor_id] = $assignment->inbox_id;
+        }
+
+        return $inboxes;
     }
 
     /**

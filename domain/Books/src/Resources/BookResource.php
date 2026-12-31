@@ -48,23 +48,37 @@ final class BookResource extends JournalResource implements ActionNotice, Create
      * @param  Collection<int, BookPageResource>  $writtenPages
      */
     public function __construct(
-        public readonly string $id, public readonly string $actorId, public readonly Option $projectId, public readonly int $number, public readonly string $title, public readonly Option $summary, public readonly BookType $type, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, #[RelatedResourceOf(
-            BookChapter::class,
-        )]
+        public readonly string $id,
+        public readonly string $actorId,
+        public readonly Option $projectId,
+        public readonly int $number,
+        public readonly string $title,
+        public readonly Option $summary,
+        public readonly BookType $type,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(BookChapter::class)]
         #[DataCollectionOf(BookChapterResource::class)]
-        public readonly Collection $chapters, #[RelatedResourceOf(BookChapter::class)]
+        public readonly Collection $chapters,
+        #[RelatedResourceOf(BookChapter::class)]
         #[DataCollectionOf(BookChapterResource::class)]
-        public readonly Collection $chaptersFromLast, #[RelatedResourceOf(BookChapter::class)]
+        public readonly Collection $chaptersFromLast,
+        #[RelatedResourceOf(BookChapter::class)]
         #[DataCollectionOf(BookChapterResource::class)]
-        public readonly Collection $chaptersInOrder, #[RelatedResourceOf(BookChapter::class)]
+        public readonly Collection $chaptersInOrder,
+        #[RelatedResourceOf(BookChapter::class)]
         #[DataCollectionOf(BookChapterResource::class)]
-        public readonly Collection $chaptersWithDeleted, #[RelatedResourceOf(BookPage::class)]
+        public readonly Collection $chaptersWithDeleted,
+        #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
-        public readonly Collection $pages, #[RelatedResourceOf(BookPage::class)]
+        public readonly Collection $pages,
+        #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
-        public readonly Collection $pagesInWriting, #[RelatedResourceOf(BookPage::class)]
+        public readonly Collection $pagesInWriting,
+        #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
-        public readonly Collection $pagesWithDeleted, #[RelatedResourceOf(BookPage::class)]
+        public readonly Collection $pagesWithDeleted,
+        #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
         public readonly Collection $writtenPages,
     ) {}

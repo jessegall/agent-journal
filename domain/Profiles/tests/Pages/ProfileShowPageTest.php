@@ -360,6 +360,7 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->get("/profiles/{$profile->id}")->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('profile.shipped', null)
+            ->where('profile.top.origin.mark', 'built-in')
             ->missing('originals')
             ->reloadOnly('originals', static fn (AssertableInertia $read) => $read->where('originals', [])));
     }
@@ -375,6 +376,7 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->get("/profiles/{$profile->id}")->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('profile.shipped.isNewVersion', false)
+            ->where('profile.top.origin.mark', 'changed')
             ->has('profile.shipped.reset')
             ->where('profile.shipped.take', null)
             ->where('profile.shipped.keep', null)

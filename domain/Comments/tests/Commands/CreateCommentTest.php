@@ -7,6 +7,7 @@ namespace Domain\Comments\Tests\Commands;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Exceptions\CommentRefused;
@@ -109,6 +110,35 @@ final class CreateCommentTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($stale), CommentRefused::class);
         $this->assertDatabaseCount('comments', 1);
+    }
+
+    public function test_a_reply_to_a_reply_stands_directly_below_the_comment_that_starts_the_talk(): void
+    {
+        $this->actor();
+
+        $data = CreateCommentData::new(self::TEXT, $this->bookmarkRecord());
+        $start = $this->dispatch(new CreateCommentCommand($data));
+        $reply = $this->dispatch(new CreateCommentCommand($data, new Some($start->id)));
+        $second = $this->dispatch(new CreateCommentCommand($data, new Some($reply->id)));
+
+        $this->assertSame($start->id, Comment::query()->findOrFail($second->id)->parent_comment_id->get());
+    }
+
+    public function test_a_reply_of_a_user_opens_a_resolved_talk_again_and_one_of_an_agent_does_not(): void
+    {
+        $user = $this->actor();
+        $data = CreateCommentData::new(self::TEXT, $this->bookmarkRecord());
+        $start = $this->dispatch(new CreateCommentCommand($data));
+        $reply = new CreateCommentCommand($data, new Some($start->id));
+
+        $this->dispatch(new ResolveCommentCommand($start->id));
+        $this->asActor($this->agentActor(), fn () => $this->dispatch($reply));
+
+        $this->assertTrue(Comment::query()->findOrFail($start->id)->is_resolved);
+
+        $this->asActor($user, fn () => $this->dispatch($reply));
+
+        $this->assertFalse(Comment::query()->findOrFail($start->id)->is_resolved);
     }
 
     public function test_a_blank_text_is_refused(): void

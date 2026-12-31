@@ -8,10 +8,15 @@ use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Machines\Contracts\SealedProgramSource;
 use Domain\Machines\Dto\SealedProgram;
 use Domain\Machines\Enums\ProgramSystem;
+use Domain\Machines\Models\MachineProgram;
+use Domain\Machines\Support\ProgramDownload;
 use Domain\Machines\Tests\Concerns\ReachesConnectionService;
+use Domain\Projects\Contracts\ProjectFileReader;
+use Domain\Projects\Dto\FilesPlace;
 use Domain\Projects\Dto\LinkedFolder;
 use Domain\Projects\Dto\ProjectQuestion;
 use Domain\Projects\Enums\LinkedFolderState;
@@ -147,6 +152,27 @@ final class TerminalFolderReaderTest extends EngineTestCase
         $this->assertStringContainsString("DIGEST_mac_arm='".str_repeat('a', 64)."'", $start->command);
     }
 
+    public function test_no_second_program_starts_while_the_first_still_runs_and_answers_nobody(): void
+    {
+        $this->reachConnectionService();
+        $this->reader()->start($this->folder());
+
+        $process = $this->starts()[0];
+        $segments = $this->app->make(ShellSegmentCache::class);
+
+        $segments->start($process, now()->getTimestamp());
+        $this->travel(3)->minutes();
+        $this->markConnected();
+
+        $this->assertSame(LinkedFolderState::NotConnected, $this->reader()->start($this->folder()));
+        $this->assertCount(1, $this->starts());
+
+        $segments->stop($process, now()->getTimestamp(), 1);
+
+        $this->assertSame(LinkedFolderState::Preparing, $this->reader()->start($this->folder()));
+        $this->assertCount(2, $this->starts());
+    }
+
     public function test_without_a_program_it_asks_for_one_and_without_a_terminal_it_is_not_connected(): void
     {
         $this->reachConnectionService();
@@ -158,6 +184,100 @@ final class TerminalFolderReaderTest extends EngineTestCase
             LinkedFolderState::NotConnected,
             $this->reader()->start(LinkedFolder::at(Str::lower((string) Str::ulid()), self::LINK, '/work')),
         );
+    }
+
+    public function test_a_program_that_could_not_be_fetched_says_so_until_the_terminal_closes(): void
+    {
+        $this->reachConnectionService();
+        $version = $this->refuseProgram();
+
+        $this->assertSame(LinkedFolderState::ProgramUnavailable, $this->reader()->start($this->folder()));
+        $this->assertSame([], $this->starts());
+
+        $this->markConnected(false);
+        $this->assertSame(LinkedFolderState::NotConnected, $this->reader()->start($this->folder()));
+
+        $this->assertTrue(MachineProgram::isRefused($version));
+    }
+
+    public function test_an_editor_that_stands_open_ten_minutes_fetches_a_missing_program_once_a_minute(): void
+    {
+        $this->reachConnectionService();
+        $this->refuseProgram();
+        $this->travel(1)->minutes();
+        Http::fake(['github.com/*' => Http::response('', 404), '*' => Http::response('', 204)]);
+        $this->freezeTime();
+
+        for ($try = 0; $try < 300; $try++) {
+            $this->markConnected();
+            $this->reader()->start($this->folder());
+            $this->travel(2)->seconds();
+        }
+
+        $this->assertCount(10, Http::recorded(
+            static fn (Request $request): bool => str_ends_with($request->url(), '/manifest.json')
+                && str_contains($request->url(), 'github.com'),
+        ));
+    }
+
+    #[WritesRecords('a chat whose agent was given a copy of the folder')]
+    public function test_a_copy_says_that_the_program_could_not_be_fetched(): void
+    {
+        Http::fake(['connections:54714/*' => Http::response('', 503)]);
+        $this->reachConnectionService();
+        $this->refuseProgram();
+        TerminalChat::query()->whereKey($this->chat->id)->update(['is_in_copy' => true]);
+        $place = FilesPlace::ofCopy($this->chat->project_id, $this->chat->agent_actor_id, new None());
+
+        $answer = $this->app->make(ProjectFileReader::class)->read($place, ProjectQuestion::folder(''));
+
+        $this->assertSame(ProjectReadRefusal::ProgramUnavailable, $answer->refusal->get());
+    }
+
+    public function test_a_service_that_refuses_twice_in_a_row_counts_as_down_until_it_is_back(): void
+    {
+        $isDown = true;
+        Http::fake(['connections:54714/*' => static function () use (&$isDown) {
+            return Http::response('', $isDown ? 503 : 204);
+        }]);
+        $this->reachConnectionService();
+
+        $this->assertSame(LinkedFolderState::Preparing, $this->reader()->start($this->folder()));
+        $this->assertSame(LinkedFolderState::ServiceUnreachable, $this->reader()->start($this->folder()));
+        $this->assertSame([], $this->starts());
+
+        $isDown = false;
+
+        $this->assertSame(LinkedFolderState::Preparing, $this->reader()->start($this->folder()));
+        $this->assertCount(1, $this->starts());
+    }
+
+    public function test_a_service_that_answers_between_two_refusals_is_not_down(): void
+    {
+        $status = 503;
+        Http::fake(['connections:54714/*' => static function () use (&$status) {
+            return Http::response('', $status);
+        }]);
+        $this->reachConnectionService();
+
+        $this->reader()->start($this->folder());
+        $status = 204;
+        $this->reader()->start($this->folder());
+        $status = 503;
+
+        $this->assertSame(LinkedFolderState::Preparing, $this->reader()->start($this->folder('/other')));
+    }
+
+    public function test_a_service_that_does_not_answer_at_all_is_no_answer_and_then_down(): void
+    {
+        Http::fake(['connections:54714/*' => Http::failedConnection()]);
+        $this->reachConnectionService();
+
+        $this->assertTrue($this->reader()->ask($this->folder(), ProjectQuestion::folder(''))->isEmpty());
+
+        $this->reader()->start($this->folder());
+
+        $this->assertSame(LinkedFolderState::ServiceUnreachable, $this->reader()->start($this->folder()));
     }
 
     public function test_each_link_has_a_connection_and_a_start_of_its_own(): void
@@ -245,6 +365,30 @@ final class TerminalFolderReaderTest extends EngineTestCase
     }
 
     /**
+     * Has the terminal give a sign now, as an open one does all the time.
+     */
+    #[WritesRecords('a sign of the terminal, which comes with each request of its waiter')]
+    private function markConnected(bool $isConnected = true): void
+    {
+        TerminalChat::query()->whereKey($this->chat->id)
+            ->update(['connected_until' => now()->addMinutes(2), 'is_connected' => $isConnected]);
+    }
+
+    /**
+     * Has the journal try for the shipped release and be refused, and returns its version.
+     */
+    private function refuseProgram(): string
+    {
+        $version = $this->app->make(ProgramDownload::class)->version();
+        $this->app->forgetInstance(SealedProgramSource::class);
+
+        MachineProgram::startFetch($version);
+        MachineProgram::refuse($version, 'download');
+
+        return $version;
+    }
+
+    /**
      * The key the machine of that folder gets for it.
      *
      * @return Option<string>
@@ -302,6 +446,15 @@ final class TerminalFolderReaderTest extends EngineTestCase
 
             #[Override]
             public function fetch(): void {}
+
+            #[Override]
+            public function fetchAgain(): void {}
+
+            #[Override]
+            public function isRefused(): bool
+            {
+                return false;
+            }
         });
     }
 }

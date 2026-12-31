@@ -7,12 +7,12 @@ namespace Domain\Delegation\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
+use Domain\Delegation\Enums\DispatchPlace;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
-use Spatie\LaravelData\Attributes\Validation\RequiredWith;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -47,7 +47,7 @@ final class DispatchAgentData extends CommandData
         #[Filled, Max(32)]
         public readonly string|Optional $provider = new Optional(),
         #[Trimmed]
-        #[Filled, Max(60), RequiredWith('commit', 'project')]
+        #[Filled, Max(60)]
         public readonly string|Optional $machine = new Optional(),
         #[Trimmed]
         #[Regex('/\A[a-f0-9]{7,64}\z/i')]
@@ -55,6 +55,7 @@ final class DispatchAgentData extends CommandData
         #[Trimmed]
         #[Filled, Max(26)]
         public readonly string|Optional $project = new Optional(),
+        public readonly DispatchPlace $startsIn = DispatchPlace::WhereParentWorks,
     ) {}
 
     /**
@@ -73,6 +74,7 @@ final class DispatchAgentData extends CommandData
         string|Optional $machine = new Optional(),
         string|Optional $commit = new Optional(),
         string|Optional $project = new Optional(),
+        DispatchPlace $startsIn = DispatchPlace::WhereParentWorks,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -94,6 +96,19 @@ final class DispatchAgentData extends CommandData
         }
 
         return WorkspaceMode::Direct;
+    }
+
+    /**
+     * The mode of a child agent that starts on a named commit, which only a copy of its own stands on; refused in its
+     * parent's checkout.
+     */
+    public function modeForCommit(): WorkspaceMode
+    {
+        if ($this->workspaceMode === WorkspaceMode::Direct) {
+            throw DelegationRefused::commitNeedsCopy();
+        }
+
+        return WorkspaceMode::Worktree;
     }
 
     /**
@@ -189,7 +204,7 @@ final class DispatchAgentData extends CommandData
     }
 
     /**
-     * The Git commit explicitly requested for the machine's copy.
+     * The Git commit explicitly requested for the copy.
      *
      * @return Option<string>
      */

@@ -22,6 +22,8 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\RunCompactionEnded;
+use App\Engine\Sessions\Events\RunCompactionStarted;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\Events\ToolRefusalRecorded;
 use App\Engine\Sessions\Events\ToolRefused;
@@ -65,6 +67,7 @@ use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
+use Domain\Chat\Commands\TurnCompactionMark\TurnCompactionMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
@@ -124,6 +127,7 @@ use Domain\Chat\Listeners\MarkCutOffRun;
 use Domain\Chat\Listeners\MarkFailedRequest;
 use Domain\Chat\Listeners\MarkPanic;
 use Domain\Chat\Listeners\MarkProcessOfChat;
+use Domain\Chat\Listeners\MarkRunCompaction;
 use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Listeners\MarkStoppedRun;
@@ -170,6 +174,7 @@ use Domain\Chat\Support\ChatCopyLagRule;
 use Domain\Chat\Support\ChatOwnerGroupSource;
 use Domain\Chat\Support\ChatReachRule;
 use Domain\Chat\Support\ChatReplyWriter;
+use Domain\Core\Agents\Events\AgentRestarted;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
@@ -223,6 +228,7 @@ use Override;
         RemoveDeletedRecordMarksCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,
+        TurnCompactionMarkCommand::class,
         CreateDockItemCommand::class,
         UpdateDockItemCommand::class,
         UndockItemCommand::class,
@@ -361,10 +367,13 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             AgentStartEvent::class => [ShowAgentTurn::class, ShowStartedAgentWork::class],
             AgentWaitChangeEvent::class => [ShowStartedAgentWork::class],
             SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],
+            RunCompactionStarted::class => [MarkRunCompaction::class],
+            RunCompactionEnded::class => [MarkRunCompaction::class],
             ToolRefused::class => [MarkToolRefusal::class],
             ToolRefusalRecorded::class => [MarkFailedRequest::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             DriverRunCutOff::class => [MarkCutOffRun::class],
+            AgentRestarted::class => [MarkCutOffRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
             WorkMessageCreated::class => [ShowWorkMessage::class],
             AgentChoiceTaken::class => [ShowAgentChange::class],

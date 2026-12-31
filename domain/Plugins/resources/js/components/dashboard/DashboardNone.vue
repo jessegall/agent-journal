@@ -7,6 +7,7 @@ import { runTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 import type { ProjectDashboardData } from "@generated/types/plugins";
+import DashboardFailure from "./DashboardFailure.vue";
 import DashboardRefresh from "./DashboardRefresh.vue";
 
 /**
@@ -43,12 +44,23 @@ const waited = computed(() => {
         </template>
         <template v-else>
             <IconTile icon="layout" />
-            <p class="m-0 text-empty text-text">{{ translate("plugins.frontend.dashboard.none") }}</p>
             <template v-if="dashboard.failure">
-                <p class="m-0 text-small text-danger-text" data-dashboard-failure>{{ dashboard.failure }}</p>
+                <p class="m-0 text-empty text-text">{{ translate("plugins.frontend.dashboard.couldnt_load") }}</p>
+                <template v-if="dashboard.refreshHref">
+                    <DashboardRefresh
+                        :href="dashboard.refreshHref"
+                        :label="translate('plugins.frontend.dashboard.try_again')"
+                    />
+                </template>
+                <div class="w-full max-w-120">
+                    <DashboardFailure :failure="dashboard.failure" />
+                </div>
             </template>
-            <template v-if="dashboard.refreshHref">
-                <DashboardRefresh :href="dashboard.refreshHref" />
+            <template v-else>
+                <p class="m-0 text-empty text-text">{{ translate("plugins.frontend.dashboard.none") }}</p>
+                <template v-if="dashboard.refreshHref">
+                    <DashboardRefresh :href="dashboard.refreshHref" />
+                </template>
             </template>
         </template>
     </CenteredState>

@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One small screen on a card: its name, its frame or the line in its place, and where it opens.
+ * One small screen: its name, its frame or the line in its place, and where it opens.
  */
 #[TypeScript]
 final class ArtifactPreviewData extends JournalData

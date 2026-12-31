@@ -1,4 +1,6 @@
 import type { MenuActionData, MenuItemData, ShellData } from "@/generated/types/all";
+import { logout, settings } from "@/routes";
+import { index as users } from "@/routes/users";
 
 function menuItem(key: string, label: string, icon: MenuItemData["icon"], action: object | null): MenuItemData {
     return {
@@ -54,8 +56,8 @@ export const shell: ShellData = {
             {
                 key: "pages",
                 items: [
-                    menuItem("/settings", "Settings", "settings", pageAction("Settings", "/settings", "get")),
-                    menuItem("/users", "Users", "user", pageAction("Users", "/users", "get")),
+                    menuItem("/settings", "Settings", "settings", pageAction("Settings", settings.url(), "get")),
+                    menuItem("/users", "Users", "user", pageAction("Users", users.url(), "get")),
                 ],
             },
             {
@@ -75,7 +77,7 @@ export const shell: ShellData = {
             },
             {
                 key: "viewer",
-                items: [menuItem("sign-out", "Sign out", "sign-out", pageAction("Sign out", "/logout", "post"))],
+                items: [menuItem("sign-out", "Sign out", "sign-out", pageAction("Sign out", logout.url(), "post"))],
             },
         ],
         forms: [],

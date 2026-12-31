@@ -295,8 +295,8 @@ final readonly class RunTurn
     }
 
     /**
-     * The turn that was started before the call: the one in hand, or the last one for a late call or the end of a
-     * session; none between two turns.
+     * The turn that was started before the call: the one in hand, or the last one for a late call, a compaction or the
+     * end of a session; none between two turns.
      *
      * @param  HookCall  $call
      * @param  bool  $isLate
@@ -304,7 +304,7 @@ final readonly class RunTurn
      */
     private function startedIdFor(HookCall $call, bool $isLate): Option
     {
-        if ($isLate || $call->isOf(HookType::SessionEnded)) {
+        if ($isLate || $call->isOf(HookType::SessionEnded) || $call->isOfCompaction()) {
             return $this->lastId();
         }
 

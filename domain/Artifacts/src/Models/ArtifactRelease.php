@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
-use Domain\Artifacts\Data\ReleaseLabelsData;
 use Domain\Artifacts\Data\ReleaseManifestData;
 use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Dto\LinkIssue;
@@ -16,11 +15,13 @@ use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
+use Domain\Artifacts\Events\ArtifactLinkEnded;
 use Domain\Artifacts\Events\ArtifactReviewChanged;
 use Domain\Artifacts\Events\ArtifactShared;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Resources\ArtifactReleaseResource;
 use Domain\Artifacts\Support\ReleaseLabel;
+use Domain\Artifacts\Support\ReleaseRules;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -50,6 +51,7 @@ use Override;
  * @property ClearableOption<ReleaseFault> $fault
  * @property bool $holds_system
  * @property string|null $private_rules
+ * @property int $safe_copy_number
  *
  * @method static \App\Engine\Domains\ModelQuery<static> abandoned()
  * @method static \App\Engine\Domains\ModelQuery<static> forArtifact(string $artifactId)
@@ -58,6 +60,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> pending()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reviewOpen()
+ * @method static \App\Engine\Domains\ModelQuery<static> unsafe(int $oldestSafe)
  * @method static \App\Engine\Domains\ModelQuery<static> unshown()
  *
  * @mixin \Eloquent
@@ -142,6 +145,7 @@ final class ArtifactRelease extends RootModel
         $release->type = $artifact->type;
         $release->writer_rules = $rules;
         $release->private_rules = $privateRules;
+        $release->safe_copy_number = ReleaseRules::OLDEST_SAFE_COPY;
 
         $release->pending_artifact_id = $artifact->id;
         $release->bytes = self::BYTE_LIMIT;
@@ -158,6 +162,28 @@ final class ArtifactRelease extends RootModel
         $release->announce($artifact);
 
         return $release;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The review that is open for the artifact, or else the person's last that made no copy while it lasts.
+     *
+     * @param  Artifact  $artifact
+     * @param  Actor  $reviewer
+     * @return Option<self>
+     */
+    public static function currentFor(Artifact $artifact, Actor $reviewer): Option
+    {
+        $open = self::query()->forArtifact($artifact->id)->reviewOpen()->pending()->option();
+
+        if ($open->isDefined()) {
+            return $open;
+        }
+
+        return self::query()->forArtifact($artifact->id)->reviewOpen()
+            ->where('state', ReleaseState::Failed)->where('reviewer_actor_id', $reviewer->actorId())
+            ->orderByDesc('id')->option();
     }
 
     // ----------[ Mutations ]----------
@@ -194,32 +220,6 @@ final class ArtifactRelease extends RootModel
     }
 
     /**
-     * Sends the copy out under another title, which changes what is approved.
-     */
-    public function retitle(ReleaseLabelsData $labels): void
-    {
-        if (! ReleaseLabel::isPlain($labels->title)) {
-            throw LinkRefused::label();
-        }
-
-        $this->title = $labels->title;
-
-        $this->save();
-    }
-
-    /**
-     * Keeps the manifest of what the copy holds now.
-     */
-    public function seal(Artifact $artifact, ReleaseManifestData $manifest): void
-    {
-        $this->fillFromData($manifest);
-
-        $this->save();
-
-        $this->announce($artifact);
-    }
-
-    /**
      * Notes that a link of the sharer shows the copy, so it is no review any more.
      */
     public function approve(Artifact $artifact, Actor $sharer): void
@@ -246,7 +246,7 @@ final class ArtifactRelease extends RootModel
     {
         $this->delete();
 
-        $this->announce($artifact);
+        $this->raise(new ArtifactLinkEnded($artifact->id, $artifact->number, $artifact->actor_id));
     }
 
     /**
@@ -359,6 +359,18 @@ final class ArtifactRelease extends RootModel
     protected function pending(Builder $query): void
     {
         $query->whereNotNull('pending_artifact_id');
+    }
+
+    /**
+     * Limits the copies to those made before the oldest one that is safe.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $oldestSafe
+     */
+    #[Scope]
+    protected function unsafe(Builder $query, int $oldestSafe): void
+    {
+        $query->where('safe_copy_number', '<', $oldestSafe);
     }
 
     /**

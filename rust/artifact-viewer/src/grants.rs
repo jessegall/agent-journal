@@ -9,7 +9,8 @@ use tokio_postgres::{Client, Config, NoTls, Row};
 use crate::ticket::Binding;
 
 const WAIT: Duration = Duration::from_secs(1);
-const READ: &str = "SELECT * FROM artifact_viewer.read_screen($1, $2, $3, $4, $5, $6, $7)";
+const READ: &str = "SELECT * FROM artifact_viewer.read_screen($1, $2, $3, $4, $5, $6, $7, $8)";
+const ASKS: &str = "SELECT artifact_viewer.asks_password($1, $2, $3, $4)";
 
 pub struct Grants {
     config: Config,
@@ -69,7 +70,7 @@ impl Grants {
             WAIT,
             client.query_opt(
                 READ,
-                &[&binding.link, &binding.origin, &binding.door, &binding.position, &release, &generation, &self.build],
+                &[&binding.link, &binding.origin, &binding.door, &binding.position, &release, &generation, &self.build, &binding.password],
             ),
         )
         .await
@@ -77,6 +78,16 @@ impl Grants {
         .map_err(unavailable)?;
         self.connections.lock().map_err(unavailable)?.push(client);
         row.map(Grant::from_row).transpose()
+    }
+
+    /// Whether the link of the binding opens only with a password, at the address it was asked at.
+    pub async fn asks_password(&self, binding: &Binding) -> io::Result<bool> {
+        let _open = timeout(WAIT, self.opens.acquire()).await.map_err(unavailable)?.map_err(unavailable)?;
+        let _reader = timeout(WAIT, self.readers.acquire()).await.map_err(unavailable)?.map_err(unavailable)?;
+        let client = timeout(WAIT, self.client()).await.map_err(unavailable)??;
+        let row = timeout(WAIT, client.query_one(ASKS, &[&binding.link, &binding.origin, &binding.door, &self.build])).await.map_err(unavailable)?.map_err(unavailable)?;
+        self.connections.lock().map_err(unavailable)?.push(client);
+        row.try_get(0).map_err(unavailable)
     }
 
     async fn client(&self) -> io::Result<Client> {

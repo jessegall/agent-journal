@@ -10,7 +10,7 @@ main() {
     context=$1/storage/played-image
     docker exec "$2-app-1" php tests/Hooks/write-image-scripts.php storage/image-scripts
     write_agents "$3" "$context/agents"
-    cp "$HERE/played-driver.mjs" "$context/"
+    cp "$HERE/played-driver.mjs" "$HERE/write-counting-programs.sh" "$context/"
     cp "$HERE/Played.Dockerfile" "$context/Dockerfile"
     # An agent plays in the image it ran on, with the scripts of the version that plays; those under it stay as they are.
     # The real image keeps a name of its own, so each play starts from it.

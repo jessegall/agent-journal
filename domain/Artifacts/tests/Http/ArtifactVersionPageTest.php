@@ -53,7 +53,7 @@ final class ArtifactVersionPageTest extends EngineTestCase
         $this->assertSame(3, Artifact::query()->findOrFail($id)->version);
     }
 
-    public function test_the_rows_hold_every_screen_with_its_title_and_size(): void
+    public function test_the_rows_hold_every_screen_as_a_picture(): void
     {
         [, $id] = $this->twoVersions();
 
@@ -66,8 +66,24 @@ final class ArtifactVersionPageTest extends EngineTestCase
                 ->where('sheet.screen', null)
                 ->has('sheet.rows', 1)
                 ->where('sheet.rows.0.screens.0.title', 'Home')
-                ->where('sheet.rows.0.screens.0.size', '1280 × 800'),
+                ->where('sheet.rows.0.screens.0.frame.width', 1280)
+                ->where('sheet.rows.0.screens.0.href', route('artifacts.version', [$id, 2, 'screen' => 1]))
+                ->where('sheet.allScreensHref', null),
         );
+    }
+
+    public function test_the_way_to_all_screens_leads_back_to_the_open_one(): void
+    {
+        [, $id] = $this->twoScreens();
+        $all = route('artifacts.version', [$id, 1, 'view' => 'screens', 'screen' => 2]);
+        $open = route('artifacts.version', [$id, 1, 'screen' => 2]);
+
+        $this->get($open)->assertInertia(
+            static fn (AssertableInertia $page) => $page->where('sheet.allScreensHref', $all),
+        );
+        $this->get($all)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('sheet.screen', null)
+            ->where('sheet.allScreensHref', $open));
     }
 
     public function test_a_version_that_is_not_there_is_no_page_and_another_user_reads_one(): void
@@ -88,6 +104,25 @@ final class ArtifactVersionPageTest extends EngineTestCase
         $address = route('artifacts.version', [$id, 1]);
 
         $this->assertSame(['ArtifactScreenEvent'], $this->groupsListenedFor($address, 'sheet'));
+    }
+
+    /**
+     * A design of two screens.
+     *
+     * @return array{object, string}
+     */
+    private function twoScreens(): array
+    {
+        $agent = $this->agentActor();
+        $id = $this->artifactOf($agent)->id;
+
+        $this->publish($agent, $id, 0, [
+            $this->index('home', 'cart'),
+            ['path' => 'screens/home.html', 'text' => '<h1>Home</h1>'],
+            ['path' => 'screens/cart.html', 'text' => '<h1>Cart</h1>'],
+        ]);
+
+        return [$agent, $id];
     }
 
     /**

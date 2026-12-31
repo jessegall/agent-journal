@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Domain\Plans\Http\Resolvers;
 
 use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
+use App\Http\Support\RecordFactsReader;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Plans\Data\PlanPhasesData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TasksApi;
+use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Collection;
 use Override;
 
@@ -27,6 +30,7 @@ final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
         private PlanRequest $request,
         private TasksApi $tasks,
         private RecordNumberWriter $numbers,
+        private RecordFactsReader $facts,
     ) {}
 
     /**
@@ -40,7 +44,20 @@ final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
         $taskIds = $this->taskIdsOf($phases);
         $held = $this->tasks->findManyById($taskIds);
 
-        return PlanPhasesData::fromPhases($phases, $held->all(), $plan->status)->withNamedRecords($this->numbers);
+        $facts = $this->facts->factsOf(Task::class, $taskIds);
+        $view = PlanPhasesData::fromPhases($phases, $held->all(), $plan->status, $facts);
+
+        return $view->withNamedRecords($this->numbers);
+    }
+
+    /**
+     * The broadcasts after which the facts of the phases' tasks may differ, beside those of the tasks.
+     *
+     * @return list<string>
+     */
+    public function factEvents(): array
+    {
+        return array_map(DataResolver::broadcastNameOf(...), $this->facts->reloadSignals(Task::class));
     }
 
     /**

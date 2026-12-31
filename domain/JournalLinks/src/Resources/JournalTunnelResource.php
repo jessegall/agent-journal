@@ -9,6 +9,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Enums\SignInOrigin;
 use Domain\JournalLinks\Enums\TunnelFault;
+use Domain\JournalLinks\Enums\TunnelReach;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -53,6 +54,8 @@ final class JournalTunnelResource extends JournalResource
      * @param  int  $machineNumber
      * @param  Option<string>  $printedAddress
      * @param  Option<string>  $seenAt
+     * @param  Option<TunnelReach>  $reach
+     * @param  Option<string>  $checkedAt
      */
     public function __construct(
         public readonly string $id,
@@ -87,5 +90,7 @@ final class JournalTunnelResource extends JournalResource
         public readonly int $machineNumber,
         public readonly Option $printedAddress,
         public readonly Option $seenAt,
+        public readonly Option $reach,
+        public readonly Option $checkedAt,
     ) {}
 }

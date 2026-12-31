@@ -6,7 +6,7 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { FindingMarkData, OpenFindingData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import FindingSkill from "./FindingSkill.vue";
+import FindingRuleNotes from "./FindingRuleNotes.vue";
 
 /**
  * What the open finding means and how to repair it, beside its code, with the other rules the file has findings of.
@@ -33,7 +33,7 @@ const others = computed(() => props.open.marks.filter((mark) => !mark.isListed))
 
 <template>
     <aside
-        class="w-68 flex-none overflow-y-auto border-l border-line px-5 py-4.5 text-body leading-[1.55] text-text-2 max-sm:hidden"
+        class="w-68 flex-none overflow-y-auto border-l border-line px-5 py-4.5 text-body leading-[1.55] text-text-2 max-sm:hidden" scroll-region
         :aria-label="open.rule.name"
         data-finding-aside
     >
@@ -48,19 +48,7 @@ const others = computed(() => props.open.marks.filter((mark) => !mark.isListed))
         <template v-if="open.text">
             <p class="m-0 mt-3 break-words whitespace-pre-wrap text-text" data-finding-sentence>{{ open.text }}</p>
         </template>
-        <template v-if="open.rule.meaning">
-            <h3 class="mt-4.5 mb-1 text-small font-normal text-text-3">
-                {{ translate("plugins.frontend.findings.meaning") }}
-            </h3>
-            <p class="m-0">{{ open.rule.meaning }}</p>
-        </template>
-        <template v-if="open.rule.repair">
-            <h3 class="mt-4.5 mb-1 text-small font-normal text-text-3">
-                {{ translate("plugins.frontend.findings.repair_title") }}
-            </h3>
-            <p class="m-0">{{ open.rule.repair }}</p>
-        </template>
-        <template v-if="open.rule.skill"><FindingSkill :name="open.rule.skill" class="mt-2.5" /></template>
+        <FindingRuleNotes :rule="open.rule" />
         <template v-if="canGive">
             <div class="mt-6 flex flex-col gap-2">
                 <PrimaryButton is-wide data-finding-give @click="emit('give')">

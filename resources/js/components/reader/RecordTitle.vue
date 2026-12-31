@@ -4,8 +4,8 @@ import BaseButton from "@components/button/BaseButton.vue";
 import { useAskForPart } from "@components/reader/readerPart";
 import Chip from "@components/display/Chip.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
-import StateBadge from "@components/feedback/StateBadge.vue";
 import ReaderGlance from "@components/reader/ReaderGlance.vue";
+import ReaderState from "@components/reader/ReaderState.vue";
 import { SHOWN_ON_TOP, useDetailsPlace } from "@components/reader/detailsPlace";
 import { hasGlanceIn, titleLineOf } from "@components/reader/readerFacts";
 import type { ShownRecord } from "@components/reader/shownRecord";
@@ -75,7 +75,7 @@ onBeforeUnmount(() => observer?.disconnect());
                     <Chip variant="inverse" :title="reader.badge.hint" data-item-badge>{{ reader.badge.label }}</Chip>
                 </template>
                 <template v-if="reader.state">
-                    <StateBadge :label="reader.state.label" :tone="reader.state.tone" />
+                    <ReaderState :state="reader.state" />
                 </template>
                 <template v-if="factLine">
                     <span>{{ factLine }}</span>

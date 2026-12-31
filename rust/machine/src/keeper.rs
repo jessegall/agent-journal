@@ -11,8 +11,8 @@ use wire::{Docker, Enroll, Event, Hello, OrderKey, Release, Request, Timestamp, 
 use crate::key::FILE as KEY_FILE;
 use crate::sense::{Found, Senses};
 use crate::{
-    Against, Allowed, Answer, Call, Clock, Folder, Highest, Journal, Ledger, MachineKey, Offer, Prepared, Refused,
-    SocketTransport, Texts, Trial, Unsafe, Update, system_built_for,
+    Against, Allowed, Answer, Call, Clock, Folder, Highest, Journal, Ledger, MachineKey, Offer, Owner, Prepared,
+    Refused, SocketTransport, Texts, Trial, Unsafe, Update, system_built_for,
 };
 
 /// What an unknown machine says of itself, held only until the yes.
@@ -42,6 +42,8 @@ pub struct Keeper {
     journal: Journal,
     key: MachineKey,
     order_key: OrderKey,
+    /// The user of the line, whom a yes has to name.
+    named: Option<Owner>,
     enrolling: Option<Enrolling>,
     allowed: Allowed,
     clock: Clock,
@@ -83,6 +85,7 @@ impl Keeper {
         if let Some(yes) = journal.yes.as_deref() {
             order_key.open_yes(yes.as_bytes(), &journal.meeting, &key.digest(), None).map_err(|_| broken())?;
         }
+        let named = if is_kept { served.read_json(Owner::FILE)? } else { None };
         let events = watch::Sender::new(Vec::new());
         let paused_until = served.read_json(PAUSE_FILE)?.unwrap_or_default();
 
@@ -91,6 +94,7 @@ impl Keeper {
             journal,
             key,
             order_key,
+            named,
             enrolling: None,
             allowed,
             clock,
@@ -257,6 +261,11 @@ impl Keeper {
         said(&enroll)
     }
 
+    /// Takes only a yes for this user from here on, as the line at the first meeting named them; none takes any.
+    pub fn expect_owner(&mut self, named: Option<Owner>) {
+        self.named = named;
+    }
+
     /// Whether this request is a yes this machine would keep, which it does not have yet.
     pub fn would_keep(&self, method: &str, target: &str, body: &[u8], now: Timestamp) -> bool {
         matches!(Request::of(method, target), Ok(Request::Yes)) && !self.has_yes() && self.read_yes(body, now).is_ok()
@@ -276,8 +285,10 @@ impl Keeper {
         }
 
         let Ok(text) = String::from_utf8(body.to_vec()) else { return Answer::empty(403) };
+        let kept =
+            if self.has_yes() { self.replace_yes(text, yes.signed_at) } else { self.keep_yes(text, yes.signed_at) };
 
-        match self.keep_yes(text, yes.signed_at) {
+        match kept {
             Ok(()) => Answer::empty(204),
             Err(_) => Answer::empty(500),
         }
@@ -295,6 +306,12 @@ impl Keeper {
         let known = self.journal.yes.as_deref().and_then(|yes| self.open_yes(yes.as_bytes(), None).ok());
         let machine = known.as_ref().map(|yes| &yes.machine);
         let yes = self.open_yes(body, machine).map_err(|_| 403_u16)?;
+
+        if let (Some(named), Some(owner)) = (&self.named, &yes.owner)
+            && named.id != *owner
+        {
+            return Err(403);
+        }
 
         // A signed time ahead of the clock says that the clock is behind.
         if self.is_clock_wrong(now) || self.clock.is_wrong(now, yes.signed_at) {
@@ -394,7 +411,7 @@ impl Keeper {
     fn keep_yes(&mut self, yes: String, signed_at: Timestamp) -> Result<(), Unsafe> {
         let highest = Highest { signed_at: self.highest.signed_at.max(signed_at), ..self.highest };
         let journal = Journal { yes: Some(yes), ..self.journal.clone() };
-        let files = [
+        let mut files = vec![
             (KEY_FILE, self.key.secret()),
             (Allowed::FILE, self.written(Allowed::FILE, &self.allowed)?),
             (Ledger::FILE, self.written(Ledger::FILE, &self.ledger)?),
@@ -402,11 +419,29 @@ impl Keeper {
             (Journal::FILE, self.written(Journal::FILE, &journal)?),
         ];
 
+        if let Some(named) = &self.named {
+            files.push((Owner::FILE, self.written(Owner::FILE, named)?));
+        }
+
         self.folder.serve(&files)?;
 
         self.highest = highest;
         self.journal = journal;
         self.enrolling = None;
+
+        Ok(())
+    }
+
+    /// Writes a new yes of the journal that is served into its folder, where all else stays as it is.
+    fn replace_yes(&mut self, yes: String, signed_at: Timestamp) -> Result<(), Unsafe> {
+        let highest = Highest { signed_at: self.highest.signed_at.max(signed_at), ..self.highest };
+        let journal = Journal { yes: Some(yes), ..self.journal.clone() };
+        let served = self.folder.served();
+
+        served.write_json(Highest::FILE, &highest)?;
+        self.highest = highest;
+        served.write_json(Journal::FILE, &journal)?;
+        self.journal = journal;
 
         Ok(())
     }

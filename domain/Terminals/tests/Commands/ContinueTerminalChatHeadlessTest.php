@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Commands\ContinueTerminalChatHeadless\ContinueTerminalChatHeadlessCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
@@ -17,6 +21,7 @@ use Domain\Terminals\Support\WantedStarts;
 use Domain\Terminals\Tests\Concerns\SignsInOnMachines;
 use Domain\Terminals\Tests\Concerns\TakesStarts;
 use Illuminate\Filesystem\Filesystem;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -89,6 +94,22 @@ final class ContinueTerminalChatHeadlessTest extends EngineTestCase
         $files->deleteDirectory($folder);
     }
 
+    public function test_a_known_machine_that_is_not_here_gives_way_to_the_journals_own(): void
+    {
+        [, $chat] = $this->closedChat(isHere: false);
+        $folder = config('journal.updates.folder').'/starts-service';
+        $own = TerminalSecret::digestOf('fedcba9876543210fedcba9876543210');
+        $files = new Filesystem();
+
+        $files->ensureDirectoryExists($folder);
+        $files->put($folder.'/'.$own, "\n");
+
+        $this->dispatch(new ContinueTerminalChatHeadlessCommand($chat->id));
+        $files->deleteDirectory($folder);
+
+        $this->assertSame($own, $chat->fresh()->machine_mark->get());
+    }
+
     public function test_a_chat_whose_machine_was_never_noted_goes_on_on_the_journals_own(): void
     {
         [$key, $chat] = $this->closedChat(isHere: false, isKnown: false);
@@ -117,11 +138,17 @@ final class ContinueTerminalChatHeadlessTest extends EngineTestCase
         $this->dispatch(new ContinueTerminalChatHeadlessCommand($chat->id));
     }
 
-    public function test_it_is_refused_while_the_machine_of_its_terminal_is_offline(): void
+    #[TestWith(['away', 'headless_machine_offline'])]
+    #[TestWith(['signed_out', 'headless_signed_out'])]
+    public function test_it_is_refused_with_why_it_cannot_go_on(string $case, string $text): void
     {
-        [, $chat] = $this->closedChat(isHere: false);
+        [, $chat] = $this->closedChat(isHere: $case !== 'away');
 
-        $this->expectExceptionMessage(__('terminals.chat_notice.headless_machine_offline'));
+        if ($case === 'signed_out') {
+            $this->moveToSignedOutAccount($chat);
+        }
+
+        $this->expectExceptionMessage(__("terminals.chat_notice.{$text}"));
 
         $this->dispatch(new ContinueTerminalChatHeadlessCommand($chat->id));
     }
@@ -133,6 +160,22 @@ final class ContinueTerminalChatHeadlessTest extends EngineTestCase
         $this->expectException(DomainRefusal::class);
 
         $this->dispatch(new ContinueTerminalChatHeadlessCommand($chat->id));
+    }
+
+    /**
+     * Moves the agent of the chat to an account of the journal whose token is then gone.
+     */
+    private function moveToSignedOutAccount(TerminalChat $chat): void
+    {
+        $accountId = $this->claudeAccount('Work');
+        $agents = $this->domain(AgentsApi::class);
+        $agent = $agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+
+        $agents->switchAccount($agent->id, $accountId, $agent->model->key(), $agent->effort->key(), isHandover: true);
+
+        $login = json_encode(['claudeAiOauth' => ['accessToken' => 'no-setup-token']], JSON_THROW_ON_ERROR);
+
+        $this->app->make(LoginFileWriter::class)->write($accountId, new ClaudeAccountProvider(), $login);
     }
 
     /**

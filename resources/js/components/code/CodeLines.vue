@@ -18,7 +18,8 @@ import type { LineLook } from "./lineLook";
 
 /**
  * All code on a screen, in the colours of the chosen theme: its lines, numbered when it starts at a line, each with the
- * look it is given. A whole file is numbered from 1, draws only the lines in view and can be typed in.
+ * look it is given. A whole file is numbered from 1, draws only the lines in view and can be typed in. A framed one has
+ * a border of its own, where nothing around it has one.
  */
 
 // ----------[ Setup ]----------
@@ -31,10 +32,12 @@ const props = defineProps<{
     looks?: ReadonlyMap<number, LineLook>;
     focusLine?: number | null;
     isWrapped?: boolean;
+    isFramed?: boolean;
     isWhole?: boolean;
     isEditable?: boolean;
     label?: string;
     extensions?: Extension;
+    foldsKey?: string;
 }>();
 
 defineSlots<{
@@ -45,6 +48,7 @@ const emit = defineEmits<{
     ready: [view: EditorView];
     change: [text: string];
     place: [place: CodePlace];
+    count: [line: number];
 }>();
 
 const WHOLE_FILE = defineAsyncComponent(() => import("./CodeFile.vue"));
@@ -124,9 +128,11 @@ defineExpose({
             :is-editable="isEditable"
             :label="label"
             :extensions="extensions"
+            :folds-key="foldsKey"
             @ready="(view: EditorView) => emit('ready', view)"
             @change="(text: string) => emit('change', text)"
             @place="(place: CodePlace) => emit('place', place)"
+            @count="(line: number) => emit('count', line)"
         >
             <template #chosen="chosen"><slot name="chosen" v-bind="chosen" /></template>
         </component>
@@ -135,7 +141,7 @@ defineExpose({
         <pre
             ref="box"
             class="code-lines"
-            :class="{ 'code-lines-wrapped': isWrapped }"
+            :class="{ 'code-lines-wrapped': isWrapped, 'code-lines-framed': isFramed }"
         ><code><template v-for="line in lines" :key="line.number"><span
        
        

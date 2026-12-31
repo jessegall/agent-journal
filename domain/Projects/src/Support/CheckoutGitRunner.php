@@ -381,6 +381,7 @@ final readonly class CheckoutGitRunner
     public function addWorktree(
         GitFolder $worktree,
         string $base,
+        string $project,
         CheckoutSettings $settings,
         string $cleanVolume,
         array $extraFiles,
@@ -396,6 +397,10 @@ final readonly class CheckoutGitRunner
         }
 
         $result = $this->run('worktree', $worktree->writable(), $mounts, $environment);
+
+        if ($result->hasExitedWith(self::EXIT_NO_COMMIT)) {
+            throw ProjectRefused::commitNotFound($base, $project);
+        }
 
         return self::reportOf($result);
     }

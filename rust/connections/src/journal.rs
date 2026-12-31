@@ -28,6 +28,8 @@ pub enum Answered {
     UnknownMachine,
     /// The line already has another key.
     LineTaken,
+    /// It does not take what was told, however often.
+    Refused,
 }
 
 /// PHP, as the service asks it.
@@ -115,6 +117,7 @@ impl Journal for HttpJournal {
             }
             (404, _) => Ok(Answered::UnknownMachine),
             (409, _) => Ok(Answered::LineTaken),
+            (422, _) => Ok(Answered::Refused),
             _ => Err(Away),
         }
     }

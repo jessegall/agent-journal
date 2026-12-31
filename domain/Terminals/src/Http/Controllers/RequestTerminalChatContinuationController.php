@@ -40,7 +40,7 @@ final readonly class RequestTerminalChatContinuationController
         $values = $this->chatAgents->valuesOf($chat->asResource());
 
         $machine = $request->machine();
-        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine);
+        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine, $request->restartCode());
         $command = $issued->command;
 
         $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
@@ -50,6 +50,7 @@ final readonly class RequestTerminalChatContinuationController
             'secret' => $issued->secret->getValue(),
             'address' => route('chats.show', $chat->inbox_id),
             'version' => $chat->version,
+            'allowed' => $chat->fresh()->is_continue_allowed,
             'values' => [
                 ...$values,
                 'previousRun' => $chat->sessionRunId(),

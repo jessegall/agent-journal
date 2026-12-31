@@ -89,13 +89,19 @@ fn a_rule_for_one_record_leaves_the_same_tool_free_for_another() {
 
 /// What an agent that only reads gets for the tool, when its line does this to files.
 fn reader_gets(tool: serde_json::Value, changes: Changes) -> Decision {
+    reader_in(false, tool, LineAnswer { changes, ..LineAnswer::default() })
+}
+
+/// The same for an agent that runs in its own container or on a user's machine.
+fn reader_in(is_contained: bool, tool: serde_json::Value, line: LineAnswer) -> Decision {
     let condition = json!({
         "origin": "anywhere", "types": ["shell", "write"], "journalTools": [], "exceptJournalTools": [],
         "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
     });
-    let rule = json!({ "type": "only_reads", "condition": condition, "text": "You only read.", "key": null });
+    let rule = json!({
+        "type": "only_reads", "condition": condition, "text": "You only read.", "key": null, "isContained": is_contained,
+    });
     let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
-    let line = LineAnswer { changes, ..LineAnswer::default() };
     let findings = Findings { line: Some(&line), ..Findings::default() };
 
     card.response_to(&serde_json::from_value(tool).unwrap(), Event::ToolRequested, findings).unwrap().decision
@@ -111,8 +117,19 @@ fn an_agent_that_only_reads_changes_no_file_that_stays() {
     assert_eq!(reader_gets(shell, Changes::None), Decision::Neutral);
     assert_eq!(reader_gets(write(&["app/a.php"]), Changes::None), Decision::Deny);
     assert_eq!(reader_gets(write(&[]), Changes::None), Decision::Deny);
-    assert_eq!(reader_gets(write(&["/tmp/a.md"]), Changes::None), Decision::Neutral);
+    assert_eq!(reader_gets(write(&["/tmp/a.md"]), Changes::None), Decision::Deny);
+    assert_eq!(reader_gets(write(&["/$TMPDIR/a.md"]), Changes::None), Decision::Neutral);
+    assert_eq!(reader_in(true, write(&["/tmp/a.md"]), LineAnswer::default()), Decision::Neutral);
     assert_eq!(reader_gets(json!({ "name": "Read", "type": "read" }), Changes::None), Decision::Neutral);
+}
+
+#[test]
+fn a_reader_in_a_container_is_judged_by_what_the_line_changes_there() {
+    let shell = json!({ "name": "Bash", "type": "shell" });
+    let line = || LineAnswer { changes: Changes::Some, ..LineAnswer::default() };
+
+    assert_eq!(reader_in(false, shell.clone(), line()), Decision::Deny);
+    assert_eq!(reader_in(true, shell, line()), Decision::Neutral);
 }
 
 #[test]
@@ -501,5 +518,29 @@ fn a_refused_command_is_not_hidden_in_a_line_that_is_not_read() {
         "cd src && ls",
     ] {
         assert_eq!(decision(command), Decision::Neutral, "{command}");
+    }
+}
+
+/// PHP reads the same table (Tests\Engine\Shell\RefusedLineMatcherTest).
+#[test]
+fn a_rule_lets_through_a_command_with_one_of_its_options() {
+    let table: serde_json::Value =
+        serde_json::from_str(include_str!("../../../tests/Fixtures/ToolCards/unless-options.json")).unwrap();
+    let rule = json!({
+        "type": "refused_commands",
+        "condition": {
+            "origin": "anywhere", "types": [], "journalTools": [], "exceptJournalTools": [],
+            "folders": [], "isToolSearchLeftOut": false, "exceptToolsGiven": [], "givenValues": [],
+        },
+        "refusedCommands": table.get("rules"),
+    });
+    let card: Card = serde_json::from_value(json!({ "runId": "run-1", "frames": [{ "rules": [rule] }] })).unwrap();
+
+    for row in table.get("commands").and_then(serde_json::Value::as_array).unwrap() {
+        let tool = json!({ "name": "Bash", "type": "shell", "input": { "command": row["command"] } });
+        let tool = serde_json::from_value(tool).unwrap();
+        let decision = card.response_to(&tool, Event::ToolRequested, Findings::default()).unwrap().decision;
+
+        assert_eq!(decision == Decision::Deny, row["refused"] == true, "{}", row["command"]);
     }
 }

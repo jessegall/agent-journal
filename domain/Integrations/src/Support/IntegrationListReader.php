@@ -7,9 +7,9 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Integrations\Data\ListedRepositoryData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\IntegrationToolData;
+use Domain\Integrations\Data\ListedRepositoryData;
 use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Dto\IntegrationReadAccess;
 use Domain\Integrations\Enums\IntegrationListType;
@@ -48,15 +48,14 @@ final readonly class IntegrationListReader
     {
         $service = $this->services->find($provider)->getOrThrow(IntegrationAccountRefused::unavailable());
         $tool = $service->tool($key);
-        $missing = IntegrationAccountRefused::missing($service->name);
-
         $accounts = $this->accounts->readableNowBy($actor)->where('provider', $provider);
 
         $ready = $accounts->first(static fn (IntegrationAccount $found): bool => $found->readiness()->is(
             IntegrationReadiness::Ready,
         ));
 
-        $account = Option::fromValue($ready ?? $accounts->first())->getOrThrow($missing);
+        $account = Option::fromValue($ready ?? $accounts->first())
+            ->getOrCall(fn (): IntegrationAccount => throw $this->accounts->whyMissing($actor, $provider, $service->name));
 
         $account->assertReadable();
 
@@ -77,15 +76,33 @@ final readonly class IntegrationListReader
     {
         $token = $this->credentials->open($access->permit, $access->service->host);
 
-        $items = $this->isLimitedRepositoryList($access, $tool, $token)
-            ? $this->givenItemsOf($token)
-            : $this->client->itemsOf($access->service, $tool, $token);
+        $items = $this->itemsFrom($access, $tool, $token);
 
         foreach ($words as $held) {
             $items = array_filter($items, static fn (IntegrationItem $item): bool => $item->matches($held));
         }
 
         return array_values($items);
+    }
+
+    /**
+     * The items the token may read through the declared list or its limited repository list.
+     *
+     * @param  IntegrationReadAccess  $access
+     * @param  IntegrationToolData  $tool
+     * @param  string  $token
+     * @return list<IntegrationItem>
+     */
+    private function itemsFrom(
+        IntegrationReadAccess $access,
+        IntegrationToolData $tool,
+        #[SensitiveParameter] string $token,
+    ): array {
+        if ($this->isLimitedRepositoryList($access, $tool, $token)) {
+            return $this->givenItemsOf($token);
+        }
+
+        return $this->client->itemsOf($access->service, $tool, $token);
     }
 
     /**

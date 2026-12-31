@@ -7,6 +7,9 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\AgentTurn;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Contracts\InboxTurn;
 use Domain\Core\Agents\Dto\TextNotice;
@@ -19,12 +22,13 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
+use Override;
 
 /**
  * Starts a new turn for an agent on a notice, in the inbox the notice is about.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
-final readonly class ReplyToNotice implements BusMessage, InboxTurn, ShouldQueue
+final readonly class ReplyToNotice implements AgentTurn, BusMessage, InboxTurn, ShouldQueue
 {
     /**
      * @param  string  $actorId
@@ -91,5 +95,14 @@ final readonly class ReplyToNotice implements BusMessage, InboxTurn, ShouldQueue
         }
 
         $runner->run($this->actorId, $this->inboxId, $settings, $this->notice, []);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function turnActorId(): Option
+    {
+        return new Some($this->actorId);
     }
 }

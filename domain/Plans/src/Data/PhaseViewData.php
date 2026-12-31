@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\ListFactsData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use Domain\Plans\Http\Dialogs\AddPhaseTaskDialog;
@@ -65,9 +66,10 @@ final class PhaseViewData extends JournalData
      * @param  Phase  $phase
      * @param  bool  $isCurrent
      * @param  array<string, TaskContract>  $summaries  the tasks by their id
+     * @param  array<string, ListFactsData>  $facts  what stands under each task, by its id
      * @return PhaseViewData
      */
-    public static function fromPhase(Phase $phase, bool $isCurrent, array $summaries): self
+    public static function fromPhase(Phase $phase, bool $isCurrent, array $summaries, array $facts = []): self
     {
         $tasks = self::tasksOf($phase, $summaries);
         $progress = PlanProgressData::ofTasks($tasks);
@@ -80,7 +82,7 @@ final class PhaseViewData extends JournalData
             ->progressLine($progress->line)
             ->isCurrent($isCurrent)
             ->isFinished(self::isFinished($phase, $summaries))
-            ->tasks(array_map(self::taskLineOf(...), $tasks))
+            ->tasks(array_map(self::taskLineOf(?, $facts), $tasks))
             ->addTask(self::addTaskActionOf($phase))
             ->build();
     }
@@ -156,15 +158,21 @@ final class PhaseViewData extends JournalData
     }
 
     /**
-     * The task with its number and title, and its state at the end.
+     * The task with its number and title, its state at the end and its facts under it.
+     *
+     * @param  TaskContract  $task
+     * @param  array<string, ListFactsData>  $facts
+     * @return ReaderLineData
      */
-    private static function taskLineOf(TaskContract $task): ReaderLineData
+    private static function taskLineOf(TaskContract $task, array $facts): ReaderLineData
     {
         $text = __('plans.phase.task_line', [
             'number' => $task->number,
             'title' => $task->title,
         ]);
 
-        return ReaderLineData::withNote($text, $task->statusLabel());
+        $line = ReaderLineData::withNote($text, $task->statusLabel());
+
+        return Option::fromArraysValue($facts, $task->id)->map($line->withFacts(...))->getOrElse($line);
     }
 }

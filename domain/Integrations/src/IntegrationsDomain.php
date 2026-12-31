@@ -21,7 +21,6 @@ use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
-use Domain\Integrations\States\IntegrationsRootState;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
 use Domain\Integrations\Actions\ProfileActionLimit;
@@ -53,10 +52,12 @@ use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantComm
 use Domain\Integrations\Commands\EndCloneAttempt\EndCloneAttemptCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
+use Domain\Integrations\Commands\KeepAgentParent\KeepAgentParentCommand;
 use Domain\Integrations\Commands\KeepProjectGithubAccount\KeepProjectGithubAccountCommand;
 use Domain\Integrations\Commands\KeepProviderIcon\KeepProviderIconCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepServiceIcon\KeepServiceIconCommand;
+use Domain\Integrations\Commands\LimitAgent\LimitAgentCommand;
 use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Integrations\Commands\NoteImportCommit\NoteImportCommitCommand;
@@ -114,9 +115,9 @@ use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\ProjectRepositoryPart;
 use Domain\Integrations\Http\ProjectRepositorySource;
-use Domain\Integrations\Http\SkillReadFirstSource;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
+use Domain\Integrations\Http\SkillReadFirstSource;
 use Domain\Integrations\Http\Support\BuiltInProviderSites;
 use Domain\Integrations\Http\Support\BuiltInServicePlace;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
@@ -152,9 +153,12 @@ use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Services\GithubVersionControl;
 use Domain\Integrations\Services\GitlabVersionControl;
 use Domain\Integrations\Services\GitServerVersionControl;
+use Domain\Integrations\States\IntegrationsRootState;
+use Domain\Integrations\Support\CommandsOutsideDispatch;
 use Domain\Integrations\Support\ConnectedServerSource;
 use Domain\Integrations\Support\GithubHostSource;
 use Domain\Integrations\Support\GitRemoteSettings;
+use Domain\Integrations\Support\KeepParentsOfDeletedAgent;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RepositoryImportSource;
 use Domain\Integrations\Support\ServerRepositoryList;
@@ -188,6 +192,8 @@ use Override;
         'repository_request' => RepositoryRequest::class,
     ],
     commands: [
+        LimitAgentCommand::class,
+        KeepAgentParentCommand::class,
         ForgetRepositoryRefusalCommand::class,
         KeepRepositoryRefusalCommand::class,
         KeepServiceIconCommand::class,
@@ -311,6 +317,8 @@ use Override;
         ActionApprovalGrant::class,
         ProfileActionLimit::class,
         AutomationAllowanceSource::class,
+        CommandsOutsideDispatch::class,
+        KeepParentsOfDeletedAgent::class,
         AccountServiceSource::class,
         ErrorExample::class,
         GithubIssueOfferSource::class,

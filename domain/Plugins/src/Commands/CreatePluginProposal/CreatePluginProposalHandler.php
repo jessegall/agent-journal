@@ -84,7 +84,9 @@ final readonly class CreatePluginProposalHandler extends CommandHandler implemen
         $proposal = PluginProposal::create($actor, $command->data, $projectId);
 
         if (Plugin::isKnownSource($source)) {
-            $proposal->keepRelease($this->stager->record($files, $actor));
+            $release = $this->stager->record($files, $actor);
+
+            $proposal->keepNewerRelease($release);
         }
 
         yield new DockCreatedProposal($proposal->id);

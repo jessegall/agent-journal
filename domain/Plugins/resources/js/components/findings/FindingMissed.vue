@@ -19,6 +19,7 @@ const props = defineProps<{
 
 const lines = computed(() => [
     ...props.coverage.skippedFiles.map((missed) => ({
+        key: `files:${missed.reason}`,
         title: translate("plugins.frontend.findings.files_count", {
             count: missed.count,
             files: numberText(missed.count),
@@ -28,6 +29,7 @@ const lines = computed(() => [
         names: missed.files.join("\n"),
     })),
     ...props.coverage.skipped.map((skipped) => ({
+        key: `rule:${skipped.rule}:${skipped.file}:${skipped.reason}`,
         title: [skipped.rule, skipped.file].filter(Boolean).join(" · "),
         icon: "lines" as const,
         reason: skipped.reason,
@@ -44,7 +46,7 @@ const lines = computed(() => [
             </h2>
         </header>
         <ul class="m-0 list-none p-0">
-            <template v-for="(line, position) in lines" :key="position">
+            <template v-for="line in lines" :key="line.key">
                 <li class="flex h-11 items-center gap-3 px-4 sm:px-6">
                     <Icon :name="line.icon" :size="15" class="flex-none text-tone-warn" />
                     <span class="min-w-0 flex-1">

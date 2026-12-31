@@ -23,6 +23,17 @@ final class LinkRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a link for one who may not change the source or read the target.
+     */
+    public static function notAllowed(string $source, string $target): self
+    {
+        return new self('link.not_allowed', __('core.engine.records.link_refused.not_allowed', [
+            'source' => $source,
+            'target' => $target,
+        ]));
+    }
+
+    /**
      * Refuses a link from a record to itself.
      */
     public static function toItself(string $record): self

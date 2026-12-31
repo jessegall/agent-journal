@@ -23,13 +23,14 @@ trait PlaysArtifacts
     /**
      * The signed-in user and the id of a design with two screens.
      *
+     * @param  string  $title
      * @return array{Actor, string}
      */
-    private function playableDesign(): array
+    private function playableDesign(string $title = 'Payment screens'): array
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $id = $this->artifactOf($agent, 'Payment screens')->id;
+        $id = $this->artifactOf($agent, $title)->id;
 
         $this->publish($agent, $id, 0, [
             $this->index('home', 'done'),

@@ -14,6 +14,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\NameStart;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -27,14 +28,29 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class NestedCallScan extends CodeValidator
 {
-    private const string RECORD_READS = '/^(find\w*|first\w*|sole\w*|value|get|pluck|all|count|exists)$/';
+    private const array RECORD_READ_STARTS = ['find', 'first', 'sole'];
 
-    private const string ONE_RECORD_READS = '/^(find(?!Many$)\w*|first\w*|sole\w*)$/';
+    private const array VALUE_READS = ['value', 'get', 'pluck', 'all', 'count', 'exists'];
+
+    private const string MANY_RECORDS_FIND = 'findMany';
 
     /**
      * What a read row may be followed by: a transform of the option it stands in, or the Resource it is handed out as.
      */
-    private const string TRANSFORMS = '/^(asResource|map|flatMap|filter|getOrElse|getOrCall|getOrThrow|isDefined|isEmpty|forAll|orElse|get)$/';
+    private const array TRANSFORMS = [
+        'asResource',
+        'map',
+        'flatMap',
+        'filter',
+        'getOrElse',
+        'getOrCall',
+        'getOrThrow',
+        'isDefined',
+        'isEmpty',
+        'forAll',
+        'orElse',
+        'get',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -53,7 +69,16 @@ final readonly class NestedCallScan extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $found = NodeIndex::find($file->statements, fn (Node $node) => self::isCall($node) || $node instanceof New_);
+        $found = NodeIndex::findOfTypes(
+            $file->statements,
+            [
+                Node\Expr\MethodCall::class,
+                Node\Expr\NullsafeMethodCall::class,
+                Node\Expr\StaticCall::class,
+                Node\Expr\New_::class,
+            ],
+            fn (Node $node) => self::isCall($node) || $node instanceof New_,
+        );
         $results = [];
 
         foreach ($found as $call) {
@@ -124,7 +149,7 @@ final readonly class NestedCallScan extends CodeValidator
      */
     private static function readsRecords(Node $node): bool
     {
-        return self::isNamedCall($node, self::RECORD_READS) && self::startsAtQuery($node);
+        return self::isNamedCall($node, self::isRecordRead(...)) && self::startsAtQuery($node);
     }
 
     /**
@@ -132,19 +157,29 @@ final readonly class NestedCallScan extends CodeValidator
      */
     private static function readsOneRecord(Node $node): bool
     {
-        return self::isNamedCall($node, self::ONE_RECORD_READS)
+        return self::isNamedCall($node, self::isSingleRecordRead(...))
             && (self::isModelFinder($node) || self::startsAtQuery($node));
     }
 
     /**
      * @param  Node  $node
-     * @param  string  $pattern
+     * @param  \Closure(string): bool  $isNamed
      * @return bool
      */
-    private static function isNamedCall(Node $node, string $pattern): bool
+    private static function isNamedCall(Node $node, \Closure $isNamed): bool
     {
         return self::isCall($node) && $node->name instanceof Node\Identifier
-            && self::regexMatch($pattern, $node->name->toString()) === 1;
+            && $isNamed($node->name->toString());
+    }
+
+    private static function isRecordRead(string $name): bool
+    {
+        return NameStart::isAnyOf($name, self::RECORD_READ_STARTS) || in_array($name, self::VALUE_READS, true);
+    }
+
+    private static function isSingleRecordRead(string $name): bool
+    {
+        return NameStart::isAnyOf($name, self::RECORD_READ_STARTS) && $name !== self::MANY_RECORDS_FIND;
     }
 
     /**
@@ -153,7 +188,7 @@ final readonly class NestedCallScan extends CodeValidator
      */
     private static function isTransform(MethodCall $call): bool
     {
-        return $call->name instanceof Node\Identifier && self::regexMatch(self::TRANSFORMS, $call->name->toString()) === 1;
+        return $call->name instanceof Node\Identifier && in_array($call->name->toString(), self::TRANSFORMS, true);
     }
 
     /**

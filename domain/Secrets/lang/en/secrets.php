@@ -18,7 +18,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Keep keys and passwords under a name, and mention them in a chat without showing them.',
+    'domain.description' => 'Store keys and passwords, and use them in chats without revealing them.',
     'domain.title' => 'Secrets',
 
     // ----------[ Empty Notice ]----------

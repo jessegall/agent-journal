@@ -17,12 +17,15 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentSetup;
+use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Dto\ObservedInRun;
+use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Agent;
+use Override;
 
 /**
  * Gives an agent a place to run: a new one with a conversation, or one that goes on. The start driver of the place says
@@ -32,7 +35,7 @@ use Domain\Core\Agents\Models\Agent;
  */
 #[Atomic]
 #[InternalCommand]
-final readonly class StartAgentCommand extends AgentCommand implements AuthenticatedCommand
+final readonly class StartAgentCommand extends AgentCommand implements AuthenticatedCommand, StartsOutsideDispatch
 {
     use HasAuthenticatedActor;
 
@@ -57,12 +60,14 @@ final readonly class StartAgentCommand extends AgentCommand implements Authentic
      * @param  NewAgentData|ResumeAgentData|NativeSubagentData  $data
      * @param  list<AgentChoice>  $otherwise  what a new agent may start on instead, without usage left
      * @param  Option<AgentSetup>  $setup  only for a new agent
+     * @param  Option<bool>  $isChildAgent  true when its parent dispatches it
      */
     public function __construct(
         public AgentPlace $place,
         public NewAgentData|ResumeAgentData|NativeSubagentData $data,
         public array $otherwise = [],
         public Option $setup = new None(),
+        public Option $isChildAgent = new None(),
     ) {
         if (! $data instanceof NewAgentData && $setup->isDefined()) {
             throw AgentRefused::startChanged();
@@ -100,5 +105,22 @@ final readonly class StartAgentCommand extends AgentCommand implements Authentic
         }
 
         return new Some($place->hostId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startsOutsideDispatch(): bool
+    {
+        return $this->makesAgentOfItsOwn() || $this->place instanceof OnMachine;
+    }
+
+    /**
+     * Whether it makes a new agent that is no child agent of its parent.
+     */
+    private function makesAgentOfItsOwn(): bool
+    {
+        return $this->data instanceof NewAgentData && ! $this->isChildAgent->getOrElse(false);
     }
 }

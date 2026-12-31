@@ -19,6 +19,7 @@ enum PluginProposalStatus: string
     case Approved = 'approved';
     case Refused = 'refused';
     case Failed = 'failed';
+    case Replaced = 'replaced';
 
     /**
      * The status as a user reads it.
@@ -36,7 +37,7 @@ enum PluginProposalStatus: string
         return match ($this) {
             self::Waiting => StateTone::Warn,
             self::Approved => StateTone::Good,
-            self::Refused => StateTone::Quiet,
+            self::Refused, self::Replaced => StateTone::Quiet,
             self::Failed => StateTone::Danger,
         };
     }
@@ -49,7 +50,7 @@ enum PluginProposalStatus: string
         return match ($this) {
             self::Waiting => IconStatus::Waiting,
             self::Approved => IconStatus::Done,
-            self::Refused => IconStatus::Cancelled,
+            self::Refused, self::Replaced => IconStatus::Cancelled,
             self::Failed => IconStatus::Failed,
         };
     }

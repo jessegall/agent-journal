@@ -18,6 +18,7 @@ use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
+use Domain\Chat\Enums\ChatTabSide;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Menus\Actions\SetChatTabPinActionData;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
@@ -45,6 +46,10 @@ final class ChatActionsData extends RecordActionsData
      */
     public static function forMember(InboxContract $chat, bool $isFavorite): self
     {
+        if (! $chat->isListed()) {
+            return self::forKept($chat);
+        }
+
         return self::of([self::favoriteActionOf($chat, $isFavorite), self::usersActionOf($chat)])
             ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat), new Some(Icon::Link))
             ->withAction(self::archivingOf($chat));
@@ -56,11 +61,24 @@ final class ChatActionsData extends RecordActionsData
      */
     public static function fromChat(InboxContract $chat, bool $isFavorite): self
     {
+        if (! $chat->isListed()) {
+            return self::forKept($chat);
+        }
+
         return self::of([self::favoriteActionOf($chat, $isFavorite), self::usersActionOf($chat)])
             ->withForm(__('core.frontend.words.rename'), self::renameFormOf($chat), new Some(Icon::Edit))
             ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat), new Some(Icon::Link))
             ->withAction(self::archivingOf($chat))
             ->withDeleteAction(self::deleteOf($chat));
+    }
+
+    /**
+     * What can be done with a chat that is out of the lists: invite others and pin a link.
+     */
+    private static function forKept(InboxContract $chat): self
+    {
+        return self::of([self::usersActionOf($chat)])
+            ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat), new Some(Icon::Link));
     }
 
     /**
@@ -85,18 +103,27 @@ final class ChatActionsData extends RecordActionsData
     }
 
     /**
-     * What can be done with the viewer's tab of the chat: pin it or unpin it, close it, and close the other tabs.
+     * The actions for the chat's tab: pinning it, closing it and closing the tabs around it.
      *
      * @param  InboxContract  $chat
      * @param  bool  $isPinned
+     * @param  list<string>  $tabIds  the chats of the viewer's tabs, in their order
      * @return list<MenuItemData>
      */
-    public static function tabActionsOf(InboxContract $chat, bool $isPinned): array
+    public static function tabActionsOf(InboxContract $chat, bool $isPinned, array $tabIds): array
     {
+        $closing = [];
+
+        foreach (ChatTabSide::cases() as $side) {
+            if ($side->closedAmong($tabIds, $chat->id) !== []) {
+                $closing[] = MenuItemData::fromPageActionData(self::closeTabsOf($chat, $side));
+            }
+        }
+
         return [
             self::pinItemOf($chat, $isPinned),
             MenuItemData::fromPageActionData(self::closeTabOf($chat)),
-            MenuItemData::fromPageActionData(self::closeOtherTabsOf($chat)),
+            ...$closing,
         ];
     }
 
@@ -129,12 +156,21 @@ final class ChatActionsData extends RecordActionsData
     }
 
     /**
-     * Closes the viewer's other tabs.
+     * Closes the viewer's tabs on one side of this one, the others or all of them.
      */
-    private static function closeOtherTabsOf(InboxContract $chat): PageActionData
+    private static function closeTabsOf(InboxContract $chat, ChatTabSide $side): PageActionData
     {
-        return PageActionData::post(__('chat.chat_actions.close_other_tabs'), route('chats.closeOthers', $chat->id))
-            ->withIcon(Icon::Tab);
+        $icon = $side === ChatTabSide::Others ? Icon::Tab : Icon::Close;
+
+        $label = match ($side) {
+            ChatTabSide::Others => __('chat.chat_actions.close_other_tabs'),
+            ChatTabSide::Left => __('chat.chat_actions.close_left_tabs'),
+            ChatTabSide::Right => __('chat.chat_actions.close_right_tabs'),
+            ChatTabSide::All => __('chat.chat_actions.close_all_tabs'),
+        };
+
+        return PageActionData::post($label, route('chats.closeTabs', [$chat->id, $side->value]))
+            ->withIcon($icon);
     }
 
     /**

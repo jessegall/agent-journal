@@ -36,7 +36,7 @@ abstract class InboxesPageLayout extends ListPageLayout
     {
         $actor = $this->current->actor();
 
-        return new ListQuery(Inbox::query()->withMember($actor)->newestFirst()->withUnreadCount($actor));
+        return new ListQuery(Inbox::query()->listed()->withMember($actor)->newestFirst()->withUnreadCount($actor));
     }
 
     #[Override]

@@ -48,10 +48,10 @@ use Override;
  * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofAccountOwner(string $ownerActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  *
@@ -411,12 +411,12 @@ final class RepositoryRequest extends RootModel
      * Keeps what is asked of the accounts of the user.
      *
      * @param  Builder<self>  $query
-     * @param  string  $ownerActorId
+     * @param  string  $actorId
      */
     #[Scope]
-    protected function ofAccountOwner(Builder $query, string $ownerActorId): void
+    protected function forAccountOwner(Builder $query, string $actorId): void
     {
-        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$ownerActorId]));
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$actorId]));
     }
 
     /**
@@ -433,8 +433,11 @@ final class RepositoryRequest extends RootModel
     /**
      * The repository with the answer, when it is meant.
      */
-    private function answeredWhenMeant(bool $isMeant, RequestedRepositoryData $repository, RepositoryAnswer $answer): RequestedRepositoryData
-    {
+    private function answeredWhenMeant(
+        bool $isMeant,
+        RequestedRepositoryData $repository,
+        RepositoryAnswer $answer,
+    ): RequestedRepositoryData {
         if (! $isMeant) {
             return $repository;
         }

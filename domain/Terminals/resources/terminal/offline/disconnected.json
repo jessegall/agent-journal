@@ -35,7 +35,7 @@
                 },
                 {
                     "key": "without_journal",
-                    "label": "Continue without the journal",
+                    "label": "Continue without journal",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -60,7 +60,7 @@
                         "text:w",
                         "text:W"
                     ],
-                    "label": "Without the journal",
+                    "label": "continue without journal",
                     "onSelect": {
                         "type": "work_without_journal",
                         "values": []
@@ -232,7 +232,7 @@
                 "text:w",
                 "text:W"
             ],
-            "label": "Without the journal",
+            "label": "continue without journal",
             "onSelect": {
                 "type": "work_without_journal",
                 "values": []
@@ -261,5 +261,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

@@ -55,15 +55,18 @@ final class RenameMachineTest extends EngineTestCase
         $this->assertSame('Laptop 2', Machine::findById($machine->id)->get()->name->get());
     }
 
-    public function test_another_user_renames_the_machine(): void
+    public function test_another_user_cannot_rename_the_machine_also_as_owner_of_the_journal(): void
     {
         $this->actor();
 
         $machine = $this->connectedMachine();
         $address = ReaderActionAddress::of(RenameMachineCommand::class, $machine->id);
 
+        $before = Machine::query()->findOrFail($machine->id)->name->get();
+
         $this->actingOwner();
 
-        $this->post($address, ['name' => 'Atlas'])->assertSessionHasNoErrors();
+        $this->withExceptionHandling()->post($address, ['name' => 'Atlas'])->assertNotFound();
+        $this->assertSame($before, Machine::query()->findOrFail($machine->id)->name->get());
     }
 }

@@ -5,19 +5,28 @@ declare(strict_types=1);
 namespace Acme\TestLibrary\Loans\Commands\CreateLoan;
 
 use Acme\TestLibrary\Loans\Data\CreateLoanData;
+use Acme\TestLibrary\Loans\Jobs\ShowBookCarry;
 use Acme\TestLibrary\Loans\Models\Loan;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\Job;
+use Generator;
 
 #[Handles(CreateLoanCommand::class)]
 final readonly class CreateLoanHandler extends CommandHandler
 {
     /**
-     * Creates the loan.
+     * Creates the loan and shows its book on the way.
+     *
+     * @return Generator<int, Job, mixed, Loan>
      */
-    public function handle(Actor $actor, CreateLoanData $data): Loan
+    public function handle(Actor $actor, CreateLoanData $data): Generator
     {
-        return Loan::create($actor, $data);
+        $loan = Loan::create($actor, $data);
+
+        yield new ShowBookCarry();
+
+        return $loan;
     }
 }

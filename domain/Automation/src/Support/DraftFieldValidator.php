@@ -55,6 +55,11 @@ final readonly class DraftFieldValidator
             'trigger.repeat' => ['nullable', 'array'],
             'trigger.repeat.type' => ['nullable', Rule::enum(RepeatType::class)],
             'trigger.repeat.hours' => ['nullable', 'integer', 'between:1,'.RepeatData::HOURS_LIMIT],
+            'trigger.repeat.minutes' => [
+                'nullable',
+                'integer',
+                'between:'.RepeatData::MINUTES_MINIMUM.','.RepeatData::MINUTES_LIMIT,
+            ],
             'trigger.repeat.days' => ['nullable', 'list'],
             'trigger.repeat.days.*' => ['integer', 'between:1,7', 'distinct'],
             'trigger.repeat.missedTimes' => ['nullable', Rule::enum(CatchUp::class)],

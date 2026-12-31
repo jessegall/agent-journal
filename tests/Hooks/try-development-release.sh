@@ -101,21 +101,18 @@ start_trial_turn() {
     wait_for_trial_turn "$1" started
 }
 
-# Confirms the same dispatcher remained through cutover and retires only once its turn has finished.
+# Confirms the old dispatcher stayed beside the new one through cutover and goes only once its turn has finished.
 finish_trial_turn() {
-    local old=$2 updates=$3 next left=30
-    [ "$(docker compose ps --quiet turns)" = "$old" ] || return 1
+    local old=$2 updates=$3 left=30
+    docker inspect --format '{{.State.Running}}' "$old" | grep -qx true || return 1
     release_trial_turn
     wait_for_trial_turn "$1" finished || return 1
-    while [ "$left" -gt 0 ] && ! docker exec "$old" test -f /tmp/journal-turns-drained; do
+    while [ "$left" -gt 0 ] && docker inspect "$old" >/dev/null 2>&1; do
         left=$((left - 1))
+        apply_development_turns "$PWD" "$updates" || return 1
         sleep 0.5
     done
-    [ "$left" -gt 0 ] || return 1
-    apply_development_turns "$PWD" "$updates" || return 1
-    [ ! -f "$updates/development-turns" ] || return 1
-    next=$(docker compose ps --quiet turns) || return 1
-    [ -n "$next" ] && [ "$next" != "$old" ]
+    [ "$left" -gt 0 ] && [ ! -f "$updates/retired-turns" ] && [ -n "$(docker compose ps --quiet turns)" ]
 }
 
 # Waits for the selected event from the trial job.

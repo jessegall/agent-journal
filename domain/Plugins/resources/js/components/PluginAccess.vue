@@ -29,12 +29,8 @@ const checkout = computed(() => checkouts.value.find(({ value }) => value === ch
 
 // ----------[ Methods ]----------
 
-function allow(managersMayUpdate: boolean): void {
-    if (props.access.accessHref) send(props.access.accessHref, { managersMayUpdate });
-}
-
-function choose(checkoutId: string): void {
-    if (props.access.checkoutHref) send(props.access.checkoutHref, { checkoutId });
+function sendTo(href: ProjectPluginAccessFormData["accessHref"], values: Parameters<typeof send>[1]): void {
+    if (href) send(href, values);
 }
 </script>
 
@@ -48,7 +44,7 @@ function choose(checkoutId: string): void {
                     :model-value="access.managersMayUpdate"
                     :disabled="!access.accessHref"
                     data-plugin-access
-                    @update:model-value="allow"
+                    @update:model-value="sendTo(access.accessHref, { managersMayUpdate: $event })"
                 />
             </div>
             <template v-if="checkout">
@@ -59,7 +55,7 @@ function choose(checkoutId: string): void {
                             :label="translate('plugins.frontend.plugin_access.checkout')"
                             :options="checkouts"
                             :model-value="chosen"
-                            @update:model-value="choose"
+                            @update:model-value="sendTo(access.checkoutHref, { checkoutId: $event })"
                         />
                     </template>
                     <template v-else>

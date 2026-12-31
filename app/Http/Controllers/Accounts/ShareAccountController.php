@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
-use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Actions\Contracts\PageCommandRunner;
 use App\Http\Requests\ShareAccountRequest;
 use Illuminate\Http\RedirectResponse;
 
@@ -19,7 +19,7 @@ use Illuminate\Http\RedirectResponse;
 #[Policy(Account::class, Authorize::Update)]
 final readonly class ShareAccountController
 {
-    public function __construct(private PageCommandDispatcher $commands) {}
+    public function __construct(private PageCommandRunner $commands) {}
 
     /**
      * Shares the account with the user, or with everyone when none is named, or stops sharing it.

@@ -18,12 +18,15 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use Carbon\CarbonImmutable;
+use Domain\Toolkits\Data\AgentProgramData;
 use Domain\Toolkits\Data\CreateToolkitImageData;
+use Domain\Toolkits\Data\ProgramWaitData;
 use Domain\Toolkits\Data\ToolkitImageActionsData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Data\UpdateToolkitImageData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
+use Domain\Toolkits\Events\AgentProgramAnswered;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitImageCreated;
 use Domain\Toolkits\Events\ToolkitImageDeleted;
@@ -64,9 +67,16 @@ use Override;
  * @property ClearableOption<string> $test_digest
  * @property ClearableOption<string> $test_toolkit
  * @property ClearableOption<string> $actor_id
+ * @property ClearableOption<string> $program_actor_id
+ * @property ClearableOption<string> $program_key
+ * @property ClearableOption<string> $program_driver
+ * @property ClearableOption<string> $program_allowed_by
+ * @property bool $is_program_awaited
  * @property-read Collection<int, ToolkitImageChoice> $choices
  * @property-read int|null $choices_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingProgramFor(string $agentActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingProgramOn(string $driver)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> builtFrom(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> chosenFor(string $agentActorId)
@@ -75,6 +85,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> live()
+ * @method static \App\Engine\Domains\ModelQuery<static> madeFor(string $agentActorId, string $program)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFrom(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -99,6 +110,11 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     private const string BUILD_NAME_PREFIX = 'journal-toolkit-image:';
 
     /**
+     * The most characters of a name made here, which leaves room for the number of a second one.
+     */
+    private const int NAME_LIMIT = 110;
+
+    /**
      * The most names looked at for a free one.
      */
     private const int LOOKED_NAME_LIMIT = 200;
@@ -106,7 +122,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     protected $hidden = ['actor_id'];
 
     /**
-     * @var array<string, ImageStatus|int|string>
+     * @var array<string, ImageStatus|bool|int|string>
      */
     protected $attributes = [
         'toolkits' => '[]',
@@ -115,6 +131,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         'build_pins' => '[]',
         'live_pins' => '[]',
         'live_keys' => '[]',
+        'is_program_awaited' => false,
     ];
 
     /**
@@ -129,6 +146,10 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
      * @column built_at \App\Engine\Options\ClearableOption<string>
      * @column test_digest \App\Engine\Options\ClearableOption<string>
      * @column test_toolkit \App\Engine\Options\ClearableOption<string>
+     * @column program_actor_id \App\Engine\Options\ClearableOption<string>
+     * @column program_key \App\Engine\Options\ClearableOption<string>
+     * @column program_driver \App\Engine\Options\ClearableOption<string>
+     * @column program_allowed_by \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -148,6 +169,11 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
             'built_at' => ClearableOption::class,
             'test_digest' => ClearableOption::class,
             'test_toolkit' => ClearableOption::class,
+            'program_actor_id' => ClearableOption::class,
+            'program_key' => ClearableOption::class,
+            'program_driver' => ClearableOption::class,
+            'program_allowed_by' => ClearableOption::class,
+            'is_program_awaited' => 'boolean',
         ];
     }
 
@@ -168,6 +194,25 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         if ($image->name === __('toolkits.images_page.new_name')) {
             $image->name = self::freeNameFrom($image->name);
         }
+
+        $image->save();
+
+        $image->raise(new ToolkitImageCreated($image->id));
+
+        return $image;
+    }
+
+    /**
+     * The image made to give the agent the program, without toolkits yet. It belongs to nobody, so only users change
+     * it: an agent that could would add to what a user allowed.
+     */
+    public static function createForProgram(Actor $agent, string $name, ToolkitEntry $program): self
+    {
+        $image = new self();
+
+        $image->program_key = $program->key;
+        $image->program_actor_id = $agent->actorId();
+        $image->name = self::freeNameFrom(Str::take("{$name} + {$program->name}", self::NAME_LIMIT));
 
         $image->save();
 
@@ -211,6 +256,47 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $this->toolkits = $this->toolkitsWith($toolkit);
 
         $this->changed();
+    }
+
+    /**
+     * Gives the image made for a program its toolkits, and waits for how its build ends.
+     */
+    public function awaitProgram(ProgramWaitData $data): void
+    {
+        $this->toolkits = $data->toolkits;
+        $this->program_driver = $data->driver;
+        $this->program_allowed_by = $data->allowedByActorId;
+        $this->is_program_awaited = true;
+
+        $this->changed();
+    }
+
+    /**
+     * Ends the wait for the program and says whether the agent has it, or why not.
+     *
+     * @param  Option<string>  $failure
+     */
+    public function answerProgram(Option $failure = new None()): void
+    {
+        $this->is_program_awaited = false;
+
+        $this->changed();
+
+        foreach ($this->program_actor_id as $agentActorId) {
+            foreach ($this->program_key as $program) {
+                foreach ($this->program_allowed_by as $allowedByActorId) {
+                    $this->raise(new AgentProgramAnswered($agentActorId, $program, $allowedByActorId, $failure));
+                }
+            }
+        }
+    }
+
+    /**
+     * Raises that the agent, which starts on this image, has the program already.
+     */
+    public function sayProgramHeld(AgentProgramData $data): void
+    {
+        $this->raise(new AgentProgramAnswered($data->agentActorId, $data->program, $data->allowedByActorId));
     }
 
     /**
@@ -274,7 +360,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
 
     /**
      * Takes the end of a build of the selection the image waits for: a usable one becomes what agents start on, a
-     * failed one leaves the last good build in use; one that has not ended changes nothing.
+     * failed or interrupted one leaves the last good build in use; one that has not ended changes nothing.
      *
      * @param  BuildStatus  $outcome
      * @param  list<string>  $keys  every key the built manifest reaches
@@ -291,7 +377,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
             $this->changed();
         }
 
-        if ($outcome->is(BuildStatus::Failed)) {
+        if ($outcome->isProblem()) {
             $this->status = ImageStatus::Failed;
 
             $this->changed();
@@ -366,7 +452,29 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         return $this->live_digest->isDefined();
     }
 
+    /**
+     * Whether agents of the image start on the program, itself or through a kit.
+     */
+    public function offers(string $program): bool
+    {
+        return $this->isLive() && in_array($program, $this->live_keys, true);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The toolkits an agent of the image has: those of its last good build, else those it names.
+     *
+     * @return list<string>
+     */
+    public function heldToolkits(): array
+    {
+        if (! $this->isLive()) {
+            return $this->toolkits;
+        }
+
+        return array_map(static fn (string $pin): string => explode('@', $pin)[0], $this->live_pins);
+    }
 
     /**
      * When it was built, in words.
@@ -570,6 +678,45 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the image made to give the agent the program.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentActorId
+     * @param  string  $program
+     */
+    #[Scope]
+    protected function madeFor(Builder $query, string $agentActorId, string $program): void
+    {
+        $query->where('program_actor_id', $agentActorId)->where('program_key', $program);
+    }
+
+    /**
+     * Keeps the images whose program the agent still waits for.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentActorId
+     */
+    #[Scope]
+    protected function awaitingProgramFor(Builder $query, string $agentActorId): void
+    {
+        $query->where('program_actor_id', $agentActorId)->where('is_program_awaited', true);
+    }
+
+    /**
+     * Keeps the images that build a program for an agent on the driver.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $driver
+     */
+    #[Scope]
+    protected function awaitingProgramOn(Builder $query, string $driver): void
+    {
+        $query->where('program_driver', $driver)
+            ->where('is_program_awaited', true)
+            ->where('status', ImageStatus::Building);
+    }
 
     /**
      * Limits the images to those whose last Build is of the selection and has not become ready yet.

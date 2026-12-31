@@ -30,7 +30,7 @@ final class SkillRevisionPageTest extends EngineTestCase
 
         $page = $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('text.body', self::FIRST_BODY)
-            ->where('text.saveHref', null));
+            ->where('textAddress.saveHref', null));
 
         $this->from($href)
             ->post($page->inertiaProps('text.primaryAction.href'))

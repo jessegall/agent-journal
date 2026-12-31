@@ -11,6 +11,7 @@ watch_screen() {
         elapsed=$((elapsed + delay))
         [ ! -e "$folder/prompted" ] && kill -0 "$driver" 2> /dev/null || break
         current=$(read_screen "$folder")
+        [ "$current" = "$previous" ] || ! leave_refused_login "$folder" "$current" start || break
         # A screen that stood still was already found to have no answer.
         if [ "$current" != "$previous" ] && answer_screen "$folder" "$current"; then
             answer_next_screens "$folder"
@@ -67,12 +68,43 @@ look_at_standing_screen() {
 # for an answer goes to the menu navigator, or to the chat when a person has to answer:
 #   handle_standing_screen <folder> <screen>
 handle_standing_screen() {
+    [ ! -e "$1/prompted" ] || ! leave_refused_login "$1" "$2" turn || return 0
     if answer_screen "$1" "$2"; then
         answer_next_screens "$1"
         return 0
     fi
     [ ! -e "$1/asks" ] && is_asking_line "$(printf '%s\n' "$2" | tail -n 1)" || return 0
     navigate_screen "$1" "$2" || tell_screen_once "$1" "$2"
+}
+
+# Ends a driver whose login is refused, once the journal says that its agent has another account to go back to; the journal
+# command around it goes back. Fails for any other screen: leave_refused_login <folder> <screen> <start|turn>
+leave_refused_login() {
+    [ -d "${JOURNAL_CHAT_FOLDER:-}" ] && shows_refused_login "$2" "$3" && may_go_back || return 1
+    : > "$JOURNAL_CHAT_FOLDER/login-refused"
+    : > "$1/disconnected"
+}
+
+# Whether the screen says so in the words of the driver's table: anywhere as it starts, and later only as the newest
+# message, as an agent can write the same words: shows_refused_login <screen> <start|turn>
+shows_refused_login() {
+    [ -f "${SCREEN_MENUS:-}" ] || return 1
+    printf '%s\n' "$1" | jq -eRs --slurpfile table "$SCREEN_MENUS" --arg place "$2" '
+        $table[0].refused_login as $known
+        | (split("\n") | map(ascii_downcase | sub("^[^a-z(]+"; "") | select(. != ""))) as $lines
+        | if $known == null then false
+          elif $place == "start" then $lines | join(" ") | contains($known.start)
+          else any($lines[-4:][]; startswith($known.turn) and contains($known.code)) end' > /dev/null 2>&1
+}
+
+# Whether the agent has an account to go back to, as the journal says.
+may_go_back() {
+    local origin
+    . "$JOURNAL_BUNDLE/lib/signed-request.sh"
+    origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 1
+    printf 'header = "Journal-Login-Refused: yes"\n' |
+        send_signed_lines "${JOURNAL_TOKEN:-}" --fail --max-time 20 --request POST --output /dev/null \
+            --dump-header - "$origin/terminal/sessions/sign" | grep -qi '^journal-way-back: yes'
 }
 
 # Gives the driver a moment to start a turn with its news, and has the display look when it did not: ask_for_look <folder>

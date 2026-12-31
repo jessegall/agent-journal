@@ -32,7 +32,6 @@ final readonly class WriteTaggedWordsHandler extends CommandHandler
      * @param  Inbox  $inbox
      * @param  DriverRun  $run
      * @param  Actor  $actor
-     * @param  CreateMessageData  $data
      * @return Generator<int, MentionLinker, mixed, void>
      */
     public function handle(
@@ -40,7 +39,6 @@ final readonly class WriteTaggedWordsHandler extends CommandHandler
         Inbox $inbox,
         DriverRun $run,
         Actor $actor,
-        CreateMessageData $data,
     ): Generator {
         $tagged = $command->taggedText();
         $targets = $this->replies->targetsOf($tagged->replies, $actor, $inbox);

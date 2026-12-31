@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Artifacts\Contracts\ArtifactProjectSource;
 use Domain\Artifacts\Data\SheetColourData;
 use Domain\Artifacts\Data\SheetComponentData;
 use Domain\Artifacts\Data\SheetShadowData;
@@ -32,6 +30,7 @@ use Domain\Artifacts\Http\Data\SystemTypeData;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactSystemChoice;
+use Domain\Artifacts\Support\DesignSystemsInForce;
 use Domain\Artifacts\Support\SystemCards;
 use Domain\Artifacts\Support\SystemCatalog;
 use Domain\Artifacts\Support\SystemStandings;
@@ -59,7 +58,7 @@ final readonly class SystemReader
         private SystemStandings $standings,
         private SystemColourReading $colourReading,
         private UrlGenerator $urls,
-        private Journal $journal,
+        private DesignSystemsInForce $systems,
     ) {}
 
     /**
@@ -161,15 +160,15 @@ final readonly class SystemReader
     }
 
     /**
-     * @param  Artifact  $system
-     * @param  string  $key
-     * @param  string  $route
-     * @param  string  $open
-     * @param  bool  $asks
-     * @return SystemTabData
+     * The tab of the system with its address, and whether it is open or asks for attention.
      */
-    private function tabOf(Artifact $system, string $key, string $route, string $open, bool $asks = false): SystemTabData
-    {
+    private function tabOf(
+        Artifact $system,
+        string $key,
+        string $route,
+        string $open,
+        bool $asks = false,
+    ): SystemTabData {
         return SystemTabData::from([
             'key' => $key,
             'label' => __("artifacts.system.tabs.{$key}"),
@@ -230,10 +229,13 @@ final readonly class SystemReader
                 continue;
             }
 
-            $height = isset($screens[$name]) ? $screens[$name]->height : 0;
+            $height = Option::fromArraysValue($screens, $name)
+                ->map(static fn (ArtifactScreen $screen): int => $screen->height)
+                ->getOrElse(0);
+
             $group = $this->cards->groupName($component->group);
 
-            if (! isset($largest[$group]) || $height > $largest[$group][1]) {
+            if ($height > ($largest[$group][1] ?? -1)) {
                 $largest[$group] = [(string) $name, $height];
             }
         }
@@ -317,9 +319,7 @@ final readonly class SystemReader
     }
 
     /**
-     * @param  string  $ink
-     * @param  string  $ground
-     * @return string
+     * The words that name a text colour on a ground.
      */
     private function onWords(string $ink, string $ground): string
     {
@@ -363,26 +363,14 @@ final readonly class SystemReader
         $type = $this->shownType($hasNoType, $none, $sheet);
 
         return [
-            SystemFactData::from([
-                'label' => __('artifacts.system.colours'),
-                'value' => $this->shownColours($sheet, $none),
-                'isGood' => $sheet->colours !== [],
-            ]),
-            SystemFactData::from([
-                'label' => __('artifacts.system.rules'),
-                'value' => $rules,
-                'isGood' => $sheet->rulesLines > 0,
-            ]),
-            SystemFactData::from([
-                'label' => __('artifacts.system.type'),
-                'value' => $type,
-                'isGood' => $sheet->families !== [],
-            ]),
-            SystemFactData::from([
-                'label' => __('artifacts.system.components'),
-                'value' => $none,
-                'isGood' => false,
-            ]),
+            SystemFactData::judged(
+                __('artifacts.system.colours'),
+                $this->shownColours($sheet, $none),
+                $sheet->colours !== [],
+            ),
+            SystemFactData::judged(__('artifacts.system.rules'), $rules, $sheet->rulesLines > 0),
+            SystemFactData::judged(__('artifacts.system.type'), $type, $sheet->families !== []),
+            SystemFactData::plain(__('artifacts.system.components'), $none),
         ];
     }
 
@@ -396,19 +384,10 @@ final readonly class SystemReader
     private function usesOf(Artifact $system, SystemStanding $standing): array
     {
         if ($standing->choices === []) {
-            return [SystemFactData::from([
-                'label' => __('artifacts.system.not_chosen'),
-                'value' => new None(),
-                'isGood' => false,
-            ])];
+            return [SystemFactData::bare(__('artifacts.system.not_chosen'))];
         }
 
-        $names = [];
-
-        foreach ($this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() as $source) {
-            $names = $source->names();
-        }
-
+        $names = $this->systems->projectNames();
         $mine = array_column($standing->mine, 'id');
         $uses = [];
         $others = 0;
@@ -418,11 +397,7 @@ final readonly class SystemReader
             $key = $choice->projectKey();
 
             if ($key->isEmpty()) {
-                $uses[] = SystemFactData::from([
-                    'label' => __('artifacts.system.of_journal'),
-                    'value' => $version,
-                    'isGood' => false,
-                ]);
+                $uses[] = SystemFactData::plain(__('artifacts.system.of_journal'), $version);
 
                 continue;
             }
@@ -433,21 +408,13 @@ final readonly class SystemReader
                 continue;
             }
 
-            $uses[] = SystemFactData::from([
-                'label' => $names[$key->get()] ?? $key->get(),
-                'value' => $version,
-                'isGood' => false,
-            ]);
+            $uses[] = SystemFactData::plain($names[$key->get()] ?? $key->get(), $version);
         }
 
         if ($others > 0) {
             $label = trans_choice('artifacts.system.used_by', $others, ['count' => $others]);
 
-            $uses[] = SystemFactData::from([
-                'label' => $label,
-                'value' => new None(),
-                'isGood' => false,
-            ]);
+            $uses[] = SystemFactData::bare($label);
         }
 
         if ($this->catalog->of($system, $system->version)->rulesTaken) {
@@ -472,8 +439,7 @@ final readonly class SystemReader
     }
 
     /**
-     * @param  SystemStanding  $standing
-     * @return SystemFactData
+     * The fact that says whether the rules of the systems shown are approved.
      */
     private function rulesFactOf(SystemStanding $standing): SystemFactData
     {
@@ -481,26 +447,14 @@ final readonly class SystemReader
         $approved = array_all($standing->shown(), static fn ($choice): bool => $choice->hasApprovedRules());
 
         if ($standing->versionBehind() > 0) {
-            return SystemFactData::from([
-                'label' => $label,
-                'value' => __('artifacts.system.waits', ['version' => $standing->version]),
-                'isGood' => false,
-            ]);
+            return SystemFactData::plain($label, __('artifacts.system.waits', ['version' => $standing->version]));
         }
 
         if (! $approved) {
-            return SystemFactData::from([
-                'label' => $label,
-                'value' => __('artifacts.system.needs_approval'),
-                'isGood' => false,
-            ]);
+            return SystemFactData::plain($label, __('artifacts.system.needs_approval'));
         }
 
-        return SystemFactData::from([
-            'label' => $label,
-            'value' => __('artifacts.system.follows'),
-            'isGood' => true,
-        ]);
+        return SystemFactData::good($label, __('artifacts.system.follows'));
     }
 
     /**

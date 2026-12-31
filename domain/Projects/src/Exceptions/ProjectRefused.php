@@ -74,6 +74,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a folder an agent gave where the server's folders cannot be used.
+     */
+    public static function folderRefusedToAgent(): self
+    {
+        return new self('project.host_folders_unavailable', __('projects.refused.host_folders_for_agents'), 'folder');
+    }
+
+    /**
      * The refusal of a new project whose Git repository could not be started in its volume.
      */
     public static function repositoryNotStarted(): self
@@ -178,6 +186,19 @@ final class ProjectRefused extends DomainRefusal
     public static function sourceUnreachable(): self
     {
         return new self('project.source_unreachable', __('projects.refused.source_unreachable'));
+    }
+
+    /**
+     * The refusal of a folder whose files could not be made, with why.
+     *
+     * @param  Option<string>  $reason
+     * @return self
+     */
+    public static function sourceNotMade(Option $reason = new None()): self
+    {
+        $message = $reason->getOrElse(__('projects.refused.repository_not_started'));
+
+        return new self('project.source_not_made', $message);
     }
 
     /**
@@ -303,6 +324,25 @@ final class ProjectRefused extends DomainRefusal
     public static function lettersTaken(string $letters): self
     {
         return new self('project.letters_taken', __('projects.refused.letters_taken', ['letters' => $letters]));
+    }
+
+    /**
+     * The named project is not there, or is another user's.
+     */
+    public static function projectNotFound(): self
+    {
+        return new self('project.not_found', __('projects.refused.project_not_found'));
+    }
+
+    /**
+     * The commit a copy was to start at is not in the project's repository.
+     */
+    public static function commitNotFound(string $commit, string $project): self
+    {
+        return new self('project.commit_not_found', __('projects.refused.commit_not_found', [
+            'commit' => substr($commit, 0, 7),
+            'project' => $project,
+        ]));
     }
 
     /**

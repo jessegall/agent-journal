@@ -122,7 +122,7 @@ final readonly class BrowserChats
         $others = array_values(array_diff($kept->openIds, $shown->pluck('id')->all()));
 
         if ($others !== []) {
-            $filters = InboxFilters::forActor($actor)->matching(ArchiveFilter::Active)->only($others);
+            $filters = InboxFilters::forActor($actor)->listed()->matching(ArchiveFilter::Active)->only($others);
 
             $open = $open->concat($this->inboxes->findMany($withFacts($filters)));
         }
@@ -145,7 +145,7 @@ final readonly class BrowserChats
             return new None();
         }
 
-        $filters = InboxFilters::forActor($actor)->matching(ArchiveFilter::Active)->only($chatIds);
+        $filters = InboxFilters::forActor($actor)->listed()->matching(ArchiveFilter::Active)->only($chatIds);
         $active = $this->inboxes->findMany($filters)->keyBy('id');
         $firstId = array_find($chatIds, $active->has(?));
 

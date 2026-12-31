@@ -27,7 +27,7 @@ final class RemoveMachineTest extends EngineTestCase
         $this->assertTrue(Machine::findById($machine->id)->isEmpty());
     }
 
-    public function test_another_user_removes_the_machine(): void
+    public function test_another_user_cannot_remove_the_machine_and_an_owner_of_the_journal_can(): void
     {
         $this->actor();
 
@@ -35,6 +35,11 @@ final class RemoveMachineTest extends EngineTestCase
         $address = ReaderActionAddress::of(RemoveMachineCommand::class, $machine->id);
 
         $this->actor();
+
+        $this->withExceptionHandling()->post($address)->assertNotFound();
+        $this->assertTrue(Machine::findById($machine->id)->isDefined());
+
+        $this->actingOwner();
 
         $this->post($address)->assertRedirect();
         $this->assertTrue(Machine::findById($machine->id)->isEmpty());

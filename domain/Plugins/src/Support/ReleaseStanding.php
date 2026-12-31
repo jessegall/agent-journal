@@ -39,11 +39,11 @@ final readonly class ReleaseStanding
     /**
      * Every release, the newest version first.
      *
-     * @return Collection<int, PluginRelease>
+     * @return list<PluginRelease>
      */
-    public function releases(): Collection
+    public function releases(): array
     {
-        return $this->releases;
+        return $this->releases->values()->all();
     }
 
     /**

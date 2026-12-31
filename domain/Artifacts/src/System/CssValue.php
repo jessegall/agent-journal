@@ -209,6 +209,14 @@ final readonly class CssValue
     }
 
     /**
+     * Whether a number may carry the unit.
+     */
+    private function isUnit(string $unit): bool
+    {
+        return preg_match(self::UNIT, $unit) === 1;
+    }
+
+    /**
      * Whether every piece, and every piece inside a function, is part of a value.
      *
      * @param  list<CssPiece>  $pieces
@@ -219,7 +227,7 @@ final readonly class CssValue
     {
         foreach ($pieces as $piece) {
             $isPart = match ($piece->type) {
-                CssType::Number => preg_match(self::UNIT, $piece->unit) === 1,
+                CssType::Number => $piece->unit->filterNot($this->isUnit(...))->isEmpty(),
                 CssType::Hash => preg_match(self::HEX, $piece->value) === 1,
                 CssType::Ident => in_array(strtolower($piece->value), self::KEYWORDS, true)
                     || ($isInside && preg_match(self::VARIABLE, $piece->value) === 1),

@@ -9,7 +9,7 @@ export type FindingRun = { pluginId: string; runId: string };
 export type FindingPosition = { view?: "files"; at?: string; opened?: string; shown?: number };
 
 /** The filter that leaves every finding. */
-export const NO_FILTER: FindingFilterData = { rules: [], folder: null, name: "", isNew: false };
+export const NO_FILTER: FindingFilterData = { rules: [], folder: null, name: null, isNew: false };
 
 /** The address of the overview, narrowed by the filter. */
 export function overviewHref(run: FindingRun, filter: FindingFilterData, position: FindingPosition = {}): string {
@@ -26,7 +26,7 @@ export function filterValues(filter: FindingFilterData): Record<string, string |
     return {
         ...(filter.rules.length > 0 && { rule: filter.rules }),
         ...(filter.folder !== null && { folder: filter.folder }),
-        ...(filter.name !== "" && { name: filter.name }),
+        ...(filter.name !== null && { name: filter.name }),
         ...(filter.isNew && { new: true }),
     };
 }
@@ -42,5 +42,5 @@ function queryOf(
 
 /** Whether the filter leaves out any finding. */
 export function isNarrowed(filter: FindingFilterData): boolean {
-    return filter.rules.length > 0 || filter.folder !== null || filter.name !== "" || filter.isNew;
+    return filter.rules.length > 0 || filter.folder !== null || filter.name !== null || filter.isNew;
 }

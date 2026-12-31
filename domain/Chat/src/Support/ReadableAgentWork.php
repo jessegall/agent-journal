@@ -103,14 +103,14 @@ final readonly class ReadableAgentWork implements AgentWorkReader
     }
 
     /**
-     * The talk in each chat the agent came from, or else in the inbox it shares with its parent, the oldest first.
+     * The talk in the inbox the agent shares with its parent, or else in each chat it came from, the oldest first.
      *
      * @param  AgentContract  $agent
      * @return list<TalkMessageData>
      */
     private function talkWith(AgentContract $agent): array
     {
-        if (! $this->work->isTalkInChat($agent->id)) {
+        if ($this->work->inboxesWithParentOf($agent) !== []) {
             return $this->work->talkWithParentOf($agent);
         }
 
@@ -129,14 +129,14 @@ final readonly class ReadableAgentWork implements AgentWorkReader
     }
 
     /**
-     * The broadcasts of the talk, placed at the chats the viewer may see or at the inbox shared with the parent.
+     * The broadcasts of the talk, placed at the inbox shared with the parent or else at the chats the viewer may see.
      *
      * @param  AgentContract  $agent
      * @return list<string>
      */
     private function talkEventsOf(AgentContract $agent): array
     {
-        if (! $this->work->isTalkInChat($agent->id)) {
+        if ($this->work->inboxesWithParentOf($agent) !== []) {
             return $this->work->talkEventsWithParentOf($agent);
         }
 

@@ -53,6 +53,12 @@
                         "anyone",
                         "user"
                     ]
+                },
+                "answeredAt": {
+                    "type": "string"
+                },
+                "answeredByType": {
+                    "type": "string"
                 }
             },
             "required": [
@@ -63,7 +69,9 @@
                 "context",
                 "status",
                 "takesSeveral",
-                "answerer"
+                "answerer",
+                "answeredAt",
+                "answeredByType"
             ]
         },
         "questions_create": {

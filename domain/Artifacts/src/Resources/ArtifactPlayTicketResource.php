@@ -16,6 +16,14 @@ use Illuminate\Support\Carbon;
 final class ArtifactPlayTicketResource extends JournalResource
 {
     public function __construct(
-        public readonly string $id, public readonly string $playingId, public readonly string $digest, public readonly PlayTicketType $type, public readonly string $journalOrigin, public readonly string $doorOrigin, public readonly Carbon $expiresAt, public readonly Carbon $createdAt, public readonly Carbon $updatedAt,
+        public readonly string $id,
+        public readonly string $playingId,
+        public readonly string $digest,
+        public readonly PlayTicketType $type,
+        public readonly string $journalOrigin,
+        public readonly string $doorOrigin,
+        public readonly Carbon $expiresAt,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
     ) {}
 }

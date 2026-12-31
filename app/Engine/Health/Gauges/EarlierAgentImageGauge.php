@@ -37,6 +37,7 @@ final readonly class EarlierAgentImageGauge implements HealthGauge
         foreach ($this->providers->all() as $provider) {
             if ($this->previous->has($provider->key())) {
                 $reason = __('core.engine.health.cause.agent_image');
+
                 $causes[] = HealthCauseData::of($provider->label(), $reason);
             }
         }

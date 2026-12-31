@@ -15,6 +15,8 @@ use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationRunResource;
+use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
+use Override;
 
 /**
  * Runs an automation at once, whether it is on or off, and gives back the run. The same request gives the same run.
@@ -23,7 +25,8 @@ use Domain\Automation\Resources\AutomationRunResource;
  */
 #[PageCommand]
 #[Policy(Automation::class, Authorize::Update)]
-final readonly class RunAutomationNowCommand extends AutomationCommand implements ChangesAutomation
+final readonly class RunAutomationNowCommand extends AutomationCommand
+    implements ChangesAutomation, StartsOutsideDispatch
 {
     /**
      * @param  string  $automationId
@@ -36,4 +39,13 @@ final readonly class RunAutomationNowCommand extends AutomationCommand implement
         public RunNowData $data,
         public Option $version = new None(),
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startsOutsideDispatch(): bool
+    {
+        return true;
+    }
 }

@@ -14,6 +14,7 @@ use App\Engine\Options\Option;
 use Domain\Tasks\Contracts\TaskStartGuard;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Support\Waits\TaskWaitSources;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -40,6 +41,22 @@ final readonly class TaskUserNeeds
         return $this->current->acting()
             ->map(static fn (Actor $actor): string => $actor->actorId())
             ->filter(fn (string $id): bool => in_array($id, $this->users->ids(), true));
+    }
+
+    /**
+     * Those of the unmet waits that ask for a user, read together.
+     *
+     * @param  list<string>  $waitIds
+     * @return list<string>
+     */
+    public function askingAmong(array $waitIds): array
+    {
+        $asking = TaskWait::queryUnder(Task::query())
+            ->whereKey($waitIds)
+            ->where('is_met', false)
+            ->where($this->keepAsking(...));
+
+        return $asking->textsOf('id');
     }
 
     /**
@@ -91,14 +108,24 @@ final readonly class TaskUserNeeds
             $waits->where('is_met', false);
         });
 
-        $query->orWhereHas('waits', static function (Builder $waits): void {
-            $waits->where('needs_user', true)->where('is_met', false);
+        $query->orWhereHas('waits', function (Builder $waits): void {
+            $waits->where('is_met', false)->where($this->keepAsking(...));
         });
+    }
+
+    /**
+     * Keeps the waits that ask for a user: marked so, or on a record that waits for one.
+     *
+     * @param  Builder<TaskWait>  $waits
+     */
+    private function keepAsking(Builder $waits): void
+    {
+        $waits->where('needs_user', true);
 
         foreach ($this->sources->all() as $source) {
             foreach ($source->waitingForUser() as $records) {
-                $query->orWhereHas('waits', static function (Builder $waits) use ($source, $records): void {
-                    $waits->where('type', $source->type())->where('is_met', false)->whereIn('subject_id', $records);
+                $waits->orWhere(static function (Builder $onRecord) use ($source, $records): void {
+                    $onRecord->where('type', $source->type())->whereIn('subject_id', $records);
                 });
             }
         }

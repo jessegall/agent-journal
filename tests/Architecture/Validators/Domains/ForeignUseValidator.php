@@ -26,6 +26,7 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DomainClass;
 use Tests\Architecture\Support\DomainDependencyReader;
+use Tests\Architecture\Support\OfferedSurface;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -39,27 +40,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ForeignUseValidator extends CodeValidator
 {
-    /**
-     * What a domain offers: its root classes, events, contracts with the traits that fill them, the values its API takes
-     * and gives back, the layouts and requests a child page extends, its script words, and its models as a type.
-     */
-    private const string OFFERED = '/^(?:\w+|(?:\w+\\\\)?(?:Events|Contracts|Concerns|Data|Dto|Resources|Enums|Exceptions|Models|Attributes)\\\\.+|Http\\\\(?:Layouts|Requests|Dialogs)\\\\.+)$/';
-
-    /**
-     * The reads of another domain's form request a domain may make: what its address says, without a query.
-     */
-    private const array ADDRESS_READS = ['recordId', 'place', 'runSubject'];
-
-    /**
-     * What a menu, a form or a policy of another domain may name as an address: a command, a menu or a tool.
-     */
-    private const string ADDRESSED = '/^(?:Commands|Http\\\\Menus|Mcp\\\\Tools)\\\\/';
-
-    /**
-     * The path of a menu, whose key and reference are its address.
-     */
-    private const string MENU = 'Http\\Menus\\';
-
     /**
      * The call that gives the address of a menu for a record.
      */
@@ -253,7 +233,7 @@ final readonly class ForeignUseValidator extends CodeValidator
 
             if (self::regexMatch(self::STATUS, "\\{$path}") === 1) {
                 $facts[] = self::fact('status', $domain, [$usedDomain, $path], (string) $name->getStartLine());
-            } elseif (self::regexMatch(self::OFFERED, $path) !== 1 && ! self::isAddress($name, $path)) {
+            } elseif (! OfferedSurface::isOffered($path) && ! self::isAddress($name, $path)) {
                 $facts[] = self::fact('fault', $domain, ["uses {$usedDomain}'s {$path}"], (string) $name->getStartLine());
             }
         }
@@ -266,12 +246,12 @@ final readonly class ForeignUseValidator extends CodeValidator
      */
     private static function isAddress(Name $name, string $path): bool
     {
-        if (self::regexMatch(self::ADDRESSED, $path) !== 1) {
+        if (! OfferedSurface::isAddressed($path)) {
             return false;
         }
 
         $use = $name->getAttribute('parent');
-        $isMenu = str_starts_with($path, self::MENU);
+        $isMenu = str_starts_with($path, OfferedSurface::MENU);
 
         if ($use instanceof ClassConstFetch && $use->name instanceof Identifier) {
             return $isMenu || $use->name->toString() === 'class';
@@ -467,7 +447,7 @@ final readonly class ForeignUseValidator extends CodeValidator
             $owner = $requests[self::heldNameOf($call->var)] ?? '';
             $method = $call->name instanceof Identifier ? $call->name->toString() : '';
 
-            if ($owner !== '' && ! in_array($method, self::ADDRESS_READS, true)) {
+            if ($owner !== '' && ! in_array($method, OfferedSurface::ADDRESS_READS, true)) {
                 $facts[] = self::fact('fault', $domain, ["reads {$owner}'s record through its request with {$method}()"], (string) $call->getStartLine());
             }
         }

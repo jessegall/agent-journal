@@ -4,9 +4,35 @@ use std::path::PathBuf;
 
 use seal::Versions;
 use serde::{Deserialize, Serialize};
-use wire::{Digest, MeetingId, Timestamp, Version};
+use wire::{Digest, MeetingId, OwnerId, Timestamp, Version};
 
 use crate::Refused;
+
+/// The user whose line this machine came with, kept beside the journal. A yes that names another one is not taken.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Owner {
+    /// The id the yes has to name.
+    pub id: OwnerId,
+    /// The name to show; empty when the line gave none.
+    pub name: String,
+}
+
+impl Owner {
+    /// The file it is kept in.
+    pub const FILE: &'static str = "owner.json";
+
+    /// The most letters of a name that are kept.
+    const MOST_NAME_LETTERS: usize = 200;
+
+    /// The owner a line names; none for an id the journal cannot have given. What would steer a terminal is left out of
+    /// the name.
+    pub fn of(id: String, name: &str) -> Option<Self> {
+        let shown = name.chars().filter(|letter| !letter.is_control()).take(Self::MOST_NAME_LETTERS);
+
+        Some(Self { id: OwnerId::try_from(id).ok()?, name: shown.collect::<String>().trim().to_owned() })
+    }
+}
 
 /// The one journal this machine serves, written once that journal's yes is here.
 #[derive(Clone, Debug, Deserialize, Serialize)]

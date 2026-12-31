@@ -83,7 +83,14 @@ final class RecordedMessageData extends JournalData
      */
     public static function refusal(string $class, int $line): self
     {
-        return new self(0, CarbonImmutable::now(), RecordedType::Refusal, $class, [], new Some($line));
+        return new self(
+            0,
+            CarbonImmutable::now(),
+            RecordedType::Refusal,
+            $class,
+            [],
+            new Some($line),
+        );
     }
 
     /**
@@ -97,12 +104,10 @@ final class RecordedMessageData extends JournalData
      */
     public static function doneAgain(string $class, Option $command, int $tries, array $undone): self
     {
-        $values = [
+        return new self(0, CarbonImmutable::now(), RecordedType::DoneAgain, $class, [
             self::TRIES => $tries,
             self::UNDONE => $undone,
-        ];
-
-        return new self(0, CarbonImmutable::now(), RecordedType::DoneAgain, $class, $values, $command);
+        ], $command);
     }
 
     /**

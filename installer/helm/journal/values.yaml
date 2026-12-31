@@ -18,9 +18,14 @@ branch: version-6
 viewerBuild: ""
 # How many agents' turns run side by side; the dispatcher starts each at once as a process of its own.
 turnWorkers: 6
+# Whether the engine runs, which hands out to nobody yet.
+engine: {enabled: false}
 hookWorkers: 6
 # The program for hooks answers the tools of new runs by itself, also while their rules are being made.
 guardedRuns: true
+messageCenter:
+  enabled: false
+  storage: 1Gi
 storageClass: ""
 nodeSelector:
   kubernetes.io/os: linux
@@ -30,6 +35,7 @@ images:
   credentials: ""
   web: ""
   hooks: ""
+  messageCenter: ""
   tunnel: ""
   viewer: ""
   postgres: postgres:18-alpine
@@ -84,9 +90,10 @@ resources:
   long: {requests: {cpu: 5m, memory: 128Mi}, limits: {memory: 1Gi}}
   agents: {requests: {cpu: 30m, memory: 256Mi}}
   credentials: {requests: {cpu: 5m, memory: 64Mi}, limits: {memory: 512Mi}}
-  web: {requests: {cpu: 25m, memory: 32Mi}}
+  web: {requests: {cpu: 20m, memory: 32Mi}}
   signals: {requests: {cpu: 5m, memory: 16Mi}}
   hooks: {requests: {cpu: 10m, memory: 32Mi}}
+  messageCenter: {requests: {cpu: 5m, memory: 32Mi}, limits: {memory: 512Mi}}
   fileEdits: {requests: {cpu: 5m, memory: 32Mi}, limits: {cpu: "1", memory: 512Mi}}
   connections: {requests: {cpu: 5m, memory: 32Mi}, limits: {memory: 512Mi}}
   viewer: {requests: {cpu: 0m, memory: 16Mi}, limits: {cpu: "1", memory: 512Mi}}

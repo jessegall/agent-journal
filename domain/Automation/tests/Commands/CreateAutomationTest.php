@@ -246,6 +246,18 @@ final class CreateAutomationTest extends EngineTestCase
                     'hours' => 0,
                 ])),
             ]],
+            'too few minutes between' => [[
+                'trigger' => static fn () => self::timeIn('2027-02-01T10:30', RepeatData::from([
+                    'type' => RepeatType::Minutes,
+                    'minutes' => 4,
+                ])),
+            ]],
+            'too many minutes between' => [[
+                'trigger' => static fn () => self::timeIn('2027-02-01T10:30', RepeatData::from([
+                    'type' => RepeatType::Minutes,
+                    'minutes' => 60,
+                ])),
+            ]],
             'no last day' => [[
                 'trigger' => static fn () => self::timeIn(
                     '2027-02-01T10:30',

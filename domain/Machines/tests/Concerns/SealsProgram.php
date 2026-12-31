@@ -54,6 +54,13 @@ trait SealsProgram
             }
 
             public function fetch(): void {}
+
+            public function fetchAgain(): void {}
+
+            public function isRefused(): bool
+            {
+                return false;
+            }
         });
 
         return $program;

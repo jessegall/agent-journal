@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Support\RecordNumberWriter;
+use Carbon\CarbonImmutable;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CommentDeliveryData;
 use Domain\Comments\Data\CommentPanelData;
@@ -173,7 +174,15 @@ final readonly class CommentPanelBuilder
         return CommentDeliveryData::from([
             'state' => CommentDelivery::of($receipt->asResource(), $isAway),
             'agentName' => $agentName,
-            'readAt' => $receipt->first_read_at,
+            'readAt' => $receipt->first_read_at->map(self::isoOf(...)),
         ]);
+    }
+
+    /**
+     * A stored time as an ISO 8601 text.
+     */
+    private static function isoOf(string $stored): string
+    {
+        return CarbonImmutable::parse($stored)->toIso8601String();
     }
 }

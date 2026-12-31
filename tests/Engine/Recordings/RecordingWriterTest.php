@@ -125,6 +125,9 @@ final class RecordingWriterTest extends EngineTestCase
         $this->assertSame(1, $this->writer->count());
     }
 
+    /**
+     * @return void
+     */
     private function add(RecordedMessageData ...$lines): void
     {
         foreach ($lines as $line) {
@@ -132,6 +135,9 @@ final class RecordingWriterTest extends EngineTestCase
         }
     }
 
+    /**
+     * @return void
+     */
     private function writeSeconds(int $seconds): void
     {
         $this->writer->writeUntil(CarbonImmutable::now()->addSeconds($seconds), static fn (): bool => false);
@@ -148,12 +154,23 @@ final class RecordingWriterTest extends EngineTestCase
     /**
      * @param  string  $class
      * @param  Option<int>  $cause
+     * @return RecordedMessageData
      */
     private static function line(string $class, Option $cause = new None()): RecordedMessageData
     {
-        return new RecordedMessageData(0, CarbonImmutable::now(), RecordedType::Command, $class, [], $cause);
+        return new RecordedMessageData(
+            0,
+            CarbonImmutable::now(),
+            RecordedType::Command,
+            $class,
+            [],
+            $cause,
+        );
     }
 
+    /**
+     * @return RecordedMessageData
+     */
     private static function progress(
         RecordedType $type,
         int $cause,

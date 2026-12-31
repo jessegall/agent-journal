@@ -21,7 +21,7 @@ final class BookListItemData extends ListPageItemData
      * @param  Option<string>  $line
      * @param  Icon  $icon
      * @param  Option<string>  $href
-     * @param  BookFactsData  $facts
+     * @param  BookFactsData  $book
      */
     public function __construct(
         string $key,
@@ -29,7 +29,7 @@ final class BookListItemData extends ListPageItemData
         Option $line,
         Icon $icon,
         Option $href,
-        public readonly BookFactsData $facts,
+        public readonly BookFactsData $book,
     ) {
         parent::__construct(key: $key, label: $label, line: $line, icon: $icon, href: $href);
     }
@@ -45,7 +45,7 @@ final class BookListItemData extends ListPageItemData
             'line' => $facts->summary,
             'icon' => Icon::Books,
             'href' => $facts->href,
-            'facts' => $facts,
+            'book' => $facts,
         ]);
     }
 }

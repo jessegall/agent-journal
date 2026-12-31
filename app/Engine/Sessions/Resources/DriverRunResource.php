@@ -16,6 +16,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Enums\RunCompaction;
 use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
@@ -67,6 +68,8 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
      * @param  bool  $isGuarded
      * @param  Option<bool>  $skipsPermissions
      * @param  StoppedWork  $stoppedWork
+     * @param  RunCompaction  $compaction
+     * @param  bool  $isCutShort
      * @param  Option<Collection<int, DriverRunHookCallResource>>  $awaitingNativeRequests
      * @param  Option<Collection<int, DriverRunFileChangeResource>>  $fileChanges
      * @param  Option<Collection<int, DriverRunFileChangeResource>>  $fileChangesInOrder
@@ -79,6 +82,7 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
      * @param  bool  $isActivityRead
      * @param  Option<Carbon>  $newestCallAt
      * @param  Option<int>  $newestCallNumber
+     * @param  Option<bool>  $hasDoneWork
      */
     public function __construct(
         public readonly string $id,
@@ -108,6 +112,8 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
         public readonly bool $isGuarded,
         public readonly Option $skipsPermissions,
         public readonly StoppedWork $stoppedWork,
+        public readonly RunCompaction $compaction,
+        public readonly bool $isCutShort,
         #[RelatedResourceOf(DriverRunHookCall::class)]
         public readonly Option $awaitingNativeRequests,
         #[RelatedResourceOf(DriverRunFileChange::class)]
@@ -129,6 +135,7 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
         public readonly bool $isActivityRead,
         public readonly Option $newestCallAt,
         public readonly Option $newestCallNumber = new None(),
+        public readonly Option $hasDoneWork = new None(),
     ) {}
 
     /**
@@ -222,6 +229,15 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
         }
 
         return $this->newestCallAt->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasDoneWork(): bool
+    {
+        return $this->hasDoneWork->getOrThrow(RelationNotSelected::named('hasDoneWork'));
     }
 
     /**

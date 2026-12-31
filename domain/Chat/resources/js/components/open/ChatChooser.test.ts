@@ -65,3 +65,36 @@ it("starts a new chat with the words typed as its name", async () => {
     expect(visit).toHaveBeenCalledExactlyOnceWith("/chats/new?name=Stock%20%26%20price");
     chooser.unmount();
 });
+
+it("can be named for another use and leaves the new chat out", async () => {
+    page.props = { chatChoices: choices };
+
+    const chooser = mount(ChatChooser, {
+        props: { label: "Choose a chat", hasNewChat: false },
+        attachTo: document.body,
+        global: { stubs: { teleport: true } },
+    });
+
+    await nextTick();
+
+    expect(chooser.find("[data-chat-chooser]").exists()).toBe(true);
+    expect(document.body.innerHTML).toContain("Choose a chat");
+    expect(chooser.findAll('[role="option"]')).toHaveLength(2);
+    chooser.unmount();
+});
+
+it("leaves out the chats it is told to withhold", async () => {
+    page.props = { chatChoices: choices };
+
+    const chooser = mount(ChatChooser, {
+        props: { withheldKeys: ["b"] },
+        attachTo: document.body,
+        global: { stubs: { teleport: true } },
+    });
+
+    await nextTick();
+
+    expect(document.body.innerHTML).toContain("Garden");
+    expect(document.body.innerHTML).not.toContain("Webshop stock");
+    chooser.unmount();
+});

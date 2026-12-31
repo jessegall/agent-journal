@@ -79,7 +79,6 @@ const messageTarget = useMenuTarget(() => ({
 // ----------[ Computed ]----------
 
 const author = computed(() => props.message.author);
-
 const time = computed(() => messageTime(props.message.at, new Date()));
 const isNew = computed(() => newIds?.value.has(props.message.id) ?? false);
 
@@ -138,6 +137,7 @@ function run(item: MenuItemData): void {
                 :text="message.text"
                 :html="message.html"
                 :blocks="message.textBlocks"
+                :places="message.places"
                 :reply-to="message.isByViewer ? message.replyTo : null"
                 :attachments="message.attachments"
                 :is-written="message.isByViewer"

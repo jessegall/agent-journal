@@ -53,6 +53,7 @@ final class ChatMarkEntryData extends ChatEntryData
      * @param  list<ChatMarkDetailData>  $details
      * @param  DialogHeight  $dialogHeight  how high its dialog opens
      * @param  bool  $isBoundary  whether it is a compaction, which stands across the conversation outside any group
+     * @param  bool  $isRunning  whether it is a compaction that goes on
      * @param  bool  $isInline  whether it stands in the chat itself, outside the folded steps
      * @param  Option<string>  $href  the address of the record it opens beside the chat; none for one with a dialog
      * @param  Option<string>  $groupLine  the words for several of these lines after each other, with :count in them
@@ -72,6 +73,7 @@ final class ChatMarkEntryData extends ChatEntryData
         public readonly array $details,
         public readonly DialogHeight $dialogHeight,
         public readonly bool $isBoundary,
+        public readonly bool $isRunning,
         public readonly bool $isInline,
         public readonly Option $href,
         public readonly Option $groupLine,

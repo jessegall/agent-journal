@@ -6,13 +6,17 @@ namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\JournalActorType;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\DomainFolder;
+use App\Engine\Domains\ExtensionNameReader;
 use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\QueryLimit;
@@ -26,6 +30,7 @@ use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\Contracts\SearchLimitedRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Enums\Icon;
@@ -42,6 +47,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\InboxActionsData;
+use Domain\Core\Inboxes\Data\InboxListingData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxMemberRow;
 use Domain\Core\Inboxes\Data\InboxReaderData;
@@ -50,6 +56,7 @@ use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\Enums\InboxListing;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\Enums\TagRefusal;
 use Domain\Core\Inboxes\Events\InboxArchived;
@@ -57,6 +64,7 @@ use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\InboxGiven;
+use Domain\Core\Inboxes\Events\InboxListingChanged;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
@@ -94,6 +102,9 @@ use Override;
  * @property int $label_revision
  * @property list<string> $work_subjects
  * @property Carbon|null $naming_until
+ * @property ClearableOption<string> $made_by_extension
+ * @property bool $is_unlisted
+ * @property list<string> $left_user_ids
  * @property-read Collection<int, AwaitedReader> $awaitedReaders
  * @property-read int|null $awaited_readers_count
  * @property-read Collection<int, InboxMember> $members
@@ -117,6 +128,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> lastWrittenFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -155,7 +167,8 @@ final class Inbox extends RootModel implements
     ListedRecord,
     PrivateRecord,
     ReadableRecord,
-    SearchableRecord
+    SearchableRecord,
+    SearchLimitedRecord
 {
     use InboxRelationApi;
     use MatchesWords;
@@ -169,33 +182,39 @@ final class Inbox extends RootModel implements
 
     protected $attributes = [
         'is_archived' => false,
+        'is_unlisted' => false,
         'label_revision' => 0,
         'work_subjects' => '[]',
+        'left_user_ids' => '[]',
     ];
 
     /**
-     * What the maker of the inbox worked for is internal to the domain.
+     * What the maker of the inbox worked for and who left it are internal to the domain.
      *
      * @var list<string>
      */
-    protected $hidden = ['work_subjects'];
+    protected $hidden = ['work_subjects', 'left_user_ids'];
 
     /**
      * {@inheritDoc}
      *
      * @column work_subjects list<string>
+     * @column left_user_ids list<string>
      */
     #[Override]
     protected function casts(): array
     {
         return [
             'owner_actor_id' => ClearableOption::class,
+            'made_by_extension' => ClearableOption::class,
+            'is_unlisted' => 'boolean',
             'is_archived' => 'boolean',
             'label_revision' => 'integer',
             'naming_until' => 'datetime',
             'last_written_at' => 'datetime',
             'unread_count' => 'integer',
             'work_subjects' => 'array',
+            'left_user_ids' => 'array',
         ];
     }
 
@@ -251,6 +270,10 @@ final class Inbox extends RootModel implements
             return;
         }
 
+        if (! $expectedRevision->isDefined()) {
+            $this->assertChangeableByHand();
+        }
+
         $this->fillFromData($data);
 
         $this->label_revision++;
@@ -278,6 +301,8 @@ final class Inbox extends RootModel implements
      */
     public function archive(): void
     {
+        $this->assertChangeableByHand();
+
         $this->is_archived = true;
 
         $this->save();
@@ -303,6 +328,8 @@ final class Inbox extends RootModel implements
     #[Override]
     public function delete(): bool
     {
+        $this->assertChangeableByHand();
+
         $inboxId = $this->id;
         $memberActorIds = $this->memberActorIds();
 
@@ -374,6 +401,15 @@ final class Inbox extends RootModel implements
         $this->members()->forActor($actor)->delete();
 
         new AwaitedReader()->newQuery()->forActor($actor)->where('inbox_id', $this->id)->delete();
+
+        // What the user behind it wrote stays in the inbox.
+        $userId = app(ActorUserReader::class)->userIdOf($actor->actorId());
+
+        if (! in_array($userId, $this->left_user_ids, true)) {
+            $this->left_user_ids = [...$this->left_user_ids, $userId];
+
+            $this->save();
+        }
 
         $this->raise(new InboxMemberRemoved($this->id, $actor->actorId()));
     }
@@ -536,6 +572,8 @@ final class Inbox extends RootModel implements
         MessageOrigin $origin = new MessageOrigin(),
         Option $repliesTo = new None(),
     ): Message {
+        $numberedOrigin = $origin;
+
         if ($origin->guarding !== MessageGuarding::JournalWords) {
             $isAnswered = $origin->guarding === MessageGuarding::Answered;
 
@@ -543,8 +581,8 @@ final class Inbox extends RootModel implements
         }
 
         foreach ($this->newestForRepeat($actor, $data, $origin) as $newest) {
-            foreach ($this->repeatAmong($newest, $actor, $data, $origin, $repliesTo) as $standing) {
-                $standing->takeOver($data, $origin, $repliesTo);
+            foreach ($this->repeatAmong($newest, $actor, $data, $numberedOrigin, $repliesTo) as $standing) {
+                $standing->takeOver($data, $numberedOrigin, $repliesTo);
 
                 foreach ($repliesTo as $target) {
                     $target->receiptOf($actor)->replyWith($standing);
@@ -553,7 +591,7 @@ final class Inbox extends RootModel implements
                 return $standing;
             }
 
-            $origin = $origin->numbered((int) $newest->max('number') + 1);
+            $numberedOrigin = $numberedOrigin->numbered((int) $newest->max('number') + 1);
         }
 
         $uploads = [];
@@ -562,7 +600,7 @@ final class Inbox extends RootModel implements
             $uploads[] = $this->createUpload($actor, $upload);
         }
 
-        $message = $this->createMessage($actor, $repliesTo, $data, $origin);
+        $message = $this->createMessage($actor, $repliesTo, $data, $numberedOrigin);
 
         foreach ($uploads as $upload) {
             $upload->assignMessage($message);
@@ -581,6 +619,24 @@ final class Inbox extends RootModel implements
     public function addUpload(Actor $actor, CreateUploadData $data): Upload
     {
         return $this->createUpload($actor, $data);
+    }
+
+    /**
+     * Keeps whether the chat stands in the lists; refused for a chat of somebody else, and for one that has messages and
+     * no extension yet.
+     */
+    public function changeListing(InboxListingData $data): void
+    {
+        $extension = DomainFolder::extensionNameOf($data->extensionDomain);
+
+        $this->assertOfExtension($extension);
+
+        $this->made_by_extension = new Some($extension);
+        $this->is_unlisted = $data->listing->is(InboxListing::Unlisted);
+
+        $this->save();
+
+        $this->raise(new InboxListingChanged($this->id));
     }
 
     // ----------[ Relations ]----------
@@ -810,6 +866,19 @@ final class Inbox extends RootModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses a user who changes by hand a chat that an extension keeps out of the lists.
+     */
+    private function assertChangeableByHand(): void
+    {
+        $actor = app(CurrentActor::class)->acting();
+        $isByUser = $actor->filter(new UserActorType()->includes(...))->isDefined();
+
+        if (! $this->asResource()->isListed() && $isByUser) {
+            throw InboxRefused::kept();
+        }
+    }
+
+    /**
      * Refuses inboxes of which one does not have the actor as a member.
      *
      * @param  array<array-key, self>  $inboxes
@@ -870,6 +939,20 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Refuses an extension the chat is not of.
+     */
+    private function assertOfExtension(string $extension): void
+    {
+        $isOwn = $this->made_by_extension
+            ->map(static fn (string $maker): bool => $maker === $extension)
+            ->getOrElse(! $this->messages()->exists());
+
+        if (! $isOwn) {
+            throw InboxRefused::ofAnotherMaker();
+        }
+    }
 
     /**
      * The newest messages of the inbox, read to find a repeat of an agent's words; none for words of anybody else, with
@@ -936,7 +1019,11 @@ final class Inbox extends RootModel implements
 
         foreach ($writtenAt as $moment) {
             $before = $inChat->search(static fn (Message $message): bool => $message->created_at->lte($moment));
-            $from = $before === false ? $inChat->count() - 1 : max($before - 1, 0);
+            $from = $inChat->count() - 1;
+
+            if ($before !== false) {
+                $from = max($before - 1, 0);
+            }
 
             $length = $before === false || $before === 0 ? 1 : 2;
 
@@ -1008,6 +1095,30 @@ final class Inbox extends RootModel implements
     public static function limitToViewer(ModelQuery $query, Actor $viewer): void
     {
         $query->visibleTo($viewer);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitSearch(ModelQuery $query, Actor $viewer): void
+    {
+        if (new UserActorType()->includes($viewer)) {
+            $query->listed();
+        }
+    }
+
+    /**
+     * Leaves out the chats that a running extension keeps out of the lists.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $running = app(ExtensionNameReader::class)->running();
+
+        $query->whereNot(self::unlistedOf(?, $running));
     }
 
     /**
@@ -1090,6 +1201,8 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function withUsersFor(Builder $query, Actor $actor): void
     {
+        $query->listed();
+
         if (app(JournalOwners::class)->includes($actor)) {
             $query->withUsers();
 
@@ -1243,7 +1356,7 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function shownTo(Builder $query, Actor $actor): void
     {
-        $query->whereHas('members', static fn (Builder $members) => $members
+        $query->listed()->whereHas('members', static fn (Builder $members) => $members
             ->where('actor_id', $actor->actorId())
             ->where('is_hidden', false));
     }
@@ -1418,5 +1531,16 @@ final class Inbox extends RootModel implements
     private static function unownedWritten(Builder $unowned, Actor $actor): void
     {
         $unowned->whereNull('owner_actor_id')->withWriter($actor);
+    }
+
+    /**
+     * The condition of a chat one of the running extensions keeps unlisted.
+     *
+     * @param  Builder<self>  $unlisted
+     * @param  list<string>  $running
+     */
+    private static function unlistedOf(Builder $unlisted, array $running): void
+    {
+        $unlisted->where('is_unlisted', true)->whereIn('made_by_extension', $running);
     }
 }

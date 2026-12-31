@@ -50,10 +50,8 @@ final readonly class GitRelayResponder
      * when it is public, and keeps that account for the fetch or push that follows. When the server refuses them all,
      * Git gets why.
      */
-    public function discover(RelayGitRequest $request): Response
+    public function discover(RelayGitRequest $request, GitService $service): Response
     {
-        $service = self::serviceOf($request);
-
         $this->assertServed($request);
 
         $accounts = $this->accountsFor($request);
@@ -78,12 +76,8 @@ final readonly class GitRelayResponder
     /**
      * Relays Git's transfer request to the server while the agent may still use the account that served discovery.
      */
-    public function transfer(RelayGitRequest $request): Response
+    public function transfer(RelayGitRequest $request, GitService $service): Response
     {
-        $service = self::serviceOf($request);
-
-        abort_unless($request->isWrittenByGit(), Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
-
         $this->assertServed($request);
 
         $keptId = $this->cache->get($this->keyOf($request, $service));
@@ -200,14 +194,6 @@ final readonly class GitRelayResponder
         $repository = $request->address()->displayName();
 
         return "integrations.git.{$this->current->actor()->actorId()}.{$repository}.{$service->value}";
-    }
-
-    /**
-     * Whether Git wants to fetch or to push; not found for anything else.
-     */
-    private static function serviceOf(RelayGitRequest $request): GitService
-    {
-        return $request->service()->getOrCall(static fn (): never => abort(404));
     }
 
     /**

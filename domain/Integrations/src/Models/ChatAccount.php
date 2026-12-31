@@ -54,7 +54,7 @@ final class ChatAccount extends RootModel
     /**
      * The most chats written with one statement, well below the 65,535 values Postgres takes in one.
      */
-    private const int ROWS_IN_ONE_INSERT = 5000;
+    private const int INSERT_ROW_LIMIT = 5000;
 
     /**
      * @return array<string, mixed>
@@ -99,7 +99,7 @@ final class ChatAccount extends RootModel
      */
     public static function createUnchosen(IntegrationAccount $account, array $inboxIds): void
     {
-        foreach (array_chunk($inboxIds, self::ROWS_IN_ONE_INSERT) as $part) {
+        foreach (array_chunk($inboxIds, self::INSERT_ROW_LIMIT) as $part) {
             $kept = array_map(static fn (string $inboxId): array => [
                 'inbox_id' => $inboxId,
                 'account_id' => $account->id,

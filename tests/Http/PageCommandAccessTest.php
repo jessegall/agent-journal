@@ -9,20 +9,34 @@ use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandAccess;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 use Symfony\Component\Finder\Finder;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Fixtures\KeptAgents\KeptAgentGuard;
+use Tests\Fixtures\KeptAgents\KeptAgentsDomain;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(PageCommandAccess::class)]
 final class PageCommandAccessTest extends EngineTestCase
 {
+    use SeedsAccounts;
+    use SeedsInbox;
+
     /**
      * What makes the address of a command, or the button, form or dialog with it.
      */
@@ -104,6 +118,42 @@ final class PageCommandAccessTest extends EngineTestCase
         }
 
         $this->assertSame([], $closed, 'Mark the command with #[PageCommand].');
+    }
+
+    public function test_a_guard_of_another_domain_holds_each_way_a_page_takes_an_agent_or_its_chat_away(): void
+    {
+        $this->actor();
+        $agent = Agent::query()->where('actor_id', $this->agentActor()->actorId())->sole();
+        $chat = $this->inboxWith($this->current()->actor());
+
+        config(['journal.domains' => [...config('journal.domains'), KeptAgentsDomain::class]]);
+
+        $this->restartDomains();
+        $this->app->forgetInstance(CommandBus::class);
+
+        config([KeptAgentGuard::KEPT => [$agent->id, $chat->id]]);
+
+        $takingAway = [
+            ReaderActionAddress::of(ArchiveInboxCommand::class, $chat->id),
+            ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id),
+            ReaderActionAddress::of(DeleteAgentCommand::class, $agent->id),
+        ];
+
+        foreach ($takingAway as $address) {
+            $this->withExceptionHandling()->post($address);
+        }
+
+        $this->assertDatabaseHas('agents', ['id' => $agent->id]);
+        $this->assertFalse(Inbox::query()->findOrFail($chat->id)->is_archived);
+
+        config([KeptAgentGuard::KEPT => []]);
+
+        foreach ($takingAway as $address) {
+            $this->post($address)->assertRedirect();
+        }
+
+        $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
+        $this->assertDatabaseMissing('inboxes', ['id' => $chat->id]);
     }
 
     /**

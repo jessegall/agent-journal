@@ -22,6 +22,11 @@ enum WorkerLine: string
     case Files = 'files';
 
     /**
+     * The queue of the copy workers that goes first: what a turn or a command of an agent waits for.
+     */
+    public const string AWAITED_QUEUE = 'awaited';
+
+    /**
      * How long a worker stays without a job, in seconds, so jobs that follow each other share one.
      */
     private const int QUIET_SECONDS = 120;
@@ -56,6 +61,7 @@ enum WorkerLine: string
     {
         return match ($this) {
             self::Long => ['long', 'screens'],
+            self::Copies => [self::AWAITED_QUEUE, self::Copies->value],
             default => [$this->value],
         };
     }

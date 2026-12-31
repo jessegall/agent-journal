@@ -135,7 +135,9 @@ final class HelpToolBuilderTest extends EngineTestCase
         $hasCommand = static fn (ToolChoiceData $shape): bool => $shape->label === 'check';
         $fields = array_column(array_find($trigger->choices, $hasCommand)->fields, null, 'name');
 
-        $this->assertSame('text, at most 4,000', $fields['command']->typeLabel);
+        $typeLabel = __('core.http.help.tool_type.text').__('core.http.help.tool_type.at_most', ['count' => '4,000']);
+
+        $this->assertSame($typeLabel, $fields['command']->typeLabel);
 
         $this->assertStringStartsWith(
             $fields['target']->example->get()->text.':',

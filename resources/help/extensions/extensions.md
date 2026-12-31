@@ -18,7 +18,7 @@ An extension is part of the journal. It can see and change everything here, and 
 3. Read what it is, what it adds and whether it fits.
 4. Choose **Install** and give your password.
 
-The journal keeps working while it installs, and you can leave the page: a notification tells you when it is done. **Stop** ends it while that button is there. If something goes wrong, everything is put back as it was, and the screen says why. Send that report to the maker.
+You can leave the page while it installs: a notification tells you when it is done. **Stop** ends it while that button is there. If something goes wrong, the changes are rolled back and the screen says why. Send that report to the publisher.
 
 If the extension is private, connect an account that may read it when the journal asks.
 
@@ -36,7 +36,7 @@ Each extension has a switch in the list. Off, its pages and tools are gone and i
 
 Choose **Uninstall** in the menu of the extension. You are asked what happens to its data:
 
-- **Keep its data:** the extension goes, and everything you made with it waits under **Kept data**.
+- **Keep its data:** the extension goes, and everything you made with it waits under **Uninstalled**.
 - **Delete its data:** it is gone for good. A backup is made first, unless you switch that off.
 
 Chats, agents and tasks that the extension made for you stay.
@@ -45,7 +45,7 @@ Uninstalling stops its code. It does not undo what it did. If you don't trust an
 
 ## Get the data back
 
-Kept data is still in your journal. Under **Kept data**, choose **Install again**. Or paste the link again and install it. Everything is back.
+Kept data is still in your journal. Under **Uninstalled**, choose **Reinstall**. Or paste the link again and install it. Everything is back.
 
 ## When the journal does not open
 

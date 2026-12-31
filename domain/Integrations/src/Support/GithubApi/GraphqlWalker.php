@@ -465,9 +465,7 @@ final class GraphqlWalker
      */
     private function keepRecordIds(mixed $ids): void
     {
-        foreach (self::textsIn($ids) as $id) {
-            $this->recordIds["id {$id}"] = $id;
-        }
+        $this->recordIds = [...$this->recordIds, ...self::keyedIds($ids)];
     }
 
     /**
@@ -475,9 +473,24 @@ final class GraphqlWalker
      */
     private function keepUserIds(mixed $ids): void
     {
+        $this->userIds = [...$this->userIds, ...self::keyedIds($ids)];
+    }
+
+    /**
+     * The ids in the value, each under a key that stays a text.
+     *
+     * @param  mixed  $ids
+     * @return array<string, string>
+     */
+    private static function keyedIds(mixed $ids): array
+    {
+        $keyed = [];
+
         foreach (self::textsIn($ids) as $id) {
-            $this->userIds["id {$id}"] = $id;
+            $keyed["id {$id}"] = $id;
         }
+
+        return $keyed;
     }
 
     /**

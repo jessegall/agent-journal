@@ -1185,9 +1185,11 @@ abstract class ListPageLayout extends PageObject implements Screen
     private function exampleMenuGroups(): array
     {
         return $this->exampleHref()
-            ->map(static fn (string $href): array => [MenuGroupData::ofActions(self::EXAMPLE_GROUP, [
-                PageActionData::visit(__('core.frontend.example.see'), $href)->withIcon(Icon::Eye),
-            ])])
+            ->map(static fn (string $href): array => [
+                MenuGroupData::ofActions(self::EXAMPLE_GROUP, [
+                    PageActionData::visit(__('core.frontend.example.see'), $href)->withIcon(Icon::Eye),
+                ]),
+            ])
             ->getOrElse([]);
     }
 
@@ -1245,9 +1247,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     private static function exampleItem(ListPageExample $example, ListPageItemData $item): ListPageItemData
     {
         $key = ExampleId::keyIn($item->key);
-        $marked = $item->withContextMenu(MenuReferenceData::to(RecordMenu::class, $item->key));
 
-        return $marked->openingAt(
+        return $item->withContextMenu(MenuReferenceData::to(RecordMenu::class, $item->key))->openingAt(
             Option::when($example->openedPage()->isDefined(), static fn (): string => $example->hrefOf($key)),
         );
     }

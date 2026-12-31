@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\MeetTaskWaits;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Tasks\Commands\TaskCommand;
 
 /**
@@ -13,5 +15,16 @@ use Domain\Tasks\Commands\TaskCommand;
  */
 final readonly class MeetTaskWaitsCommand extends TaskCommand
 {
-    public function __construct(public string $type, public string $subjectId, public string $line) {}
+    /**
+     * @param  string  $type
+     * @param  list<string>  $subjectIds
+     * @param  string  $line
+     * @param  Option<list<string>>  $waiterActorIds  only the waits these actors asked for; all when left out
+     */
+    public function __construct(
+        public string $type,
+        public array $subjectIds,
+        public string $line,
+        public Option $waiterActorIds = new None(),
+    ) {}
 }

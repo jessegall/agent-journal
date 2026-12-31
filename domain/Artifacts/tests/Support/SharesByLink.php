@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Models\User;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
@@ -52,6 +54,7 @@ trait SharesByLink
             $seconds,
             ArtifactLinkLease::currentRevision(),
             'fixture',
+            ReleaseRules::OLDEST_SAFE_COPY,
         ));
     }
 
@@ -85,6 +88,8 @@ trait SharesByLink
         int $generation = 0,
         LinkLifetime $lifetime = LinkLifetime::Week,
         string|null $operationId = null,
+        Option $passwordDigest = new None(),
+        Option $secretKept = new None(),
     ): LinkIssue {
         return new LinkIssue(
             $release->id,
@@ -93,6 +98,8 @@ trait SharesByLink
             $lifetime,
             $generation,
             $operationId ?? (string) Str::uuid(),
+            $passwordDigest,
+            $secretKept,
         );
     }
 

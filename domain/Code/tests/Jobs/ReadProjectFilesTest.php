@@ -110,6 +110,41 @@ final class ReadProjectFilesTest extends EngineTestCase
         $this->assertSame([ProjectReadRefusal::Preparing, ProjectReadRefusal::Preparing], $this->refusals());
     }
 
+    public function test_after_its_last_try_it_says_why_the_program_never_answered(): void
+    {
+        $this->answersAlways(ProjectAnswer::preparing(ProjectReadRefusal::ProgramUnavailable));
+        $job = new ReadProjectFiles(self::place(), self::VIEWER, [ProjectQuestion::folder('')]);
+        $job->tries = 1;
+
+        Queue::connection('sync')->push($job);
+
+        $this->assertSame([ProjectReadRefusal::ProgramUnavailable], $this->refusals());
+    }
+
+    public function test_a_person_who_asks_again_has_the_program_fetched_again(): void
+    {
+        $this->answersWith(['folder:' => '{"refused":"private"}']);
+        $place = self::place();
+
+        Queue::connection('sync')->push(new ReadProjectFiles($place, self::VIEWER, [ProjectQuestion::folder('')], true));
+        $this->read(ProjectQuestion::folder(''));
+
+        $this->assertSame(1, $this->fetchedAgain);
+    }
+
+    public function test_while_the_service_is_down_it_says_so_and_tries_again_less_often(): void
+    {
+        $this->answersAlways(ProjectAnswer::refused(ProjectReadRefusal::ServiceUnreachable));
+        $questions = [ProjectQuestion::folder(''), ProjectQuestion::file('a.ts')];
+        $job = new ReadProjectFiles(self::place(), self::VIEWER, $questions)->withFakeQueueInteractions();
+
+        $this->app->call($job->handle(...));
+
+        $job->assertReleased(20);
+        $unreachable = ProjectReadRefusal::ServiceUnreachable;
+        $this->assertSame([$unreachable, $unreachable], $this->refusals());
+    }
+
     public function test_it_reads_on_a_line_of_its_own_and_hands_on_what_is_left_after_its_time(): void
     {
         $this->answersWith(['file:a.ts' => self::fileOf('a'), 'file:b.ts' => self::fileOf('b')], seconds: 9);
@@ -142,6 +177,8 @@ final class ReadProjectFilesTest extends EngineTestCase
             $this->assertSame([ProjectReadRefusal::Unreadable], $this->refusals());
         }
     }
+
+    private int $fetchedAgain = 0;
 
     private function read(ProjectQuestion ...$questions): void
     {
@@ -196,9 +233,23 @@ final class ReadProjectFilesTest extends EngineTestCase
             return ProjectAnswer::fromReply($replies[$key] ?? throw new RuntimeException('Nobody answers.'));
         };
 
-        $this->app->instance(ProjectFileReader::class, new readonly class($reply) implements ProjectFileReader
+        $this->bindReader($reply);
+    }
+
+    private function answersAlways(ProjectAnswer $answer): void
+    {
+        $this->bindReader(static fn (): ProjectAnswer => $answer);
+    }
+
+    private function bindReader(\Closure $reply): void
+    {
+        $fetchesAgain = function (): void {
+            $this->fetchedAgain++;
+        };
+
+        $this->app->instance(ProjectFileReader::class, new readonly class($reply, $fetchesAgain) implements ProjectFileReader
         {
-            public function __construct(private \Closure $reply) {}
+            public function __construct(private \Closure $reply, private \Closure $fetchesAgain) {}
 
             #[Override]
             public function read(FilesPlace $place, ProjectQuestion $question): ProjectAnswer
@@ -210,6 +261,24 @@ final class ReadProjectFilesTest extends EngineTestCase
             public function folderOf(string $projectId): FilesPlace
             {
                 return FilesPlace::ofProject($projectId);
+            }
+
+            #[Override]
+            public function hasProgram(): bool
+            {
+                return false;
+            }
+
+            #[Override]
+            public function programSignals(): array
+            {
+                return [];
+            }
+
+            #[Override]
+            public function fetchProgramAgain(): void
+            {
+                ($this->fetchesAgain)();
             }
 
             #[Override]

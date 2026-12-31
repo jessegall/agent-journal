@@ -20,6 +20,7 @@ use Domain\Plugins\Jobs\RunCopiedTool;
 use Domain\Plugins\Support\CopyRequests;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
+use RuntimeException;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -77,7 +78,8 @@ final class RunCopiedToolTest extends EngineTestCase
         $this->agent = $this->agentActor();
 
         $toolName = self::IMPORTED_KEY.'_look';
-        $call = new PendingCopy($release->pluginId, $choice->id, $toolName, [], $this->agent->actorId(), new Some('base'));
+        $agentId = $this->agent->actorId();
+        $call = new PendingCopy($release->pluginId, $choice->id, $toolName, [], $agentId, new Some('base'));
 
         $this->app->make(CopyRequests::class)->keep(self::PROCESS, $call);
     }
@@ -118,6 +120,35 @@ final class RunCopiedToolTest extends EngineTestCase
         );
 
         $this->assertSame([], array_filter($this->started, self::isTool(...)));
+    }
+
+    public function test_the_agent_is_told_when_the_tool_printed_nothing(): void
+    {
+        $this->containersPrint("head\tabc\nresult\tcaptured\n", '');
+
+        $this->journal->dispatched(
+            [new RunCopiedTool(self::PROCESS)],
+            $this->assertToldOnce(__('plugins.prompts.copy.nothing_printed')),
+        );
+    }
+
+    public function test_a_failed_job_can_be_tried_again_and_in_the_end_tells_the_agent_once(): void
+    {
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+
+        $containers->method('run')->willThrowException(new RuntimeException('Docker is away.'));
+
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+
+        $job = new RunCopiedTool(self::PROCESS);
+
+        $this->assertThrows(fn () => $this->app->call([$job, 'handle']), RuntimeException::class);
+        $this->assertTrue($this->app->make(CopyRequests::class)->isAwaited(self::PROCESS));
+
+        $this->journal->dispatched([
+            static fn () => $job->failed(),
+            static fn () => $job->failed(),
+        ], $this->assertToldOnce(__('plugins.prompts.copy.failed')));
     }
 
     /**

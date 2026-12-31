@@ -3,6 +3,7 @@ import { computed } from "vue";
 import type { SystemOverviewData } from "@generated/types/artifacts";
 import { translate } from "@shared/translate";
 import SystemDrawingCard from "./SystemDrawingCard.vue";
+import SystemLead from "./SystemLead.vue";
 
 /**
  * How a design system looks: its two themes side by side with a few drawings and its colours, then its type, shape and
@@ -59,29 +60,12 @@ const shape = computed(() => props.overview.shape);
         </template>
         <template v-else>
             <div class="grid border-b border-line @min-[720px]:grid-cols-2" data-system-mosaic>
-                <div
-                    class="flex min-h-105 flex-col px-5 py-7 @min-[720px]:px-9 @min-[720px]:py-11"
-                    :style="{ background: overview.looks[0].ground, color: overview.looks[0].ink }"
-                >
-                    <span
-                        class="text-[60px] leading-none font-semibold tracking-tight break-words @min-[720px]:text-[92px]"
-                    >
-                        {{ overview.name }}
-                    </span>
-                    <template v-if="overview.tagline">
-                        <span class="mt-3 text-[17px] opacity-80">{{ overview.tagline }}</span>
-                    </template>
-                    <div class="mt-auto grid gap-3 pt-8">
-                        <template v-for="sample in overview.samples" :key="sample.name">
-                            <p
-                                class="m-0 rounded-field px-4 py-3 text-[17px] font-medium"
-                                :style="{ background: sample.ground, color: sample.ink }"
-                            >
-                                {{ sample.name }}
-                            </p>
-                        </template>
-                    </div>
-                </div>
+                <SystemLead
+                    :look="overview.looks[0]"
+                    :name="overview.name"
+                    :tagline="overview.tagline"
+                    :samples="overview.samples"
+                />
                 <div class="grid min-h-95 auto-rows-fr grid-cols-2 @min-[900px]:grid-cols-3">
                     <template v-for="tile in overview.tiles" :key="tile.name">
                         <p

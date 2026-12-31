@@ -60,13 +60,21 @@ final class ExpectedMemoryReaderTest extends AgentContainerTestCase
         $this->assertSame(self::UNKNOWN_MEGABYTES, $this->expectedOf("npm\ntest"));
     }
 
-    public function test_it_counts_with_the_most_of_the_last_five_runs(): void
+    public function test_it_counts_with_the_last_five_runs_without_the_one_that_held_the_most(): void
     {
-        foreach ([900, 200, 500, 100, 100, 100] as $megabytes) {
+        foreach ([900, 200, 500, 100, 300, 100] as $megabytes) {
             $this->ran('composer test:affected', $megabytes);
         }
 
-        $this->assertSame(600, $this->expectedOf('composer test:affected'));
+        $this->assertSame(360, $this->expectedOf('composer test:affected'));
+    }
+
+    public function test_of_two_runs_the_one_that_held_the_most_counts(): void
+    {
+        $this->ran('npm test', 100);
+        $this->ran('npm test', 500);
+
+        $this->assertSame(600, $this->expectedOf('npm test'));
     }
 
     public function test_a_run_that_was_cut_short_never_makes_the_number_lower_and_one_that_held_more_makes_it_higher(): void

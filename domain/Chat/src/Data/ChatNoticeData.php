@@ -24,6 +24,7 @@ final class ChatNoticeData extends JournalData
      * @param  Option<PageActionData>  $refusal  the quiet button beside it that refuses it
      * @param  bool  $isBusy  whether what the button started is still on its way
      * @param  Option<string>  $blocker  why a button is not there, in its place
+     * @param  Option<ChatNoticeChoiceData>  $choice  the dialog that asks the user to choose; none for the line alone
      */
     public function __construct(
         public readonly string $text,
@@ -33,6 +34,7 @@ final class ChatNoticeData extends JournalData
         public readonly Option $refusal,
         public readonly bool $isBusy,
         public readonly Option $blocker,
+        public readonly Option $choice,
     ) {}
 
     /**
@@ -48,6 +50,7 @@ final class ChatNoticeData extends JournalData
             $notice->refusal,
             $notice->isBusy,
             $notice->blocker,
+            $notice->choice,
         );
     }
 }

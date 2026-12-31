@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CodeLines from "@components/code/CodeLines.vue";
+import SettingsContent from "@components/settings/SettingsContent.vue";
 
 /**
  * A few lines of code in the chosen theme, under its setting.
@@ -18,12 +19,7 @@ function greet(names: string[]): string {
 </script>
 
 <template>
-    <div class="px-settings pb-6" data-code-theme-example>
-        <CodeLines
-            class="rounded-card border border-line py-2.5 text-[12px] leading-[1.65] [--code-end:0.75rem] [--number-left:0.75rem]"
-            language="ts"
-            :code="SAMPLE"
-            :first-line="1"
-        />
-    </div>
+    <SettingsContent data-code-theme-example>
+        <CodeLines class="text-[12px] leading-[1.65]" is-framed language="ts" :code="SAMPLE" :first-line="1" />
+    </SettingsContent>
 </template>

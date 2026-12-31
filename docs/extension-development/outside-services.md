@@ -175,3 +175,43 @@ extension keeps each decision as a note.
 `IntegrationChangeFinished` is raised when an allowed change was sent. It carries the `status`, the `title` and the
 `output`: what the service gave back, or why nothing came.
 
+
+## Say which connected services an agent may use
+
+A user connects a service once, and the agents of their chats use it. Your extension can give one agent less: a list
+of the services it may use, and how. A list limits what an agent does itself. It can still ask another agent in a
+message, and that one works with its own services. A list only holds for an agent in Docker: on a user's machine an
+agent has that user's own sign-ins.
+
+Start the agent in Docker and set its list in the same command, marked `#[Atomic]`, so the list is there before the
+first turn:
+
+```php
+$agent = $this->delegation->dispatchAgent($profileId, $role, $work, startsIn: DispatchPlace::Docker);
+
+$this->integrations->limitAgent($agent->agentId, new Some([
+    $holidays->id => ChatAccountAccess::AtOnce,
+    $tickets->id => ChatAccountAccess::NeedsApproval,
+]));
+```
+
+Starting in Docker is refused when the journal cannot reach the project's folder.
+
+`IntegrationsApi::findServices(ServiceFilters::connectedBy($userActorId))` gives the services a user can give: their
+`id`, `ownerActorId` (check that it is the user you mean), `name`, whether they `isReadOnly`, and which `accesses` a
+list can set for each. Keeping repositories, such as GitHub, takes `off`, `chosen` (the repositories on the list of the chat) or `all`. Any other takes `off`,
+`needs_approval` or `at_once`.
+
+What holds:
+
+- Without a list an agent uses what its chats allow. With a list, everything else is off, also services connected later.
+- A list never gives more than the chat of the user. When the user turns a service off, it is off.
+- A child agent that a limited agent dispatches never has more than that agent, also once that agent is deleted.
+- A limited agent starts agents with `agents_dispatch` alone. It starts no chat, makes or changes no automation and
+  starts nothing on a machine of the user. What it made before it got a list goes on as it was.
+- Only the user the agent works for, or an agent above it, can set its list. Never the agent itself.
+- A subagent the agent's own program runs has the list of that agent; set the list there.
+- `limitAgent($agentId)` without a list takes the list away. The lists of the agents above it still hold.
+
+[`StartSourcedNotesReader`](../../tests/Fixtures/Packages/test-extension/src/Commands/StartSourcedNotesReader/StartSourcedNotesReaderHandler.php)
+of the small extension starts a reader in Docker that may only use services that change nothing.

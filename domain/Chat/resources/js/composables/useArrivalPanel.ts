@@ -1,5 +1,6 @@
 import { watch } from "vue";
 import { visitAutomatically } from "@shared/automaticRequests";
+import { useFullScreen } from "@shared/fullScreen";
 import { useMediaMatch } from "@shared/useMediaMatch";
 import type { PagePanelData } from "@generated/types/core";
 import type { ChatEntry } from "../chatEntries";
@@ -22,13 +23,15 @@ export function useArrivalPanel(
     allowOpening: () => void;
 } {
     const isBeside = useMediaMatch(BESIDE);
+    const { isFullScreen } = useFullScreen();
 
     function openArrival(arrived: readonly ChatEntry[]): void {
         const href = arrived.map(panelHrefOf).findLast((address) => address !== null);
 
         const isPanelFree = isBeside.value && panel().openKey === undefined && !closedChats.has(chatKey());
 
-        if (!href || !isPanelFree) return;
+        // Opening a panel goes to another address, which ends full screen.
+        if (!href || !isPanelFree || isFullScreen.value) return;
 
         visitAutomatically(href, { preserveScroll: true, preserveState: true });
     }

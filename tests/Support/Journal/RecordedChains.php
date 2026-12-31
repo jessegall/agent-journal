@@ -139,11 +139,14 @@ final readonly class RecordedChains
             return is_bool($value) || $value === null ? $value : self::ANY;
         }
 
-        if (isset($value[RecordedValues::CHOICE])) {
-            return Str::afterLast($value[RecordedValues::CHOICE], '\\');
+        // Values may have a field of these names themselves, which then holds more than one text.
+        $choice = $value[RecordedValues::CHOICE] ?? null;
+
+        if (is_string($choice)) {
+            return Str::afterLast($choice, '\\');
         }
 
-        if (isset($value[RecordedValues::TIME])) {
+        if (is_string($value[RecordedValues::TIME] ?? null)) {
             return self::ANY;
         }
 

@@ -456,6 +456,8 @@ finish_install() {
     folder=$(read_value "$install" folder)
     commit=$(read_value "$install" commit)
     write_installed_commit "$commit"
+    mkdir -p "$folder/storage/installation/reports"
+    write_status "$folder/storage/installation/reports" "$commit" "$commit" no updated "" "" "$commit" "$(date +%s)" "" yes
     install_client "$(read_value "$install" release)" "$commit" "$(read_value "$install" repository)" \
         "$(read_value "$install" branch)" || keep_warning "$(print_text install.no_command)"
     keep_client_jq "$(read_value "$install" tools)" || keep_warning "$(print_text install.jq_not_kept)"

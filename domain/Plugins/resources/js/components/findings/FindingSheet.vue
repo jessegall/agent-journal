@@ -5,7 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import type { OpenFindingData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import { numberText } from "../../composables/findingNumbers";
-import FindingSkill from "./FindingSkill.vue";
+import FindingSheetRule from "./FindingSheetRule.vue";
 
 /**
  * The open finding under its code on a phone: what it means, the one before and after it, and giving it to an agent.
@@ -49,10 +49,7 @@ const emit = defineEmits<{
                     {{ open.text }}
                 </p>
             </template>
-            <template v-if="open.rule.meaning">
-                <p class="m-0 mt-1.5 text-body leading-[1.45] text-text-2">{{ open.rule.meaning }}</p>
-            </template>
-            <template v-if="open.rule.skill"><FindingSkill :name="open.rule.skill" class="mt-2" /></template>
+            <FindingSheetRule :rule="open.rule" />
         </div>
         <div class="flex flex-none items-center gap-2">
             <SecondaryButton

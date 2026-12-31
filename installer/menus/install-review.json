@@ -1,10 +1,10 @@
 {
     "key": "install-review",
-    "title": "Agents have work here",
+    "title": "Agent work in this folder",
     "sections": [
         {
             "type": "header",
-            "title": "Agents have work here",
+            "title": "Agent work in this folder",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -22,7 +22,7 @@
             "items": [
                 {
                     "key": "keep",
-                    "label": "Keep it",
+                    "label": "Keep files",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -34,7 +34,7 @@
                 },
                 {
                     "key": "delete",
-                    "label": "Delete it and replace the journal",
+                    "label": "Delete and replace journal",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -282,5 +282,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

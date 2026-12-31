@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
+import { openSearchPanel } from "@codemirror/search";
 import { EditorView } from "@codemirror/view";
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { translate } from "@shared/translate";
 // Loaded beforehand, as CodeLines fetches it only once a whole file is shown.
 import "./CodeFile.vue";
 import CodeLines from "./CodeLines.vue";
@@ -107,3 +109,143 @@ describe("a whole file in CodeLines", () => {
         view.unmount();
     });
 });
+
+describe("the find bar of a whole file", () => {
+    const words = "const Total = 1;\ntotal += totals;\nconst other = total;";
+
+    async function finding(code = words) {
+        const { view, editor } = await opened({ code });
+
+        openSearchPanel(editor);
+        await vi.waitFor(() => expect(view.find("[data-find-bar]").exists()).toBe(true));
+
+        const field = view.get<HTMLInputElement>("[data-find-bar] input");
+        const count = () => view.get("[data-find-count]").text();
+        const chosen = () => editor.state.doc.lineAt(editor.state.selection.main.from).number;
+        const button = (name: "match_case" | "whole_word" | "regex" | "next" | "previous" | "close") =>
+            view.get(`[data-find-bar] button[aria-label="${translate(`core.frontend.code.find.${name}`)}"]`);
+        const counted = (current: number, total: number) =>
+            translate("core.frontend.code.find.count", { current, total });
+
+        return { view, editor, field, count, chosen, button, counted };
+    }
+
+    it("says which match of how many is chosen, and walks them with Enter and the buttons", async () => {
+        const { view, field, count, chosen, button, counted } = await finding();
+
+        await field.setValue("total");
+
+        expect(count()).toBe(counted(1, 4));
+
+        await field.trigger("keydown", { key: "Enter" });
+        expect(count()).toBe(counted(2, 4));
+        expect(chosen()).toBe(2);
+
+        await field.trigger("keydown", { key: "Enter", shiftKey: true });
+        expect(count()).toBe(counted(1, 4));
+
+        await button("previous").trigger("click");
+        expect(count()).toBe(counted(4, 4));
+
+        await button("next").trigger("click");
+        expect(count()).toBe(counted(1, 4));
+        view.unmount();
+    });
+
+    it("narrows the matches by case, whole word and a regular expression", async () => {
+        const { view, field, count, button, counted } = await finding();
+
+        await field.setValue("total");
+        await button("match_case").trigger("click");
+        expect(count()).toBe(counted(1, 3));
+        expect(button("match_case").attributes("aria-pressed")).toBe("true");
+
+        await button("whole_word").trigger("click");
+        expect(count()).toBe(counted(1, 2));
+
+        await field.setValue("tot.l");
+        expect(count()).toBe(translate("core.frontend.code.find.no_results"));
+
+        await button("regex").trigger("click");
+        expect(count()).toBe(counted(1, 2));
+
+        await field.setValue("(");
+        expect(count()).toBe(translate("core.frontend.code.find.no_results"));
+        view.unmount();
+    });
+
+    it("counts anew when the file changes", async () => {
+        const { view, field, count, counted } = await finding();
+
+        await field.setValue("total");
+        await view.setProps({ code: `${words}\ntotal();` });
+
+        expect(count()).toBe(counted(1, 5));
+        view.unmount();
+    });
+
+    it("closes with Escape and with its cross", async () => {
+        const { view, editor, field, button } = await finding();
+
+        await field.trigger("keydown", { key: "Escape" });
+        expect(view.find("[data-find-bar]").exists()).toBe(false);
+
+        openSearchPanel(editor);
+        await vi.waitFor(() => expect(view.find("[data-find-bar]").exists()).toBe(true));
+        await button("close").trigger("click");
+        expect(view.find("[data-find-bar]").exists()).toBe(false);
+        view.unmount();
+    });
+});
+
+describe("counts at lines and taps on numbers", () => {
+    const looks = new Map([[2, { count: { number: 3, label: "3 comments" } }]]);
+
+    function onPhone(isPhone: boolean) {
+        vi.stubGlobal("matchMedia", () => ({
+            matches: isPhone,
+            addEventListener: () => undefined,
+            removeEventListener: () => undefined,
+        }));
+    }
+
+    it("puts the count at the end of the line, and says which line was pressed", async () => {
+        onPhone(false);
+
+        const { view } = await opened({ looks });
+        const count = view.get(".cm-line [data-line-count]");
+
+        await count.trigger("click");
+
+        expect(count.text()).toBe("3");
+        expect(view.emitted("count")).toEqual([[2]]);
+        view.unmount();
+        vi.unstubAllGlobals();
+    });
+
+    it("puts the count in place of the number on a phone, and chooses lines by two taps on numbers", async () => {
+        onPhone(true);
+
+        const chosen: ChosenCode[] = [];
+        const { view, editor } = await opened(
+            { looks },
+            { chosen: (given) => (chosen.push(given), "") },
+        );
+
+        expect(view.find(".cm-line [data-line-count]").exists()).toBe(false);
+        expect(view.find(".cm-lineNumbers [data-line-count]").exists()).toBe(true);
+
+        const numbers = view.get(".cm-lineNumbers");
+        const block = vi.spyOn(editor, "lineBlockAtHeight");
+
+        block.mockReturnValueOnce(editor.lineBlockAt(editor.state.doc.line(1).from));
+        await numbers.trigger("click");
+        block.mockReturnValueOnce(editor.lineBlockAt(editor.state.doc.line(3).from));
+        await numbers.trigger("click");
+
+        expect(chosen.at(-1)).toMatchObject({ firstLine: 1, lastLine: 3, text: CODE });
+        view.unmount();
+        vi.unstubAllGlobals();
+    });
+});
+

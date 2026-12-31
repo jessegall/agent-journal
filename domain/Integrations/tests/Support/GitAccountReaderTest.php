@@ -6,9 +6,13 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Git\RepositoryAddress;
+use App\Engine\Options\Some;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Commands\LimitAgent\LimitAgentCommand;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Dto\ContainerCaller;
@@ -156,6 +160,26 @@ final class GitAccountReaderTest extends EngineTestCase
         $this->assertUsed([$this->accountId], $this->choiceIn($chatId));
     }
 
+    public function test_a_list_of_the_agent_closes_the_account_or_keeps_it_to_the_repositories_of_the_chat(): void
+    {
+        $chatId = $this->chatOf($this->ada);
+
+        $this->set($chatId, ChatAccountAccess::All);
+        $this->assertUsed([$this->accountId], $this->choiceIn($chatId));
+
+        $this->limit([]);
+        $closed = $this->choiceIn($chatId);
+
+        $this->assertUsed([], $closed);
+        $this->assertSame('integration.not_on_list', $this->refusalOf($closed));
+
+        $this->limit([$this->accountId => ChatAccountAccess::Chosen]);
+        $this->assertUsed([], $this->choiceIn($chatId));
+
+        $this->list($chatId, 'acme/shop');
+        $this->assertUsed([$this->accountId], $this->choiceIn($chatId));
+    }
+
     public function test_a_turn_of_two_chats_gets_only_what_both_open(): void
     {
         [$wide, $limited] = [$this->chatOf($this->ada), $this->chatOf($this->ada)];
@@ -195,6 +219,19 @@ final class GitAccountReaderTest extends EngineTestCase
         $this->chatOf($this->ada);
 
         $this->assertUsed([], $this->choiceIn());
+    }
+
+    /**
+     * Gives the agent the list, as its user.
+     *
+     * @param  array<string, ChatAccountAccess>  $accesses
+     */
+    private function limit(array $accesses): void
+    {
+        $filters = AgentFilters::forActors($this->agent->actorId());
+        $agentId = $this->domain(AgentsApi::class)->findFirst($filters)->get()->id;
+
+        $this->asActor($this->ada, fn () => $this->dispatch(new LimitAgentCommand($agentId, new Some($accesses))));
     }
 
     /**

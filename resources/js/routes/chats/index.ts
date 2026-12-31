@@ -281,31 +281,28 @@ close.post = (args: { inbox: string | number } | [inbox: string | number ] | str
 })
 
 /**
-* @see \Domain\Chat\Http\Controllers\KeepOnlyChatTabController::__invoke
-* @route '/chats/{inbox}/close-others'
+* @see \Domain\Chat\Http\Controllers\CloseChatTabsController::__invoke
+* @route '/chats/{inbox}/close-tabs/{side}'
 */
-export const closeOthers = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: closeOthers.url(args, options),
+export const closeTabs = (args: { inbox: string | number, side: string | number } | [inbox: string | number, side: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: closeTabs.url(args, options),
     method: 'post',
 })
 
-closeOthers.definition = {
+closeTabs.definition = {
     methods: ["post"],
-    url: '/chats/{inbox}/close-others',
+    url: '/chats/{inbox}/close-tabs/{side}',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Chat\Http\Controllers\KeepOnlyChatTabController::__invoke
-* @route '/chats/{inbox}/close-others'
+* @see \Domain\Chat\Http\Controllers\CloseChatTabsController::__invoke
+* @route '/chats/{inbox}/close-tabs/{side}'
 */
-closeOthers.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { inbox: args }
-    }
-
+closeTabs.url = (args: { inbox: string | number, side: string | number } | [inbox: string | number, side: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             inbox: args[0],
+            side: args[1],
         }
     }
 
@@ -313,19 +310,21 @@ closeOthers.url = (args: { inbox: string | number } | [inbox: string | number ] 
 
     const parsedArgs = {
         inbox: args.inbox,
+        side: args.side,
     }
 
-    return closeOthers.definition.url
+    return closeTabs.definition.url
             .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{side}', parsedArgs.side.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\Chat\Http\Controllers\KeepOnlyChatTabController::__invoke
-* @route '/chats/{inbox}/close-others'
+* @see \Domain\Chat\Http\Controllers\CloseChatTabsController::__invoke
+* @route '/chats/{inbox}/close-tabs/{side}'
 */
-closeOthers.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: closeOthers.url(args, options),
+closeTabs.post = (args: { inbox: string | number, side: string | number } | [inbox: string | number, side: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: closeTabs.url(args, options),
     method: 'post',
 })
 
@@ -1345,7 +1344,7 @@ const chats = {
     read: Object.assign(read, read),
     move: Object.assign(move, move),
     close: Object.assign(close, close),
-    closeOthers: Object.assign(closeOthers, closeOthers),
+    closeTabs: Object.assign(closeTabs, closeTabs),
     uploads: Object.assign(uploads, uploads),
     settings: Object.assign(settings, settings),
     messages: Object.assign(messages, messages),

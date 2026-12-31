@@ -39,6 +39,11 @@ final class OpenChatsPropsData extends JournalData implements ProvidesInertiaPro
     public const int LIMIT = 3;
 
     /**
+     * The most conversations one request reads: one for each window, and one for a panel of the page.
+     */
+    public const int CONVERSATION_LIMIT = self::LIMIT + 1;
+
+    /**
      * What a title bar and a minimised tab show of each open chat; null for one that is gone.
      *
      * @var OptionalProp|array<string, OpenChatData|null>

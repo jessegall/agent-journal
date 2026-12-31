@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import { h } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import type { PluginRunReviewData } from "@generated/types/plugins";
 
 vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, router: {} }));
 
 const { default: FindingTabs } = await import("./FindingTabs.vue");
+const { default: FindingReview } = await import("./FindingReview.vue");
 
 const review: PluginRunReviewData = {
     id: "review-1",
@@ -21,11 +23,15 @@ const review: PluginRunReviewData = {
     stopHref: "/actions/stop",
 };
 
-function mounted(shownReview: PluginRunReviewData | null) {
+function mounted(shownReview: PluginRunReviewData | null, stop = vi.fn()) {
     return mount(FindingTabs, {
-        props: { review: shownReview, pending: false },
+        props: { review: shownReview },
         attachTo: document.body,
-        slots: { default: "<p data-findings>Four findings</p>" },
+        slots: {
+            default: "<p data-findings>Four findings</p>",
+            review: ({ review }: { review: PluginRunReviewData }) =>
+                h(FindingReview, { review, pending: false, onStop: stop }),
+        },
     });
 }
 
@@ -43,12 +49,13 @@ describe("FindingTabs", () => {
     });
 
     it("opens with the findings and stops the review from its tab", async () => {
-        const shown = mounted(review);
+        const stop = vi.fn();
+        const shown = mounted(review, stop);
 
         expect(shown.get('[role="tab"][aria-selected="true"]').text()).toBe("Findings");
 
         await shown.get("[data-finding-review-stop]").trigger("click");
 
-        expect(shown.emitted("stop")).toEqual([["/actions/stop"]]);
+        expect(stop.mock.calls).toEqual([["/actions/stop"]]);
     });
 });

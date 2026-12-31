@@ -13,11 +13,6 @@ use Spatie\LaravelData\Optional;
  */
 final class SwitchAgentAbilitiesData extends CommandData
 {
-    /**
-     * @param  bool|Optional  $startsAgents
-     * @param  bool|Optional  $answersChildQuestions
-     * @param  bool|Optional  $hearsJournalErrors
-     */
     public function __construct(
         public readonly bool|Optional $startsAgents = new Optional(),
         public readonly bool|Optional $answersChildQuestions = new Optional(),

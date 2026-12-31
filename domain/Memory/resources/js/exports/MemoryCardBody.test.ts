@@ -9,7 +9,7 @@ describe("MemoryCardBody", () => {
             label: "Memory 7",
             title: "Run",
             icon: "bulb" as const,
-            badge: { label: "Weight 9", tone: "good" as const },
+            badge: { label: "Weight 9", tone: "good" as const, href: null },
             status: "open" as const,
             href: "/memories/7",
             body: { owner: "Memory", path: "exports/MemoryCardBody" },

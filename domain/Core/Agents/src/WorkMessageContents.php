@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\Option;
@@ -14,18 +13,16 @@ use Domain\Core\Agents\Models\WorkMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives what agents and their child agents wrote each other with its text as it is now, by its id; one whose message
  * was deleted is left out.
- *
- * @implements ResultFormat<Collection<string, WorkMessageContent>>
  */
 #[Scoped]
-final readonly class WorkMessageContents implements ResultFormat
+final readonly class WorkMessageContents implements Contracts\WorkMessageContents
 {
     public function __construct(private InboxesApi $inboxes) {}
 

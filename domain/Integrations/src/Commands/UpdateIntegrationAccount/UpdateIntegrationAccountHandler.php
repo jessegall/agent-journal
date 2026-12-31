@@ -6,20 +6,18 @@ namespace Domain\Integrations\Commands\UpdateIntegrationAccount;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
-use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\StagesData;
-use App\Engine\Options\Option;
 use App\Engine\Secrets\StagedSeal;
 use App\Engine\Secrets\StagedSeals;
 use Closure;
+use Domain\Integrations\Commands\Concerns\SealsForAccount;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Jobs\UpdateUseRequester;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationTokenSealer;
 use Generator;
-use Override;
 
 /**
  * @implements StagesData<UpdateIntegrationAccountCommand>
@@ -27,36 +25,14 @@ use Override;
 #[Handles(UpdateIntegrationAccountCommand::class)]
 final readonly class UpdateIntegrationAccountHandler extends CommandHandler implements StagesData
 {
+    /** @use SealsForAccount<UpdateIntegrationAccountCommand> */
+    use SealsForAccount;
+
     public function __construct(
         private IntegrationTokenSealer $sealer,
         private ActorResolver $actors,
         private StagedSeals $seals,
     ) {}
-
-    /**
-     * The key sealed before the transaction.
-     *
-     * @param  UpdateIntegrationAccountCommand  $command
-     * @return StagedSeal<SealedIntegrationToken>
-     */
-    #[Override]
-    public function stagedFor(Command $command): StagedSeal
-    {
-        return $this->seals->of($this->sealFor($command, ?));
-    }
-
-    /**
-     * The token checked and sealed for the account that waits on the code.
-     *
-     * @param  UpdateIntegrationAccountCommand  $command
-     * @param  Closure(string, string): string  $seal
-     * @return Option<SealedIntegrationToken>
-     */
-    private function sealFor(UpdateIntegrationAccountCommand $command, Closure $seal): Option
-    {
-        return IntegrationAccount::findById($command->accountId)
-            ->map($this->sealedFor(?, $command->data, $seal));
-    }
 
     /**
      * The token sealed for the account, which refuses a code it does not wait on.

@@ -16,7 +16,7 @@ const card: RecordCardData = {
     label: "Command",
     title: "npm run build",
     icon: "command",
-    badge: { label: "Running", tone: "busy" },
+    badge: { label: "Running", tone: "busy", href: null },
     status: "open",
     href: "/notes/1/terminal",
     contextMenu: null,
@@ -90,7 +90,7 @@ describe("CollapsibleRecordCard", () => {
 
         expect(shown.find(".record-card-wash").exists()).toBe(false);
 
-        await shown.setProps({ card: { ...card, iconStatus: "done", badge: { label: "Succeeded", tone: "good" } } });
+        await shown.setProps({ card: { ...card, iconStatus: "done", badge: { label: "Succeeded", tone: "good", href: null } } });
 
         expect(shown.findAll(".record-card-wash")).toHaveLength(1);
     });

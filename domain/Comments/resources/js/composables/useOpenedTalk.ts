@@ -1,19 +1,19 @@
 import { useForm } from "@inertiajs/vue3";
-import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
-import type { TextCommentsData } from "@generated/types/comments";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from "vue";
 import { addressedWordsKey, type QuotedWords } from "@shared/quotedWords";
-import { talksByPlace, talksOf, type CommentTalk } from "../commentTalks";
+import { talksByPlace, talksOf, type CommentTalk, type ShownComment } from "../commentTalks";
 import { NEW_TALK, openedKey, placedKeys } from "../openComment";
-
-type Comment = TextCommentsData["comments"]["comments"][number];
 
 /**
  * The talk that is open, or the new one that is written in its place: its key, where it stands among the others, a draft
  * for each, and resolving it. One that was just resolved stays open until it is closed, so that can be undone.
  */
-export function useOpenedTalk(comments: () => Comment[], written: Ref<QuotedWords | null>) {
+export function useOpenedTalk<TComment extends ShownComment>(
+    comments: () => TComment[],
+    written: Ref<QuotedWords | null>,
+) {
     const form = useForm({});
-    const resolved = ref<CommentTalk | null>(null);
+    const resolved = shallowRef<CommentTalk<TComment> | null>(null);
     const drafts = ref<Record<string, string>>({});
 
     const talks = computed(() => talksOf(comments()).filter((talk) => talk.key !== resolved.value?.key));

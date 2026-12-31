@@ -104,6 +104,7 @@ There are domains without an Api, such as Notes. Then nothing of it is meant for
 | tasks | `Domain\Tasks\Contracts\TasksApi` | [`TaskFilters`](../../domain/Tasks/src/TaskFilters.php), such as `::heldBy($actorId)` |
 | plans | `Domain\Plans\Contracts\PlansApi` | [`PlanFilters`](../../domain/Plans/src/PlanFilters.php) |
 | projects | `Domain\Projects\Contracts\ProjectsApi` | [`ProjectFilters`](../../domain/Projects/src/ProjectFilters.php) |
+| questions | `Domain\Questions\Contracts\QuestionsApi` | [`QuestionFilters`](../../domain/Questions/src/QuestionFilters.php), such as `::askedBy($actorIds)` |
 | profiles | `Domain\Profiles\Contracts\ProfilesApi` | [`ProfileFilters`](../../domain/Profiles/src/ProfileFilters.php), such as `::forAgent($actorId)` |
 | images for agents | `Domain\Toolkits\Contracts\ToolkitsApi` | [`ImageFilters`](../../domain/Toolkits/src/ImageFilters.php) |
 | automations | `Domain\Automation\Contracts\AutomationApi` | [`AutomationFilters`](../../domain/Automation/src/AutomationFilters.php) |
@@ -228,6 +229,33 @@ $words = $this->tasks->findMany($filters, $this->words);   // why it waits, as i
 [`NoteWaitingTasks`](../../tests/Fixtures/Packages/test-extension/src/Commands/NoteWaitingTasks/NoteWaitingTasksHandler.php)
 of the small extension does it.
 
+What a task waits for is read the same way. Ask for it with `withWaits()`, and `waits()` gives one
+`TaskWaitContract` for each thing:
+
+```php
+$filters = TaskFilters::heldBy($agentActorId)->notEnded()->limit(20)->withWaits();
+
+foreach ($this->tasks->findMany($filters) as $task) {
+    foreach ($task->waits() as $wait) {
+        // $wait->type, $wait->recordId, $wait->until, $wait->isMet, $wait->needsUser
+    }
+}
+```
+
+| Value | What it is |
+|---|---|
+| `type` | `task`, `question`, `agent`, `message`, `process`, `plan`, `time`, `check` or `user`; an extension can add one |
+| `recordId` | the record it waits for, in an `Option`; an agent by its actor id; none for `time`, `check` and `user` |
+| `until` | the time of a `time` wait, in an `Option` |
+| `isMet` | whether it happened |
+| `needsUser` | whether a user has to act: an open question, a message an agent wrote in a chat with a user, a plan or a check awaiting approval, and `user` |
+
+- **A `user` wait** stands for a blocked task with nothing left that opens it, so only a user does.
+- **`waits()` without `withWaits()`** throws `RelationNotSelected`.
+- **To follow changes,** listen to `Domain\Tasks\Events\TaskUpdated` (a task is blocked or opened) and
+  `Domain\Tasks\Events\TaskWaitsChanged` (a task that stays blocked waits for something else). A plan sent for approval
+  changes `needsUser` without an event of the task.
+
 ### Stop an agent
 
 ```php
@@ -264,6 +292,27 @@ $tried = $this->agents->tryStartAgain($agentActorId, $inboxId); // Domain\Core\A
 Listen for `Domain\Core\Agents\Events\AgentStartMoved` to hear that a start failed, and read why with
 `findAgentStarts`. [`TryNotesAgentStart`](../../tests/Fixtures/Packages/test-extension/src/Commands/TryNotesAgentStart/TryNotesAgentStartHandler.php)
 of the small extension tries one again.
+
+### Keep a chat out of the lists
+
+A chat of your extension that no user should archive or delete by hand, such as a supervisor you show on a page of your
+own, can stay out of the lists. It is then not in Chats, the tabs, the chat list or a user's search, and archive, rename
+and delete are not offered and are refused. Agents may still do them. It opens at its address as before.
+
+Say which it is when you make the chat, with a domain of your extension, and the journal keeps that the chat is yours:
+
+```text
+extensionDomain: new Some(LoansDomain::class),
+listing: new Some(InboxListing::Unlisted),
+```
+
+Change it later with `InboxesApi::changeListing($inboxId, LoansDomain::class, InboxListing::Listed)`. Your extension may change its own chats and a chat
+that has no message yet. Any other chat is refused, so give `extensionDomain` to each chat when you may want to
+change it later. While your extension is off or uninstalled, its chats stand in the lists again.
+
+[`StartNotesChatHandler`](../../tests/Fixtures/Packages/test-extension/src/Commands/StartNotesChat/StartNotesChatHandler.php)
+and [`ChangeNotesChatListingHandler`](../../tests/Fixtures/Packages/test-extension/src/Commands/ChangeNotesChatListing/ChangeNotesChatListingHandler.php)
+of the small extension do it.
 
 ### Start a chat with a new agent
 
@@ -313,6 +362,89 @@ $chat = $this->chats->createChat(
 of the small extension does it, from a step in
 [the menu of a project](../../tests/Fixtures/Packages/test-extension/src/Http/Menus/NotesProjectMenuExtension.php).
 
+### Make a project
+
+```php
+$project = $this->projects->startRepository($name); // Domain\Projects\Contracts\ProjectsApi
+```
+
+- **The journal keeps its files** in a new Git repository, so no folder on the server or a machine is needed.
+- **The repository is made after the call.** The project has no files until then.
+- **The command that calls it needs `#[Atomic]`**, as for every door that changes something.
+
+[`ProjectWork`](../../tests/Fixtures/Packages/test-extension/src/Support/ProjectWork.php) of the small extension does
+it.
+
+### Give a working agent a project
+
+```php
+use Domain\Projects\Enums\FolderMode;
+
+$this->projects->giveToChat($projectId, $inboxId);      // as the user: the chat gets the project
+
+$this->current->actingAs($agentActorId, fn () => $this->projects->createCheckout($projectId, FolderMode::Worktree));
+```
+
+- **`createCheckout` gives whoever acts its folder,** so act as the agent. `Worktree` and `SeparateCopy` give it a copy
+  of its own, `ProjectFolder` the project's folder. A project without files is refused.
+- **It takes effect from the agent's next turn.** The agents it starts from then on get the project too.
+- **For an agent in Docker.** An agent on a user's machine stays in its own folder.
+- **`giveToChat` makes no folder,** and does nothing when an agent acts. Guard your own button: the door does not ask
+  who may write in the chat.
+- **The command that calls them needs `#[Atomic]`**, as for every door that changes something.
+
+[`ProjectWork`](../../tests/Fixtures/Packages/test-extension/src/Support/ProjectWork.php) of the small extension does
+it.
+
+### Read the answers to questions
+
+```php
+use Domain\Questions\QuestionFilters;
+
+$filters = QuestionFilters::askedBy($agentActorIds)->answered()->limit(20); // newest question first
+$answers = $this->questions->findMany($filters);                           // Domain\Questions\Contracts\QuestionsApi
+```
+
+- **You get only what whoever acts may read.**
+- **Each question** has `actorId`, `title`, `context` and `answer`, the words as they were written. `answeredByType` says
+  `AnswererType::User` or `::Agent`, and `answeredAt` when. A question answered before these were kept has neither.
+
+[`QuestionWork`](../../tests/Fixtures/Packages/test-extension/src/Support/QuestionWork.php) of the small extension does
+it.
+
+### Withdraw a question
+
+```php
+$this->questions->withdraw($questionId, $reason); // Domain\Questions\Contracts\QuestionsApi
+```
+
+- **For the agent that asked it, or a user who may change it.** Anybody else is refused, and so is a job nobody queued.
+  Act as the agent that asked with `CurrentActor::actingAs()` when its work ends.
+- **The reason** is at most 240 characters. The agent that asked reads it when somebody else withdraws its question.
+- **What waits for the question goes on,** as when its agent withdraws it.
+- **The command that calls it needs `#[Atomic]`**, as for every door that changes something.
+
+[`QuestionWork`](../../tests/Fixtures/Packages/test-extension/src/Support/QuestionWork.php) of the small extension does
+it.
+
+### Link two records
+
+```php
+use App\Engine\Records\Contracts\LinkWriter;
+use App\Engine\Records\RecordReference;
+
+$this->links->link(RecordReference::to(BoxLabel::class, $labelId), RecordReference::to(Task::class, $taskId));
+```
+
+- **For any two records,** of your domain or another. Name a model of another domain only as an address, as here.
+- **Whoever acts must be allowed to change the first and see the second,** by their policies. A record without a policy,
+  or one that is gone, is refused.
+- **A link they have is kept,** so linking twice is no error.
+- **Read them** with `App\Engine\Records\Contracts\LinkReader`.
+- **The command that calls it needs `#[Atomic]`**, as for every door that changes something.
+
+[`NoteLinks`](../../tests/Fixtures/Packages/test-extension/src/Support/NoteLinks.php) of the small extension does it.
+
 ### Show the conversation of a chat on your page
 
 A page of yours can show one chat as its own page does: messages, marks, the message box and what the agent is doing.
@@ -345,14 +477,60 @@ final class LoanChatPage extends PageObject
 [`NotesChatPage`](../../tests/Fixtures/Packages/test-extension/src/Http/Pages/NotesChatPage.php) of the small extension
 does it, with [its Vue page](../../tests/Fixtures/Packages/test-extension/resources/js/pages/test-notes/Chat.vue).
 
+### Show a document beside your page
+
+```php
+use Domain\Documents\Contracts\DocumentsApi;
+use Domain\Documents\DocumentFilters;
+
+$found = $this->documents->findMany(DocumentFilters::all()->withoutReports()->limit(30)); // the newest first
+$document = $this->documents->findFirst(DocumentFilters::all()->only($id)->withText());
+$reading = $document->getOrThrow(new NotFoundHttpException())->reading($this->numbers); // RecordNumberWriter
+```
+
+- **A find gives only what the viewer may read**, so another person's draft is never there.
+- **The text comes with `withText()` alone.** Without it `reading()` is refused.
+- **Send `reading()` as a value** and draw it with `DocumentReading` of `@domain/documents/exports/DocumentReading.vue`,
+  as `:record`. Its slot `actions` takes your buttons, such as one that opens `$document->address()`.
+- **Put it in the panel of `PagePanelLayout`** from `@layouts`, with `width="50%"` for half of the page. A width that a
+  user dragged it to wins.
+
+[`NotesDocumentPage`](../../tests/Fixtures/Packages/test-extension/src/Http/Pages/NotesDocumentPage.php) of the small
+extension does it, with [its Vue page](../../tests/Fixtures/Packages/test-extension/resources/js/pages/test-notes/Documents.vue).
+
+### Give an agent a program
+
+```php
+$this->toolkits->addProgramFor($agentActorId, 'jq', $userActorId); // Domain\Toolkits\Contracts\ToolkitsApi
+```
+
+- **The agent gets an image of its own:** what it has now with that entry added, built. Images others use stay as they
+  are. It starts on the new one once that is built.
+- **Only a toolkit or tool of the built-in catalogue**, by its key. One somebody made and an install step are refused.
+- **An image holds toolkits.** For a tool, the smallest built-in toolkit that holds it is added, with its other programs.
+- **A user has to allow it.** Give the actor id of the user; an agent's is refused, and so is a user who may not change
+  that agent. An agent on a user's own machine is refused, as it uses no image.
+- **Listen for `Domain\Toolkits\Events\AgentProgramAnswered`.** It has `agentActorId`, `program`, `allowedByActorId`
+  and `failure`, which is none once the agent has the program. It is also raised for one it has already.
+- **Asking twice builds once.** After a failure, asking again builds again.
+
+Keep the yes of the user yourself: a setting of yours with `SettingDeclaration::switch`, which only a user flips, and a
+listener of `SettingUpdated` that records who did. That yes is not one for everybody: before you pass it on, refuse
+whoever asks and may not change the agent, with `Domain\Core\Agents\Contracts\AgentChangeAccess`. [`KeepProgramAllowance`](../../tests/Fixtures/Packages/test-extension/src/Listeners/KeepProgramAllowance.php)
+and [`AskNotesProgram`](../../tests/Fixtures/Packages/test-extension/src/Commands/AskNotesProgram/AskNotesProgramHandler.php)
+of the small extension do it. Name `ToolkitsDomain` under `dependencies()`.
+
 ### See that an agent waits for a free place
 
 Only so many agents work at once. One whose turn has to wait says so on its start:
 
 ```php
-$starts = $this->agents->findAgentStarts(AgentStartFilters::forActors($actorId));
-$waits = $starts->contains(static fn (AgentStartResource $start): bool => $start->waitsForPlace());
+$waiting = $this->agents->findAgentStarts(AgentStartFilters::forActors(...$actorIds)->waitsForPlace());
+$messages = $this->agents->findTurnDeliveries(TurnDeliveryFilters::forActors($actorIds));
 ```
+
+The first gives the starts that wait, also of a turn that is held back. The second gives, for each agent, its newest
+messages that still wait to be handed over, in whatever chat.
 
 Listen for `Domain\Core\Agents\Events\AgentStartCreated` and `AgentStartMoved` to hear when it changes; both name the
 agent in `actorId`. [`NoteAgentWaiting`](../../tests/Fixtures/Packages/test-extension/src/Listeners/NoteAgentWaiting.php)
@@ -459,8 +637,40 @@ others. The subagent works in the place of its last run, and the same `requestKe
 ### Change a task
 
 `TasksApi::change($taskId, title: new Some('…'), priority: new Some(30))` changes the words and the priority you give, and
-leaves the rest. `TasksApi::cancel($taskId, $reason)` cancels a task. The event `TaskUpdated` says `isReopened` when the
-change opened a task that had ended.
+leaves the rest. `TasksApi::complete($taskId, $outcome)` marks a task done, also a blocked one, whose wait then goes with
+it. `TasksApi::cancel($taskId, $reason)` cancels a task. Both are refused to who may not work on the task. The event
+`TaskUpdated` says `isReopened` when the change opened a task that had ended.
+
+### Share a record with an agent
+
+An agent reads an artifact, and finds most other records, only when it made them or they were shared with it.
+`Domain\Core\Agents\Contracts\AgentsApi` shares one record with one agent, and takes it back when the work ends:
+
+```php
+use App\Engine\Records\RecordReference;
+use Domain\Core\Agents\Contracts\AgentsApi;
+
+public function __construct(private AgentsApi $agents) {}
+
+$record = new RecordReference('artifact', $artifactId);
+
+$this->agents->shareRecord($record, $agent->actorId);
+$this->agents->endRecordShare($record, $agent->actorId);
+```
+
+Both act for whoever works now, who has to have the record or stand above the agent that has it, or be a user. A
+colleague of the agent that made it may do neither.
+[`LentRecord`](../../tests/Fixtures/Packages/test-extension/src/Support/LentRecord.php) of the small extension does it.
+
+`handOverRecord` gives a document, note or plan to another agent for good, such as when the next agent gets the work:
+
+```php
+$this->agents->handOverRecord(new RecordReference('document', $documentId), $next->actorId);
+```
+
+It acts for whoever works now, so call it with `CurrentActor::actingAs($leadActorId, …)` for the lead above both. It is
+refused for a record that one does not have, and for an id no agent has. Nothing happens when the agent has it already.
+[`PassedOnRecord`](../../tests/Fixtures/Packages/test-extension/src/Support/PassedOnRecord.php) does it.
 
 ## Add to another domain
 

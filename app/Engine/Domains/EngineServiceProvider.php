@@ -25,6 +25,7 @@ use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
 use App\Engine\Bus\RefusableCommandRegistry;
 use App\Engine\Data\Validation\DataValidator;
+use App\Engine\Dispatching\Console\EngineRunner;
 use App\Engine\Docker\EndedContainerCleaner;
 use App\Engine\Domains;
 use App\Engine\Domains\Attributes\RunEvery;
@@ -36,6 +37,7 @@ use App\Engine\Drivers\Accounts\UsageReceiptLog;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
 use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
+use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Extensions\Console\ExtensionCopyComparer;
 use App\Engine\Extensions\Console\ExtensionCopySnapshotter;
@@ -53,6 +55,7 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Installers\Console\GivenFolderScriptPrinter;
 use App\Engine\Instructions\UpdatedInstructionSender;
 use App\Engine\Machine\Events\ResourcesApplied;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
@@ -65,8 +68,10 @@ use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Publishing\Listeners\SendEditedInstructions;
 use App\Engine\Publishing\Listeners\UpdateFilesAtStart;
 use App\Engine\Queue\Console\LinePrinter;
+use App\Engine\Queue\QueueReleases;
 use App\Engine\Queue\RecordWorkerHeartbeat;
-use App\Engine\Queue\UniqueJobDispatcher;
+use App\Engine\Queue\ReleaseQueueConnector;
+use App\Engine\Queue\UniqueJobBus;
 use App\Engine\Recordings\Console\EventRecordingRunner;
 use App\Engine\Recordings\RecordingInstaller;
 use App\Engine\Records\GoneRecordCleaner;
@@ -102,6 +107,7 @@ use App\Engine\Shell\Events\JournalWorkEnded;
 use App\Engine\Shell\Listeners\EndJournalProcess;
 use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Listeners\RecordShellCall;
+use App\Engine\Shell\Listeners\RestartHeldProcesses;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\Shell\Listeners\StopProcessesOfEndedRun;
 use App\Engine\Shell\Listeners\StopProcessesOfStoppedAgent;
@@ -125,11 +131,13 @@ use App\Events\ActorLeft;
 use App\Events\ActorRetired;
 use App\Models\User;
 use Closure;
+use Illuminate\Bus\BusServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -144,6 +152,8 @@ use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Queue\Queue;
+use Illuminate\Contracts\Queue\Factory;
+use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
@@ -186,6 +196,7 @@ final class EngineServiceProvider extends ServiceProvider
         'RequestLog/migrations',
         'SystemLog/migrations',
         'DomainSwitches/migrations',
+        'Dispatching/migrations',
         'Extensions/migrations',
         'Health/migrations',
         'Records/migrations',
@@ -220,6 +231,7 @@ final class EngineServiceProvider extends ServiceProvider
         ActorRetired::class => [DeleteRecordsOfRetiredActor::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         JournalWorkEnded::class => [EndJournalProcess::class],
+        AgentContainerStarted::class => [RestartHeldProcesses::class],
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
         ToolRefused::class => [RecordRefusedToolCall::class],
         UpdateChanged::class => [AnnounceEndedInstall::class],
@@ -238,8 +250,48 @@ final class EngineServiceProvider extends ServiceProvider
         $this->registerReflection();
         $this->registerTexts();
         $this->registerBus();
+        $this->registerQueueReleases();
 
         Connection::resolverFor('pgsql', self::connectionOf(...));
+    }
+
+    /**
+     * Reads the release this program runs once, at its start, and has the queues on Redis know it.
+     */
+    private function registerQueueReleases(): void
+    {
+        $this->app->singleton(QueueReleases::class, self::queueReleasesOf(...));
+
+        $this->app->resolving('queue', self::connectReleaseQueues(...));
+    }
+
+    /**
+     * The releases, with the commit the installed checkout names.
+     */
+    private static function queueReleasesOf(Application $app): QueueReleases
+    {
+        $file = $app->basePath('.installed-commit');
+        $files = $app->make(Filesystem::class);
+        $release = $files->exists($file) ? Option::fromValue(trim($files->get($file))) : new None();
+
+        return new QueueReleases($release);
+    }
+
+    /**
+     * Has the Redis queues take jobs by their release.
+     *
+     * @param  Factory  $queues
+     * @param  Application  $app
+     * @return void
+     */
+    private static function connectReleaseQueues(Factory $queues, Application $app): void
+    {
+        // A test may stand a fake of the contract in for the manager, which takes no connectors.
+        if (! $queues instanceof QueueManager) {
+            return;
+        }
+
+        $queues->addConnector('redis', static fn (): ReleaseQueueConnector => $app->make(ReleaseQueueConnector::class));
     }
 
     /**
@@ -365,6 +417,10 @@ final class EngineServiceProvider extends ServiceProvider
             static fn (string $connection, mixed $queue, array $payload): array => TurnOrder::markOf($payload),
         );
 
+        Queue::createPayloadUsing($this->releaseMarkOf(...));
+
+        $this->app->make(QueueReleases::class);
+
         $engineMigrations = array_map(self::engineFolder(...), self::ENGINE_MIGRATIONS);
 
         $this->loadMigrationsFrom($engineMigrations);
@@ -398,6 +454,7 @@ final class EngineServiceProvider extends ServiceProvider
                 HookEventListener::class,
                 BuildCacheChoiceWriter::class,
                 BuildValueRecorder::class,
+                EngineRunner::class,
                 EventRecordingRunner::class,
                 ExtensionCopyComparer::class,
                 ExtensionCopySnapshotter::class,
@@ -419,6 +476,25 @@ final class EngineServiceProvider extends ServiceProvider
                 UpdateChangeNotifier::class,
             ]);
         }
+    }
+
+    /**
+     * What the payload of a job queued on Redis gets for its release.
+     *
+     * @param  string  $connection
+     * @return array<string, string>
+     */
+    private function releaseMarkOf(string $connection): array
+    {
+        $settings = $this->app->make('config');
+
+        if ($settings->get("queue.connections.{$connection}.driver") !== 'redis') {
+            return [];
+        }
+
+        $redis = $this->app->make('redis')->connection($settings->get("queue.connections.{$connection}.connection"));
+
+        return $this->app->make(QueueReleases::class)->markOf($redis);
     }
 
     /**
@@ -640,7 +716,10 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private function registerBus(): void
     {
-        UniqueJobDispatcher::bindIn($this->app);
+        // Laravel binds its own bus only when one is first asked for, which would take the place of this one.
+        $this->app->register(BusServiceProvider::class);
+
+        UniqueJobBus::bindIn($this->app);
 
         $this->app->singleton(HandlerRegistry::class);
         $this->app->scoped(ResolveBindingsMiddleware::class);

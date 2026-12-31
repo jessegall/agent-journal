@@ -1,10 +1,10 @@
 {
     "key": "docker-access",
-    "title": "No access to Docker yet",
+    "title": "No Docker access",
     "sections": [
         {
             "type": "header",
-            "title": "No access to Docker yet",
+            "title": "No Docker access",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -234,5 +234,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

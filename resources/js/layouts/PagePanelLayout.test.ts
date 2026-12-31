@@ -150,6 +150,19 @@ describe("PagePanelLayout", () => {
         expect(view.get("[data-record-close]").attributes("href")).toBe("/pages/1");
     });
 
+    it("gives the panel a first width that is a share of the page, until the viewer dragged it to another", async () => {
+        const props = { panel: { ...panel, openKey: "first" }, width: "50%" };
+        const halved = mount(menuHosted(PagePanelLayout), { props, slots });
+
+        expect(halved.get("[data-page-panel-page]").attributes("style")).toContain("calc(100cqw * 0.5)");
+
+        window.localStorage.setItem("page-panel-share:page", "0.7");
+        const dragged = mount(menuHosted(PagePanelLayout), { props, slots });
+        await nextTick();
+
+        expect(dragged.get("[data-page-panel-page]").attributes("style")).toContain("calc(100cqw * 0.7)");
+    });
+
     it("marks its header with the menu of its panel", () => {
         const menu = { key: "panel", subject: "notes", forms: [], groups: [] };
         const view = draw({ openKey: "activity", closeHref: "/notes/n1", menu });

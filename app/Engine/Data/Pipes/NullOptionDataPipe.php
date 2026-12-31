@@ -6,6 +6,7 @@ namespace App\Engine\Data\Pipes;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Override;
@@ -16,8 +17,8 @@ use Spatie\LaravelData\Support\DataClass;
 use Spatie\LaravelData\Support\DataProperty;
 
 /**
- * Gives None to each Option property a value class is handed null for, and to each one that takes only an Option and
- * was not handed at all, so such a property needs no default.
+ * Gives None to each Option property handed null or, when it takes only an Option, nothing, and writes a date handed to
+ * a text property as ISO 8601, so it keeps its time zone.
  */
 final class NullOptionDataPipe implements DataPipe
 {
@@ -41,9 +42,23 @@ final class NullOptionDataPipe implements DataPipe
             if (self::isEmptyOption($property, $properties)) {
                 $properties[$name] = None::create();
             }
+
+            if (self::isDatedText($property, $properties[$name] ?? null)) {
+                $properties[$name] = $properties[$name]->format(DateTimeInterface::ATOM);
+            }
         }
 
         return $properties;
+    }
+
+    /**
+     * Whether the value is a date the property would take as a text, without its time zone.
+     */
+    private static function isDatedText(DataProperty $property, mixed $value): bool
+    {
+        return $value instanceof DateTimeInterface
+            && $property->type->acceptsType('string')
+            && ! $property->type->acceptsValue($value);
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Enums\CheckWaitReason;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Events\PluginRunEvent;
 use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -304,9 +305,11 @@ final class PluginRunPageTest extends PluginPageTestCase
             'files_total' => 11320,
         ]);
 
-        $progress = $this->get($this->addressOf($run))->inertiaProps('run.progress');
+        $shown = $this->get($this->addressOf($run))->inertiaProps('run');
 
-        $this->assertSame(['checked' => 3000, 'total' => 11320], $progress);
+        $this->assertSame(['checked' => 3000, 'total' => 11320], $shown['progress']);
+        $this->assertSame($run->fresh()->reach->filesLabel(11320), $shown['filesLabel']);
+        $this->assertNotSame(RunReach::Project->filesLabel(11320), RunReach::Changes->filesLabel(11320));
     }
 
     #[DataProvider('reasons')]

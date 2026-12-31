@@ -49,11 +49,11 @@ final readonly class ApprovePluginProposalHandler extends CommandHandler
             $this->commands->dispatch($approval);
         }
 
+        $proposal->approve();
+
         foreach ($proposal->project_id as $projectId) {
             $this->commands->dispatch(self::commandFor($command, $release, $projectId));
         }
-
-        $proposal->approve();
 
         yield new UndockProposal($proposal->id);
 

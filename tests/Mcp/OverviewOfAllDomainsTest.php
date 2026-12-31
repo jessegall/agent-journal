@@ -91,7 +91,7 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
         $this->assertStringEndsWith(__('agents.overview.next'), $text);
         $meta = $this->app->make(ReadOverviewTool::class)->toArray()['_meta'];
 
-        $this->assertSame([...WholeOutput::META, ...AlwaysLoaded::META], $meta);
+        $this->assertSame([...WholeOutput::MAX_SIZE_META, ...AlwaysLoaded::META], $meta);
     }
 
     public function test_what_the_agent_works_on_and_keeps_stands_above_the_rest(): void
@@ -110,7 +110,13 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
         $next = trim(Str::between(__('agents.overview.next'), '## ', "\n"));
 
         $this->assertSame(
-            [__('tasks.overview.focus'), __('memory.overview.heading'), __('tasks.overview.heading'), $next],
+            [
+                __('agents.overview.plain_language'),
+                __('tasks.overview.focus'),
+                __('memory.overview.heading'),
+                __('tasks.overview.heading'),
+                $next,
+            ],
             $headings[1],
         );
     }
@@ -154,7 +160,9 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
     {
         $permanent = str_pad('Never publish from here.', 900, ' Ask first.');
 
-        $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new($permanent, weight: 5, status: MemoryStatus::Permanent)));
+        $this->dispatch(
+            new CreateMemoryCommand(CreateMemoryData::new($permanent, weight: 5, status: MemoryStatus::Permanent)),
+        );
 
         foreach (range(1, 59) as $number) {
             $text = str_pad("Fact {$number}.", 900, ' Look at the log.');

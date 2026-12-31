@@ -26,7 +26,7 @@ final readonly class RecordReplySender implements Contracts\RecordReplySender
     #[Override]
     public function send(string $inboxId, RecordNotice $notice, string $body): void
     {
-        $this->deliver($inboxId, [$notice], $body);
+        $this->deliver($inboxId, [$notice], [new RecordNotice($notice->actorId(), $notice->record, $body)]);
     }
 
     /**
@@ -35,34 +35,57 @@ final readonly class RecordReplySender implements Contracts\RecordReplySender
     #[Override]
     public function sendTogether(string $inboxId, array $notices): void
     {
-        $lines = array_map(static fn (RecordNotice $notice): string => $notice->line, $notices);
-
-        $this->deliver($inboxId, $notices, implode("\n", array_unique($lines)));
+        $this->deliver($inboxId, $notices, $notices);
     }
 
     /**
-     * Writes the words in the chat, or starts each agent with its notice when no domain writes them.
+     * Writes the replies in the chat, and starts each agent with its notice when no chat shows its record.
      *
      * @param  string  $inboxId
-     * @param  list<RecordNotice>  $notices
-     * @param  string  $body
+     * @param  list<RecordNotice>  $notices  what each agent is told when nothing shows its record
+     * @param  list<RecordNotice>  $replies  what is written in the chat for the same records
      */
-    private function deliver(string $inboxId, array $notices, string $body): void
+    private function deliver(string $inboxId, array $notices, array $replies): void
     {
         $writers = $this->journal->extensions()->implementing(RecordReplyWriter::class)->make();
 
         foreach ($writers as $writer) {
-            $records = array_map(static fn (RecordNotice $notice): RecordReference => $notice->record, $notices);
+            $unshown = $writer->writeReply($inboxId, $replies);
 
-            $writer->writeReply($inboxId, $records, $body);
+            $this->tell(self::noticesAbout($notices, $unshown));
 
             return;
         }
 
-        foreach ($notices as $notice) {
-            $record = $notice->record->toText();
+        $this->tell($notices);
+    }
 
-            $this->events->dispatch(new RecordReplyUnwritten($notice->actorId(), $record, $notice->line));
+    /**
+     * The notices about one of the records.
+     *
+     * @param  list<RecordNotice>  $notices
+     * @param  list<RecordReference>  $records
+     * @return list<RecordNotice>
+     */
+    private static function noticesAbout(array $notices, array $records): array
+    {
+        $sources = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
+
+        return array_values(array_filter(
+            $notices,
+            static fn (RecordNotice $notice): bool => in_array($notice->source(), $sources, true),
+        ));
+    }
+
+    /**
+     * Starts each agent with its notice.
+     *
+     * @param  list<RecordNotice>  $notices
+     */
+    private function tell(array $notices): void
+    {
+        foreach ($notices as $notice) {
+            $this->events->dispatch(new RecordReplyUnwritten($notice->actorId(), $notice->source(), $notice->text()));
         }
     }
 }

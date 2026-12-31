@@ -35,7 +35,7 @@ function toolkit(key: string, name: string, isCustom = false): ImageToolkitData 
 function pageWith(change: Partial<ImagePageData> = {}): Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks"> {
     const image: ImagePageData = {
         name: "Data tools",
-        state: { label: "Failed", tone: "danger" },
+        state: { label: "Failed", tone: "danger", href: null },
         facts: "Built 2 days ago",
         usedBy: ["Data analyst"],
         toolkitKeys: ["duckdb-toolkit", "python"],

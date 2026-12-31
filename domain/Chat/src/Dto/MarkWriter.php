@@ -7,7 +7,7 @@ namespace Domain\Chat\Dto;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
-use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Contracts\AgentActorType;
 
 /**
  * The actor a chat mark is written for and the subject of their current run.

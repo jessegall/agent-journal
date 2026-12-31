@@ -91,7 +91,7 @@ final readonly class ChatAgentMarkReader
             $subject = InboxSubject::of($inboxId);
             $isWorking = in_array($subject, $workingSubjects, true);
             $isConnected = in_array($subject, $connectedSubjects, true);
-            $isHere = $agent->worksInAgentContainer ? isset($online[$agent->actorId]) : $isConnected;
+            $isHere = self::isHere($agent, $online, $isConnected);
 
             $statuses[$inboxId] = self::statusOf($isWorking, $isHere);
         }
@@ -154,6 +154,23 @@ final readonly class ChatAgentMarkReader
             'line' => $line,
             'followsPresence' => $agent->worksInAgentContainer,
         ]);
+    }
+
+    /**
+     * Whether the agent is present: online for one in a container, else with its terminal open.
+     *
+     * @param  AgentContract  $agent
+     * @param  array<string, true>  $online  the actors that are online
+     * @param  bool  $isConnected
+     * @return bool
+     */
+    private static function isHere(AgentContract $agent, array $online, bool $isConnected): bool
+    {
+        if ($agent->worksInAgentContainer) {
+            return isset($online[$agent->actorId]);
+        }
+
+        return $isConnected;
     }
 
     /**

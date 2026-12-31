@@ -20,6 +20,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -113,6 +114,27 @@ final class DockerServiceTest extends EngineTestCase
         $this->assertSame(2, $this->docker()->programCountOf('works', 'npm'));
         $this->assertSame(0, $this->docker()->programCountOf('stopped', 'npm'));
         $this->assertSame(0, $this->docker()->programCountOf('gone', 'npm'));
+    }
+
+    public function test_a_docker_that_cannot_list_programs_has_a_shell_in_the_container_count_them(): void
+    {
+        Http::fake([
+            'docker/containers/works/top' => Http::response(['message' => 'unable to get all container pids'], 500),
+            'docker/containers/works/exec' => Http::response(['Id' => 'count']),
+            'docker/exec/count/start' => Http::response(''),
+            'docker/exec/count/json' => Http::response(['Running' => false, 'ExitCode' => 3]),
+        ]);
+
+        $this->assertSame(3, $this->docker()->programCountOf('works', 'journal-docker-door'));
+
+        $sent = Http::recorded(static fn (Request $request): bool => str_ends_with($request->url(), '/works/exec'));
+        $command = $sent->first()[0]['Cmd'];
+
+        $this->assertSame('journal-docker-door', array_pop($command));
+
+        // The shell itself, on the /proc of this Linux: it counts programs, and none of those that hold the word.
+        $this->assertGreaterThan(0, Process::run([...$command, 'held-by-no-program'])->exitCode());
+        $this->assertSame(0, Process::run([...$command, ''])->exitCode());
     }
 
     public function test_a_container_a_busy_docker_did_not_make_in_time_is_looked_for_and_else_asked_for_again(): void

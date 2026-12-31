@@ -6,7 +6,6 @@ namespace Domain\Plugins\Data;
 
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -16,10 +15,7 @@ use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Data\RecordCardValueData;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Plugins\Http\Support\ProposalStanding;
-use Domain\Plugins\Http\Support\SourcePlace;
 use Domain\Plugins\Models\PluginProposal;
-use Domain\Plugins\Models\ProjectPlugin;
-use Domain\Projects\Contracts\ProjectContract;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -64,13 +60,13 @@ final class PluginProposalCardData extends RecordCardData
     {
         $proposal = $standing->proposal;
         $status = $proposal->status;
-        $badge = ReaderStateData::of($status->label(), $status->tone());
+        $badge = ReaderStateData::of($proposal->statusLabel(), $status->tone());
         $href = $standing->href();
         $cardStatus = $proposal->isWaiting() ? RecordCardStatus::Waiting : RecordCardStatus::Ended;
 
         $card = new self(
-            self::labelOf($standing),
-            self::titleOf($standing),
+            $standing->cardLabel(),
+            $standing->cardTitle(),
             $badge,
             $cardStatus,
             $href,
@@ -82,32 +78,6 @@ final class PluginProposalCardData extends RecordCardData
     }
 
     /**
-     * What is asked, with the project it is for, such as Update plugin · Webshop.
-     */
-    private static function labelOf(ProposalStanding $standing): string
-    {
-        $isUpdate = $standing->inUse()->isDefined();
-        $asked = $isUpdate ? __('plugins.proposal_card.update') : __('plugins.proposal_card.install');
-        $project = $standing->project->map(static fn (ProjectContract $contract): string => $contract->name);
-
-        return implode(' · ', [$asked, ...$project]);
-    }
-
-    /**
-     * The plugin with its version, and for an update the version it moves from too.
-     */
-    private static function titleOf(ProposalStanding $standing): string
-    {
-        foreach ($standing->release as $release) {
-            $versions = self::versionsBefore($standing);
-
-            return "{$release->pluginName()} ".implode(' → ', [...$versions, $release->version]);
-        }
-
-        return SourcePlace::of($standing->proposal->source_location);
-    }
-
-    /**
      * What stands at the end of the card.
      */
     private static function valueOf(PluginProposal $proposal): RecordCardValueData
@@ -116,21 +86,6 @@ final class PluginProposalCardData extends RecordCardData
             return RecordCardValueData::waitsForViewer();
         }
 
-        return RecordCardValueData::text($proposal->status->label());
-    }
-
-    /**
-     * The version in use before, while the proposal still waits.
-     *
-     * @param  ProposalStanding  $standing
-     * @return Option<string>
-     */
-    private static function versionsBefore(ProposalStanding $standing): Option
-    {
-        if (! $standing->proposal->isWaiting()) {
-            return new None();
-        }
-
-        return $standing->inUse()->map(static fn (ProjectPlugin $choice): string => $choice->release->version);
+        return RecordCardValueData::text($proposal->statusLabel());
     }
 }

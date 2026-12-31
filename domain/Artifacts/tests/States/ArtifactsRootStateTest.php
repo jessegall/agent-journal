@@ -90,7 +90,10 @@ final class ArtifactsRootStateTest extends EngineTestCase
      */
     private function noticeOf(Actor $agent, string $id): string
     {
-        return $this->app->make(ScreensReport::class)->noticeOf($this->madeOf($agent, $id))[0]->text();
+        $report = $this->app->make(ScreensReport::class);
+        $event = $this->madeOf($agent, $id);
+
+        return $report->noticeOf($event, $report->madeStandingOf($event))[0]->text();
     }
 
     /**
@@ -111,6 +114,16 @@ final class ArtifactsRootStateTest extends EngineTestCase
         $artifact = Artifact::query()->findOrFail($id);
         $version = $artifact->versionNumbered(1)->get();
 
-        return new ArtifactScreensMade($id, $artifact->number, $agent->actorId(), $agent->actorId(), $version->id);
+        $actorId = $agent->actorId();
+
+        return new ArtifactScreensMade(
+            $id,
+            $artifact->number,
+            $actorId,
+            $actorId,
+            $version->id,
+            1,
+            1,
+        );
     }
 }

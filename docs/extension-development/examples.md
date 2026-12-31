@@ -5,9 +5,9 @@ with records you made up. You write one class. The journal draws the rest.
 
 ## What the journal does
 
-- An empty list page shows **See an example** beside its own button. A page with records has it in its menu.
+- An empty list page shows **View example** beside its own button. A page with records has it in its menu.
 - The example opens at `/examples/` with the address of your page behind it. Your own page draws it.
-- Around it stands a dashed line, with a bar that says **Example** and **Nothing is saved**, and **Close example**.
+- Around it stands a dashed line, with a bar that says **Example** and **Changes aren’t saved**, and **Close example**.
 - Nothing leaves it. A press on an action says what it would do, from the label of that action: “Would mark done”.
   The browser holds every change, and the server refuses it too.
 
@@ -112,11 +112,11 @@ import SeeExample from "@components/example/SeeExample.vue";
 </template>
 ```
 
-## Use this
+## Use example
 
 Can a user start with what the example shows? Implement
 [`UsableExample`](../../app/Http/Examples/Contracts/UsableExample.php) and name a dialog in `useDialog()`. The bar gets
-**Use this**, which closes the example and opens your dialog on the page itself. Name the dialog on the page too, with
+**Use example**, which closes the example and opens your dialog on the page itself. Name the dialog on the page too, with
 `#[Dialog]`.
 
 - Show what comes before you make it, and let the user leave parts out.

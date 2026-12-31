@@ -27,7 +27,12 @@ final readonly class FluentChainValidator extends CodeValidator
     /**
      * The words of an inner subject a flattened action word carries in its name.
      */
-    private const string FLATTENED = '/On(TestHost|HostProcess|Mock)|TestHost(?!$)|MockTurns/';
+    private const array FLATTENED = ['OnTestHost', 'OnHostProcess', 'OnMock', 'MockTurns'];
+
+    /**
+     * A word that marks a flattened name when more follows it.
+     */
+    private const string FLATTENED_BEFORE_MORE = 'TestHost';
 
     /**
      * Action words that carry a subject's word as the scope action word of that subject itself.
@@ -139,7 +144,7 @@ final readonly class FluentChainValidator extends CodeValidator
                     $faults[] = "{$name} switches the chain to {$returned}";
                 }
 
-                $flattens = self::regexMatch(self::FLATTENED, $method['name']) === 1;
+                $flattens = self::isFlattened($method['name']);
 
                 if ($flattens && ! in_array($method['name'], self::SCOPE_VERBS, true)) {
                     $faults[] = "{$name} names an inner subject: open that subject in a scope";
@@ -148,6 +153,12 @@ final readonly class FluentChainValidator extends CodeValidator
         }
 
         return $faults;
+    }
+
+    private static function isFlattened(string $name): bool
+    {
+        return array_any(self::FLATTENED, static fn (string $words): bool => str_contains($name, $words))
+            || str_contains(substr($name, 0, -1), self::FLATTENED_BEFORE_MORE);
     }
 
     /**

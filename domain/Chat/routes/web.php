@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
+use Domain\Chat\Enums\ChatTabSide;
 use Domain\Chat\Http\Controllers\ChatReactionController;
 use Domain\Chat\Http\Controllers\CloseChatController;
+use Domain\Chat\Http\Controllers\CloseChatTabsController;
 use Domain\Chat\Http\Controllers\CreateChatController;
 use Domain\Chat\Http\Controllers\DownloadChatUploadController;
-use Domain\Chat\Http\Controllers\KeepOnlyChatTabController;
 use Domain\Chat\Http\Controllers\LeaveWaitingChatPageController;
 use Domain\Chat\Http\Controllers\MarkWaitingChatPageController;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
@@ -34,7 +35,9 @@ Route::middleware(GuardChat::class)->group(static function (): void {
     Route::post('/chats/{inbox}/read', ReadChatMessagesController::class)->name('chats.read');
     Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');
     Route::post('/chats/{inbox}/close', CloseChatController::class)->name('chats.close');
-    Route::post('/chats/{inbox}/close-others', KeepOnlyChatTabController::class)->name('chats.closeOthers');
+    Route::post('/chats/{inbox}/close-tabs/{side}', CloseChatTabsController::class)
+        ->whereIn('side', array_column(ChatTabSide::cases(), 'value'))
+        ->name('chats.closeTabs');
     Route::get('/chats/{inbox}/uploads/{upload}', DownloadChatUploadController::class)->name('chats.uploads.show');
 });
 

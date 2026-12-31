@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import InnerLink from "@components/button/InnerLink.vue";
 import type { IconStatus, PanelItemData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
@@ -30,6 +31,9 @@ const colour = computed(() => (props.item.iconStatus ? COLOURS[props.item.iconSt
 
 <template>
     <span class="ml-auto max-w-[36%] flex-none truncate text-right" :class="colour" data-panel-item-line>
-        {{ shown(item.line ?? "") }}
+        <template v-if="item.lineHref">
+            <InnerLink :href="item.lineHref">{{ shown(item.line ?? "") }}</InnerLink>
+        </template>
+        <template v-else>{{ shown(item.line ?? "") }}</template>
     </span>
 </template>

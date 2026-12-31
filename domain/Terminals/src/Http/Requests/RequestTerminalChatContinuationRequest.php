@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -22,6 +23,7 @@ final class RequestTerminalChatContinuationRequest extends TerminalChatRequest
         return [
             'machine' => ['required', 'string', 'max:200'],
             'stop' => ['nullable', 'boolean'],
+            'restart' => ['nullable', 'string', 'max:64'],
         ];
     }
 
@@ -31,6 +33,16 @@ final class RequestTerminalChatContinuationRequest extends TerminalChatRequest
     public function machine(): string
     {
         return $this->string('machine')->value();
+    }
+
+    /**
+     * The code its own terminal starts again with; none for one that is opened by its user.
+     *
+     * @return Option<string>
+     */
+    public function restartCode(): Option
+    {
+        return Option::fromValue($this->validated('restart'));
     }
 
     /**

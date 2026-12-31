@@ -81,7 +81,7 @@ final readonly class ListedAccountReader
      */
     public function opens(ContainerCaller $caller, RepositoryAddress $repository, string $accountId): bool
     {
-        return $this->accounts->accountsFor($caller, $repository)->find($accountId)->isDefined();
+        return $this->accounts->accountsFor($caller, $repository)->offers($accountId);
     }
 
     /**

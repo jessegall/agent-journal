@@ -29,9 +29,7 @@ impl<S: System + Send + Sync> Capture<S> {
     fn mac(&self) -> Option<bool> {
         let printed = self.system.run("pmset", &["-g", "assertions"])?;
 
-        printed
-            .contains("Assertion status system-wide")
-            .then(|| MAC_SIGNS.iter().any(|sign| printed.contains(sign)))
+        printed.contains("Assertion status system-wide").then(|| MAC_SIGNS.iter().any(|sign| printed.contains(sign)))
     }
 
     /// PipeWire says of each source whether it runs.

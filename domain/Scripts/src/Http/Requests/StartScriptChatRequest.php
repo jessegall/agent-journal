@@ -32,7 +32,7 @@ final class StartScriptChatRequest extends ScriptRequest
         return [
             'body' => ['required', 'string'],
             'files' => ['array', 'max:10'],
-            'files.*' => ['file', FileSizeLimit::RULE],
+            'files.*' => ['file', FileSizeLimit::MAX_RULE],
         ];
     }
 

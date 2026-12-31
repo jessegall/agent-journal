@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Actors\UserActorType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -13,6 +14,7 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Contracts\JournalProcessSupervisor;
 use App\Engine\Shell\Data\CreateJournalProcessData;
+use App\Engine\Shell\Enums\LineTurn;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Jobs\RunPluginCheck;
@@ -30,6 +32,7 @@ final readonly class CheckLine
         private ReceivedFileDisk $received,
         private DriverRunStore $runs,
         private JournalProcessSupervisor $processes,
+        private UserActorType $users,
     ) {}
 
     /**
@@ -49,7 +52,7 @@ final readonly class CheckLine
      */
     public function processCommandOf(PluginCheckRun $run): CreateJournalProcessCommand
     {
-        return new CreateJournalProcessCommand($this->processOf($run));
+        return new CreateJournalProcessCommand($this->processOf($run), $this->turnOf($run));
     }
 
     /**
@@ -97,6 +100,18 @@ final readonly class CheckLine
             $command,
             $this->subjectOf($run),
         );
+    }
+
+    /**
+     * The turn of a run in the line: a person's for one they started by hand.
+     */
+    private function turnOf(PluginCheckRun $run): LineTurn
+    {
+        if ($run->trigger->is(CheckTrigger::Manual) && $this->users->includesAnyOf([$run->actor_id])) {
+            return LineTurn::Person;
+        }
+
+        return LineTurn::Agents;
     }
 
     /**

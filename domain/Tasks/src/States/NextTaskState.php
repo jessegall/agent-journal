@@ -24,6 +24,7 @@ use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Contracts\AssignmentWait;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Dto\NextTask;
@@ -43,7 +44,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
- * Notifies an agent of its next task and refuses a stop once for the same unfinished work.
+ * Notifies an agent of its next task and refuses a stop once for unfinished work it does not wait on.
  */
 #[State(AgentActorType::class, 'tasks.next', uniqueBy: new Some([]))]
 final class NextTaskState extends ActorState
@@ -65,6 +66,16 @@ final class NextTaskState extends ActorState
      */
     public Option $refusedFor;
 
+    /**
+     * Whether the agent ever started another agent.
+     */
+    public bool $startsAgents = false;
+
+    /**
+     * Whether the last stop passed for an agent this one started, which keeps the state until the agent works again.
+     */
+    public bool $isWaiting = false;
+
     public function __construct(
         private readonly Settings $settings,
         private readonly WorkingProjectReader $projects,
@@ -73,6 +84,7 @@ final class NextTaskState extends ActorState
         private readonly TaskFocusReader $focus,
         private readonly ActorResolver $actors,
         private readonly TaskPriorityReader $priorities,
+        private readonly AssignmentWait $waits,
     ) {}
 
     /**
@@ -81,7 +93,7 @@ final class NextTaskState extends ActorState
     #[Override]
     public function isFinished(): bool
     {
-        return ! $this->needsNextTask && $this->refusedFor->isEmpty();
+        return ! $this->needsNextTask && ! $this->isWaiting && $this->refusedFor->isEmpty();
     }
 
     // ----------[ Hooks ]----------
@@ -98,6 +110,7 @@ final class NextTaskState extends ActorState
         // A journal command, such as weighing memories or writing a log, is no work that lets the agent stop.
         if ($call->toolType->isNot(ToolType::Journal)) {
             $this->refusedFor = new None();
+            $this->isWaiting = false;
         }
 
         $isHandedOut = $this->shouldHandOutTask();
@@ -289,12 +302,26 @@ final class NextTaskState extends ActorState
             return;
         }
 
+        $this->isWaiting = $prompt === 'tasks.prompts.still_started' && $this->waitsForStartedAgent();
+
+        if ($this->isWaiting) {
+            return;
+        }
+
         $named = implode(', ', array_map(static fn (NextTask $next): string => $next->nameForAgents(), $tasks));
         $text = __($prompt, ['named' => $named]);
         $refusal = StateResponse::refuseStop($text, new Some(self::STOP_TOPIC));
 
         yield $refusal;
         yield new OnDelivery(fn (): array => $this->noteRefusedFor($refusedFor), new Some($refusal));
+    }
+
+    /**
+     * Whether an agent this one started is at work, so it may stop with its task started.
+     */
+    private function waitsForStartedAgent(): bool
+    {
+        return $this->startsAgents && $this->waits->hasWorkingChild($this->actorId);
     }
 
     /**

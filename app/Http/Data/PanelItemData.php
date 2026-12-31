@@ -41,7 +41,6 @@ class PanelItemData extends ListPageItemData
      * @param  Option<string>  $href
      * @param  Option<ListItemGroupData>  $group  the group it stands in; none in a list without groups
      * @param  Option<string>  $note  a short text at its right end, such as how long an agent works
-     * @param  list<PanelItemSettingData>  $settings  the settings to choose on the line itself, such as a priority
      * @param  Option<int>  $number  the number of its record, in front of the title
      * @param  Option<PanelItemMarkData>  $mark  the product mark it leads with instead of its icon
      * @param  Option<string>  $aside  quiet words with the title of an item with a mark, such as the role of an agent
@@ -51,6 +50,8 @@ class PanelItemData extends ListPageItemData
      * @param  bool  $hasEnded  whether its record is over, which makes the item quiet
      * @param  Option<string>  $noteTime  the moment whose age stands in the place of its note; none for a note of words
      * @param  Option<PanelItemFocusData>  $focus  none for an item no agent has in focus
+     * @param  Option<ListFactsData>  $facts  what stands on its second line; none for one with a line
+     * @param  Option<string>  $lineHref  where its line leads by itself; none for a line that is only words
      */
     public function __construct(
         string $key,
@@ -63,7 +64,6 @@ class PanelItemData extends ListPageItemData
         Option $href,
         public readonly Option $group,
         public readonly Option $note,
-        public readonly array $settings = [],
         public readonly Option $number = new None(),
         public readonly Option $mark = new None(),
         public readonly Option $aside = new None(),
@@ -74,6 +74,8 @@ class PanelItemData extends ListPageItemData
         public readonly bool $hasEnded = false,
         public readonly Option $noteTime = new None(),
         public readonly Option $focus = new None(),
+        Option $facts = new None(),
+        public readonly Option $lineHref = new None(),
     ) {
         parent::__construct(
             key: $key,
@@ -84,7 +86,19 @@ class PanelItemData extends ListPageItemData
             iconStatusLabel: $iconStatusLabel,
             contextMenu: $contextMenu,
             href: $href,
+            facts: $facts,
         );
+    }
+
+    /**
+     * The item whose line leads to the address by itself, apart from where the item opens.
+     *
+     * @param  Option<string>  $href
+     * @return static
+     */
+    public function withLineHref(Option $href): static
+    {
+        return clone ($this, ['lineHref' => $href]);
     }
 
     /**
@@ -160,16 +174,6 @@ class PanelItemData extends ListPageItemData
     public function withAside(Option $aside): static
     {
         return clone ($this, ['aside' => $aside]);
-    }
-
-    /**
-     * The item with settings to choose on its line, in the order they stand there.
-     */
-    public function withSettings(PanelItemSettingData ...$settings): static
-    {
-        $inOrder = array_values($settings);
-
-        return clone ($this, ['settings' => $inOrder]);
     }
 
     /**

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import EmptyState from "@components/feedback/EmptyState.vue";
+import SettingsContent from "@components/settings/SettingsContent.vue";
+import SettingsEmpty from "@components/settings/SettingsEmpty.vue";
 import type { SettingSearchSectionData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 import SettingSearchGroup from "./SettingSearchGroup.vue";
@@ -55,21 +56,21 @@ provideSearchedWords(() => props.words);
 <template>
     <div scroll-region class="min-h-0 flex-1 overflow-y-auto" data-settings-results>
         <template v-if="count > 0">
-            <div class="flex flex-col gap-5.5 pt-5 pb-10">
-                <p role="status" class="px-settings text-small text-text-2" data-settings-result-line>
-                    {{ resultLine }}
-                </p>
+            <SettingsContent is-tight>
+                <p role="status" class="m-0 text-small text-text-2" data-settings-result-line>{{ resultLine }}</p>
+            </SettingsContent>
+            <div class="mb-10">
                 <template v-for="group in groups" :key="group.section.href">
                     <SettingSearchGroup :group="group" :open-section-label="openSectionLabel" />
                 </template>
             </div>
         </template>
         <template v-else>
-            <EmptyState icon="search" :title="noMatchText" data-settings-no-match>
+            <SettingsEmpty :title="noMatchText" data-settings-no-match>
                 <SecondaryButton size="small" data-settings-clear @click="emit('clear')">
                     {{ clearSearchLabel }}
                 </SecondaryButton>
-            </EmptyState>
+            </SettingsEmpty>
         </template>
     </div>
 </template>

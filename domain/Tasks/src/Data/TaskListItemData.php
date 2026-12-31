@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Data;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Tasks\Dto\TaskWaitLine;
+use Domain\Tasks\Http\TaskListFacts;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -31,6 +33,9 @@ final class TaskListItemData extends ListPageItemData
 
         $item = self::of($task->id, $label, Icon::Todos, $href)->withLine($standing);
 
-        return $item->withIconStatus($task->iconStatus(), $task->status->label());
+        $words = Option::when($waiting !== [], implode(' · ', $waiting));
+        $facts = TaskListFacts::of($task, $words);
+
+        return $item->withIconStatus($task->iconStatus(), $task->status->label())->withFacts($facts);
     }
 }

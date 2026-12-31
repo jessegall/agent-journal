@@ -47,11 +47,25 @@ final readonly class ConfirmationQuestions
      */
     private function responseWithQuestion(Tool $tool, array $arguments, string $question): Response
     {
-        if ($tool instanceof CommandTool) {
-            $arguments = $tool->argumentsForKeptCall(new Request($arguments));
+        $kept = new KeptCall($tool->name(), self::keptArgumentsOf($tool, $arguments));
+
+        return $this->asked($question, $kept);
+    }
+
+    /**
+     * The arguments as the tool keeps them for later: a command tool resolves its record ids.
+     *
+     * @param  Tool  $tool
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
+    private static function keptArgumentsOf(Tool $tool, array $arguments): array
+    {
+        if (! $tool instanceof CommandTool) {
+            return $arguments;
         }
 
-        return $this->asked($question, new KeptCall($tool->name(), $arguments));
+        return $tool->argumentsForKeptCall(new Request($arguments));
     }
 
     /**

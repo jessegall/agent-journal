@@ -125,7 +125,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
     private function detailOf(UpdateStatus $status, UpdateBarStatus $barStatus, UpdateStep $step): Option
     {
         if ($barStatus->is(UpdateBarStatus::Working)) {
-            $part = $step->is(UpdateStep::Build) ? $this->buildPart() : new None();
+            $part = $this->partBuiltIn($step);
 
             return $part->map(self::partTextOf(...))->orElse(Option::fromValue($step->detail()));
         }
@@ -137,6 +137,21 @@ final readonly class UpdateBarDataResolver implements PageResolver
         }
 
         return new None();
+    }
+
+    /**
+     * The part of the images the step builds; none for a step that builds none.
+     *
+     * @param  UpdateStep  $step
+     * @return Option<BuildPart>
+     */
+    private function partBuiltIn(UpdateStep $step): Option
+    {
+        if ($step->isNot(UpdateStep::Build)) {
+            return new None();
+        }
+
+        return $this->buildPart();
     }
 
     /**

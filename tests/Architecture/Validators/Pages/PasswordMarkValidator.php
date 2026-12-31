@@ -6,7 +6,7 @@ namespace Tests\Architecture\Validators\Pages;
 
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\PasswordRequired;
-use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Actions\Contracts\PageCommandRunner;
 use App\Http\Contracts\RequiresPassword;
 use App\Http\Screens\Attributes\PageRequest;
 use Illuminate\Http\Request;
@@ -24,7 +24,6 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -65,7 +64,7 @@ final readonly class PasswordMarkValidator extends CodeValidator
     private const string EXTENDS = 'extends';
 
     /**
-     * The fact of a command that is made and not handed to the dispatcher of pages.
+     * The fact of a command that is made and not handed to the runner of pages.
      */
     private const string SENT = 'sent';
 
@@ -146,7 +145,7 @@ final readonly class PasswordMarkValidator extends CodeValidator
     {
         return 'The password is only asked for a form request that is the first one of its endpoint, and for a #[PageCommand]. '
             .'Move the mark there, or give the route RequirePassword::named(…). A marked command is sent by its action address or by '
-            .'PageCommandDispatcher; a controller that uses the bus marks its form request in place of the command.';
+            .'PageCommandRunner; a controller that uses the bus marks its form request in place of the command.';
     }
 
     // ----------[ Internals ]----------
@@ -228,7 +227,7 @@ final readonly class PasswordMarkValidator extends CodeValidator
     }
 
     /**
-     * The commands the class makes and does not hand to the dispatcher of pages, which asks for the password itself.
+     * The commands the class makes and does not hand to the runner of pages, which asks for the password itself.
      *
      * @param  Class_  $class
      * @return list<array{fact: string, name: string, line: int}>
@@ -236,7 +235,7 @@ final readonly class PasswordMarkValidator extends CodeValidator
     private static function commandsSentBy(Class_ $class): array
     {
         $facts = [];
-        $asked = self::handedToPageDispatcher($class);
+        $asked = self::handedToPageRunner($class);
 
         foreach (NodeIndex::findInstanceOf($class, New_::class) as $made) {
             $isCommand = $made->class instanceof Name && str_ends_with($made->class->toString(), 'Command');
@@ -250,19 +249,19 @@ final readonly class PasswordMarkValidator extends CodeValidator
     }
 
     /**
-     * What the class makes in a call on the dispatcher of pages.
+     * What the class makes in a call on the runner of pages.
      *
      * @param  Class_  $class
      * @return list<New_>
      */
-    private static function handedToPageDispatcher(Class_ $class): array
+    private static function handedToPageRunner(Class_ $class): array
     {
         $names = [];
 
         foreach (NodeIndex::findInstanceOf($class, Param::class) as $parameter) {
             $type = $parameter->type instanceof Name ? $parameter->type->toString() : '';
 
-            if ($type === PageCommandDispatcher::class && $parameter->var instanceof Variable) {
+            if ($type === PageCommandRunner::class && $parameter->var instanceof Variable) {
                 $names[] = $parameter->var->name;
             }
         }

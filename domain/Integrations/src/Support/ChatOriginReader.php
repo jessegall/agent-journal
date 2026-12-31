@@ -11,7 +11,11 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\KeptWork;
+use Domain\Core\Inboxes\LeftUsers;
+use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Models\ChatAccount;
+use Domain\Integrations\Models\ChatRepository;
+use Domain\Integrations\Models\RepositoryRequest;
 
 /**
  * Finds the chats that decide what may be used in a chat: a chat an agent made allows what the chat it was made in allows,
@@ -30,8 +34,8 @@ final readonly class ChatOriginReader
     }
 
     /**
-     * The chats of users the chat was made in, the first of them first, and the chat itself last. A chat that is gone
-     * stays among them when no other is left, so it allows nothing any more.
+     * The chats of users the chat was made in, the first of them first, and the chat itself last. A chat without a user
+     * stays among them when no other is left, or when someone who is not in this one left it.
      *
      * @param  string  $chatId
      * @param  list<string>  $seenIds  the chats that were made in this one
@@ -51,8 +55,22 @@ final readonly class ChatOriginReader
         }
 
         $behind = array_map($this->chatsBehind(?, [...$seenIds, $chatId]), array_values($knownIds));
+        $memberIds = $this->membersOf($chatId);
+        $leftChatIds = array_filter(array_diff($madeInIds, $knownIds), $this->wasLeftByOutsider(?, $memberIds));
 
-        return array_values(array_unique([...array_merge(...$behind), $chatId]));
+        return array_values(array_unique([...array_merge(...$behind), ...$leftChatIds, $chatId]));
+    }
+
+    /**
+     * Whether someone who is not one of these members left the chat.
+     *
+     * @param  string  $chatId
+     * @param  list<string>  $memberIds
+     * @return bool
+     */
+    private function wasLeftByOutsider(string $chatId, array $memberIds): bool
+    {
+        return array_diff($this->leftUserIdsOf($chatId), $memberIds) !== [];
     }
 
     /**
@@ -81,6 +99,30 @@ final readonly class ChatOriginReader
     public function membersOf(string $chatId): array
     {
         return $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
+    }
+
+    /**
+     * The users who once took part in the chat and left it, also those an actor that left worked for.
+     *
+     * @param  string  $chatId
+     * @return list<string>
+     */
+    public function leftUserIdsOf(string $chatId): array
+    {
+        return $this->inboxes->findMany(InboxFilters::all()->only($chatId), new LeftUsers());
+    }
+
+    /**
+     * Whether a user set an account in the chat, took a repository off its list or refused a request made there.
+     */
+    public function hasUserSetting(string $chatId): bool
+    {
+        return $this->hasChosenService($chatId)
+            || ChatRepository::query()->removedIn($chatId)->exists()
+            || RepositoryRequest::query()->forChat($chatId)->get()->contains(
+                static fn (RepositoryRequest $request): bool => $request
+                    ->repositoriesWith(RepositoryAnswer::Denied) !== [],
+            );
     }
 
     /**

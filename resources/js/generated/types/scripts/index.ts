@@ -1,4 +1,4 @@
-import { PageActionData, RecordReaderData, PagePanelData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ShippedPartData, PageComponentData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, SettingSearchSectionData } from '../core';
+import { PageActionData, RecordReaderData, PagePanelData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ShippedPartData, PageComponentData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, SettingSearchSectionData } from '../core';
 import { ProfileTabData, ProfilePageData, ProfileAgentData, ProfileImageData, AddressRequestData, ProfileOptionsData } from '../profiles';
 import { ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
@@ -463,7 +463,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type ScriptNameData = {
 readonly name: string,

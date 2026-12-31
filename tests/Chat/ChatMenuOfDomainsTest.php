@@ -47,7 +47,7 @@ final class ChatMenuOfDomainsTest extends EngineTestCase
         );
 
         $this->assertSame(['star', 'users', 'pencil', 'link', 'records'], array_column($related['items'], 'icon'));
-        $this->assertSame(['pin', 'close', 'tab'], array_column($tab['items'], 'icon'));
+        $this->assertSame(['pin', 'close', 'close'], array_column($tab['items'], 'icon'));
         $this->assertSame('trash', $delete['items'][0]['icon']);
         $this->assertSame(['chat' => $chat->id, 'type' => OpenChatMenuActionData::TYPENAME], $opening);
         $this->assertSame(
@@ -65,7 +65,7 @@ final class ChatMenuOfDomainsTest extends EngineTestCase
             [
                 __('chat.chat_actions.pin_tab'),
                 __('chat.chat_actions.close_tab'),
-                __('chat.chat_actions.close_other_tabs'),
+                __('chat.chat_actions.close_all_tabs'),
             ],
             array_column($tab['items'], 'label'),
         );

@@ -21,4 +21,11 @@ final class IndexPluginsToolTest extends EngineTestCase
 
         JournalServer::tool(IndexPluginsTool::class, [])->assertSee('line-counter');
     }
+
+    public function test_a_plugin_has_no_number_to_be_found_by(): void
+    {
+        $this->switchedOnPlugin(self::CAPTURED);
+
+        JournalServer::tool(IndexPluginsTool::class, ['number' => 1])->assertHasErrors();
+    }
 }

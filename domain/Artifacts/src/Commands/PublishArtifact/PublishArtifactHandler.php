@@ -17,6 +17,7 @@ use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Support\ArtifactVersionFiles;
 use Domain\Artifacts\Support\ArtifactVersionWriter;
+use Domain\Artifacts\Support\InteractionFinder;
 use Domain\Artifacts\Support\StillRules;
 use Generator;
 
@@ -27,6 +28,7 @@ final readonly class PublishArtifactHandler extends CommandHandler
         private ArtifactVersionWriter $versions,
         private ArtifactVersionFiles $files,
         private StillRules $rules,
+        private InteractionFinder $interactions,
     ) {}
 
     /**
@@ -69,8 +71,20 @@ final readonly class PublishArtifactHandler extends CommandHandler
             yield new DockNewArtifact($artifact->id);
         }
 
-        if ($version->addScreens($command->screens, $this->rules->number())) {
+        $makesScreens = $version->addScreens($command->screens, $this->rules->number());
+
+        $digests = ArtifactFile::digestsOf([...array_values($carried), ...$attached]);
+        $screens = $version->screenNames();
+
+        $version->noteInteractions($this->interactions->searched($artifact->type, $digests, $screens));
+
+        if ($makesScreens) {
             yield new MakeStillScreens($version->actor_id);
+        }
+
+        // No job says that screens are made when every one is taken over from an earlier version.
+        if ($version->hasOnlyMadeScreens()) {
+            $artifact->announceScreens($version);
         }
 
         $this->versions->trim($artifact);

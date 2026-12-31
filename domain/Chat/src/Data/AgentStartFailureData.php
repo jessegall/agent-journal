@@ -21,12 +21,15 @@ final class AgentStartFailureData extends JournalData
      * @param  string  $reason
      * @param  Option<string>  $output  what a build said last
      * @param  list<PageActionData>  $actions
+     * @param  list<AgentStartHoldData>  $holding  the processes it waits for; then those lines stand for the reason
      */
     public function __construct(
         public readonly string $reason,
         public readonly Option $output,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions,
+        #[DataCollectionOf(AgentStartHoldData::class)]
+        public readonly array $holding = [],
     ) {}
 
     /**
@@ -34,14 +37,16 @@ final class AgentStartFailureData extends JournalData
      *
      * @param  StartFailureData  $failure
      * @param  list<PageActionData>  $actions
+     * @param  list<AgentStartHoldData>  $holding
      * @return self
      */
-    public static function forStart(StartFailureData $failure, array $actions): self
+    public static function forStart(StartFailureData $failure, array $actions, array $holding = []): self
     {
         return self::from([
             'reason' => $failure->reason,
             'output' => $failure->output,
             'actions' => $actions,
+            'holding' => $holding,
         ]);
     }
 }

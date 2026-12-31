@@ -67,9 +67,9 @@ final readonly class ChatApi implements Contracts\ChatApi
      * {@inheritDoc}
      */
     #[Override]
-    public function markRecord(string $inboxId, RecordReference $record, Option $joined = new None()): void
+    public function markRecord(string $inboxId, RecordReference $record): void
     {
-        $data = CreateChatMarkData::ofRecord($record, $joined);
+        $data = CreateChatMarkData::ofRecord($record);
 
         $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data));
     }
@@ -127,6 +127,8 @@ final readonly class ChatApi implements Contracts\ChatApi
         Option $project = new None(),
         Option $profile = new None(),
         Option $workspace = new None(),
+        Option $extensionDomain = new None(),
+        Option $listing = new None(),
     ): StartedChatData {
         return $this->commands->dispatch(new CreateChatCommand(
             $accountId,
@@ -138,6 +140,8 @@ final readonly class ChatApi implements Contracts\ChatApi
             place: $place,
             choices: NewAgentChoices::chosenProfile($profile),
             workspace: $workspace,
+            extensionDomain: $extensionDomain,
+            listing: $listing,
         ));
     }
 

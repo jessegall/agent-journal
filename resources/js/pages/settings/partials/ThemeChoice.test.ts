@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import QuietSelect from "@components/form/QuietSelect.vue";
 import { isAppearanceChosen } from "@shared/useAppearance";
 import ThemeChoice from "./ThemeChoice.vue";
 
@@ -21,10 +20,10 @@ describe("ThemeChoice", () => {
     it("shows what this browser keeps, and shows another choice at once", async () => {
         localStorage.setItem("appearance", "light");
 
-        const select = mount(ThemeChoice).findComponent(QuietSelect);
+        const select = mount(ThemeChoice).findComponent({ name: "QuietSelect" });
 
         await select.vm.$nextTick();
-        expect(select.props("modelValue")).toBe("light");
+        expect(select.props()).toHaveProperty("modelValue", "light");
 
         await select.vm.$emit("update:modelValue", "dark");
 

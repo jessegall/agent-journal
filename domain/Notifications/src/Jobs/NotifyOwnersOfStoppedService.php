@@ -9,6 +9,7 @@ use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Options\Some;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Dto\StoppedService;
 use App\Engine\Updates\Enums\StoppedServiceOutcome;
@@ -43,7 +44,13 @@ final class NotifyOwnersOfStoppedService implements BusMessage, ShouldQueue
         }
 
         foreach ($folder->stoppedServices() as $service) {
-            if ($service->outcome->is(StoppedServiceOutcome::Down) || ! self::isNews($service, $cache)) {
+            if ($service->outcome->is(StoppedServiceOutcome::Down)) {
+                continue;
+            }
+
+            $occurrence = self::occurrenceOf($service, $cache);
+
+            if ($cache->has($occurrence)) {
                 continue;
             }
 
@@ -51,28 +58,30 @@ final class NotifyOwnersOfStoppedService implements BusMessage, ShouldQueue
             $text = self::textOf($service);
 
             foreach ($owners->ids() as $ownerId) {
-                $command = new CreateNotificationCommand(CreateNotificationData::new($title, $text, $ownerId));
+                $command = new CreateNotificationCommand(CreateNotificationData::new($title, $text, $ownerId, new Some($occurrence)));
 
                 $current->actingAsJournal(static fn (): mixed => $commands->dispatch($command));
             }
+
+            $cache->put($occurrence, true, self::REMEMBERED_SECONDS);
         }
     }
 
     /**
-     * Whether this stop was not told of yet. That it did not come back is told also after it came back for a moment,
-     * and nothing is told after that.
+     * The name of what the owners are told of this stop. A stop given up on also counts as told that it came back, so
+     * nothing of that follows.
      */
-    private static function isNews(StoppedService $service, Repository $cache): bool
+    private static function occurrenceOf(StoppedService $service, Repository $cache): string
     {
-        $key = "notifications.stopped-service.{$service->service}.{$service->since}";
+        $stop = "notifications.stopped-service.{$service->service}.{$service->since}";
 
         if ($service->outcome->is(StoppedServiceOutcome::Back)) {
-            return $cache->add($key, true, self::REMEMBERED_SECONDS);
+            return $stop;
         }
 
-        $cache->put($key, true, self::REMEMBERED_SECONDS);
+        $cache->put($stop, true, self::REMEMBERED_SECONDS);
 
-        return $cache->add("{$key}.gave-up", true, self::REMEMBERED_SECONDS);
+        return "{$stop}.gave-up";
     }
 
     /**

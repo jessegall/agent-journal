@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DataTable from "@components/display/DataTable.vue";
 import type { DataTableColumn } from "@components/display/DataTableCells.vue";
-import QuietLine from "@components/list/QuietLine.vue";
+import SettingsEmpty from "@components/settings/SettingsEmpty.vue";
 import RequestLogCell from "./RequestLogCell.vue";
 import type { RequestLogData, RequestLogItemData } from "@/generated/types/core";
 import { computed } from "vue";
@@ -46,7 +46,7 @@ function isOpen(item: RequestLogItemData): boolean {
 </script>
 
 <template>
-    <section class="@container pt-2" data-request-log>
+    <section class="@container" data-request-log>
         <template v-if="requestLog.items.length > 0">
             <DataTable
                 :columns="columns"
@@ -61,7 +61,7 @@ function isOpen(item: RequestLogItemData): boolean {
             </DataTable>
         </template>
         <template v-else>
-            <QuietLine :icon="null" :text="requestLog.emptyText" class="px-settings py-3" />
+            <SettingsEmpty :title="requestLog.emptyText" />
         </template>
     </section>
 </template>

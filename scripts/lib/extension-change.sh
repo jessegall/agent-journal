@@ -247,7 +247,7 @@ release_held_journal() {
         release_cluster_work "$1"
         return
     fi
-    docker compose up -d --remove-orphans > /dev/null 2>&1 || return 1
+    start_behind_front_door > /dev/null 2>&1 || return 1
     shared_maintenance up || return 1
     release_new_work || is_without_asking || return 1
     rm -f "$1/held"

@@ -566,7 +566,11 @@ final class ClosingWordsState extends ActorState
     ): array {
         $shown = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
         $texts = $this->withoutRepeated($shown);
-        $texts = $isReportOnly ? array_values(array_filter($texts, $this->isTagged(...))) : $texts;
+
+        if ($isReportOnly) {
+            $tagged = array_filter($texts, $this->isTagged(...));
+            $texts = array_values($tagged);
+        }
 
         $closing = $closingWords->map($this->unwrittenPartOf(...));
         $ending = $hasJustAnswered ? [] : [...$closing];

@@ -33,4 +33,26 @@ final class ModelDocumentsCommandTest extends EngineTestCase
 
         unlink($file);
     }
+
+    public function test_a_database_that_lacks_a_migration_fails_the_command(): void
+    {
+        $this->app->bind(ModelsCommand::class, ModelDocumentsCommand::class);
+
+        $folder = sys_get_temp_dir().'/pending-migration-'.uniqid();
+
+        mkdir($folder);
+
+        $migration = '<?php return new class extends Illuminate\\Database\\Migrations\\Migration {};';
+
+        file_put_contents($folder.'/2099_01_01_000000_never_run.php', $migration);
+
+        $this->app->make('migrator')->path($folder);
+
+        $this->artisan('ide-helper:models', ['--nowrite' => true, '--no-interaction' => true])
+            ->expectsOutputToContain('The database lacks migrations')
+            ->assertExitCode(1);
+
+        unlink($folder.'/2099_01_01_000000_never_run.php');
+        rmdir($folder);
+    }
 }

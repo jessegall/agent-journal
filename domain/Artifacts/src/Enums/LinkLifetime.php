@@ -12,6 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum LinkLifetime: int
 {
+    case Never = 0;
     case Day = 1;
     case Week = 7;
     case Month = 30;

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { joinedHtmlBlocks } from "./textBlocks";
 import type { TextBlockData } from "@generated/types/core";
 
-const code: TextBlockData = { html: null, code: { key: "text-1#1", code: "run();", language: "", menu: {} as never } };
+const code: TextBlockData = { html: null, code: { key: "text-1#1", code: "run();", language: "", firstLine: null, menu: {} as never } };
 
 function paragraph(text: string): TextBlockData {
     return { html: `<p>${text}</p>`, code: null };

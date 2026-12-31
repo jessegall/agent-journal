@@ -9,10 +9,12 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Jobs\DoneAgentRetirement;
+use Domain\Core\Agents\Jobs\FreeAgentRetirement;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -73,6 +75,21 @@ final class DoneAgentRetirementTest extends EngineTestCase
 
         $this->dismissAfterReport($grandchild);
         $this->assertGoes($child);
+    }
+
+    public function test_an_agent_nobody_gave_work_stays_with_its_chat_however_long_it_is_quiet(): void
+    {
+        $user = $this->actor();
+        $agent = Agent::query()->where('actor_id', $this->agentActor()->actorId())->sole();
+        $chat = $this->inboxWith($user, $agent);
+
+        $this->travel(1)->years();
+
+        $this->app->call([new DoneAgentRetirement(), 'handle']);
+        $this->app->call([new FreeAgentRetirement(), 'handle']);
+
+        $this->assertFalse($agent->fresh()->is_dismissed);
+        $this->assertFalse(Inbox::query()->findOrFail($chat->id)->is_archived);
     }
 
     public function test_with_the_setting_at_zero_none_goes(): void

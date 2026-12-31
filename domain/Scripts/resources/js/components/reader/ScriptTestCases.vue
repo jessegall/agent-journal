@@ -18,7 +18,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <ol class="min-h-0 flex-1 overflow-auto">
+    <ol class="min-h-0 flex-1 overflow-auto" scroll-region>
         <template v-for="(item, index) in test.items" :key="index">
             <ScriptTestCase :item="item" @line="(line) => emit('line', line)" />
         </template>

@@ -80,18 +80,23 @@ final readonly class AllowedLineMatcher
             return false;
         }
 
+        if (! $this->isPlainLine($line)) {
+            return false;
+        }
+
+        return array_all($line->segments, $this->allowsPart(?, $line, $allowed));
+    }
+
+    /**
+     * Whether the line is read whole, has a command, and redirects nothing risky around its commands.
+     */
+    private function isPlainLine(ShellLine $line): bool
+    {
         if ($line->outcome->isNot(LineOutcome::Complete) || $line->segments === []) {
             return false;
         }
 
-        if (array_any($line->compoundRedirects, fn (Redirect $redirect): bool => $this->isRisky($redirect, $line))) {
-            return false;
-        }
-
-        return array_all(
-            $line->segments,
-            fn (CommandSegment $segment): bool => $this->allowsPart($segment, $line, $allowed),
-        );
+        return ! $this->hasRiskyRedirect($line->compoundRedirects, $line);
     }
 
     /**
@@ -104,17 +109,7 @@ final readonly class AllowedLineMatcher
      */
     private function allowsPart(CommandSegment $segment, ShellLine $line, array $allowed): bool
     {
-        $isWrapped = $segment->behind->filter(static fn (CommandStart $start): bool => $start->start === 0)->isEmpty();
-
-        if ($segment->assignments !== [] || $isWrapped) {
-            return false;
-        }
-
-        if (array_any($segment->redirects, fn (Redirect $redirect): bool => $this->isRisky($redirect, $line))) {
-            return false;
-        }
-
-        if (array_any($segment->arguments, fn (Argument $word): bool => $this->hidesCommand($word->values, $line))) {
+        if (! $this->isPlainSegment($segment, $line)) {
             return false;
         }
 
@@ -126,14 +121,59 @@ final readonly class AllowedLineMatcher
     }
 
     /**
+     * Whether the command has no assignment or wrapper, and nothing in it redirects riskily or hides a command.
+     */
+    private function isPlainSegment(CommandSegment $segment, ShellLine $line): bool
+    {
+        $isWrapped = $segment->behind->filter(static fn (CommandStart $start): bool => $start->start === 0)->isEmpty();
+
+        if ($segment->assignments !== [] || $isWrapped || $this->hasRiskyRedirect($segment->redirects, $line)) {
+            return false;
+        }
+
+        return ! $this->hasHiddenCommand($segment->arguments, $line);
+    }
+
+    /**
+     * Whether any of the redirects is risky.
+     *
+     * @param  list<Redirect>  $redirects
+     * @param  ShellLine  $line
+     * @return bool
+     */
+    private function hasRiskyRedirect(array $redirects, ShellLine $line): bool
+    {
+        return array_any($redirects, $this->isRisky(?, $line));
+    }
+
+    /**
+     * Whether any of the arguments hides a command.
+     *
+     * @param  list<Argument>  $arguments
+     * @param  ShellLine  $line
+     * @return bool
+     */
+    private function hasHiddenCommand(array $arguments, ShellLine $line): bool
+    {
+        return array_any($arguments, fn (Argument $word): bool => $this->hidesCommand($word->values, $line));
+    }
+
+    /**
      * Whether the program is written by its name, alone or in a folder of the programs of a machine.
      */
     private function isNamed(string $program): bool
     {
+        return ! str_contains($program, '/') || $this->isInProgramFolder($program);
+    }
+
+    /**
+     * Whether the program stands right in a folder of the programs of a machine.
+     */
+    private function isInProgramFolder(string $program): bool
+    {
         $name = basename($program);
 
-        return ! str_contains($program, '/')
-            || array_any(self::PROGRAM_FOLDERS, static fn (string $folder): bool => $program === "{$folder}{$name}");
+        return array_any(self::PROGRAM_FOLDERS, static fn (string $folder): bool => $program === "{$folder}{$name}");
     }
 
     /**
@@ -172,19 +212,43 @@ final readonly class AllowedLineMatcher
      */
     private function isAmong(string $program, array $words, array $allowed): bool
     {
-        return array_any($allowed, static function (string $command) use ($program, $words): bool {
-            $expected = explode(' ', $command);
+        return array_any($allowed, $this->isThatOne(?, $program, $words));
+    }
 
-            if (array_shift($expected) !== $program) {
-                return false;
-            }
+    /**
+     * Whether the program and the words after it begin as the allowed command does.
+     *
+     * @param  string  $command
+     * @param  string  $program
+     * @param  list<Argument>  $words
+     * @return bool
+     */
+    private function isThatOne(string $command, string $program, array $words): bool
+    {
+        $expected = explode(' ', $command);
 
-            return array_all($expected, static function (string $word, int $place) use ($words): bool {
-                $given = isset($words[$place]) ? $words[$place]->literal() : null;
+        if (array_shift($expected) !== $program) {
+            return false;
+        }
 
-                return $given?->select($word)->isDefined() ?? false;
-            });
-        });
+        return array_all($expected, fn (string $word, int $place): bool => $this->isWordAt($words, $place, $word));
+    }
+
+    /**
+     * Whether the argument at the place is written out as the word.
+     *
+     * @param  list<Argument>  $words
+     * @param  int  $place
+     * @param  string  $word
+     * @return bool
+     */
+    private function isWordAt(array $words, int $place, string $word): bool
+    {
+        foreach (array_slice($words, $place, 1) as $argument) {
+            return $argument->literal()->select($word)->isDefined();
+        }
+
+        return false;
     }
 
     /**
@@ -232,14 +296,12 @@ final readonly class AllowedLineMatcher
     private function namesNoProgram(array $words): bool
     {
         foreach ($words as $argument) {
-            foreach ($argument->literal() as $word) {
-                if ($word === '--') {
-                    return true;
-                }
+            if ($argument->matches('/^--$/D')) {
+                return true;
+            }
 
-                if ($this->isProgramOption($word)) {
-                    return false;
-                }
+            if ($this->isProgramArgument($argument)) {
+                return false;
             }
         }
 
@@ -247,8 +309,15 @@ final readonly class AllowedLineMatcher
     }
 
     /**
-     * @param  string  $word
-     * @return bool
+     * Whether the argument is written out as an option that names a program or a setting.
+     */
+    private function isProgramArgument(Argument $argument): bool
+    {
+        return $argument->literal()->filter($this->isProgramOption(...))->isDefined();
+    }
+
+    /**
+     * Whether the word is an option of Git that names a program or a setting.
      */
     private function isProgramOption(string $word): bool
     {
@@ -258,9 +327,15 @@ final readonly class AllowedLineMatcher
 
         $name = explode('=', $word, 2)[0];
 
-        $isStartOfOne = static fn (string $option): bool => str_starts_with($option, $name);
+        return strlen($name) > 3 && $this->isStartOfProgramOption($name);
+    }
 
-        return strlen($name) > 3 && array_any(self::GIT_PROGRAM_OPTIONS, $isStartOfOne);
+    /**
+     * Whether a long option that names a program or a setting begins with the name.
+     */
+    private function isStartOfProgramOption(string $name): bool
+    {
+        return array_any(self::GIT_PROGRAM_OPTIONS, str_starts_with(?, $name));
     }
 
     /**
@@ -312,27 +387,29 @@ final readonly class AllowedLineMatcher
      */
     private function hidesCommand(array $values, ShellLine $line): bool
     {
-        return array_any($values, function (ArgumentValue $value) use ($line): bool {
-            if ($value->type->is(ArgumentValueType::DoubleQuoted)) {
-                return $this->hidesCommand($value->values, $line);
-            }
-
-            if (! $value->type->isOneOf(ArgumentValueType::Parameter, ArgumentValueType::Arithmetic)) {
-                return false;
-            }
-
-            $inside = substr($value->span->slice($line->source), 2);
-
-            return array_any(self::HIDDEN_COMMANDS, static fn (string $opening): bool => str_contains(
-                $inside,
-                $opening,
-            ));
-        });
+        return array_any($values, $this->holdsCommand(?, $line));
     }
 
     /**
-     * @param  Argument  $argument
-     * @return bool
+     * Whether the value is a parameter or a sum with a command in it, or quoted text that holds one.
+     */
+    private function holdsCommand(ArgumentValue $value, ShellLine $line): bool
+    {
+        if ($value->type->is(ArgumentValueType::DoubleQuoted)) {
+            return $this->hidesCommand($value->values, $line);
+        }
+
+        if (! $value->type->isOneOf(ArgumentValueType::Parameter, ArgumentValueType::Arithmetic)) {
+            return false;
+        }
+
+        $inside = substr($value->span->slice($line->source), 2);
+
+        return array_any(self::HIDDEN_COMMANDS, str_contains($inside, ?));
+    }
+
+    /**
+     * Whether any part of the argument is quoted or escaped.
      */
     private function isQuoted(Argument $argument): bool
     {

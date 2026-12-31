@@ -40,6 +40,7 @@ final class RunTextTest extends EngineTestCase
             isKnown: false,
             isReadOnly: false,
             changesFiles: false,
+            changesFilesInContainer: false,
             isSingleCommand: false,
             hasTokens: false,
             unfilledTokens: [],

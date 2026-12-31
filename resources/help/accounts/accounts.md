@@ -28,6 +28,14 @@ Claude and Codex both limit how much a plan may use in a few hours and in a week
 
 An agent in a terminal uses the account you are signed in to with Claude Code or Codex on that machine. You don't have to add it.
 
+A Claude agent in a terminal can also use an account you added here. Choose it when you start the agent.
+
+## Change the account of an agent
+
+Open the menu of the agent in the chat, choose another account and then a model. With an account of the same service, the agent goes on in the same session. With the other service, it keeps its chat, tasks and memories, and starts a new session.
+
+An agent in a terminal changes after its turn, in the same window. The menu shows what it waits for. If the new account does not start, the agent goes back to the old one.
+
 ## Delete one
 
 Agents that used it switch to another account of the same service. If there is none, they wait until you add one. Their chats are kept.

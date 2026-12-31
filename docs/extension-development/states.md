@@ -323,6 +323,10 @@ final class BoxLabelsRootState extends ActorState implements ToolRuleSource
 Use `new RefusedCommandData('git', ['push', '*', 'main'], $reason)` to refuse that sequence of operands. `*` matches one
 operand. Rust skips options and the values of known options.
 
+To let a command through when it has an option, name it in `unlessOptions`, such as `-c` and `--create` on
+`['switch', 'main']`: `git switch -c my-branch main` then passes, while `git switch main` and `git switch -C main` do not.
+An option counts only after the first word, alone or with its value joined to it, not inside a group such as `-qc`.
+
 **What a rule sees:**
 
 - each part of the line, in a pipe, after `&&`, in a subshell or a substitution, in a shell tool and in `processes_start`;

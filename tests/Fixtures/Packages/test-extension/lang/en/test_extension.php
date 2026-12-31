@@ -19,6 +19,13 @@ return [
 
     'create' => 'Create note',
 
+    // ----------[ Documents ]----------
+
+    'documents.empty' => 'No documents',
+    'documents.open' => 'Open',
+    'documents.panel' => 'Document',
+    'documents.title' => 'Documents',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Shows how a package extends the journal.',
@@ -87,6 +94,7 @@ return [
     // ----------[ Note Of Agent Waiting ]----------
 
     'note_of_agent_waiting' => ':name waits for a free place',
+    'note_of_agent_waiting_with_messages' => ':name waits for a free place with messages to read',
 
     // ----------[ Note Of Branch Move ]----------
 
@@ -95,6 +103,11 @@ return [
     // ----------[ Note Of Plan ]----------
 
     'note_of_plan' => ':plan, :done of :total done: :tasks',
+
+    // ----------[ Note Of Program ]----------
+
+    'note_of_program' => ':program: :outcome',
+    'program_ready' => 'Ready',
 
     // ----------[ Note Of Refusal ]----------
 
@@ -130,8 +143,14 @@ return [
     'reader.role' => 'Reader of notes',
     'reader.work' => "These are the newest notes:\n\n:notes\n\nAnswer from them alone: :question",
 
+    // ----------[ Question Closed ]----------
+
+    'question_closed' => 'The note it was about is done.',
+
     // ----------[ Refused ]----------
 
+    'refused.not_your_agent' => 'You may not change that agent.',
+    'refused.programs_off' => 'A user has to switch on Add programs first.',
     'refused.without_account' => 'Sign in to an account for agents first, under Settings, Accounts.',
     'refused.without_plan' => 'That plan is gone.',
 
@@ -146,6 +165,11 @@ return [
     'role.new' => 'New role',
     'role.one' => 'Role',
     'role.title' => 'Roles',
+
+    // ----------[ Settings ]----------
+
+    'settings.add_programs.description' => 'Lets the notes add programs of the catalogue to agents.',
+    'settings.add_programs.label' => 'Add programs',
 
     // ----------[ Setup ]----------
 
@@ -187,7 +211,7 @@ return [
 
     // ----------[ Waiting Task ]----------
 
-    'waiting_task' => ':title · place :place · :why · waiting since :since · ended :ended',
+    'waiting_task' => ':title · place :place · :why · waiting since :since · ended :ended · waits :waits',
 
     // ----------[ Way ]----------
 

@@ -60,6 +60,8 @@ final readonly class CheckImageRunner
 
     private const int MEMORY_GIGABYTES = 2;
 
+    private const int SCAN_CPU_SHARES = 128;
+
     /**
      * The megabytes of its report Docker keeps; a longer one loses its start and cannot be read.
      */
@@ -221,13 +223,17 @@ final readonly class CheckImageRunner
             $places[PluginToolDescription::CHANGES] = self::PROJECT_FOLDER.'/'.self::CHANGES_FILE;
         }
 
+        $capacity = $this->docker->machineCapacity();
+        $canGiveWay = $capacity->hasCpuShares && $capacity->hasCpuQuota;
+
         $start = self::startOf(
             $checkImage,
             $snapshot,
             $environment,
             $mounts,
-            $this->cores->now(),
+            $this->cores->now($canGiveWay),
             $places,
+            Option::when($canGiveWay, self::SCAN_CPU_SHARES),
         );
 
         return $this->preparer->prepared($start, $memory, $data);
@@ -242,6 +248,7 @@ final readonly class CheckImageRunner
      * @param  list<Mount>  $mounts  those beside the copy
      * @param  int  $cores
      * @param  array<string, string>  $places
+     * @param  Option<int>  $shares
      * @return ContainerStart
      */
     private static function startOf(
@@ -251,13 +258,20 @@ final readonly class CheckImageRunner
         array $mounts,
         int $cores,
         array $places = [],
+        Option $shares = new None(),
     ): ContainerStart {
         $copy = MountSource::of(CheckoutSnapshotter::VOLUME)
             ->folder($snapshot->folder)
             ->readOnlyAt(self::PROJECT_FOLDER);
 
+        $limit = ContainerLimit::of(cores: $cores, memory: self::MEMORY_GIGABYTES);
+
+        foreach ($shares as $weight) {
+            $limit = $limit->withCpuShares($weight);
+        }
+
         return ContainerStart::shortLived($checkImage->image, $environment, [$copy, ...$mounts])
             ->withCommand($checkImage->commandFor(self::PROJECT_FOLDER, $places))
-            ->isolatedWithin(ContainerLimit::of(cores: $cores, memory: self::MEMORY_GIGABYTES));
+            ->isolatedWithin($limit);
     }
 }

@@ -150,6 +150,22 @@ final class UpdateProjectPluginTest extends EngineTestCase
         $this->assertSame($first->id, $this->stored($choice)->release_id);
     }
 
+    public function test_an_older_release_is_refused_and_both_versions_are_named(): void
+    {
+        $older = $this->approvedImport($this->owner, '1.0.0', ['project.read']);
+        $newer = $this->approvedImport($this->owner, '2.0.0', ['project.read']);
+        $choice = $this->switchedOn($this->owner, $newer, self::PROJECT);
+
+        $this->assertThrows(
+            fn () => $this->update($this->owner, $choice, $older, $older->digest, $choice->grantRevision),
+            fn (PluginRefused $refused): bool => $refused->getMessage() === __('plugins.refused.older_release', [
+                'version' => '1.0.0',
+                'current' => '2.0.0',
+            ]),
+        );
+        $this->assertSame($newer->id, $this->stored($choice)->release_id);
+    }
+
     /**
      * The choice after the actor moved it to the release, confirmed with the digest on the revision.
      */

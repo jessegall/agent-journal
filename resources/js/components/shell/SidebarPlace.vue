@@ -14,7 +14,6 @@ import SidebarRecordRow from "./SidebarRecordRow.vue";
 
 const props = defineProps<{
     place: NavigationPlaceData;
-    isMini: boolean;
     depth: number;
 }>();
 
@@ -32,10 +31,10 @@ const rows = computed(() => navigationRows.value[props.place.key] ?? []);
 <template>
     <template v-if="place.holdsRows">
         <template v-for="row in rows" :key="row.url">
-            <SidebarRecordRow :row="row" :place="place.key" :is-mini="isMini" :depth="depth" />
+            <SidebarRecordRow :row="row" :place="place.key" :depth="depth" />
         </template>
     </template>
     <template v-else-if="item">
-        <SidebarItem :item="item" :current-key="currentKey" :is-mini="isMini" :depth="depth" />
+        <SidebarItem :item="item" :current-key="currentKey" :depth="depth" />
     </template>
 </template>

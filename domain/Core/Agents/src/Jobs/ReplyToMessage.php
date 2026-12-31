@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Concerns\StartsFirstForPerson;
+use App\Engine\Sessions\Contracts\AgentTurn;
 use App\Engine\Sessions\Contracts\TurnForPerson;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Contracts\InboxTurn;
@@ -26,6 +27,7 @@ use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
+use Override;
 use Throwable;
 
 /**
@@ -34,7 +36,7 @@ use Throwable;
  * the message was taken.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(3)]
-final class ReplyToMessage implements InboxTurn, Job, ShouldQueue, TurnForPerson
+final class ReplyToMessage implements AgentTurn, InboxTurn, Job, ShouldQueue, TurnForPerson
 {
     use StartsFirstForPerson;
 
@@ -264,5 +266,14 @@ final class ReplyToMessage implements InboxTurn, Job, ShouldQueue, TurnForPerson
     private function isAgentGone(): bool
     {
         return Agent::query()->forActorId($this->actorId)->doesntExist();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function turnActorId(): Option
+    {
+        return new Some($this->actorId);
     }
 }

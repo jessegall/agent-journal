@@ -47,6 +47,7 @@ final readonly class CreateExampleAutomationsHandler extends CommandHandler
 
         foreach (array_unique($data->examples) as $key) {
             $example = $this->examples->find($key)->getOrThrow(AutomationRefused::exampleGone());
+
             $made[] = $this->pausedFrom($example, $actor, $place, $data->timezone);
         }
 

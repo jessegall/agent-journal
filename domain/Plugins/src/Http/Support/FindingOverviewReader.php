@@ -15,7 +15,7 @@ use Domain\Plugins\Data\FindingOverviewData;
 use Domain\Plugins\Data\FindingTotalsData;
 use Domain\Plugins\Data\OpenedFindingFileData;
 use Domain\Plugins\Dto\FindingFilter;
-use Domain\Plugins\Dto\FindingGroup;
+use Domain\Plugins\Dto\FindingSum;
 use Domain\Plugins\Dto\RuleBook;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -154,11 +154,11 @@ final readonly class FindingOverviewReader
      *
      * @param  PluginCheckRun  $run
      * @param  FindingFilter  $filter
-     * @param  FindingGroup  $listed
+     * @param  FindingSum  $listed
      * @param  RuleBook  $book
      * @return list<FindingLocationData>
      */
-    private function allOf(PluginCheckRun $run, FindingFilter $filter, FindingGroup $listed, RuleBook $book): array
+    private function allOf(PluginCheckRun $run, FindingFilter $filter, FindingSum $listed, RuleBook $book): array
     {
         if ($listed->findings > self::FEW) {
             return [];

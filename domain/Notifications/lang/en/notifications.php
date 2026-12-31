@@ -13,12 +13,12 @@ return [
     'actions.delete_question' => 'Delete this notification?',
     'actions.deleted' => 'Notification deleted',
     'actions.label' => 'Mark all as read',
-    'actions.marked_read' => '{1} 1 notification marked read|[0,*] :count notifications marked read',
+    'actions.marked_read' => '{1} 1 notification marked as read|[0,*] :count notifications marked as read',
 
     // ----------[ Automation ]----------
 
     'automation.done' => 'Notified',
-    'automation.example.blocked.line' => 'Tells you when an agent needs help',
+    'automation.example.blocked.line' => 'Notifies you when an agent is blocked',
     'automation.example.blocked.name' => 'Agent is blocked',
     'automation.example.blocked.phrase' => 'blocked',
     'automation.example.blocked.text' => 'An agent is blocked.',
@@ -44,6 +44,8 @@ return [
 
     // ----------[ Artifact ]----------
 
+    'artifact.left_broken' => ':agent stopped without repairing :screens.',
+    'artifact.left_broken_title' => 'Artifact :number has screens not shown',
     'artifact.shared' => 'Anyone with the link can open “:title”.',
     'artifact.shared_title' => ':name shared your artifact',
 
@@ -56,10 +58,10 @@ return [
 
     'extension.failed' => 'See Settings → Extensions.',
     'extension.failed_title' => 'Couldn’t install :name',
-    'extension.installed' => 'Details in Settings → Extensions.',
-    'extension.installed_title' => ':name is installed',
+    'extension.installed' => 'See Settings → Extensions.',
+    'extension.installed_title' => ':name installed',
     'extension.left_out' => ':package isn’t compatible with this version. Missing: :missing.',
-    'extension.left_out_title' => 'An extension is off',
+    'extension.left_out_title' => 'Extension turned off',
 
     // ----------[ Filters ]----------
 
@@ -72,7 +74,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.line' => '{0} Nothing unread|{1} 1 unread|[2,*] :count unread',
+    'landing.line' => '{0} No unread|{1} 1 unread|[2,*] :count unread',
 
     // ----------[ Mcp ]----------
 
@@ -115,11 +117,11 @@ return [
 
     'service.back' => ':service restarted after stopping (:reason).',
     'service.back_title' => 'Service restarted',
-    'service.down' => ':service stopped (:reason) and did not come back.',
+    'service.down' => ':service stopped (:reason) and didn’t restart.',
     'service.down_title' => 'Service down',
 
     // ----------[ Untaken News ]----------
 
-    'untaken_news.text' => 'Takes no news since :since · 1 waiting|Takes no news since :since · :count waiting',
-    'untaken_news.title' => ':name needs you',
+    'untaken_news.text' => 'Since :since · 1 message queued|Since :since · :count messages queued',
+    'untaken_news.title' => ':name is not responding',
 ];

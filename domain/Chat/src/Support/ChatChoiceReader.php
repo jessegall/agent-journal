@@ -54,7 +54,7 @@ final readonly class ChatChoiceReader
     public function choices(Option $words = new None(), Option $openId = new None()): ChatSwitcherData
     {
         $actor = $this->current->actor();
-        $filters = InboxFilters::forActor($actor)->matching(ArchiveFilter::Active);
+        $filters = InboxFilters::forActor($actor)->listed()->matching(ArchiveFilter::Active);
         $everyChat = self::withFacts($filters, $actor);
         $opened = $this->browser->openOf($actor, self::withFacts(?, $actor));
 

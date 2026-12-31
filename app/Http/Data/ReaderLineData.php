@@ -31,7 +31,16 @@ final class ReaderLineData extends JournalData
         public readonly UsageData|Optional $usage = new Optional(),
         public readonly string|Optional $href = new Optional(),
         public readonly CarbonImmutable|Optional $time = new Optional(),
+        public readonly ListFactsData|Optional $facts = new Optional(),
     ) {}
+
+    /**
+     * The line with the facts of its record under it.
+     */
+    public function withFacts(ListFactsData $facts): self
+    {
+        return clone ($this, ['facts' => $facts]);
+    }
 
     /**
      * The line with another text.

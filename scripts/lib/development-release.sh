@@ -120,7 +120,7 @@ run_development_release() {
         return 1
     fi
     release_step restart finish_development_release || return 1
-    write_status "$updates" "$commit" "$commit" no updated "" "$started" "$commit" "$(date +%s)"
+    write_status "$updates" "$commit" "$commit" no updated "" "$started" "$commit" "$(date +%s)" "" yes
     report_development_release "$(cat "$work/candidate")"
     rm -f "$request"
     rm -rf "$work"
@@ -223,11 +223,13 @@ back_up_development_database() {
     touch "$work/backup"
 }
 
-# Changes the route first, drains the original server and then moves the other services that are ready to move.
+# Starts the new workers, changes the route, drains the original server and then moves what is left to move. While
+# requests are held nothing takes a job, so the workers move after the requests go on.
 finish_development_release() {
     local candidate host
     candidate=$(cat "$work/candidate")
     host=$(app_hostname "$candidate") || return 1
+    [ -f "$work/held" ] || move_development_workers || return 1
     point_front_door "$host" "$target/.docker/web" || return 1
     if [ -f "$work/held" ]; then
         docker exec "$old" php artisan journal:hand-over >/dev/null 2>&1 || :
@@ -237,6 +239,7 @@ finish_development_release() {
     if [ -f "$work/held" ]; then
         docker exec "$candidate" php artisan up || return 1
         rm -f "$work/held"
+        move_development_workers || return 1
     fi
     point_front_door app "$target/.docker/web" || return 1
     cp -Rp "$target/.docker/web/." "$releases/.web/" || return 1
@@ -244,14 +247,19 @@ finish_development_release() {
     printf '%s\n' "$commit" > "$updates/development-current.new" || return 1
     mv -f "$updates/development-current.new" "$updates/development-current" || return 1
     start_development_workers || return 1
-    record_retired_checkout || return 1
-    printf '%s\n' "$commit" > "$updates/development-turns"
+    record_retired_checkout
 }
 
-# Moves the normal workers after pages and tools use the new checkout.
+# Starts the workers of the new release beside the old ones and has the old ones take no new job.
+move_development_workers() {
+    start_workers_beside "$work" "$WORKERS_BESIDE" candidate_compose "$target" || return 1
+    tell_old_workers "$work" "$updates/retired-turns"
+}
+
+# Removes the old workers once their jobs ended and moves the rest, after pages and tools use the new checkout.
 start_development_workers() {
-    replace_workers "queue scheduler background signal-listener images copies long checks signins updater" \
-        candidate_compose "$target" || return 1
+    finish_old_workers "$work" "$WORKERS_BESIDE" candidate_compose "$target" || return 1
+    replace_workers "scheduler signal-listener updater" candidate_compose "$target" || return 1
     if ! git diff --quiet "$installed" "$commit" -- composer.lock config/reverb.php routes/channels.php; then
         candidate_compose "$target" up -d --no-deps reverb || return 1
     fi
@@ -264,19 +272,28 @@ start_development_workers() {
     renew_built_services "$target" "$source" || :
 }
 
-# Replaces the dispatcher only after its current turns have all finished.
+# Removes each retired turn dispatcher once its turns ended. A release an earlier script made leaves a request instead,
+# whose dispatcher is made anew once it drained.
 apply_development_turns() (
-    local request=$2/development-turns current desired
-    [ -s "$request" ] || return 0
+    local updates=$2 request=$2/development-turns retired=$2/retired-turns container current desired
     cd "$1" || return 0
+    if [ -s "$retired" ]; then
+        remove_drained_turns "$retired"
+        [ -s "$retired" ] || clean_retired_checkouts "$updates"
+        return 0
+    fi
+    [ -s "$request" ] || return 0
     read -r desired < "$request" || return 0
-    read -r current < "$2/development-current" || return 0
+    read -r current < "$updates/development-current" || return 0
     [ "$desired" = "$current" ] || return 0
     docker compose exec -T turns test -f /tmp/journal-turns-drained >/dev/null 2>&1 || return 0
+    container=$(docker compose ps -q turns) || return 0
+    # It holds itself open and ignores a request to stop, and no turn runs in it.
+    docker rm -f "$container" >/dev/null 2>&1 || return 0
     current=$(read_setting JOURNAL_SOURCE_FOLDER)
-    candidate_compose "$current" up -d --no-deps turns >> "$2/last.log" 2>&1 || return 0
+    candidate_compose "$current" up -d --no-deps turns >> "$updates/last.log" 2>&1 || return 0
     rm -f "$request"
-    clean_retired_checkouts "$2"
+    clean_retired_checkouts "$updates"
 )
 
 # Records only a checkout made by the release updater for removal when its last service stops.
@@ -325,7 +342,8 @@ reject_development_release() {
 release_step() {
     local step=$1 report=$old
     shift
-    [ ! -s "$work/candidate" ] || report=$(cat "$work/candidate")
+    # The new app reads the database only once it is migrated.
+    [ ! -s "$work/commit" ] || report=$(cat "$work/candidate")
     write_status "$updates" "$installed" "$commit" yes running "$step" "$started" "$commit"
     report_development_release "$report"
     WAIT_NOTE=$work/waits-for
@@ -363,11 +381,13 @@ prepare_development_checkout() (
     local old=$1 target=$2 commit=$3
     # Images are built from this folder, and what runs in them is another user than who made it.
     umask 022
+    note_release_time code
     git clone --quiet --local --no-checkout . "$target" || return 1
     git -C "$target" checkout --quiet --detach "$commit" || return 1
     ln -s /app/storage/installation/development/.env "$target/.env" || return 1
     (umask 077; share_development_settings) || return 1
 
+    note_release_time 'copies of packages and page files'
     if [ -d "$old/vendor" ]; then
         copy_release_files "$old/vendor" "$target/vendor" || return 1
     fi
@@ -379,11 +399,18 @@ prepare_development_checkout() (
         cp -p "$old/bootstrap/cache/served-page-files" "$target/bootstrap/cache/served-page-files" || return 1
     fi
 
+    note_release_time packages
     prepare_release_packages "$old" "$target" || return 1
+    note_release_time container
     candidate_compose "$target" run --rm --no-deps -T updater \
         sh .docker/dev/prepare-release.sh "$commit" || return 1
     printf '%s\n' "$commit" > "$target/.installed-commit"
 )
+
+# Prints into the update's log when a part of the preparation starts, so a slow one can be seen.
+note_release_time() {
+    printf '%s %s\n' "$(date +%T)" "$1" >&2
+}
 
 # Keeps one environment file for the checkouts while leaving the project's settings at their usual address.
 share_development_settings() {

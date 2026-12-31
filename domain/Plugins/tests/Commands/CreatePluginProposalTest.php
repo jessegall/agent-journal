@@ -96,4 +96,21 @@ final class CreatePluginProposalTest extends PluginPageTestCase
 
         $this->assertSame(0, PluginProposal::query()->count());
     }
+
+    public function test_a_release_older_than_the_one_the_project_uses_is_not_proposed(): void
+    {
+        $project = $this->projectWithCheckout();
+
+        $this->switchedOnFor($project, $this->approvedImport($this->owner, '2.0.0', ['project.read']));
+
+        $this->agentIn($project);
+        $this->importFolder('1.0.0');
+
+        $this->propose([
+            'source' => 'folder',
+            'location' => '1.0.0',
+        ])->assertHasErrors([__('plugins.proposal.refused.in_use', ['version' => '2.0.0'])]);
+
+        $this->assertSame(0, PluginProposal::query()->count());
+    }
 }

@@ -129,20 +129,7 @@ final class RepositoryImport extends RootModel
      */
     public static function requested(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): self
     {
-        $import = self::madeBy($account, $actor);
-
-        $import->repository = $data->repository;
-        $import->check_status = ImportCheck::Checking;
-
-        foreach ($data->branch as $branch) {
-            $import->branch = $branch;
-        }
-
-        foreach ($data->commit as $commit) {
-            $import->commit = $commit;
-        }
-
-        return $import->start($account);
+        return self::madeBy($account, $actor)->asking($data)->start($account);
     }
 
     /**
@@ -192,6 +179,25 @@ final class RepositoryImport extends RootModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Sets the repository, branch and commit that were asked for, which wait for their check.
+     */
+    private function asking(CreateRepositoryImportData $data): self
+    {
+        $this->repository = $data->repository;
+        $this->check_status = ImportCheck::Checking;
+
+        foreach ($data->branch as $branch) {
+            $this->branch = $branch;
+        }
+
+        foreach ($data->commit as $commit) {
+            $this->commit = $commit;
+        }
+
+        return $this;
+    }
 
     /**
      * Keeps what the turn counted for that started it, so the import goes on only while its chats allow the account;

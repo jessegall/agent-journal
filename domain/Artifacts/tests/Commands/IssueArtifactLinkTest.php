@@ -6,8 +6,6 @@ namespace Domain\Artifacts\Tests\Commands;
 
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Jobs\MakeArtifactRelease;
-use Domain\Artifacts\Data\ReleaseLabelsData;
-use Domain\Artifacts\Commands\RelabelArtifactRelease\RelabelArtifactReleaseCommand;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Models\User;
@@ -141,31 +139,18 @@ final class IssueArtifactLinkTest extends EngineTestCase
         $this->assertDatabaseCount('artifact_links', 0);
     }
 
-    public function test_a_changed_file_or_label_blocks_the_approval_and_a_later_publish_does_not(): void
+    public function test_a_changed_file_blocks_the_approval_and_a_later_publish_does_not(): void
     {
         $this->lease();
 
         $release = $this->readyRelease($this->artifactId);
         $seen = $this->approval($release);
-
-        $this->dispatch(new RelabelArtifactReleaseCommand(
-            $this->artifactId,
-            $release->id,
-            ReleaseLabelsData::from([
-                'title' => 'Another title',
-                'captions' => ['Screen 1'],
-            ]),
-        ));
-
-        $this->assertThrows(fn () => $this->issue($seen), LinkRefused::class);
-
-        $changed = $this->approval($release->refresh());
         $file = "{$release->id}/1";
         $kept = Storage::disk('artifact-releases')->get($file);
 
         Storage::disk('artifact-releases')->put($file, "{$kept} ");
 
-        $this->assertThrows(fn () => $this->issue($changed), LinkRefused::class);
+        $this->assertThrows(fn () => $this->issue($seen), LinkRefused::class);
 
         Storage::disk('artifact-releases')->put($file, (string) $kept);
         $this->publish($this->agentOf($this->artifactId), $this->artifactId, 1, [
@@ -175,7 +160,7 @@ final class IssueArtifactLinkTest extends EngineTestCase
             ],
         ]);
 
-        $this->assertSame(1, $this->issue($changed)->generation);
+        $this->assertSame(1, $this->issue($seen)->generation);
     }
 
     public function test_an_agent_never_issues_one(): void

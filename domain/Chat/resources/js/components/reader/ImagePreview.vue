@@ -40,7 +40,7 @@ function readPixels(event: Event): void {
 <template>
     <div class="flex h-full flex-col" data-image-preview>
         <div
-            class="flex min-h-0 flex-1 overflow-auto bg-bg-2 p-6"
+            class="flex min-h-0 flex-1 overflow-auto bg-bg-2 p-6" scroll-region
             :class="zoom === 'fit' ? 'items-center justify-center' : 'items-start justify-start'"
         >
             <img

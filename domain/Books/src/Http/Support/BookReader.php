@@ -382,7 +382,7 @@ final readonly class BookReader
     {
         $hasNews = array_key_exists($page->id, $this->news->newsIn($page->book));
 
-        return $page->status->mark()->orElse(Option::when($hasNews, ReadingMark::New));
+        return $page->statusMark()->orElse(Option::when($hasNews, ReadingMark::New));
     }
 
     /**

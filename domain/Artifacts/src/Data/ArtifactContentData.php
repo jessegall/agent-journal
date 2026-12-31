@@ -21,6 +21,7 @@ final class ArtifactContentData extends JournalData
      * @param  int  $version
      * @param  int  $newestVersion
      * @param  list<ContentFileData>  $files
+     * @param  list<ContentScreenData>  $screens
      * @param  DrawnSystemData|string|Optional  $designSystem
      * @param  string|Optional  $note
      * @param  list<FileTextData>|Optional  $textsOfFiles
@@ -34,6 +35,8 @@ final class ArtifactContentData extends JournalData
         public readonly int $newestVersion,
         #[DataCollectionOf(ContentFileData::class)]
         public readonly array $files,
+        #[DataCollectionOf(ContentScreenData::class)]
+        public readonly array $screens,
         public readonly DrawnSystemData|string|Optional $designSystem,
         public readonly string|Optional $note,
         public readonly array|Optional $textsOfFiles,

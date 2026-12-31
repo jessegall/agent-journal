@@ -21,9 +21,6 @@ defineProps<{
 
 <template>
     <div class="mx-6 divide-y divide-line">
-        <template v-if="profile.top.broughtBy">
-            <p class="py-3 text-sm text-muted">{{ profile.top.broughtBy }}</p>
-        </template>
         <ProfileModels :agent="agent" :accounts-href="accounts.url()" :reset="profile.resetModels" />
         <ProfileSkills :skills="profile.skills" :reset="profile.resetSkills" />
         <ProfileChecks :requirements="profile.requirements" />

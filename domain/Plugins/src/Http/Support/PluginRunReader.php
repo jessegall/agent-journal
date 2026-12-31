@@ -32,18 +32,12 @@ use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
-use Illuminate\Support\Str;
 
 /**
  * Reads the page of one check run, with what the viewer may do with it.
  */
 final readonly class PluginRunReader
 {
-    /**
-     * How many characters of a commit name it among others.
-     */
-    private const int SHORT_COMMIT = 7;
-
     /**
      * How many of the last checks are named.
      */
@@ -79,6 +73,7 @@ final readonly class PluginRunReader
                 $run->files_total > 0,
                 static fn (): CheckProgressData => CheckProgressData::of($run->files_checked, $run->files_total),
             ),
+            'filesLabel' => $run->filesLabel(),
             'stage' => $run->stageLabel(),
             'copyPercentage' => $this->copyPercentageOf($run),
             'rules' => $this->reports->rulesOf($run),
@@ -159,7 +154,7 @@ final readonly class PluginRunReader
 
         return $this->processes->observationOf(CheckLine::workOf($run))
             ->filter(static fn (ProcessObservation $process): bool => $process->stage()->is(ProcessStage::Queued))
-            ->map(static fn (ProcessObservation $process): string => $process->queuedLabel());
+            ->map(static fn (ProcessObservation $process): string => $process->rowLabel());
     }
 
     /**
@@ -178,19 +173,9 @@ final readonly class PluginRunReader
      */
     private function factsOf(PluginCheckRun $run): array
     {
-        $commit = Option::fromValue($run->head)
-            ->map(Str::substr(?, 0, self::SHORT_COMMIT));
-
         $starter = $this->names->nameOrGone($run->actor_id).' · '.$run->trigger->label();
 
-        return [
-            ...PluginFactData::listOf(__('plugins.facts.checkout'), [$this->checkoutOf($run)]),
-            ...PluginFactData::listOf(__('plugins.facts.started_from'), $commit),
-            ...PluginFactData::listOf(__('plugins.facts.started_by'), [$starter]),
-            ...PluginFactData::listOf(__('plugins.facts.reach'), [$run->reach->label()]),
-            ...PluginFactData::listOf(__('plugins.facts.languages'), $run->coverage->languageLines()),
-            ...PluginFactData::listOf(__('plugins.facts.release'), [$run->release->version]),
-        ];
+        return PluginFactData::listOfRun($run, $this->checkoutOf($run), $starter);
     }
 
     /**

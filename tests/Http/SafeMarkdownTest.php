@@ -36,6 +36,15 @@ final class SafeMarkdownTest extends EngineTestCase
         $this->assertEquals([new Some('php'), new None()], array_column($blocks, 'language'));
     }
 
+    public function test_a_fenced_code_block_says_the_line_of_a_file_it_starts_at(): void
+    {
+        $markdown = implode("\n", ['```ts lines=30-35', 'refund();', '```', '', '```ts', 'plain', '```']);
+        $blocks = SafeMarkdown::blocksOf($markdown);
+
+        $this->assertEquals(new Some(30), $blocks[0]->firstLine);
+        $this->assertEquals(new None(), $blocks[1]->firstLine);
+    }
+
     public function test_a_table_stands_in_a_box_that_can_scroll(): void
     {
         $markdown = implode("\n", ['| Name |', '|---|', '| Ada |']);

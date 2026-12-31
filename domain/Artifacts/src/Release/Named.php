@@ -33,8 +33,7 @@ final class Named
     }
 
     /**
-     * @param  string  $name
-     * @return void
+     * Notes a class that a selector may match.
      */
     public function class(string $name): void
     {
@@ -50,8 +49,7 @@ final class Named
     }
 
     /**
-     * @param  string  $id
-     * @return bool
+     * Whether a selector may match the id.
      */
     public function isId(string $id): bool
     {
@@ -59,8 +57,7 @@ final class Named
     }
 
     /**
-     * @param  string  $name
-     * @return bool
+     * Whether a selector may match the class.
      */
     public function isClass(string $name): bool
     {

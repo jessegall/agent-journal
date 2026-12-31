@@ -84,6 +84,7 @@ start_held_release() {
     local work=$1 lock=$2 backups=$3 installed=$4 tip=$5
     # The old release serves while the new one builds and while running work ends; only then does new work wait, and
     # work that started in between gets a short while to end before the backup and the migration.
+    mark_waiting_for_agents "$lock"
     ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || abort_update "$work" "$(print_text update.work_started)"
     hold_new_work "$work"
     ensure_idle "${JOURNAL_UPDATE_HELD_WAIT:-120}" || abort_update "$work" "$(print_text update.work_started)"
@@ -95,6 +96,7 @@ start_held_release() {
     make_waiting_agent_images "$work"
     mark_phase "$lock" "start $tip"
     start_services "$work" "$tip"
+    rm -f "$lock/holds"
 }
 
 # Changes the tables while the old release serves, which goes on with them. The dump made first is never put back by the
@@ -248,7 +250,7 @@ find_script_folder() {
 load_libraries() {
     local library
     for library in settings random artifact-viewer installation github-key release lock docker-removal image-cleanup disk-room dumps build \
-        image-inputs pull-images cluster-journal cluster-update rolling-release service-memory jq folder-access try-containers \
+        image-inputs pull-images cluster-journal cluster-update rolling-release connected-services service-memory jq folder-access try-containers \
         extension-files extension-copy extension-tables extension-change extension-cluster journal-records; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
@@ -293,6 +295,11 @@ busy() {
 
 mark_phase() {
     echo "$2" > "$1/phase"
+}
+
+# Has the journal start no new turn while the update waits for its agents: mark_waiting_for_agents <lock folder>
+mark_waiting_for_agents() {
+    : > "$1/holds"
 }
 
 clear_work() {
@@ -342,7 +349,7 @@ recover_interrupted_update() {
         # Without a phase an earlier run put the files back and only the database was left.
         case ${3:-start of an earlier run} in
             'start '*) restart_old_release "$1" ;;
-            *) docker compose up -d --remove-orphans >/dev/null 2>&1 ;;
+            *) start_behind_front_door >/dev/null 2>&1 ;;
         esac || print_text update.services_not_restarted >&2
         [ -z "$3$pending" ] || release_new_work || :
     fi
@@ -571,13 +578,22 @@ finish_release() {
     local port seconds=${JOURNAL_UPDATE_WAIT:-600}
     port=$(read_setting APP_PORT)
     # Containers of a service the release no longer has stop and go, so a dropped service never keeps running.
-    docker compose up -d --remove-orphans || fail "$(print_text update.services_not_started)"
-    recreate_changed_services "$1/previous" || fail "$(print_text update.services_not_started)"
+    start_release_services "$1" || fail "$(print_text update.services_not_started)"
+    connect_running_services || print_text update.services_not_started >&2
     release_new_work || shared_maintenance up || fail "$(print_text update.services_not_started)"
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||
         fail "$(print_text update.journal_silent port "${port:-54700}")"
     build_agent_images
     rm -f "$1/dump" "$1/held"
+}
+
+# Starts the services of the new release, whose front door goes on where it can and takes its settings once they run.
+start_release_services() {
+    if has_running_front_door && is_door_unchanged "$1"; then
+        start_behind_front_door && recreate_changed_services "$1/previous" && load_front_door "$1" app
+    else
+        docker compose up -d --remove-orphans && recreate_changed_services "$1/previous"
+    fi
 }
 
 # Makes anew each service whose mounted files differ from those of the release in the given folder. A container keeps
@@ -652,7 +668,7 @@ resume_old_release() {
 
 # Starts the services of the release that was put back, making anew those that run on files of the one given up.
 restart_old_release() {
-    docker compose up -d --remove-orphans >/dev/null 2>&1 && recreate_changed_services "$1/failed" >/dev/null 2>&1
+    start_behind_front_door >/dev/null 2>&1 && recreate_changed_services "$1/failed" >/dev/null 2>&1
 }
 
 # Tags each image the update built back to the one it replaced.

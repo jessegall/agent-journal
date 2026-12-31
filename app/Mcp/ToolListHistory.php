@@ -76,7 +76,9 @@ final class ToolListHistory
      */
     public function isCurrentFor(string $runId, string $version): bool
     {
-        return $this->cache->remember(self::currentKey($runId), self::CURRENT_SECONDS, $this->versionNow(...)) === $version;
+        $current = $this->cache->remember(self::currentKey($runId), self::CURRENT_SECONDS, $this->versionNow(...));
+
+        return $current === $version;
     }
 
     /**

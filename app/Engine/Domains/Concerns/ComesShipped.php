@@ -79,20 +79,11 @@ trait ComesShipped
 
         $current = $this->shippedPartValues();
         $kept = $this->shipped_digests;
-        $offered = [];
+        $offered = $version->digests();
         $hasNewText = false;
 
-        foreach ($version->parts as $part => $ours) {
-            $offered[$part] = ShippedText::digestOf($ours);
-
-            $own = ShippedText::digestOf($current[$part]);
-            $isUnchanged = ($kept[$part] ?? $own) === $own;
-
-            if (! $isUnchanged && $own !== $offered[$part]) {
-                continue;
-            }
-
-            if ($own !== $offered[$part]) {
+        foreach ($version->takenBy($current, $kept) as $part => $ours) {
+            if (ShippedText::digestOf($current[$part]) !== $offered[$part]) {
                 $this->setShippedPart(ShippedPartValueData::from([
                     'part' => $part,
                     'value' => $ours,

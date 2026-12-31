@@ -9,8 +9,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ForRecord;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\ReaderStateData;
 use App\Http\Support\PanelListEntry;
+use App\Http\Support\RecordBadgeReader;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatAgents;
 use Domain\Chat\Contracts\ChatAwareItemSource;
@@ -42,6 +44,7 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
         private TaskUserNeeds $needs,
         private ChatAgents $agents,
         private ChatTaskSource $source,
+        private RecordBadgeReader $badges,
     ) {
         $this->inboxId = new None();
     }
@@ -61,7 +64,9 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
     #[Override]
     public function changeEventsIn(string $inboxId): array
     {
-        return $this->focus->changeEventsIn($inboxId);
+        $badgeEvents = array_map(DataResolver::broadcastNameOf(...), $this->badges->reloadSignals(Task::class));
+
+        return [...$this->focus->changeEventsIn($inboxId), ...$badgeEvents];
     }
 
     /**
@@ -84,11 +89,14 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
 
         $this->needs->load($tasks);
 
+        $badges = $this->badges->badgesOf(Task::class, array_column($tasks->all(), 'id'));
+
         foreach ($tasks as $task) {
             $facts = $task->getAttributes();
 
             $facts['counted'] = $task->priorityThatCounts();
             $facts['needsUser'] = $task->needsUser();
+            $facts['badges'] = array_column($badges[$task->id], 'label');
 
             foreach (Option::fromArraysValue($focus, $task->id) as $held) {
                 $facts['focus'] = [$held->since->getOrElse('unknown'), $held->isWorking];
@@ -144,13 +152,15 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
             ->sortBy(self::positionOf(...));
 
         $focus = $this->focusInChat();
+        $badges = $this->badges->badgesOf(Task::class, array_column($tasks->all(), 'id'));
         $items = [];
 
         foreach ($tasks as $task) {
             $item = TaskPanelItemData::fromTask($task);
+            $item = TaskListFacts::badged($item, $badges[$task->id]);
 
             foreach (Option::fromArraysValue($focus, $task->id) as $held) {
-                $item = TaskPanelItemData::inFocus($item, $task, $held);
+                $item = TaskPanelItemData::inFocus($item, $held);
             }
 
             $items[] = $item;
@@ -211,8 +221,13 @@ final readonly class TaskPanelItemSource implements ChatAwareItemSource
      * @param  string  $inboxId
      * @return bool
      */
-    private static function isHeldElsewhere(Task $task, array $holders, array $homes, array $linked, string $inboxId): bool
-    {
+    private static function isHeldElsewhere(
+        Task $task,
+        array $holders,
+        array $homes,
+        array $linked,
+        string $inboxId,
+    ): bool {
         if (! isset($holders[$task->id], $homes[$holders[$task->id]])) {
             return false;
         }

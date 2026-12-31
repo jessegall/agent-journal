@@ -7,12 +7,15 @@ namespace Domain\Terminals\Tests\Http;
 use App\Drivers\Contracts\TerminalProcessReports;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Models\User;
+use Closure;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
@@ -21,9 +24,12 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckWaitReason;
+use Domain\Plugins\Enums\RunReach;
+use Domain\Plugins\Jobs\LookForCopy;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Support\PluginToolRunner;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\SnapshotVolume;
 use Domain\Plugins\Tests\Support\ScansWithImage;
@@ -39,10 +45,13 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Queue;
+use Laravel\Mcp\Response;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Journal\AssertableJournal;
 
 /**
  * A check of a linked folder from its start to its end: the terminal on the machine runs the real scripts on a real
@@ -68,6 +77,21 @@ final class TerminalFolderShellTest extends EngineTestCase
         printf '%s' "$1" > "$SENT/address"
         SH;
 
+    /**
+     * A tool that reads the copy of the agent that calls it.
+     */
+    private const array LOOK = [
+        'id' => 'look',
+        'title' => 'Look',
+        'description' => 'Looks at the copy.',
+        'input' => [
+            'type' => 'object',
+            'properties' => [],
+        ],
+        'runs' => 'now',
+        'command' => ['sh', 'tools/look.sh', '{copy}'],
+    ];
+
     private User $owner;
 
     private TerminalChat $chat;
@@ -75,6 +99,8 @@ final class TerminalFolderShellTest extends EngineTestCase
     private string $folder;
 
     private string $pluginId;
+
+    private string $choiceId;
 
     /**
      * The snapshots the checker was given.
@@ -112,13 +138,19 @@ final class TerminalFolderShellTest extends EngineTestCase
 
         $this->useReports();
 
-        $permissions = ['project.read', 'checks.run', 'checks.run-image'];
+        $permissions = ['project.read', 'checks.run', 'checks.run-image', 'tools.run'];
 
-        $release = $this->approvedImport($this->owner, '1.0.0', $permissions, ['checker' => self::SCANNER_CHECKER]);
+        $release = $this->approvedImport($this->owner, '1.0.0', $permissions, [
+            'manifestVersion' => 2,
+            'checker' => self::SCANNER_CHECKER,
+            'tools' => [self::LOOK],
+        ]);
 
         $this->pluginId = $release->pluginId;
 
-        $this->switchedOnIn($this->owner, $release, $this->chat->project_id, new None());
+        $choice = $this->switchedOnIn($this->owner, $release, $this->chat->project_id, new None());
+
+        $this->choiceId = $choice->id;
     }
 
     /**
@@ -291,6 +323,85 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->assertSame([CheckRunState::Failed, 'unsupported-source'], [$ended->state, $ended->reason]);
     }
 
+    public function test_a_tool_reads_the_copy_a_machine_sends_and_its_answer_reaches_the_agent(): void
+    {
+        $this->scanOnce();
+
+        $this->journal->dispatched([
+            fn () => $this->callLook(),
+            fn () => $this->runOnMachine($this->takenStarts()[0]['command']),
+            fn () => $this->sendWhatCurlGot(),
+        ], $this->assertToldOnce('clean'));
+    }
+
+    public function test_an_agent_whose_machine_never_starts_the_copy_is_told_so(): void
+    {
+        $this->scanOnce();
+
+        Queue::fake([LookForCopy::class]);
+
+        $this->callLook();
+
+        $look = Queue::pushed(LookForCopy::class)->sole();
+
+        $this->travel(40)->seconds();
+
+        $this->journal->dispatched(
+            [fn () => $this->app->call([$look, 'handle'])],
+            $this->assertToldOnce(__('plugins.prompts.copy.not_started')),
+        );
+    }
+
+    /**
+     * Has the owner's check read the whole folder, which the copy of a tool is laid over.
+     */
+    private function scanOnce(): void
+    {
+        $this->startRun(RunReach::Project);
+        $this->runOnMachine($this->takenStarts()[0]['command']);
+        $this->sendWhatCurlGot();
+    }
+
+    /**
+     * The agent of the chat, which works in the folder, calls the tool that reads its copy.
+     */
+    #[WritesRecords('the folder a driver reports with its first hook')]
+    private function callLook(): void
+    {
+        $run = $this->chat->driverRun->forceFill(['working_folder' => $this->folder]);
+
+        $this->seedAsCommand(static fn (): bool => $run->save());
+
+        $choice = Plugin::query()->findOrFail($this->pluginId)->getProjectPlugin($this->choiceId);
+        $runner = $this->app->make(PluginToolRunner::class);
+
+        $given = $this->asActor(
+            $this->chat->agent_actor_id,
+            static fn (): Response => $runner->run($choice, $choice->tools()[0], []),
+        );
+
+        $this->assertSame(__('plugins.mcp.declared_tool.sending'), (string) $given->content());
+    }
+
+    /**
+     * Asserts that the agent of the chat was given this, once.
+     *
+     * @param  string  $text
+     * @return Closure(AssertableJournal): void
+     */
+    private function assertToldOnce(string $text): Closure
+    {
+        $agentId = $this->chat->agent_actor_id;
+
+        return static function (AssertableJournal $journal) use ($agentId, $text): void {
+            $journal->assertRaised(
+                AgentNoticeHeld::class,
+                static fn (AgentNoticeHeld $notice): bool => $notice->actorId === $agentId && $notice->text === $text,
+                times: 1,
+            );
+        };
+    }
+
     /**
      * A repository with a changed, a new, an ignored and a private file, and a link that leads out of it.
      */
@@ -342,6 +453,10 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
         $docker = $this->createStub(DockerService::class);
         $docker->method('inspectVolume')->willReturn(new None());
+        $docker->method('machineCapacity')->willReturn(MachineCapacityData::from([
+            'NCPU' => 8,
+            'MemTotal' => 8_000_000_000,
+        ]));
 
         $this->app->instance(DockerService::class, $docker);
     }
@@ -351,6 +466,10 @@ final class TerminalFolderShellTest extends EngineTestCase
      */
     private function resultOf(ShortLivedContainer $container): ContainerResult
     {
+        if (($container->start->command[0] ?? '') === 'sh') {
+            return new ContainerResult(new Some(0), 'clean');
+        }
+
         if ($container->start->image === self::SCANNER) {
             return self::printedResult(new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([])));
         }
@@ -400,10 +519,10 @@ final class TerminalFolderShellTest extends EngineTestCase
     /**
      * The run of a check the owner starts, as it is once its job ran.
      */
-    private function startRun(): PluginCheckRun
+    private function startRun(RunReach $reach = RunReach::Changes): PluginCheckRun
     {
         $run = $this->asActor($this->owner, fn () => $this->dispatch(
-            new StartPluginCheckCommand($this->pluginId, $this->chat->project_id),
+            new StartPluginCheckCommand($this->pluginId, $this->chat->project_id, $reach),
         ));
 
         return $this->storedRun($run->id);

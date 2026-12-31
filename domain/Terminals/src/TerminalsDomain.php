@@ -17,6 +17,7 @@ use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
+use Domain\Core\Agents\Events\AgentAccountChosen;
 use Domain\Core\Agents\Events\AgentCompactWindowTaken;
 use Domain\Core\Agents\Events\AgentInheritedSizeChanged;
 use Domain\Core\Agents\Events\AgentStopRequested;
@@ -31,6 +32,7 @@ use Domain\Projects\Events\ProjectLinkFolderUnlinked;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\AdvanceMachineMove\AdvanceMachineMoveCommand;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\AllowTerminalRestart\AllowTerminalRestartCommand;
 use Domain\Terminals\Commands\AskAboutTerminalMenu\AskAboutTerminalMenuCommand;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Commands\AskTerminalRunToLeave\AskTerminalRunToLeaveCommand;
@@ -50,7 +52,9 @@ use Domain\Terminals\Commands\NoteOwnFlags\NoteOwnFlagsCommand;
 use Domain\Terminals\Commands\NoteTerminalNeeded\NoteTerminalNeededCommand;
 use Domain\Terminals\Commands\OpenTerminalQuestion\OpenTerminalQuestionCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RecordAccountChangeWait\RecordAccountChangeWaitCommand;
 use Domain\Terminals\Commands\RecordRemadeCopy\RecordRemadeCopyCommand;
+use Domain\Terminals\Commands\ForgetStartFailure\ForgetStartFailureCommand;
 use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
 use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
@@ -61,6 +65,7 @@ use Domain\Terminals\Commands\RefuseTerminalChatContinuation\RefuseTerminalChatC
 use Domain\Terminals\Commands\RefuseTerminalStart\RefuseTerminalStartCommand;
 use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
+use Domain\Terminals\Commands\ReportCutOffTurn\ReportCutOffTurnCommand;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
@@ -86,7 +91,11 @@ use Domain\Terminals\Http\Menus\CopyTerminalCommandChatMenuExtension;
 use Domain\Terminals\Http\Menus\MoveMachineChatMenuExtension;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Jobs\ResumeMachineMoves;
+use Domain\Core\Agents\Events\AgentRestarted;
+use Domain\Terminals\Listeners\AskRestartedStart;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
+use Domain\Terminals\Listeners\EndProgramOfOtherProvider;
+use Domain\Terminals\Listeners\FollowChosenAccount;
 use Domain\Terminals\Listeners\FollowTerminalQuestion;
 use Domain\Terminals\Listeners\ForgetStartsOfUnlinkedProject;
 use Domain\Terminals\Listeners\NoteRefusedTool;
@@ -122,10 +131,12 @@ use Domain\Terminals\Runners\TerminalStartDriver;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\LostMonitorsState;
 use Domain\Terminals\States\TerminalChatState;
+use Domain\Terminals\Support\AgentPriorityGauge;
 use Domain\Terminals\Support\ChatFolderSizeGauge;
 use Domain\Terminals\Support\MachineCopySource;
 use Domain\Terminals\Support\MachineKeptCopies;
 use Domain\Terminals\Support\TemporarySizeGauge;
+use Domain\Terminals\Support\TerminalAccountWait;
 use Domain\Terminals\Support\TerminalChatMachines;
 use Domain\Terminals\Support\TerminalMachineWork;
 use Domain\Terminals\Support\TerminalUpdateOffer;
@@ -156,6 +167,9 @@ use Override;
         RenewTerminalChatConnectionCommand::class,
         DisconnectTerminalChatCommand::class,
         DisconnectChatOfEndedRunCommand::class,
+        RecordAccountChangeWaitCommand::class,
+        ReportCutOffTurnCommand::class,
+        AllowTerminalRestartCommand::class,
         EndQuietTerminalRunCommand::class,
         RequestTerminalChatContinuationCommand::class,
         AllowTerminalChatContinuationCommand::class,
@@ -173,6 +187,7 @@ use Override;
         StopTerminalStartCommand::class,
         ForgetTerminalStartCommand::class,
         RecordStartFailureCommand::class,
+        ForgetStartFailureCommand::class,
         AskTerminalRunToLeaveCommand::class,
         NoteTerminalNeededCommand::class,
         RecordTerminalUpdateQuestionCommand::class,
@@ -189,6 +204,7 @@ use Override;
     tools: [MoveMachineAgentTool::class],
     pages: [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class],
     extensions: [
+        TerminalAccountWait::class,
         TerminalAgentRunner::class,
         TerminalStartDriver::class,
         HeadlessStartDriver::class,
@@ -233,6 +249,7 @@ use Override;
         TerminalWorkerFiles::class,
         MachineCopySource::class,
         TemporarySizeGauge::class,
+        AgentPriorityGauge::class,
         ChatFolderSizeGauge::class,
         PressedMenuMark::class,
         TerminalMenu::class,
@@ -273,9 +290,11 @@ final readonly class TerminalsDomain implements Domain
     public function listeners(): array
     {
         return [
+            AgentRestarted::class => [AskRestartedStart::class],
             DriverRunEnded::class => [DisconnectChatOfEndedRun::class],
             AgentUpdated::class => [SignalSettingsChange::class],
-            AgentSwitched::class => [SignalSettingsChange::class],
+            AgentSwitched::class => [EndProgramOfOtherProvider::class, SignalSettingsChange::class],
+            AgentAccountChosen::class => [FollowChosenAccount::class, SignalSettingsChange::class],
             AgentAbilitiesSwitched::class => [SignalSettingsChange::class],
             AgentCompactWindowTaken::class => [SignalSettingsChange::class],
             AgentInheritedSizeChanged::class => [SignalSettingsChange::class],

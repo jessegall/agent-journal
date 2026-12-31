@@ -21,7 +21,7 @@ use Override;
 #[Name(StartChatTool::NAME)]
 #[UseWords('chat.mcp.tools.start_chat.done')]
 #[Description('chat.mcp.tools.start_chat.description')]
-#[MostQueries(77, 'it makes an agent with its chat and its first run in one call')]
+#[MostQueries(80, 'it makes an agent with its chat and its first run in one call')]
 final class StartChatTool extends CommandTool
 {
     public const string NAME = 'chats_create';

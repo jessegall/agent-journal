@@ -114,7 +114,11 @@ final readonly class StateEffectScan extends CodeValidator
         $results = [];
         $inStates = str_contains($file->path, '/States/');
 
-        foreach (NodeIndex::find($file->statements, self::isStatePiece(?, $inStates)) as $type) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Stmt\Trait_::class, Node\Stmt\Class_::class],
+            self::isStatePiece(?, $inStates),
+        ) as $type) {
             /**
              * @var Stmt\Class_|Stmt\Trait_ $type
              */

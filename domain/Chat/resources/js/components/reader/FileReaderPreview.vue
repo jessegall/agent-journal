@@ -17,7 +17,7 @@ defineProps<{
 
 <template>
     <div class="relative min-h-0 flex-1" data-file-reader-preview>
-        <div class="absolute inset-0 overflow-y-auto">
+        <div class="absolute inset-0 overflow-y-auto" scroll-region>
             <Deferred data="preview">
                 <template #fallback>
                     <LoadingFade :loading="true" />

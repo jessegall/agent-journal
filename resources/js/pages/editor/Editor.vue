@@ -20,6 +20,7 @@ import { translate } from "@shared/translate";
 import { useViewer } from "@/composables/useViewer";
 import type {
     ChildScreenTabData,
+    EditorAddressData,
     EditorFieldsData,
     EditorTextData,
     PagePanelData,
@@ -38,6 +39,7 @@ import type {
 const props = defineProps<{
     text: EditorTextData;
     textFields: EditorFieldsData;
+    textAddress: EditorAddressData;
     titleExtensions: ReaderTitleExtensionData[];
     panels: ChildScreenTabData[];
     quotePanel: ChildScreenTabData | null;
@@ -63,7 +65,11 @@ const filesLine = ref<string | null>(null);
 
 const viewer = useViewer();
 const comparison = useShippedView(() => props.shipped);
-const { title, body, state, refusal, save, keepTyped, loadSaved } = useTextSaving(() => props.text);
+
+const { title, body, state, refusal, save, keepTyped, loadSaved } = useTextSaving(
+    () => props.text,
+    () => props.textAddress,
+);
 
 // ----------[ Computed ]----------
 
@@ -179,7 +185,7 @@ function loadSavedText(): void {
                     :title-placeholder="textFields.titlePlaceholder"
                     :title-limit="textFields.titleLimit"
                     :body-placeholder="textFields.bodyPlaceholder"
-                    :is-readonly="!text.saveHref"
+                    :is-readonly="!textAddress.saveHref"
                     :is-title-fixed="textFields.isTitleFixed"
                     :quote-label="quotePanel?.label"
                     :placeholders="textFields.placeholders"
@@ -213,7 +219,12 @@ function loadSavedText(): void {
                 </FloatingNotice>
             </template>
             <template v-if="panel.component" #panel>
-                <component :is="pageComponent(panel.component)" v-bind="$attrs" :text="text" />
+                <component
+                    :is="pageComponent(panel.component)"
+                    v-bind="$attrs"
+                    :text="text"
+                    :text-address="textAddress"
+                />
             </template>
         </EditorPageLayout>
     </template>

@@ -30,14 +30,6 @@ final class ArtifactCardData extends RecordCardData
      */
     private const string BODY = 'exports/ArtifactCardBody';
 
-    /**
-     * @param  string  $label
-     * @param  string  $title
-     * @param  ReaderStateData  $badge
-     * @param  string  $href
-     * @param  string  $artifactId
-     * @param  PageComponentData|Optional  $body
-     */
     public function __construct(
         string $label,
         string $title,
@@ -83,7 +75,7 @@ final class ArtifactCardData extends RecordCardData
     private static function bodyOf(Artifact $artifact): Optional|PageComponentData
     {
         if ($artifact->version === 0) {
-            return new Optional();
+            return Optional::create();
         }
 
         return PageComponentData::ofPage(self::class, self::BODY);

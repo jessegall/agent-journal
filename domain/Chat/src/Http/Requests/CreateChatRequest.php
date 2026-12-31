@@ -33,7 +33,7 @@ final class CreateChatRequest extends ChatRequest
         return [
             'body' => ['required_without:files', 'nullable', 'string', 'max:20000'],
             'files' => ['array', 'max:10'],
-            'files.*' => ['file', FileSizeLimit::RULE],
+            'files.*' => ['file', FileSizeLimit::MAX_RULE],
             'label' => ['nullable', 'string', 'max:120'],
             'account' => ['required', 'string'],
             'model' => ['required', 'string', 'max:64'],

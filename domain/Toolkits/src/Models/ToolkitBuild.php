@@ -244,20 +244,13 @@ final class ToolkitBuild extends RootModel
     public function resume(): bool
     {
         foreach ($this->abandonedAttempt() as $attempt) {
-            $attempt->interrupt();
+            $reason = Option::when(! $this->canTakeUpAgain(), __('toolkits.build.cut_off'));
+
+            $attempt->interrupt($reason);
 
             $this->active_attempt->clear();
 
-            $canTryAgain = $this->recoveries < self::AUTOMATIC_RECOVERY_LIMIT;
-
-            if ($canTryAgain) {
-                $this->recoveries = $this->recoveries + 1;
-                $this->queued_at = now();
-            }
-
-            $status = $canTryAgain ? BuildStatus::Queued : BuildStatus::Interrupted;
-
-            $this->changeStatus($status);
+            $this->endCutOff();
         }
 
         return $this->status->is(BuildStatus::Queued);
@@ -293,6 +286,12 @@ final class ToolkitBuild extends RootModel
 
         if ($outcome->isUsable()) {
             $this->published_attempt = $attempt->number;
+        }
+
+        if ($outcome->status->is(BuildStatus::Interrupted)) {
+            $this->endCutOff();
+
+            return;
         }
 
         $this->changeStatus($outcome->status);
@@ -541,6 +540,31 @@ final class ToolkitBuild extends RootModel
         }
 
         return $pieces;
+    }
+
+    /**
+     * Queues a build that was cut off once more by itself; after that it stays interrupted until a retry.
+     */
+    private function endCutOff(): void
+    {
+        if (! $this->canTakeUpAgain()) {
+            $this->changeStatus(BuildStatus::Interrupted);
+
+            return;
+        }
+
+        $this->recoveries = $this->recoveries + 1;
+        $this->queued_at = now();
+
+        $this->changeStatus(BuildStatus::Queued);
+    }
+
+    /**
+     * Whether a cut off build is still queued again by itself.
+     */
+    private function canTakeUpAgain(): bool
+    {
+        return $this->recoveries < self::AUTOMATIC_RECOVERY_LIMIT;
     }
 
     /**

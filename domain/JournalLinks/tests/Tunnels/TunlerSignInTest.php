@@ -63,7 +63,7 @@ final class TunlerSignInTest extends EngineTestCase
     {
         Http::fake([self::VERSION => Http::response($body, $status, ['Location' => self::LOGIN])]);
 
-        $this->assertSame(['server' => 'No Tunler server'], $this->refusalOf([]));
+        $this->assertSame(['server' => __('journal-links.tunler.refused.no_server')], $this->refusalOf([]));
 
         Http::assertSentCount(1);
         Http::assertNotSent(static fn (Request $request): bool => str_contains($request->body(), 'bikes-and-parts'));
@@ -81,23 +81,23 @@ final class TunlerSignInTest extends EngineTestCase
      * @param  int  $status
      * @param  string  $code
      * @param  string  $field
-     * @param  string  $words
+     * @param  string  $key
      */
-    #[TestWith([[], 409, '', 'username', 'Name taken'])]
-    #[TestWith([[], 500, '', 'server', "Couldn't connect"])]
-    #[TestWith([[], 403, '', 'username', 'Not allowed here'])]
-    #[TestWith([[], 429, '', 'password', 'Try again in 4 min'])]
-    #[TestWith([[], 400, '', 'password', 'At least 8 characters'])]
-    #[TestWith([[], 401, '', 'password', 'Taken, or wrong password'])]
-    #[TestWith([[], 401, 'master_password_required', 'master_password', 'Required'])]
-    #[TestWith([['master_password' => 'a-guess'], 401, '', 'master_password', 'Wrong secret'])]
-    #[TestWith([['master_password' => 'a-guess'], 429, '', 'master_password', 'Try again in 4 min'])]
+    #[TestWith([[], 409, '', 'username', 'journal-links.tunler.refused.taken'])]
+    #[TestWith([[], 500, '', 'server', 'journal-links.tunler.refused.not_reached'])]
+    #[TestWith([[], 403, '', 'username', 'journal-links.tunler.refused.not_allowed'])]
+    #[TestWith([[], 429, '', 'password', 'journal-links.tunler.refused.try_later'])]
+    #[TestWith([[], 400, '', 'password', 'journal-links.tunler.refused.too_short'])]
+    #[TestWith([[], 401, '', 'password', 'journal-links.tunler.refused.taken_or_wrong'])]
+    #[TestWith([[], 401, 'master_password_required', 'master_password', 'core.sign_in.needed'])]
+    #[TestWith([['master_password' => 'a-guess'], 401, '', 'master_password', 'journal-links.tunler.refused.wrong'])]
+    #[TestWith([['master_password' => 'a-guess'], 429, '', 'master_password', 'journal-links.tunler.refused.try_later'])]
     public function test_each_refusal_stands_at_its_field_and_nothing_is_sent_again(
         array $extra,
         int $status,
         string $code,
         string $field,
-        string $words,
+        string $key,
     ): void {
         $answer = [
             'error' => 'no',
@@ -106,7 +106,7 @@ final class TunlerSignInTest extends EngineTestCase
 
         $this->serverAnswers($answer, $status);
 
-        $this->assertSame([$field => $words], $this->refusalOf($extra));
+        $this->assertSame([$field => __($key, ['count' => 4])], $this->refusalOf($extra));
 
         Http::assertSentCount(2);
     }
@@ -144,7 +144,7 @@ final class TunlerSignInTest extends EngineTestCase
             $request->header('X-Tunler-Secret') === ['from-my-computer']
         ));
 
-        $this->assertThrows(static fn () => $tunler->signIn($answers), SignInRefused::class, 'Wrong secret');
+        $this->assertThrows(static fn () => $tunler->signIn($answers), SignInRefused::class, __('journal-links.tunler.refused.wrong'));
     }
 
     /**

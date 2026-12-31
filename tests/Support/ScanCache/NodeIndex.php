@@ -39,9 +39,48 @@ final class NodeIndex
     /**
      * The nodes of each kind in a node's subtree, the node itself included, by the node and the kind.
      *
-     * @var WeakMap<Node, array<class-string, list<Node>>>|null
+     * @var WeakMap<Node, array<string, list<Node>>>|null
      */
     private static WeakMap|null $types = null;
+
+    /**
+     * The places in a tree's list of the nodes of each class, by the tree's top node.
+     *
+     * @var WeakMap<Node, array<class-string, list<int>>>|null
+     */
+    private static WeakMap|null $positions = null;
+
+    /**
+     * How many nodes the searches of this process gave a rule or had it judge.
+     */
+    private static int $handed = 0;
+
+    /**
+     * How many nodes the searches of this process gave a rule or had it judge so far: the work a rule does itself.
+     */
+    public static function handed(): int
+    {
+        return self::$handed;
+    }
+
+    /**
+     * Does work that every rule reading a file profits from, so it counts for none of them.
+     *
+     * @template TResult
+     *
+     * @param  \Closure(): TResult  $work
+     * @return TResult
+     */
+    public static function uncounted(\Closure $work): mixed
+    {
+        $handed = self::$handed;
+
+        try {
+            return $work();
+        } finally {
+            self::$handed = $handed;
+        }
+    }
 
     /**
      * Forgets every layout, so trees a refactor step edited in place are laid out again when next searched.
@@ -50,6 +89,7 @@ final class NodeIndex
     {
         self::$layouts = null;
         self::$types = null;
+        self::$positions = null;
     }
 
     /**
@@ -66,8 +106,10 @@ final class NodeIndex
         $found = [];
 
         foreach (self::topsOf($nodes) as $node) {
-            array_push($found, ...self::ofType($node, $type));
+            array_push($found, ...self::ofTypes($node, [$type]));
         }
+
+        self::$handed += count($found);
 
         return $found;
     }
@@ -84,14 +126,42 @@ final class NodeIndex
     public static function findFirstInstanceOf(Node|array $nodes, string $type): Node|null
     {
         foreach (self::topsOf($nodes) as $node) {
-            $found = self::ofType($node, $type);
+            $found = self::ofTypes($node, [$type]);
 
             if ($found !== []) {
+                self::$handed++;
+
                 return $found[0];
             }
         }
 
         return null;
+    }
+
+    /**
+     * Every node of one of the kinds that the filter keeps, in document order: what a rule asks in place of judging
+     * every node of a tree when it names the kinds it can keep.
+     *
+     * @param  Node|array<array-key, mixed>  $nodes
+     * @param  non-empty-list<class-string<Node>>  $types
+     * @param  callable(Node): bool  $filter
+     * @return list<Node>
+     */
+    public static function findOfTypes(Node|array $nodes, array $types, callable $filter): array
+    {
+        $found = [];
+
+        foreach (self::topsOf($nodes) as $node) {
+            foreach (self::ofTypes($node, $types) as $candidate) {
+                self::$handed++;
+
+                if ($filter($candidate)) {
+                    $found[] = $candidate;
+                }
+            }
+        }
+
+        return $found;
     }
 
     /**
@@ -107,6 +177,8 @@ final class NodeIndex
 
         foreach (self::topsOf($nodes) as $node) {
             foreach (self::subtreeOf($node) as $candidate) {
+                self::$handed++;
+
                 if ($filter($candidate)) {
                     $found[] = $candidate;
                 }
@@ -127,6 +199,8 @@ final class NodeIndex
     {
         foreach (self::topsOf($nodes) as $node) {
             foreach (self::subtreeOf($node) as $candidate) {
+                self::$handed++;
+
                 if ($filter($candidate)) {
                     return $candidate;
                 }
@@ -161,34 +235,92 @@ final class NodeIndex
     }
 
     /**
-     * The nodes of the kind in the node's subtree, worked out once for the node and the kind.
-     *
-     * @template TNode of Node
+     * The nodes of one of the kinds in the node's subtree, in document order, worked out once for the node and the
+     * kinds. A tree's top node picks them from its nodes grouped by class, so a search costs what it finds and not the
+     * size of the tree.
      *
      * @param  Node  $node
-     * @param  class-string<TNode>  $type
-     * @return list<TNode>
+     * @param  non-empty-list<class-string>  $types
+     * @return list<Node>
      */
-    private static function ofType(Node $node, string $type): array
+    private static function ofTypes(Node $node, array $types): array
     {
         self::$types ??= new WeakMap();
 
         $known = self::$types[$node] ?? [];
+        $typeList = implode(',', $types);
 
-        if (! array_key_exists($type, $known)) {
-            $subtree = self::subtreeOf($node);
-
-            $known[$type] = array_values(array_filter($subtree, static fn (Node $found) => $found instanceof $type));
+        if (! array_key_exists($typeList, $known)) {
+            $known[$typeList] = self::collectOfTypes($node, $types);
 
             self::$types[$node] = $known;
         }
 
-        /**
-         * @var list<TNode> $ofType
-         */
-        $ofType = $known[$type];
+        return $known[$typeList];
+    }
 
-        return $ofType;
+    /**
+     * @param  Node  $node
+     * @param  non-empty-list<class-string>  $types
+     * @return list<Node>
+     */
+    private static function collectOfTypes(Node $node, array $types): array
+    {
+        if (! self::isLaidOut($node)) {
+            self::layOut($node);
+        }
+
+        if ($node->getAttribute(self::TOP) !== $node) {
+            return array_values(array_filter(self::subtreeOf($node), static fn (Node $found) => self::isOf($found, $types)));
+        }
+
+        $positions = [];
+
+        foreach (self::positionsByClass($node) as $class => $ofClass) {
+            if (array_any($types, static fn (string $type): bool => ParsedFile::matchesType($class, $type))) {
+                $positions[] = $ofClass;
+            }
+        }
+
+        $merged = array_merge([], ...$positions);
+
+        // The places of one class are in document order already.
+        if (count($positions) > 1) {
+            sort($merged);
+        }
+
+        $layout = self::$layouts[$node] ?? [];
+
+        return array_map(static fn (int $position): Node => $layout[$position], $merged);
+    }
+
+    /**
+     * @param  list<class-string>  $types
+     */
+    private static function isOf(Node $node, array $types): bool
+    {
+        return array_any($types, static fn (string $type): bool => ParsedFile::matchesType($node::class, $type));
+    }
+
+    /**
+     * @param  Node  $top
+     * @return array<class-string, list<int>>
+     */
+    private static function positionsByClass(Node $top): array
+    {
+        self::$positions ??= new WeakMap();
+
+        if (isset(self::$positions[$top])) {
+            return self::$positions[$top];
+        }
+
+        $byClass = [];
+
+        foreach (self::$layouts[$top] ?? [] as $position => $node) {
+            $byClass[$node::class][] = $position;
+        }
+
+        return self::$positions[$top] = $byClass;
     }
 
     /**
@@ -234,12 +366,19 @@ final class NodeIndex
          */
         $layouts = self::$layouts ?? new WeakMap();
         $layout = [];
+        $started = microtime(true);
 
         self::addToLayout($top, $top, $layout);
 
         $layouts[$top] = $layout;
 
         self::$layouts = $layouts;
+
+        if (self::$positions !== null) {
+            unset(self::$positions[$top]);
+        }
+
+        WalkTimer::shared('node index', $started);
     }
 
     /**

@@ -381,7 +381,12 @@ final readonly class ChatEntryReader
      * @param  non-empty-list<string>  $firstIds
      * @return array<string, ChatEntryFactory>
      */
-    private function factoriesOfPage(bool $showsRecord, InboxContract $inbox, ChatEntryPage $page, array $firstIds): array
+    private function factoriesOfPage(
+        bool $showsRecord,
+        InboxContract $inbox,
+        ChatEntryPage $page,
+        array $firstIds,
+    ): array
     {
         if ($showsRecord) {
             return $this->factoriesAsEach($inbox, $page, $firstIds);

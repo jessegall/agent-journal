@@ -53,12 +53,12 @@ final readonly class RunUsageRecorder
             return;
         }
 
-        $report = RecordUsageLimitsData::new($usage->limits);
+        $data = RecordUsageLimitsData::new($usage->limits);
 
-        if ($account->hasUsageReportSince(now()->subMinutes(self::REPORT_MINUTES)) && ! $account->showsOtherThan($report)) {
+        if ($account->hasUsageReportSince(now()->subMinutes(self::REPORT_MINUTES)) && ! $account->showsOtherThan($data)) {
             return;
         }
 
-        $this->commands->dispatch(new RecordUsageLimitsCommand($account->id, $report));
+        $this->commands->dispatch(new RecordUsageLimitsCommand($account->id, $data));
     }
 }

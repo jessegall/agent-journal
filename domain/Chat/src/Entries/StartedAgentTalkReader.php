@@ -10,9 +10,9 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\WorkMessageContents;
 use Domain\Core\Agents\Dto\WorkMessageContent;
 use Domain\Core\Agents\Enums\WorkMessageType;
-use Domain\Core\Agents\WorkMessageContents;
 use Domain\Core\Agents\WorkMessageFilters;
 use Illuminate\Support\Collection;
 

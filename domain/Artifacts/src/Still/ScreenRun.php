@@ -49,7 +49,11 @@ final readonly class ScreenRun
 
             $result = $this->resultOf($finished, $this->millisecondsSince($started));
         } catch (ScreenNotShown $refusal) {
-            $result = new ScreenNotShownResult($refusal->reason->value, $this->millisecondsSince($started));
+            $result = new ScreenNotShownResult(
+                $refusal->reason->value,
+                $this->millisecondsSince($started),
+                $refusal->circle,
+            );
         }
 
         return new ScreenPage($files, json_encode($result, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));

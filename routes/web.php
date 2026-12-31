@@ -23,6 +23,7 @@ use App\Http\Controllers\Records\DownloadRecordController;
 use App\Http\Controllers\Records\ReturnToShareController;
 use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\ApplyResourcesController;
+use App\Http\Controllers\Settings\OpenDomainSettingsController;
 use App\Http\Controllers\Settings\RequestExtensionDataDeletionController;
 use App\Http\Controllers\Settings\RequestExtensionInstallController;
 use App\Http\Controllers\Settings\RequestExtensionUninstallController;
@@ -120,6 +121,7 @@ Route::post('/join/{user}', JoinAsUserController::class)->middleware(['guest', '
 Route::post('/settings/resources/apply', ApplyResourcesController::class)->middleware(['auth', OwnerGuard::class])->name('settings.resources.apply');
 Route::post('/settings/{setting}', UpdateSettingController::class)->middleware(['auth', SettingGuard::class])->name('settings.update');
 Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware(['auth', SettingGuard::class])->name('settings.reset');
+Route::get('/settings/{domain}', OpenDomainSettingsController::class)->middleware('auth')->fallback()->name('settings.domain');
 Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');
 Route::get('/processes/progress', ShowProcessProgressController::class)->middleware('auth')->name('processes.progress');
 

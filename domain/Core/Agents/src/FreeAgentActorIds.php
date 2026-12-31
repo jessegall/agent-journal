@@ -16,13 +16,14 @@ use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentHoldupReader;
 use Domain\Core\Agents\Support\BusyAgentReader;
+use Domain\Core\Agents\Support\RestartingAgentReader;
 use Illuminate\Support\Collection;
 use Override;
 
 /**
  * Gives the actors of the agents that can take work now, the one with nothing to do the longest first: online, in no
  * turn, waiting for nothing, not stopped by a user, with a last turn that did not fail and with usage left. A native
- * agent is never one.
+ * agent is never one, nor one the journal starts again after it dropped out.
  *
  * @implements ResultFormat<list<string>>
  */
@@ -37,6 +38,7 @@ final readonly class FreeAgentActorIds implements ResultFormat
         private DriverRunStore $runs,
         private BusyAgentReader $busy,
         private AgentHoldupReader $holdups,
+        private RestartingAgentReader $restarting,
     ) {}
 
     /**
@@ -58,9 +60,11 @@ final readonly class FreeAgentActorIds implements ResultFormat
         }
 
         $agents = $agents->whereIn('actor_id', $online)->keyBy('actor_id');
-        $idleSince = $this->restingSince($online);
+        $newestRuns = $this->runs->findMany(DriverRunFilters::newestOfActors($online));
+        $idleSince = $this->restingSince($online, $newestRuns);
         $ids = array_values(array_diff(array_keys($idleSince), $this->holdups->waitingAmong(array_keys($idleSince))));
         $ids = array_values(array_diff($ids, $this->usedUpAmong($agents, $ids)));
+        $ids = array_values(array_diff($ids, $this->restarting->among($ids, $newestRuns)));
 
         usort($ids, static fn (string $one, string $other): int => $idleSince[$one] <=> $idleSince[$other]);
 
@@ -74,13 +78,14 @@ final readonly class FreeAgentActorIds implements ResultFormat
      * them, and one that never ran has rested the longest.
      *
      * @param  list<string>  $actorIds
+     * @param  Collection<array-key, covariant DriverRunContract>  $newestRuns
      * @return array<string, int>
      */
-    private function restingSince(array $actorIds): array
+    private function restingSince(array $actorIds, Collection $newestRuns): array
     {
         $since = array_fill_keys($actorIds, 0);
 
-        foreach ($this->runs->findMany(DriverRunFilters::newestOfActors($actorIds)) as $run) {
+        foreach ($newestRuns as $run) {
             if (self::isUnavailable($run)) {
                 unset($since[$run->actorId]);
 

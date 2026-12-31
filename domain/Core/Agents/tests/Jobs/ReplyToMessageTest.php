@@ -12,6 +12,7 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Enums\ToolType;
@@ -39,6 +40,7 @@ use Domain\Core\Agents\Events\AgentStartCreated;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\AgentStartMoved;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Jobs\AnnounceHeldRestart;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
@@ -489,8 +491,8 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         Queue::fakeExcept([DeliverMessage::class]);
 
-        $server = CommandsStillRunning::named(['the server']);
-        $build = CommandsStillRunning::named(['the build']);
+        $server = CommandsStillRunning::holding([new HoldingProcessData('server', 'the server', '1')]);
+        $build = CommandsStillRunning::holding([new HoldingProcessData('build', 'the build', '1')]);
 
         $this->asActor($other, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
 
@@ -514,6 +516,8 @@ final class ReplyToMessageTest extends AgentContainerTestCase
             [$build->getMessage(), $server->getMessage()],
             $this->bodiesWrittenBy($sharedId, $this->agent->actorId()),
         );
+        $this->assertSame(['build'], array_column($this->start()->failure->get()->holding, 'processId'));
+        Queue::assertPushed(AnnounceHeldRestart::class, 2);
     }
 
     public function test_why_a_turn_could_not_start_stands_at_the_start_in_the_chat(): void
@@ -656,6 +660,6 @@ final class ReplyToMessageTest extends AgentContainerTestCase
      */
     private function start(): AgentStart
     {
-        return AgentStart::query()->sole();
+        return AgentStart::query()->forActorId($this->agent->actorId())->sole();
     }
 }

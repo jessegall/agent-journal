@@ -42,6 +42,18 @@ it("counts from 0 s when the start lies ahead of the viewer's clock", () => {
     expect(runTime(41_900)).toBe("41 s");
 });
 
+it("writes a day of the week only within six days before or after now, and else the date", () => {
+    const now = new Date(2026, 11, 31, 14, 0);
+    const at = (year: number, month: number, day: number) => new Date(year, month, day, 9, 0).toISOString();
+
+    expect(dayTime(at(2027, 0, 6), now)).toBe("Wed 09:00");
+    expect(dayTime(at(2027, 0, 7), now)).toBe("7 Jan 2027 09:00");
+    expect(dayTime(at(2027, 2, 1), now)).toBe("1 Mar 2027 09:00");
+    expect(dayTime(at(2027, 2, 1), new Date(2027, 0, 5))).toBe("1 Mar 09:00");
+    expect(dayTime(at(2026, 11, 25), now)).toBe("Fri 09:00");
+    expect(dayTime(at(2026, 11, 24), now)).toBe("24 Dec 09:00");
+});
+
 it("writes a moment before or after now in full", () => {
     const now = new Date(2026, 11, 24, 12, 0);
     const morning = new Date(2026, 11, 24, 8, 45).toISOString();

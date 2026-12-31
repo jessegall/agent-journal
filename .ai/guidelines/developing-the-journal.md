@@ -27,7 +27,7 @@ Every rule in this guide is there to prevent one of those three.
 - **Only what is true today.** The code and its comments describe how it works now. What is no longer used goes. Git remembers the rest.
 - **Change it where you see it.** You click a name to rename it, on the page you are on. You are not sent to a form somewhere else, and you see the result at once.
 - **It stays quick.** Many agents work at once. Nothing does work that nobody needs, and nobody waits for it. Section 18 has the ladder.
-- **Few words on a screen.** A button says “Undock”, not a whole sentence. Someone should understand it at a glance.
+- **Few words on a screen, and the usual ones.** A button says “Undock”, not a whole sentence. Someone who knows GitHub or Linear understands it at a glance.
 
 When a rule and this page seem to disagree, stop and ask why. The rule is there to serve the idea.
 
@@ -303,7 +303,7 @@ what it needs. So the agent gets one fixed line that sends it to its overview, a
 
 | What | When the agent reads it | How a domain adds to it |
 |---|---|---|
-| **Overview**: what the agent has, to go on as the same agent | at every start and after a compaction, whole and in one answer. It opens with the project, the task and the plan the agent works on; its memories come after them | an `OverviewSection` with a `priority()` |
+| **Overview**: what the agent has, to go on as the same agent | at every start and after a compaction, whole and in one answer. It opens with how to write, then the project, the task and the plan the agent works on; its memories come after them | an `OverviewSection` with a `priority()` |
 | **The journal**: what the journal is, and a few lines on each small part | at the same moments, as a skill | a file in `resources/instructions` |
 | **A required skill**: how a large part works, such as tasks | at the same moments | `resources/skills/<name>/SKILL.md` with `required: true` |
 | **The skill of a tool**: how a part works that not every agent uses | before the first use of a tool that makes or changes something there | `#[RequiresSkill('<name>')]` on the tool or its base class; `SkillsRootState` adds the skill to what the agent has to read |
@@ -320,7 +320,7 @@ answering stay free.
 **Do all of these**
 
 1. Never yield a `ContextLine` at `SessionStarted` or `SessionResumed`, and never write there in another way. Only `AgentsRootState` gives the `StartLine`; any other line is left out and logged. What has to reach the agent goes in the overview, or waits for its first tool.
-2. Never put in the overview how something works. That is a skill.
+2. Never put in the overview how something works. That is a skill. Only `PlainLanguageSection` stands there, first: every agent writes plainly, in the language of its user, also to other agents.
 3. The task in focus is the one the agent started last. `TasksRootState` keeps it, and `PlansRootState` keeps the plan the same way: read them with `TaskFocusReader` and `WorkedPlanReader`, and never work them out again from what changed last or has the lowest number.
 4. Never shorten what an agent has. A memory, the task in focus and the running plan come whole, but for the ended tasks of that plan: each phase only counts them. Every other list can grow without end: give its first lines, twenty at most, and a last line that counts the others and names the tool that reads them.
 5. Mark a tool with a long answer that has to arrive whole with `#[WholeOutput]`. Claude Code reads that mark. Codex has one limit for all tools, `tool_output_token_limit` in the settings the journal gives it.
@@ -484,6 +484,28 @@ The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while 
 | A dialog | Use `#[Dialog]` on the model or layout and `#[DialogComponent]` on the dialog. Keep it out of the URL. Give each step one `StepDialog` with `StepButtons` and a `NextStepData`. |
 | A header with actions | In the header of a page the dots follow the title. In the header of a chat or a panel the actions stand at the right, then the dots, and last the button that opens or closes the panel. Use container queries. |
 
+**A settings page draws nothing itself.** Every page below Settings, of the journal, a feature, a machine or an extension, is
+put together from the pieces in `resources/js/components/settings`, so none can differ. Its own Vue file says only what is
+in them. A missing look is a prop or a slot on a piece, for all pages at once.
+
+| For | The piece |
+|---|---|
+| The heading of a page: its title, a line, its actions; `is-large` for one thing with an icon, such as an extension | `SettingsHeading` |
+| A part of the page: its title, how many it holds, a line, its actions | `SettingsSection` |
+| One setting, record or action: its name, a line, its control at the right; `href` or `is-button` when a press opens it | `SettingsItem` |
+| A value that is only read, in a `dl` | `SettingsFact` |
+| A form, a chart, code or a line of buttons; `is-tight` for a search field above a table | `SettingsContent` |
+| A table | `DataTable` |
+| A line of a list with columns of its own | `SettingsBand` |
+| Nothing there yet | `SettingsEmpty` |
+| A part that is on its way, in the room it will take | `SettingsLoading` |
+| A choice that waits for Apply | `SettingsFooter` |
+
+What always holds: each line runs from edge to edge; words and icons start, and controls end, 32 px from the edge and 16 on a
+phone; an item is at least 60 px high with the same room above and below; the parts of a page show together, so nothing
+moves. `SettingsPageLookValidator` refuses a line, a side padding or a heading in a Vue file of a settings page, and
+`tools/settings-page-walk` measures every page in a browser before each update.
+
 **Choice of setting owner.** Trace the code that reads the value. After choosing, read through `Settings` and show the control in place. See `SettingsPageLayout`.
 
 1. **Does the engine read it?** Add a `SettingDeclaration` to `SettingDeclarationRegistry::engineSettings()`. For “Processes at once”, `ProcessQueue` reads `LIMIT` through `Settings::numberOf`.
@@ -543,6 +565,8 @@ A screen piece is one component that draws something the reader looks at or uses
 | An empty list: a title and a text | `EmptyState` | `resources/js/components/feedback/EmptyState.vue` | One piece |
 | A driver's logo | `DriverIcon` | `resources/js/components/icon/DriverIcon.vue` | One piece |
 | A person's picture or initials | `ActorAvatar` | `resources/js/components/icon/ActorAvatar.vue` | One piece |
+| Everything a settings page is made of: heading, section, item, fact, content, empty, loading | `SettingsBand` and the pieces on it | `resources/js/components/settings` | One set; section 12 says which is for what |
+| One field with the button that sends it, in one frame | `FieldWithButton` | `resources/js/components/form/FieldWithButton.vue` | One piece |
 | Confirming a delete | `DeleteDialog` | `resources/js/components/deletion/DeleteDialog.vue` | One piece |
 
 **Vue rules for every piece**

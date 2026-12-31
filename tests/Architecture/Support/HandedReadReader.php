@@ -83,7 +83,9 @@ final class HandedReadReader
             return null;
         }
 
-        foreach (NodeIndex::find($method->stmts ?? [], self::isCall(...)) as $call) {
+        $calls = NodeIndex::findOfTypes($method->stmts ?? [], [MethodCall::class, StaticCall::class], self::isCall(...));
+
+        foreach ($calls as $call) {
             $name = $call instanceof MethodCall || $call instanceof StaticCall ? self::nameOf($call) : '';
             $isModelRead = $name !== '' && $name !== self::QUERY && $isModelMethod($read->model, $name);
             $receiver = $isModelRead ? self::receiverModelOf($call, $method, $reads) : '';
@@ -103,8 +105,9 @@ final class HandedReadReader
      */
     private static function isReadBeyondHanding(ClassMethod $method, HandedRead $read): bool
     {
-        $uses = NodeIndex::find(
+        $uses = NodeIndex::findOfTypes(
             $method->stmts ?? [],
+            [Variable::class],
             static fn (Node $node): bool => $node instanceof Variable && $node->name === $read->variable,
         );
 

@@ -30,6 +30,7 @@ final class ArtifactVersionResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<int>  $systemVersion
+     * @param  Option<bool>  $isInteractive
      * @param  Option<ArtifactResource>  $root
      */
     public function __construct(
@@ -42,6 +43,7 @@ final class ArtifactVersionResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $systemVersion,
+        public readonly Option $isInteractive,
         #[RelatedResourceOf(Artifact::class)]
         public readonly Option $root,
     ) {}

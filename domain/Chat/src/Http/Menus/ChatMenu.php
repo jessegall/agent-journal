@@ -17,12 +17,14 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Screens\Contracts\ChildCardRegistry;
 use App\Http\Screens\Data\ChildCardData;
 use Domain\Chat\Data\ChatActionsData;
+use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Layouts\ChatCard;
 use Domain\Chat\Http\Menus\Actions\SearchChatMenuActionData;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatPreferences;
+use Domain\Chat\Support\ChatTabReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -48,6 +50,7 @@ final readonly class ChatMenu implements LazyMenu
         private InboxesApi $inboxes,
         private ChatPolicy $policy,
         private ChildCardRegistry $cards,
+        private ChatTabReader $chatTabs,
         private Request $page,
     ) {}
 
@@ -72,7 +75,7 @@ final readonly class ChatMenu implements LazyMenu
         $preferences = Option::fromValue(ChatPreferences::ofChats($actor, [$chat->id])->get($chat->id));
         $isFavorite = $preferences->filter(static fn (ChatPreference $kept): bool => $kept->is_favorite)->isDefined();
         $isPinned = $preferences->filter(static fn (ChatPreference $kept): bool => $kept->isPinned())->isDefined();
-        $tabs = ChatActionsData::tabActionsOf($chat, $isPinned);
+        $tabs = ChatActionsData::tabActionsOf($chat, $isPinned, $this->tabIdsOf($actor, $chat));
         $open = $this->openingOf($chat);
         $cards = ChatCardActions::groupOf($this->cardsInMenuOf($chat));
 
@@ -99,6 +102,20 @@ final readonly class ChatMenu implements LazyMenu
             MenuGroupData::items('tab', $tabs),
             MenuGroupData::ofDelete($actions->delete),
         ], $actions->forms);
+    }
+
+    /**
+     * The chats of the viewer's tabs, in their order.
+     *
+     * @param  Actor  $actor
+     * @param  InboxContract  $chat
+     * @return list<string>
+     */
+    private function tabIdsOf(Actor $actor, InboxContract $chat): array
+    {
+        $tabs = $this->chatTabs->tabsOf($actor, $chat);
+
+        return array_map(static fn (ChatTabData $tab): string => $tab->key, $tabs);
     }
 
     /**

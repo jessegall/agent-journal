@@ -50,6 +50,7 @@ final class StandInHookProgram
             'isKnown' => false,
             'isReadOnly' => false,
             'changesFiles' => true,
+            'changesFilesInContainer' => true,
             'isSingleCommand' => false,
             'hasTokens' => false,
             'unfilledTokens' => [],

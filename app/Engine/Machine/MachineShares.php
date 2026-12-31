@@ -429,7 +429,9 @@ final readonly class MachineShares
      */
     private static function ownComputerBytes(int $totalBytes): int
     {
-        return max(self::OWN_COMPUTER_BYTE_MINIMUM, self::wholeSteps((int) ($totalBytes * self::OWN_COMPUTER_PART_LIMIT)));
+        $share = (int) ($totalBytes * self::OWN_COMPUTER_PART_LIMIT);
+
+        return max(self::OWN_COMPUTER_BYTE_MINIMUM, self::wholeSteps($share));
     }
 
     /**

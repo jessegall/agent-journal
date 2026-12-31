@@ -58,7 +58,7 @@ final class SettingsPage extends SettingGroupPageLayout
     #[Override]
     protected function openSection(): SettingGroupData
     {
-        return $this->sectionOf(SettingGroup::System);
+        return $this->sectionOf(SettingGroup::System)->withSettingsLabel();
     }
 
     /**

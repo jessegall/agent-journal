@@ -11,13 +11,15 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Plugins\Contracts\LinkedFolderShell;
-use Domain\Plugins\Dto\LinkedFolderScript;
+use Domain\Plugins\Dto\FolderSend;
 use Domain\Plugins\Dto\PendingCopy;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Exceptions\PluginRefused;
+use Domain\Plugins\Jobs\LookForCopy;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -40,6 +42,7 @@ final readonly class CopyRequester
         private Filesystem $files,
         private UrlGenerator $urls,
         private CopyRequests $requests,
+        private Dispatcher $jobs,
     ) {}
 
     /**
@@ -53,15 +56,21 @@ final readonly class CopyRequester
         foreach ($folder as $path) {
             $scan = self::newestScanOf($plugin);
             $processId = strtolower((string) Str::ulid());
-            $key = Str::random(self::KEY_LENGTH);
-            $text = $this->scriptFor($plugin, $scan, $path, $processId, $key);
-            $script = new LinkedFolderScript($processId, $text, $key);
+            $send = new FolderSend($processId, Str::random(self::KEY_LENGTH), $path);
+            $script = $send->scriptOf($this->scriptFor($plugin, $scan, $send));
 
             $this->requests->keep($processId, $call->over((string) $scan->snapshot_folder));
 
             $shells = $this->journal->extensions()->implementing(LinkedFolderShell::class)->make();
 
-            if (array_any($shells, static fn (LinkedFolderShell $shell): bool => $shell->runFor($call->actorId, $script))) {
+            $isTaken = array_any(
+                $shells,
+                static fn (LinkedFolderShell $shell): bool => $shell->runFor($call->actorId, $script),
+            );
+
+            if ($isTaken) {
+                $this->jobs->dispatch(LookForCopy::afterCall($processId));
+
                 return true;
             }
 
@@ -87,31 +96,17 @@ final readonly class CopyRequester
 
     /**
      * The text of the script that sends what differs in the folder from the scan: its values, then the script.
-     *
-     * @param  ProjectPlugin  $plugin
-     * @param  PluginCheckRun  $scan
-     * @param  string  $folder
-     * @param  string  $processId
-     * @param  string  $key
-     * @return string
      */
-    private function scriptFor(
-        ProjectPlugin $plugin,
-        PluginCheckRun $scan,
-        string $folder,
-        string $processId,
-        string $key,
-    ): string {
+    private function scriptFor(ProjectPlugin $plugin, PluginCheckRun $scan, FolderSend $send): string
+    {
         $route = [
             'plugin' => $plugin->plugin_id,
-            'copy' => $processId,
+            'copy' => $send->processId,
         ];
 
         $values = [
             'CHECK_PATH' => $this->urls->route('plugins.copies.files', $route, absolute: false),
-            'PROCESS' => $processId,
-            'KEY' => $key,
-            'FOLDER' => $folder,
+            ...$send->values(),
             'REACH' => RunReach::Project->value,
             'AGAINST' => (string) $scan->head,
             'DIRTY' => implode("\n", $scan->snapshot_dirty ?? []),

@@ -157,6 +157,7 @@ use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\FinishShellCall\FinishShellCallCommand;
 use App\Engine\Shell\Commands\FixProcessFiles\FixProcessFilesCommand;
+use App\Engine\Shell\Commands\HoldProcess\HoldProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
@@ -167,7 +168,9 @@ use App\Engine\Shell\Commands\RecordProcessWait\RecordProcessWaitCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\RecordSilentProcess\RecordSilentProcessCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
+use App\Engine\Shell\Commands\RestartProcess\RestartProcessCommand;
 use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
@@ -495,8 +498,11 @@ final class CoreClassRegistry
         StopIdleProcessCommand::class,
         StopProcessCommand::class,
         UpdateProcessCommand::class,
+        RecordSilentProcessCommand::class,
         RequestProcessReviewCommand::class,
         KeepProcessCommand::class,
+        HoldProcessCommand::class,
+        RestartProcessCommand::class,
         RecordProcessWaitCommand::class,
         RecordFailedStopCommand::class,
         RecordShellSegmentsCommand::class,

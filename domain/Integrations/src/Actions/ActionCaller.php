@@ -21,6 +21,7 @@ use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationChangeResource;
+use Domain\Integrations\Support\AgentServiceLimitReader;
 use Domain\Integrations\Support\ChatAccess;
 
 /**
@@ -37,6 +38,7 @@ final readonly class ActionCaller
         private CommandBus $commands,
         private CurrentInbox $inbox,
         private WaitingRequests $waiting,
+        private AgentServiceLimitReader $limits,
     ) {}
 
     /**
@@ -75,7 +77,7 @@ final readonly class ActionCaller
         $this->keepCall($offer, $actor, $output->callOutcome());
 
         try {
-            $this->offers->get($actor->actorId(), $reference);
+            $this->offeredNow($actor, $reference);
         } catch (ActionRefused $cancelled) {
             return ActionCallResult::ofRefusal($cancelled);
         }
@@ -97,11 +99,35 @@ final readonly class ActionCaller
     private function send(OfferedAction $offer, PreparedRequestData $request, Actor $actor): ActionOutputData
     {
         $permit = $this->access->permitToCall($offer);
-        $offered = $this->offers->get($actor->actorId(), $offer->reference(), ...);
+        $offered = fn (): OfferedAction => $this->offeredAtOnce($actor, $offer->reference());
 
         return $this->waiting
             ->run($this->sender->send($offer, $permit, $request, $offered, ...))
             ->getOrThrow(ActionRefused::busy());
+    }
+
+    /**
+     * The action as it is offered now, with the lists read again, as another request may have changed them.
+     */
+    private function offeredNow(Actor $actor, string $reference): OfferedAction
+    {
+        $this->limits->forget();
+
+        return $this->offers->get($actor->actorId(), $reference);
+    }
+
+    /**
+     * The action right before it is sent, refused when it now waits for approval.
+     */
+    private function offeredAtOnce(Actor $actor, string $reference): OfferedAction
+    {
+        $offered = $this->offeredNow($actor, $reference);
+
+        if ($offered->needsApproval) {
+            throw ActionRefused::unavailable();
+        }
+
+        return $offered;
     }
 
     /**

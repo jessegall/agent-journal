@@ -151,7 +151,7 @@ final class JournalCommandScreensTest extends EngineTestCase
             $walk->answer('> ', '99');
             $walk->waitFor(__('core.terminal_texts.menu.choose_number'));
             $walk->choose('Send files');
-            $walk->waitFor('Comparing your files');
+            $walk->waitFor('Comparing files');
 
             $this->assertSame(2, $walk->countOf('1. Send files'));
         } finally {
@@ -214,7 +214,7 @@ final class JournalCommandScreensTest extends EngineTestCase
             $walk->choose('Send files');
             $walk->waitFor('[x] README');
             $walk->choose(trans_choice('terminals.menus.transfer.move.send', 1));
-            $walk->choose('Send my files');
+            $walk->choose('Send files');
             $walk->waitFor(__('terminals.menus.transfer.completed.title'));
         } finally {
             $walk->close();

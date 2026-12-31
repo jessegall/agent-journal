@@ -15,6 +15,8 @@ use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Data\UpdateAutomationData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
+use Override;
 
 /**
  * Changes what an automation is called, when it runs and what it does.
@@ -23,7 +25,8 @@ use Domain\Automation\Resources\AutomationResource;
  */
 #[PageCommand]
 #[Policy(Automation::class, Authorize::Update)]
-final readonly class UpdateAutomationCommand extends AutomationCommand implements AuthenticatedCommand, ChangesAutomation
+final readonly class UpdateAutomationCommand extends AutomationCommand
+    implements AuthenticatedCommand, ChangesAutomation, StartsOutsideDispatch
 {
     use HasAuthenticatedActor;
 
@@ -32,4 +35,13 @@ final readonly class UpdateAutomationCommand extends AutomationCommand implement
         public string $automationId,
         public UpdateAutomationData $data,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startsOutsideDispatch(): bool
+    {
+        return true;
+    }
 }

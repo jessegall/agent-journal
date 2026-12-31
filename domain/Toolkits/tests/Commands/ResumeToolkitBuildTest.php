@@ -7,10 +7,12 @@ namespace Domain\Toolkits\Tests\Commands;
 use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -21,6 +23,7 @@ use Tests\Support\EngineTestCase;
 final class ResumeToolkitBuildTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
+    use SeedsToolkitImages;
     use WorksToolkitAttempts;
 
     private ToolkitBuild $build;
@@ -78,6 +81,23 @@ final class ResumeToolkitBuildTest extends EngineTestCase
         $this->leaveHalfway('secret-3');
 
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Queued));
+    }
+
+    public function test_an_image_whose_build_was_cut_off_twice_says_why_it_failed(): void
+    {
+        $image = $this->createImage('Search', ['search']);
+
+        $this->buildImage($image);
+
+        $this->leaveHalfway('secret-1');
+        $this->assertTrue($this->storedImage($image)->status->is(ImageStatus::Building));
+
+        $this->leaveHalfway('secret-2');
+
+        $stored = $this->storedImage($image);
+
+        $this->assertTrue($stored->status->is(ImageStatus::Failed));
+        $this->assertSame(__('toolkits.build.cut_off'), $stored->failedBuild()->get()->problemText());
     }
 
     public function test_what_the_lost_worker_still_reports_changes_nothing(): void

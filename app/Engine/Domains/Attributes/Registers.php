@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Attributes;
 
 use App\Engine\Bus\Command;
+use App\Engine\Dispatching\JournalWorker;
 use App\Engine\Domains\DomainModel;
 use App\Engine\States\ActorState;
 use Attribute;
@@ -24,6 +25,7 @@ final readonly class Registers
      * @param  list<class-string>  $pages  the pages and the child screens it adds to other pages
      * @param  list<class-string>  $extensions  the classes it adds to the parts of others, whatever their interface
      * @param  list<class-string>  $disables  what it takes out of the journal while it runs: a domain, with those that require it, or one page, tool, listener or extension of another
+     * @param  list<class-string<JournalWorker>>  $dispatchers  each told by the engine when work waits for it
      */
     public function __construct(
         public array $models = [],
@@ -33,5 +35,6 @@ final readonly class Registers
         public array $pages = [],
         public array $extensions = [],
         public array $disables = [],
+        public array $dispatchers = [],
     ) {}
 }

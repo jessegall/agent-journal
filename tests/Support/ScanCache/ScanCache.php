@@ -9,7 +9,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
 use Composer\Autoload\ClassLoader;
-use Illuminate\Contracts\Cache\Lock;
+use PhpParser\Node;
+use Tests\Support\ScanCache\Exceptions\RuleDoesTooMuchWork;
 
 /**
  * The file walker of the architecture scans: each file is read once, fingerprinted by its content, and its facts are
@@ -32,6 +33,17 @@ final class ScanCache
      * Of how many files a scan's stored facts are read together.
      */
     private const int FILES_PER_READ = 4000;
+
+    /**
+     * The most nodes a rule may be handed or judge for each node of a file: enough to look at the whole file once and at
+     * parts of it again.
+     */
+    private const int MOST_NODES_EACH = 2;
+
+    /**
+     * The nodes any rule may be handed for a file, however small the file is.
+     */
+    private const int FREE_NODES = 500;
 
     /**
      * The most seconds a worker holds, or waits for, the judging of one batch.
@@ -74,11 +86,18 @@ final class ScanCache
     private static array $fingerprints = [];
 
     /**
-     * The locks this process holds while it makes the facts of a file, by the file's fingerprint.
+     * The fingerprints of the files this process holds the lock of while it makes their facts.
      *
-     * @var array<string, Lock>
+     * @var array<string, true>
      */
     private static array $heldFiles = [];
+
+    /**
+     * The facts made and not stored yet, by scan identity and then by the file's checkout path.
+     *
+     * @var array<string, array<string, array{string, list<mixed>}>>
+     */
+    private static array $pending = [];
 
     /**
      * Lets go of what this process remembers of the scans' code and the files it read; the facts stay in the fact
@@ -370,14 +389,14 @@ final class ScanCache
     }
 
     /**
-     * Fills each scan's findings of a batch of files: every key is looked up at once, and the scans whose facts were
-     * missing judge their file and write their facts back at once.
+     * Fills each scan's findings of a batch of files: every key is looked up at once, and the files whose facts are
+     * missing are locked, judged and stored together.
      *
      * @param  list<array<string, list<mixed>>>  $byScan
      * @param  list<FileScan<mixed>>  $scans
      * @param  list<string>  $identities
      * @param  array<string, list<int>>  $batch  each file's scans, by their place in the list of scans
-     * @param  bool  $isWaiting  whether to wait for a worker judging the same batch, rather than pass the batch over
+     * @param  bool  $isWaiting  whether to wait for a worker judging the same files, rather than pass the batch over
      *
      * @param-out list<array<string, list<mixed>>> $byScan
      *
@@ -390,6 +409,9 @@ final class ScanCache
         array $batch,
         bool $isWaiting,
     ): bool {
+        // A walk inside a rule's collect reads what the walk around it has made.
+        self::storePending();
+
         $codes = [];
         $fingerprints = [];
         $checkoutPaths = [];
@@ -416,108 +438,165 @@ final class ScanCache
 
         WalkTimer::add('fact cache reads', $factRead);
 
-        $missing = self::missingOf($cached);
-
-        if ($missing === []) {
+        if (self::missingOf($cached) === []) {
             self::fillFrom($byScan, $identities, $batch, $checkoutPaths, $cached);
 
             return true;
         }
 
-        $waiting = [];
+        $unmade = [];
 
         foreach ($batch as $path => $indexes) {
-            if (! self::isMissingIn($cached, $identities, $indexes, $checkoutPaths[$path])) {
+            if (self::isMissingIn($cached, $identities, $indexes, $checkoutPaths[$path])) {
+                $unmade[self::fileFingerprintOf($path, $codes[$path])] = $path;
+            } else {
                 self::fillFile($byScan, $identities, $indexes, $path, $checkoutPaths[$path], $cached);
-
-                continue;
-            }
-
-            $fileFingerprint = self::fileFingerprintOf($path, $codes[$path]);
-
-            // A rule reading facts of the file this process already makes them for goes on under the lock it holds.
-            if (isset(self::$heldFiles[$fileFingerprint])) {
-                self::makeFile(
-                    $byScan,
-                    $scans,
-                    $identities,
-                    $indexes,
-                    $path,
-                    $codes[$path],
-                    $checkoutPaths[$path],
-                    $fingerprints,
-                    $cached,
-                );
-
-                continue;
-            }
-
-            // One worker of a checkout makes a file's facts at a time: the first takes the file's lock, the others wait
-            // for its result.
-            $lock = FactCache::lock('scan-file:'.$fileFingerprint, self::BATCH_LOCK_SECONDS);
-
-            if (! $lock->get()) {
-                $waiting[$path] = $lock;
-
-                continue;
-            }
-
-            self::holdFile($fileFingerprint, $lock);
-
-            try {
-                self::makeFile(
-                    $byScan,
-                    $scans,
-                    $identities,
-                    $indexes,
-                    $path,
-                    $codes[$path],
-                    $checkoutPaths[$path],
-                    $fingerprints,
-                    $cached,
-                );
-            } finally {
-                unset(self::$heldFiles[$fileFingerprint]);
-
-                $lock->release();
             }
         }
 
-        if ($waiting !== [] && ! $isWaiting) {
-            return false;
-        }
+        // One worker of a checkout makes a file's facts at a time: it takes the files' locks, the others wait for
+        // what it stores.
+        while ($unmade !== []) {
+            $held = array_intersect_key($unmade, self::$heldFiles);
+            $free = array_keys(array_diff_key($unmade, self::$heldFiles));
+            $taken = FactCache::takeLocks(array_map(self::lockNameOf(...), $free), self::BATCH_LOCK_SECONDS);
+            $takenFiles = array_values(array_intersect_key($free, $taken));
+            $making = $held + array_intersect_key($unmade, array_flip($takenFiles));
 
-        foreach ($waiting as $path => $lock) {
-            $lock->block(self::BATCH_LOCK_SECONDS);
+            if ($making !== []) {
+                self::makeHolding(
+                    $byScan,
+                    $scans,
+                    $identities,
+                    $batch,
+                    $making,
+                    $takenFiles,
+                    $codes,
+                    $checkoutPaths,
+                    $fingerprints,
+                );
+            }
 
-            $stored = FactCache::many($fingerprints);
+            $unmade = array_diff_key($unmade, $making);
 
-            self::makeFile(
-                $byScan,
-                $scans,
-                $identities,
-                $batch[$path],
-                $path,
-                $codes[$path],
-                $checkoutPaths[$path],
-                $fingerprints,
-                $stored,
-            );
+            if ($unmade === []) {
+                break;
+            }
 
-            $lock->release();
+            if (! $isWaiting) {
+                return false;
+            }
+
+            // A walk inside a rule's collect holds locks, and waiting with them could wait for a worker that waits
+            // for this one: it makes these files too.
+            if (self::$heldFiles !== []) {
+                self::makeHolding(
+                    $byScan,
+                    $scans,
+                    $identities,
+                    $batch,
+                    $unmade,
+                    [],
+                    $codes,
+                    $checkoutPaths,
+                    $fingerprints,
+                );
+
+                break;
+            }
+
+            self::waitFor((string) array_key_first($unmade));
         }
 
         return true;
     }
 
     /**
-     * Holds the file's lock, which a process that crashes lets go as it ends, so the next run never waits for it.
+     * Makes and stores the facts of these files under the locks taken for them, and lets those locks go.
+     *
+     * @param  list<array<string, list<mixed>>>  $byScan
+     * @param  list<FileScan<mixed>>  $scans
+     * @param  list<string>  $identities
+     * @param  array<string, list<int>>  $batch
+     * @param  array<string, string>  $making  the path of each file to make, by its fingerprint
+     * @param  list<string>  $taken  the fingerprints of the files whose locks were just taken
+     * @param  array<string, string>  $codes
+     * @param  array<string, string>  $checkoutPaths
+     * @param  array<string, array<string, string>>  $fingerprints
+     *
+     * @param-out list<array<string, list<mixed>>> $byScan
      */
-    private static function holdFile(string $fileFingerprint, Lock $lock): void
+    private static function makeHolding(
+        array &$byScan,
+        array $scans,
+        array $identities,
+        array $batch,
+        array $making,
+        array $taken,
+        array $codes,
+        array $checkoutPaths,
+        array $fingerprints,
+    ): void {
+        self::holdFiles($taken);
+
+        try {
+            $wanted = array_fill_keys(array_intersect_key($checkoutPaths, array_flip($making)), true);
+            $ofScans = array_map(
+                static fn (array $ofScan): array => array_intersect_key($ofScan, $wanted),
+                $fingerprints,
+            );
+
+            // Another worker may have stored some of them since they were looked up.
+            $stored = FactCache::many(array_filter($ofScans));
+
+            foreach ($making as $path) {
+                self::makeFile(
+                    $byScan,
+                    $scans,
+                    $identities,
+                    $batch[$path],
+                    $path,
+                    $codes[$path],
+                    $checkoutPaths[$path],
+                    $fingerprints,
+                    $stored,
+                );
+            }
+        } finally {
+            self::storePending();
+            self::letGo($taken);
+        }
+    }
+
+    /**
+     * Waits until the worker that holds the file's lock lets it go.
+     */
+    private static function waitFor(string $fileFingerprint): void
+    {
+        $lock = FactCache::lock(self::lockNameOf($fileFingerprint), self::BATCH_LOCK_SECONDS);
+
+        $lock->block(self::BATCH_LOCK_SECONDS);
+        $lock->release();
+    }
+
+    /**
+     * The name of the lock of a file.
+     */
+    private static function lockNameOf(string $fileFingerprint): string
+    {
+        return 'scan-file:'.$fileFingerprint;
+    }
+
+    /**
+     * Holds the files' locks, which a process that crashes lets go as it ends, so the next run never waits for them.
+     *
+     * @param  list<string>  $fileFingerprints
+     */
+    private static function holdFiles(array $fileFingerprints): void
     {
         static $isRegistered = false;
 
-        self::$heldFiles[$fileFingerprint] = $lock;
+        self::$heldFiles += array_fill_keys($fileFingerprints, true);
 
         if ($isRegistered) {
             return;
@@ -526,10 +605,36 @@ final class ScanCache
         $isRegistered = true;
 
         register_shutdown_function(static function (): void {
-            foreach (self::$heldFiles as $held) {
-                $held->release();
-            }
+            self::letGo(array_keys(self::$heldFiles));
         });
+    }
+
+    /**
+     * @param  list<string>  $fileFingerprints
+     */
+    private static function letGo(array $fileFingerprints): void
+    {
+        FactCache::releaseLocks(array_map(self::lockNameOf(...), $fileFingerprints));
+
+        self::$heldFiles = array_diff_key(self::$heldFiles, array_flip($fileFingerprints));
+    }
+
+    /**
+     * Stores the facts made since the last time, all in one request.
+     */
+    private static function storePending(): void
+    {
+        if (self::$pending === []) {
+            return;
+        }
+
+        $made = self::$pending;
+        self::$pending = [];
+        $factWrite = microtime(true);
+
+        FactCache::putMany($made);
+
+        WalkTimer::add('fact cache writes', $factWrite);
     }
 
     /**
@@ -583,8 +688,8 @@ final class ScanCache
     }
 
     /**
-     * Makes and stores the facts one file is missing, parsing it only when a scan has none stored, and fills the rest
-     * from what is stored.
+     * Makes the facts one file is missing, to be stored with the rest of its batch, parsing it only when a scan has
+     * none stored, and fills the rest from what is stored.
      *
      * @param  list<array<string, list<mixed>>>  $byScan
      * @param  list<FileScan<mixed>>  $scans
@@ -610,7 +715,6 @@ final class ScanCache
         array $cached,
     ): void {
         $file = null;
-        $made = [];
 
         foreach ($indexes as $index) {
             $identity = $identities[$index];
@@ -619,22 +723,39 @@ final class ScanCache
             if (! is_array($facts)) {
                 $file ??= self::parsedFile($path, $code);
                 $collected = microtime(true);
+                $shared = WalkTimer::sharedSeconds();
+                $handed = NodeIndex::handed();
                 $facts = $scans[$index]->collect($file);
 
-                WalkTimer::add('collect '.$scans[$index]::class, $collected);
+                self::assertModestWork($scans[$index], $file, NodeIndex::handed() - $handed);
 
-                $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
+                // The tree and its index count apart, not to the rule that happened to ask first.
+                WalkTimer::add('collect '.$scans[$index]::class, $collected + WalkTimer::sharedSeconds() - $shared);
+
+                self::$pending[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
             }
 
             $byScan[$index][$path] = $facts;
         }
+    }
 
-        if ($made !== []) {
-            $factWrite = microtime(true);
+    /**
+     * Refuses a rule that looks at far more nodes than the file it judges has, such as one that walks the whole tree
+     * again for each of its parts.
+     *
+     * @param  FileScan<mixed>  $scan
+     */
+    private static function assertModestWork(FileScan $scan, ParsedFile $file, int $handed): void
+    {
+        // The size of a file's tree is asked only of one that could be too much.
+        if ($handed <= self::FREE_NODES) {
+            return;
+        }
 
-            FactCache::putMany($made);
+        $size = NodeIndex::uncounted(static fn (): int => count(NodeIndex::findInstanceOf($file->statements, Node::class)));
 
-            WalkTimer::add('fact cache writes', $factWrite);
+        if ($handed > self::FREE_NODES + self::MOST_NODES_EACH * $size) {
+            throw RuleDoesTooMuchWork::on($scan::class, $file->path, $handed, $size);
         }
     }
 

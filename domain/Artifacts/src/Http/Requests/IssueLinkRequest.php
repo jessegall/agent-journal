@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Http\Requests;
 
+use App\Engine\Options\Option;
+use Closure;
 use Domain\Artifacts\Dto\LinkIssue;
 use Domain\Artifacts\Enums\LinkLifetime;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Override;
+use SensitiveParameter;
 
 /**
  * What a person approves when they ask for a link.
@@ -20,7 +23,7 @@ final class IssueLinkRequest extends ArtifactRequest
     private const string DIGEST = 'regex:/^[0-9a-f]{64}$/D';
 
     /**
-     * @return array<string, list<string|Enum>>
+     * @return array<string, list<string|Enum|Closure>>
      */
     #[Override]
     public function rules(): array
@@ -32,7 +35,19 @@ final class IssueLinkRequest extends ArtifactRequest
             'lifetime' => ['required', 'integer', Rule::enum(LinkLifetime::class)],
             'generation' => ['required', 'integer', 'min:0'],
             'operationId' => ['required', 'uuid'],
+            'passwordDigest' => ['sometimes', 'string', self::DIGEST],
+            'secret' => ['sometimes', 'string', 'regex:/^[A-Za-z0-9_-]{43}$/D', $this->matchesDigest(...)],
         ];
+    }
+
+    /**
+     * Refuses a secret that is not the one the digest was made of.
+     */
+    private function matchesDigest(string $attribute, #[SensitiveParameter] string $secret, Closure $fail): void
+    {
+        if (! hash_equals($this->string('secretDigest')->toString(), hash('sha256', $secret))) {
+            $fail(__('artifacts.link.refused.review_again'));
+        }
     }
 
     /**
@@ -47,6 +62,8 @@ final class IssueLinkRequest extends ArtifactRequest
             LinkLifetime::from($this->integer('lifetime')),
             $this->integer('generation'),
             $this->string('operationId')->lower()->toString(),
+            Option::fromValue($this->validated('passwordDigest')),
+            Option::fromValue($this->validated('secret')),
         );
     }
 }

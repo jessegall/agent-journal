@@ -3,6 +3,7 @@ import { noteStaleNames, CAUSE_HEADER } from "@shared/automaticRequests";
 import { shownToasts } from "@shared/toasts";
 import { MissingReloadMiddleware } from "./missingPages";
 import { useRouterMiddleware } from "./routerMiddleware";
+import { translate } from "@shared/translate";
 
 const { on, visit: goTo } = vi.hoisted(() => ({ on: vi.fn(), visit: vi.fn() }));
 vi.mock("@inertiajs/vue3", () => ({ router: { on, visit: goTo }, http: { onRequest: vi.fn() } }));
@@ -44,7 +45,7 @@ describe("MissingReloadMiddleware", () => {
         raise("httpException", { response: gone });
 
         expect(goTo).not.toHaveBeenCalled();
-        expect(shownToasts.value.map(({ text }) => text)).toEqual(["Deleted · Your text is still here"]);
+        expect(shownToasts.value.map(({ text }) => text)).toEqual([translate("core.frontend.missing_pages.deleted")]);
     });
 
     it("leaves the way to an action that runs, such as Delete", () => {

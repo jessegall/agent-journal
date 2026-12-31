@@ -5,7 +5,7 @@
         {
             "type": "header",
             "title": "Which domain?",
-            "line": "Point the domain at this server, now or later. The journal picks it up.",
+            "line": "Point the domain to this server, now or later.",
             "isDone": false
         },
         {
@@ -233,5 +233,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

@@ -29,13 +29,7 @@ final readonly class ExtensionDataReader
     #[KeyedByName('the id of the extension')]
     public function relationsOf(iterable $extensions): array
     {
-        $owners = [];
-
-        foreach ($extensions as $extension) {
-            foreach ($extension->plainTableNames() as $name) {
-                $owners[$name] = $extension->id;
-            }
-        }
+        $owners = Extension::ownersOfTables($extensions);
 
         if ($owners === []) {
             return [];

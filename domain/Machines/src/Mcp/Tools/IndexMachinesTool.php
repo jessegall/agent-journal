@@ -31,7 +31,7 @@ final class IndexMachinesTool extends IndexTool
     protected bool $isNumbered = false;
 
     /**
-     * Whether the connection service was heard lately, read once for the list.
+     * Whether the connection service was in contact lately, read once for the list.
      */
     private bool $isServiceHeard = false;
 
@@ -42,6 +42,9 @@ final class IndexMachinesTool extends IndexTool
         private readonly MachineRoomLoader $rooms,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function query(Request $request): Builder
     {
@@ -51,12 +54,16 @@ final class IndexMachinesTool extends IndexTool
         $this->access->require($actor, $ownerId);
 
         $heard = MachineKeys::kept()->filter(static fn (MachineKeys $keys): bool => $keys->isServiceHeard());
+
         $this->isServiceHeard = $heard->isDefined();
 
         return Machine::query()->forActorId($ownerId)->known()->orderBy('name')->orderBy('id')
             ->afterQuery($this->rooms->load(...));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function itemOf(Model $record): array
     {
@@ -75,6 +82,7 @@ final class IndexMachinesTool extends IndexTool
     /**
      * Whether it may run processes and is connected for that; nothing for a machine without that right.
      *
+     * @param  Machine  $machine
      * @return array{runsProcesses?: array{isOnline: bool}}
      */
     private function processesOf(Machine $machine): array
@@ -83,11 +91,20 @@ final class IndexMachinesTool extends IndexTool
             return [];
         }
 
-        $isOnline = $this->isServiceHeard && $machine->isConnectedToService();
-
-        return ['runsProcesses' => ['isOnline' => $isOnline]];
+        return ['runsProcesses' => ['isOnline' => $this->isOnline($machine)]];
     }
 
+    /**
+     * Whether the machine is connected to the connection service, as far as the service was in contact.
+     */
+    private function isOnline(Machine $machine): bool
+    {
+        return $this->isServiceHeard && $machine->isConnectedToService();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function filterType(): string
     {

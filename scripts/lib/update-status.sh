@@ -11,12 +11,22 @@ read_status_value() {
 # start, target commit and finish are written only when given, and further lines, such as an extension's, follow them:
 #   write_status <folder> <installed> <newest> <running> <result> [step] [started] [target] [finished] [lines]
 write_status() {
+    local updated=
+    [ "${11:-}" != yes ] || updated=${9:-}
+    if [ -z "$updated" ]; then
+        updated=$(read_status_value "$1" updated)
+    fi
+    if [ -z "$updated" ] && [ "$(read_status_value "$1" result)" = updated ] &&
+        [ -z "$(read_status_value "$1" change)" ]; then
+        updated=$(read_status_value "$1" finished)
+    fi
     {
         printf 'installed=%s\nnewest=%s\nrunning=%s\nresult=%s\n' "$2" "$3" "$4" "$5"
         print_value step "${6:-}"
         print_value started "${7:-}"
         print_value target "${8:-}"
         print_value finished "${9:-}"
+        print_value updated "$updated"
         [ -z "${10:-}" ] || printf '%s\n' "${10}"
         # A running update writes this every second; a heartbeat that stopped means the updater did.
         print_value beat "$(date +%s)"

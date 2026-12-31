@@ -64,6 +64,8 @@ services:
     player:
         <<: *app
         profiles: [playback]
+        # It asks the hooks program how a command reads.
+        networks: *with-hooks
         restart: "no"
         cpu_shares: 1024
         healthcheck: { disable: true }

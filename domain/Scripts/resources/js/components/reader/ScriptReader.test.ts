@@ -5,6 +5,7 @@ import { shell } from "@shared/testing/shellTesting";
 import { draftFor, keepDraft } from "../../scriptDrafts";
 import { EditorView } from "@codemirror/view";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
+import { translate } from "@shared/translate";
 
 const posts: string[] = [];
 const sent: unknown[] = [];
@@ -161,7 +162,7 @@ it("edits the script, shows the check, and saves the text that is seen", async (
     typed?.dispatch({ changes: { from: source.length, insert: "\n" } });
     await flushPromises();
 
-    expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
+    expect(view.get("[data-script-status]").text()).toBe(translate("scripts.frontend.reader.not_saved_yet"));
     await view.get("[data-script-save]").trigger("click");
 
     expect(posts.at(-1)).toBe("/scripts/s1");
@@ -277,7 +278,7 @@ it("takes over what someone else wrote, says which line changed, and puts the ol
     await view.get("[data-script-undo]").trigger("click");
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("Read the diff.");
     expect(view.find("[data-script-taken]").exists()).toBe(false);
-    expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
+    expect(view.get("[data-script-status]").text()).toBe(translate("scripts.frontend.reader.not_saved_yet"));
     view.unmount();
 });
 
@@ -386,7 +387,7 @@ it("keeps the text typed after a save was sent and saves it against the saved ve
 
     expect(content(view)).toContain("later");
     expect(view.find("[data-script-offered]").exists()).toBe(false);
-    expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
+    expect(view.get("[data-script-status]").text()).toBe(translate("scripts.frontend.reader.not_saved_yet"));
 
     holdUpdates = false;
     await view.get("[data-script-save]").trigger("click");

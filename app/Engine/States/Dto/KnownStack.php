@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Dto;
 
+use App\Engine\Options\Option;
 use App\Engine\States\Models\ActorFrame;
+use Closure;
+use Generator;
 
 /**
  * An actor's known frames, with how many frames of any domain came from each and where the next one goes, read
@@ -22,6 +25,34 @@ final readonly class KnownStack
         public array $childCounts,
         public FramePosition $positionOnTop,
     ) {}
+
+    /**
+     * The finished states of the frames no other frame came from, by their frame and top first. A frame counts as gone
+     * once it is given, so its parent can follow.
+     *
+     * @template TState
+     *
+     * @param  Closure(ActorFrame): Option<TState>  $finishedStateOf
+     * @return Generator<ActorFrame, TState>
+     */
+    public function finishedLeaves(Closure $finishedStateOf): Generator
+    {
+        $childCounts = $this->childCounts;
+
+        foreach ($this->frames as $frame) {
+            if ($childCounts[$frame->id] !== 0) {
+                continue;
+            }
+
+            foreach ($finishedStateOf($frame) as $state) {
+                yield $frame => $state;
+
+                foreach ($frame->parent_id as $parentId) {
+                    $childCounts[$parentId]--;
+                }
+            }
+        }
+    }
 
     /**
      * The known frames of the type, in the same order.

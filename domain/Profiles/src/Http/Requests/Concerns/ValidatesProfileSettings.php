@@ -64,7 +64,7 @@ trait ValidatesProfileSettings
         $images = $this->makeApi(ToolkitsApi::class);
 
         if (is_string($value) && ! $images->exists(ImageFilters::all()->only($value))) {
-            $fail(__('core.policy.unavailable'));
+            $fail(__('core.policy.choice_gone'));
         }
     }
 

@@ -31,6 +31,12 @@ final class ModelDocumentsCommand extends ModelsCommand
     {
         $this->hasFailed = false;
 
+        if ($this->callSilently('migrate:status', ['--pending' => '1']) !== self::SUCCESS) {
+            $this->error('The database lacks migrations, so their columns would be written as unknown. Migrate it first.');
+
+            return self::FAILURE;
+        }
+
         parent::handle();
 
         if ($this->hasFailed) {

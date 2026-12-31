@@ -9,6 +9,11 @@ return [
 
     // ----------[ Copy ]----------
 
+    'copy.failed' => 'The tool failed before it gave an answer. Call it again. If it fails again, tell your user that the system log says why.',
+    'copy.not_sent' => 'Your machine could not send your copy, so the tool did not run. Call it again. If it fails again, run a check of the plugin first.',
+    'copy.not_started' => 'Your machine did not start sending your copy, so the tool did not run. Call it again. If it fails again, tell your user that this machine takes no work.',
+    'copy.nothing_printed' => 'The tool ran on your copy and printed nothing.',
+    'copy.too_large' => 'What changed in your copy is too large to send, so the tool did not run. Run a check of the plugin, then call the tool again.',
     'copy.unreadable' => 'Your copy could not be read, so the tool did not run. Call it again. If it fails again, run a check of the plugin first.',
 
     // ----------[ Findings ]----------
@@ -26,6 +31,7 @@ return [
     'proposal.approved' => 'Your user approved :plugin. It is on in the project from your next turn on.',
     'proposal.approved_without_project' => 'Your user approved :plugin. You work in no project, so it is on nowhere yet: your user switches it on for a project.',
     'proposal.failed' => 'The plugin at :plugin could not be loaded: :reason. Check its address and version, and propose it again when that is wrong.',
+    'proposal.replaced' => 'Your proposal for :plugin is closed: the project already uses version :version. Nothing to do.',
     'proposal.refused' => 'Your user refused :plugin. Go on without it, and do not propose it again unless your user wants it.',
 
     // ----------[ Review ]----------

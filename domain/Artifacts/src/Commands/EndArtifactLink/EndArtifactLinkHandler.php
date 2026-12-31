@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use Domain\Artifacts\Data\ArtifactLinkEndData;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Exceptions\LinkRefused;
+use Domain\Artifacts\Jobs\EraseLinkSecret;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLink;
@@ -29,7 +30,7 @@ final readonly class EndArtifactLinkHandler extends CommandHandler
      * @param  EndArtifactLinkCommand  $command
      * @param  Actor  $actor
      * @param  Artifact  $artifact
-     * @return Generator<mixed, RemoveReleaseFolder, mixed, ArtifactLinkEndData>
+     * @return Generator<mixed, RemoveReleaseFolder|EraseLinkSecret, mixed, ArtifactLinkEndData>
      */
     public function handle(EndArtifactLinkCommand $command, Actor $actor, Artifact $artifact): Generator
     {
@@ -48,6 +49,12 @@ final readonly class EndArtifactLinkHandler extends CommandHandler
             }
 
             yield new RemoveReleaseFolder($releaseId);
+        }
+
+        foreach ($shown->flatMap(static fn (ArtifactLink $link): Option => $link->secret_reference) as $reference) {
+            if ($ended) {
+                yield new EraseLinkSecret($artifact->id, $reference);
+            }
         }
 
         $now = ArtifactLink::findById($artifact->id);

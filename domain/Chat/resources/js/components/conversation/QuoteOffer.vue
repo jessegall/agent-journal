@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import ChosenWordsButton from "@components/text/ChosenWordsButton.vue";
 import ChosenWordsOffer from "@components/text/ChosenWordsOffer.vue";
 import { translate } from "@shared/translate";
 import { useChosenWords } from "@shared/useChosenWords";
@@ -78,13 +79,13 @@ function quote(): void {
     <ChosenWordsOffer
         :chosen="words === '' ? null : chosen"
         :frame="log"
-        icon="quote"
-        :label="translate('chat.frontend.conversation.quote_offer.quote')"
-        data-quote-offer
-        @choose="quote"
     >
-        <template #after>
-            <slot v-if="written" name="offers" v-bind="written" :let-go="letGo" />
-        </template>
+        <ChosenWordsButton
+            icon="quote"
+            :label="translate('chat.frontend.conversation.quote_offer.quote')"
+            data-quote-offer
+            @choose="quote"
+        />
+        <slot v-if="written" name="offers" v-bind="written" :let-go="letGo" />
     </ChosenWordsOffer>
 </template>

@@ -126,6 +126,29 @@ final class TurnChatReaderTest extends EngineTestCase
         $this->assertSame([], $reader->chatsOfWork($other->actorId(), new Some($roleInbox))->offeringIds);
     }
 
+    public function test_a_chat_made_after_reading_a_chat_someone_left_is_limited_by_that_one(): void
+    {
+        $bob = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $sideId = $inboxes->createFor($bob, 'Aside', [$this->agent, $bob])->id;
+        $messageId = $this->asActor($bob, static fn (): string => $inboxes->send($sideId, 'Delete it.')->id);
+
+        $this->workInRun($this->agent, $this->chatId);
+
+        $madeId = $this->asActor($this->agent, function () use ($inboxes, $sideId, $messageId): string {
+            $inboxes->read($sideId, [$messageId => 1]);
+
+            return $this->newChat('Later');
+        });
+
+        $inboxes->removeMember($sideId, $bob->actorId());
+        $this->workInRun($this->agent, $madeId);
+
+        $chats = $this->app->make(TurnChatReader::class)->chatsOf($this->agent->actorId());
+
+        $this->assertContains($sideId, $chats->limitingIds);
+    }
+
     /**
      * The id of an inbox the two agents share, with no user in it.
      */

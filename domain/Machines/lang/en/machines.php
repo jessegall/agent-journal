@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Address Required ]----------
 
-    'address_required' => 'Use an https address.',
+    'address_required' => 'Use an HTTPS address.',
 
     // ----------[ All ]----------
 
@@ -21,15 +21,15 @@ return [
 
     // ----------[ Browser Warned ]----------
 
-    'browser_warned' => 'Did your browser warn about this page? Copy the line on the machine of the journal.',
+    'browser_warned' => 'If your browser shows a security warning, copy the command on the machine that runs the journal.',
 
     // ----------[ Cannot Update ]----------
 
-    'cannot_update' => 'Cannot be updated · Connect it again',
+    'cannot_update' => 'Update failed · Connect again',
 
     // ----------[ Clock Wrong ]----------
 
-    'clock_wrong' => 'Clock is wrong',
+    'clock_wrong' => 'Clock out of sync',
 
     // ----------[ Command Path ]----------
 
@@ -41,7 +41,7 @@ return [
 
     // ----------[ Confirm Remove Off ]----------
 
-    'confirm_remove_off' => 'Remove this machine? It is off: run journal-machine remove there.',
+    'confirm_remove_off' => 'Remove this machine? It is offline, so also run journal-machine remove on it.',
 
     // ----------[ Confirm Stop ]----------
 
@@ -58,11 +58,11 @@ return [
 
     // ----------[ Duplicate ]----------
 
-    'duplicate' => 'Connected twice · Needs you',
+    'duplicate' => 'Duplicate connection · Needs you',
 
     // ----------[ Exists Accept ]----------
 
-    'exists_accept' => 'Connect again',
+    'exists_accept' => 'Replace connection',
 
     // ----------[ Exists Title ]----------
 
@@ -70,25 +70,25 @@ return [
 
     // ----------[ Failed ]----------
 
-    'failed' => 'Not connected',
+    'failed' => 'Couldn’t connect',
 
     // ----------[ Frontend ]----------
 
     'frontend.actions' => 'Machine actions',
     'frontend.allowed' => 'Allowed',
-    'frontend.compare' => 'Compare these words with the machine',
-    'frontend.empty' => 'No machines',
+    'frontend.compare' => 'Make sure these words match on the machine',
+    'frontend.empty' => 'No machines yet',
     'frontend.from' => 'From :address',
     'frontend.runs_processes' => 'Runs processes',
     'frontend.hosts_agents' => 'Hosts agents',
-    'frontend.no_answer' => 'No answer? Get a new command',
+    'frontend.no_answer' => 'Not connecting? Get a new command',
     'frontend.on' => 'On',
     'frontend.off' => 'Off',
     'frontend.since' => 'Since :time',
-    'frontend.status_advice' => 'Compare journal-machine status there before you get a new line',
-    'frontend.who' => 'You, your agents and owners of this journal can read and stop what runs here',
-    'frontend.here_name' => '“here” means beside the agent. Rename this machine.',
-    'frontend.limit' => 'Agents · :limit',
+    'frontend.status_advice' => 'Run journal-machine status on the machine before you get a new command',
+    'frontend.who' => 'You, your agents and journal owners can view and stop processes here',
+    'frontend.here_name' => 'The name “here” is reserved. Rename this machine.',
+    'frontend.limit' => 'Agent limit · :limit',
     'frontend.paste' => 'Paste in a terminal on the machine',
 
     // ----------[ Hosts Agents ]----------
@@ -101,7 +101,7 @@ return [
 
     // ----------[ Internet Description ]----------
 
-    'internet_description' => 'Machines can connect through the https address',
+    'internet_description' => 'Machines can connect through the HTTPS address',
 
     // ----------[ Internet Off ]----------
 
@@ -121,7 +121,7 @@ return [
 
     // ----------[ Keys Not Made ]----------
 
-    'keys_not_made' => 'Couldn’t make the keys · Try again',
+    'keys_not_made' => 'Couldn’t create the keys · Try again',
 
     // ----------[ Last Seen ]----------
 
@@ -141,7 +141,7 @@ return [
 
     // ----------[ Log Kept Description ]----------
 
-    'log_kept_description' => 'Lines kept for all machines together',
+    'log_kept_description' => 'Across all machines. Older lines are deleted.',
 
     // ----------[ Log Kept Unit ]----------
 
@@ -153,7 +153,7 @@ return [
 
     // ----------[ More Room ]----------
 
-    'more_room' => 'Asks for more · :places agents · :memory each · :disk disk',
+    'more_room' => 'Requests more · :places processes · :memory each · :disk disk',
 
     // ----------[ More Room Allow ]----------
 
@@ -181,7 +181,7 @@ return [
 
     // ----------[ Network Needs Docker ]----------
 
-    'network_needs_docker' => 'Closed · Needs OrbStack 2.3 or newer, or Docker Desktop. Opens by itself after the update',
+    'network_needs_docker' => 'Unavailable · Requires OrbStack 2.3 or later, or Docker Desktop',
 
     // ----------[ Network Off ]----------
 
@@ -189,11 +189,15 @@ return [
 
     // ----------[ Network Starting ]----------
 
-    'network_starting' => 'Network starting',
+    'network_starting' => 'Starting network…',
+
+    // ----------[ Nobody Works ]----------
+
+    'nobody_works' => 'Dedicated machine',
 
     // ----------[ Not Cleaned ]----------
 
-    'not_cleaned' => ':name · Not cleaned up · Run journal-machine remove there',
+    'not_cleaned' => ':name · Not cleaned up · Run journal-machine remove on the machine',
 
     // ----------[ No Door ]----------
 
@@ -201,11 +205,15 @@ return [
 
     // ----------[ Not Connected ]----------
 
-    'not_connected' => 'Is the command older than 5 minutes? Get a new one in the journal',
+    'not_connected' => 'Commands expire after 5 minutes. Get a new one in the journal',
 
     // ----------[ Offer ]----------
 
     'offer' => 'Connect machine',
+
+    // ----------[ Offer Host ]----------
+
+    'offer_host' => 'Connect agent host',
 
     // ----------[ Offline ]----------
 
@@ -217,24 +225,30 @@ return [
 
     // ----------[ Other Machine ]----------
 
-    'other_machine' => 'Not your machine',
+    'other_machine' => 'This machine belongs to another user',
 
     // ----------[ Own Machine ]----------
 
-    'own_machine' => 'This is my machine',
+    'own_machine' => 'Approve machine',
 
     // ----------[ Personal Places ]----------
 
-    'personal_places' => ':places of :approved · Personal machine',
+    'personal_places' => ':places of :approved processes',
 
     // ----------[ Places ]----------
 
-    'places' => ':places agents',
+    'places' => ':places processes',
+
+    // ----------[ Health ]----------
+
+    'health.program_download' => 'Download failed',
+    'health.program_files' => 'Checksum mismatch',
+    'health.program_seal' => 'Invalid signature',
 
     // ----------[ Program ]----------
 
-    'program.failed' => 'Couldn’t get the program',
-    'program.getting' => 'Getting the program',
+    'program.failed' => 'Download failed',
+    'program.getting' => 'Preparing command…',
 
     // ----------[ Remove ]----------
 
@@ -242,11 +256,11 @@ return [
 
     // ----------[ Request Changed ]----------
 
-    'request_changed' => 'Another machine asked · Get a new command',
+    'request_changed' => 'Command used by another machine · Get a new command',
 
     // ----------[ Required Tools ]----------
 
-    'required_tools' => 'Couldn’t download jq. Check the internet, then press Enter to try again:',
+    'required_tools' => 'Couldn’t download jq. Check your connection, then press Enter to try again:',
 
     // ----------[ Rename ]----------
 
@@ -258,7 +272,7 @@ return [
 
     // ----------[ Room Changed ]----------
 
-    'room_changed' => 'What it asks changed · Look again',
+    'room_changed' => 'Request changed · Review it again',
 
     // ----------[ Room Line ]----------
 
@@ -274,7 +288,7 @@ return [
 
     // ----------[ Script Changed ]----------
 
-    'script_changed' => 'The program doesn’t match',
+    'script_changed' => 'Checksum doesn’t match',
 
     // ----------[ Script Connected ]----------
 
@@ -294,15 +308,15 @@ return [
 
     // ----------[ Script Hint New ]----------
 
-    'script_hint_new' => 'Get a new command: in the journal, Settings, Machines, Connect machine',
+    'script_hint_new' => 'Get a new command in the journal: Settings, Machines, Connect machine',
 
     // ----------[ Script Hint Retry ]----------
 
-    'script_hint_retry' => 'Check the network of this machine',
+    'script_hint_retry' => 'Check your network connection',
 
     // ----------[ Script Jq ]----------
 
-    'script_jq' => 'These screens need jq. Getting it first.',
+    'script_jq' => 'Downloading jq for the setup.',
 
     // ----------[ Script Jq Missing ]----------
 
@@ -318,7 +332,7 @@ return [
 
     // ----------[ Script Memory ]----------
 
-    'script_memory' => 'Memory for each',
+    'script_memory' => 'Memory per process',
 
     // ----------[ Script Name ]----------
 
@@ -331,6 +345,10 @@ return [
     // ----------[ Script Places ]----------
 
     'script_places' => 'Processes at once',
+
+    // ----------[ Script Start Again ]----------
+
+    'script_start_again' => 'Start again',
 
     // ----------[ Script Starts At Login ]----------
 
@@ -378,7 +396,7 @@ return [
 
     // ----------[ Service Down ]----------
 
-    'service_down' => 'The connection service is down',
+    'service_down' => 'Machines can’t connect right now',
 
     // ----------[ Set Limit ]----------
 
@@ -386,11 +404,23 @@ return [
 
     // ----------[ Shared Chat ]----------
 
-    'shared_chat' => 'Only a chat with just you and your agents can start on this machine.',
+    'shared_chat' => 'Chats shared with others can’t start on this machine.',
+
+    // ----------[ Somebody Works ]----------
+
+    'somebody_works' => 'Personal machine',
 
     // ----------[ Stop ]----------
 
     'stop' => 'Remove',
+
+    // ----------[ Tests By Itself ]----------
+
+    'tests_by_itself' => 'All tests',
+
+    // ----------[ Tests Named Only ]----------
+
+    'tests_named_only' => 'Selected tests only',
 
     // ----------[ Title ]----------
 
@@ -398,15 +428,15 @@ return [
 
     // ----------[ Walls Administrator ]----------
 
-    'walls_administrator' => 'Docker mostly runs as administrator · In WSL a virtual machine stands around it',
+    'walls_administrator' => 'Docker usually runs as root · In WSL it runs in a virtual machine',
 
     // ----------[ Walls Virtual ]----------
 
-    'walls_virtual' => 'A virtual machine stands around what runs here',
+    'walls_virtual' => 'Runs in a virtual machine',
 
     // ----------[ Trust ]----------
 
-    'trust' => 'Enter your Mac password so your browser trusts the journal',
+    'trust' => 'Enter your Mac password to trust the journal’s certificate',
 
     // ----------[ Trust Accept ]----------
 
@@ -414,13 +444,17 @@ return [
 
     // ----------[ Trust Title ]----------
 
-    'trust_title' => 'Trust the journal',
+    'trust_title' => 'Trust certificate',
 
     // ----------[ Unreachable ]----------
 
-    'unreachable' => 'No journal found. Are both on the same network?',
+    'unreachable' => 'Couldn’t reach the journal. Check that both machines are on the same network.',
 
     // ----------[ Spotlight ]----------
 
     'spotlight.connect' => 'Connect machine',
+
+    // ----------[ With Answers ]----------
+
+    'with_answers' => ':line · :attended · :tests',
 ];

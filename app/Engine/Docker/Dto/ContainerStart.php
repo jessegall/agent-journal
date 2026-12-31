@@ -241,6 +241,14 @@ final class ContainerStart extends JournalDto
     }
 
     /**
+     * The same start on the network of another container, so it reaches what that one reaches, its loopback included.
+     */
+    public function sharingNetworkOf(string $containerId): self
+    {
+        return clone ($this, ['networkOf' => new Some($containerId)]);
+    }
+
+    /**
      * The start of a container that runs a rootless Docker daemon of its own, on the network of another container.
      */
     public function asDockerDaemonOn(string $containerId): self

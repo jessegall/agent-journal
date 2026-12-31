@@ -75,6 +75,10 @@ final readonly class DraftAssembler
     /**
      * What a new automation of the definition is made with in the place; refused while something is left.
      *
+     * @param  DraftDefinition  $definition
+     * @param  RecordReference  $place
+     * @return CreateAutomationData
+     *
      * @throws ValidationException
      */
     public function dataOf(DraftDefinition $definition, RecordReference $place): CreateAutomationData

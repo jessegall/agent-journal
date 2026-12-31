@@ -10,6 +10,11 @@ namespace Domain\Artifacts\Support;
  */
 final readonly class ReleaseRules
 {
+    /**
+     * The oldest copy a link may still show. Raise it by one only when a repair makes every copy made before unsafe.
+     */
+    public const int OLDEST_SAFE_COPY = 1;
+
     public function __construct(private StillRules $stills, private PublicStillRules $public) {}
 
     /**

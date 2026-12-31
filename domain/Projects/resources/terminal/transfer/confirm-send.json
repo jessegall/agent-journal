@@ -1,6 +1,6 @@
 {
     "key": "confirm-send",
-    "title": "Send your files?",
+    "title": "Send files?",
     "sections": [
         {
             "type": "text",
@@ -12,12 +12,12 @@
         {
             "type": "confirm",
             "key": "confirm",
-            "prompt": "Send your files?",
-            "consequence": "Replaces the journal’s files",
+            "prompt": "Send files?",
+            "consequence": "Replaces the files in Docker",
             "items": [
                 {
                     "key": "keep",
-                    "label": "Keep the journal's",
+                    "label": "Cancel",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -29,7 +29,7 @@
                 },
                 {
                     "key": "move",
-                    "label": "Send my files",
+                    "label": "Send files",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -271,5 +271,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\ContainerPurpose;
+use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
@@ -23,6 +24,7 @@ use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
+use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Events\AgentContainerStarted;
@@ -41,13 +43,13 @@ use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Runs a provider's driver in an agent container, served by socat on a socket in a folder shared with the container:
@@ -160,10 +162,17 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     #[Override]
     public function isAgentContainerAtWork(string $actorId): bool
     {
-        return $this->docker->inspectNamed(new AgentContainer($actorId)->name())
-            ->filter(static fn (ContainerInspection $found): bool => $found->isRunning())
-            ->filter(fn (ContainerInspection $found): bool => $this->programCountIn($found) > self::KEEPING_OPEN)
-            ->isDefined();
+        try {
+            return $this->docker->inspectNamed(new AgentContainer($actorId)->name())
+                ->filter(static fn (ContainerInspection $found): bool => $found->isRunning())
+                ->filter(fn (ContainerInspection $found): bool => $this->programCountIn($found) > self::KEEPING_OPEN)
+                ->isDefined();
+        } catch (RequestException|ConnectionException|ExecStreamFailed $failure) {
+            // One that can't answer keeps its agent as it is, and the others are still looked at.
+            report($failure);
+
+            return true;
+        }
     }
 
     /**
@@ -180,6 +189,15 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     #[Override]
     public function stopAgentContainer(string $actorId): void
     {
+        $this->removeAgentContainer(new AgentContainerStopped($actorId));
+    }
+
+    /**
+     * Stops and removes the agent container of the actor the event names, then raises it; nothing when there is none.
+     */
+    private function removeAgentContainer(AgentContainerStopped $stopped): void
+    {
+        $actorId = $stopped->actorId;
         $name = new AgentContainer($actorId)->name();
         $container = $this->docker->inspectNamed($name);
 
@@ -194,7 +212,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
             $this->folders->removeTurns($actorId);
 
-            $this->events->dispatch(new AgentContainerStopped($actorId));
+            $this->events->dispatch($stopped);
         }
     }
 
@@ -307,7 +325,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
         $this->assertReplaceable($start->actorId, $existing, $wanted);
 
-        $this->stopAgentContainer($start->actorId);
+        $this->removeAgentContainer(new AgentContainerStopped($start->actorId, isReplaced: true));
 
         try {
             $containerId = $this->docker->startContainer($wanted)->id;
@@ -495,8 +513,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     }
 
     /**
-     * Refuses to replace the actor's running container while commands that began there in the background still run, so
-     * none is cut off; a container that does not run or stays as it is may go on.
+     * Refuses to replace the actor's running container while commands there that end by themselves still run; one that
+     * does not run or stays as it is may go on.
      *
      * @param  string  $actorId
      * @param  Option<ContainerInspection>  $existing
@@ -511,19 +529,25 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             return;
         }
 
-        $running = $this->processes->startedInBackgroundOf($actorId);
+        $running = collect($this->processes->startedInBackgroundOf($actorId))
+            ->reject(static fn (ProcessResource $process): bool => $process->type->staysOn())
+            ->values()
+            ->all();
 
         if ($running !== []) {
-            throw CommandsStillRunning::named(array_map(self::commandOf(...), $running));
+            throw CommandsStillRunning::holding(array_map(self::holdingOf(...), $running));
         }
     }
 
     /**
-     * The name a background command was started under.
+     * The process as what waits for it shows it.
      */
-    private static function commandOf(ProcessResource $process): string
+    private static function holdingOf(ProcessResource $process): HoldingProcessData
     {
-        return $process->name->getOrElse($process->command);
+        $name = $process->name->getOrElse($process->command);
+        $reference = (string) $process->number->getOrElse($process->id);
+
+        return new HoldingProcessData($process->id, $name, $reference);
     }
 
     /**

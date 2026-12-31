@@ -95,6 +95,10 @@ final class ExampleTask extends JournalDto
             return IconStatus::Waiting;
         }
 
-        return $this->status->is(TaskStatus::Blocked) ? IconStatus::Resting : $this->status->iconStatus();
+        if ($this->status->is(TaskStatus::Blocked)) {
+            return IconStatus::Resting;
+        }
+
+        return $this->status->iconStatus();
     }
 }

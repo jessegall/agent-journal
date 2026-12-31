@@ -207,7 +207,7 @@ final class StartDueChecksTest extends EngineTestCase
 
         $this->assertTrue($stored->check_attempt->isEmpty());
         $this->assertSame(CheckStatus::CouldNotRun, $stored->check_state->get()->result->status);
-        $this->assertSame('Command could not start', $stored->check_state->get()->result->reason);
+        $this->assertSame(__('automation.check.reason.cannot_start'), $stored->check_state->get()->result->reason);
     }
 
     public function test_building_the_image_fits_in_the_time_of_the_job_and_its_reservation_outlasts_it(): void

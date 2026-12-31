@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Turns;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\UsesUpAccounts;
 use Domain\Core\Agents\Turns\UsedUpAccountSwitcher;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(UsedUpAccountSwitcher::class)]
@@ -46,5 +50,21 @@ final class UsedUpAccountSwitcherTest extends EngineTestCase
         $this->app->make(UsedUpAccountSwitcher::class)->switchWhenUsedUp($agent->id);
 
         $this->assertSame($own, $agent->refresh()->account_id);
+    }
+
+    #[WritesRecords('an account that went without an event, as no command does')]
+    public function test_an_agent_left_without_an_account_takes_one_of_its_provider_before_its_turn(): void
+    {
+        $this->actor();
+        $own = $this->codexAccount('Own');
+        $next = $this->codexAccount('Next');
+        $agent = Agent::query()->findOrFail($this->agentOn($own)->id);
+
+        Account::query()->whereKey($own)->delete();
+        $this->app->instance(DockerService::class, new SeenDocker());
+
+        $this->app->make(UsedUpAccountSwitcher::class)->switchWhenUsedUp($agent->id);
+
+        $this->assertSame($next, $agent->refresh()->account_id);
     }
 }

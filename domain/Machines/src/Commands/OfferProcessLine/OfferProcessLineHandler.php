@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Machines\Commands\OfferProcessLine;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
@@ -41,6 +42,7 @@ final readonly class OfferProcessLineHandler extends CommandHandler implements S
         private SealedProgramSource $programs,
         private ConnectDoors $doors,
         private ProcessLine $line,
+        private ActorNameReader $names,
     ) {}
 
     /**
@@ -54,7 +56,7 @@ final readonly class OfferProcessLineHandler extends CommandHandler implements S
     public function stagedFor(Command $command): StagedSeal
     {
         if ($this->programs->sealed()->isEmpty()) {
-            $this->programs->fetch();
+            $this->programs->fetchAgain();
         }
 
         return $this->keys->staged();
@@ -94,7 +96,19 @@ final readonly class OfferProcessLineHandler extends CommandHandler implements S
         }
 
         $id = new MachineOffer()->newUniqueId();
-        $parts = new ScriptParts($id, $site, $program, $keys->journal_key_digest, $keys->order_key);
+
+        $ownerName = $this->names->nameOf($actor->actorId());
+
+        $parts = new ScriptParts(
+            $id,
+            $site,
+            $program,
+            $keys->journal_key_digest,
+            $keys->order_key,
+            $actor->actorId(),
+            $ownerName,
+        );
+
         $address = $site->fallback->getOrElse($site->origin);
         $script = $this->line->scriptOf($parts);
         $draft = new LineDraft($id, $script, $program->version, $address, $site->pin);

@@ -8,6 +8,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\PreparedStartRegistry;
 use Domain\Chat\Listeners\MarkSessionCompaction;
+use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -31,6 +32,10 @@ final class MarkSessionCompactionTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new SessionReplyPrepared($origin, self::HOOK_ID));
 
+        // A second start of the same compaction draws nothing more.
+        $this->app->make(Dispatcher::class)->dispatch(new SessionReplyPrepared($origin, self::HOOK_ID));
+
+        $this->assertSame(1, ChatMark::query()->inInbox($chatId)->where('mark_key', ToolMarkReader::COMPACT)->count());
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => $chatId,
             'mark_key' => ToolMarkReader::COMPACT,

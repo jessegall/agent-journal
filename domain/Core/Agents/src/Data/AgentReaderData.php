@@ -59,10 +59,32 @@ final class AgentReaderData extends RecordReaderData
         }
 
         return self::withFiles($reader, $agent->findPublication())
+            ->withSectionWhenSet(__('agents.reader.account'), self::accountLinesOf($agent))
             ->withSectionWhenSet(__('agents.reader.family'), self::familyLinesOf($agent))
             ->withSectionWhenSet(__('agents.reader.waiting'), self::deliveryLinesOf($agent))
             ->withSectionWhenSet(__('agents.reader.sessions'), self::sessionLinesOf($agent))
             ->withSectionWhenSet(__('agents.reader.files'), self::scratchLinesOf($agent));
+    }
+
+    /**
+     * For an agent without an account, a line that says so for each provider it can go on with, with its button.
+     *
+     * @param  Agent  $agent
+     * @return list<ReaderLineData>
+     */
+    private static function accountLinesOf(Agent $agent): array
+    {
+        $text = __('agents.reader.no_account');
+
+        foreach (AccountlessAgentData::of($agent->id) as $accountless) {
+            if ($accountless->actions === []) {
+                return [ReaderLineData::withLineUnder($text, __('agents.reader.no_account_line'))];
+            }
+
+            return array_map(ReaderLineData::ofAction($text, ?), $accountless->actions);
+        }
+
+        return [];
     }
 
     /**
@@ -172,11 +194,7 @@ final class AgentReaderData extends RecordReaderData
             $choices[] = ReaderChoiceData::ofAction($action, $isOn === $agent->takes_new_tasks);
         }
 
-        return [ReaderSettingData::from([
-            'title' => __('agents.reader.takes_tasks'),
-            'choices' => $choices,
-            'isSwitch' => true,
-        ])];
+        return [ReaderSettingData::switchOf(__('agents.reader.takes_tasks'), $choices)];
     }
 
     /**

@@ -67,8 +67,26 @@ vi.mock("@components/shell/AppTopbar.vue", () => ({
 }));
 
 const { default: AppSidebarLayout } = await import("@layouts/AppSidebarLayout.vue");
+const { useFullScreen } = await import("@shared/fullScreen");
 
 describe("the shell layout", () => {
+    it("leaves the rail out of sight in full screen, without making it anew", async () => {
+        Object.assign(props, { viewer: { type: "owner", id: "owner" } });
+        const view = mount(AppSidebarLayout, { attachTo: document.body });
+        const rail = view.get("[data-shell-rail]").element as HTMLElement;
+        const sidebar = view.get('[data-stub="AppSidebar"]').element;
+
+        useFullScreen().enterFullScreen();
+        await view.vm.$nextTick();
+        expect(rail.style.display).toBe("none");
+
+        useFullScreen().leaveFullScreen();
+        await view.vm.$nextTick();
+        expect(rail.style.display).toBe("");
+        expect(view.get('[data-stub="AppSidebar"]').element).toBe(sidebar);
+        view.unmount();
+    });
+
     it("starts with a button that puts the focus past the sidebar, in the page", async () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" } });
 

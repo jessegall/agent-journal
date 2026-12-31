@@ -285,8 +285,8 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The groups of links: the journal's own sections, then every domain by its name, then the extensions, then the
-     * sections that show what the journal is doing.
+     * The groups of links: the journal's own sections, then every domain without a section among those by its name, then
+     * the extensions, then the sections that show what the journal is doing.
      *
      * @return list<SectionLinkGroupData>
      */
@@ -300,7 +300,8 @@ abstract class SettingsPageLayout extends PageObject implements Screen
 
         $switchable = $this->domains->switchableByTitle();
         $extensions = array_filter($switchable, DomainFolder::isPackage(...));
-        $own = array_udiff($switchable, $extensions, self::compareByClass(...));
+        $held = $this->domains->domainsOf(array_keys($this->journalSections->holdingDomains()));
+        $own = array_udiff($switchable, $extensions, $held, self::compareByClass(...));
         $domainLinks = array_values(array_map($this->domainLinkOf(...), $own));
 
         $extensionLinks = [

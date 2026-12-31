@@ -44,6 +44,14 @@ final readonly class TaskFilters extends ResourceFilters
     }
 
     /**
+     * Gives each task with what it waits for.
+     */
+    public function withWaits(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withWaitRecords());
+    }
+
+    /**
      * Keeps the tasks that need a user, the user of the id among them when one is given.
      *
      * @param  Option<string>  $userId

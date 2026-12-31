@@ -58,11 +58,12 @@ yours. What you leave out follows the profile, not this ladder.
 - Say in `role` what it is there for, such as "Route reviewer". The journal gives each a name of its own.
 - Give the job a `requestKey`, such as `route-review`. The same key gives the same subagent back; new work gets a new
   one.
+- It uses your current project unless you name another in `project`, and a particular revision with `commit`.
 - For a copy on a connected machine, give its name from `machines_index` in `machine`, or `any` for an available place.
-  It uses your current project unless you name another in `project`, and a particular revision with `commit`.
 
 ## When it answers
 
+- You may end your turn while it works, with your task still started. Its answer or report wakes you.
 - While you wait, what you write reaches nobody. Something the agent above you needs now? Send it with
   `messages_create`.
 - Its answer comes in your shared inbox: a message, or for a long one a line that names its report. Read that one with

@@ -37,6 +37,7 @@ final class QueryLimitTest extends EngineTestCase
         $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, false));
 
         Log::shouldReceive('warning')->once();
+        $this->app->forgetInstance(QueryLimit::class);
 
         $this->assertCount(QueryLimit::RECORD_LIMIT + 1, $this->records(QueryLimit::RECORD_LIMIT + 1));
         $this->assertCount(QueryLimit::RECORD_LIMIT + 1, $this->records(QueryLimit::RECORD_LIMIT + 1));
@@ -67,7 +68,7 @@ final class QueryLimitTest extends EngineTestCase
         $count = QueryLimit::RECORD_LIMIT + 1;
         $numbers = DB::table(DB::raw("generate_series(1, {$count}) as id"))->select('id');
 
-        $records = HealthPoint::query()->fromSub($numbers, 'health_points')->orderBy('id')->inParts();
+        $records = HealthPoint::query()->withoutGlobalScopes()->fromSub($numbers, 'health_points')->orderBy('id')->inParts();
 
         $this->assertSame(range(1, $count), $records->pluck('id')->map(intval(...))->all());
     }
@@ -78,7 +79,7 @@ final class QueryLimitTest extends EngineTestCase
 
         foreach ([3, QueryLimit::RECORD_LIMIT, QueryLimit::RECORD_LIMIT + 1] as $count) {
             $numbers = DB::table(DB::raw("generate_series({$count}, 1, -1) as id"))->select('id');
-            $query = HealthPoint::query()->fromSub($numbers, 'health_points');
+            $query = HealthPoint::query()->withoutGlobalScopes()->fromSub($numbers, 'health_points');
 
             $this->assertSame(range(1, $count), $query->inPartsById()->pluck('id')->map(intval(...))->all());
         }
@@ -95,7 +96,7 @@ final class QueryLimitTest extends EngineTestCase
 
         $count = QueryLimit::RECORD_LIMIT * 2 + 1;
         $numbers = DB::table(DB::raw("generate_series(1, {$count}) as id"))->selectRaw('id, id / 10 as place');
-        $query = HealthPoint::query()->fromSub($numbers, 'health_points');
+        $query = HealthPoint::query()->withoutGlobalScopes()->fromSub($numbers, 'health_points');
 
         $this->assertCount($count, array_unique($query->clone()->orderBy('place')->textsOf('id')));
         $this->assertCount($count, $query->clone()->orderBy('place')->valuesByKey('id'));

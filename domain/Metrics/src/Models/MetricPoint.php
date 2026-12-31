@@ -127,7 +127,9 @@ final class MetricPoint extends ChildModel implements Prunable, PrunedByCommand
             $point->value = $draft->value;
             $point->offset_minutes = intdiv($draft->at->getOffset(), 60);
             $point->is_entry_time = $draft->isEntryTime;
+
             $point->setAttribute('labels', (object) $draft->labels->values);
+
             $point->labels_key = $draft->labels->key();
             $point->is_fed = $isFed;
             $point->version = 1;
@@ -155,10 +157,14 @@ final class MetricPoint extends ChildModel implements Prunable, PrunedByCommand
     public function replaceWith(PointDraft $draft): void
     {
         $this->value = $draft->value;
+
         $this->setAttribute('at', $draft->at->utc());
+
         $this->offset_minutes = intdiv($draft->at->getOffset(), 60);
         $this->is_entry_time = false;
+
         $this->setAttribute('labels', (object) $draft->labels->values);
+
         $this->labels_key = $draft->labels->key();
         $this->version++;
 

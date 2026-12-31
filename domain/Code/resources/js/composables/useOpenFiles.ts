@@ -1,5 +1,6 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { forgetClosedFolds } from "@components/code/keptFolds";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 import { PRIVATE } from "@shared/privateStorage";
 import { foldersAbove } from "../fileTree";
@@ -44,9 +45,11 @@ export function useOpenFiles(
     tabs: Ref<string[]>;
     folders: Ref<string[]>;
     current: ComputedRef<string | null>;
-    open: (path: string) => void;
+    open: (path: string, line?: number | null) => void;
     close: (path: string) => void;
     closeOthers: (path: string) => void;
+    closeLeft: (path: string) => void;
+    closeRight: (path: string) => void;
     closeAll: () => void;
     move: (path: string, before: string | null) => void;
     toggleFolder: (path: string) => void;
@@ -59,6 +62,8 @@ export function useOpenFiles(
     const current = computed(() => pathInAddress(page.url, address));
 
     watch(current, show, { immediate: true });
+    // A file that is closed opens afresh: the folds of a tab go with it, after its editor has kept them.
+    watch(tabs, () => forgetClosedFolds(address, tabs.value), { flush: "post" });
     watch([tabs, folders], () => keepStoredJson("local", storageKey, { tabs: tabs.value, folders: folders.value }));
 
     // However a file came in the address, it has a tab and its folders are open.
@@ -80,9 +85,11 @@ export function useOpenFiles(
         if (added.length > 0) folders.value = [...folders.value, ...added].slice(-MOST_FOLDERS);
     }
 
-    function visit(path: string | null): void {
-        if (path !== current.value) {
-            router.push({ url: addressOfFile(address, path), preserveState: true, preserveScroll: true });
+    function visit(path: string | null, line: number | null = null): void {
+        if (path !== current.value || line !== null) {
+            const lines = line === null ? "" : `#L${line}`;
+
+            router.push({ url: `${addressOfFile(address, path)}${lines}`, preserveState: true, preserveScroll: true });
         }
     }
 
@@ -98,6 +105,21 @@ export function useOpenFiles(
     function closeOthers(path: string): void {
         tabs.value = [path];
         visit(path);
+    }
+
+    function closeLeft(path: string): void {
+        closeBut(path, tabs.value.slice(tabs.value.indexOf(path)));
+    }
+
+    function closeRight(path: string): void {
+        closeBut(path, tabs.value.slice(0, tabs.value.indexOf(path) + 1));
+    }
+
+    /** Keeps only the tabs that stay; when the open file closes with the others, the one asked about opens. */
+    function closeBut(path: string, staying: string[]): void {
+        tabs.value = staying;
+
+        if (current.value !== null && !staying.includes(current.value)) visit(path);
     }
 
     function closeAll(): void {
@@ -117,5 +139,17 @@ export function useOpenFiles(
         else openFolders([path]);
     }
 
-    return { tabs, folders, current, open: visit, close, closeOthers, closeAll, move, toggleFolder };
+    return {
+        tabs,
+        folders,
+        current,
+        open: visit,
+        close,
+        closeOthers,
+        closeLeft,
+        closeRight,
+        closeAll,
+        move,
+        toggleFolder,
+    };
 }

@@ -120,10 +120,8 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertIsInt($route);
         $this->assertIsInt($stopped);
         $this->assertGreaterThan($migrated, $route);
-        $this->assertGreaterThan($route, $stopped);
         $this->assertNotContains('compose stop turns', $calls);
         $this->assertNotEmpty(preg_grep('/ up -d --no-deps --no-recreate --no-build agent-docker$/', $calls));
-        $this->assertSame(self::NEW_COMMIT."\n", File::get("{$this->updates}/development-turns"));
         $this->assertFileDoesNotExist("{$this->updates}/development-release");
 
         $down = 'exec '.self::CANDIDATE.' php artisan down';
@@ -155,7 +153,39 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
             $this->assertSame(1, $this->fewestRunning($calls, $service, $old), $service);
         }
 
-        $this->assertEmpty(preg_grep('/--scale (scheduler|signal-listener|turns)=/', $calls));
+        $this->assertEmpty(preg_grep('/--scale (scheduler|signal-listener)=/', $calls));
+    }
+
+    public function test_the_old_turns_are_told_to_take_nothing_new_and_are_left_running(): void
+    {
+        $run = $this->runRelease();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+
+        $calls = $this->docker->calls();
+        $started = array_search('update --restart=no journal-fake-turns-1', $calls, true);
+        $new = preg_grep('/--scale turns=2 turns$/', $calls);
+
+        $this->assertIsInt($started);
+        $this->assertNotEmpty($new);
+        $this->assertLessThan($started, array_key_first($new));
+        $this->assertContains('kill -s USR1 journal-fake-turns-1', $calls);
+        $this->assertNotContains('stop journal-fake-turns-1', $calls);
+        $this->assertNotContains('rm journal-fake-turns-1', $calls);
+        $this->assertSame("journal-fake-turns-1\n", File::get("{$this->updates}/retired-turns"));
+    }
+
+    public function test_the_new_app_reports_the_update_only_once_the_database_is_migrated(): void
+    {
+        $run = $this->runRelease();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+
+        $calls = $this->docker->calls();
+        $report = 'exec '.self::CANDIDATE.' php artisan journal:update-reported';
+        $migrated = array_search('exec '.self::CANDIDATE.' php artisan migrate --force', $calls, true);
+
+        $this->assertGreaterThan($migrated, array_search($report, $calls, true));
     }
 
     public function test_migrations_that_met_a_change_of_the_running_journal_run_again(): void

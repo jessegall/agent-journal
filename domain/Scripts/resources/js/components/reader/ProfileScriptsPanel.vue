@@ -36,7 +36,7 @@ function create(): void {
 </script>
 
 <template>
-    <section class="flex min-h-0 flex-1 flex-col overflow-y-auto" data-profile-scripts>
+    <section class="flex min-h-0 flex-1 flex-col overflow-y-auto" scroll-region data-profile-scripts>
         <template v-if="scripts.items.length === 0">
             <p class="px-4 py-3 text-small text-text-3">{{ scripts.emptyLine }}</p>
         </template>

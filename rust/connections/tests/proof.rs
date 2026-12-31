@@ -8,7 +8,7 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use common::{Connected, Key, MACHINE, OTHER_MACHINE, Served, Trial, program_side, read, state, with_another_secret};
-use connections::{Secrets, configure};
+use connections::{Answered, Away, Secrets, configure};
 use laravel::testing::MakesHttpRequests as _;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::time::Instant;
@@ -604,4 +604,64 @@ async fn a_known_and_an_unknown_key_with_a_wrong_secret_half_are_answered_alike(
 
     assert_eq!(answers[0], answers[1]);
     assert_eq!(trial.requests(), 0);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_machine_that_never_says_who_it_is_gives_its_place_back_after_five_seconds() {
+    let trial = Trial::new();
+    let key = Key::new();
+
+    trial.tell(1, &[(MACHINE, &key)], false);
+
+    let started = Instant::now();
+    let machine = trial.connect(&key);
+
+    machine.machine.0.is_mute.store(true, Ordering::SeqCst);
+    tokio::time::timeout(Duration::from_secs(30), machine.serving).await.expect("the connection was kept").unwrap();
+
+    assert_eq!(started.elapsed().as_secs(), 5);
+    assert_eq!(trial.requests(), 0);
+}
+
+#[tokio::test(start_paused = true)]
+async fn only_one_connection_of_a_key_at_a_time_is_asked_who_it_is() {
+    let trial = Trial::new();
+    let key = Key::new();
+
+    trial.tell(1, &[(MACHINE, &key)], false);
+
+    let mut first = trial.connect(&key);
+
+    first.machine.0.is_mute.store(true, Ordering::SeqCst);
+    assert_eq!(first.asked.recv().await.unwrap(), "hello");
+
+    let started = Instant::now();
+    let mut second = trial.connect(&key);
+
+    tokio::time::timeout(Duration::from_secs(30), &mut second.serving).await.expect("the second one was kept").unwrap();
+
+    assert_eq!(started.elapsed().as_secs(), 0);
+    assert!(second.asked.try_recv().is_err());
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_events_of_a_machine_are_asked_only_once_php_stored_what_it_said_of_itself() {
+    let mut trial = Trial::new();
+    let key = Key::new();
+
+    trial.tell(1, &[(MACHINE, &key)], false);
+    *trial.php.answer.lock().unwrap() = Err(Away);
+
+    let mut machine = trial.connect(&key);
+    let connected = trial.reports.recv().await.unwrap();
+
+    assert_eq!(connected["type"], "connected");
+    assert!(connected["heard_at"].as_u64().is_some());
+    assert_eq!(machine.asked.recv().await.unwrap(), "hello");
+    tokio::time::sleep(Duration::from_secs(10)).await;
+    assert!(machine.asked.try_recv().is_err());
+
+    *trial.php.answer.lock().unwrap() = Ok(Answered::Stored { revision: 1 });
+
+    assert_eq!(machine.asked.recv().await.unwrap(), "events from 5");
 }

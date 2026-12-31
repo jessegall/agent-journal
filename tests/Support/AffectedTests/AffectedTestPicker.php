@@ -44,6 +44,8 @@ final readonly class AffectedTestPicker
     private const array ALWAYS_RUN = [
         // A wrong list there costs every later check a full read of the code, and no changed class leads to it.
         'tests/Engine/AffectedTests/TypeChecksTest.php',
+        // The writer of public copies is also scripts and a Dockerfile, which no changed class leads from.
+        'tests/Install/ReleaseWritersTest.php',
     ];
 
     /**

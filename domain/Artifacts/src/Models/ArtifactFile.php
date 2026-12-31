@@ -171,6 +171,23 @@ final class ArtifactFile extends RootModel
     }
 
     /**
+     * The digest of each of these files by its name.
+     *
+     * @param  iterable<self>  $files
+     * @return array<string, string>
+     */
+    public static function digestsOf(iterable $files): array
+    {
+        $digests = [];
+
+        foreach ($files as $file) {
+            $digests[$file->name->get()] = $file->digest;
+        }
+
+        return $digests;
+    }
+
+    /**
      * The same files in another version, whose bytes stay where they are; refused when the version then holds more
      * than one may.
      *

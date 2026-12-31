@@ -70,7 +70,7 @@ final readonly class ChatTabReader
         $isMember = in_array($actor->actorId(), $open->memberActorIds(), true);
         $listed = [...$others];
 
-        if ($isMember) {
+        if ($isMember && $open->isListed()) {
             array_unshift($listed, $open);
         }
 

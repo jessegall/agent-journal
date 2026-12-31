@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Settings\Contracts\Settings;
@@ -50,7 +51,9 @@ final class ReleaseTasksOfAwayHolders implements BusMessage, ShouldQueue
 
         foreach ($presence->lastSignsAt($away) as $holderId => $lastSign) {
             if ($lastSign->lessThanOrEqualTo($longAgo)) {
-                $this->releaseWhenStillAway($holderId, $longAgo, $presence, $commands);
+                $latest = $presence->lastSignAt($holderId);
+
+                $this->releaseWhenStillAway($holderId, $longAgo, $commands, $latest);
             }
         }
     }
@@ -85,14 +88,16 @@ final class ReleaseTasksOfAwayHolders implements BusMessage, ShouldQueue
 
     /**
      * Releases the tasks of the agent unless it gave a sign since the page was read.
+     *
+     * @param  Option<CarbonImmutable>  $latest
      */
     private function releaseWhenStillAway(
         string $holderId,
         CarbonImmutable $longAgo,
-        PresenceReader $presence,
         CommandBus $commands,
+        Option $latest = new None(),
     ): void {
-        foreach ($presence->lastSignAt($holderId) as $lastSign) {
+        foreach ($latest as $lastSign) {
             if ($lastSign->lessThanOrEqualTo($longAgo)) {
                 $commands->dispatch(new ReleaseOfflineTasksCommand($holderId));
             }

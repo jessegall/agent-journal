@@ -71,6 +71,7 @@ trait SeedsImportedReleases
 
         $project->method(PropertyHook::get('actorId'))->willReturn($projectOwnerId);
         $project->method('linkedFolder')->willReturn(new Some('/Users/someone/journal'));
+        $project->method('repositoryAddress')->willReturn(new None());
 
         $projects = $this->createStub(ProjectsApi::class);
 

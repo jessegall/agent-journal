@@ -82,6 +82,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> repliedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> reported()
  * @method static \App\Engine\Domains\ModelQuery<static> reportedBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> sampled(int $size)
  * @method static \App\Engine\Domains\ModelQuery<static> withJobStart()
@@ -277,7 +278,40 @@ final class AgentAssignment extends RootModel
         return $this->inbox_id === $inboxId && $strangerIds === [];
     }
 
+    /**
+     * Whether the child's newest message asks its parent something and waits for the answer.
+     */
+    public function asksForAnswer(): bool
+    {
+        return Option::fromValue($this->newestMessage)
+            ->filter(fn (Message $newest): bool => $newest->actor_id === $this->child_actor_id)
+            ->filter(static fn (Message $newest): bool => $newest->requests_answer
+                && $newest->replies_to_message_id->isEmpty())
+            ->isDefined();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * Whether the newest message is of the one that gave the work and asks no answer, such as a thank-you.
+     */
+    public function endsOnRemark(): bool
+    {
+        return Option::fromValue($this->newestMessage)
+            ->filter(fn (Message $newest): bool => $this->isGivenBy($newest->actor_id) && ! $newest->requests_answer)
+            ->isDefined();
+    }
+
+    /**
+     * The newest message the child wrote, for an assignment whose messages of its child were loaded.
+     *
+     * @return Option<string>
+     */
+    public function earlierReport(): Option
+    {
+        return Option::fromValue($this->messages->firstWhere('actor_id', $this->child_actor_id))
+            ->map(static fn (Message $report): string => $report->body);
+    }
 
     /**
      * The message the child's answer is to: the last of the parent's it received, or the brief it was started with.
@@ -499,6 +533,19 @@ final class AgentAssignment extends RootModel
     protected function withoutReport(Builder $query): void
     {
         $query->whereDoesntHave('messages', self::newestReport(...));
+    }
+
+    /**
+     * Limits the query to the receipts of work whose inbox ends with a report of the child that asks nothing.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reported(Builder $query): void
+    {
+        $query
+            ->whereNot(static fn (Builder $work): Builder => $work->withoutReport())
+            ->whereNot(static fn (Builder $work): Builder => $work->askingForAnswer());
     }
 
     /**

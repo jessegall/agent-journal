@@ -43,7 +43,11 @@ final readonly class InertiaHeaderScan extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $names = NodeIndex::find($file->statements, self::namesInertiaHeader(...));
+        $names = NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Scalar\String_::class, Node\Expr\ClassConstFetch::class],
+            self::namesInertiaHeader(...),
+        );
         $lines = array_unique(array_map(fn (Node $name) => $name->getStartLine(), $names));
 
         sort($lines);

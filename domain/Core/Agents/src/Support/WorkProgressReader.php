@@ -15,6 +15,7 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
+use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Subagents\Contracts\NativeSubagentReader;
 use App\Engine\States\ActorState;
@@ -25,6 +26,7 @@ use Domain\Core\Agents\Contracts\WorkWaitSource;
 use Domain\Core\Agents\Dto\AssignmentWaits;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Dto\WorkWait;
+use Domain\Core\Agents\Enums\StoppedBecause;
 use Domain\Core\Agents\Enums\WorkStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\AssignmentReader;
@@ -34,6 +36,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 
 /**
@@ -273,6 +276,7 @@ final readonly class WorkProgressReader
         ));
 
         $waits = $this->waitsOf($assignments->whereIn('child_actor_id', $waitingActorIds), $byId);
+        $remarked = $this->readRemarked($assignments, $newestRuns);
         $progress = [];
         $runIds = [];
 
@@ -287,6 +291,7 @@ final readonly class WorkProgressReader
                 in_array($assignment->id, $starting, true),
                 $run,
                 Option::fromArraysValue($workingChildren, $childId),
+                in_array($assignment->id, $remarked, true),
             );
 
             foreach ($run->filter(static fn (): bool => $progress[$childId]->isRunning()) as $working) {
@@ -401,7 +406,8 @@ final readonly class WorkProgressReader
      * @param  AssignmentWaits  $waits  what those that may wait are waiting on
      * @param  bool  $isStarting  whether a child without a run and a report still comes
      * @param  Option<DriverRunContract>  $run
-     * @param  Option<string>  $workingChild  the name of an agent the child started for the work that is still at it
+     * @param  Option<Agent>  $workingChild  an agent the child started for the work that is still at it
+     * @param  bool  $isRemarked  whether the child only read a remark after its report
      * @return WorkProgress
      */
     private function assignmentProgress(
@@ -411,31 +417,41 @@ final readonly class WorkProgressReader
         bool $isStarting,
         Option $run = new None(),
         Option $workingChild = new None(),
+        bool $isRemarked = false,
     ): WorkProgress {
         $messageAt = self::newestMessageAt($assignment);
         $waitingFor = $this->waitingFor($assignment, $child, $waits, $run, $workingChild);
-        $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined(), $isStarting);
+        $report = $isRemarked ? $assignment->earlierReport() : $assignment->result();
+        $status = $this->assignmentStatus($run, $waitingFor->isDefined(), $isStarting, $report->isDefined());
+        $stoppedBecause = Option::when($status->is(WorkStatus::Stopped), self::whyStopped($child, $run));
 
         $changedAt = $run->map(static fn (DriverRunContract $run): CarbonImmutable => $run->lastActiveAt())
             ->getOrElse($messageAt->toImmutable());
 
-        return WorkProgress::ofJournal($assignment, $status, $changedAt, $waitingFor);
+        return WorkProgress::ofJournal(
+            $assignment,
+            $status,
+            $changedAt,
+            $waitingFor,
+            $report,
+            $stoppedBecause,
+        );
     }
 
     /**
      * The current stage of the assignment, taking the end of the run and its report into account.
      *
-     * @param  AgentAssignment  $assignment
      * @param  Option<DriverRunContract>  $run
      * @param  bool  $isWaiting
      * @param  bool  $isStarting  whether a child without a run and a report still comes
+     * @param  bool  $hasReported  whether its report still answers the work
      * @return WorkStatus
      */
     private function assignmentStatus(
-        AgentAssignment $assignment,
         Option $run,
         bool $isWaiting,
         bool $isStarting,
+        bool $hasReported,
     ): WorkStatus {
         if ($isWaiting) {
             return WorkStatus::Waiting;
@@ -449,7 +465,12 @@ final readonly class WorkProgressReader
             return WorkStatus::Starting;
         }
 
-        if ($assignment->result()->isDefined()) {
+        // How the turn ended counts before a report, which may be of an earlier turn or written halfway.
+        if ($run->filter(self::isCutShort(...))->isDefined()) {
+            return WorkStatus::Stopped;
+        }
+
+        if ($hasReported) {
             return WorkStatus::Finished;
         }
 
@@ -471,6 +492,81 @@ final readonly class WorkProgressReader
         }
 
         return WorkStatus::Interrupted;
+    }
+
+    /**
+     * Why stopped work stands: the agent above stopped it, its turn was cut off, or it ended without a report.
+     *
+     * @param  Agent  $child
+     * @param  Option<DriverRunContract>  $run
+     * @return StoppedBecause
+     */
+    private static function whyStopped(Agent $child, Option $run = new None()): StoppedBecause
+    {
+        $isFromAbove = $child->stopped_with_actor_id->isDefined()
+            || $run->filter(self::isPaused(...))->isDefined();
+
+        return match (true) {
+            $isFromAbove => StoppedBecause::ParentStopped,
+            $run->filter(self::isCutShort(...))->isDefined() => StoppedBecause::CutOff,
+            default => StoppedBecause::NoReport,
+        };
+    }
+
+    /**
+     * Whether the agent above stopped the turn of the run, so it goes on with that one.
+     */
+    private static function isPaused(DriverRunContract $run): bool
+    {
+        return $run->isStopRequested && $run->stoppedWork === StoppedWork::Paused;
+    }
+
+    /**
+     * Whether the turn of the run was cut short.
+     */
+    private static function isCutShort(DriverRunContract $run): bool
+    {
+        return $run->isCutShort;
+    }
+
+    /**
+     * The ids of the assignments whose child only read a remark after its report, such as a thank-you: its turn ended
+     * without doing any work. Their earlier reports are read for all of them at once, and none when there are none.
+     *
+     * @param  Collection<int, AgentAssignment>  $assignments
+     * @param  array<string, array<string, DriverRunContract>>  $newestRuns
+     * @return list<string>
+     */
+    private function readRemarked(Collection $assignments, array $newestRuns): array
+    {
+        $quiet = $assignments->filter(
+            static fn (AgentAssignment $work): bool => $work->result()->isEmpty()
+                && $work->endsOnRemark()
+                && self::runOf($work, $newestRuns)->filter(self::isIdle(...))->isDefined(),
+        );
+
+        if ($quiet->isEmpty()) {
+            return [];
+        }
+
+        $actorIds = $quiet->pluck('child_actor_id')->values()->all();
+
+        $quiet->load(['messages' => static fn (HasMany $messages): HasMany => $messages
+            ->whereIn('actor_id', $actorIds)
+            ->distinct(['inbox_id'])
+            ->orderBy('inbox_id')
+            ->orderByDesc('number')]);
+
+        return $quiet->filter(static fn (AgentAssignment $work): bool => $work->earlierReport()->isDefined())
+            ->pluck('id')->values()->all();
+    }
+
+    /**
+     * Whether the run ended, or stands between turns, after a turn that did no work.
+     */
+    private static function isIdle(DriverRunContract $run): bool
+    {
+        return ! $run->isCutShort && ! self::isInTurn($run) && ! $run->hasDoneWork();
     }
 
     /**
@@ -511,7 +607,7 @@ final readonly class WorkProgressReader
      * @param  Agent  $child
      * @param  AssignmentWaits  $waits  what those that may wait are waiting on
      * @param  Option<DriverRunContract>  $run
-     * @param  Option<string>  $workingChild  the name of an agent the child started for the work that is still at it
+     * @param  Option<Agent>  $workingChild  an agent the child started for the work that is still at it
      * @return Option<WorkWait>
      */
     private function waitingFor(
@@ -538,9 +634,10 @@ final readonly class WorkProgressReader
             return new Some(new WorkWait(self::waitingForUser($child, $assignment->inbox_id, $waits), isForUser: true));
         }
 
-        return $workingChild
-            ->map(static fn (string $name): string => __('agents.work_status.wait.agent', ['name' => $name]))
-            ->map(static fn (string $words): WorkWait => new WorkWait($words));
+        return $workingChild->map(static fn (Agent $awaited): WorkWait => new WorkWait(
+            __('agents.work_status.wait.agent', ['name' => $awaited->name]),
+            agentId: new Some($awaited->id),
+        ));
     }
 
     /**
@@ -556,11 +653,11 @@ final readonly class WorkProgressReader
     }
 
     /**
-     * The name of an agent that is still at work for each of the assignments, by the id of the agent that started it. How
+     * An agent that is still at work for each of the assignments, by the id of the agent that started it. How
      * far they are is read for all of them at once.
      *
      * @param  Collection<int, AgentAssignment>  $assignments
-     * @return array<string, string>
+     * @return array<string, Agent>
      */
     private function workingChildrenOf(Collection $assignments): array
     {
@@ -577,15 +674,15 @@ final readonly class WorkProgressReader
         );
 
         $progress = $this->progressOf($children);
-        $names = [];
+        $working = [];
 
         foreach ($children as $child) {
             if (isset($progress[$child->id]) && ! $progress[$child->id]->status->isOver()) {
-                $names[$child->parent_id->get()] ??= $child->name;
+                $working[$child->parent_id->get()] ??= $child;
             }
         }
 
-        return $names;
+        return $working;
     }
 
     /**

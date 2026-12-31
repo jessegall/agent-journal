@@ -95,7 +95,8 @@ final readonly class SetupGithubAccountResolver
      */
     public function connectionEvents(): array
     {
-        $account = RecordReference::to(IntegrationAccount::class, $this->kept()->accountId);
+        $kept = $this->kept();
+        $account = RecordReference::to(IntegrationAccount::class, $kept->accountId);
 
         return DataResolver::broadcastNamesAt([IntegrationAccountEvent::class], [$account]);
     }

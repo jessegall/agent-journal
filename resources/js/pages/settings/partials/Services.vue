@@ -2,6 +2,7 @@
 import { usePoll } from "@inertiajs/vue3";
 import LoadingBar from "@components/feedback/LoadingBar.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
+import SettingsContent from "@components/settings/SettingsContent.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { TabItem } from "@components/display/tabs";
 import { messageTime } from "@shared/format";
@@ -72,9 +73,9 @@ function showAgents(isOpen: boolean): void {
 <template>
     <section class="flex min-h-0 flex-1 flex-col" data-services>
         <template v-if="services.staleNotice">
-            <div class="px-settings py-3">
+            <SettingsContent is-tight>
                 <NoteBox role="status">{{ services.staleNotice }}</NoteBox>
-            </div>
+            </SettingsContent>
         </template>
         <Tabs v-model="tab" :tabs="tabs" :label="services.labels.engineTab" fill>
             <template #end>

@@ -21,7 +21,8 @@ CONTEXT_FACTS='if type == "object"
         journal_texts: .texts,
         journal_tool_failures: .toolFailures,
         journal_scheduled_prompts: .scheduled,
-        journal_shown_messages: .shownMessages
+        journal_shown_messages: .shownMessages,
+        journal_interrupted: .interrupted
     } | with_entries(select(.value))
     else {journal_context_tokens: .} end'
 
@@ -228,8 +229,14 @@ ask_jq() {
             $READ_HOOK" 2> /dev/null
 }
 
+# The report of the status line for this session. An agent without a window has no status line: a report that stands there
+# is of the terminal that had the session before, and is never read.
 print_report_file() {
-    printf '%s\n' "${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$LOOK_SESSION.json"
+    if [ -e "$LOOK_FOLDER/headless" ]; then
+        printf '/dev/null\n'
+    else
+        printf '%s\n' "${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$LOOK_SESSION.json"
+    fi
 }
 
 # Finds how far the last look came at the transcript in LOOK_TRANSCRIPT, or at that of the native agent in LOOK_AGENT.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -59,6 +60,12 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string COMPOSE_UP = 'compose up -d --remove-orphans';
 
+    /**
+     * The start of every service but the front door and the one that shares its network.
+     */
+    private const string UP_BEHIND_DOOR = 'compose up -d --remove-orphans app postgres reverb scheduler queue'
+        .' background hooks tunnel artifact-viewer';
+
     private const string AGENT_DAEMON_ANEW = 'compose up -d --no-deps --force-recreate --wait --wait-timeout 600'
         .' agent-docker';
 
@@ -81,7 +88,7 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string STOPPED_UPDATE = 'An earlier update stopped at: migrate abc';
 
-    private const string NO_ANSWER = 'does not answer';
+    private const string NO_ANSWER = 'core.terminal_texts.update.journal_silent';
 
     private const string IMAGE_RESTORE = 'tag journal-fake-web:previous journal-fake-web';
 
@@ -97,7 +104,7 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string ROLL_APP = 'compose up -d --no-deps --no-recreate --scale app=2 app';
 
-    private const string DATABASE_BACK = 'The database was restored to how it was before the update.';
+    private const string DATABASE_BACK = 'core.terminal_texts.update.database_back';
 
     /**
      * What each statement of the journal to Postgres itself is asked with.
@@ -658,7 +665,7 @@ final class UpdateScriptTest extends EngineTestCase
         $restored = array_search(self::ASK_POSTGRES.'ALTER DATABASE "journal_restored" RENAME TO "journal"', $calls, true);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
+        $this->assertStringContainsString(__(self::DATABASE_BACK), $run->errorOutput);
         $this->assertGreaterThan($migrated, $kept);
         $this->assertGreaterThan($kept, $restored);
 
@@ -755,7 +762,7 @@ final class UpdateScriptTest extends EngineTestCase
         $next = $this->update();
 
         $this->assertTrue($next->hasSucceeded(), $next->errorOutput);
-        $this->assertStringContainsString(self::DATABASE_BACK, $next->errorOutput);
+        $this->assertStringContainsString(__(self::DATABASE_BACK), $next->errorOutput);
     }
 
     public function test_an_update_started_while_another_runs_returns_busy_and_does_nothing(): void
@@ -859,8 +866,16 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->update(['JOURNAL_UPDATE_WAIT' => '2']);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput, 'Work it took since would be lost.');
-        $this->assertStringContainsString(self::NO_ANSWER, $run->errorOutput);
+
+        $this->assertStringNotContainsString(
+            __(self::DATABASE_BACK),
+            $run->errorOutput,
+            'Work it took since would be lost.',
+        );
+
+        $noAnswer = Str::before(__(self::NO_ANSWER), ':port');
+
+        $this->assertStringContainsString($noAnswer, $run->errorOutput);
         $this->assertSame($tip, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/new.txt');
         $this->assertNotContains(self::IMAGE_RESTORE, $this->docker()->calls());
@@ -1044,6 +1059,70 @@ final class UpdateScriptTest extends EngineTestCase
         }
 
         $this->assertContains('compose up -d --no-deps scheduler', $calls);
+    }
+
+    public function test_an_update_that_holds_requests_never_makes_the_front_door_anew(): void
+    {
+        $this->installation('rolling-door', 'rolling-release');
+        $this->changeTheAgentDaemon();
+        $this->repository()->write('.docker/web/Caddyfile', ":54700 {\n}\n");
+
+        $calls = $this->callsOfRollingUpdate();
+        $loaded = array_search(self::PIN_APP.'app'.self::RELOAD_APP, $calls, true);
+
+        $this->assertContains(self::MAINTENANCE_ON, $calls);
+        $this->assertContains(self::UP_BEHIND_DOOR, $calls);
+        $this->assertContains('compose up -d --no-deps signals', $calls);
+        $this->assertEmpty(preg_grep('/^compose up .* web( |$)/', $calls));
+        $this->assertNotContains(self::COMPOSE_UP, $calls);
+        $this->assertIsInt($loaded);
+        $this->assertGreaterThan($loaded, array_search(self::MAINTENANCE_OFF, $calls, true));
+    }
+
+    #[TestWith(["FROM caddy:2.12\n"], 'a new Caddy')]
+    #[TestWith(["FROM caddy:2.11\nLABEL journal.definition=2\n"], 'a raised label')]
+    public function test_an_update_that_holds_requests_makes_a_new_front_door_anew(string $dockerfile): void
+    {
+        $this->installation('rolling-door', 'rolling-release');
+        $this->changeTheAgentDaemon();
+        $this->repository()->write('.docker/web/Dockerfile', $dockerfile);
+
+        $calls = $this->callsOfRollingUpdate();
+
+        $this->assertContains(self::COMPOSE_UP, $calls);
+        $this->assertNotContains(self::UP_BEHIND_DOOR, $calls);
+    }
+
+    public function test_a_front_door_with_a_new_definition_is_made_anew_while_requests_are_held(): void
+    {
+        $this->installation('rolling-door', 'rolling-release');
+        $this->changeTheAgentDaemon();
+        $this->changeDefinition('web');
+        $this->repository()->write('.docker/web/Caddyfile', ":54700 {\n}\n");
+
+        $this->assertContains(self::COMPOSE_UP, $this->callsOfRollingUpdate());
+    }
+
+    public function test_a_failed_start_behind_the_front_door_brings_the_old_services_back_around_it(): void
+    {
+        $this->installation('rolling-door', 'rolling-release', 'database-restored');
+        $this->changeTheAgentDaemon();
+
+        $crashed = $this->recording('app-crashed');
+
+        $this->docker()->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $this->docker()->respondOnceFrom($crashed, self::ROLL_APP);
+        $this->docker()->respondOnceFrom($crashed, self::ROLL_APP);
+        $this->publishWebChange();
+
+        $run = $this->update();
+        $calls = $this->docker()->calls();
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertContains(self::UP_BEHIND_DOOR, $calls);
+        $this->assertNotContains(self::COMPOSE_UP, $calls);
+        $this->assertContains(self::MAINTENANCE_OFF, $calls);
     }
 
     public function test_new_settings_of_the_front_door_load_into_the_one_that_runs(): void
@@ -1243,7 +1322,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame(1, $run->exitCode);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertStringContainsString($this->folder().'/backups', $run->errorOutput);
-        $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput);
+        $this->assertStringNotContainsString(__(self::DATABASE_BACK), $run->errorOutput);
         $this->assertNotContains(self::ROLL_APP, $calls);
         $this->assertNotContains('stop '.self::OLD_APP, $calls);
         $this->assertNotContains(self::MAINTENANCE_ON, $calls);
@@ -1267,7 +1346,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($next->hasSucceeded(), $next->errorOutput);
         $this->assertWholeRelease($tip);
-        $this->assertStringNotContainsString(self::DATABASE_BACK, $next->errorOutput);
+        $this->assertStringNotContainsString(__(self::DATABASE_BACK), $next->errorOutput);
         $this->assertEmpty(preg_grep('/ALTER DATABASE/', $this->docker()->calls()));
     }
 
@@ -1300,7 +1379,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertFileExists($this->folder().'/services/web/old.txt');
         $this->assertContains('rm '.str_repeat('b', 64), $this->docker()->calls());
         $this->assertNotContains('stop '.self::OLD_APP, $this->docker()->calls());
-        $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
+        $this->assertStringContainsString(__(self::DATABASE_BACK), $run->errorOutput);
     }
 
     public function test_a_service_over_its_memory_threshold_fails_after_installing_without_restoring_the_old_release(): void
@@ -1314,7 +1393,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame(1, $run->exitCode);
         $this->assertWholeRelease($tip);
         $this->assertNotContains(self::IMAGE_RESTORE, $this->docker()->calls());
-        $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput);
+        $this->assertStringNotContainsString(__(self::DATABASE_BACK), $run->errorOutput);
         $this->assertStringContainsString('Hook workers', $run->output);
         $this->assertStringContainsString('498073600', $run->output);
         $this->assertStringContainsString('508559360', $run->output);
@@ -1565,6 +1644,27 @@ final class UpdateScriptTest extends EngineTestCase
     }
 
     /**
+     * Gives the agent daemon a new definition, which only an update that holds requests can apply.
+     */
+    private function changeTheAgentDaemon(): void
+    {
+        // The look before a rolling update finds one app.
+        $this->docker()->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $this->changeDefinition('agent-docker');
+    }
+
+    /**
+     * Has Compose define the service differently in the next release than in the installed one.
+     */
+    private function changeDefinition(string $service): void
+    {
+        $look = "compose --project-directory . -f @ANY@ config --hash {$service}";
+
+        $this->docker()->respondOnceFrom($this->recording('definition-before'), $look);
+        $this->docker()->respond(explode(' ', $look), "{$service} after\n");
+    }
+
+    /**
      * Publishes a new tip that changes only the web image's inputs.
      */
     private function publishWebChange(): string
@@ -1630,7 +1730,7 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->docker()->run($script, ['JOURNAL_APP_ANSWER_SECONDS' => '0.1'] + $this->sourceOf());
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertStringContainsString('Agents at work lose what they are doing', $run->output);
+        $this->assertStringContainsString(__('core.terminal_texts.update.without_asking_now'), $run->output);
     }
 
     public function test_an_update_that_cannot_ask_for_running_work_ends_and_names_the_way_around(): void

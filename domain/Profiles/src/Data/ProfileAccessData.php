@@ -190,9 +190,10 @@ final class ProfileAccessData extends JournalData
     /**
      * The rules for the tools the profile does not allow, each with its reason.
      *
+     * @param  bool  $isContained  whether the agent works in its own container
      * @return list<ToolRuleData>
      */
-    public function toolRules(): array
+    public function toolRules(bool $isContained = false): array
     {
         $starters = self::toolIndex()->namesWith(StartsAgent::class);
         $rules = [];
@@ -209,26 +210,36 @@ final class ProfileAccessData extends JournalData
             ...$rules,
             ...$this->journalToolRules($starters),
             ...$this->typeRules(),
-            ...$this->readingRules(),
+            ...$this->readingRules($isContained),
             ...$this->committingRules(),
             ...$this->folderRules(),
         ];
     }
 
     /**
+     * What an agent that only reads is told when it tries to change something.
+     */
+    private static function readingRefusal(): string
+    {
+        return __('profiles.prompts.only_reads');
+    }
+
+    /**
      * The rules that keep every file as it is, for the tools that write and those that run a command; none for a profile
      * whose agents may change files.
      *
+     * @param  bool  $isContained
      * @return list<ToolRuleData>
      */
-    private function readingRules(): array
+    private function readingRules(bool $isContained): array
     {
         if (! $this->onlyReads) {
             return [];
         }
 
-        $refusal = __('profiles.prompts.only_reads');
-        $rules = [ToolRuleData::onlyReads(ToolConditionData::ofTypes(ToolType::Shell, ToolType::Write), $refusal)];
+        $refusal = self::readingRefusal();
+        $changing = ToolConditionData::ofTypes(ToolType::Shell, ToolType::Write);
+        $rules = [ToolRuleData::onlyReads($changing, $refusal, $isContained)];
 
         $starters = self::toolIndex()->namesWith(RunsShellCommand::class);
 

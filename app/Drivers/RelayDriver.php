@@ -111,7 +111,9 @@ abstract readonly class RelayDriver implements Contracts\RelayDriver
     #[Override]
     public static function driverOn(AccountContract $account): Option
     {
-        return Option::when($account->isLocal, $account->provider->relayDriver());
+        $signsInHere = $account->isLocal || $account->provider->signIn()->worksOnOtherMachines();
+
+        return Option::when($signsInHere, $account->provider->relayDriver());
     }
 
     /**

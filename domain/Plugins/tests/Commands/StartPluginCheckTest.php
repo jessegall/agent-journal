@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
+use App\Engine\Shell\Models\Process;
 use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Data\CheckCoverageData;
@@ -15,6 +16,7 @@ use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Support\CheckLine;
 use Domain\Plugins\Tests\Support\RunsPluginChecks;
 use LogicException;
 use Tests\Support\Attributes\TestSubject;
@@ -110,6 +112,19 @@ final class StartPluginCheckTest extends EngineTestCase
 
         $this->assertSame(CheckRunState::Failed, $ended->state);
         $this->assertSame('changing', $ended->reason);
+    }
+
+    public function test_a_check_a_person_starts_takes_a_persons_turn_in_the_line(): void
+    {
+        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+
+        $this->scannerPrints(self::passed());
+
+        $started = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+        $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($started->id);
+        $process = Process::query()->forWork(CheckLine::workOf($run))->sole();
+
+        $this->assertLessThan(1 << 40, $process->queue_order);
     }
 
     public function test_a_project_the_plugin_is_not_on_for_is_refused(): void

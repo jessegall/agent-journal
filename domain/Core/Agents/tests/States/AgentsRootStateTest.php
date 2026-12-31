@@ -4,11 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use Illuminate\Support\Str;
+use Domain\Core\Agents\Data\SwitchAgentAccountData;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -50,6 +60,7 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\HealthAlertNoticed;
+use Domain\Core\Agents\Events\RestartStillHeld;
 use Domain\Core\Agents\Events\SlowQueriesSummed;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
@@ -154,6 +165,24 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $this->assertSame('Memory is high.', $held[0]->text);
         $this->assertSame(trans_choice('agents.prompts.slow_query_summary', 2), $held[1]->text);
+    }
+
+    public function test_an_agent_is_told_that_one_it_started_still_waits_to_restart(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $parentActorId = $this->agentActor()->actorId();
+        $held = $this->heldFromNowOn();
+        $process = new HoldingProcessData('process', 'bundle', '12');
+
+        event(new RestartStillHeld($parentActorId, 'child', 'Ada', [$process]));
+
+        $processes = __('agents.prompts.restart_held.process', ['process' => '12', 'name' => 'bundle']);
+
+        $this->assertSame(
+            __('agents.prompts.restart_held', ['name' => 'Ada', 'processes' => $processes]),
+            $held[0]->text,
+        );
     }
 
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
@@ -838,6 +867,122 @@ final class AgentsRootStateTest extends EngineTestCase
         ]);
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($agent->actorId())->context->getOrElse(''));
+    }
+
+    public function test_an_agent_back_from_another_program_is_told_what_came_meanwhile_and_held_until_it_reads_it(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        [$agent, $user, $inboxId] = $this->agentThatRanOnClaude();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->switchTo($agent, $this->codexAccount('Codex'), 'gpt-6-luna');
+        $asked = $this->asActor($user, static fn () => $inboxes->send($inboxId, 'Remember the fig.'));
+        // As the program it ran on did: it read the message and answered.
+        $this->asActor($agent->actorId, static fn () => $inboxes->read([$inboxId], [$asked->id => $asked->version]));
+        $this->asActor($agent->actorId, static fn () => $inboxes->send($inboxId, 'I will.'));
+        $this->turnOn($agent, Codex\AppServerDriver::class, $this->codexAccount('Other'));
+        $this->switchTo($agent, $agent->accountId, 'haiku');
+
+        $run = $this->turnRunOf($agent, StreamJsonDriver::class, $inboxId);
+        $resumed = $this->hookIn($run, HookType::SessionResumed);
+        $line = trans_choice('agents.prompts.read_overview_back', 2, ['tool' => 'overview_read']);
+
+        $this->assertStringContainsString($line, $resumed->context->getOrElse(''));
+
+        $refusal = __('agents.prompts.read_overview_before_stop', ['tool' => 'overview_read']);
+
+        $this->assertStringContainsString($refusal, $this->hookIn($run, HookType::StopRequested)->reason->getOrElse(''));
+        $this->assertStringNotContainsString(
+            $refusal,
+            $this->hookIn($run, HookType::StopRequested)->reason->getOrElse(''),
+        );
+    }
+
+    public function test_a_change_of_account_on_the_same_program_tells_nothing_of_messages(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        [$agent, $user, $inboxId] = $this->agentThatRanOnClaude();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->switchTo($agent, $this->heldAccount(new ClaudeAccountProvider(), 'Second'), 'haiku');
+        $this->asActor($user, static fn () => $inboxes->send($inboxId, 'Remember the fig.'));
+
+        $resumed = $this->hookIn($this->turnRunOf($agent, StreamJsonDriver::class, $inboxId), HookType::SessionResumed);
+
+        $this->assertSame('', $resumed->context->getOrElse(''));
+    }
+
+    /**
+     * An agent that ran a turn on Claude in a chat with a user: the two and the chat's id.
+     *
+     * @return array{AgentResource, Actor, string}
+     */
+    private function agentThatRanOnClaude(): array
+    {
+        $user = $this->actor();
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
+        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $actor = $this->app->make(ActorResolver::class)->actorOf($agent->actorId);
+        $inboxId = $this->openInbox('Talk', [$user, $actor])->id;
+
+        $this->turnOn($agent, StreamJsonDriver::class, $agent->accountId);
+
+        return [$agent, $user, $inboxId];
+    }
+
+    /**
+     * Records that the agent ran a turn on the driver, which leaves it a session there.
+     *
+     * @param  AgentResource  $agent
+     * @param  class-string<Driver>  $driver
+     * @param  string  $accountId
+     */
+    private function turnOn(AgentResource $agent, string $driver, string $accountId): void
+    {
+        $run = $this->turnRunOf($agent, $driver, (string) Str::ulid());
+
+        $this->dispatch(new RecordAgentSessionCommand($agent->actorId, $driver, 'kept', $run->id, $accountId));
+        $this->travel(1)->seconds();
+    }
+
+    /**
+     * A run of a turn of the agent in the chat, on the driver.
+     *
+     * @param  AgentResource  $agent
+     * @param  class-string<Driver>  $driver
+     * @param  string  $inboxId
+     * @return DriverRunResource
+     */
+    private function turnRunOf(AgentResource $agent, string $driver, string $inboxId): DriverRunResource
+    {
+        $tokenHash = DriverRun::hashOf((string) Str::ulid());
+        $command = new CreateDriverRunCommand($agent->actorId, $inboxId, $tokenHash, $driver, DriverRunType::Turn);
+
+        return $this->dispatch($command);
+    }
+
+    /**
+     * Has the agent go on with the account from its next turn.
+     */
+    private function switchTo(AgentResource $agent, string $accountId, string $model): void
+    {
+        $data = SwitchAgentAccountData::new($model, 'low');
+
+        $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, $data));
+    }
+
+    /**
+     * The answer to the hook the driver of the run calls.
+     */
+    private function hookIn(DriverRunResource $run, HookType $hook): HookResponse
+    {
+        return $this->asActor($run->actorId, function () use ($run, $hook): HookResponse {
+            $this->app->make(CurrentRun::class)->enter($run);
+
+            return $this->dispatch(new ListenHookCommand($run->actorId, HookCall::ofHookType($hook)));
+        });
     }
 
     /**

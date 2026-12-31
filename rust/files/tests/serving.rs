@@ -6,6 +6,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use files::{Project, serve};
@@ -33,7 +34,7 @@ fn it_answers_each_question_and_ends_once_nobody_asks() {
     fs::create_dir_all(folder.join("project")).unwrap();
     fs::write(folder.join("project/a.txt"), "words").unwrap();
 
-    let project = Project::open(&folder.join("project"), Vec::new()).unwrap();
+    let project = Arc::new(Project::open(&folder.join("project"), Vec::new()).unwrap());
     let listener = UnixListener::bind(&socket).unwrap();
     let served = std::thread::spawn(move || serve(&listener, &project, Duration::from_millis(300)));
 

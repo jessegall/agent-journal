@@ -12,6 +12,7 @@ use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Commands\DispatchFor\DispatchForCommand;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Delegation\Enums\DispatchPlace;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -34,8 +35,9 @@ final readonly class DelegationApi implements Contracts\DelegationApi
         Option $effort = new None(),
         Option $task = new None(),
         Option $requestKey = new None(),
+        Option $startsIn = new None(),
     ): DispatchedAgentData {
-        $data = self::dataFor($role, $work, $model, $effort, $task, $requestKey);
+        $data = self::dataFor($role, $work, $model, $effort, $task, $requestKey, $startsIn);
 
         return $this->commands->dispatch(new DispatchAgentCommand($profileId, $data));
     }
@@ -53,9 +55,12 @@ final readonly class DelegationApi implements Contracts\DelegationApi
         Option $model = new None(),
         Option $effort = new None(),
         Option $task = new None(),
+        Option $startsIn = new None(),
+        Option $project = new None(),
+        Option $commit = new None(),
     ): DispatchedAgentData {
         $key = new Some($requestKey);
-        $data = self::dataFor($role, $work, $model, $effort, $task, $key);
+        $data = self::dataFor($role, $work, $model, $effort, $task, $key, $startsIn, $project, $commit);
 
         return $this->commands->dispatch(new DispatchForCommand($parentActorId, $profileId, $data));
     }
@@ -69,15 +74,21 @@ final readonly class DelegationApi implements Contracts\DelegationApi
      * @param  Option<string>  $effort
      * @param  Option<string>  $task
      * @param  Option<string>  $requestKey
+     * @param  Option<DispatchPlace>  $startsIn
+     * @param  Option<string>  $project
+     * @param  Option<string>  $commit
      * @return DispatchAgentData
      */
     private static function dataFor(
         string $role,
         string $work,
-        Option $model,
-        Option $effort,
-        Option $task,
-        Option $requestKey,
+        Option $model = new None(),
+        Option $effort = new None(),
+        Option $task = new None(),
+        Option $requestKey = new None(),
+        Option $startsIn = new None(),
+        Option $project = new None(),
+        Option $commit = new None(),
     ): DispatchAgentData {
         $unset = Optional::create();
 
@@ -88,6 +99,9 @@ final readonly class DelegationApi implements Contracts\DelegationApi
             $effort->getOrElse($unset),
             requestKey: $requestKey->getOrElse($unset),
             task: $task->getOrElse($unset),
+            commit: $commit->getOrElse($unset),
+            project: $project->getOrElse($unset),
+            startsIn: $startsIn->getOrElse(DispatchPlace::WhereParentWorks),
         );
     }
 }

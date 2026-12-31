@@ -60,6 +60,14 @@ final class QuestionRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a withdrawal by somebody who did not ask the question and is no user who may change it.
+     */
+    public static function notYours(int $number): self
+    {
+        return new self('question.not_yours', __('questions.refused.not_yours', ['number' => $number]));
+    }
+
+    /**
      * The refusal for calling a question answered without giving its answer.
      */
     public static function withoutAnswer(int $number): self

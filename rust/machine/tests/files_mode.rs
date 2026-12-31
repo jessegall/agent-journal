@@ -65,7 +65,10 @@ async fn it_answers_about_its_folder_and_ends_once_nobody_asks() {
 
     assert_eq!(key, "/folder-files Bearer one start");
     assert!(answers.first().unwrap().contains("words"));
-    assert_eq!(answers.get(1..), Some(&[r#"{"refused":"private"}"#.to_owned(), r#"{"refused":"malformed"}"#.to_owned()][..]));
+    assert_eq!(
+        answers.get(1..),
+        Some(&[r#"{"refused":"private"}"#.to_owned(), r#"{"refused":"malformed"}"#.to_owned()][..])
+    );
     assert!(has_ended);
 
     fs::remove_dir_all(&folder).unwrap();

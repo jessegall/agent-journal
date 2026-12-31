@@ -48,13 +48,14 @@ final class SendProgramTest extends EngineTestCase
 
     public function test_the_reason_of_a_machine_that_does_not_take_it_is_recorded(): void
     {
-        $machine = $this->olderMachine(['status' => 422, 'reason' => 'The seal doesn’t hold']);
+        $reason = 'What the machine said';
+        $machine = $this->olderMachine(['status' => 422, 'reason' => $reason]);
 
         $this->app->call([new SendProgram($machine->id), 'handle']);
 
         $kept = Machine::query()->findOrFail($machine->id)->asResource();
 
-        $this->assertSame('The seal doesn’t hold', $kept->updateRefused->getOrElse(''));
+        $this->assertSame($reason, $kept->updateRefused->getOrElse(''));
     }
 
     /**

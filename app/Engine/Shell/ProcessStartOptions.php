@@ -21,6 +21,7 @@ final readonly class ProcessStartOptions
      * @param  string  $token
      * @param  bool  $isExternal
      * @param  Option<string>  $machineId  none beside the agent
+     * @param  Option<string>  $workingFolder  the folder to start in; none for the container's own
      */
     public function __construct(
         public string $processId,
@@ -30,5 +31,6 @@ final readonly class ProcessStartOptions
         public string $token,
         public bool $isExternal = false,
         public Option $machineId = new None(),
+        public Option $workingFolder = new None(),
     ) {}
 }

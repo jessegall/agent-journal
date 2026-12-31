@@ -34,7 +34,7 @@ final class WriteChatMessageRequest extends ChatRequest
             'key' => ['nullable', 'string', 'max:64'],
             'revision' => ['nullable', 'integer', 'min:0'],
             'files' => ['array', 'max:10'],
-            'files.*' => ['file', FileSizeLimit::RULE],
+            'files.*' => ['file', FileSizeLimit::MAX_RULE],
         ];
     }
 

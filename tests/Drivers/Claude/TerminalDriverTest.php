@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\TerminalDriver;
@@ -248,7 +249,10 @@ final class TerminalDriverTest extends EngineTestCase
 
         $usage = Process::input($transcript)->run(['jq', '-c', '-f', $reader])->throw()->output();
 
-        $this->assertSame('{"tokens":100,"texts":[{"id":"u2","text":"I look.","millisecondsAgo":__}]}', (string) preg_replace('/(?<="millisecondsAgo":)[67]\d{3}\b/', '__', trim($usage)));
+        $usage = (string) preg_replace('/(?<="millisecondsAgo":)[67]\d{3}\b/', '__', trim($usage));
+        $texts = '[{"id":"u2","text":"I look.","millisecondsAgo":__}]';
+
+        $this->assertSame("{\"tokens\":100,\"texts\":{$texts},\"interrupted\":\"no\"}", $usage);
     }
 
     public function test_its_image_trusts_the_folder_the_driver_works_in(): void
@@ -329,12 +333,12 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertContains('--effort', $launcher->starts[0]->arguments);
     }
 
-    public function test_the_driver_on_the_machine_signs_in_with_its_own_login_only(): void
+    public function test_the_driver_on_the_machine_signs_in_with_an_account_of_the_journal_too(): void
     {
-        $this->assertFalse(TerminalDriver::signsInWithHeldAccounts());
+        $this->assertTrue(TerminalDriver::signsInWithHeldAccounts());
     }
 
-    public function test_its_agent_stays_in_a_terminal_on_the_machines_login_and_never_moves_to_another(): void
+    public function test_its_agent_stays_in_a_terminal_on_an_account_that_signs_in_anywhere_and_on_no_other(): void
     {
         $this->actor();
 
@@ -349,6 +353,10 @@ final class TerminalDriverTest extends EngineTestCase
         );
 
         $this->assertTrue(TerminalDriver::driverOn($held->asResource())->isEmpty());
+
+        $claude = Account::query()->findOrFail($this->heldAccount(new ClaudeAccountProvider(), 'Work'));
+
+        $this->assertSame(TerminalDriver::class, TerminalDriver::driverOn($claude->asResource())->get());
     }
 
     public function test_its_agent_on_the_users_machine_works_outside_any_container(): void

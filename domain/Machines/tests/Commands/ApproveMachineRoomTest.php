@@ -55,7 +55,7 @@ final class ApproveMachineRoomTest extends EngineTestCase
         $this->actingOwner();
         $this->withExceptionHandling();
 
-        $this->post($action->href->get())->assertSessionHasErrors('machine');
+        $this->post($action->href->get())->assertNotFound();
 
         $this->assertSame(3, Machine::query()->findOrFail($machine->id)->approved_places->get());
     }

@@ -27,21 +27,21 @@ return [
     'agent_bar.offline' => 'Offline',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',
-    'agent_bar.until_back' => 'Until the agent reconnects',
+    'agent_bar.until_back' => 'Agent offline',
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
 
     // ----------[ Agent Change ]----------
 
     'agent_change.account' => 'Account',
-    'agent_change.busy' => ':model is busy · Continues with :next',
+    'agent_change.busy' => ':model overloaded · Switched to :next',
     'agent_change.effort' => 'Effort',
     'agent_change.model' => 'Model',
-    'agent_change.no_usage_left' => 'No usage left on :provider',
+    'agent_change.no_usage_left' => ':provider usage limit reached',
     'agent_change.new_session' => 'New session · Earlier session not found',
     'agent_change.not_started' => 'Not started',
     'agent_change.queued' => 'Queued',
-    'agent_change.reading' => 'Reading the chat',
+    'agent_change.reading' => 'Reading chat',
     'agent_change.sign_in' => 'Sign in',
     'agent_change.signed_out' => 'Signed out',
 
@@ -62,6 +62,14 @@ return [
     // ----------[ Agent Mark ]----------
 
     'agent_mark.line' => ':state · :driver · :model',
+
+    // ----------[ Agent Menu ]----------
+
+    'agent_menu.earlier_session' => 'Earlier session',
+    'agent_menu.machine_sign_in' => 'This machine’s sign-in',
+    'agent_menu.new_session' => 'New session',
+    'agent_menu.only_in_docker' => 'Only in Docker',
+    'agent_menu.used' => ':percent% used',
 
     // ----------[ Agent Message ]----------
 
@@ -101,9 +109,12 @@ return [
     'chat_actions.add_to_favorites' => 'Add to Favorites',
     'chat_actions.archive' => 'Archive',
     'chat_actions.archived' => 'Chat archived',
-    'chat_actions.close_other_tabs' => 'Close other tabs',
-    'chat_actions.close_tab' => 'Close tab',
-    'chat_actions.delete_line' => 'With all its messages · Cannot be undone',
+    'chat_actions.close_all_tabs' => 'Close all',
+    'chat_actions.close_left_tabs' => 'Close to the left',
+    'chat_actions.close_other_tabs' => 'Close others',
+    'chat_actions.close_right_tabs' => 'Close to the right',
+    'chat_actions.close_tab' => 'Close',
+    'chat_actions.delete_line' => 'Deletes all its messages. This can’t be undone.',
     'chat_actions.delete_question' => 'Delete this chat?',
     'chat_actions.deleted' => 'Chat deleted',
     'chat_actions.pin_tab' => 'Pin tab',
@@ -124,7 +135,7 @@ return [
 
     // ----------[ Chat Preference Refused ]----------
 
-    'chat_preference_refused.not_member' => 'You need to join this chat first.',
+    'chat_preference_refused.not_member' => 'You’re not a member of this chat.',
 
     // ----------[ Chat Section ]----------
 
@@ -133,7 +144,7 @@ return [
 
     // ----------[ Chat Start ]----------
 
-    'chat_start.add_account_label' => 'Add an account',
+    'chat_start.add_account_label' => 'Add account',
     'chat_start.no_account' => 'Add an account to run an agent',
     'chat_start.send_label' => 'Send',
 
@@ -141,7 +152,7 @@ return [
 
     'chat_start_refused.unknown_choice' => 'That :choice is no longer available.',
     'chat_start_refused.unknown_project' => 'No project with this id is ready to work in, so no chat was started. Take the id from projects_index, or leave the project out for a chat without one. A project that was just created needs a moment before its files are ready.',
-    'chat_start_refused.chat_gone' => 'The chat this request started was deleted.',
+    'chat_start_refused.chat_gone' => 'This chat was deleted.',
     'chat_start_refused.key_reused' => 'This key started a chat with other choices before. Use a new key for another chat.',
     'chat_start_refused.machines_unavailable' => 'Connected machines are unavailable.',
     'chat_start_refused.machine_needs_project' => 'Choose a project and open its folder on the machine.',
@@ -182,7 +193,7 @@ return [
 
     // ----------[ Dock ]----------
 
-    'dock.close_finished_label' => 'Close done cards',
+    'dock.close_finished_label' => 'Close all done',
     'dock.close_label' => 'Close card',
     'dock.from_label' => 'From: :chat',
     'dock.label' => 'Dock',
@@ -214,7 +225,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Talk with your agents in chats, share files with them and follow their work as it happens.',
+    'domain.description' => 'Chat with agents, share files and follow their work.',
     'domain.title' => 'Chat',
 
     // ----------[ Empty Notice ]----------
@@ -224,7 +235,7 @@ return [
 
     // ----------[ File Actions ]----------
 
-    'file_actions.delete_confirm' => 'Delete this file? This cannot be undone.',
+    'file_actions.delete_confirm' => 'Delete this file? This can’t be undone.',
     'file_actions.deleted' => 'File deleted',
     'file_actions.download' => 'Download',
     'file_actions.move_to_shared' => 'Move to shared folder',
@@ -237,7 +248,7 @@ return [
 
     // ----------[ File Preview ]----------
 
-    'file_preview.notice.missing_text' => 'Ask for the file again',
+    'file_preview.notice.missing_text' => 'Ask the sender to upload it again',
     'file_preview.notice.missing_title' => 'File unavailable',
     'file_preview.notice.none_text' => ':type · :size · Download to open',
     'file_preview.notice.none_title' => 'Preview unavailable',
@@ -273,7 +284,7 @@ return [
     'frontend.agent_change.ready' => 'Ready',
     'frontend.agent_change.starting' => 'Starting',
     'frontend.agent_change.until' => 'until :time',
-    'frontend.agent_menu.add_account' => 'Add an account',
+    'frontend.agent_menu.add_account' => 'Add account',
     'frontend.agent_menu.context_and_usage' => 'Context and usage',
     'frontend.agent_menu.effort' => 'Effort',
     'frontend.agent_menu.label' => 'Agent',
@@ -282,22 +293,22 @@ return [
     'frontend.composables.use_chat_switcher_shortcut.find_a_chat' => 'Find or open a chat',
     'frontend.connection.agents_here' => 'Agents',
     'frontend.connection.away' => 'Offline',
-    'frontend.connection.away_since' => 'Offline · since :time',
+    'frontend.connection.away_since' => 'Offline since :time',
     'frontend.connection.ended' => 'Closed',
     'frontend.connection.waiting' => 'Waiting',
     'frontend.connection.waiting_for_you' => 'Needs you',
     'frontend.conversation.answer.new' => 'New reply',
-    'frontend.conversation.answer.picture' => 'Picture',
+    'frontend.conversation.answer.picture' => 'Image',
     'frontend.conversation.answer.to' => 'Reply to :name',
     'frontend.conversation.answer.to_you' => 'Reply to you',
     'frontend.conversation.missed.count' => ':count unread',
     'frontend.conversation.missed.label' => 'Unread',
     'frontend.conversation.missed.new' => 'New',
-    'frontend.conversation.missed.newest' => 'Newest',
+    'frontend.conversation.missed.newest' => 'Latest',
     'frontend.conversation.missed.next' => 'Next unread',
     'frontend.conversation.missed.previous' => 'Previous unread',
     'frontend.conversation.missed.read_all' => 'Mark all as read',
-    'frontend.conversation.missed.to_newest' => 'Newest message',
+    'frontend.conversation.missed.to_newest' => 'Jump to latest',
     'frontend.conversation.quote_offer.quote' => 'Quote',
     'frontend.conversation.reply_to_card' => 'Reply to :subject',
     'frontend.display.activity_panel.detailed' => 'Detailed',
@@ -307,10 +318,10 @@ return [
     'frontend.display.chat_archived.archived' => 'Archived',
     'frontend.display.done_cards_toggle.count' => ':count done',
     'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
-    'frontend.display.file_edit_view.closed' => 'Closed by default',
+    'frontend.display.file_edit_view.closed' => 'Collapsed',
     'frontend.display.file_edit_view.files' => 'Files',
     'frontend.display.file_edit_view.lines' => 'Lines',
-    'frontend.display.file_edit_view.open' => 'Open by default',
+    'frontend.display.file_edit_view.open' => 'Expanded',
     'frontend.display.file_edit_view.whole_file' => 'Whole file',
     'frontend.display.inserted_text.gone' => 'Secret not found',
     'frontend.display.started_agent_files.count' => '{1} :count file|[2,*] :count files',
@@ -333,26 +344,28 @@ return [
     'frontend.dock.output' => 'Output',
     'frontend.dock.resize' => 'Resize',
     'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
-    'frontend.composables.message_edits.not_saved' => 'Change not saved',
-    'frontend.exports.conversation.drop_files' => 'Drop the files here',
-    'frontend.exports.conversation.files_gone' => 'Files are no longer available',
+    'frontend.composables.message_edits.not_saved' => 'Couldn’t save change',
+    'frontend.exports.conversation.drop_files' => 'Drop files here',
+    'frontend.exports.conversation.files_gone' => 'Files no longer available',
     'frontend.exports.conversation.files_lost' => 'Upload failed',
     'frontend.exports.conversation.new_messages' => 'New messages',
-    'frontend.exports.conversation.to_newest' => 'Newest message',
+    'frontend.exports.conversation.to_newest' => 'Jump to latest',
     'frontend.exports.conversation.too_large' => 'Files too large to send together',
     'frontend.exports.process_mark.exit' => 'Exit :code',
     'frontend.exports.session_mark.empty' => 'Empty',
-    'frontend.exports.session_mark.hook' => 'Start message',
+    'frontend.exports.session_mark.hook' => 'Initial context',
     'frontend.form.composer.attach_files' => 'Attach files',
     'frontend.form.composer.cancel_the_edit' => 'Cancel edit',
     'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
     'frontend.form.composer.editing' => 'Editing message',
-    'frontend.form.composer.key_found' => 'This looks like a key. Save it as a secret or remove it.',
+    'frontend.form.composer.key_found' => 'Possible API key detected. Save it as a secret or remove it.',
     'frontend.form.composer.replying_to' => 'Replying to',
     'frontend.form.composer.stop_hint' => 'Press Escape again to stop',
     'frontend.form.composer_files.remove_the_file' => 'Remove file',
     'frontend.form.refused_message.discard' => 'Discard',
     'frontend.form.refused_message.not_sent' => 'Not sent',
+    'frontend.layout.chat_header.exit_full_screen' => 'Exit full screen',
+    'frontend.layout.chat_header.full_screen' => 'Full screen',
     'frontend.layout.chat_panel_button.open' => 'Open side panel',
     'frontend.layout.hidden_tabs_button.count' => ':count more',
     'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
@@ -405,10 +418,10 @@ return [
     'frontend.list.tile_view_switch.grid' => 'Grid',
     'frontend.list.tile_view_switch.list' => 'List',
     'frontend.list.tile_view_switch.view' => 'View',
-    'frontend.machine_menu.connect' => 'Connect a machine',
+    'frontend.machine_menu.connect' => 'Connect machine',
     'frontend.machine_menu.installs' => 'Installs :program',
     'frontend.machine_menu.label' => 'Machine',
-    'frontend.machine_menu.needs_project' => 'Needs a project',
+    'frontend.machine_menu.needs_project' => 'Requires project',
     'frontend.machine_menu.server' => 'Docker',
     'frontend.menu.chat_switcher.all_chats' => 'All chats',
     'frontend.menu.chat_switcher.find' => 'Find a chat',
@@ -416,17 +429,17 @@ return [
     'frontend.menu.chat_switcher.new_chat' => 'New chat',
     'frontend.menu.chat_switcher.new_chat_named' => 'New chat “:words”',
     'frontend.menu.chat_switcher.none' => 'No matching chats',
-    'frontend.new_chat.in_folder' => 'Go to your project\'s folder in your terminal and paste this',
+    'frontend.new_chat.in_folder' => 'Run in project folder',
     'frontend.new_chat.new_project' => 'New project',
     'frontend.new_chat.no_account' => 'Add an account to start a chat',
-    'frontend.new_chat.paste' => 'Paste it in your terminal · The chat opens there',
-    'frontend.new_chat.placeholder' => 'Start a chat',
+    'frontend.new_chat.paste' => 'Run in your terminal to open the chat',
+    'frontend.new_chat.placeholder' => 'Describe a task',
     'frontend.new_chat.program' => 'Terminal program',
-    'frontend.new_chat.repository' => 'Let agents use :name',
+    'frontend.new_chat.repository' => 'Agent access to :name',
     'frontend.new_chat.send' => 'Send',
-    'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
+    'frontend.new_chat.start_command' => 'Run in project folder · Opens chat in terminal',
     'frontend.new_chat.terminal' => 'Your machine',
-    'frontend.new_chat.where' => 'Where does it run?',
+    'frontend.new_chat.where' => 'Runs on',
     'frontend.open_chat.dock' => 'Dock',
     'frontend.open_chat.full_page' => 'Open full page',
     'frontend.open_chat.key_move' => 'Move',
@@ -438,7 +451,7 @@ return [
     'frontend.open_chat.undock' => 'Undock',
     'frontend.panel.settings.branch' => 'Branch',
     'frontend.panel.settings.notifies_when_behind' => 'Notify when out of date',
-    'frontend.panel.settings.read_outside' => 'Read other folders, never keys or private files',
+    'frontend.panel.settings.read_outside' => 'Read files outside project · Secrets excluded',
     'frontend.panel.settings.started_agents' => 'Subagents',
     'frontend.pins.close' => 'Unpin: :text',
     'frontend.pins.label' => 'Pinned',
@@ -448,7 +461,7 @@ return [
     'frontend.pins.new_tab' => 'opens in a new tab',
     'frontend.pins.pinned' => 'Pinned: :text',
     'frontend.project_menu.create' => 'Create',
-    'frontend.project_menu.create_named' => 'New project named :words',
+    'frontend.project_menu.create_named' => 'New project “:words”',
     'frontend.project_menu.find' => 'Find a project',
     'frontend.project_menu.label' => 'Project',
     'frontend.project_menu.name' => 'Project name',
@@ -505,10 +518,11 @@ return [
     // ----------[ Mark ]----------
 
     'mark.compact' => 'Compacted',
+    'mark.compacting' => 'Compacting…',
     'mark.detail_label' => 'Input',
     'mark.done' => 'Done',
     'mark.message_sent' => 'Sent a message',
-    'mark.panic' => 'Rules off for 10 steps',
+    'mark.panic' => 'Rules bypassed · Next 10 steps',
     'mark.process' => 'Ran a command',
     'mark.process_gone' => 'Output deleted',
     'mark.refusal_label' => 'Refused',
@@ -590,7 +604,7 @@ return [
     'message_delivery.delivered' => 'Delivered',
     'message_delivery.read' => 'Read',
     'message_delivery.replied' => 'Replied',
-    'message_delivery.waiting' => 'Waiting for the agent',
+    'message_delivery.waiting' => 'Queued',
 
     // ----------[ Message Menu ]----------
 
@@ -603,8 +617,8 @@ return [
 
     // ----------[ Message Request ]----------
 
-    'message_request.file_too_large' => 'A file can be :megabytes MB at most.',
-    'message_request.too_many_files' => 'A message takes 10 files at most.',
+    'message_request.file_too_large' => 'Files can be up to :megabytes MB.',
+    'message_request.too_many_files' => 'Attach up to 10 files.',
 
     // ----------[ Navigation ]----------
 
@@ -638,20 +652,20 @@ return [
     'pages.started_agents.did.named' => ':label: :detail',
     'pages.started_agents.did.read' => '{1} Read :name|[2,*] Read :count files',
     'pages.started_agents.did.refused' => 'Refused',
-    'pages.started_agents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
+    'pages.started_agents.did.write' => '{1} Edited :name|[2,*] Edited :count files',
     'pages.started_agents.empty_notice.text' => 'Subagents in this chat',
     'pages.started_agents.empty_notice.title' => 'No subagents yet',
     'pages.started_agents.interrupted_reason' => 'Main agent stopped · No report',
     'pages.started_agents.label' => 'Subagents',
     'pages.started_agents.needs_you' => 'Needs you',
-    'pages.started_agents.now.journal' => 'Uses the journal',
-    'pages.started_agents.now.other' => 'Uses a tool',
-    'pages.started_agents.now.read' => 'Reads files',
-    'pages.started_agents.now.shell' => 'Runs a command',
-    'pages.started_agents.now.skill' => 'Reads a skill',
-    'pages.started_agents.now.started_agent' => 'Starts an agent',
-    'pages.started_agents.now.web' => 'Opens a web page',
-    'pages.started_agents.now.write' => 'Changes files',
+    'pages.started_agents.now.journal' => 'Using the journal',
+    'pages.started_agents.now.other' => 'Using a tool',
+    'pages.started_agents.now.read' => 'Reading files',
+    'pages.started_agents.now.shell' => 'Running a command',
+    'pages.started_agents.now.skill' => 'Reading a skill',
+    'pages.started_agents.now.started_agent' => 'Starting an agent',
+    'pages.started_agents.now.web' => 'Opening a web page',
+    'pages.started_agents.now.write' => 'Editing files',
     'pages.started_agents.numbered' => 'Agent :number',
     'pages.started_agents.started_by' => 'Started by :parent',
     'pages.started_agents.stop' => 'Stop',
@@ -675,23 +689,23 @@ return [
     'pin_form.label' => 'Pin a link',
     'pin_form.link_label' => 'Link',
     'pin_form.submit' => 'Pin',
-    'pin_form.text_label' => 'Text',
-    'pin_form.text_placeholder' => 'Label',
+    'pin_form.text_label' => 'Label',
+    'pin_form.text_placeholder' => 'Pull request, design, docs',
 
     // ----------[ Pin Refused ]----------
 
     'pin_refused.full' => 'Agents have six things pinned in this chat already. Close one first: :pinned.',
     'pin_refused.gone' => 'This cannot be pinned in this chat.',
     'pin_refused.no_chat' => 'No user reads the chat you work in, so there is nowhere to pin this.',
-    'pin_refused.no_web_address' => 'Fill in a web address, such as https://example.com.',
+    'pin_refused.no_web_address' => 'Enter a URL, such as https://example.com.',
     'pin_refused.not_pinned' => 'This is not pinned in this chat.',
     'pin_refused.of_another' => 'This is already pinned by someone else, so leave that pin as it is.',
     'pin_refused.record_belongs_in_dock' => 'A pin opens a web address outside the journal. Put a record in the dock instead, with dock_items_create.',
 
     // ----------[ Places ]----------
 
-    'places.at_work' => 'At work now: :names',
-    'places.change' => 'Change limit',
+    'places.at_work' => 'Working now: :names',
+    'places.change' => 'Edit limit',
     'places.others' => '{1} :count other agent|[2,*] :count other agents',
 
     // ----------[ Process Outcome ]----------
@@ -721,16 +735,16 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.closed_command_cards_kept.description' => 'How many closed process cards are kept across all chats. Older ones are deleted.',
+    'settings.closed_command_cards_kept.description' => 'Across all chats. Older cards are deleted.',
     'settings.closed_command_cards_kept.label' => 'Process cards kept',
     'settings.closed_command_cards_kept.unit' => 'cards',
-    'settings.steps_kept.description' => 'How many agent steps are kept across all chats. Older ones are deleted. Messages and cards are always kept.',
+    'settings.steps_kept.description' => 'Across all chats. Older steps are deleted. Messages and cards are always kept.',
     'settings.steps_kept.label' => 'Steps kept',
     'settings.steps_kept.unit' => 'steps',
 
     // ----------[ Settings Card ]----------
 
-    'settings_card.empty.text' => 'Settings of this chat',
+    'settings_card.empty.text' => 'Settings for this chat',
     'settings_card.empty.title' => 'No settings',
     'settings_card.label' => 'Chat settings',
 
@@ -811,11 +825,11 @@ return [
 
     // ----------[ Unnamed ]----------
 
-    'unnamed' => 'New Chat',
+    'unnamed' => 'New chat',
 
     // ----------[ Untaken News ]----------
 
-    'untaken_news.notice' => 'Needs you · takes no news since :since · 1 waiting|Needs you · takes no news since :since · :count waiting',
+    'untaken_news.notice' => 'Agent not responding since :since · 1 message queued|Agent not responding since :since · :count messages queued',
 
     // ----------[ Users ]----------
 
@@ -823,7 +837,7 @@ return [
     'users.line' => 'Invited users only',
     'users.nobody' => 'No other users yet',
     'users.not_invited' => 'Not invited',
-    'users.owner_only' => 'Only the owner invites',
+    'users.owner_only' => 'Only the owner can invite users',
     'users.title' => 'Users in this chat',
 
     // ----------[ Work Message ]----------
@@ -833,5 +847,5 @@ return [
     // ----------[ Working Time ]----------
 
     'working_time.hours' => ':hours h :minutes min',
-    'working_time.minutes' => '{0} under a minute|[1,*] :count min',
+    'working_time.minutes' => '{0} < 1 min|[1,*] :count min',
 ];

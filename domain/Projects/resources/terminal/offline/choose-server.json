@@ -1,10 +1,10 @@
 {
     "key": "choose-server",
-    "title": "Which journal?",
+    "title": "Select journal",
     "sections": [
         {
             "type": "header",
-            "title": "Which journal?",
+            "title": "Select journal",
             "line": "{state.project}",
             "isDone": false
         },
@@ -264,5 +264,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

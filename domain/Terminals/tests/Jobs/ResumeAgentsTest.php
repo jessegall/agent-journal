@@ -10,37 +10,75 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Events\AgentGoesOnAfterStop;
+use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
+use Domain\Terminals\Data\ContinuationProofData;
+use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Jobs\ResumeAgents;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ResumeAgents::class)]
 final class ResumeAgentsTest extends EngineTestCase
 {
-    use CountsDatabaseQueries;
     use DispatchesLocalAgents;
 
-    public function test_a_child_whose_turn_was_cut_off_goes_on_once(): void
+    public function test_a_child_cut_off_before_the_terminal_closed_goes_on_once_however_long_it_took(): void
     {
         $parent = $this->startedParent();
         $start = $this->startedChildOf($parent);
         $firstRunId = DriverRun::query()->withToken($start->token)->sole()->id;
 
+        $this->travel(1)->seconds();
         $this->receive($start, 'UserPromptSubmit', ['prompt' => 'Judge the plan.']);
         $this->endProgramOf($start);
-
-        $queries = $this->queriesOn('agent_assignments', fn () => $this->resumeChildrenOf($parent));
+        $this->closeTerminalOf($parent);
+        $this->travel(2)->hours();
+        $this->reopenTerminalOf($parent);
+        $this->resumeChildrenOf($parent);
         $this->resumeChildrenOf($parent);
 
         $starts = $this->startsOf($parent);
 
         $this->assertCount(1, $starts);
-        $this->assertStringContainsString('"child_actor_id" in (?)', $queries[0]);
         $this->assertSame(strtolower($firstRunId), $starts[0]->previousRun);
+    }
+
+    public function test_a_child_whose_program_still_runs_when_the_terminal_closes_is_not_stopped_with_it(): void
+    {
+        $parent = $this->startedParent();
+        $start = $this->startedChildOf($parent);
+
+        $this->travel(1)->seconds();
+        $this->receive($start, 'UserPromptSubmit', ['prompt' => 'Judge the plan.']);
+        $this->closeTerminalOf($parent);
+        $this->reopenTerminalOf($parent);
+        $this->recordEvents();
+        $this->resumeChildrenOf($parent);
+
+        $this->assertNotRaised(AgentGoesOnAfterStop::class);
+        $this->assertFalse(DriverRun::query()->withToken($start->token)->sole()->is_ended);
+    }
+
+    public function test_a_child_cut_off_after_the_terminal_closed_goes_on_with_it(): void
+    {
+        $parent = $this->startedParent();
+        $start = $this->startedChildOf($parent);
+
+        $this->travel(1)->seconds();
+        $this->receive($start, 'UserPromptSubmit', ['prompt' => 'Judge the plan.']);
+        $this->closeTerminalOf($parent);
+        $this->endProgramOf($start);
+        $this->reopenTerminalOf($parent);
+        $this->resumeChildrenOf($parent);
+
+        $this->assertCount(1, $this->startsOf($parent));
     }
 
     public function test_a_child_between_two_turns_stays_as_it_is(): void
@@ -48,37 +86,41 @@ final class ResumeAgentsTest extends EngineTestCase
         $parent = $this->startedParent();
         $start = $this->startedChildOf($parent);
 
+        $this->closeTerminalOf($parent);
         $this->endProgramOf($start);
+        $this->reopenTerminalOf($parent);
         $this->resumeChildrenOf($parent);
 
         $this->assertSame([], $this->startsOf($parent));
     }
 
-    public function test_assignment_reads_stay_constant_when_several_children_resume(): void
+    /**
+     * Ends the program in the terminal of the parent, as closing it does.
+     */
+    private function closeTerminalOf(TerminalChat $parent): void
     {
-        $parent = $this->startedParent();
-        $resume = fn () => $this->resumeChildrenOf($parent);
-
-        $this->cutOffChildOf($parent);
-        $this->cutOffChildOf($parent);
-
-        $many = $this->queriesOn('agent_assignments', $resume);
-
-        $this->assertStringContainsString('"child_actor_id" in (?, ?)', $many[0]);
-        $this->assertCount(2, $this->startsOf($parent));
+        $this->withToken('a-terminal-token')->post('/terminal/sessions/end')->assertNoContent();
     }
 
-    public function test_a_turn_that_was_cut_off_long_ago_does_not_go_on(): void
+    /**
+     * Has a new terminal of the owner go on with the chat of the parent.
+     */
+    private function reopenTerminalOf(TerminalChat $parent): void
     {
-        $parent = $this->startedParent();
-        $start = $this->startedChildOf($parent);
+        $data = RequestTerminalChatContinuationData::new('ABC123', hash('sha256', 'a-secret'), 'laptop');
+        $this->dispatch(new RequestTerminalChatContinuationCommand($parent->id, $data));
 
-        $this->receive($start, 'UserPromptSubmit', ['prompt' => 'Judge the plan.']);
-        $this->endProgramOf($start);
-        $this->travel(2)->hours();
-        $this->resumeChildrenOf($parent);
+        $code = AllowTerminalChatContinuationData::new($parent->fresh()->continue_code->get());
+        $this->dispatch(new AllowTerminalChatContinuationCommand($parent->id, $code));
 
-        $this->assertSame([], $this->startsOf($parent));
+        $proof = ContinuationProofData::new(hash('sha256', 'a-secret'), $parent->fresh()->version);
+
+        $this->dispatch(new ReconnectTerminalChatCommand(
+            $parent->id,
+            $parent->project_id,
+            DriverRun::hashOf('a-new-token'),
+            $proof,
+        ));
     }
 
     /**
@@ -89,16 +131,6 @@ final class ResumeAgentsTest extends EngineTestCase
         $this->dispatchedBy($parent);
 
         return $this->startsOf($parent)[0];
-    }
-
-    /**
-     * Creates a child agent and ends its program in the middle of a turn.
-     */
-    private function cutOffChildOf(TerminalChat $parent): void
-    {
-        $start = $this->startedChildOf($parent);
-        $this->receive($start, 'UserPromptSubmit', ['prompt' => 'Judge the plan.']);
-        $this->endProgramOf($start);
     }
 
     /**
@@ -121,7 +153,7 @@ final class ResumeAgentsTest extends EngineTestCase
     }
 
     /**
-     * Ends the program of the child agent without a failure, as when the terminal of its parent closes.
+     * Ends the program of the child agent without a failure, as when its machine shuts down.
      */
     private function endProgramOf(TerminalAgentStartData $start): void
     {

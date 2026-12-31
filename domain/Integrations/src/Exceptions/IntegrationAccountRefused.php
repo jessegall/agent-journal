@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Support\GithubSignInLine;
 use Throwable;
@@ -70,6 +71,36 @@ final class IntegrationAccountRefused extends DomainRefusal
     public static function missing(string $provider): self
     {
         return new self('integration.missing', __('integrations.not_ready.missing', ['provider' => $provider]));
+    }
+
+    /**
+     * A connected service that another chat whose message reached the turn does not allow.
+     */
+    public static function serviceHeldBack(string $service): self
+    {
+        return new self('integration.held_back', __('integrations.account_refused.service_held_back', [
+            'service' => $service,
+        ]));
+    }
+
+    /**
+     * A connected service that the chat opens for chosen repositories alone, so its lists stay closed.
+     */
+    public static function chosenOnly(string $service): self
+    {
+        return new self('integration.chosen_only', __('integrations.account_refused.chosen_only', [
+            'service' => $service,
+        ]));
+    }
+
+    /**
+     * A connected service while no chat of its user counts for the turn.
+     */
+    public static function noUserChat(string $service): self
+    {
+        return new self('integration.no_user_chat', __('integrations.account_refused.no_user_chat', [
+            'service' => $service,
+        ]));
     }
 
     /**
@@ -155,6 +186,49 @@ final class IntegrationAccountRefused extends DomainRefusal
         return new self('integration.needs_account', __('integrations.account_refused.needs_account', [
             'name' => $name,
             'repository' => $repository,
+        ]));
+    }
+
+    /**
+     * Refuses an account that is not on the list of services of the agent.
+     */
+    public static function notOnList(string $service): self
+    {
+        return new self('integration.not_on_list', __('integrations.account_refused.not_on_list', [
+            'service' => $service,
+        ]));
+    }
+
+    /**
+     * Refuses to set the services of an agent for who does not stand above it.
+     */
+    public static function limitNotYours(): self
+    {
+        return new self('integration.limit_not_yours', __('integrations.account_refused.limit_not_yours'));
+    }
+
+    /**
+     * Refuses a list for an agent that runs inside the program of another, whose key it uses.
+     */
+    public static function limitNative(): self
+    {
+        return new self('integration.limit_native', __('integrations.account_refused.limit_native'));
+    }
+
+    /**
+     * Refuses an access that the service of the account does not take.
+     *
+     * @param  string  $service
+     * @param  list<ChatAccountAccess>  $taken
+     * @return self
+     */
+    public static function limitAccess(string $service, array $taken): self
+    {
+        $values = array_map(static fn (ChatAccountAccess $access): string => $access->value, $taken);
+
+        return new self('integration.limit_access', __('integrations.account_refused.limit_access', [
+            'service' => $service,
+            'values' => implode(', ', $values),
         ]));
     }
 

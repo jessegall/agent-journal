@@ -7,6 +7,7 @@ namespace Domain\Tasks\Support\Waits;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -107,6 +108,7 @@ final readonly class MessageWaitSource implements TaskWaitSource
             __('tasks.waits.message.line', ['number' => $message->number]),
             __('tasks.waits.message.over', ['number' => $message->number]),
             $isOver,
+            inboxId: new Some($message->inboxId),
         );
     }
 }

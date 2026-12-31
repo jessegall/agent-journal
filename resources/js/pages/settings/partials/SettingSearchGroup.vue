@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import GhostButton from "@components/button/GhostButton.vue";
-import Icon from "@components/icon/Icon.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import SettingsSection from "@components/settings/SettingsSection.vue";
 import DomainSwitchItem from "./DomainSwitchItem.vue";
 import SettingControl from "./SettingControl.vue";
 import type { SettingSearchGroup } from "./settingSearch";
 
 /**
  * One section the search found: its name, whether it is the journal's own or a domain, Open section, and its matching
- * rows in one framed block, the domain's own row first when the section's name matched.
+ * items, the domain's own first when the section's name matched.
  */
 
 // ----------[ Setup ]----------
@@ -19,22 +19,17 @@ defineProps<{
 </script>
 
 <template>
-    <section class="flex flex-col gap-2" data-settings-result-group>
-        <div class="flex items-center gap-2 px-settings">
-            <h3 class="text-body font-semibold text-text">{{ group.section.title }}</h3>
-            <span class="text-small text-text-3">{{ group.section.groupLabel }}</span>
-            <GhostButton size="small" :href="group.section.href" class="ml-auto" data-settings-open-section>
+    <SettingsSection :title="group.section.title" :line="group.section.groupLabel" data-settings-result-group>
+        <template #actions>
+            <SecondaryButton size="small" :href="group.section.href" data-settings-open-section>
                 {{ openSectionLabel }}
-                <Icon name="chevron" :size="12" />
-            </GhostButton>
-        </div>
-        <div>
-            <template v-if="group.showsSwitch && group.section.domainSwitch">
-                <DomainSwitchItem :domain-switch="group.section.domainSwitch" />
-            </template>
-            <template v-for="setting in group.settings" :key="setting.key">
-                <SettingControl :setting="setting" />
-            </template>
-        </div>
-    </section>
+            </SecondaryButton>
+        </template>
+        <template v-if="group.showsSwitch && group.section.domainSwitch">
+            <DomainSwitchItem :domain-switch="group.section.domainSwitch" />
+        </template>
+        <template v-for="setting in group.settings" :key="setting.key">
+            <SettingControl :setting="setting" />
+        </template>
+    </SettingsSection>
 </template>

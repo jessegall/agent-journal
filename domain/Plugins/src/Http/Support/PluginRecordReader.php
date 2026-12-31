@@ -136,13 +136,13 @@ final readonly class PluginRecordReader
     {
         $used = $plugin->switchedOnProjects()->countBy('release_id');
 
-        return $standing->releases()
-            ->map(static function (PluginRelease $release) use ($used): PluginReleaseLineData {
+        return array_map(
+            static function (PluginRelease $release) use ($used): PluginReleaseLineData {
                 $projects = (int) $used->get($release->id, 0);
 
                 return PluginReleaseLineData::ofRelease($release, $projects);
-            })
-            ->values()
-            ->all();
+            },
+            $standing->releases(),
+        );
     }
 }

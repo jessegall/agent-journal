@@ -4,12 +4,11 @@ import { Link } from "@inertiajs/vue3";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import type { CommentMomentData } from "@generated/types/comments";
-import type { DriverMarkData } from "@generated/types/core";
 import { openedKey } from "../../openComment";
-import CommentAnswer from "./CommentAnswer.vue";
+import BubbleTalk from "./BubbleTalk.vue";
 
 /**
- * Comments on a record in the conversation, with a link to the comment beside the chat.
+ * The talks on a record in the conversation, each with a link to open it beside the chat and a field to reply.
  */
 
 // ----------[ Setup ]----------
@@ -17,9 +16,7 @@ import CommentAnswer from "./CommentAnswer.vue";
 const props = defineProps<{
     entries: {
         id: string;
-        at: string;
         href: string | null;
-        mark: DriverMarkData | null;
         moment: CommentMomentData;
     }[];
 }>();
@@ -52,14 +49,12 @@ const recordHref = computed(() => props.entries[0].href ?? firstMoment.value.hre
                 <span class="truncate">{{ firstMoment.title }}</span>
             </Link>
         </header>
-        <template v-for="{ id, at, href, mark, moment } in entries" :key="id">
-            <CommentAnswer
+        <template v-for="{ id, href, moment } in entries" :key="id">
+            <BubbleTalk
                 class="comment-part"
-                :at="at"
                 :href="href ?? moment.href"
-                :mark="mark"
                 :moment="moment"
-                @open="openedKey = moment.comment.id"
+                @open="openedKey = moment.comment.key"
             />
         </template>
     </article>

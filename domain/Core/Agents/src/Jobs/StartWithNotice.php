@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Exceptions\StartNotReady;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\AgentTurn;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\TurnQueue;
@@ -30,13 +33,14 @@ use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
  * Starts a turn of an agent for work that is held for it, once it runs no other turn.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
-final readonly class StartWithNotice implements BusMessage, InboxTurn, ShouldQueue
+final readonly class StartWithNotice implements AgentTurn, BusMessage, InboxTurn, ShouldQueue
 {
     /**
      * How soon to try a notice again after its folder starts being prepared.
@@ -112,6 +116,7 @@ final readonly class StartWithNotice implements BusMessage, InboxTurn, ShouldQue
         }
 
         $starts->clearFailure($this->actorId, $this->inboxId);
+
         $starts->finish($this->actorId, $this->inboxId);
     }
 
@@ -241,5 +246,14 @@ final readonly class StartWithNotice implements BusMessage, InboxTurn, ShouldQue
     private static function newsPrompt(): string
     {
         return __('agents.prompts.news_waiting');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function turnActorId(): Option
+    {
+        return new Some($this->actorId);
     }
 }

@@ -79,11 +79,31 @@ final readonly class ProposedServiceReader
         }
 
         $text = $data->openapi->getOrThrow(IntegrationProposalRefused::withoutService());
-        $reading = $this->specs->read(self::sized($text), address: $data->addressWithoutEndSlash());
+        $reading = $this->specificationReading($text, $data);
 
         self::assertNamesActionsOf($reading, $data->actions);
 
         return self::offered($reading, $data->actions);
+    }
+
+    /**
+     * The service the spec describes, at the address the agent names; refused when the spec is larger than it may send.
+     *
+     * @param  string  $text
+     * @param  CreateIntegrationProposalData  $data
+     * @param  Option<string>  $fallback  the address of the service when the spec names none
+     * @return ServiceReadingData
+     */
+    private function specificationReading(
+        string $text,
+        CreateIntegrationProposalData $data,
+        Option $fallback = new None(),
+    ): ServiceReadingData {
+        if (strlen($text) > self::BYTE_LIMIT) {
+            throw IntegrationProposalRefused::tooLarge();
+        }
+
+        return $this->specs->read($text, address: $data->addressWithoutEndSlash(), fallback: $fallback);
     }
 
     /**
@@ -131,11 +151,7 @@ final readonly class ProposedServiceReader
             throw IntegrationProposalRefused::newSource();
         }
 
-        $reading = $this->specs->read(
-            self::sized($text),
-            address: $data->addressWithoutEndSlash(),
-            fallback: new Some($current->destination),
-        );
+        $reading = $this->specificationReading($text, $data, new Some($current->destination));
 
         self::assertNamesActionsOf($reading, $data->actions);
 
@@ -152,18 +168,6 @@ final readonly class ProposedServiceReader
         $address = $data->addressWithoutEndSlash()->getOrElse($current->destination);
 
         return new ProposedService($current->withoutActionsAt($address), []);
-    }
-
-    /**
-     * The text; refused when it is larger than an agent may send.
-     */
-    private static function sized(string $text): string
-    {
-        if (strlen($text) > self::BYTE_LIMIT) {
-            throw IntegrationProposalRefused::tooLarge();
-        }
-
-        return $text;
     }
 
     /**

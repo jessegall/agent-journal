@@ -12,7 +12,9 @@ import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
 /**
  * A page with its child pages in one panel beside it, each at its own address, and a splitter between the two. A page
  * with none open is drawn alone, and so is a panel in the page's place. The panel slides in and out the moment it is
- * asked for, with a spinner until its content is there, and the page gives and takes its room in the same step.
+ * asked for, with a spinner until its content is there, and the page gives and takes its room in the same step. Its first
+ * width is a number of pixels or a share of the page, such as "50%"; the width the viewer dragged it to wins. A hidden panel
+ * stays as it is, out of sight.
  */
 
 // ----------[ Setup ]----------
@@ -23,7 +25,8 @@ const props = withDefaults(
         namedPages?: ChildScreenTabData[];
         otherPages?: string[];
         isPanelAlone?: boolean;
-        width?: number;
+        isPanelHidden?: boolean;
+        width?: number | `${number}%`;
     }>(),
     {
         namedPages: () => [],
@@ -58,9 +61,15 @@ const { shownPanel, isLoading, hasFailed, recordPageVisit, tryAgain, close } = u
 const isOpen = computed(() => shownPanel.value.openKey !== undefined);
 const isBesidePanel = computed(() => isOpen.value && !props.isPanelAlone);
 
-const widthBesidePanel = computed(() =>
-    share.value === null ? `calc(100cqw - ${props.width}px)` : `calc(100cqw * ${share.value})`,
+const firstPageShare = computed(() =>
+    typeof props.width === "string" ? 1 - Number.parseFloat(props.width) / 100 : null,
 );
+
+const widthBesidePanel = computed(() => {
+    const pageShare = share.value ?? firstPageShare.value;
+
+    return pageShare === null ? `calc(100cqw - ${props.width}px)` : `calc(100cqw * ${pageShare})`;
+});
 
 const pageWidth = computed(() => (isBesidePanel.value ? widthBesidePanel.value : "100cqw"));
 
@@ -92,6 +101,8 @@ function endMove(): void {
 }
 
 function shareOfFirstWidth(): number {
+    if (typeof props.width === "string") return firstPageShare.value!;
+
     return 1 - props.width / (frame.value?.clientWidth ?? 2 * props.width);
 }
 </script>
@@ -105,12 +116,12 @@ function shareOfFirstWidth(): number {
                 isMoving &&
                     'transition-[flex-basis] duration-(--duration-view) ease-in-out motion-reduce:transition-none',
             ]"
-            :style="{ flex: `0 0 ${pageWidth}` }"
+            :style="{ flex: `0 0 ${isPanelHidden ? '100%' : pageWidth}` }"
             data-page-panel-page
         >
             <slot :panel="shownPanel" />
         </div>
-        <template v-if="isBesidePanel && !isMoving">
+        <template v-if="isBesidePanel && !isMoving && !isPanelHidden">
             <Splitter
                 v-model="dragged"
                 axis="x"
@@ -131,6 +142,7 @@ function shareOfFirstWidth(): number {
                 v-if="isOpen"
                 :label="panel.label"
                 :style="{ '--panel-width': `calc(100cqw - ${widthBesidePanel})` }"
+                :class="{ 'hidden!': isPanelHidden }"
                 data-page-panel
                 @close="close"
             >

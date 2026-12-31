@@ -133,10 +133,11 @@ final readonly class JournalLinkClient
 
         $address = $this->urls->route('journal-links.files.show', $parameters, false);
 
-        $isTaken = $this->carry($link, FileSizeLimit::BYTE_LIMIT, static fn (PendingRequest $request): Response => $request
-            ->withToken($key)
-            ->sink($path)
-            ->get($address));
+        $isTaken = $this->carry(
+            $link,
+            FileSizeLimit::BYTE_LIMIT,
+            static fn (PendingRequest $request): Response => $request->withToken($key)->sink($path)->get($address),
+        );
 
         return $isTaken && $this->files->size($path) === $file->size;
     }

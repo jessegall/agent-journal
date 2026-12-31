@@ -77,6 +77,27 @@ final class RestartOnChangeScriptTest extends EngineTestCase
         $this->assertArrayHasKey('JOURNAL_SOURCE_FOLDER', $compose['services']['app']['environment']);
     }
 
+    public function test_a_command_told_to_retire_hears_it_and_the_watcher_ends_with_it(): void
+    {
+        $folder = $this->makeCheckout();
+
+        File::copy(base_path('tests/Fixtures/Development/retiring-command.sh'), "{$folder}/command.sh");
+
+        $result = Process::path($folder)
+            ->env(['POLL_SECONDS' => '0.1'])
+            ->timeout(20)
+            ->run([
+                'sh',
+                base_path('tests/Fixtures/Development/retire-the-watcher.sh'),
+                base_path('.docker/dev/restart-on-change.sh'),
+            ]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame(['started', 'retired'], file("{$folder}/events", FILE_IGNORE_NEW_LINES));
+
+        File::deleteDirectory($folder);
+    }
+
     public function test_a_look_that_finds_nothing_starts_no_program_but_the_pause(): void
     {
         $folder = $this->makeCheckout();

@@ -111,7 +111,7 @@ final class ReadingPass
             $found->extensionFile(),
         ));
 
-        $domains = $package->map(fn (ExtensionName $found): array => $this->domainsOf($found, $extension))
+        $domains = $package->map($this->domainsOf(?, $extension))
             ->getOrElse([]);
 
         $title = ExtensionText::lineOf($name, ExtensionText::NAME_LIMIT);
@@ -439,9 +439,7 @@ final class ReadingPass
     }
 
     /**
-     * @param  ExtensionRefusalType  $type
-     * @param  string  $about
-     * @return ExtensionRefusal
+     * The refusal of the type, about the named subject.
      */
     private static function refusal(ExtensionRefusalType $type, string $about): ExtensionRefusal
     {
@@ -812,7 +810,7 @@ final class ReadingPass
     private static function positionOf(Expr\New_ $row): int
     {
         $position = self::argumentOf($row, 'position', 5)
-            ->flatMap(static fn (Expr $value): Option => SyntaxFile::literal($value))
+            ->flatMap(SyntaxFile::literal(?))
             ->getOrElse(0);
 
         if (is_int($position)) {
@@ -1278,8 +1276,12 @@ final class ReadingPass
      * @param  Option<mixed>  $path
      * @return Option<ExtensionMenuRowData>
      */
-    private static function menuRowOf(string $text, NavigationSection $section, int $position, Option $path = new None()): Option
-    {
+    private static function menuRowOf(
+        string $text,
+        NavigationSection $section,
+        int $position,
+        Option $path = new None(),
+    ): Option {
         return $path->map(static fn (mixed $name): ExtensionMenuRowData => new ExtensionMenuRowData(
             (string) $name,
             $text,

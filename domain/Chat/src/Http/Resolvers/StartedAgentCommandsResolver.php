@@ -12,7 +12,7 @@ use Domain\Chat\Http\Requests\StartedAgentRequest;
 use Domain\Chat\Support\StartedAgentActivityReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\WorkToolCalls;
+use Domain\Core\Agents\Contracts\WorkToolCalls;
 use Override;
 
 /**

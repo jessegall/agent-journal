@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import ActorAvatar from "@components/icon/ActorAvatar.vue";
 import RichText from "@components/text/RichText.vue";
-import type { PanelCommentData } from "@generated/types/comments";
 import { dayTime } from "@shared/format";
+import CommentText from "../chat/CommentText.vue";
+import type { ShownComment } from "../../commentTalks";
 
 /**
  * What a comment says: who wrote it and when, and its text below that name; what stands between them goes in the slot. A
- * comment that just came in lights up for a moment.
+ * comment that just came in lights up for a moment. A folding one shows only the first lines of a long text.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    comment: PanelCommentData;
+    comment: ShownComment;
     isFresh?: boolean;
+    isFolding?: boolean;
 }>();
 </script>
 
@@ -26,7 +28,17 @@ defineProps<{
         </p>
         <div class="col-start-2 min-w-0">
             <slot />
-            <RichText :html="comment.html" class="text-text" :class="{ 'fresh-words': isFresh }" />
+            <template v-if="isFolding">
+                <CommentText
+                    :text="comment.text"
+                    :html="comment.html"
+                    class="text-text"
+                    :class="{ 'fresh-words': isFresh }"
+                />
+            </template>
+            <template v-else>
+                <RichText :html="comment.html" class="text-text" :class="{ 'fresh-words': isFresh }" />
+            </template>
         </div>
     </div>
 </template>

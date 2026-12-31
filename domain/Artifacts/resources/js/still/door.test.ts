@@ -8,6 +8,7 @@ const JOURNAL = "http://localhost:54700";
 
 const said = vi.fn();
 let saidAtStart: unknown[][] = [];
+let design: Element;
 
 function hear(data: unknown, from: MessageEventSource | null) {
     window.dispatchEvent(new MessageEvent("message", { data, source: from }));
@@ -18,6 +19,7 @@ describe("The page of the door", () => {
         document.body.innerHTML =
             '<button id="stop"></button><p id="unfit" hidden></p><iframe id="screen"></iframe>' +
             `<form id="open" data-journal="${JOURNAL}" data-of="abc"></form>`;
+        design = document.querySelector("#screen")!;
         vi.spyOn(window.parent, "postMessage").mockImplementation(said);
         new Function(source)();
         saidAtStart = [...said.mock.calls];
@@ -45,5 +47,23 @@ describe("The page of the door", () => {
         document.getElementById("stop")!.click();
 
         expect(said.mock.calls).toEqual([["closed", JOURNAL], ["closed", JOURNAL], ["closed", JOURNAL]]);
+    });
+
+    it("passes a link to another artifact on only just after a press inside its own design", () => {
+        const screen = {} as MessageEventSource;
+        Object.defineProperty(design, "contentWindow", { value: screen });
+        const link = "artifact:01arz3ndektsv4rrffq69g5fav";
+        said.mockClear();
+
+        vi.stubGlobal("navigator", { userActivation: { isActive: false } });
+        hear(link, screen);
+
+        expect(said).not.toHaveBeenCalled();
+
+        vi.stubGlobal("navigator", { userActivation: { isActive: true } });
+        hear(link, screen);
+
+        expect(said.mock.calls).toEqual([[link, JOURNAL]]);
+        vi.unstubAllGlobals();
     });
 });

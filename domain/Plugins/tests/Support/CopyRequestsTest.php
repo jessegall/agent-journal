@@ -39,6 +39,7 @@ final class CopyRequestsTest extends EngineTestCase
 
         $requests->keep('process', $call);
 
+        $this->assertEquals($call, $requests->find('process')->get());
         $this->assertEquals($call, $requests->take('process')->get());
         $this->assertTrue($requests->take('process')->isEmpty());
     }

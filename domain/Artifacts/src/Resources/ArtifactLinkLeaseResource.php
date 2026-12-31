@@ -23,6 +23,7 @@ final class ArtifactLinkLeaseResource extends JournalResource
      * @param  int  $revision
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  int  $oldestSafeCopy
      */
     public function __construct(
         public readonly string $id,
@@ -34,5 +35,6 @@ final class ArtifactLinkLeaseResource extends JournalResource
         public readonly int $revision,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly int $oldestSafeCopy,
     ) {}
 }

@@ -11,7 +11,7 @@ use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\Option;
 use Domain\Plugins\Commands\FailQueuedPluginCheck\FailQueuedPluginCheckCommand;
 use Domain\Plugins\Contracts\LinkedFolderShell;
-use Domain\Plugins\Dto\LinkedFolderScript;
+use Domain\Plugins\Dto\FolderSend;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\CheckWaitReason;
 use Domain\Plugins\Enums\SnapshotResult;
@@ -117,8 +117,8 @@ final readonly class FolderFilesRequester
      */
     private function isRequested(PluginCheckRun $run, string $folder, string $processId): bool
     {
-        $key = Str::random(self::KEY_LENGTH);
-        $script = new LinkedFolderScript($processId, $this->scriptFor($run, $folder, $processId, $key), $key);
+        $send = new FolderSend($processId, Str::random(self::KEY_LENGTH), $folder);
+        $script = $send->scriptOf($this->scriptFor($run, $send));
         $shells = $this->journal->extensions()->implementing(LinkedFolderShell::class)->make();
 
         if (array_any($shells, static fn (LinkedFolderShell $shell): bool => $shell->run($run->project_id, $script))) {
@@ -145,13 +145,11 @@ final readonly class FolderFilesRequester
     /**
      * The text of the script: its values, and then the script that uses them.
      */
-    private function scriptFor(PluginCheckRun $run, string $folder, string $processId, string $key): string
+    private function scriptFor(PluginCheckRun $run, FolderSend $send): string
     {
         $values = [
             'CHECK_PATH' => $this->urls->route('plugins.checks.files', [$run->plugin_id, $run->id], absolute: false),
-            'PROCESS' => $processId,
-            'KEY' => $key,
-            'FOLDER' => $folder,
+            ...$send->values(),
             ...$this->ranges->rangeOf($run->project_id, $run->reach, $run->lastWholeHead())->values(),
             'SETTINGS_FILE' => PluginManifest::of($run->release->manifest)->settingsFile()->getOrElse(''),
             'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),

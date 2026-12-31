@@ -613,6 +613,8 @@ restore_terminal() {
     stop_key_reader
     stop_output_reader "$2"
     stty "$1" < /dev/tty
+    # The journal command reads whether the driver ever began.
+    [ ! -e "$2/started" ] || [ ! -d "${JOURNAL_CHAT_FOLDER:-}" ] || : > "$JOURNAL_CHAT_FOLDER/started"
     rm -rf "$2"
     printf '\000' >&3
 }

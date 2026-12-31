@@ -2,12 +2,17 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Select from "@components/form/Select.vue";
-import type { AutomationIntegrationData, ChatAutomationChoicesData, CheckResultData } from "@generated/types/automation";
+import type {
+    AutomationIntegrationData,
+    ChatAutomationChoicesData,
+    CheckResultData,
+} from "@generated/types/automation";
 import type { CreationFieldData } from "@generated/types/core";
 
 const choose = vi.fn();
 const post = vi.fn();
-const listen = vi.fn<(event: string, listener: (payload: { trial: string; result: CheckResultData }) => void) => void>();
+const listen =
+    vi.fn<(event: string, listener: (payload: { trial: string; result: CheckResultData }) => void) => void>();
 
 vi.mock("@inertiajs/vue3", async (original) => ({
     ...(await original<typeof import("@inertiajs/vue3")>()),
@@ -73,7 +78,7 @@ const CHOICES = {
     sources: [{ value: "c2", label: "Release team", place: "inbox:c2" }],
     checkTargets: [{ value: "project:p1", label: "Website" }],
     integrations: [{ key: "account:a1", reference: "account:a1", name: "Sentry", icon: "connections" }],
-    limits: { title: 120, phrase: 80, command: 4000, hours: 168 },
+    limits: { title: 120, phrase: 80, command: 4000, hours: 168, minutes: 59, minutesMinimum: 5 },
     connectHref: "/integrations",
 } as unknown as ChatAutomationChoicesData;
 
@@ -112,6 +117,16 @@ describe("when an automation runs", () => {
         expect(shown.emitted("type")).toEqual([[{ localTime: "2027-02-01T10:30", timezone: "Europe/London" }]]);
     });
 
+    it("asks the minutes between runs within their limits", async () => {
+        const shown = when({ type: "time", localTime: "2027-02-01T09:00", repeat: { type: "minutes", minutes: 15 } });
+        const minutes = shown.get<HTMLInputElement>("[data-repeat-minutes] input, input[data-repeat-minutes]");
+
+        expect([minutes.element.min, minutes.element.max]).toEqual(["5", "59"]);
+        await minutes.setValue("20");
+
+        expect(shown.emitted("type")).toEqual([[{ repeat: { minutes: 20 } }]]);
+    });
+
     it("shows a day only for a time that needs one", async () => {
         const shown = when({ type: "time", localTime: "2027-02-01T09:00", repeat: { type: "every_day" } });
 
@@ -148,12 +163,17 @@ describe("when an automation runs", () => {
     it("runs a check once and says how it went", async () => {
         const shown = when({ type: "check", command: "npm test", target: "project:p1", everyMinutes: 45 });
 
-        expect(optionsOf(shown.findAllComponents(Select)[1]).map(({ value }) => value)).toContain(45);
+        expect(optionsOf(shown.findAllComponents(Select)[0]).map(({ value }) => value)).toContain(45);
 
         await shown.get("[data-preview-check]").trigger("click");
         await flushPromises();
 
-        expect(post).toHaveBeenCalledWith({ place: "inbox:c1", target: "project:p1", command: "npm test", trial: expect.any(String) });
+        expect(post).toHaveBeenCalledWith({
+            place: "inbox:c1",
+            target: "project:p1",
+            command: "npm test",
+            trial: expect.any(String),
+        });
         expect(shown.get("[role=status]").text()).toContain("Running");
 
         const [request] = post.mock.lastCall!;
@@ -245,7 +265,7 @@ describe("the integrations of an automation", () => {
                 .findComponent(Select)
                 .exists(),
         ).toBe(false);
-        expect(draw([integration({ hasChanges: false })]).text()).toContain("Only reads");
+        expect(draw([integration({ hasChanges: false })]).text()).toContain("Read only");
     });
 
     it("shows what helps one that cannot be used yet", async () => {

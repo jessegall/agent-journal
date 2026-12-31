@@ -89,11 +89,7 @@ final class SignInCredentialData extends JournalData
                     'name' => $this->name.self::USER,
                     'label' => $user,
                 ]),
-                SignInFieldData::from([
-                    'name' => $this->name.self::PASSWORD,
-                    'label' => $password,
-                    'type' => SignInFieldType::Key,
-                ]),
+                self::keyField($this->name.self::PASSWORD, $password),
             ];
         }
 
@@ -101,11 +97,19 @@ final class SignInCredentialData extends JournalData
             'name' => $this->field->getOrElse($this->name),
         ]);
 
-        return [SignInFieldData::from([
-            'name' => $this->name,
+        return [self::keyField($this->name, $label)];
+    }
+
+    /**
+     * A field that holds a key or a password.
+     */
+    private static function keyField(string $name, string $label): SignInFieldData
+    {
+        return SignInFieldData::from([
+            'name' => $name,
             'label' => $label,
             'type' => SignInFieldType::Key,
-        ])];
+        ]);
     }
 
     /**

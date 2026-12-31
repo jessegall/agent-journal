@@ -25,6 +25,7 @@ final class RefusedCommandData extends JournalData
      * @param  Option<string>  $operandContains  text required in the next operand
      * @param  Option<string>  $key  comes back once the agent was told
      * @param  Option<SharedRefusalData>  $shared  for a refusal told as one with those of other rules
+     * @param  list<string>  $unlessOptions  options after the first word that let the command through, such as -c
      */
     public function __construct(
         public readonly string $program,
@@ -36,6 +37,7 @@ final class RefusedCommandData extends JournalData
         public readonly Option $key = new None(),
         #[WithCast(OptionCast::class, SharedRefusalData::class)]
         public readonly Option $shared = new None(),
+        public readonly array $unlessOptions = [],
     ) {}
 
     /**

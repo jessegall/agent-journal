@@ -1,3 +1,4 @@
+import { translate } from "@shared/translate";
 // @vitest-environment happy-dom
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { defineComponent, nextTick, reactive, ref } from "vue";
@@ -350,7 +351,7 @@ it("asks after a reload what to do with a message whose files the browser refuse
     queue.sendUnsent();
 
     await vi.waitFor(() => expect(queue.refusedHere.value).toHaveLength(1));
-    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look", files: [] }, reason: "Files are no longer available" }]);
+    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look", files: [] }, reason: translate("chat.frontend.exports.conversation.files_gone") }]);
     expect(submissions).toHaveLength(0);
 });
 

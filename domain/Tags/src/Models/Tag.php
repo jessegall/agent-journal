@@ -69,6 +69,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecordsOfType(string $type, list<string> $recordIds)
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenFrom(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> mostUsedFirst(\App\Engine\Actors\Contracts\Actor $viewer)
@@ -329,6 +330,23 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
 
         $query->joinSub($tagged, 'tagged', 'tagged.tag_id', '=', 'tags.id')
             ->select('tags.*')
+            ->orderBy('tagged.id');
+    }
+
+    /**
+     * The tags of those records of one type, one row for each record that has one, the one it got first in front.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     * @param  list<string>  $recordIds
+     */
+    #[Scope]
+    protected function forRecordsOfType(Builder $query, string $type, array $recordIds): void
+    {
+        $tagged = TaggedRecord::queryUnder(self::query())->forType($type)->whereIn('record_id', $recordIds);
+
+        $query->joinSub($tagged, 'tagged', 'tagged.tag_id', '=', 'tags.id')
+            ->select(['tags.*', 'tagged.record_id'])
             ->orderBy('tagged.id');
     }
 

@@ -26,7 +26,7 @@ final class NotifyOfUntakenNewsTest extends EngineTestCase
             '01JAAAAAAAAAAAAAAAAAAAAAAA',
             '01JBBBBBBBBBBBBBBBBBBBBBBB',
             1,
-            'Saar',
+            'Noor',
             3,
             CarbonImmutable::now(),
             $isTold,

@@ -5,9 +5,9 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Textarea from "@components/form/Textarea.vue";
 
 /**
- * The field a comment or an answer is written in, with the button that sends it. Cmd or Ctrl with Enter sends it too.
- * What could not be sent stays in the field, with the reason below it. A lean field is one line until you write, and has
- * its button once there are words. What stands beside the button goes in the slot.
+ * The field of a comment or answer, sent by its button, Cmd or Ctrl with Enter, or where set by Enter alone. What could
+ * not be sent stays, with the reason below. A lean field is one line with no button until there are words. Where the
+ * caller holds it back, it sends once the caller calls on it.
  */
 
 // ----------[ Setup ]----------
@@ -19,6 +19,8 @@ const props = defineProps<{
     values?: Record<string, string | number | null>;
     startsWriting?: boolean;
     isLean?: boolean;
+    sendsOnEnter?: boolean;
+    holdsFor?: (send: () => void) => boolean;
 }>();
 
 defineSlots<{
@@ -51,10 +53,21 @@ function focus(): void {
     field.value?.element?.focus({ preventScroll: true });
 }
 
+function sendOnEnter(event: KeyboardEvent): void {
+    if (!props.sendsOnEnter || event.isComposing) return;
+
+    event.preventDefault();
+    send();
+}
+
 function send(): void {
     if (text.value.trim() === "") return focus();
-    if (form.processing) return;
+    if (form.processing || props.holdsFor?.(post)) return;
 
+    post();
+}
+
+function post(): void {
     form.transform(() => ({ ...props.values, text: text.value })).post(props.href, {
         async: true,
         preserveState: true,
@@ -84,6 +97,7 @@ defineExpose({
             :placeholder="placeholder"
             :aria-label="placeholder"
             :invalid="Boolean(form.errors.text)"
+            @keydown.enter.exact="sendOnEnter"
             @keydown.enter.meta.prevent="send"
             @keydown.enter.ctrl.prevent="send"
         />

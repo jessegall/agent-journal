@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
+use App\Engine\Projects\Contracts\WritableFolderSource;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Projects\WorkingFolderReader;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -39,7 +40,7 @@ use Override;
  * Gives an actor its folder in a project: the project folder or its separate copy, mounted at /projects/current, or a
  * writer's worktree with the repository it shares, mounted where the worktree's Git expects them.
  */
-final readonly class ProjectFolderSource implements WorkingFolderSource
+final readonly class ProjectFolderSource implements WorkingFolderSource, WritableFolderSource
 {
     /**
      * Where an actor's project folder stands in its container.
@@ -98,6 +99,16 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option()->filter(self::isReady(...));
 
         return $checkout->map($this->mountedFolderOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function mountsWritableFolderFor(Actor $actor): bool
+    {
+        return ProjectCheckout::query()->activeOf($actor->actorId())->get()
+            ->contains(static fn (ProjectCheckout $checkout): bool => ! $checkout->isReadOnly());
     }
 
     /**

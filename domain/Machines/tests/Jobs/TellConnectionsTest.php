@@ -69,6 +69,20 @@ final class TellConnectionsTest extends EngineTestCase
         $this->assertSame([], $this->toldState()['lines']);
     }
 
+    public function test_the_first_yes_names_the_owner_to_a_machine_whose_line_named_protocol_2(): void
+    {
+        $owner = $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        [, $offer] = $this->offerProcessLine();
+
+        $this->enroll($offer, 'tower', protocol: 2);
+        $this->approve($offer->refresh(), 'tower');
+
+        $this->assertSame($owner->actorId(), $this->lastYes()['owner']);
+    }
+
     public function test_the_yes_names_the_owner_only_for_a_machine_of_protocol_2(): void
     {
         $owner = $this->actor();

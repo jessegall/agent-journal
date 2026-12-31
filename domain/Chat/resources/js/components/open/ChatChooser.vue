@@ -17,10 +17,21 @@ import ChatChooserNewItem from "./ChatChooserNewItem.vue";
 
 /**
  * The list to open a chat from over any page: find one by its name, or start a new one on its own page. The chat the viewer
- * was in last is chosen already, so Enter brings it back.
+ * was in last is chosen already, so Enter brings it back. Another use names the list, may leave out the new one and may
+ * withhold chats.
  */
 
 // ----------[ Setup ]----------
+
+const props = withDefaults(defineProps<{
+    label?: string;
+    hasNewChat?: boolean;
+    withheldKeys?: string[];
+}>(), {
+    label: undefined,
+    hasNewChat: true,
+    withheldKeys: () => [],
+});
 
 const emit = defineEmits<{
     open: [key: string];
@@ -29,7 +40,7 @@ const emit = defineEmits<{
 
 const LIST_ID = `open-chat-${useId()}`;
 const NEW_CHAT_ID = `${LIST_ID}-new`;
-const LABEL = translate("chat.frontend.open_chat.label");
+const LABEL = props.label ?? translate("chat.frontend.open_chat.label");
 const FIND_LABEL = translate("chat.frontend.menu.chat_switcher.find");
 
 // ----------[ State ]----------
@@ -44,7 +55,13 @@ const { words, typed, choices, isLoading, start } = useChatSwitcher(OVER_ANY_PAG
 // ----------[ Computed ]----------
 
 const isSearching = computed(() => typed.value !== "");
-const groups = computed(() => choices.value?.groups ?? []);
+
+const groups = computed(() =>
+    (choices.value?.groups ?? [])
+        .map((group) => ({ ...group, items: group.items.filter(({ key }) => !props.withheldKeys.includes(key)) }))
+        .filter((group) => group.items.length > 0),
+);
+
 const items = computed(() => groups.value.flatMap((group) => group.items));
 const hasNone = computed(() => isSearching.value && !isLoading.value && items.value.length === 0);
 
@@ -72,7 +89,9 @@ function chooseStartingItem(): void {
     const previous = items.value.find(({ key }) => key === choices.value?.previousKey);
     const first = isSearching.value ? items.value[0] : (previous ?? items.value[0]);
 
-    activeId.value = first ? itemId(first.key) : NEW_CHAT_ID;
+    const fallback = props.hasNewChat ? NEW_CHAT_ID : null;
+
+    activeId.value = first ? itemId(first.key) : fallback;
 }
 
 function choose(chat: ChatTabData): void {
@@ -134,7 +153,7 @@ function press(event: KeyboardEvent): void {
                 <template v-if="hasNone">
                     <EmptyState density="compact" :title="translate('chat.frontend.menu.chat_switcher.none')" />
                 </template>
-                <template v-if="choices">
+                <template v-if="choices && hasNewChat">
                     <ChatChooserNewItem :id="NEW_CHAT_ID" :label="newChatLabel" @choose="startChat" />
                 </template>
             </ListBox>

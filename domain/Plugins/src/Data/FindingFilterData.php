@@ -18,13 +18,13 @@ final class FindingFilterData extends JournalData
     /**
      * @param  list<string>  $rules
      * @param  Option<string>  $folder
-     * @param  string  $name
+     * @param  Option<string>  $name
      * @param  bool  $isNew
      */
     public function __construct(
         public readonly array $rules,
         public readonly Option $folder,
-        public readonly string $name,
+        public readonly Option $name,
         public readonly bool $isNew,
     ) {}
 
@@ -36,7 +36,7 @@ final class FindingFilterData extends JournalData
         return self::from([
             'rules' => $filter->rules,
             'folder' => $filter->folder,
-            'name' => $filter->name->getOrElse(''),
+            'name' => $filter->name,
             'isNew' => $filter->isNew,
         ]);
     }

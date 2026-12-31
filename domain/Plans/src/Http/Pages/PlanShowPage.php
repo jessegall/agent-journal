@@ -87,6 +87,7 @@ final class PlanShowPage extends PlansPageLayout
         return [
             DataResolver::broadcastNameAt(PlanEvent::class, $this->planPhases->place()),
             ...DataResolver::broadcastNamesAt([TaskEvent::class], $tasks),
+            ...$this->planPhases->factEvents(),
         ];
     }
 }

@@ -52,8 +52,26 @@
         parent.postMessage("closed", journal);
     }
 
+    // Two more words pass, and only in this shape: the screen that is shown goes up, and the one to show comes down.
+    const naming = /^screen:[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
+    const isNaming = (data) => typeof data === "string" && naming.test(data);
+    // A link to another artifact only goes up: nothing of it comes down.
+    const linking = /^artifact:[0-9A-Za-z]{26}(\/[A-Za-z0-9][A-Za-z0-9_-]{0,99})?$/;
+    const isLinking = (data) => typeof data === "string" && linking.test(data);
+
     addEventListener("message", (event) => {
-        if (event.source === screen.contentWindow && event.data === "closed") closed();
+        if (event.source === screen.contentWindow) {
+            if (event.data === "closed") closed();
+            // A link goes on only just after a press inside this design: the door is new for each one.
+            const isPressed = navigator.userActivation?.isActive === true;
+            if (isNaming(event.data) || (isPressed && isLinking(event.data))) parent.postMessage(event.data, journal);
+
+            return;
+        }
+
+        if (event.source !== parent || event.origin !== journal || !isNaming(event.data)) return;
+
+        screen.contentWindow.postMessage(event.data, "*");
     });
 
     addEventListener("keydown", (event) => {

@@ -38,7 +38,7 @@ final class DocumentDetailsPageTest extends EngineTestCase
             ->where('details.2.pill.title', 'Shared')
             ->where('details.2.pill.actions.0.dialog.recordId', "document:{$document->id}"));
 
-        $this->from($href)->post($page->inertiaProps('text.saveHref'), ['status' => DocumentStatus::Settled->value]);
+        $this->from($href)->post($page->inertiaProps('textAddress.saveHref'), ['status' => DocumentStatus::Settled->value]);
 
         $this->assertDatabaseHas('documents', [
             'id' => $document->id,

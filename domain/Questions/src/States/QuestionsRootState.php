@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
@@ -35,9 +36,9 @@ use Illuminate\Support\Str;
 final class QuestionsRootState extends ActorState
 {
     /**
-     * The most open questions whose notice is taken back or given again at once.
+     * The most open question notices changed at once.
      */
-    private const int MOST_HANDED = 20;
+    private const int HANDED_LIMIT = 20;
 
     public bool $isSwitchedOff = false;
 
@@ -97,7 +98,7 @@ final class QuestionsRootState extends ActorState
 
         $this->isSwitchedOff = $isSwitchedOff;
 
-        $open = Question::query()->askedBelow($this->actorId)->newestOpenFirst(self::MOST_HANDED)->get();
+        $open = Question::query()->askedBelow($this->actorId)->newestOpenFirst(self::HANDED_LIMIT)->get();
 
         foreach ($open as $question) {
             if ($isSwitchedOff) {
@@ -138,15 +139,22 @@ final class QuestionsRootState extends ActorState
     }
 
     /**
-     * Gives the agent the new words of an open question, or takes it back once it is cancelled.
+     * Gives the parent the new words of an open question, or takes it back once it is cancelled; the agent that asked is
+     * notified when somebody else cancels it.
      *
      * @param  QuestionUpdated  $event
      * @return Generator<mixed, ActorState|WakeLine|WithdrawQuestionNotice>
      */
-    #[ForActor('parentActorId')]
+    #[ForActor('askerAndParentIds')]
     public function onQuestionUpdated(QuestionUpdated $event): Generator
     {
-        if (! $this->isAnswering($event->parentActorId) || ! $event->wasOpen) {
+        if ($event->actorId === $this->actorId) {
+            yield from $this->linesForAsker($event);
+
+            return;
+        }
+
+        if (! $this->isAnsweringOpen($event)) {
             return;
         }
 
@@ -181,7 +189,7 @@ final class QuestionsRootState extends ActorState
     #[ForActor('parentActorId')]
     public function onQuestionDeleted(QuestionDeleted $event): Generator
     {
-        if (! $this->isAnswering($event->parentActorId) || ! $event->wasOpen) {
+        if (! $this->isAnsweringOpen($event)) {
             return;
         }
 
@@ -204,6 +212,59 @@ final class QuestionsRootState extends ActorState
     private function isAnswering(Option $parentActorId = new None()): bool
     {
         return $parentActorId->isSameAs(new Some($this->actorId)) && ! $this->isSwitchedOff;
+    }
+
+    /**
+     * Whether this agent answers the question that was open.
+     */
+    private function isAnsweringOpen(QuestionUpdated|QuestionDeleted $event): bool
+    {
+        return $event->wasOpen && $this->isAnswering($event->parentActorId);
+    }
+
+    /**
+     * The line that wakes the agent that asked, once somebody else cancelled its open question; none otherwise.
+     *
+     * @param  QuestionUpdated  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    private function linesForAsker(QuestionUpdated $event): Generator
+    {
+        $isOwnChange = $event->changedByActorId === $this->actorId;
+
+        if ($isOwnChange || ! $event->wasOpen || $event->status->isNot(QuestionStatus::Withdrawn)) {
+            return;
+        }
+
+        foreach (Question::findById($event->questionId) as $question) {
+            $record = RecordReference::to(Question::class, $question->id);
+
+            yield WakeLine::about($record, self::promptOfWithdrawal($question, $event->reason));
+        }
+    }
+
+    /**
+     * That the question the agent asked was cancelled, with the reason when one was given.
+     *
+     * @param  Question  $question
+     * @param  Option<string>  $reason
+     * @return string
+     */
+    private static function promptOfWithdrawal(Question $question, Option $reason = new None()): string
+    {
+        $values = [
+            'number' => $question->number,
+            'title' => $question->title,
+        ];
+
+        foreach ($reason as $why) {
+            return __('questions.prompts.own_withdrawn_reason_line', [
+                ...$values,
+                'reason' => $why,
+            ]);
+        }
+
+        return __('questions.prompts.own_withdrawn_line', $values);
     }
 
     /**

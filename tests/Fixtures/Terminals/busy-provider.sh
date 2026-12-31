@@ -41,8 +41,13 @@ case $driver in
 esac
 export REFUSED WORKED ANSWERED ENDED FAILED
 
+# The mock Claude reads the line that gives it its prompt, as its input stays open for more.
 cat > "$folder/program" <<'MOCK'
-printf '%s in %s < %s\n' "$1" "${2:-a new session}" "$(cat)" >> "$CALLS"
+case $DRIVER in
+    claude) prompt=$(head -n 1 | jq -r '.message.content') ;;
+    *) prompt=$(cat) ;;
+esac
+printf '%s in %s < %s\n' "$1" "${2:-a new session}" "$prompt" >> "$CALLS"
 number=$(grep -c . "$CALLS")
 case $CASE/$1/$number in
     waits/first/* | worked/first/1 | none/*/[12])
@@ -63,6 +68,10 @@ MOCK
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
 # shellcheck disable=SC1090
 . "$JOURNAL_BUNDLE/lib/drivers/$driver.sh"
+# shellcheck disable=SC1090
+. "$JOURNAL_BUNDLE/lib/wake/$driver.sh"
+DRIVER=$driver
+export DRIVER
 JOURNAL_TOKEN=token
 JOURNAL_ORIGIN_FILE="$folder/origin"
 printf 'http://journal\n' > "$JOURNAL_ORIGIN_FILE"

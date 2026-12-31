@@ -16,8 +16,6 @@ final readonly class DeleteDockItemsOfTypesHandler extends CommandHandler
      */
     public function handle(DeleteDockItemsOfTypesCommand $command): void
     {
-        foreach ($command->types as $type) {
-            DockItem::query()->forRecordType($type)->delete();
-        }
+        DockItem::query()->forRecordTypes($command->types)->delete();
     }
 }

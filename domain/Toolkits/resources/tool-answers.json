@@ -286,13 +286,17 @@
                 },
                 "version": {
                     "type": "integer"
+                },
+                "isProgramAwaited": {
+                    "type": "boolean"
                 }
             },
             "required": [
                 "id",
                 "toolkits",
                 "status",
-                "version"
+                "version",
+                "isProgramAwaited"
             ]
         },
         "toolkit_images_build": {
@@ -333,6 +337,9 @@
                 },
                 "buildDigest": {
                     "type": "string"
+                },
+                "isProgramAwaited": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -342,7 +349,8 @@
                 "status",
                 "version",
                 "buildPins",
-                "buildDigest"
+                "buildDigest",
+                "isProgramAwaited"
             ]
         },
         "toolkit_images_create": {
@@ -365,12 +373,16 @@
                 },
                 "version": {
                     "type": "integer"
+                },
+                "isProgramAwaited": {
+                    "type": "boolean"
                 }
             },
             "required": [
                 "id",
                 "status",
-                "version"
+                "version",
+                "isProgramAwaited"
             ]
         },
         "toolkit_images_delete": {
@@ -471,12 +483,16 @@
                 },
                 "version": {
                     "type": "integer"
+                },
+                "isProgramAwaited": {
+                    "type": "boolean"
                 }
             },
             "required": [
                 "id",
                 "status",
-                "version"
+                "version",
+                "isProgramAwaited"
             ]
         },
         "toolkits_archive": {

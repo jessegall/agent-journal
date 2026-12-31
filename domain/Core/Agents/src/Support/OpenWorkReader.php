@@ -30,4 +30,21 @@ final readonly class OpenWorkReader
 
         return array_values(array_unique($ids));
     }
+
+    /**
+     * Which of the actors have work in any domain that waits to be opened.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function actorIdsWithAwaitedWork(array $actorIds): array
+    {
+        $ids = [];
+
+        foreach ($this->journal->extensions()->implementing(OpenWorkSource::class)->make() as $source) {
+            $ids = [...$ids, ...$source->actorIdsWithAwaitedWork($actorIds)];
+        }
+
+        return array_values(array_unique($ids));
+    }
 }

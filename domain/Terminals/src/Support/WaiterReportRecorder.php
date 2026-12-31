@@ -8,7 +8,8 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use Illuminate\Http\Request;
 
 /**
- * Records what a waiter reports about its machine with a request: what still runs, what it used and the memory.
+ * Records what a waiter reports about its machine with a request: what still runs, what it used, the memory and a low
+ * priority.
  */
 final readonly class WaiterReportRecorder
 {
@@ -16,6 +17,7 @@ final readonly class WaiterReportRecorder
         private LostProcesses $lost,
         private ProcessorTimeRecorder $times,
         private MachineMemoryRecorder $memory,
+        private LowPriorityRecorder $priority,
     ) {}
 
     /**
@@ -27,5 +29,6 @@ final readonly class WaiterReportRecorder
 
         $this->times->record($run->actorId, $request);
         $this->memory->record($run->actorId, $request);
+        $this->priority->record($run, $request);
     }
 }

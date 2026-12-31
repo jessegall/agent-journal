@@ -61,7 +61,7 @@ final class RunTaskChecks implements BusMessage, ShouldQueue
                 if ($outcome->isPassing) {
                     $line = __('tasks.waits.check_passed');
 
-                    $commands->dispatch(new MeetTaskWaitsCommand(TaskWaitTypes::CHECK, $wait->subject_id, $line));
+                    $commands->dispatch(new MeetTaskWaitsCommand(TaskWaitTypes::CHECK, [$wait->subject_id], $line));
                 }
             }
         }

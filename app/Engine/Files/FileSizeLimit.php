@@ -16,5 +16,5 @@ final class FileSizeLimit
     /**
      * The limit as a rule of a request, which counts in kilobytes.
      */
-    public const string RULE = 'max:'.(self::MEGABYTES * 1024);
+    public const string MAX_RULE = 'max:'.(self::MEGABYTES * 1024);
 }

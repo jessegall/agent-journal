@@ -129,7 +129,7 @@ final readonly class DashboardReader
     private static function assertPageKeys(array $keys, DashboardPosition $position): void
     {
         if (count($keys) > self::PAGES_LIMIT) {
-            throw DashboardRefused::tooManyAt($position, count($keys), self::PAGES_LIMIT);
+            throw DashboardRefused::tooManyEntriesAt($position, $keys, self::PAGES_LIMIT);
         }
 
         foreach ($keys as $key) {

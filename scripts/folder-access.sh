@@ -1,7 +1,6 @@
 #!/bin/sh
-# Gives the agents' Docker the folders the journal asked for, or takes them away, once no agent runs, and links each
-# folder the owner says yes to. What is given stands in .update/folders, which no container mounts, and the journal reads
-# copies in its reports. Run it in the installation:
+# Gives or takes the folders the journal asked for from the agents' Docker once no agent runs, and links each approved
+# one. What is given stands in .update/folders, which no container mounts; the journal reads copies in its reports.
 #   ./scripts/folder-access.sh
 set -eu
 
@@ -48,7 +47,7 @@ links_folders() {
     is_interactive && [ "$(read_setting JOURNAL_ON_SERVER)" != yes ]
 }
 
-# Links each folder that was asked for and is now given, before the journal hears of it: link_confirmed <folders given>
+# Links each folder that was asked for and is now given, before the journal learns of it: link_confirmed <folders given>
 link_confirmed() {
     local file line grant
     links_folders || return 0
@@ -76,7 +75,7 @@ link_folder() {
     say_how_it_works "$2"
 }
 
-# The line that starts a chat in a linked folder, with the folder's own command where the shell finds no journal of ours.
+# The line that starts a chat in a linked folder, with the folder's own command where the shell finds no journal command.
 say_how_it_works() {
     local command=journal found
     [ -f "$1/.journal/journal" ] || return 0

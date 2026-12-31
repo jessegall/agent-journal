@@ -150,7 +150,7 @@ describe("ExtensionList", () => {
 
         expect(page.text()).toContain("Which GitHub account?");
 
-        await page.get("[data-extension-account]").trigger("click");
+        await page.get("[data-extension-account] button").trigger("click");
 
         const form = post.mock.contexts.at(-1) as { link: string; account?: string };
 

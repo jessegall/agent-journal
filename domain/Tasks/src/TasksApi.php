@@ -69,13 +69,24 @@ final readonly class TasksApi implements Contracts\TasksApi
         Option $brief = new None(),
         Option $priority = new None(),
     ): void {
-        $unchanged = new Optional();
+        $unchanged = Optional::create();
 
         $data = UpdateTaskData::new(
             title: $title->getOrElse($unchanged),
             brief: $brief->getOrElse($unchanged),
             priority: $priority->getOrElse($unchanged),
         );
+
+        $this->commands->dispatch(new UpdateTaskCommand($taskId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function complete(string $taskId, string $outcome): void
+    {
+        $data = UpdateTaskData::new(status: TaskStatus::Completed, outcome: $outcome);
 
         $this->commands->dispatch(new UpdateTaskCommand($taskId, $data));
     }

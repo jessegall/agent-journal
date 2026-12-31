@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, ListPageItemData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, ListPageItemData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type AutomatedNoticeData = {
 readonly text: string,
 };
@@ -6,6 +6,7 @@ export type CreateNotificationData = {
 readonly title: string,
 readonly text: string,
 readonly recipient: string,
+readonly occurrence: string | null,
 };
 export type NotificationAction = 'read' | 'unread';
 export type NotificationActionsData = {
@@ -45,7 +46,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type NotificationReaderData = {
 readonly title: string,
@@ -86,6 +89,7 @@ readonly recipient: string,
 readonly status: NotificationStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly occurrence: string | null,
 };
 export type NotificationShowPage = {
 reader: RecordReaderData,
@@ -145,7 +149,8 @@ export const automatedNoticeLimits = {
 }
 export const createNotificationLimits = {
     "title": 200,
-    "recipient": 64
+    "recipient": 64,
+    "occurrence": 255
 }
 export const updateNotificationLimits = {
     "title": 200,

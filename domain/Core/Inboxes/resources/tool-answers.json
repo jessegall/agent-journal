@@ -23,6 +23,9 @@
                 },
                 "labelRevision": {
                     "type": "integer"
+                },
+                "isUnlisted": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -30,7 +33,8 @@
                 "ownerActorId",
                 "label",
                 "isArchived",
-                "labelRevision"
+                "labelRevision",
+                "isUnlisted"
             ]
         },
         "inboxes_create": {
@@ -53,13 +57,17 @@
                 },
                 "labelRevision": {
                     "type": "integer"
+                },
+                "isUnlisted": {
+                    "type": "boolean"
                 }
             },
             "required": [
                 "id",
                 "ownerActorId",
                 "isArchived",
-                "labelRevision"
+                "labelRevision",
+                "isUnlisted"
             ]
         },
         "inboxes_delete": {
@@ -91,6 +99,9 @@
                 },
                 "labelRevision": {
                     "type": "integer"
+                },
+                "isUnlisted": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -98,7 +109,8 @@
                 "ownerActorId",
                 "label",
                 "isArchived",
-                "labelRevision"
+                "labelRevision",
+                "isUnlisted"
             ]
         },
         "inboxes_rename": {
@@ -121,13 +133,17 @@
                 },
                 "labelRevision": {
                     "type": "integer"
+                },
+                "isUnlisted": {
+                    "type": "boolean"
                 }
             },
             "required": [
                 "id",
                 "ownerActorId",
                 "isArchived",
-                "labelRevision"
+                "labelRevision",
+                "isUnlisted"
             ]
         },
         "message_reactions_add": {

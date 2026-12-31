@@ -9,7 +9,9 @@ use Domain\Machines\Commands\RecordMachineConnection\RecordMachineConnectionComm
 use Domain\Machines\Commands\StopMachineRight\StopMachineRightCommand;
 use Domain\Machines\Data\MachineConnectionData;
 use Domain\Machines\Enums\MachineRight;
+use Domain\Machines\Enums\MachineLogType;
 use Domain\Machines\Models\Machine;
+use Domain\Machines\Models\MachineLogLine;
 use Domain\Machines\Tests\Concerns\ReachesConnectionService;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -111,6 +113,21 @@ final class RecordMachineConnectionTest extends EngineTestCase
         $this->assertSame(2, Machine::query()->findOrFail($machineId)->grantedPlaces());
     }
 
+    public function test_a_clock_is_held_against_when_the_service_heard_it_not_when_it_is_stored(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        $machineId = $this->processMachine()->id;
+        $then = now()->getTimestamp() - 180;
+        $data = $this->connectionData(['clock' => $then, 'heardAt' => $then]);
+
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $data));
+
+        $this->assertSame(2, Machine::query()->findOrFail($machineId)->grantedPlaces());
+    }
+
     public function test_the_answers_at_the_machine_hold_only_from_protocol_2_on(): void
     {
         $this->actor();
@@ -131,6 +148,38 @@ final class RecordMachineConnectionTest extends EngineTestCase
         $machine = Machine::query()->findOrFail($machineId);
 
         $this->assertSame([2, false], [$machine->grantedPlaces(), $machine->allows_by_itself]);
+    }
+
+    public function test_a_hello_that_turns_an_answer_around_writes_one_line(): void
+    {
+        $this->actor();
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+
+        $machineId = $this->processMachine()->id;
+        $first = ['protocol' => 2, 'attended' => true, 'byItself' => false];
+        $turned = ['protocol' => 2, 'attended' => true, 'byItself' => true];
+
+        foreach ([$first, $turned, $turned] as $values) {
+            $data = $this->connectionData($values);
+            $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), $data));
+        }
+
+        $lines = MachineLogLine::query()->whereIn('type', [
+            MachineLogType::SomebodyWorks,
+            MachineLogType::NobodyWorks,
+            MachineLogType::TakesByItself,
+            MachineLogType::TakesNamedOnly,
+        ])->get();
+
+        $this->assertSame(
+            [[MachineLogType::TakesByItself, 1]],
+            $lines->map(static fn (MachineLogLine $line): array => [$line->type, $line->times])->all(),
+        );
+
+        $shown = $this->get("/settings/machines/{$machineId}")->inertiaProps('allowed.allowed');
+
+        $this->assertStringEndsWith(__('machines.tests_by_itself'), $shown);
     }
 
     /**

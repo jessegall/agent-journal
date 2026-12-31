@@ -15,6 +15,7 @@ use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Data\StartedChatData;
 use Domain\TestExtension\Data\StartNotesChatData;
 use Domain\TestExtension\Exceptions\NotesRefused;
+use Domain\TestExtension\TestExtensionDomain;
 
 #[Handles(StartNotesChatCommand::class)]
 final readonly class StartNotesChatHandler extends CommandHandler
@@ -40,6 +41,8 @@ final readonly class StartNotesChatHandler extends CommandHandler
             $models->lowestEffort()->key(),
             project: new Some($data->project),
             profile: Option::given($data->profile),
+            extensionDomain: new Some(TestExtensionDomain::class),
+            listing: new Some($data->listing),
         );
     }
 }

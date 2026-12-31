@@ -56,13 +56,15 @@ return [
 
     // ----------[ Inbox Refused ]----------
 
+    'inbox_refused.kept' => 'This chat is managed by an extension.',
+    'inbox_refused.of_another_maker' => 'This chat belongs to somebody else.',
     'inbox_refused.already_member' => ':actor_id is already a member of inbox :inbox_id.',
     'inbox_refused.journal_is_no_member' => 'The journal cannot be a member of an inbox. Name a user or an agent.',
     'inbox_refused.mark_without_words' => 'A mark needs words with it. Write them below ![[Important]].',
     'inbox_refused.message_to_oneself' => 'You cannot send a message to yourself. Name somebody else, or an inbox.',
     'inbox_refused.not_member' => ':actor_id is not a member of inbox :inbox_id.',
     'inbox_refused.outsider_elsewhere' => ':name is from another journal and can only be in the chat shared with it.',
-    'inbox_refused.recipient_unavailable' => 'You cannot reach :recipient_id. Check the recipient or name a shared inbox.',
+    'inbox_refused.recipient_unavailable' => 'You cannot write to :recipient_id. Give the id of an agent or user, which agents_index lists for agents, or of a chat you are in.',
     'inbox_refused.upload_shared' => 'File :upload_id is already shared.',
 
     // ----------[ Inbox Resource ]----------
@@ -146,7 +148,7 @@ return [
 
     // ----------[ Triggers ]----------
 
-    'triggers.happenings.created' => 'Message written',
+    'triggers.happenings.created' => 'Message sent',
     'triggers.happenings.read' => 'Message read',
-    'triggers.happenings.create_requested' => 'Message about to be written',
+    'triggers.happenings.create_requested' => 'Before a message is sent',
 ];

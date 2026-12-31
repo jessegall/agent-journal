@@ -25,6 +25,22 @@ final readonly class OverviewLineWriter
     }
 
     /**
+     * The line an agent reads when it takes up a session again after messages came while it ran on another program.
+     */
+    public function lineForReturn(string $actorId, int $missed): string
+    {
+        return $this->withLongOutputWords('agents.prompts.read_overview_back', $actorId, $missed);
+    }
+
+    /**
+     * The refusal of a stop until such an agent read its overview.
+     */
+    public function refusalOfStopFor(string $actorId): string
+    {
+        return $this->withLongOutputWords('agents.prompts.read_overview_before_stop', $actorId);
+    }
+
+    /**
      * The refusal of a tool until the agent read its overview.
      */
     public function refusalFor(string $actorId): string
@@ -33,13 +49,13 @@ final readonly class OverviewLineWriter
     }
 
     /**
-     * The text, followed by what the program of the agent has to do for a long output.
+     * The text, in the form for that many, followed by what the program of the agent has to do for a long output.
      */
-    private function withLongOutputWords(string $textKey, string $actorId): string
+    private function withLongOutputWords(string $textKey, string $actorId, int $count = 1): string
     {
         $words = $this->agents->agentOf($actorId)->flatMap(self::longOutputWordsOf(...));
 
-        return implode(' ', [__($textKey, ['tool' => ReadOverviewTool::NAME]), ...$words]);
+        return implode(' ', [trans_choice($textKey, $count, ['tool' => ReadOverviewTool::NAME]), ...$words]);
     }
 
     /**

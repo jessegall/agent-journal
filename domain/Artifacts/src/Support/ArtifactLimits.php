@@ -66,4 +66,9 @@ final readonly class ArtifactLimits
      * The most versions the list of versions shows.
      */
     public const int VERSION_LIST_LIMIT = 100;
+
+    /**
+     * The most other artifacts one version links to.
+     */
+    public const int LINKED_ARTIFACT_LIMIT = 100;
 }

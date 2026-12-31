@@ -27,11 +27,27 @@ final class SegmentEffect extends JournalDto
     ) {}
 
     /**
+     * Whether the segment writes, edits or deletes files.
+     */
+    public function changesFiles(): bool
+    {
+        return array_any($this->actions, self::isChange(...));
+    }
+
+    /**
      * Whether no rule covers the segment, so an agent can say what it does.
      */
     public function isUnknownToRules(): bool
     {
         return $this->unresolved !== [] && array_all($this->unresolved, self::isReasonUnknownToRules(...));
+    }
+
+    /**
+     * Whether the action leaves a file another than it was.
+     */
+    private static function isChange(Action $action): bool
+    {
+        return in_array($action, [Action::Write, Action::Edit, Action::Delete], true);
     }
 
     /**

@@ -24,6 +24,11 @@ const props = defineProps<{
     panels: EditorPanel[];
 }>();
 
+defineSlots<{
+    default?: (props: { panel: string }) => unknown;
+    head?: (props: { panel: string }) => unknown;
+}>();
+
 const emit = defineEmits<{
     choose: [panel: string];
     move: [panel: string, to: PlaceName];
@@ -46,7 +51,10 @@ const otherPlaces = computed(() => PLACE_LABELS.filter(({ place }) => place !== 
         :data-editor-place="place"
     >
         <header class="flex h-9 flex-none items-center gap-1 pr-1.5 pl-3">
-            <template v-if="shown.length === 1">
+            <template v-if="shown.length === 1 && front.hasHead">
+                <slot name="head" :panel="front.key" />
+            </template>
+            <template v-else-if="shown.length === 1">
                 <h2 class="m-0 min-w-0 truncate text-field font-medium">{{ front.label }}</h2>
             </template>
             <template v-else>
@@ -64,6 +72,7 @@ const otherPlaces = computed(() => PLACE_LABELS.filter(({ place }) => place !== 
                         </template>
                     </template>
                 </Tabs>
+                <template v-if="front.hasHead"><slot name="head" :panel="front.key" /></template>
             </template>
             <span class="flex-1" />
             <div

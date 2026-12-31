@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\None;
@@ -14,10 +13,10 @@ use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Closure;
-use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
@@ -27,10 +26,8 @@ use Override;
 
 /**
  * Gives how each of the agents stands in one inbox while it runs no turn, by its id.
- *
- * @implements ResultFormat<Collection<string, AgentStatus>>
  */
-final readonly class AgentStatuses implements ResultFormat
+final readonly class AgentStatuses implements Contracts\AgentStatuses
 {
     /**
      * @param  KnownFrameReader  $frames
@@ -48,8 +45,9 @@ final readonly class AgentStatuses implements ResultFormat
     ) {}
 
     /**
-     * How they stand in the inbox.
+     * {@inheritDoc}
      */
+    #[Override]
     public function inInbox(string $inboxId): self
     {
         return clone ($this, ['inboxId' => new Some($inboxId)]);

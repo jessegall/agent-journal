@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Data;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
@@ -25,12 +26,26 @@ final class DocumentReaderData extends RecordReaderData
             $document->newestRevisions()->values()->all(),
         );
 
-        return self::titled($document->title)
-            ->withIcon(Icon::Documents)
-            ->withMeta(__('documents.from_document.with_meta', ['number' => $document->number]))
-            ->withSubtitleWhenSet($document->abstract)
-            ->withMarkdownBodyWhenSet($document->body)
-            ->withOutline(__('documents.reader_outline'))
+        return self::ofWords($document->number, $document->title, $document->abstract, $document->body)
             ->withFactSection(__('documents.reader_history'), $lines);
+    }
+
+    /**
+     * What the document says: its number, its title, its abstract, its body and the outline of its headings.
+     *
+     * @param  int  $number
+     * @param  string  $title
+     * @param  Option<string>  $abstract
+     * @param  Option<string>  $body
+     * @return RecordReaderData
+     */
+    public static function ofWords(int $number, string $title, Option $abstract, Option $body): RecordReaderData
+    {
+        return self::titled($title)
+            ->withIcon(Icon::Documents)
+            ->withMeta(__('documents.from_document.with_meta', ['number' => $number]))
+            ->withSubtitleWhenSet($abstract)
+            ->withMarkdownBodyWhenSet($body)
+            ->withOutline(__('documents.reader_outline'));
     }
 }

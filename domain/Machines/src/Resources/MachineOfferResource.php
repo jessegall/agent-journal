@@ -30,6 +30,7 @@ final class MachineOfferResource extends JournalResource
      * @param  Option<string>  $settledAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  int  $protocol
      */
     public function __construct(
         public readonly string $id,
@@ -46,5 +47,6 @@ final class MachineOfferResource extends JournalResource
         public readonly Option $settledAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly int $protocol,
     ) {}
 }

@@ -180,7 +180,7 @@ final readonly class BlockField
             }
 
             if (count($value) > $limit) {
-                throw DashboardRefused::tooManyAt($position, count($value), $limit);
+                throw DashboardRefused::tooManyEntriesAt($position, $value, $limit);
             }
         });
     }
@@ -196,7 +196,7 @@ final readonly class BlockField
             }
 
             if (count($value) > $limit) {
-                throw DashboardRefused::tooManyAt($position, count($value), $limit);
+                throw DashboardRefused::tooManyEntriesAt($position, $value, $limit);
             }
 
             foreach ($value as $number => $entry) {

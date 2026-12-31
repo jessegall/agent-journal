@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { inject } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
+import { panelCloseHrefKey } from "./panelCloseHref";
 
 /**
  * What is open beside a page of a book, under its name; where the page has no room beside it, a card at the bottom of the
@@ -13,8 +15,11 @@ import { translate } from "@shared/translate";
 defineProps<{
     icon: IconName;
     title: string;
-    closeHref: string;
 }>();
+
+// ----------[ Composables ]----------
+
+const closeHref = inject(panelCloseHrefKey);
 </script>
 
 <template>
@@ -33,6 +38,6 @@ defineProps<{
                 preserve-scroll
             />
         </header>
-        <div class="min-h-0 overflow-y-auto"><slot /></div>
+        <div class="min-h-0 overflow-y-auto" scroll-region><slot /></div>
     </section>
 </template>

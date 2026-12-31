@@ -5,12 +5,18 @@ start_driver() {
     local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT JOURNAL_COMPACT_WINDOW
     shift 3
     load_start_values "$values"
-    if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
+    # A terminal that starts again goes on in the folder it worked in, also when that is a copy.
+    if [ "${JOURNAL_HEADLESS:-}" != yes ] && [ "${STARTS_AGAIN:-}" != yes ]; then
         JOURNAL_PROJECT_ROOT=$(prepare_chat_folder "$values") || stop_copy_failed
     fi
     export JOURNAL_PROJECT_ROOT
     cd "$JOURNAL_PROJECT_ROOT" || stop_copy_failed
     driver=$START_DRIVER
+    if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
+        # Both stay in this shell: without the unset, a name the environment has would be exported again.
+        unset AGENT_LOGIN_KEY AGENT_LOGIN
+        AGENT_LOGIN_KEY=$START_LOGIN_KEY
+    fi
     if ! load_driver "$driver"; then
         print_text launcher.driver_unknown >&2
         exit 1
@@ -224,7 +230,7 @@ end_stopped_run() {
 # driver's file gets, as that one counts them:
 # run_driver <driver> <chat folder> <token> <model> <effort> <skip flag> <web flag> [the user's flags...]
 run_driver() {
-    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 wanted outside status
+    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 wanted outside status failure=''
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER JOURNAL_WEB_FLAG JOURNAL_COMMANDS_FOLDER
     local WITH_FLAGS
     JOURNAL_TOKEN=$3
@@ -245,7 +251,9 @@ run_driver() {
     # The display watches the screens a driver can show before it starts, and answers those its file knows.
     export JOURNAL_CHAT_FOLDER="$config" JOURNAL_SCREEN_DRIVER="$driver"
 
+    unset JOURNAL_LAUNCHER_PID
     if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
+        export JOURNAL_LAUNCHER_PID="$$"
         take_flags "$config" "$driver" "$@"
         eval "set -- $WITH_FLAGS"
         ! has_own_flags "$@" || report_own_flags
@@ -274,13 +282,26 @@ run_driver() {
         end_chat_run "$config" "$HEADLESS_FAILURE"
         exit 0
     fi
-    run_provider "$config" "$model" "$effort" "$@"
-    status=$?
+    if pull_turn_login; then
+        run_provider "$config" "$model" "$effort" "$@"
+        status=$?
+        failure=$(print_start_failure "$config" "$status") || failure=
+    else
+        failure=$(read_login_refusal)
+        printf '%s\n' "$failure" >&2
+        status=1
+    fi
+    AGENT_LOGIN=
     end_left_processes "$config"
     forget_run "$config"
     leave_temporary_folder "$outside"
     end_commands_beside "$config"
-    end_chat_run "$config"
+    if [ -n "$failure" ] && { [ "${STARTS_AGAIN:-}" = yes ] || [ -e "$config/login-refused" ]; }; then
+        return_to_account "$config" "$failure" || :
+    else
+        end_chat_run "$config"
+    fi
+    [ ! -s "$config/restart" ] || start_again "$config"
     if [ -e "$config/disconnected" ]; then
         rm -f -- "$config/disconnected"
         offer_reconnect "$driver"

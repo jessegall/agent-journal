@@ -7,6 +7,7 @@ namespace Domain\Plugins\Commands\SwitchPluginOff;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Support\OwnerOnly;
@@ -32,7 +33,7 @@ final readonly class SwitchPluginOffHandler extends CommandHandler
 
         $plugin->switchOffFor($command->projectId, $command->seenRevision);
 
-        yield new EndEachFinishedReview();
+        yield new EndEachFinishedReview(new Some($command->pluginId), new Some($command->projectId));
 
         return true;
     }

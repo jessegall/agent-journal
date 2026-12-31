@@ -121,9 +121,6 @@ final readonly class RecordedRun
      */
     public function steps(): array
     {
-        return array_values(array_filter(
-            $this->lines,
-            static fn (RecordedMessageData $line): bool => $line->isStep(),
-        ));
+        return array_values(array_filter($this->lines, static fn (RecordedMessageData $line): bool => $line->isStep()));
     }
 }

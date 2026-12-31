@@ -139,7 +139,7 @@ final readonly class ReleaseNames
     {
         return match (true) {
             $piece->type === CssType::Function => $this->unknown($piece->value),
-            $piece->type === CssType::Number && strlen($piece->unit) > 0 => $this->unknown($piece->unit),
+            $piece->type === CssType::Number && $piece->unit->isDefined() => $this->unknown($piece->unit->get()),
             $piece->type === CssType::Url && str_starts_with($piece->value, '#') => [substr($piece->value, 1)],
             default => [],
         };
@@ -190,7 +190,7 @@ final readonly class ReleaseNames
         foreach ($pieces as $at => $piece) {
             $previous = $pieces[$at - 1] ?? new CssPiece(CssType::Outside);
 
-            if ($piece->type === CssType::Hash || $piece->type === CssType::Ident && $previous->isDelim('.')) {
+            if ($this->isClassOrId($piece, $previous)) {
                 $names[] = $piece->value;
             } elseif ($piece->type === CssType::Ident && $previous->type !== CssType::Colon) {
                 array_push($names, ...$this->unknown($piece->value));
@@ -206,6 +206,13 @@ final readonly class ReleaseNames
         }
 
         return $names;
+    }
+
+    /** Whether the selector piece names a class or id. */
+    private function isClassOrId(CssPiece $piece, CssPiece $previous): bool
+    {
+        return $piece->type === CssType::Hash
+            || $piece->type === CssType::Ident && $previous->isDelim('.');
     }
 
     /**

@@ -6,8 +6,11 @@ namespace Domain\Artifacts\Commands\DeleteArtifact;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Option;
+use Domain\Artifacts\Jobs\EraseLinkSecret;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Generator;
 
@@ -20,13 +23,20 @@ final readonly class DeleteArtifactHandler extends CommandHandler
      * Deletes the artifact, which ends its link, and has the folders of its frozen copies removed.
      *
      * @param  Artifact  $artifact
-     * @return Generator<int, RemoveReleaseFolder>
+     * @return Generator<int, RemoveReleaseFolder|EraseLinkSecret>
      */
     public function handle(Artifact $artifact): Generator
     {
         $releaseIds = ArtifactRelease::query()->forArtifact($artifact->id)->limit(self::ROUND_LIMIT)->pluck('id')->all();
 
+        $sealed = ArtifactLink::findById($artifact->id)
+            ->flatMap(static fn (ArtifactLink $link): Option => $link->secret_reference);
+
         $artifact->delete();
+
+        foreach ($sealed as $reference) {
+            yield new EraseLinkSecret($artifact->id, $reference);
+        }
 
         foreach ($releaseIds as $releaseId) {
             yield new RemoveReleaseFolder($releaseId);

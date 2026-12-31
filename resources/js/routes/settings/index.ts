@@ -168,6 +168,64 @@ reset.post = (args: { setting: string | number } | [setting: string | number ] |
 })
 
 /**
+* @see \App\Http\Controllers\Settings\OpenDomainSettingsController::__invoke
+* @route '/settings/{domain}'
+*/
+export const domain = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: domain.url(args, options),
+    method: 'get',
+})
+
+domain.definition = {
+    methods: ["get","head"],
+    url: '/settings/{domain}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Settings\OpenDomainSettingsController::__invoke
+* @route '/settings/{domain}'
+*/
+domain.url = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { domain: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            domain: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        domain: args.domain,
+    }
+
+    return domain.definition.url
+            .replace('{domain}', parsedArgs.domain.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Settings\OpenDomainSettingsController::__invoke
+* @route '/settings/{domain}'
+*/
+domain.get = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: domain.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Settings\OpenDomainSettingsController::__invoke
+* @route '/settings/{domain}'
+*/
+domain.head = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: domain.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/system-log'
 */

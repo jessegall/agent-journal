@@ -29,8 +29,9 @@ x-front-door-logs: &front-door-logs
         max-file: "3"
 
 # When the processor is full, what answers people and agents goes before all other containers on the computer; those that
-# build or copy keep the ordinary weight of 1024, and what agents run gives way to everything.
+# build or copy keep the ordinary weight of 1024, and give way to the containers agents work in.
 x-goes-first: &goes-first 32768
+x-agents-work: &agents-work 8192
 x-gives-way: &gives-way 512
 
 # When the memory of Docker is gone, the kernel ends the program with the highest score. The database and the queues go
@@ -130,6 +131,8 @@ services:
             # Every file given in an inbox, one volume the web app, the workers and the agent daemon share, at the
             # same path everywhere (JOURNAL_UPLOADS_ROOT).
             - uploads-data:/srv/journal/uploads
+            # What the screenshot browser's container reads and writes, at the path the agent daemon knows it by.
+            - artifact-work-data:/srv/journal/artifact-work
             # The files of artifacts, which no agent's container mounts.
             - artifacts-data:/srv/journal/artifacts
             # The frozen copies links show.
@@ -226,10 +229,6 @@ services:
             VIEWER_COUNTERS: /data
             VIEWER_SOCKET: /run/artifact-viewer/viewer.sock
             VIEWER_BUILD: ${JOURNAL_ARTIFACT_VIEWER_BUILD:-compose-fixture}
-            VIEWER_PERIOD_START: ${JOURNAL_ARTIFACT_PERIOD_START:-0}
-            VIEWER_PERIOD_SECONDS: ${JOURNAL_ARTIFACT_PERIOD_SECONDS:-2592000}
-            VIEWER_PERIOD_REQUESTS: ${JOURNAL_ARTIFACT_PERIOD_REQUESTS:-15000}
-            VIEWER_PERIOD_BYTES: ${JOURNAL_ARTIFACT_PERIOD_BYTES:-750000000}
         secrets: [artifact_viewer_password]
         volumes:
             - artifact-releases-data:/srv/journal/artifact-releases:ro
@@ -292,6 +291,25 @@ services:
             - ./storage/installation/reports/network:/network:ro
         depends_on:
             - web
+
+    message-center:
+        profiles: [engine]
+        image: ${COMPOSE_PROJECT_NAME}-message-center
+        build:
+            context: .
+            dockerfile: .docker/hooks/Dockerfile
+            target: message-center
+        network_mode: none
+        read_only: true
+        volumes:
+            - message-center-data:/data
+        healthcheck:
+            test: ["CMD", "message-center", "up"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 60s
+            start_interval: 10s
 
     # Answers the hooks around the tools of agents (rust/hooks). The front door reaches it at hooks:54711. It reads what
     # agents send, so it gets as little as can be: no setting but the ones named here, no file to write, no right of the
@@ -493,6 +511,8 @@ services:
         command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3", "--backoff=5"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
+            # A worker that notes a start of an agent leaves the signal for the machine there.
+            - ./storage/installation/requests:/app/storage/installation/requests
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
             - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
@@ -532,6 +552,8 @@ services:
         # The volumes of the queue without the secrets of the connection service, which only the queue asks.
         volumes: &worker-volumes
             - ./storage/installation:/app/storage/installation:ro
+            # A worker that notes a start of an agent leaves the signal for the machine there.
+            - ./storage/installation/requests:/app/storage/installation/requests
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
             - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
@@ -571,6 +593,21 @@ services:
             start_period: 60s
             start_interval: 10s
 
+    # Signals each dispatcher when work waits for it. It hands out to nobody yet, so it runs only with the profile engine.
+    engine:
+        <<: *queue
+        profiles: [engine]
+        networks: [default]
+        mem_reservation: *memory-small
+        mem_limit: 256m
+        memswap_limit: 256m
+        labels:
+            journal.role: Engine
+        command: ["php", "artisan", "journal:engine"]
+        stop_grace_period: 20s
+        volumes:
+            - ./storage/installation:/app/storage/installation:ro
+
     # Waits for the signals agents' commands send and records each, with one connection that sleeps in between.
     signal-listener:
         <<: *queue
@@ -598,6 +635,7 @@ services:
         networks: *with-hooks
         volumes:
             - ./storage/installation:/app/storage/installation:ro
+            - ./storage/installation/requests:/app/storage/installation/requests
             - ./storage/installation/tunnel-switch:/app/storage/installation/tunnel-switch
             - tunnel-control:/run/journal-tunnel:ro
             - ./project-exports:/app/project-exports
@@ -694,6 +732,8 @@ services:
         command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "long", "files"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
+            # A worker that notes a start of an agent leaves the signal for the machine there.
+            - ./storage/installation/requests:/app/storage/installation/requests
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
             - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
@@ -750,7 +790,25 @@ services:
     checks:
         <<: *queue
         networks: *with-hooks
-        volumes: *worker-volumes
+        # Those of the other job workers, and the pages of a screenshot run at the path the agent daemon knows them by.
+        volumes:
+            - ./storage/installation:/app/storage/installation:ro
+            - ./storage/installation/requests:/app/storage/installation/requests
+            - ./project-exports:/app/project-exports
+            - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
+            - process-output-data:/app/storage/app/process-output
+            - terminal-work-data:/app/storage/app/process-output/terminal-work
+            - agent-docker-socket:/run/agent-docker
+            - accounts-data:/srv/journal/accounts
+            - session-skills-data:/srv/journal/session-skills
+            - driver-stdio-data:/srv/journal/driver-stdio
+            - project-docker-data:/srv/journal/project-docker
+            - uploads-data:/srv/journal/uploads
+            - artifacts-data:/srv/journal/artifacts
+            - artifact-releases-data:/srv/journal/artifact-releases
+            - credentials-socket:/run/journal-credentials
+            - machine-data:/srv/journal/machine-data:ro
+            - artifact-work-data:/srv/journal/artifact-work
         cpu_shares: 1024
         oom_score_adj: *goes-soon
         mem_reservation: 0
@@ -920,7 +978,7 @@ services:
             start_period: 10s
 
     agent-docker:
-        cpu_shares: *gives-way
+        cpu_shares: *agents-work
         oom_score_adj: *goes-at-once
         labels:
             journal.role: Agent daemon
@@ -1003,6 +1061,7 @@ secrets:
         environment: JOURNAL_GITHUB_KEY
 
 volumes:
+    message-center-data:
     project-docker-data:
     postgres-data:
     redis-data:

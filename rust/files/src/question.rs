@@ -1,8 +1,8 @@
-//! The two questions that can be asked of a project, as they come over a connection.
+//! The questions that can be asked of a project, as they come over a connection.
 
 use serde::{Deserialize, Serialize};
 
-use crate::{FileRead, Listed, Project, Refusal};
+use crate::{FileRead, Found, Listed, Matched, Project, Refusal, Sought, SoughtText};
 
 /// The most bytes of a question.
 pub const QUESTION_BYTES_MOST: usize = 8_192;
@@ -21,6 +21,61 @@ pub enum Question {
         /// The path from the project.
         path: String,
     },
+    /// Which files have a name that answers.
+    Names {
+        /// The version of this question.
+        version: u32,
+        /// What was typed.
+        query: String,
+        /// The folder to stay in.
+        #[serde(default)]
+        folder: String,
+        /// The folder a person is in.
+        #[serde(default)]
+        near: String,
+        /// The files visited last.
+        #[serde(default)]
+        recent: Vec<String>,
+        /// Where an earlier answer ended.
+        #[serde(default)]
+        cursor: Option<String>,
+        /// Whether dependencies and what is built are searched too.
+        #[serde(default)]
+        with_built: bool,
+        /// Whether the list is made anew.
+        #[serde(default)]
+        again: bool,
+    },
+    /// Which lines of the files hold a text.
+    Text {
+        /// The version of this question.
+        version: u32,
+        /// The text.
+        query: String,
+        /// The folder to stay in.
+        #[serde(default)]
+        folder: String,
+        /// Whether capitals have to be the same.
+        #[serde(default)]
+        match_case: bool,
+        /// Whether the text stands as whole words.
+        #[serde(default)]
+        whole_words: bool,
+        /// Where an earlier answer ended.
+        #[serde(default)]
+        cursor: Option<String>,
+        /// Whether dependencies and what is built are searched too.
+        #[serde(default)]
+        with_built: bool,
+    },
+    /// That these paths were written, renamed or removed.
+    Changed {
+        /// The paths from the project.
+        paths: Vec<String>,
+        /// Whether changes went unnoticed, so the lists are made anew.
+        #[serde(default)]
+        is_lost: bool,
+    },
 }
 
 /// What comes back.
@@ -31,6 +86,12 @@ pub enum Answer {
     Folder(Listed),
     /// The file that was asked for.
     File(FileRead),
+    /// The files that answer.
+    Names(Found),
+    /// The lines that hold a text.
+    Text(Matched),
+    /// That the changes are taken in.
+    Noted,
     /// Why nothing is given.
     Refused(Refusal),
 }
@@ -44,6 +105,25 @@ pub fn answer(project: &Project, question: &[u8]) -> Answer {
     let given = match serde_json::from_slice(question) {
         Ok(Question::Folder { path }) => project.list(&path).map(Answer::Folder),
         Ok(Question::File { path }) => project.read(&path).map(Answer::File),
+        Ok(Question::Names { version, query, folder, near, recent, cursor, with_built, again }) => {
+            let sought = Sought { version, query, folder, near, recent, cursor, with_built, again };
+
+            project.names(&sought).map(Answer::Names)
+        }
+        Ok(Question::Text { version, query, folder, match_case, whole_words, cursor, with_built }) => {
+            let sought = SoughtText { version, query, folder, match_case, whole_words, cursor, with_built };
+
+            project.text(&sought).map(Answer::Text)
+        }
+        Ok(Question::Changed { paths, is_lost }) => {
+            if is_lost {
+                project.forget_names();
+            }
+
+            project.changed(&paths);
+
+            Ok(Answer::Noted)
+        }
         Err(_) => Err(Refusal::Malformed),
     };
 

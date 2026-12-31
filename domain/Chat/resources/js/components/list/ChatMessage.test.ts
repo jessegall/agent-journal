@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { ChatConversationData, ChatMessageEntryData } from "@generated/types/chat";
 import { shell } from "@shared/testing/shellTesting";
+import { translate } from "@shared/translate";
 
 type MenuItemData = ChatConversationData["messageControls"][number];
 
@@ -82,6 +83,7 @@ const agentMessage: ChatMessageEntryData = {
     writtenFor: null,
     records: [],
     textBlocks: [],
+    places: [],
 };
 
 describe("ChatMessage", () => {
@@ -178,7 +180,7 @@ describe("ChatMessage", () => {
 
         expect(shown.get("[data-to-viewer]").text()).toBe("Reply to you");
         expect(shown.get("[data-chat-reply-to]").text()).toContain("Run the tests");
-        expect(picture.get("[data-chat-reply-to]").text()).toContain("Picture");
+        expect(picture.get("[data-chat-reply-to]").text()).toContain(translate("chat.frontend.conversation.answer.picture"));
     });
 
     it("shows the message it answers above its text, and asks to reply or quote from its actions", async () => {

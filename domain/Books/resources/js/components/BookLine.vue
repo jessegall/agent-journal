@@ -19,7 +19,7 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
-const facts = computed(() => props.item.facts);
+const facts = computed(() => props.item.book);
 const phoneLine = computed(() => [pagesInWords(facts.value), facts.value.project].filter(Boolean).join(" · "));
 </script>
 

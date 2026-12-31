@@ -123,7 +123,8 @@ final readonly class StartAgentHandler extends CommandHandler
     {
         $role = $data->role->getOrElse(Optional::create());
         $values = CreateAgentData::new($plan->driver, $data->model, $data->effort, role: $role);
-        $agent = $this->commands->dispatch(new CreateAgentCommand($plan->accountId, $values));
+        $create = new CreateAgentCommand($plan->accountId, $values, isPartOfStart: true);
+        $agent = $this->commands->dispatch($create);
         $owner = $this->actors->actorOf($agent->ownerActorId->get());
         $inbox = $this->inboxes->createFor($owner, $data->label, [$actor, $agent]);
 
@@ -141,7 +142,12 @@ final readonly class StartAgentHandler extends CommandHandler
      * @param  Option<AgentResource>  $existing
      * @return StartedAgent
      */
-    private function startedAgent(NewAgentData|ResumeAgentData|NativeSubagentData $data, Actor $actor, PreparedAgentStart $plan, Option $existing = new None()): StartedAgent
+    private function startedAgent(
+        NewAgentData|ResumeAgentData|NativeSubagentData $data,
+        Actor $actor,
+        PreparedAgentStart $plan,
+        Option $existing = new None(),
+    ): StartedAgent
     {
         if ($data instanceof NewAgentData) {
             return $this->open($actor, $data, $plan);

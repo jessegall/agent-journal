@@ -78,12 +78,12 @@ final class ChatTasksPageTest extends EngineTestCase
             ->where('panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
             ->has('items.items', 1)
             ->where('items.items.0.href', $panelAddress)
-            ->where('items.items.0.settings', [])
+            ->where('items.items.0.facts.priority.label', 'Normal')
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
     }
 
-    public function test_a_row_shows_the_priority_only_when_it_is_high_or_critical(): void
+    public function test_every_row_shows_its_priority(): void
     {
         [$chatId] = $this->dockedChat();
         $data = CreateTaskData::new(title: 'Outage', brief: 'Down.', priority: TaskPriority::Critical->value);
@@ -94,8 +94,8 @@ final class ChatTasksPageTest extends EngineTestCase
         $page = $this->get(route('chats.tasks', ['inbox' => $chatId]));
         $items = collect($page->inertiaProps('items.items'))->keyBy('label');
 
-        $this->assertSame(['priority'], array_column($items['Outage']['settings'], 'mark'));
-        $this->assertSame([], $items['Socket']['settings']);
+        $this->assertSame('Critical', $items['Outage']['facts']['priority']['label']);
+        $this->assertSame('Normal', $items['Socket']['facts']['priority']['label']);
     }
 
     public function test_a_task_held_elsewhere_stays_in_the_dock_but_leaves_the_tab(): void
@@ -151,7 +151,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->assertSame([false, false], array_column(array_column($items, 'focus'), 'isWorking'));
         $this->assertNotNull($items[0]['focus']['since']);
         $this->assertNull($items[2]['focus']);
-        $this->assertSame($items[1]['line'], mb_strstr($items[2]['line'], ' · ', true));
+        $this->assertSame($items[1]['facts']['assigneeLabel'], $items[2]['facts']['assigneeLabel']);
 
         $this->asActor($other, fn (): mixed => $this->dispatch(
             new UpdateTaskCommand($second, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'So.')),
@@ -341,9 +341,9 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertSame([false, false, false, false, true, true], array_column($groups, 'isFolded'));
         $this->assertSame([false, false, false, false, true, true], array_column($items, 'hasEnded'));
-        $this->assertStringStartsWith('Tester · ', $items[0]['line']);
-        $this->assertStringNotContainsString('Half way.', $items[0]['line']);
-        $this->assertSame('Tester', $items[3]['line']);
+        $this->assertSame('Tester', $items[0]['facts']['assignee']);
+        $this->assertNull($items[0]['line']);
+        $this->assertSame('Tester', $items[3]['facts']['assigneeLabel']);
 
         $page->assertInertia(fn (AssertableInertia $inertia) => $inertia
             ->has('openPanel.endedNotice.title')
@@ -424,25 +424,6 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertSame([], $left['items']);
         $this->assertSame([$third, $second], $left['keys']);
-    }
-
-    public function test_a_held_task_is_read_again_once_the_words_for_its_last_change_are_no_longer_true(): void
-    {
-        $this->freezeSecond();
-
-        $user = $this->actor();
-        $chatId = $this->openInbox('Talk', [$user])->id;
-
-        $this->workInRun($user, $chatId);
-
-        $this->taskWith(TaskStatus::Open);
-
-        $startedId = $this->taskWith(TaskStatus::Started);
-        $held = $this->listRead($chatId)['items'];
-
-        $this->travel(2)->minutes();
-
-        $this->assertSame([$startedId], array_column($this->listRead($chatId, held: $held)['items'], 'key'));
     }
 
     public function test_only_the_shown_tasks_are_read_whole_and_ten_times_as_many_take_no_more_queries(): void

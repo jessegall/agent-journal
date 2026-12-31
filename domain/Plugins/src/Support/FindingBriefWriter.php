@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Options\Option;
-use Domain\Plugins\Dto\RuleBook;
+use Domain\Plugins\Dto\RuleDescription;
 use Domain\Plugins\Dto\RuleSkill;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -51,7 +51,7 @@ final readonly class FindingBriefWriter
         $book = $this->books->bookOf($run->release);
 
         $rules = $findings->groupBy('rule')
-            ->map(fn (Collection $ofRule, string $code): string => $this->ruleText($book, $code, $ofRule));
+            ->map(fn (Collection $ofRule, string $code): string => $this->ruleText($book->ruleOf($code), $ofRule));
 
         $source = __('plugins.prompts.findings.source', [
             'plugin' => $run->plugin_id,
@@ -64,14 +64,12 @@ final readonly class FindingBriefWriter
     /**
      * One rule with how it is repaired and where it was broken.
      *
-     * @param  RuleBook  $book
-     * @param  string  $code
+     * @param  RuleDescription  $rule
      * @param  Collection<int, PluginFinding>  $findings
      * @return string
      */
-    private function ruleText(RuleBook $book, string $code, Collection $findings): string
+    private function ruleText(RuleDescription $rule, Collection $findings): string
     {
-        $rule = $book->ruleOf($code);
         $files = $findings->groupBy('path');
 
         $skill = $rule->skill->map(static fn (RuleSkill $skill): string => __('plugins.prompts.findings.skill', [
@@ -82,7 +80,7 @@ final readonly class FindingBriefWriter
         $more = $files->count() - self::NAMED_FILE_LIMIT;
 
         $rest = Option::when($more > 0, static fn (): string => trans_choice('plugins.prompts.findings.more', $more, [
-            'rule' => $code,
+            'rule' => $rule->code,
         ]));
 
         $explanation = implode("\n", ["## {$rule->name}", ...$rule->meaning, ...$rule->repair, ...$skill]);

@@ -10,7 +10,9 @@ use App\Engine\Health\Dto\MeasureState;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\HealthStateReader;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordsHealth;
 
@@ -30,7 +32,8 @@ final class HealthStateReaderTest extends EngineTestCase
 
         $this->assertSame(HealthStatus::Over, $states['queue']->state);
         $this->assertSame(HealthStatus::Near, $states['processor']->state);
-        $this->assertTrue($states['processor']->since()->isDefined());
+        $this->assertStringEndsWith('+00:00', $states['processor']->since()->get());
+        $this->assertStringContainsString('T', $states['processor']->since()->get());
         $this->assertSame(HealthStatus::Fine, $states['failed-jobs']->state);
         $this->assertTrue($states['failed-jobs']->since()->isEmpty());
     }
@@ -63,6 +66,18 @@ final class HealthStateReaderTest extends EngineTestCase
         $causes = $this->states()['memory']->causes;
 
         $this->assertSame(['Second journal', 'Tests'], array_column($causes, 'name'));
+    }
+
+    #[WritesRecords('an alert and a point of a measure that only a later version has')]
+    public function test_a_measure_this_version_does_not_know_is_left_out(): void
+    {
+        $this->showAlert(HealthMeasure::Queue);
+        $this->measure(HealthMeasure::Queue, 10);
+
+        DB::table('health_alerts')->update(['measure' => 'of-a-later-version']);
+        DB::table('health_points')->update(['measure' => 'of-a-later-version']);
+
+        $this->assertSame([], $this->states());
     }
 
     public function test_a_measure_that_is_no_longer_read_is_left_out(): void

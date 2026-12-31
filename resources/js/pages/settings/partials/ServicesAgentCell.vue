@@ -19,10 +19,10 @@ defineProps<{
 <template>
     <SwitchCase :value="column">
         <template #container>
-            <span class="font-mono text-small text-text">{{ item.container }}</span>
+            <span class="font-mono text-small whitespace-normal text-text">{{ item.container }}</span>
         </template>
         <template #purpose>
-            <span class="flex flex-col">
+            <span class="flex flex-col whitespace-normal">
                 <span class="text-small text-text">{{ item.purpose }}</span>
                 <span class="text-badge text-text-3">{{ item.owner }}</span>
             </span>

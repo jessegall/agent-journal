@@ -105,7 +105,7 @@ export function span(since: string, until: string | Date): string {
 }
 
 /**
- * A moment's day and time in the viewer's zone: Today 09:12, Yesterday 17:48, Mon 22:31 within the week, 12 Dec 22:31,
+ * A moment's day and time in the viewer's zone: Today 09:12, Yesterday 17:48, Mon 22:31 within six days, 12 Dec 22:31,
  * or 12 Dec 2025 22:31 in another year.
  */
 export function dayTime(at: string, now: Date): string {
@@ -115,7 +115,7 @@ export function dayTime(at: string, now: Date): string {
 
     if (daysBack === 0) return translate("core.frontend.shared.format.today", { time });
     if (daysBack === 1) return translate("core.frontend.shared.format.yesterday", { time });
-    if (daysBack <= WEEKDAY_SPAN) return `${weekdayOf(date)} ${time}`;
+    if (Math.abs(daysBack) <= WEEKDAY_SPAN) return `${weekdayOf(date)} ${time}`;
 
     return `${dateOf(date, now)} ${time}`;
 }

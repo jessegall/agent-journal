@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { RepeatData, RepeatType, TimeTriggerData } from "@generated/types/automation";
+import type { AutomationLimitsData, RepeatData, RepeatType, TimeTriggerData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import { ONCE, type DraftTrigger, type TriggerChange } from "../../composables/draftFields";
 import { today, viewerZone, zoneChoices } from "../../timeZones";
@@ -19,7 +19,7 @@ import NextTimesLine from "./NextTimesLine.vue";
 
 const props = defineProps<{
     trigger: DraftTrigger;
-    hoursLimit: number;
+    limits: AutomationLimitsData;
 }>();
 
 const emit = defineEmits<{
@@ -27,7 +27,7 @@ const emit = defineEmits<{
     type: [trigger: TriggerChange];
 }>();
 
-const TYPES: RepeatType[] = ["once", "every_day", "weekdays", "chosen_days", "every_month", "hours"];
+const TYPES: RepeatType[] = ["once", "every_day", "weekdays", "chosen_days", "every_month", "hours", "minutes"];
 const REPEATS = TYPES.map((value) => ({ value, label: translate(`automation.frontend.repeat.type.${value}`) }));
 const DATE_LENGTH = "2026-12-24".length;
 
@@ -36,7 +36,7 @@ const DATE_LENGTH = "2026-12-24".length;
 const repeat = computed<RepeatData>(() => ({ ...ONCE, ...props.trigger.repeat }));
 const zone = computed(() => props.trigger.timezone ?? viewerZone());
 const zones = computed(() => zoneChoices(zone.value));
-const hasDay = computed(() => ["once", "every_month", "hours"].includes(repeat.value.type));
+const hasDay = computed(() => ["once", "every_month", "hours", "minutes"].includes(repeat.value.type));
 
 const type = computed({
     get: () => repeat.value.type,
@@ -61,11 +61,12 @@ const time = computed({
 
 const hours = computed({
     get: () => String(repeat.value.hours),
-    set: (typed: string) => {
-        const count = Number(typed);
+    set: (typed: string) => changeCount("hours", typed),
+});
 
-        if (Number.isInteger(count) && count > 0) emit("type", { repeat: { hours: count } });
-    },
+const minutes = computed({
+    get: () => String(repeat.value.minutes),
+    set: (typed: string) => changeCount("minutes", typed),
 });
 
 const whole = computed<TimeTriggerData | null>(() =>
@@ -75,6 +76,12 @@ const whole = computed<TimeTriggerData | null>(() =>
 );
 
 // ----------[ Methods ]----------
+
+function changeCount(unit: "hours" | "minutes", typed: string): void {
+    const count = Number(typed);
+
+    if (Number.isInteger(count) && count > 0) emit("type", { repeat: { [unit]: count } });
+}
 
 function changeTime(date: string, clock: string): void {
     const localTime = clock === "" ? null : `${date || today(zone.value)}T${clock}`;
@@ -103,10 +110,21 @@ function changeTime(date: string, clock: string): void {
                 v-model.lazy="hours"
                 type="number"
                 min="1"
-                :max="hoursLimit"
+                :max="limits.hours"
                 :label="translate('automation.frontend.repeat.hours')"
                 class="w-14 text-center"
                 data-repeat-hours
+            />
+        </template>
+        <template v-if="type === 'minutes'">
+            <LineInput
+                v-model.lazy="minutes"
+                type="number"
+                :min="limits.minutesMinimum"
+                :max="limits.minutes"
+                :label="translate('automation.frontend.repeat.minutes')"
+                class="w-14 text-center"
+                data-repeat-minutes
             />
         </template>
         <template v-if="hasDay">

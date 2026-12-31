@@ -141,6 +141,8 @@ pub struct Program {
     pub number: AtomicUsize,
     pub code: Mutex<String>,
     pub is_silent: AtomicBool,
+    /// Whether it never says who it is.
+    pub is_mute: AtomicBool,
     pub asked: mpsc::UnboundedSender<String>,
     pub is_proven: AtomicBool,
     pub lines: Mutex<Option<mpsc::UnboundedReceiver<String>>>,
@@ -176,6 +178,11 @@ impl Link for Served {
             Request::Hello { connection, .. } => {
                 self.machine.0.number.store(connection.try_into().unwrap(), Ordering::SeqCst);
                 self.machine.0.asked.send("hello".to_owned()).unwrap();
+
+                if self.machine.0.is_mute.load(Ordering::SeqCst) {
+                    std::future::pending::<()>().await;
+                }
+
                 json!({ "protocol": 1, "version": "1.0.0", "running_since": 1, "system": "linux-arm",
                     "docker": "on", "clock": 1, "highest_order": 0, "meeting": MEETING, "places": 1,
                     "memory_bytes": 1, "disk_bytes": 1, "update_refused": "",
@@ -269,6 +276,7 @@ impl Trial {
             number: AtomicUsize::new(0),
             code: Mutex::new(CODE.to_owned()),
             is_silent: AtomicBool::new(false),
+            is_mute: AtomicBool::new(false),
             asked: asked_sender,
             is_proven: AtomicBool::new(false),
             lines: Mutex::new(Some(lines)),

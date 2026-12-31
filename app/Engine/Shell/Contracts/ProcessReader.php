@@ -10,6 +10,7 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -89,12 +90,30 @@ interface ProcessReader
     public function wholeObservationOf(string $subject, string $processId): Option;
 
     /**
+     * Those of the processes that ended between the two moments, by their ids.
+     *
+     * @param  list<string>  $processIds
+     * @param  CarbonImmutable  $after
+     * @param  CarbonImmutable  $before
+     * @return list<string>
+     */
+    public function endedBetween(array $processIds, CarbonImmutable $after, CarbonImmutable $before): array;
+
+    /**
      * The actor's background processes that are running or queued.
      *
      * @param  string  $actorId
      * @return list<ProcessResource>
      */
     public function runningInBackgroundOf(string $actorId): array;
+
+    /**
+     * The background processes of these actors that are running or queued.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<ProcessResource>
+     */
+    public function runningInBackgroundOfAny(array $actorIds): array;
 
     /**
      * The processes of every agent that are running or queued in the background.

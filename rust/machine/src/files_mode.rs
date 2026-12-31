@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use files::{Project, QUESTION_BYTES_MOST, answer};
+use files::{ANSWER_LIMIT, Project, QUESTION_BYTES_MOST, answer};
 use http::Uri;
 use journal_socket::tungstenite::client::IntoClientRequest;
 use journal_socket::{Carrier, read_frame, write_frame};
@@ -42,9 +42,11 @@ pub struct FolderFiles<'a> {
 }
 
 impl FolderFiles<'_> {
-    /// Connects, and answers until nobody asked for so long or the journal closed the connection.
+    /// Connects, and answers until nobody asked for so long, the journal closed the connection or the disk is stuck.
     pub async fn serve(self, quiet: Duration) -> io::Result<()> {
-        let project = Project::open(self.folder, self.private_names)
+        let folder = self.folder.to_owned();
+        let project = files::within(ANSWER_LIMIT, move || Project::open(&folder, self.private_names))?
+            .map(Arc::new)
             .map_err(|refusal| io::Error::other(format!("the folder cannot be read: {refusal:?}")))?;
         let address: Uri = self.journal.parse().map_err(|_| invalid("the address of the journal"))?;
         let host = address.host().ok_or_else(|| invalid("the host of the journal"))?;
@@ -58,7 +60,8 @@ impl FolderFiles<'_> {
             Some("http") if ["127.0.0.1", "::1"].contains(&reached) => {
                 let stream = within(TcpStream::connect((reached, address.port_u16().unwrap_or(80)))).await?;
 
-                answered(within(dial(stream, &format!("ws://{authority}{PATH}"), self.key)).await?, &project, quiet).await
+                answered(within(dial(stream, &format!("ws://{authority}{PATH}"), self.key)).await?, &project, quiet)
+                    .await
             }
             Some("https") => {
                 let tls = outer_tls::config(self.pin).ok_or_else(|| invalid("the certificate of the journal"))?;
@@ -66,7 +69,8 @@ impl FolderFiles<'_> {
                 let stream = within(TcpStream::connect((reached, address.port_u16().unwrap_or(443)))).await?;
                 let stream = within(TlsConnector::from(Arc::new(tls)).connect(name, stream)).await?;
 
-                answered(within(dial(stream, &format!("wss://{authority}{PATH}"), self.key)).await?, &project, quiet).await
+                answered(within(dial(stream, &format!("wss://{authority}{PATH}"), self.key)).await?, &project, quiet)
+                    .await
             }
             _ => Err(invalid("the address of the journal")),
         }
@@ -84,12 +88,13 @@ async fn dial<S: AsyncRead + AsyncWrite + Unpin>(stream: S, address: &str, key: 
 
 async fn answered<S: AsyncRead + AsyncWrite + Unpin>(
     mut stream: S,
-    project: &Project,
+    project: &Arc<Project>,
     quiet: Duration,
 ) -> io::Result<()> {
     while let Ok(asked) = timeout(quiet, read_frame(&mut stream, QUESTION_BYTES_MOST)).await {
         let Some(question) = asked? else { break };
-        let reply = serde_json::to_vec(&answer(project, &question))?;
+        let project = Arc::clone(project);
+        let reply = files::within(ANSWER_LIMIT, move || serde_json::to_vec(&answer(&project, &question)))??;
 
         write_frame(&mut stream, &reply).await?;
     }

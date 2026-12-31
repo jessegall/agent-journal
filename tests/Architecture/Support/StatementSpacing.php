@@ -30,7 +30,25 @@ final readonly class StatementSpacing
     {
         $lines = [];
 
-        foreach (NodeIndex::find($statements, self::isBody(...)) as $body) {
+        foreach (NodeIndex::findOfTypes(
+            $statements,
+            [
+                Node\Stmt\ClassMethod::class,
+                Node\Stmt\Function_::class,
+                Node\Expr\Closure::class,
+                Node\Stmt\Foreach_::class,
+                Node\Stmt\For_::class,
+                Node\Stmt\While_::class,
+                Node\Stmt\Do_::class,
+                Node\Stmt\If_::class,
+                Node\Stmt\ElseIf_::class,
+                Node\Stmt\Else_::class,
+                Node\Stmt\TryCatch::class,
+                Node\Stmt\Catch_::class,
+                Node\Stmt\Finally_::class,
+            ],
+            self::isBody(...),
+        ) as $body) {
             $lines = [...$lines, ...self::missingIn(array_values($body->stmts ?? []))];
         }
 

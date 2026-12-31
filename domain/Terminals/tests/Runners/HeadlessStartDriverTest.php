@@ -603,7 +603,9 @@ final class HeadlessStartDriverTest extends EngineTestCase
 
         $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
 
-        $this->assertStringContainsString('three tries', $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
+        $reason = __('terminals.started_agent.never_started');
+
+        $this->assertStringContainsString($reason, $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
     }
 
     public function test_a_child_that_works_is_never_ended_for_a_terminal_that_does_not_say_it_started_it(): void

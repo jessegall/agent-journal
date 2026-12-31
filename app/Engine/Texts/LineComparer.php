@@ -197,8 +197,14 @@ final readonly class LineComparer
      * @param  array<int, int>  $row
      * @return int
      */
-    private static function lengthFrom(array $first, int $one, array $second, int $other, array $lengths, array $row): int
-    {
+    private static function lengthFrom(
+        array $first,
+        int $one,
+        array $second,
+        int $other,
+        array $lengths,
+        array $row,
+    ): int {
         if ($first[$one] === $second[$other]) {
             return $lengths[$one + 1][$other + 1] + 1;
         }

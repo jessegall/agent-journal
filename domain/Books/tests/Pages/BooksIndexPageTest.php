@@ -37,10 +37,10 @@ final class BooksIndexPageTest extends EngineTestCase
             ->where('results.total', 1)
             ->where('results.groups', [])
             ->where('results.items.0.href', $book->address())
-            ->where('results.items.0.facts.pageCount', 2)
-            ->where('results.items.0.facts.writtenCount', 1)
-            ->where('results.items.0.facts.writer.name', $actor->name())
-            ->where('results.items.0.facts.writer.isWriting', true)
+            ->where('results.items.0.book.pageCount', 2)
+            ->where('results.items.0.book.writtenCount', 1)
+            ->where('results.items.0.book.writer.name', $actor->name())
+            ->where('results.items.0.book.writer.isWriting', true)
             ->etc());
     }
 

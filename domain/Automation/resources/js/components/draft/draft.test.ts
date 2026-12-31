@@ -1,3 +1,4 @@
+import { translate } from "@shared/translate";
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -105,7 +106,7 @@ it("says that a change was not saved, keeps it, and sends it again", async () =>
     await shown.get("[data-automation-name]").setValue("Stand-up");
     await shown.get("[data-automation-name]").trigger("blur");
     await vi.waitFor(() => expect(posts).toHaveLength(1));
-    expect(shown.get("[data-draft-saved]").text()).toBe("Saving");
+    expect(shown.get("[data-draft-saved]").text()).toBe(translate("core.frontend.feedback.save_mark.saving"));
 
     posts[0].visit.onFinish();
     await nextTick();

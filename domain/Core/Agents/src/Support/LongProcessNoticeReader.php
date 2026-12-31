@@ -49,7 +49,11 @@ final readonly class LongProcessNoticeReader
     /**
      * The notice in the inbox that asks the parent to look at the process.
      */
-    private static function noticeIn(string $inboxId, AgentAssignment $work, ProcessReviewRequested $event): DeliverNotice
+    private static function noticeIn(
+        string $inboxId,
+        AgentAssignment $work,
+        ProcessReviewRequested $event,
+    ): DeliverNotice
     {
         return new DeliverNotice(
             $work->parent_actor_id,

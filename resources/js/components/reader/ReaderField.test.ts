@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { dateTime } from "@shared/format";
+import { dateTime, dayTime } from "@shared/format";
 import { shell } from "@shared/testing/shellTesting";
 import type { ReaderFieldData } from "@/generated/types/core";
 
@@ -41,5 +41,11 @@ describe("ReaderField", () => {
         const due = "2026-12-24T09:00:00+00:00";
 
         expect(fieldWith(due, { isTime: true }).get("dd").text()).toBe(dateTime(due));
+    });
+
+    it("shows a day and time in the viewer's own time zone", () => {
+        const updated = "2026-12-24T09:00:00+00:00";
+
+        expect(fieldWith(updated, { isDayTime: true }).get("dd").text()).toBe(dayTime(updated, new Date()));
     });
 });

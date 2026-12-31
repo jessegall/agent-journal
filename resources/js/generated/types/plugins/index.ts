@@ -1,5 +1,5 @@
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
-import { ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, DriverMarkData, Icon, IconStatus, MenuReferenceData, ReaderStateData, PageComponentData, PageLinkData, Mount, MountSource, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+import { ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, DriverMarkData, Icon, IconStatus, MenuReferenceData, ListFactsData, ReaderStateData, PageComponentData, PageLinkData, Mount, MountSource, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type BeforePluginConditionData = {
 readonly plugin: string,
 readonly tool: string | null,
@@ -233,7 +233,7 @@ readonly task: FindingTaskData | null,
 export type FindingFilterData = {
 readonly rules: string[],
 readonly folder: string | null,
-readonly name: string,
+readonly name: string | null,
 readonly isNew: boolean,
 };
 export type FindingGroupData = {
@@ -588,7 +588,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type PluginListingData = {
 readonly offers: PluginOfferData[],
@@ -674,9 +676,10 @@ readonly status: PluginProposalStatus,
 readonly failure: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly replacedByVersion: string | null,
 readonly release: PluginReleaseResource | null,
 };
-export type PluginProposalStatus = 'waiting' | 'approved' | 'refused' | 'failed';
+export type PluginProposalStatus = 'waiting' | 'approved' | 'refused' | 'failed' | 'replaced';
 export type PluginRecordData = {
 readonly name: string,
 readonly version: string,
@@ -826,6 +829,7 @@ readonly runId: string,
 readonly outcome: PluginOutcomeData,
 readonly times: PluginRunTimesData,
 readonly progress: CheckProgressData | null,
+readonly filesLabel: string | null,
 readonly stage: string | null,
 readonly copyPercentage: number | null,
 readonly rules: CheckProgressData,

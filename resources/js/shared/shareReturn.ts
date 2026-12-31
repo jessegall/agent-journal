@@ -47,7 +47,9 @@ function parse(stored: string): ShareReturn | null {
         const isVersion = Number.isInteger(kept.version) && kept.version > 0;
 
         return isRecord && isVersion && kept.until > Date.now() ? kept : null;
-    } catch {
+    } catch (error) {
+        console.warn("The kept share could not be read.", error);
+
         return null;
     }
 }

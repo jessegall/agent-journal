@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
-use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
@@ -23,6 +21,7 @@ use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Menus\StartMenuReader;
 use Domain\Terminals\Menus\StartOptions;
+use Domain\Terminals\Support\LocalAccounts;
 
 /**
  * Takes a choice on a running conversation's settings: an item opens its list, and an option of a list is kept for the
@@ -35,7 +34,7 @@ final readonly class ChooseSettingsMenuController
         private SettingsMenuReader $settings,
         private StartMenuReader $start,
         private CommandBus $commands,
-        private AccountsApi $accounts,
+        private LocalAccounts $localAccounts,
     ) {}
 
     /**
@@ -127,9 +126,9 @@ final readonly class ChooseSettingsMenuController
      */
     private function keepDeliveryMethod(ProjectContract $project, StartOptions $options): void
     {
-        $local = $this->accounts->findFirst(AccountFilters::localOf($project->actorId, $options->provider))->get();
+        $accountId = $this->localAccounts->idFor($project->actorId, $options->provider);
         $data = UpdateAccountData::fromDeliveryMethod($options->deliveryMethod());
 
-        $this->commands->dispatch(new UpdateAccountCommand($local->id, $data));
+        $this->commands->dispatch(new UpdateAccountCommand($accountId, $data));
     }
 }

@@ -67,6 +67,16 @@ final readonly class FolderReach
     private const array HOME_CACHES = ['.cache', '.npm', '.composer', '.config', '.local/share/journal/tmp'];
 
     /**
+     * The option of git that names the folder it runs in.
+     */
+    private const string GIT_FOLDER = '-C';
+
+    /**
+     * The command that gives names to another one.
+     */
+    private const string HANDS_ON = 'xargs';
+
+    /**
      * @param  string  $folder  the child agent's own folder
      * @param  string  $currentFolder  the folder its shell stands in now, from which a path such as ../src is read
      * @param  list<string>  $driverCaches  home folders contributed by the installed drivers
@@ -76,16 +86,6 @@ final readonly class FolderReach
         public string $currentFolder,
         private array $driverCaches = [],
     ) {}
-
-    /**
-     * The option of git that names the folder it runs in.
-     */
-    private const string GIT_FOLDER = '-C';
-
-    /**
-     * The command that gives names to another one.
-     */
-    private const string HANDS_ON = 'xargs';
 
     /**
      * The reach of a child agent whose shell stands in the folder: the whole folder it works in, wherever that is.
@@ -194,11 +194,7 @@ final readonly class FolderReach
      */
     public function walkOf(string $name, string $path, Closure $isReadable): array
     {
-        if (self::contains($this->folder, $path)) {
-            return [];
-        }
-
-        if ($this->isAllowed($path, $isReadable)) {
+        if (self::contains($this->folder, $path) || $this->isAllowed($path, $isReadable)) {
             return [];
         }
 
@@ -558,13 +554,13 @@ final readonly class FolderReach
     public function wholeOf(string $path): string
     {
         if (! $this->isFromHome($path)) {
-            return $this->withOwnHome(self::normalized($path));
+            return $this->withOwnHome($path);
         }
 
         [$user, $inside] = array_pad(explode('/', substr($path, 1), 2), 2, null);
         $home = $this->homeOf($this->isOwnUser($user), $user);
 
-        return $this->withOwnHome(self::normalized("{$home}/{$inside}"));
+        return $this->withOwnHome("{$home}/{$inside}");
     }
 
     /**
@@ -579,16 +575,18 @@ final readonly class FolderReach
     }
 
     /**
-     * The path with its home folder written as the machine does, as another spelling opens the same files.
+     * The path with its steps up worked out and its home folder written as the machine does, as another spelling opens
+     * the same files.
      */
     private function withOwnHome(string $path): string
     {
         $home = $this->home();
-        $parts = explode('/', $path);
+        $normal = self::normalized($path);
+        $parts = explode('/', $normal);
         $count = count(explode('/', $home));
 
         if (ComparablePath::of(implode('/', array_slice($parts, 0, $count))) !== ComparablePath::of($home)) {
-            return $path;
+            return $normal;
         }
 
         return implode('/', [$home, ...array_slice($parts, $count)]);

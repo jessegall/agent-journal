@@ -99,7 +99,13 @@ final readonly class TunnelServiceReader
         $status = TunnelServiceStatus::of($tunnel);
         $question = $this->useQuestionOf($service, $chats, $tunnel, $chosen);
 
-        if ($status->is(TunnelServiceStatus::Failed)) {
+        $isFailed = $status->isOneOf(
+            TunnelServiceStatus::Failed,
+            TunnelServiceStatus::PagesUnreachable,
+            TunnelServiceStatus::ViewerUnreachable,
+        );
+
+        if ($isFailed) {
             return $tunnel->map(self::opening(?, 'try_again'));
         }
 

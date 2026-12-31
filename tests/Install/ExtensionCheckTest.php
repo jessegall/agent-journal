@@ -26,6 +26,7 @@ use Tests\Architecture\Validators\Models\ModelClauseValidator;
 use Tests\Architecture\Validators\Pages\EndpointRequestValidator;
 use Tests\Architecture\Validators\Pages\HttpRequestScan;
 use Tests\Architecture\Validators\Pages\PageSelectionValidator;
+use Tests\Architecture\Validators\Pages\ReservedPagePropValidator;
 use Tests\Architecture\Validators\Tests\LiteralSentenceAssertionScan;
 use Tests\Architecture\Validators\Tests\TestClassMethodScan;
 use Tests\Architecture\Validators\Wording\ClassTermValidator;
@@ -604,6 +605,29 @@ final class ExtensionCheckTest extends EngineTestCase
         $this->assertCount(1, $faults, implode("\n", $faults));
         $this->assertStringContainsString('Domain\\Shelf\\States\\LeftOutState', $faults[0]);
         $this->assertStringContainsString('src/States/LeftOutState.php:8', $faults[0]);
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It compares the extension with the journal code.')]
+    public function test_a_page_of_an_extension_that_names_a_prop_of_the_journal_is_refused(): void
+    {
+        $findings = $this->findingsOfPlanted([ReservedPagePropValidator::class], [
+            'src/Http/Pages/ShelfPage.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Http\Pages;
+
+                use App\Http\Pages\PageObject;
+
+                final class ShelfPage extends PageObject
+                {
+                    public string $example;
+                }
+                PHP,
+        ]);
+
+        $faults = $findings[ReservedPagePropValidator::class] ?? [];
+
+        $this->assertCount(1, $faults, implode("\n", $faults));
+        $this->assertStringContainsString('ShelfPage names a prop example', $faults[0]);
     }
 
     #[TimeLimit(seconds: 90, reason: 'It compares the extension with the journal code.')]

@@ -2,7 +2,8 @@
 # Runs a long-lived PHP command in development and starts it again once the journal was updated, which writes
 # .installed-commit. With hot reload on it also starts it again once PHP files the app runs changed and stayed still
 # for QUIET_SECONDS (10). Tests never count as a change. The web server of a checkout of its own, which
-# JOURNAL_SOURCE_FOLDER names, never starts again for an update, as a release brings a server of its own.
+# JOURNAL_SOURCE_FOLDER names, never starts again for an update, as a release brings a server of its own. On USR1 it
+# passes that on to the command, which ends once its work has, and then ends itself.
 set -eu
 
 dev_scripts=$(dirname "$0")
@@ -22,19 +23,15 @@ main() {
     start_command "$@"
     child=$!
     trap 'stop_command "$child"; rm -f "$stamp" "$quiet"; exit 0' TERM INT
+    trap 'retiring=yes; kill -USR1 "$child" 2>/dev/null || :' USR1
 
     while true; do
-        sleep "$pause"
+        # A shell runs a trap only between programs, unless it waits for one.
+        sleep "$pause" &
+        wait $! || :
 
         if [ -n "$retiring" ]; then
-            if ! is_running "$child"; then
-                wait "$child" || exit 1
-                touch /tmp/journal-turns-drained
-                exec tail -f /dev/null
-            fi
-        elif can_retire "$@"; then
-            retiring=yes
-            is_running "$child" && kill -USR1 "$child" || :
+            is_running "$child" || exit 0
         elif ! is_running "$child"; then
             start_command "$@"
             child=$!
@@ -46,17 +43,6 @@ main() {
             child=$!
         fi
     done
-}
-
-# Whether the turn dispatcher belongs to a checkout replaced by a ready server.
-can_retire() {
-    local active installed
-    case "$*" in *journal:dispatch-turns*) ;; *) return 1 ;; esac
-    [ -n "${JOURNAL_RELEASES_FOLDER:-}" ] || return 1
-    [ -r storage/installation/reports/development-current ] && [ -r .installed-commit ] || return 1
-    read -r active < storage/installation/reports/development-current || return 1
-    read -r installed < .installed-commit || return 1
-    [ "$active" != "$installed" ]
 }
 
 # How long to wait between two looks, which start no other program. An update waits for the web server alone.

@@ -137,6 +137,7 @@ final class AgentImageMaker extends Command
 
             foreach ($fitting->findFor($provider) as $earlier) {
                 $previous->keep($provider->key(), $images->ownKeyOf($provider), $earlier->content_key);
+
                 $this->line(__('core.engine.agent_images.kept', ['name' => $name]));
 
                 return true;

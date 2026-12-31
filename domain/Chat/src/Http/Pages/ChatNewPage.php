@@ -15,15 +15,17 @@ use App\Engine\Drivers\Accounts\Providers\ProviderModels;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\TerminalProgramData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
+use App\Http\Support\ElsewhereCard;
 use App\Http\Support\NetworkVisit;
-use Domain\Chat\Data\AgentAccountChoiceData;
 use Domain\Chat\Contracts\NewChatEntrySource;
 use Domain\Chat\Contracts\StartRepositorySource;
+use Domain\Chat\Data\AgentAccountChoiceData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatMachineData;
 use Domain\Chat\Data\ChatTabData;
@@ -33,7 +35,6 @@ use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatProjectsData;
 use Domain\Chat\Data\NewChatStartData;
 use Domain\Chat\Data\NewChatStartSectionData;
-use App\Http\Data\TerminalProgramData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Data\StartRepositoryData;
@@ -41,7 +42,6 @@ use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\ChatTabReader;
-use App\Http\Support\ElsewhereCard;
 use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -292,7 +292,7 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private function accountsOf(): array
     {
-        return array_values($this->readyAccounts()->map(AgentAccountChoiceData::fromAccount(...))->all());
+        return $this->readyAccounts()->map(AgentAccountChoiceData::fromAccount(...))->values()->all();
     }
 
     /**
@@ -324,6 +324,7 @@ final class ChatNewPage extends PageObject implements Screen
     private function formOf(): NewChatFormData
     {
         $projects = $this->projectList();
+
         return NewChatFormData::builder()
             ->name($this->request->requestedName())
             ->start($this->startOf($projects, $this->readyAccounts()))

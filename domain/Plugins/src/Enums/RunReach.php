@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use Illuminate\Support\Number;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -36,5 +37,15 @@ enum RunReach: string
             self::Project => __('plugins.reach.project'),
             self::Folders => __('plugins.reach.folders'),
         };
+    }
+
+    /**
+     * How many files a check of this reach judges, in words.
+     */
+    public function filesLabel(int $files): string
+    {
+        $key = $this->is(self::Changes) ? 'plugins.reach.changed_files' : 'plugins.reach.files';
+
+        return trans_choice($key, $files, ['files' => Number::format($files)]);
     }
 }

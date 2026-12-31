@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Http\Pages;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Options\None;
@@ -21,12 +20,12 @@ use App\Http\Layouts\ListPageLayout;
 use App\Http\Menus\RecordMenu;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Artifacts\Contracts\ArtifactProjectSource;
 use Domain\Artifacts\Data\ArtifactListItemData;
 use Domain\Artifacts\Http\Filters\ArtifactListFilter;
 use Domain\Artifacts\Http\Requests\ArtifactIndexRequest;
 use Domain\Artifacts\Http\Resolvers\ArtifactReader;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Support\DesignSystemsInForce;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -46,8 +45,8 @@ final class ArtifactsIndexPage extends ListPageLayout
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $viewer;
 
-    #[Hidden, FromContainer(Journal::class)]
-    public Journal $journal;
+    #[Hidden, FromContainer(DesignSystemsInForce::class)]
+    public DesignSystemsInForce $systems;
 
     #[Hidden, FromContainer(ArtifactReader::class)]
     public ArtifactReader $reader;
@@ -133,7 +132,7 @@ final class ArtifactsIndexPage extends ListPageLayout
     #[Override]
     protected function itemsOf(array $records): array
     {
-        $projects = $this->projectNames();
+        $projects = $this->systems->projectNames();
         $makers = $this->reader->makersOf(new Collection($records));
 
         return array_map(
@@ -198,22 +197,6 @@ final class ArtifactsIndexPage extends ListPageLayout
     protected function listHref(): string
     {
         return route('artifacts.index');
-    }
-
-    /**
-     * The names of the projects by their keys; none without projects.
-     *
-     * @return array<string, string>
-     */
-    private function projectNames(): array
-    {
-        $names = [];
-
-        foreach ($this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() as $source) {
-            $names += $source->names();
-        }
-
-        return $names;
     }
 
     /**

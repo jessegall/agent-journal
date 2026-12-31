@@ -36,7 +36,7 @@ final readonly class MetricChartTable
      * @param  string  $name
      * @param  Collection<int, MetricPoint>  $points  the newest first
      * @param  MetricChartLine  $line
-     * @return array{ChartStatus, Option<string>}  the table only when the chart is ready
+     * @return array{ChartStatus, Option<string>} the table only when the chart is ready
      */
     public function of(string $name, Collection $points, MetricChartLine $line): array
     {
@@ -117,6 +117,7 @@ final readonly class MetricChartTable
     /**
      * @param  int|string  $first
      * @param  list<int|string>  $others
+     * @return string
      */
     private function rowOf(int|string $first, array $others): string
     {

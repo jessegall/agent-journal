@@ -14,6 +14,7 @@ use App\Engine\Pruning\Contracts\Prunable;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Events\TurnDeliveryDeleted;
 use Domain\Core\Agents\Events\TurnDeliveryMoved;
@@ -163,8 +164,8 @@ final class TurnDelivery extends RootModel implements Prunable
     }
 
     /**
-     * Resumes the waiting delivery once: its version goes up, so a second press of the same Resume does nothing, and the
-     * reply that hands its messages over is given back to be queued.
+     * Resumes the waiting delivery once, with the start that failed for it: its version goes up, so a second press of the
+     * same Resume does nothing, and the reply that hands its messages over is given back to be queued.
      *
      * @param  DeliveryVersionData  $data
      * @return ReplyToMessage
@@ -180,6 +181,14 @@ final class TurnDelivery extends RootModel implements Prunable
         $this->save();
 
         $this->raise(new TurnDeliveryResumed($this->id, $this->actor_id, $this->inbox_id));
+
+        $failedStart = AgentStart::query()
+            ->forActorId($this->actor_id)
+            ->inInbox($this->inbox_id)
+            ->withStatus(AgentStartStatus::Failed)
+            ->option();
+
+        $failedStart->forAll(static fn (AgentStart $start) => $start->resume());
 
         return new ReplyToMessage(
             $this->actor_id,

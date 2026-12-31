@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Concerns\CleansUpCopy;
-use App\Engine\Drivers\Dto\UsageReporting;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Drivers\Dto\UsageReporting;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\None;
@@ -44,6 +44,9 @@ abstract readonly class NativeDriver implements Contracts\NativeDriver
         return TerminalProcessLauncher::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function usageReporting(): UsageReporting
     {

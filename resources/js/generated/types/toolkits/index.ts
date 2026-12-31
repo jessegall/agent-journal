@@ -1,4 +1,9 @@
-import { PageActionData, MenuReferenceData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, CreationFormData, Icon, IconStatus, DriverMarkData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
+import { PageActionData, MenuReferenceData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, CreationFormData, Icon, IconStatus, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
+export type AgentProgramData = {
+readonly agentActorId: string,
+readonly program: string,
+readonly allowedByActorId: string,
+};
 export type ArchiveDialog = {
 archive: ToolkitArchiveFormData,
 };
@@ -315,6 +320,11 @@ readonly exitCode: number | null,
 readonly elapsedMs: number,
 readonly printed: string | null,
 };
+export type ProgramWaitData = {
+readonly toolkits: string[],
+readonly driver: string,
+readonly allowedByActorId: string,
+};
 export type RecordAttemptStepData = {
 readonly step: string,
 };
@@ -534,7 +544,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type ToolkitEntryReaderData = {
 readonly title: string,
@@ -617,6 +629,7 @@ readonly root: ToolkitImageResource | null,
 };
 export type ToolkitImageResource = {
 readonly id: string,
+readonly programActorId: string | null,
 readonly name: string,
 readonly toolkits: string[],
 readonly status: ImageStatus,
@@ -631,6 +644,10 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly testDigest: string | null,
 readonly testToolkit: string | null,
+readonly programKey: string | null,
+readonly programDriver: string | null,
+readonly programAllowedBy: string | null,
+readonly isProgramAwaited: boolean,
 readonly choices: ToolkitImageChoiceResource[] | null,
 };
 export type ToolkitListFilter = 'toolkits' | 'tools' | 'local';

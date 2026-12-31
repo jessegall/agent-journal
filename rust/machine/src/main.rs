@@ -1,6 +1,6 @@
 //! The program a machine runs for one journal: `status`, `allow`, `remove`, `run`, and `meet` for the script of a line.
 
-use std::io;
+use std::io::{self, IsTerminal as _};
 use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -10,9 +10,9 @@ use journal_machine::control::{self, Told, Word};
 use journal_machine::meeting::{self, Ended, Line, Notice, Running, Window};
 use journal_machine::sense::{Bounded, Senses, Setup};
 use journal_machine::{
-    Allowed, Clock, DockerAt, Folder, FolderFiles, Highest, Journal, Keeper, MachineKey, NoStart, PAUSE_FILE, Places,
-    Programs, QUIET, Refused,
-    Sigstore, System, Trial, Unsafe, Update, keep_only, lead_to, now, start_at_login, stop_at_login, system_built_for,
+    Allowed, Answers, Clock, DockerAt, Folder, FolderFiles, Highest, Journal, Keeper, MachineKey, NoStart, Owner,
+    PAUSE_FILE, Places, Programs, QUIET, Refused, Sigstore, System, Trial, Unsafe, Update, keep_only, lead_to, now,
+    start_at_login, stop_at_login, system_built_for,
 };
 use seal::{MANIFEST, Manifest, PROGRAMS, Program, SEAL, Trust, Versions};
 use tokio::io::AsyncReadExt;
@@ -20,6 +20,11 @@ use wire::{Digest, Docker, Release, Version};
 
 /// Where the script of a line puts the code, so no list of programs shows it.
 const CODE: &str = "JOURNAL_MACHINE_CODE";
+
+/// Where the script of a line puts the id and the name of its user. They are no arguments, so a program from before them
+/// still starts.
+const OWNER: &str = "JOURNAL_MACHINE_OWNER";
+const OWNER_NAME: &str = "JOURNAL_MACHINE_OWNER_NAME";
 
 /// The longest pause at the machine, a day.
 const MOST_PAUSE_MINUTES: u64 = 24 * 60;
@@ -167,12 +172,55 @@ fn exclude_from_backups(places: &Places, folder: &Folder) {
     }
 }
 
+/// The line with the user its script named; none when what it named cannot be a user.
+fn owned(line: Line) -> Option<Line> {
+    let Ok(id) = std::env::var(OWNER) else { return Some(line) };
+    let name = std::env::var(OWNER_NAME).unwrap_or_default();
+
+    Some(Line { owner: Some(Owner::of(id, &name)?), ..line })
+}
+
+/// Who the machine belongs to, as far as its line said. What cannot be read is left for the program to say.
+fn say_owner(window: &mut Terminal, folder: &Folder) {
+    let served = folder.served();
+
+    if !matches!(served.read(Journal::FILE), Ok(Some(_))) {
+        return;
+    }
+
+    match served.read_json::<Owner>(Owner::FILE).ok().flatten().filter(|owner| !owner.name.is_empty()) {
+        Some(owner) => window.say("status_owner", &[("name", &owner.name)]),
+        None => window.say("status_owner_unknown", &[]),
+    }
+}
+
 async fn meet(window: &mut Terminal, places: &Places, folder: Folder, arguments: &[String]) -> Result<bool, Unsafe> {
-    let Some(line) = std::env::var(CODE).ok().and_then(|code| Line::of(arguments, code)) else {
+    let (arguments, answers) = match Answers::take(arguments) {
+        Ok(taken) => taken,
+        Err(bad) => {
+            let (key, name) = bad.text();
+            window.say(key, &[("name", name)]);
+
+            return Ok(false);
+        }
+    };
+    let Some(line) = std::env::var(CODE).ok().and_then(|code| Line::of(&arguments, code)).and_then(owned) else {
         window.say("usage", &[]);
 
         return Ok(false);
     };
+
+    match answers {
+        Some(answers) => window.answer_with(answers),
+        // An older script types its answers in a row, which would land on other questions than it meant.
+        None if !io::stdin().is_terminal() => {
+            window.say("command_old", &[]);
+
+            return Ok(false);
+        }
+        None => {}
+    }
+
     let Some(met) = meeting::meet(window, folder.clone(), line, &Programs, now())? else { return Ok(false) };
     let mut keeper = met.keeper;
     keeper.sense_with(senses_of(&folder, &met.docker, keeper.allowed()));
@@ -356,6 +404,7 @@ async fn status(window: &mut Terminal, folder: &Folder) -> Result<bool, Unsafe> 
 
     let Some(running) = running else {
         window.say("status_stopped", &[("version", &built)]);
+        say_owner(window, folder);
         let update: Update = folder.served().read_json(Update::FILE)?.unwrap_or_default();
         say_refused(window, update.refused.map(Refused::text));
 
@@ -366,6 +415,7 @@ async fn status(window: &mut Terminal, folder: &Folder) -> Result<bool, Unsafe> 
     let since = age(window, now().saturating_sub(since));
 
     window.say("status_running", &[("version", version), ("since", &since)]);
+    say_owner(window, folder);
     say_refused(window, running.get("refused").and_then(serde_json::Value::as_str));
 
     if running.get("is_clock_wrong").and_then(serde_json::Value::as_bool) == Some(true) {

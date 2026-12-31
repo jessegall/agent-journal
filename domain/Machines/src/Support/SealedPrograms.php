@@ -59,4 +59,20 @@ final readonly class SealedPrograms implements SealedProgramSource
             $this->jobs->dispatch(new FetchProgram());
         }
     }
+
+    #[Override]
+    public function fetchAgain(): void
+    {
+        $version = $this->download->version();
+
+        if (MachineProgram::startFetch($version) || MachineProgram::retryRefusedNow($version)) {
+            $this->jobs->dispatch(new FetchProgram());
+        }
+    }
+
+    #[Override]
+    public function isRefused(): bool
+    {
+        return MachineProgram::isRefused($this->download->version());
+    }
 }

@@ -11,6 +11,7 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectReadRefusal;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Support\ListedPlaces;
 use Domain\Projects\Support\ProjectFileReader;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -87,6 +88,22 @@ final class ProjectFileReaderTest extends EngineTestCase
         ProjectCheckout::query()->whereKey($checkout->id)->update(['status' => ProjectCheckoutStatus::Ended]);
 
         $this->assertSame(ProjectReadRefusal::CopyGone, $this->refusalIn($copy));
+    }
+
+    public function test_a_search_notes_where_a_list_is_and_an_older_reader_is_not_able(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $place = FilesPlace::ofProject($project->id);
+        $search = ProjectQuestion::names('handle-1', 'a');
+
+        Http::fake(['http://files/*' => Http::response('{"refused":"malformed"}')]);
+
+        $this->assertSame(ProjectReadRefusal::Malformed, $this->refusalIn($place));
+        $this->assertFalse($this->app->make(ListedPlaces::class)->hasAny());
+        $this->assertSame(ProjectReadRefusal::NotAble, $this->reader()->read($place, $search)->refusal->get());
+        $this->assertTrue($this->app->make(ListedPlaces::class)->has($place));
     }
 
     private function refusalOf(string $projectId): ProjectReadRefusal

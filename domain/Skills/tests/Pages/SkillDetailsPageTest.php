@@ -32,7 +32,7 @@ final class SkillDetailsPageTest extends EngineTestCase
             ->where('triggers.isAtStart', false)
             ->where('triggers.rows', []));
 
-        $save = $page->inertiaProps('text.saveHref');
+        $save = $page->inertiaProps('textAddress.saveHref');
 
         $this->from($href)->post($save, ['required' => '1']);
         $this->from($href)->post($save, ['description' => '']);

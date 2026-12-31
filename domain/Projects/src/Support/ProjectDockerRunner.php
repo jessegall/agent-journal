@@ -16,6 +16,8 @@ use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\Option;
+use App\Engine\Projects;
+use App\Engine\Projects\Contracts\ScratchVolumeResolver;
 use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Projects\Dto\WorkingFolder;
 use Carbon\CarbonImmutable;
@@ -35,6 +37,7 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Finds the folder an eligible writer reaches its project's Docker through, starts that Docker once the writer uses it,
@@ -70,6 +73,8 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         private OngoingWorkReader $work,
         private WorkingFolderReader $workingFolders,
         private DiskSpaceReader $disks,
+        private ScratchVolumeResolver $scratch,
+        private DockerStartNotes $notes,
         private Filesystem $files,
         private LoggerInterface $log,
         #[Config('projects.docker_root')]
@@ -99,13 +104,12 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Notes that an agent starts without Docker in a project that allows it, with the status of its copy; with a ready
-     * copy its profile keeps it away.
+     * Notes that an agent that may use Docker starts without it in a project that allows it, with the status of its copy.
      */
     private function logKeptAway(string $actorId): void
     {
         foreach (ProjectCheckout::query()->activeOf($actorId)->option() as $checkout) {
-            if (! $checkout->project->is_docker_allowed) {
+            if (! $checkout->project->is_docker_allowed || $this->isKeptAway($checkout)) {
                 return;
             }
 
@@ -114,6 +118,14 @@ final readonly class ProjectDockerRunner implements ContainerExtension
                 'checkoutStatus' => $checkout->status->value,
             ]);
         }
+    }
+
+    /**
+     * Whether the checkout only reads, or no domain lets its agent use Docker.
+     */
+    private function isKeptAway(ProjectCheckout $checkout): bool
+    {
+        return $checkout->isReadOnly() || ! $this->isAllowed($checkout->actor_id);
     }
 
     /**
@@ -165,20 +177,55 @@ final readonly class ProjectDockerRunner implements ContainerExtension
      */
     private function startIn(WorkingFolder $folder, ProjectCheckout $checkout, DockerWriter $writer): void
     {
-        if ($this->keys->holdsKey($folder)) {
+        $folders = [$folder, ...$this->scratchFoldersOf($checkout)];
+
+        if (array_any($folders, $this->keys->holdsKey(...))) {
+            $this->notes->failed($checkout->project_id, __('projects.docker.refused'));
+
             $this->commands->dispatch(new RefuseProjectDockerCommand($checkout->project_id, $checkout->storage_id));
 
             return;
         }
 
-        $this->commands->dispatch(new GrantProjectDockerCommand(
-            $checkout->project_id,
-            $checkout->storage_id,
-            $writer->containerId,
-            $writer->actorId,
-        ));
+        $this->notes->starts($checkout->project_id);
 
-        $this->daemons->start($this->folderOf($checkout), $writer->containerId, $folder->mounts);
+        try {
+            $this->commands->dispatch(new GrantProjectDockerCommand(
+                $checkout->project_id,
+                $checkout->storage_id,
+                $writer->containerId,
+                $writer->actorId,
+            ));
+
+            $mounts = array_merge(...array_column($folders, 'mounts'));
+
+            $this->daemons->start($this->folderOf($checkout), $writer->containerId, $mounts);
+        } catch (Throwable $failure) {
+            $this->notes->failed($checkout->project_id, $failure->getMessage());
+
+            throw $failure;
+        }
+
+        $this->notes->started($checkout->project_id);
+    }
+
+    /**
+     * The scratch folder of the checkout's agent at the path its container has it; none in the project folder, whose
+     * Docker other agents use too, and keep containers in.
+     *
+     * @param  ProjectCheckout  $checkout
+     * @return list<WorkingFolder>
+     */
+    private function scratchFoldersOf(ProjectCheckout $checkout): array
+    {
+        if ($checkout->isInProjectFolder()) {
+            return [];
+        }
+
+        $path = Projects\WorkingFolderReader::SCRATCH_FOLDER;
+        $mount = Mount::writable($this->scratch->volumeOf($checkout->actor_id), $path);
+
+        return [new WorkingFolder($path, [$mount])];
     }
 
     /**
@@ -275,12 +322,13 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Whether the checkout is ready, its project allows Docker and a domain lets the checkout's agent use it.
+     * Whether the checkout is ready and writes, its project allows Docker and a domain lets its agent use it.
      */
     private function usesDocker(ProjectCheckout $checkout): bool
     {
         return $checkout->status->is(ProjectCheckoutStatus::Ready)
             && $checkout->project->is_docker_allowed
+            && ! $checkout->isReadOnly()
             && $this->isAllowed($checkout->actor_id);
     }
 

@@ -276,14 +276,36 @@ final class ShowWorkMessageTest extends EngineTestCase
 
     public function test_a_child_of_a_child_is_on_the_card_of_the_chat_and_not_in_its_messages(): void
     {
-        $marks = ChatMark::query()->count();
+        $marks = ChatMark::query()->inInbox($this->chatId)->count();
         $grandchild = $this->childOfChild();
 
-        $this->assertSame($marks, ChatMark::query()->count());
+        $this->assertSame($marks, ChatMark::query()->inInbox($this->chatId)->count());
 
         $listed = $this->cardIn($this->chatId, StartedAgentsCard::class)['items']['items'];
 
         $this->assertEqualsCanonicalizing([$this->child->id, $grandchild->id], array_column($listed, 'key'));
+    }
+
+    public function test_the_words_that_name_who_a_child_waits_for_lead_to_that_agent(): void
+    {
+        $grandchild = $this->childOfChild();
+        $address = route('chats.subagents.show', [$this->chatId, $grandchild->id], absolute: false);
+        $label = __('agents.work_status.wait.agent', ['name' => $grandchild->name]);
+
+        $rows = collect($this->cardIn($this->chatId, StartedAgentsCard::class)['items']['items']);
+        $row = $rows->firstWhere('key', $this->child->id);
+
+        $this->assertSame([$label, $address], [$row['line'], $row['lineHref']]);
+
+        $this->get(route('chats.subagents.show', [$this->chatId, $this->child->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('child.reader.state.label', $label)
+                ->where('child.reader.state.href', $address));
+
+        $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('childStates', fn (AssertableInertia $reload) => $reload
+                ->where('childStates.0.label', $label)
+                ->where('childStates.0.labelHref', $address)));
     }
 
     public function test_a_child_of_a_child_counts_on_the_card_of_the_chat(): void

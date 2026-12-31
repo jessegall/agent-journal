@@ -24,7 +24,7 @@ final class ExtensionRoot extends JournalDto
     /**
      * The most parts a root has: a maker and a name.
      */
-    private const int MOST_PARTS = 2;
+    private const int PART_LIMIT = 2;
 
     /**
      * @param  string  $namespace  with a backslash at its end
@@ -59,7 +59,7 @@ final class ExtensionRoot extends JournalDto
             return new None();
         }
 
-        for ($length = min(self::MOST_PARTS, count($parts)); $length > 0; $length--) {
+        for ($length = min(self::PART_LIMIT, count($parts)); $length > 0; $length--) {
             $root = self::of(implode('\\', array_slice($parts, 0, $length)));
 
             if (is_subclass_of($root->extensionClass(), Extension::class)) {
@@ -89,7 +89,11 @@ final class ExtensionRoot extends JournalDto
     public static function declaredFor(string $name, array $namespaces): self
     {
         $pattern = '~^(?!(?:Domain|App|Extension)\\\\)(?:[A-Z][A-Za-z0-9]*\\\\)?'.preg_quote($name, '~').'\\\\$~D';
-        $declared = array_find($namespaces, static fn (string $namespace): bool => preg_match($pattern, $namespace) === 1);
+
+        $declared = array_find(
+            $namespaces,
+            static fn (string $namespace): bool => preg_match($pattern, $namespace) === 1,
+        );
 
         return self::of($declared ?? $name);
     }

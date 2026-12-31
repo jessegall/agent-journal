@@ -29,7 +29,8 @@ pub(crate) fn is_private_text(text: &str) -> bool {
 }
 
 fn is_dump_with_rows(text: &str) -> bool {
-    let beginning = String::from_utf8_lossy(&text.as_bytes()[..text.len().min(BEGINNING_BYTES)]).to_lowercase();
+    let bytes = text.as_bytes();
+    let beginning = String::from_utf8_lossy(bytes.get(..BEGINNING_BYTES).unwrap_or(bytes)).to_lowercase();
 
     DUMP_BEGINNINGS.iter().any(|known| beginning.contains(known)) && text.lines().any(is_row)
 }
@@ -43,10 +44,13 @@ fn is_row(line: &str) -> bool {
 
 fn holds_private_key(text: &str) -> bool {
     text.match_indices(KEY_BEGINS).any(|(place, _)| {
-        let Some(rest) = after_key_name(&text[place + KEY_BEGINS.len()..]) else {
+        let Some((before, key)) = text.split_at_checked(place) else {
             return false;
         };
-        let line_before = text[..place].rsplit('\n').next().unwrap_or_default();
+        let Some(rest) = key.strip_prefix(KEY_BEGINS).and_then(after_key_name) else {
+            return false;
+        };
+        let line_before = before.rsplit('\n').next().unwrap_or_default();
 
         line_before.trim().is_empty() || begins_with_key_signs(rest)
     })
@@ -55,10 +59,11 @@ fn holds_private_key(text: &str) -> bool {
 /// What stands after the name of the key; none when this begins something else, such as a certificate.
 fn after_key_name(text: &str) -> Option<&str> {
     KEY_NAMES.iter().find_map(|name| {
-        let near = &text.as_bytes()[..text.len().min(KEY_SORT_BYTES + name.len())];
+        let bytes = text.as_bytes();
+        let near = bytes.get(..KEY_SORT_BYTES + name.len()).unwrap_or(bytes);
         let place = near.windows(name.len()).position(|signs| signs == name.as_bytes())?;
 
-        Some(&text[place + name.len()..])
+        text.get(place + name.len()..)
     })
 }
 

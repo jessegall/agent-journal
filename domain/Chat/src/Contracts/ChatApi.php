@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -13,6 +14,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat;
 use Domain\Chat\Data\StartedChatData;
 use Domain\Core\Agents\Contracts\AgentPlace;
+use Domain\Core\Inboxes\Enums\InboxListing;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
@@ -56,10 +58,9 @@ interface ChatApi extends DomainApi
      *
      * @param  string  $inboxId
      * @param  RecordReference  $record
-     * @param  Option<RecordReference>  $joined  the record that is drawn with this one in it; none for one by itself
      * @return void
      */
-    public function markRecord(string $inboxId, RecordReference $record, Option $joined = new None()): void;
+    public function markRecord(string $inboxId, RecordReference $record): void;
 
     /**
      * Docks the record in the chat, with its mark first when the card only shows beside one; nothing happens when it was
@@ -101,6 +102,8 @@ interface ChatApi extends DomainApi
      * @param  Option<string>  $profile  the id of the profile the agent works by; the model and effort given stay. A
      *                                   profile nobody can choose is refused, as is one while profiles are switched off
      * @param  Option<WorkspaceMode>  $workspace  a worktree on the server requires a project
+     * @param  Option<class-string<Domain>>  $extensionDomain  a domain of the extension that makes the chat, kept with it
+     * @param  Option<InboxListing>  $listing  whether that chat stands in the lists; none for listed
      * @return StartedChatData
      */
     public function createChat(
@@ -116,6 +119,8 @@ interface ChatApi extends DomainApi
         Option $project = new None(),
         Option $profile = new None(),
         Option $workspace = new None(),
+        Option $extensionDomain = new None(),
+        Option $listing = new None(),
     ): StartedChatData;
 
     /**

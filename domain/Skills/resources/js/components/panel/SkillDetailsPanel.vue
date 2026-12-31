@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import EditorDetails from "@components/editor/EditorDetails.vue";
-import type { EditorDetailData, EditorTextData, TriggerFormData } from "@generated/types/core";
+import type { EditorAddressData, EditorDetailData, TriggerFormData } from "@generated/types/core";
 import type { SkillTriggersData, TriggerPluralData } from "@generated/types/skills";
 import TriggerList from "../trigger/TriggerList.vue";
 
@@ -13,7 +13,7 @@ import TriggerList from "../trigger/TriggerList.vue";
 
 const props = defineProps<{
     details: EditorDetailData[];
-    text: EditorTextData;
+    textAddress: EditorAddressData;
     triggers: SkillTriggersData;
     triggerForms?: TriggerFormData[];
     triggerPlurals?: TriggerPluralData[];
@@ -31,8 +31,8 @@ const facts = computed(() => props.details.filter((detail) => detail.name !== "d
 
 <template>
     <div class="flex flex-col" data-skill-details>
-        <EditorDetails :details="description" :text="text" />
+        <EditorDetails :details="description" :text-address="textAddress" />
         <TriggerList :triggers="triggers" :forms="triggerForms" :plurals="triggerPlurals" />
-        <EditorDetails :details="facts" :text="text" />
+        <EditorDetails :details="facts" :text-address="textAddress" />
     </div>
 </template>

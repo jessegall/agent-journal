@@ -17,6 +17,7 @@ defineProps<{
     replyTo?: ChatReplyData | null;
     attachments?: ChatMessageEntryData["attachments"];
     files?: File[];
+    places?: ChatMessageEntryData["places"];
     isWritten?: boolean;
     removesFileMargin?: boolean;
 }>();
@@ -33,7 +34,7 @@ defineProps<{
         <slot name="text">
             <template v-if="isWritten">
                 <template v-if="text">
-                    <WrittenMessage :key="text" :text="text" />
+                    <WrittenMessage :key="text" :text="text" :places="places" :blocks="blocks" />
                 </template>
             </template>
             <template v-else-if="blocks?.length"><TextBlocks :blocks="blocks" /></template>

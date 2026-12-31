@@ -165,7 +165,7 @@ final class IndexDesignSystemsTool extends IndexTool
     }
 
     /**
-     * @return string
+     * The words for a system that the journal ships.
      */
     private function journalLabel(): string
     {

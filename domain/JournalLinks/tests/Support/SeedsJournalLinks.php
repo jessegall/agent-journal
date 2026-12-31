@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use Carbon\CarbonInterface;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Dto\NewHostLink;
 use Domain\JournalLinks\Dto\NewInvite;
@@ -49,6 +50,19 @@ trait SeedsJournalLinks
         string $journalName = 'Journal of Ada',
     ): JournalLink {
         $inbox = $this->domain(InboxesApi::class)->createFor($actor, 'Website', $actor);
+
+        return $this->shareChat($actor, $inbox, $key, $journalName);
+    }
+
+    /**
+     * Lets another journal join the chat the actor has.
+     */
+    private function shareChat(
+        Actor $actor,
+        InboxContract $inbox,
+        string|null $key = null,
+        string $journalName = 'Journal of Ada',
+    ): JournalLink {
         $digest = LinkSecret::digestOf($key ?? LinkSecret::make());
 
         $joined = new NewHostLink($journalName, $digest, []);

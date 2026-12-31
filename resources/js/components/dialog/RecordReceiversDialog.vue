@@ -122,7 +122,7 @@ function send(): void {
 </script>
 
 <template>
-    <OpenedDialog size="md" fills-phone :title="content?.title">
+    <OpenedDialog size="md" fills-phone keeps-bar :title="content?.title">
         <template v-if="content">
             <div class="flex h-full flex-col" data-record-receivers>
                 <template v-if="content.line">
@@ -190,7 +190,7 @@ function send(): void {
             <GhostButton data-share-back @click="way = null">{{ BACK }}</GhostButton>
         </template>
         <template #actions>
-            <div ref="footer" class="flex min-h-8 items-center gap-2" data-step-footer></div>
+            <div ref="footer" class="flex min-h-8 flex-1 items-center justify-end gap-2" data-step-footer></div>
             <template v-if="content?.clearLabel && shownWay === 'agents'">
                 <GhostButton :disabled="chosen.length === 0" data-stop-sharing @click="share([])">
                     {{ content.clearLabel }}

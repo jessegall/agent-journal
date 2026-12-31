@@ -11,7 +11,11 @@ use RuntimeException;
  */
 final class ScreenNotShown extends RuntimeException
 {
-    public function __construct(public readonly NotShownReason $reason)
+    /**
+     * @param  NotShownReason  $reason
+     * @param  list<string>  $circle  the ids that lead back to each other
+     */
+    public function __construct(public readonly NotShownReason $reason, public readonly array $circle = [])
     {
         parent::__construct($reason->value);
     }

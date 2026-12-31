@@ -16,6 +16,7 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationOffer;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatOwnerAccountReader;
@@ -47,13 +48,18 @@ final class IndexIntegrationsTool extends JournalTool
     {
         $actor = $current->actor();
 
+        $github = $this->services->github();
+        $closed = $this->ownerAccounts->closedNowTo($actor, $github->key);
+
         $accounts = $this->ownerAccounts->readableNowBy($actor)
+            ->concat($this->accountsOf($closed))
             ->concat($this->waitingFor($actor))
             ->unique('id')
             ->groupBy('provider');
 
-        $github = $this->services->github();
-        $offers = $this->offersOf($github, $accounts->get($github->key, new Collection()));
+        $reasons = $closed->map(static fn (IntegrationAccountRefused $reason): string => $reason->getMessage());
+
+        $offers = $this->offersOf($github, $accounts->get($github->key, new Collection()), $reasons);
 
         foreach ($this->ownerAccounts->usableNowBy($actor) as $service) {
             $offers[] = $this->ownerOfferOf($service->account);
@@ -69,6 +75,20 @@ final class IndexIntegrationsTool extends JournalTool
     public function schema(JsonSchema $schema): array
     {
         return [];
+    }
+
+    /**
+     * The accounts that the reasons are about.
+     *
+     * @param  Collection<string, IntegrationAccountRefused>  $reasons  by the id of the account
+     * @return Collection<int, IntegrationAccount>
+     */
+    private function accountsOf(Collection $reasons): Collection
+    {
+        return IntegrationAccount::query()->loadingDescribedService()
+            ->whereKey($reasons->keys()->all())
+            ->get()
+            ->toBase();
     }
 
     /**
@@ -93,17 +113,20 @@ final class IndexIntegrationsTool extends JournalTool
      *
      * @param  IntegrationManifestData  $service
      * @param  Collection<array-key, IntegrationAccount>  $accounts
+     * @param  Collection<string, string>  $reasons  why an account cannot be read, by its id
      * @return list<IntegrationOffer>
      */
-    private function offersOf(IntegrationManifestData $service, Collection $accounts): array
+    private function offersOf(IntegrationManifestData $service, Collection $accounts, Collection $reasons): array
     {
         if ($accounts->isEmpty()) {
             return [$this->offerOf($service)];
         }
 
-        return $accounts->map(
-            fn (IntegrationAccount $account): IntegrationOffer => $this->offerOf($service, new Some($account)),
-        )->values()->all();
+        return $accounts->map(fn (IntegrationAccount $account): IntegrationOffer => $this->offerOf(
+            $service,
+            new Some($account),
+            Option::fromValue($reasons->get($account->id)),
+        ))->values()->all();
     }
 
     /**
@@ -111,10 +134,14 @@ final class IndexIntegrationsTool extends JournalTool
      *
      * @param  IntegrationManifestData  $service
      * @param  Option<IntegrationAccount>  $connected
+     * @param  Option<string>  $reason  why the account cannot be read, which its name then says
      * @return IntegrationOffer
      */
-    private function offerOf(IntegrationManifestData $service, Option $connected = new None()): IntegrationOffer
-    {
+    private function offerOf(
+        IntegrationManifestData $service,
+        Option $connected = new None(),
+        Option $reason = new None(),
+    ): IntegrationOffer {
         $values = [
             'provider' => $service->key,
             'name' => $service->name,
@@ -129,6 +156,10 @@ final class IndexIntegrationsTool extends JournalTool
             $values['state'] = $account->readiness();
             $values['account'] = $account->id;
             $values['accountHref'] = $this->address->route('integrations.show', ['integration' => $account->id]);
+        }
+
+        foreach ($reason as $why) {
+            $values['name'] = "{$values['name']} · {$why}";
         }
 
         return IntegrationOffer::from($values);

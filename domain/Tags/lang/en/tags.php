@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
-    'actions.delete_line' => '{1} :count record loses the tag. The record stays.|[0,*] :count records lose the tag. The records stay.',
+    'actions.delete_line' => '{1} Removes the tag from :count record. The record is kept.|[0,*] Removes the tag from :count records. The records are kept.',
     'actions.delete_question' => 'Delete “:name”?',
     'actions.deleted' => '“:name” deleted',
     'actions.join' => 'Merge',
@@ -13,7 +13,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Put a tag on tasks, plans, notes and documents, and find everything on one subject together.',
+    'domain.description' => 'Tag tasks, plans, notes and documents to find everything on one subject.',
     'domain.title' => 'Tags',
 
     // ----------[ Empty Notice ]----------
@@ -31,17 +31,17 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.join.confirm' => 'Merge “:name” into “:into”?',
-    'frontend.join.goes' => 'Removed',
+    'frontend.join.goes' => 'Deleted',
     'frontend.join.join' => 'Merge',
     'frontend.join.moves' => 'Moved',
     'frontend.join.next' => 'Next',
-    'frontend.join.no_undo' => 'Cannot be undone',
+    'frontend.join.no_undo' => 'This can’t be undone.',
     'frontend.join.none' => 'No other tags',
     'frontend.join.records' => '{1} :count item|[0,*] :count items',
     'frontend.join.search' => 'Find a tag',
     'frontend.join.stays' => 'Kept',
     'frontend.line.add' => 'Tag',
-    'frontend.line.add_label' => 'Add a tag',
+    'frontend.line.add_label' => 'Add tag',
     'frontend.picker.close_to' => 'Similar to “:words”',
     'frontend.picker.create' => 'Create “:words”',
     'frontend.picker.none' => 'No tags yet',
@@ -51,12 +51,12 @@ return [
     'frontend.rename.join' => 'Merge',
     'frontend.rename.name' => 'Name',
     'frontend.rename.rename' => 'Rename',
-    'frontend.rename.taken' => '“:name” is already a tag',
+    'frontend.rename.taken' => '“:name” already exists',
 
     // ----------[ Join Dialog ]----------
 
-    'join_dialog.joined' => '“:name” is now “:into”',
-    'join_dialog.title' => 'Merge “:name” with',
+    'join_dialog.joined' => 'Merged “:name” into “:into”',
+    'join_dialog.title' => 'Merge “:name” into',
 
     // ----------[ Landing ]----------
 
@@ -104,10 +104,10 @@ return [
     'refused.full' => 'A record has at most :limit tags. Remove one first.',
     'refused.gone' => 'This tag was deleted.',
     'refused.record_gone' => 'This item was deleted.',
-    'refused.taken' => '“:name” is already a tag',
+    'refused.taken' => '“:name” already exists',
     'refused.takes_none' => 'You can\'t tag this. You can tag: :types.',
-    'refused.unknown' => '“:name” is not a tag.',
-    'refused.without_word' => 'A tag needs a letter or a digit.',
+    'refused.unknown' => 'Tag “:name” not found.',
+    'refused.without_word' => 'Enter at least one letter or number.',
 
     // ----------[ Rename Dialog ]----------
 

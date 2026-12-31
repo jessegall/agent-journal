@@ -129,7 +129,11 @@ final class ChatTerminalLineData extends JournalData implements Contextual
     /**
      * The text of the command as it is shown.
      */
-    private static function shownCommand(DriverRunHookCallResource $request, string $named, DriverRunToolCall $call): string
+    private static function shownCommand(
+        DriverRunHookCallResource $request,
+        string $named,
+        DriverRunToolCall $call,
+    ): string
     {
         if ($request->toolType->is(ToolType::Journal)) {
             return $named;

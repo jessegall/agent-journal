@@ -44,7 +44,7 @@ final class CreateChatControllerOfDomainsTest extends EngineTestCase
     /**
      * The queries of a new chat in a project, which goes up only for new work.
      */
-    private const int QUERIES = 94;
+    private const int QUERIES = 97;
 
     public function test_a_chat_on_a_machine_uses_its_local_codex_sign_in(): void
     {

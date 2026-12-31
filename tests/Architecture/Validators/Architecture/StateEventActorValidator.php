@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Architecture;
 
+use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
+use App\Engine\States\Contracts\CommandRequestReceiver;
 use Domain\Scripts\States\ScriptsRootState;
 use Override;
 use PhpParser\Node\Attribute;
@@ -21,7 +23,9 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Requires each state event receiver to name its actors, except for the Scripts subscription receiver.
+ * Requires each state event receiver to name its actors, except for the Scripts subscription receiver. A requested
+ * command is no event: only the stack of the actor that runs it is asked. A receiver whose event is no bus message never
+ * gets it, as states are sent bus messages alone.
  *
  * @extends CodeValidator<string>
  */
@@ -30,13 +34,13 @@ final readonly class StateEventActorValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'state-event-actors';
+        return 'state-event-actors:2';
     }
 
     #[Override]
     public function message(): string
     {
-        return 'Name the actors when raising the event and mark its receiver with #[ForActor].';
+        return 'Make the event a BusMessage, name the actors when raising it and mark its receiver with #[ForActor].';
     }
 
     #[Override]
@@ -54,6 +58,10 @@ final readonly class StateEventActorValidator extends CodeValidator
             foreach ($class->getMethods() as $method) {
                 if ($this->receivesEvent($method) && ! $this->namesActors($class, $method)) {
                     $findings[] = "{$file->path}:{$method->getStartLine()} {$method->name} needs #[ForActor]";
+                }
+
+                if ($this->takesNoBusMessage($class, $method)) {
+                    $findings[] = "{$file->path}:{$method->getStartLine()} {$method->name} takes no BusMessage";
                 }
             }
         }
@@ -73,8 +81,28 @@ final readonly class StateEventActorValidator extends CodeValidator
             $type = $type->type;
         }
 
-        return str_starts_with($name, 'on') && count($method->params) === 1
-            && $type instanceof Name && ParsedFile::matchesType($type->toString(), BusMessage::class);
+        $takesOne = str_starts_with($name, 'on') && count($method->params) === 1 && $type instanceof Name;
+
+        if (! $takesOne || ! ParsedFile::matchesType($type->toString(), BusMessage::class)) {
+            return false;
+        }
+
+        $isCommandRequest = $name === CommandRequestReceiver::METHOD
+            && ParsedFile::matchesType($type->toString(), Command::class);
+
+        return ! $isCommandRequest;
+    }
+
+    /**
+     * Whether the method waits for an event that is never sent to a state.
+     */
+    private function takesNoBusMessage(Class_ $class, ClassMethod $method): bool
+    {
+        $type = $method->params[0]->type ?? null;
+
+        return $type instanceof Name
+            && $this->namesActors($class, $method)
+            && ! ParsedFile::matchesType($type->toString(), BusMessage::class);
     }
 
     /**
@@ -106,9 +134,12 @@ final readonly class StateEventActorValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [new FixtureCase(
-                    'only typed event receivers need an actor',
+                    'event receivers need an actor and an event that is sent',
                     ['tests/Fixtures/StateEventActors'],
-                    ['tests/Fixtures/StateEventActors/WaitState.php:13 onUnscoped needs #[ForActor]'],
+                    [
+                        'tests/Fixtures/StateEventActors/WaitState.php:14 onUnscoped needs #[ForActor]',
+                        'tests/Fixtures/StateEventActors/WaitState.php:30 onUndelivered takes no BusMessage',
+                    ],
                 )];
             }
         };

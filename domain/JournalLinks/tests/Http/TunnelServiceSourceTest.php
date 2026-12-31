@@ -9,10 +9,13 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInDetails;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
+use Domain\JournalLinks\Commands\RecordTunnelReach\RecordTunnelReachCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
 use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Data\TunnelReachData;
+use Domain\JournalLinks\Enums\TunnelReach;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -57,7 +60,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
 
         $this->assertSame([
             'Tunler' => 'Tunnel · In use',
-            'ngrok' => 'Tunnel · Signed in, not in use · Another device can use this address',
+            'ngrok' => 'Tunnel · Signed in · Not in use · Another device can use this address',
         ], $lines);
 
         $this->assertTrue($this->source()->has('tunler'));
@@ -90,8 +93,8 @@ final class TunnelServiceSourceTest extends EngineTestCase
         $this->assertSame('Tunnel · Off', $off->line);
     }
 
-    #[TestWith([true, 'Also opens 1 chat · 1 invite · machines'])]
-    #[TestWith([false, 'Also opens 1 chat · 1 invite'])]
+    #[TestWith([true, 'Also used by 1 chat · 1 invite · machines'])]
+    #[TestWith([false, 'Also used by 1 chat · 1 invite'])]
     public function test_the_button_says_what_else_opens_with_it(bool $takesMachines, string $opens): void
     {
         $this->dispatch(new UpdateSettingCommand(MachineTunnel::SETTING, $takesMachines));
@@ -136,7 +139,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
         $this->assertSame('tunler.example', $shown->server->get());
         $this->assertTrue($shown->keptUntil->isEmpty());
         $this->assertSame('Sign out', $shown->signOut->get()->label);
-        $this->assertSame('Also signs out at Tunler', $shown->signOutNote->get());
+        $this->assertSame(__('journal-links.service.ends_there', ['service' => 'Tunler']), $shown->signOutNote->get());
         $this->assertTrue($shown->signOutQuestion->isEmpty());
     }
 
@@ -200,6 +203,12 @@ final class TunnelServiceSourceTest extends EngineTestCase
         $open = new TunnelReading(TunnelStatus::Open, new Some('https://a.tunler.example'), isAddressKept: true);
 
         $this->dispatch(new RecordTunnelStateCommand($tunnel->id, $open));
+        $reached = TunnelReachData::from([
+            'address' => 'https://a.tunler.example',
+            'reach' => TunnelReach::Reached,
+        ]);
+
+        $this->dispatch(new RecordTunnelReachCommand($tunnel->id, $reached));
 
         return $tunnel->refresh();
     }

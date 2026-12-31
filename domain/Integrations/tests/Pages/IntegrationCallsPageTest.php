@@ -39,12 +39,12 @@ final class IntegrationCallsPageTest extends EngineTestCase
             ->has('callList.calls', 4)
             ->where('callList.calls.0.action', 'Call 4')
             ->where('callList.calls.0.caller', "{$agent} · Weather")
-            ->where('callList.calls.0.outcomeLabel', 'No answer')
+            ->where('callList.calls.0.outcomeLabel', __('integrations.call_outcome.no_answer'))
             ->where('callList.filters.choices.0.isCurrent', true));
 
         $refused = $page->inertiaProps('callList.filters.choices.2');
 
-        $this->assertSame('Refused', $refused['label']);
+        $this->assertSame(__('integrations.call_outcome.refused'), $refused['label']);
 
         $this->get($address.$refused['href'])->assertInertia(fn (AssertableInertia $page) => $page
             ->has('callList.calls', 1)
@@ -74,7 +74,7 @@ final class IntegrationCallsPageTest extends EngineTestCase
                 ->where('detail.component.path', 'components/reader/IntegrationReader')
                 ->has('overview.calls', 3)
                 ->where('overview.callCount', 4)
-                ->where('overview.state', 'Sign in again')
+                ->where('overview.state', __('integrations.readiness.sign_in_refused'))
                 ->where('overview.refusal', 'Token refused')
                 ->where('overview.signIn', 'Token')
                 ->where('overview.actions.0.request', 'GET /forecast/{city}')

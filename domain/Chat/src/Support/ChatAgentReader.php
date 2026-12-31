@@ -13,9 +13,9 @@ use Domain\Chat\Contracts\ChatAgents;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\ActorIdsByAgent;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\AwayActorIds;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\InboxMemberContract;
@@ -135,17 +135,17 @@ final readonly class ChatAgentReader implements ChatAgents
             return [];
         }
 
-        $actorIds = array_values(array_diff($actorIds, $this->users->ids()));
+        $agentIds = array_values(array_diff($actorIds, $this->users->ids()));
 
-        if ($actorIds === []) {
+        if ($agentIds === []) {
             return [];
         }
 
-        $family = $this->agents->findMany(AgentFilters::withAncestors($actorIds));
+        $family = $this->agents->findMany(AgentFilters::withAncestors($agentIds));
         $byActor = $family->keyBy('actorId');
         $roots = [];
 
-        foreach ($byActor->only($actorIds) as $actorId => $agent) {
+        foreach ($byActor->only($agentIds) as $actorId => $agent) {
             $roots[$actorId] = self::rootOf($agent, $family)->actorId;
         }
 

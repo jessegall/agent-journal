@@ -23,10 +23,10 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\WorkMessageContents;
+use Domain\Core\Agents\Contracts\WorkToolCalls;
 use Domain\Core\Agents\Events\AgentEvent;
-use Domain\Core\Agents\WorkMessageContents;
 use Domain\Core\Agents\WorkMessageFilters;
-use Domain\Core\Agents\WorkToolCalls;
 use Domain\Core\Inboxes\Contracts\AddressedLineEvent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -166,17 +166,6 @@ final readonly class StartedAgentHistoryReader
         }
 
         return $talk;
-    }
-
-    /**
-     * Whether what the child agent and its parent wrote each other stands in a chat.
-     */
-    public function isTalkInChat(string $agentId): bool
-    {
-        $filters = WorkMessageFilters::withChild($agentId)->last(self::MOST_MESSAGES);
-        $ids = $this->agents->findWorkMessages($filters)->keys()->values()->all();
-
-        return $ids !== [] && ChatMark::query()->workMessages($ids)->exists();
     }
 
     /**

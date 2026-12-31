@@ -6,7 +6,7 @@ return [
     // ----------[ Actions ]----------
 
     'actions.delete' => 'Delete book',
-    'actions.delete_line' => '{1} :count page · Gone for good|[0,*] :count pages · Gone for good',
+    'actions.delete_line' => '{1} Deletes :count page. This can’t be undone.|[0,*] Deletes :count pages. This can’t be undone.',
     'actions.delete_question' => 'Delete :title?',
     'actions.deleted' => 'Book deleted',
 
@@ -33,7 +33,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Write designs, manuals and research together with your agents, page by page, in chapters.',
+    'domain.description' => 'Write designs, manuals and research with your agents.',
     'domain.title' => 'Books',
 
     // ----------[ Navigation ]----------
@@ -71,16 +71,16 @@ return [
     'frontend.index.column.writer' => 'Writer',
     'frontend.index.none' => 'No books yet',
     'frontend.index.written' => ':written of :count',
-    'frontend.new.about' => 'What it is about',
-    'frontend.new.about_placeholder' => 'A few lines are enough',
+    'frontend.new.about' => 'Description',
+    'frontend.new.about_placeholder' => 'Topic, audience, goal',
     'frontend.new.add_chapter' => 'Add chapter',
     'frontend.new.chapter' => 'Chapter :number',
     'frontend.new.chapters' => 'Chapters',
     'frontend.new.create' => 'Create book',
-    'frontend.new.no_project' => 'None',
+    'frontend.new.no_project' => 'No project',
     'frontend.new.project' => 'Project',
     'frontend.new.remove_chapter' => 'Remove :title',
-    'frontend.new.start_from' => 'Start from',
+    'frontend.new.start_from' => 'Template',
     'frontend.new.title' => 'New book',
     'frontend.new.title_field' => 'Title',
     'frontend.new.untitled' => 'Untitled',
@@ -91,17 +91,17 @@ return [
     'frontend.page.done' => 'Done',
     'frontend.page.edit' => 'Edit page',
     'frontend.page.gone' => 'This page was deleted',
-    'frontend.page.key_add_block' => 'Add a block while editing',
-    'frontend.page.key_move_down' => 'Move down in the contents',
-    'frontend.page.key_move_up' => 'Move up in the contents',
+    'frontend.page.key_add_block' => 'Add block',
+    'frontend.page.key_move_down' => 'Move page down',
+    'frontend.page.key_move_up' => 'Move page up',
     'frontend.page.menu' => 'Page',
     'frontend.page.next' => 'Next page',
     'frontend.page.next_new' => 'Next new page',
-    'frontend.page.next_part' => 'Next new part',
-    'frontend.page.previous_part' => 'Previous new part',
+    'frontend.page.next_part' => 'Next change',
+    'frontend.page.previous_part' => 'Previous change',
     'frontend.page.put_back' => 'Restore',
     'frontend.page.search' => 'Search',
-    'frontend.page.write_yourself' => 'Write it yourself',
+    'frontend.page.write_yourself' => 'Write',
     'frontend.status.planned' => 'Planned',
     'frontend.status.writing' => 'Writing',
 
@@ -172,7 +172,7 @@ return [
     // ----------[ News ]----------
 
     'news.new' => 'New',
-    'news.parts' => '{0} Updated|{1} :count new part|[2,*] :count new parts',
+    'news.parts' => '{0} Updated|{1} :count new change|[2,*] :count new changes',
 
     // ----------[ Page ]----------
 
@@ -185,11 +185,11 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.page_elsewhere' => '":title" is a page of another book.',
-    'refused.part_gone' => 'That was deleted from this book.',
-    'refused.previous_elsewhere' => '":title" is in another chapter. Name a page of the chapter the page goes to.',
-    'refused.project_gone' => 'That project does not exist.',
-    'refused.revision_missing' => '":title" has no version :revision. Read its versions first.',
+    'refused.page_elsewhere' => '“:title” is a page of another book.',
+    'refused.part_gone' => 'This was deleted from the book.',
+    'refused.previous_elsewhere' => '“:title” is in another chapter. Name a page of the chapter the page goes to.',
+    'refused.project_gone' => 'This project no longer exists.',
+    'refused.revision_missing' => '“:title” has no version :revision. Read its versions first.',
 
     // ----------[ Resource ]----------
 
@@ -203,29 +203,29 @@ return [
 
     // ----------[ Type ]----------
 
-    'type.empty.label' => 'Empty',
+    'type.empty.label' => 'Blank',
     'type.empty.line' => 'One blank page',
     'type.functional_design.chapters.costs' => 'Costs',
     'type.functional_design.chapters.questions' => 'Open questions',
     'type.functional_design.chapters.rules' => 'Rules',
-    'type.functional_design.chapters.stored' => 'What is stored',
-    'type.functional_design.chapters.what' => 'What it does',
-    'type.functional_design.chapters.who' => 'Who it is for',
+    'type.functional_design.chapters.stored' => 'Data',
+    'type.functional_design.chapters.what' => 'Overview',
+    'type.functional_design.chapters.who' => 'Audience',
     'type.functional_design.label' => 'Functional design',
-    'type.functional_design.line' => 'What it does, for whom and why',
-    'type.manual.chapters.daily' => 'Every day',
-    'type.manual.chapters.start' => 'Start here',
-    'type.manual.chapters.trouble' => 'When something goes wrong',
-    'type.manual.chapters.who' => 'Who to ask',
+    'type.functional_design.line' => 'Audience, behavior and rules',
+    'type.manual.chapters.daily' => 'Daily use',
+    'type.manual.chapters.start' => 'Getting started',
+    'type.manual.chapters.trouble' => 'Troubleshooting',
+    'type.manual.chapters.who' => 'Contacts',
     'type.manual.label' => 'Manual',
-    'type.manual.line' => 'How to do something',
-    'type.research.chapters.found' => 'What we found',
-    'type.research.chapters.looked' => 'What we looked at',
-    'type.research.chapters.now' => 'What we do now',
-    'type.research.chapters.question' => 'The question',
+    'type.manual.line' => 'Step-by-step instructions',
+    'type.research.chapters.found' => 'Findings',
+    'type.research.chapters.looked' => 'Method',
+    'type.research.chapters.now' => 'Next steps',
+    'type.research.chapters.question' => 'Research question',
     'type.research.chapters.sources' => 'Sources',
     'type.research.label' => 'Research',
-    'type.research.line' => 'What we found, and what it means',
+    'type.research.line' => 'Findings and conclusions',
 
     // ----------[ Writer ]----------
 

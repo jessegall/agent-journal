@@ -351,7 +351,9 @@ final readonly class SystemZip
         } elseif ($tokens->isDefined()) {
             $json = $this->disk->readHeld($tokens->get()->held);
 
-            foreach (SystemTokens::faultIn($json) as $fault) {
+            $faults = SystemTokens::faultIn($json);
+
+            foreach ($faults as $fault) {
                 $detail = __("artifacts.zip.tokens_{$fault->value}_detail", [
                     'size' => Number::fileSize(SystemTokens::BYTE_LIMIT),
                     'groups' => SystemTokens::GROUPS_LIMIT,
@@ -363,7 +365,7 @@ final readonly class SystemZip
 
             $read = SystemTokens::read($json);
 
-            if ($read->isEmpty() && SystemTokens::faultIn($json)->isEmpty()) {
+            if ($read->isEmpty() && $faults->isEmpty()) {
                 $reading->refuse(SystemLine::of('bad_tokens', 'tokens.json'));
             }
 

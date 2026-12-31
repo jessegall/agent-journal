@@ -110,7 +110,7 @@ final readonly class TaskWaitPlanner
             $this->assertNoCircle($task, $record->id);
         }
 
-        return new PlannedWait($record->type, $target->subjectId);
+        return new PlannedWait($record->type, $target->subjectId, inboxId: $target->inboxId);
     }
 
     /**

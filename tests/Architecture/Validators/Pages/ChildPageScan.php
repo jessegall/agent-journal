@@ -67,14 +67,22 @@ final readonly class ChildPageScan extends CodeValidator
     {
         $results = [];
 
-        foreach (NodeIndex::find($file->statements, self::isRouteWithSelectedValue(...)) as $route) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\StaticCall::class],
+            self::isRouteWithSelectedValue(...),
+        ) as $route) {
             $results[] = [
                 'line' => $route->getStartLine(),
                 'fault' => 'route picks what it shows from a value: give each its own child page and route',
             ];
         }
 
-        foreach (NodeIndex::find($file->statements, self::isMisnamedPageResolver(...)) as $resolver) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Stmt\Class_::class],
+            self::isMisnamedPageResolver(...),
+        ) as $resolver) {
             $results[] = [
                 'line' => $resolver->getStartLine(),
                 'fault' => 'page resolver named for what it shows: name it <Resource>PageTargetResolver',
@@ -82,7 +90,11 @@ final readonly class ChildPageScan extends CodeValidator
         }
 
         if (self::isPageFolder($file->path)) {
-            foreach (NodeIndex::find($file->statements, self::isPageReadClass(...)) as $read) {
+            foreach (NodeIndex::findOfTypes(
+                $file->statements,
+                [Node\Stmt\Class_::class],
+                self::isPageReadClass(...),
+            ) as $read) {
                 $results[] = [
                     'line' => $read->getStartLine(),
                     'fault' => 'a bag of page reads: move each part into the resolver of the page part it fills',
@@ -118,7 +130,11 @@ final readonly class ChildPageScan extends CodeValidator
             }
         }
 
-        foreach (NodeIndex::find($file->statements, self::readsSelectedTab(...)) as $read) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\MethodCall::class, Node\Stmt\TraitUse::class],
+            self::readsSelectedTab(...),
+        ) as $read) {
             $results[] = [
                 'line' => $read->getStartLine(),
                 'fault' => 'reads the chosen tab: make each tab a child page',

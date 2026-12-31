@@ -1,10 +1,10 @@
 {
     "key": "install-where",
-    "title": "Where does the journal run?",
+    "title": "Where to install?",
     "sections": [
         {
             "type": "header",
-            "title": "Where does the journal run?",
+            "title": "Where to install?",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -14,8 +14,8 @@
             "items": [
                 {
                     "key": "machine",
-                    "label": "On my machine",
-                    "line": "Only you use it, in the browser on your machine.",
+                    "label": "Your machine",
+                    "line": "For you only, in your browser.",
                     "mark": null,
                     "detail": null,
                     "onSelect": {
@@ -29,8 +29,8 @@
                 },
                 {
                     "key": "server",
-                    "label": "On a server",
-                    "line": "You and others use it from anywhere.",
+                    "label": "Server",
+                    "line": "For you and others, from anywhere.",
                     "mark": null,
                     "detail": null,
                     "onSelect": {
@@ -44,8 +44,8 @@
                 },
                 {
                     "key": "cluster",
-                    "label": "In a Kubernetes cluster",
-                    "line": "You and others use it, and it runs in your cluster.",
+                    "label": "Kubernetes cluster",
+                    "line": "For you and others, in your own cluster.",
                     "mark": null,
                     "detail": null,
                     "onSelect": {
@@ -295,5 +295,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

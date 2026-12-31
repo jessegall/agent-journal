@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { useArrivalPanel } from "./useArrivalPanel";
+import { useFullScreen } from "@shared/fullScreen";
 import type { PagePanelData } from "@generated/types/core";
 import type { ChatEntry } from "../chatEntries";
 
@@ -46,6 +47,16 @@ describe("useArrivalPanel", () => {
         chatWith("b", "documents").openArrival([task]);
         chatWith("b", undefined, false).openArrival([task]);
         chatWith("b").openArrival([message]);
+
+        expect(visit).not.toHaveBeenCalled();
+    });
+
+    it("opens nothing in full screen", () => {
+        const { enterFullScreen, leaveFullScreen } = useFullScreen();
+
+        enterFullScreen();
+        chatWith("d").openArrival([task]);
+        leaveFullScreen();
 
         expect(visit).not.toHaveBeenCalled();
     });

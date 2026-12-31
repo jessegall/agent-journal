@@ -142,7 +142,11 @@ final readonly class GitlabVersionControl implements
         $server = self::serverIn($typed->find(self::SERVER)->getOrElse(self::HOST));
 
         $username = $this->usernameOf($server, $key);
-        $details = new SignInDetails(new Some($username), new Some($server));
+
+        $details = SignInDetails::from([
+            'username' => $username,
+            'server' => $server,
+        ]);
 
         return new SignIn($key, $details);
     }

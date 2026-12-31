@@ -57,10 +57,8 @@ const offered = computed<TriggerFormData[]>(() => {
 });
 
 const chosenForm = computed(() => offered.value.find(({ key }) => key === chosenType.value));
-
 const offersCommand = computed(() => props.choices.checkTargets.length > 0 || props.trigger.type === "check");
 const isListening = computed(() => props.trigger.type === "said" || props.trigger.type === "event");
-
 const eventInputs = computed(() => props.choices.events.find(({ value }) => value === props.trigger.key)?.inputs ?? []);
 
 const sources = computed(() => [
@@ -178,7 +176,7 @@ function pick({ form }: PickedTrigger): void {
         <template v-if="trigger.type === 'time'">
             <TimeLines
                 :trigger="trigger"
-                :hours-limit="choices.limits.hours"
+                :limits="choices.limits"
                 @change="emit('change', $event)"
                 @type="emit('type', $event)"
             />

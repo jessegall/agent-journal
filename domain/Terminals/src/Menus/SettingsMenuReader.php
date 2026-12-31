@@ -44,7 +44,7 @@ final readonly class SettingsMenuReader
     ): SettingsMenu {
         $agent = $this->agentOfRun($run);
         $project = $this->projectOf($run);
-        $selection = $this->chatAgents->selectionOf($agent)->with(['canType' => $canType]);
+        $selection = $this->chatAgents->chosenOf($agent)->with(['canType' => $canType]);
 
         return $this->menuOf($project, $agent, $selection, $switchKey, $run->isInTurn);
     }

@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DocumentComment;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -88,7 +89,7 @@ final readonly class ReturnTagValidator extends CodeValidator
         $comment = $method->getDocComment()?->getText() ?? '';
         $returnType = $method->returnType;
         $givesValue = $returnType !== null && ! self::isNoValue($returnType);
-        $hasTags = self::regexMatch('/^\s*\*\s*@\w/m', $comment) === 1;
+        $hasTags = DocumentComment::hasAnyTag($comment);
         $hasReturn = str_contains($comment, '@return') || str_contains($comment, '{@inheritDoc}');
 
         return $givesValue && $hasTags && ! $hasReturn;

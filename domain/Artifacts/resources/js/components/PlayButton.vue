@@ -1,25 +1,31 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
 import { useLocalStorage } from "@vueuse/core";
-import { ref } from "vue";
-import IconButton from "@components/button/IconButton.vue";
+import { onUnmounted, ref } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import { translate } from "@shared/translate";
-import type { PlayAskData, PlayData } from "@generated/types/artifacts";
+import type { PlayAskData, PlayData, PlayFollowData } from "@generated/types/artifacts";
 import PlayScreen from "./PlayScreen.vue";
 
 /**
  * The Play button of an artifact: it plays the design over the whole window, and where that cannot be done it asks for
- * the still picture in full screen. The first press on a version in a browser says what Play can do.
+ * the still picture in full screen. The first press on a version in a browser says what Play can do. Another button may
+ * press it. A link of the design may lead to another artifact, and Back returns from it. Once Play closes, the page
+ * behind goes to the screen the first design was left on.
  */
+
+// ----------[ Types ]----------
+
+type Place = { play: PlayData; version: number; start: string };
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    play: PlayData | null;
+    play: PlayData;
     version: number;
+    position: number;
 }>();
 
 const emit = defineEmits<{
@@ -31,17 +37,40 @@ const emit = defineEmits<{
 const isWarning = ref(false);
 const ticket = ref<string | null>(null);
 const line = ref<string | null>(null);
+const here = ref<Place | null>(null);
+const trail = ref<Place[]>([]);
+const notice = ref<string | null>(null);
+let turn = 0;
+
+const asking = useForm({
+    version: 0,
+});
+
+const following = useForm({
+    target: "",
+});
 
 // ----------[ Composables ]----------
 
 const warned = useLocalStorage<string[]>("artifacts.play.warned", []);
 
+// ----------[ Lifecycle ]----------
+
+onUnmounted(dropAnswers);
+
 // ----------[ Methods ]----------
 
-function press(): void {
-    if (props.play === null) return emit("still");
+function dropAnswers(): void {
+    turn += 1;
+}
 
-    if (warned.value.includes(shownVersion())) return ask();
+function close(): void {
+    dropAnswers();
+    ticket.value = null;
+}
+
+function press(): void {
+    if (warned.value.includes(shownVersion())) return start();
 
     isWarning.value = true;
 }
@@ -49,47 +78,136 @@ function press(): void {
 function accept(): void {
     isWarning.value = false;
     warned.value = [...warned.value.slice(-99), shownVersion()];
-    ask();
+    start();
 }
 
 function shownVersion(): string {
-    return `${props.play?.askHref} ${props.version}`;
+    return `${props.play.askHref} ${props.version}`;
 }
 
-function ask(): void {
-    if (props.play === null) return;
+function openedScreen(): string {
+    return props.play.screens[Math.max(0, props.position - 1)]?.name ?? "";
+}
 
+function start(): void {
     line.value = null;
-    router.post(
-        props.play.askHref,
-        { version: props.version },
-        { preserveState: true, preserveScroll: true, onSuccess: (page) => open(page.flash.play as PlayAskData) },
-    );
+    trail.value = [];
+    ask({ play: props.play, version: props.version, start: openedScreen() }, (answer) => {
+        line.value = answer.line;
+
+        if (answer.ticket === null && answer.line === null) emit("still");
+    });
 }
 
-function open(answer: PlayAskData): void {
-    line.value = answer.line;
-    ticket.value = answer.ticket;
+function ask(place: Place, answered: (answer: PlayAskData) => void): void {
+    const asked = turn;
+    asking.version = place.version;
+    asking.post(place.play.askHref, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: (page) => {
+            if (asked !== turn) return;
 
-    if (answer.ticket === null && answer.line === null) emit("still");
+            const answer = page.flash.play as PlayAskData;
+
+            if (answer.ticket !== null) enter(place, answer.ticket);
+
+            answered(answer);
+        },
+    });
 }
+
+function enter(place: Place, given: string): void {
+    here.value = place;
+    notice.value = null;
+    ticket.value = given;
+}
+
+function goTo(place: Place, left: Place[]): void {
+    notice.value = null;
+    ask(place, (answer) => {
+        if (answer.ticket !== null) trail.value = left;
+        else if (answer.line !== null) notice.value = translate("artifacts.frontend.play.link_preparing");
+        else notice.value = translate("artifacts.frontend.play.no_artifact");
+    });
+}
+
+function follow(target: string, from: string): void {
+    const playing = here.value;
+
+    if (playing === null) return;
+
+    const [id, screen] = target.split("/");
+
+    const asked = turn;
+    following.target = id;
+    following.post(playing.play.followHref, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: (page) => {
+            if (asked !== turn) return;
+
+            const answer = page.flash.follow as PlayFollowData;
+
+            if (answer.play === null) {
+                notice.value = translate("artifacts.frontend.play.no_artifact");
+
+                return;
+            }
+
+            const first = answer.play.screens[0]?.name ?? "";
+            const isKnown = answer.play.screens.some((link) => link.name === screen);
+            const next = { play: answer.play, version: answer.version, start: isKnown ? screen : first };
+
+            goTo(next, [...trail.value, { ...playing, start: from }]);
+        },
+    });
+}
+
+function back(): void {
+    const previous = trail.value.at(-1);
+
+    if (previous) goTo(previous, trail.value.slice(0, -1));
+}
+
+function ended(screen: string): void {
+    showOnPage(trail.value[0]?.start ?? screen);
+}
+
+function showOnPage(screen: string): void {
+    const found = props.play.screens.find((link) => link.name === screen);
+
+    if (found && screen !== openedScreen()) {
+        router.visit(found.href, { replace: true, preserveState: true, preserveScroll: true });
+    }
+}
+
+// ----------[ Exports ]----------
+
+defineExpose({
+    press,
+});
 </script>
 
 <template>
     <span v-if="line" class="ml-1 text-body text-text-3" role="status" data-play-line>{{ line }}</span>
-    <IconButton
-        icon="start"
-        size="lg"
-        round
-        :label="translate('artifacts.frontend.play.button')"
-        data-play
-        @click="press"
-    />
+    <PrimaryButton size="small" data-play @click="press">
+        {{ translate("artifacts.frontend.play.button") }}
+    </PrimaryButton>
     <PlayScreen
-        v-if="play && ticket"
-        :door="play.doorAddress"
+        v-if="here && ticket"
+        :key="ticket"
+        :door="here.play.doorAddress"
         :ticket="ticket"
-        @close="ticket = null"
+        :screens="here.play.screens.map((link) => link.name)"
+        :start="here.start"
+        :can-return="trail.length > 0"
+        :notice="notice"
+        @screen="ended"
+        @follow="follow"
+        @back="back"
+        @closing="dropAnswers"
+        @close="close"
     />
     <AlertDialog
         :open="isWarning"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PageActionButton from "@components/button/PageActionButton.vue";
-import SettingGroup from "@components/display/SettingGroup.vue";
-import SettingItem from "@components/display/SettingItem.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
+import SettingsSection from "@components/settings/SettingsSection.vue";
 import { provideActionScope } from "@shared/usePageActions";
 import type { DangerSectionData } from "@/generated/types/core";
 
@@ -26,13 +26,11 @@ provideActionScope(() => props.danger.forms);
 </script>
 
 <template>
-    <div class="flex flex-col pb-10" data-system-danger>
-        <SettingGroup :title="danger.title">
-            <template v-for="item in danger.actions" :key="item.title">
-                <SettingItem :title="item.title" :hint="item.line">
-                    <PageActionButton :action="item.action" />
-                </SettingItem>
-            </template>
-        </SettingGroup>
-    </div>
+    <SettingsSection :title="danger.title" data-system-danger>
+        <template v-for="item in danger.actions" :key="item.title">
+            <SettingsItem :title="item.title" :line="item.line">
+                <PageActionButton :action="item.action" is-outlined />
+            </SettingsItem>
+        </template>
+    </SettingsSection>
 </template>

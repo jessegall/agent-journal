@@ -8,10 +8,13 @@ use App\Drivers\Claude;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Enums\ToolType;
@@ -33,6 +36,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
@@ -61,6 +65,7 @@ use Domain\Chat\Tests\Fixtures\NotesPanelPage;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
@@ -72,6 +77,8 @@ use Domain\Core\Agents\Enums\RestingStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -360,6 +367,56 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('agentBar.isStarting', true)
                 ->where('agentBar.startLine', null),
         );
+    }
+
+    public function test_a_message_to_an_agent_whose_only_account_was_deleted_shows_the_other_provider(): void
+    {
+        $this->actor();
+
+        $own = $this->heldAccount(new ClaudeAccountProvider(), 'Work');
+        ['chat' => $inboxId, 'agent' => $agent] = $this->chatWithAgentOn(StreamJsonDriver::class, $own);
+        $other = $this->codexAccount('Spare');
+
+        $this->dispatch(new DeleteAccountCommand($own));
+        $this->domain(InboxesApi::class)->send($inboxId, 'Are you there?');
+
+        $models = new CodexAccountProvider()->models();
+        $url = ReaderActionAddress::of(SwitchAgentAccountCommand::class, $agent->id, [
+            'account' => $other,
+            'model' => $models->everyday()->key(),
+            'effort' => $models->defaultEffortKey(),
+        ]);
+        $label = __('agents.accountless.continue_on', ['provider' => new CodexAccountProvider()->label()]);
+
+        $this->get("/chats/{$inboxId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentStarts.starts.0.failure.actions.0.label', $label)
+            ->where('agentStarts.starts.0.failure.actions.0.href', $url));
+
+        Queue::fake();
+
+        $this->post($url)->assertRedirect();
+
+        Queue::assertPushed(DeliverMessage::class, 1);
+        $this->assertSame($other, Agent::query()->findOrFail($agent->id)->account_id);
+    }
+
+    public function test_a_start_held_by_a_process_shows_it_with_a_button_to_stop_it(): void
+    {
+        $agent = $this->agentStartingAt(StartStep::StartDriver, $this->actor());
+        $inboxId = $this->startOf($agent)->inbox_id;
+        $processId = $this->backgroundProcessOf($agent, $inboxId, 'bundle', 'npm run build');
+        $holding = [new HoldingProcessData($processId, 'bundle', '1')];
+        $failure = StartFailureData::from(['reason' => 'Waiting for bundle', 'holding' => $holding]);
+
+        $this->startFor($agent, $inboxId, StartObservation::failed($failure, [StartStep::StartDriver]));
+
+        $stopUrl = ReaderActionAddress::of(StopProcessCommand::class, $processId);
+
+        $this->get("/chats/{$inboxId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('agentStarts.title', __('agents.starts.title.waiting', ['name' => 'Ada']))
+            ->where('agentStarts.starts.0.failure.holding.0.line', __('agents.starts.waiting_for', ['name' => 'bundle']))
+            ->where('agentStarts.starts.0.failure.holding.0.stop.href', $stopUrl)
+            ->has('agentStarts.starts.0.failure.actions', 0));
     }
 
     public function test_a_later_start_stands_only_in_the_bar_until_it_fails(): void
@@ -1152,7 +1209,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->has('agentMenu.agent.settings', 1)
             ->where('agentMenu.agent.settings.0.title', __('chat.agent_compaction.title'))
             ->where('agentMenu.agent.settings.0.choices.0.isCurrent', true)
-            ->has('agentMenu.agent.choices.accounts', 1)
+            ->has('agentMenu.agent.choices.accounts', 2)
             ->where('agentMenu.agent.settingsNote', null));
 
         $this->get("/chats/{$headlessChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page

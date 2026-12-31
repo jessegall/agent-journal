@@ -171,9 +171,10 @@ final class InstallerScreensTest extends EngineTestCase
         $walk = new PlainWalk($machine);
 
         try {
-            $walk->pressEnterUntil('1. On my machine', __('core.terminal_texts.menu.press_enter'));
-            $walk->choose('On my machine');
-            $walk->choose('Keep them private');
+            $firstChoice = '1. '.__('core.terminal_menus.offline.install_where_menu.machine');
+            $walk->pressEnterUntil($firstChoice, __('core.terminal_texts.menu.press_enter'));
+            $walk->choose('Your machine');
+            $walk->choose(__('core.terminal_menus.offline.install_sharing_menu.private'));
 
             foreach (['Folder', 'Web address', 'Name'] as $field) {
                 $walk->answer($field);

@@ -27,7 +27,7 @@ export function useOpenChatReads(options: {
 
     const chats = computed(() => page.props.openChats ?? {});
     const held = computed(() => page.props.openConversations ?? {});
-    const conversations = computed(() => Object.fromEntries(Object.entries(held.value).filter(isWhole)));
+    const conversations = computed(() => Object.fromEntries(Object.entries(held.value).filter(([, conversation]) => isWholeConversation(conversation))));
     const gone = computed(() => options.chatKeys().filter((key) => chats.value[key] === null));
 
     useTabReads([
@@ -50,6 +50,6 @@ export function useOpenChatReads(options: {
 }
 
 /** Whether all of a conversation is here; a live value may come before the rest of it does. */
-function isWhole([, conversation]: [string, OpenConversationData | null]): boolean {
+export function isWholeConversation(conversation: OpenConversationData | null): boolean {
     return conversation === null || (conversation.conversation !== undefined && conversation.entries !== undefined);
 }

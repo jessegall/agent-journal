@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Git\RepositoryAddress;
 use App\Engine\Projects\PrivatePathRule;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginToolDescription;
@@ -40,7 +41,7 @@ final readonly class NamedFileReader
     ) {}
 
     /**
-     * What the project of the plugin goes by: its name, and the folder it is linked to.
+     * What the project of the plugin goes by: its repository with the owner, its name, and the folder it is linked to.
      *
      * @param  ProjectPlugin  $plugin
      * @return list<string>
@@ -49,10 +50,14 @@ final readonly class NamedFileReader
     {
         $names = [];
 
-        $filters = ProjectFilters::all()->only($plugin->project_id)->withConnection();
+        $filters = ProjectFilters::all()->only($plugin->project_id)->withConnection()->withRepository();
 
         foreach ($this->projects->findMany($filters) as $project) {
-            $names = [$project->name, ...$project->linkedFolder()->map(basename(...))];
+            $repository = $project->repositoryAddress()
+                ->flatMap(RepositoryAddress::read(...))
+                ->map(static fn (RepositoryAddress $address): string => $address->fullName());
+
+            $names = [...$repository, $project->name, ...$project->linkedFolder()->map(basename(...))];
         }
 
         return array_values(array_unique($names));

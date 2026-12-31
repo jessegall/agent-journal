@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
+use App\Engine\Projects\Contracts\WritableFolderSource;
 use App\Engine\Projects\Dto\WorkingFolder;
 use Override;
 use Illuminate\Container\Attributes\Scoped;
@@ -66,6 +67,18 @@ final readonly class WorkingFolderReader implements Contracts\WorkingFolderReade
         }
 
         return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function mountsWritableFolder(Actor $actor): bool
+    {
+        return array_any(
+            $this->journal->extensions()->implementing(WritableFolderSource::class)->make(),
+            static fn (WritableFolderSource $source): bool => $source->mountsWritableFolderFor($actor),
+        );
     }
 
     /**

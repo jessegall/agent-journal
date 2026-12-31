@@ -9,6 +9,7 @@ use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Support\ExtensionChanges\ChangedDoorNotes;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
@@ -82,6 +83,10 @@ final class ExtensionCheck
 
         if ($this->judgedFiles !== null) {
             fwrite(STDOUT, sprintf("Judged %d extension files.\n", $this->judgedFiles));
+        }
+
+        foreach (ChangedDoorNotes::of($this->root, $this->files) as $note) {
+            fwrite(STDOUT, "{$note}\n");
         }
 
         if (in_array(false, $summary, true)) {

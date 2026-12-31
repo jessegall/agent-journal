@@ -79,6 +79,6 @@ function press(event: Event): void {
         @click="press"
     >
         <template v-if="action.icon"><Icon :name="action.icon" :size="12" /></template>
-        <span class="truncate">{{ action.label }}</span>
+        <span class="truncate" :class="{ '@max-md:sr-only': action.isIconWhenNarrow }">{{ action.label }}</span>
     </component>
 </template>

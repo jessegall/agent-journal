@@ -19,7 +19,7 @@ final class ShippedInstructionDetailsPageTest extends EngineTestCase
         $href = route('instructions.built-in.details', 'access');
 
         $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('text.saveHref', null)
+            ->where('textAddress.saveHref', null)
             ->where('details.0.name', 'author')
             ->where('details.0.type', 'fact'));
     }

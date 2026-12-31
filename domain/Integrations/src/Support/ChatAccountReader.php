@@ -14,6 +14,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Integrations\Dto\ServiceLimit;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
@@ -35,7 +36,16 @@ final readonly class ChatAccountReader
         private ActorUserReader $users,
         private ActorResolver $actors,
         private ActorOriginReader $origins,
+        private ServiceLimit $limit = new ServiceLimit(),
     ) {}
+
+    /**
+     * The same reader for an agent that its lists leave only this.
+     */
+    public function narrowedTo(ServiceLimit $limit): self
+    {
+        return clone ($this, ['limit' => $limit]);
+    }
 
     /**
      * What the agents of the chat may do with the account. What its user chose there counts while they may write in it.
@@ -269,15 +279,17 @@ final readonly class ChatAccountReader
      */
     public function onAmong(array $chatIds, Collection $accounts): Collection
     {
-        foreach ($chatIds as $chatId) {
-            $accesses = $this->accessesIn($chatId, $accounts);
+        $on = $accounts;
 
-            $accounts = $accounts->filter(
+        foreach ($chatIds as $chatId) {
+            $accesses = $this->accessesIn($chatId, $on);
+
+            $on = $on->filter(
                 static fn (IntegrationAccount $account): bool => $accesses[$account->id]->isNot(ChatAccountAccess::Off),
             );
         }
 
-        return $accounts->values();
+        return $on->values();
     }
 
     /**
@@ -307,7 +319,7 @@ final readonly class ChatAccountReader
      */
     public function opensIn(array $chatIds, IntegrationAccount $account, RepositoryAddress $address): bool
     {
-        return array_all($chatIds, fn (string $chatId): bool => $this
+        return $this->limit->allows($account->id) && array_all($chatIds, fn (string $chatId): bool => $this
             ->openIn($chatId, new Collection([$account]))
             ->includes($account, $address));
     }
@@ -367,9 +379,14 @@ final readonly class ChatAccountReader
     {
         $accountIds = $accounts->map(static fn (IntegrationAccount $account): string => $account->id)->values()->all();
         $turnedOff = ChatAccount::query()->forChat($chatId)->forAccounts($accountIds)->turnedOff();
+        $accesses = $this->accessesIn($chatId, $accounts);
+
+        foreach ($accesses as $accountId => $access) {
+            $accesses[$accountId] = $this->limit->accessOf($accountId, $access);
+        }
 
         return new OpenRepositories(
-            $this->accessesIn($chatId, $accounts),
+            $accesses,
             $turnedOff->textsOf('account_id'),
             ChatRepository::query()->listedIn($chatId)->inPartsById()->collect(),
             RepositoryGrant::query()->forAccounts($accountIds)->holdingIn($chatId)->inPartsById()->collect(),

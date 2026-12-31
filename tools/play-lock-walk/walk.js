@@ -51,7 +51,7 @@ const JOURNAL_PAGE = `<!doctype html><div id="app"><button id="play">Play</butto
 <form id="door" method="post" action="${DOOR}/play" target="playing" hidden><input type="hidden" name="ticket" value="t"></form>
 <script>
 const app = document.getElementById('app');
-window.did = { cancelled: 0, shortcuts: 0, shared: 0 };
+window.did = { cancelled: 0, shortcuts: 0, shared: 0, links: [] };
 let cover, frame, closing = false;
 const silence = () => { window.speechSynthesis?.cancel(); did.cancelled++; };
 const close = () => { if (!cover) return; silence(); cover.remove(); cover = frame = undefined; closing = false; app.inert = false; };
@@ -68,6 +68,10 @@ addEventListener('message', (event) => {
     silence();
     frame.remove();
     setTimeout(close, 600);
+});
+addEventListener('message', (event) => {
+    if (!frame || event.source !== frame.contentWindow || event.origin !== '${DOOR}') return;
+    if (String(event.data).startsWith('artifact:')) did.links.push(event.data);
 });
 document.getElementById('share').onclick = () => { did.shared++; };
 document.getElementById('play').onclick = () => {
@@ -370,6 +374,13 @@ async function walkAroundTheFrame(context) {
         await press(frame);
         await page.keyboard.press('Shift+?');
         if (await page.evaluate(() => did.shortcuts) !== 0) faults.push('a key reached the journal under Play');
+    });
+    await trial('links', async (page, frame) => {
+        await wait(1000);
+        if (await page.evaluate(() => did.links.length) !== 0) faults.push('a design named another artifact with no press');
+        await press(frame);
+        const named = await page.evaluate(() => did.links);
+        if (named.length !== 1) faults.push(`a press on a link named another artifact ${named.length} times`);
     });
     await trial('remembers', async (page, frame) => {
         const before = await page.evaluate(() => history.length);

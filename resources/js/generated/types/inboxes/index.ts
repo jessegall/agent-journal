@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ScrollListData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ChainData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ScrollListData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ChainData } from '../core';
 export type ArchiveFilter = 'active' | 'archived';
 export type AwaitedReaderResource = {
 readonly id: string,
@@ -46,7 +46,14 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
+};
+export type InboxListing = 'listed' | 'unlisted';
+export type InboxListingData = {
+readonly extensionDomain: string,
+readonly listing: InboxListing,
 };
 export type InboxMemberResource = {
 readonly id: string,
@@ -105,6 +112,8 @@ readonly updatedAt: string,
 readonly isArchived: boolean,
 readonly labelRevision: number,
 readonly namingUntil: undefined | null,
+readonly madeByExtension: string | null,
+readonly isUnlisted: boolean,
 readonly unreadCount: number | null,
 readonly awaitedReaders: AwaitedReaderResource[] | null,
 readonly members: InboxMemberResource[] | null,
@@ -171,6 +180,7 @@ readonly isGrowing: boolean,
 readonly bulkId: string | null,
 readonly writtenForActorId: string | null,
 readonly isNarration: boolean,
+readonly workSubjects: string[],
 };
 export type MessageHeaderData = {
 readonly id: string,

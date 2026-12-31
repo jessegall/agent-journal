@@ -3,6 +3,7 @@ import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
+import ListItemFacts from "@components/list/ListItemFacts.vue";
 import PanelItemColumns from "@components/list/PanelItemColumns.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
 import PanelItemLines from "@components/list/PanelItemLines.vue";
@@ -17,7 +18,8 @@ import type { PanelListPart, PanelListSize } from "@shared/usePanelListView";
 /**
  * An item of a list in a panel, in the size and with the parts the user chose, and quiet once it has ended. One with a
  * product mark has words of its own, on three lines or on one when compact, and shows no title under the pointer. The
- * dots of its menu take over from the note under the pointer, and stand beside it where there is no pointer.
+ * dots of its menu take over from the note under the pointer, and stand beside it where there is no pointer. One with
+ * facts draws them as its second line, with the priority's button over its place there.
  */
 
 // ----------[ Setup ]----------
@@ -32,7 +34,8 @@ const props = defineProps<{
 const TWO_LINE_HEIGHTS = { compact: undefined, normal: "h-13.5 py-0!", large: "h-16 py-0!" };
 const THREE_LINE_HEIGHTS = { compact: undefined, normal: "h-17 py-0!", large: "h-20 py-0!" };
 const MENU_POSITIONS = { compact: "middle", normal: "firstLine", large: "largeFirstLine" } as const;
-const SETTING_WIDTHS = { compact: 24, normal: 28, large: 32 };
+const PRIORITY_PLACES = { compact: "-bottom-px left-8.5", normal: "bottom-1.25 left-13", large: "bottom-2 left-14.5" };
+const PRIORITY_SIZES = { compact: "compact", normal: "normal", large: "normal" } as const;
 
 // ----------[ Composables ]----------
 
@@ -40,15 +43,17 @@ const { shown } = useShownPaths();
 
 // ----------[ Computed ]----------
 
-const hasLine = computed(() => props.item.line !== null && props.parts.includes("line"));
+const showsPriority = computed(() => props.item.facts !== null && props.parts.includes("priority"));
+const showsDetails = computed(() => props.parts.includes("line"));
+const hasFacts = computed(() => props.item.facts !== null && (showsPriority.value || showsDetails.value));
+const hasLine = computed(() => hasFacts.value || (props.item.line !== null && showsDetails.value));
 const hasMediumTitle = computed(() => hasLine.value && props.size !== "compact");
+
 const hasNote = computed(
     () => props.item.note !== null || props.item.noteTime !== null || Boolean(props.item.focus?.since),
 );
-const hasTrail = computed(() => hasNote.value || props.item.contextMenu !== null || hasSettings.value);
-const shownSettings = computed(() => props.item.settings.filter(({ mark }) => props.parts.includes(mark)));
-const hasSettings = computed(() => shownSettings.value.length > 0);
-const settingsWidth = computed(() => `${shownSettings.value.length * SETTING_WIDTHS[props.size]}px`);
+
+const hasTrail = computed(() => hasNote.value || props.item.contextMenu !== null);
 
 const markedHeight = computed(() => {
     if (!props.item.mark) return undefined;
@@ -57,10 +62,6 @@ const markedHeight = computed(() => {
 });
 
 const menuPosition = computed(() => (props.item.mark ? MENU_POSITIONS[props.size] : "middle"));
-
-const settingsPosition = computed(() =>
-    props.item.contextMenu && props.size !== "compact" ? "right-17 pointer-coarse:right-25" : "right-17",
-);
 </script>
 
 <template>
@@ -100,20 +101,24 @@ const settingsPosition = computed(() =>
                     </template>
                 </template>
                 <template #title><PanelItemTitle :item="item" :is-medium="hasMediumTitle" /></template>
-                <template v-if="hasLine" #subline>{{ shown(item.line ?? "") }}</template>
-                <template v-if="hasTrail && !item.mark" #trail>
-                    <template v-if="hasSettings">
-                        <span class="-mr-1 flex-none" :style="{ width: settingsWidth }" />
+                <template v-if="hasLine" #subline>
+                    <template v-if="item.facts && hasFacts">
+                        <ListItemFacts
+                            :facts="item.facts"
+                            :shows-priority="showsPriority"
+                            :shows-details="showsDetails"
+                        />
                     </template>
-                    <PanelItemNote :item="item" :size="size" :selected="selected" :class="{ 'w-12': hasSettings }" />
+                    <template v-else>{{ shown(item.line ?? "") }}</template>
+                </template>
+                <template v-if="hasTrail && !item.mark" #trail>
+                    <PanelItemNote :item="item" :size="size" :selected="selected" />
                 </template>
             </ListItem>
         </component>
-        <template v-if="hasSettings">
-            <div class="absolute top-1/2 z-1 flex -translate-y-1/2" :class="settingsPosition">
-                <template v-for="setting in shownSettings" :key="setting.title">
-                    <PanelItemSetting :size="size" :setting="setting" :subject="shown(item.label)" />
-                </template>
+        <template v-if="item.facts && showsPriority && !item.mark">
+            <div class="absolute z-1 flex" :class="PRIORITY_PLACES[size]">
+                <PanelItemSetting :size="PRIORITY_SIZES[size]" :setting="item.facts.priority" :subject="shown(item.label)" />
             </div>
         </template>
         <template v-if="item.contextMenu">

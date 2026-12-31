@@ -91,7 +91,7 @@ final class RunningRecorder implements MessageRecorder
 
         $this->tries[] = $tries;
 
-        return $this->record($message, $work, $tries);
+        return $this->record($message, $work, new Some($tries));
     }
 
     /**
@@ -125,10 +125,10 @@ final class RunningRecorder implements MessageRecorder
      *
      * @param  BusMessage  $message
      * @param  Closure(): TResult  $work
-     * @param  CommandTries|null  $own  the tries of a command with a transaction of its own
+     * @param  Option<CommandTries>  $own  the tries of a command with a transaction of its own
      * @return TResult
      */
-    private function record(BusMessage $message, Closure $work, CommandTries|null $own = null): mixed
+    private function record(BusMessage $message, Closure $work, Option $own = new None()): mixed
     {
         $cause = $this->causeOf($message);
         $number = $this->isPassedOver($message) ? new None() : $this->addWithin($message, $cause, $own);
@@ -144,7 +144,7 @@ final class RunningRecorder implements MessageRecorder
 
             throw $failure;
         } finally {
-            $this->end($message, $number, $refusals, $own);
+            $this->end($message, $refusals, $number, $own);
 
             if ($cause->isEmpty()) {
                 $this->noteAfter(RecordedType::StepEnded, $message::class, number: $number);
@@ -155,6 +155,7 @@ final class RunningRecorder implements MessageRecorder
     /**
      * The line the message came from; none for a step from outside.
      *
+     * @param  BusMessage  $message
      * @return Option<int>
      */
     private function causeOf(BusMessage $message): Option
@@ -167,14 +168,14 @@ final class RunningRecorder implements MessageRecorder
      *
      * @param  BusMessage  $message
      * @param  Option<int>  $cause
-     * @param  CommandTries|null  $own
+     * @param  Option<CommandTries>  $own
      * @return Option<int>
      */
-    private function addWithin(BusMessage $message, Option $cause, CommandTries|null $own): Option
+    private function addWithin(BusMessage $message, Option $cause = new None(), Option $own = new None()): Option
     {
         $number = $this->add(fn (): RecordedMessageData => $this->lineOf($message, $cause));
 
-        if ($own === null) {
+        if ($own->isEmpty()) {
             foreach ($number as $line) {
                 array_last($this->tries)?->addLine($line);
             }
@@ -188,31 +189,36 @@ final class RunningRecorder implements MessageRecorder
      * the bus may still do it again.
      *
      * @param  BusMessage  $message
-     * @param  Option<int>  $number
      * @param  list<RecordedMessageData>  $refusals
-     * @param  CommandTries|null  $own
+     * @param  Option<int>  $number
+     * @param  Option<CommandTries>  $own
      */
-    private function end(BusMessage $message, Option $number, array $refusals, CommandTries|null $own): void
+    private function end(
+        BusMessage $message,
+        array $refusals,
+        Option $number = new None(),
+        Option $own = new None(),
+    ): void
     {
         $around = array_last($this->tries);
 
-        if ($own === null && $around !== null) {
+        if ($own->isEmpty() && $around !== null) {
             array_map($around->addRefusal(...), $refusals);
 
             return;
         }
 
-        if ($own !== null) {
+        foreach ($own as $tries) {
             array_pop($this->tries);
 
-            $refusals = [...$own->refusals, ...$refusals];
+            $refusals = [...$tries->refusals, ...$refusals];
 
-            if ($own->count > 1) {
+            if ($tries->count > 1) {
                 $this->add(static fn (): RecordedMessageData => RecordedMessageData::doneAgain(
                     $message::class,
                     $number,
-                    $own->count,
-                    $own->undone,
+                    $tries->count,
+                    $tries->undone,
                 ));
             }
         }

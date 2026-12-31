@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Engine\Records\RecordReference;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Data\CreateJournalProcessData;
+use App\Engine\Shell\Enums\LineTurn;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessQueue;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\TestSubject;
@@ -63,13 +67,32 @@ final class CreateJournalProcessTest extends AgentContainerTestCase
         $this->assertTrue(Process::query()->findOrFail($ofAgent)->run_id->isDefined());
     }
 
+    public function test_what_a_person_starts_goes_before_what_agents_started(): void
+    {
+        Queue::fake();
+
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $agentId = $this->workingAgent();
+        $this->asActor($agentId, fn (): string => $this->startProcess()->id);
+        $this->createFor($agentId, 'of an agent');
+        $this->createFor($this->actor()->actorId(), 'of a person', LineTurn::Person);
+
+        $waiting = Process::query()->where('status', ProcessStatus::Queued)->oldest('queue_order')->get();
+
+        $this->assertSame('of a person', $waiting->first()->command);
+        $this->assertSame(1, $waiting->first()->queuePosition());
+    }
+
     /**
      * Puts work on a record in the line for the actor, with the name as its command.
      */
-    private function createFor(string $actorId, string $name): void
+    private function createFor(string $actorId, string $name, LineTurn $turn = LineTurn::Agents): void
     {
         $work = RecordReference::to(Process::class, $name);
 
-        $this->dispatch(new CreateJournalProcessCommand(CreateJournalProcessData::new($work, $actorId, $name, $name)));
+        $data = CreateJournalProcessData::new($work, $actorId, $name, $name);
+
+        $this->dispatch(new CreateJournalProcessCommand($data, $turn));
     }
 }

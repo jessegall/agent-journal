@@ -22,6 +22,7 @@ final class ArtifactSheetData extends JournalData
      * @param  Option<string>  $previousHref
      * @param  Option<string>  $nextHref
      * @param  list<ScreenRowData>  $rows  empty while a screen is open
+     * @param  Option<string>  $allScreensHref  to every screen, or from there back; none for fewer than two
      */
     public function __construct(
         public readonly int $total,
@@ -31,5 +32,6 @@ final class ArtifactSheetData extends JournalData
         public readonly Option $nextHref,
         #[DataCollectionOf(ScreenRowData::class)]
         public readonly array $rows,
+        public readonly Option $allScreensHref,
     ) {}
 }

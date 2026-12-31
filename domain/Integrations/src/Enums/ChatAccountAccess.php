@@ -21,6 +21,30 @@ enum ChatAccountAccess: string
     case AtOnce = 'at_once';
 
     /**
+     * The one of the two that lets an agent do less.
+     */
+    public function stricterWith(self $other): self
+    {
+        if ($other->reach() < $this->reach()) {
+            return $other;
+        }
+
+        return $this;
+    }
+
+    /**
+     * How much it lets an agent do, from nothing to everything.
+     */
+    private function reach(): int
+    {
+        return match ($this) {
+            self::Off => 0,
+            self::Chosen, self::NeedsApproval => 1,
+            self::All, self::AtOnce => 2,
+        };
+    }
+
+    /**
      * The access as a user reads it.
      */
     public function label(): string

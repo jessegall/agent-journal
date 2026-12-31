@@ -6,7 +6,6 @@ namespace Domain\Terminals\Commands\ContinueTerminalChatHeadless;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
 use Domain\Terminals\Support\HeadlessContinuation;
@@ -26,15 +25,11 @@ final readonly class ContinueTerminalChatHeadlessHandler extends CommandHandler
      */
     public function handle(ContinueTerminalChatHeadlessCommand $command, TerminalChat $terminalChat): TerminalChatResource
     {
-        foreach ($this->continuation->blockerOf($terminalChat) as $reason) {
-            throw TerminalChatRefused::cannotGoOn($reason);
-        }
-
-        $machine = $this->continuation->machineOf($terminalChat)->get();
+        $machine = $this->continuation->machineToGoOnOn($terminalChat->asClosedTerminal());
 
         $terminalChat->askStartByHand($machine);
 
-        $this->wanted->note($machine, $terminalChat->startableFrom());
+        $this->wanted->note($machine->machineMark, $terminalChat->startableFrom());
 
         return $terminalChat->asResource();
     }

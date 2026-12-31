@@ -64,7 +64,11 @@ final readonly class ExampleAddress
      */
     public static function pagePathOf(string $path): string
     {
-        return str_starts_with($path, self::FOLDER.'/') ? substr($path, strlen(self::FOLDER)) : $path;
+        if (str_starts_with($path, self::FOLDER.'/')) {
+            return substr($path, strlen(self::FOLDER));
+        }
+
+        return $path;
     }
 
     /**

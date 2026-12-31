@@ -46,7 +46,11 @@ final readonly class CollectionValuesValidator extends CodeValidator
     {
         $faults = [];
 
-        foreach (NodeIndex::find($file->statements, self::isValuesOfAll(...)) as $call) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Expr\FuncCall::class],
+            self::isValuesOfAll(...),
+        ) as $call) {
             $faults[] = "{$call->getStartLine()}\tarray_values(...->all())";
         }
 

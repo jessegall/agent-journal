@@ -24,6 +24,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
+use Domain\Core\Agents\Contracts\WorkProgresses;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Events\AgentCreated;
@@ -36,7 +37,6 @@ use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Agents\Events\WorkMessageCreated;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\OriginSubjects;
-use Domain\Core\Agents\WorkProgresses;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 use Override;
@@ -104,12 +104,7 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
     #[Override]
     public static function shownBy(object $event): Option
     {
-        if (self::isNativeWorkShownSeparately($event)) {
-            return new None();
-        }
-
-        // An agent that was started in no chat shows its model on no row of started work.
-        if ($event instanceof AgentModelReported && ! $event->hasOrigin) {
+        if (self::isShownOnNoRow($event)) {
             return new None();
         }
 
@@ -134,6 +129,15 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
         }
 
         return new None();
+    }
+
+    /**
+     * Whether no row of started work shows what the event changed, as with the model of an agent started in no chat.
+     */
+    private static function isShownOnNoRow(object $event): bool
+    {
+        return self::isNativeWorkShownSeparately($event)
+            || ($event instanceof AgentModelReported && ! $event->hasOrigin);
     }
 
     /**
@@ -165,7 +169,7 @@ final readonly class ShowStartedAgentWork implements NewestDisplay
 
         return InboxSubject::inboxIdOf($event->subject)
             ->filter(fn (string $inboxId): bool => $this->agents->exists(
-                AgentFilters::givenWorkIn($inboxId)->forActors($event->actorId),
+                AgentFilters::givenWorkIn($inboxId)->amongActors([$event->actorId]),
             ))
             ->flatMap(fn (): Option => Option::fromValue($this->known->among([$event->actorId])->first()));
     }

@@ -8,12 +8,15 @@ use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\QueryLimit;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Enums\OpensWhen;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskWait;
 use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
@@ -23,52 +26,93 @@ final readonly class MeetTaskWaitsHandler extends CommandHandler
     public function __construct(private ActorResolver $actors) {}
 
     /**
-     * Meets the waits on the record and opens the tasks that are done waiting, with a line in the log of each.
+     * Meets the waits on the records and opens the tasks that are done waiting, with a line in the log of each.
      *
      * @param  MeetTaskWaitsCommand  $command
      * @return Generator<int, EndApprovedChecks|HandOutTasks|NotifyTaskChange>
      */
     public function handle(MeetTaskWaitsCommand $command): Generator
     {
-        $tasks = Task::query()->awaiting($command->type, $command->subjectId)->with('waits')->get();
+        $tasksAtOnce = intdiv(QueryLimit::RECORD_LIMIT, BlockTaskData::WAITS_LIMIT);
 
-        foreach ($tasks as $task) {
-            $met = $task->unmetWaits()->where('type', $command->type)->where('subject_id', $command->subjectId);
-            $wait = $met->firstOrFail();
+        foreach (array_chunk(self::waitingTaskIds($command), $tasksAtOnce) as $taskIds) {
+            foreach (Task::query()->whereKey($taskIds)->with('waits')->get() as $task) {
+                yield from $this->meet($task, $command);
+            }
+        }
+    }
 
-            $met->each->meet();
+    /**
+     * The tasks that wait for one of the records, each once, in the order of their ids.
+     *
+     * @param  MeetTaskWaitsCommand  $command
+     * @return list<string>
+     */
+    private static function waitingTaskIds(MeetTaskWaitsCommand $command): array
+    {
+        $taskIds = [];
 
-            if ($task->status->isNot(TaskStatus::Blocked)) {
-                continue;
+        foreach (array_chunk($command->subjectIds, QueryLimit::RECORD_LIMIT) as $subjectIds) {
+            $waits = TaskWait::queryUnder(Task::query())->outstanding($command->type)->onSubjects($subjectIds);
+
+            foreach ($command->waiterActorIds as $waiterIds) {
+                $waits->forActorIds($waiterIds);
             }
 
-            $isStillWaiting = $task->opens_when->is(OpensWhen::All)
-                && $task->waits()->where('is_met', false)->exists();
-
-            if ($isStillWaiting) {
-                $task->noteWaitsChanged();
-
-                continue;
+            foreach ($waits->textsOf('task_id') as $taskId) {
+                $taskIds[$taskId] = $taskId;
             }
+        }
 
-            $actor = $this->actors->actorOf($wait->actor_id);
-            $text = __('tasks.waits.opened', ['line' => $command->line]);
+        ksort($taskIds);
 
-            $task->unblock();
+        return array_values($taskIds);
+    }
 
-            $waits = $task->waits()->get();
+    /**
+     * Meets the waits of one task and opens it when it waits for nothing else.
+     *
+     * @param  Task  $task
+     * @param  MeetTaskWaitsCommand  $command
+     * @return Generator<int, EndApprovedChecks|HandOutTasks|NotifyTaskChange>
+     */
+    private function meet(Task $task, MeetTaskWaitsCommand $command): Generator
+    {
+        $met = $task->unmetWaits()->where('type', $command->type)->whereIn('subject_id', $command->subjectIds);
 
-            yield from EndApprovedChecks::of($waits, [$command->subjectId]);
+        foreach ($command->waiterActorIds as $waiterIds) {
+            $met = $met->whereIn('actor_id', $waiterIds);
+        }
 
-            $waits->each->delete();
+        $wait = $met->firstOrFail();
 
-            $task->addLog($actor, CreateTaskLogData::new(text: $text));
+        $met->each->meet();
 
-            yield HandOutTasks::of($task);
+        if ($task->status->isNot(TaskStatus::Blocked)) {
+            return;
+        }
 
-            foreach ($task->holder_actor_id as $holderId) {
-                yield new NotifyTaskChange($task->id, $holderId, $wait->actor_id, TaskNews::Opened);
-            }
+        if ($task->opens_when->is(OpensWhen::All) && $task->unmetWaits()->isNotEmpty()) {
+            $task->noteWaitsChanged();
+
+            return;
+        }
+
+        $actor = $this->actors->actorOf($wait->actor_id);
+        $text = __('tasks.waits.opened', ['line' => $command->line]);
+
+        $task->unblock();
+
+        yield from EndApprovedChecks::of($task->waits, $met->pluck('subject_id')->values()->all());
+
+        $task->waits->each->delete();
+
+        $task->addLog($actor, CreateTaskLogData::new(text: $text));
+
+        yield HandOutTasks::of($task);
+
+        foreach ($task->holder_actor_id as $holderId) {
+            yield new NotifyTaskChange($task->id, $holderId, $wait->actor_id, TaskNews::Opened);
         }
     }
 }

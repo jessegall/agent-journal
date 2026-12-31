@@ -1,7 +1,6 @@
 #!/bin/sh
-# Keeps the doors on the home network closed on a Mac whose Docker can send what comes in at a door back to that door.
-# OrbStack before 2.3 does so at times (https://github.com/orbstack/orbstack/issues/2805): one request then goes round
-# until the Mac has no port left, and nothing reaches the journal any more, the hooks of agents included.
+# Keeps home network doors closed on a Mac whose Docker sends what comes in at a door back to it, as OrbStack before 2.3
+# does (https://github.com/orbstack/orbstack/issues/2805): a request then loops until the Mac has no port left.
 #   . scripts/lib/docker-doors.sh
 
 # How long a no holds before Docker is asked again.

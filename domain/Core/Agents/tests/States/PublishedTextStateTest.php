@@ -73,12 +73,39 @@ final class PublishedTextStateTest extends EngineTestCase
         $this->assertCount(1, iterator_to_array($state->toolRules(new ToolCaller()), false));
     }
 
+    public function test_a_newer_text_is_read_once_and_gone_after_it_was_given(): void
+    {
+        $this->actor();
+        $agent = $this->terminalAgent();
+        $texts = self::publishedTexts();
+        $this->app->instance(PublishedTextReader::class, $texts);
+
+        $state = $this->app->make(StateBuilder::class)->build(PublishedTextState::class, [], $agent->actorId());
+        $call = HookCall::ofHookType(HookType::ToolRequested);
+
+        $state->onSessionStarted(HookCall::ofHookType(HookType::SessionStarted));
+        $texts->publish('Deploy only from the main branch.');
+        $state->onToolRequested($call);
+
+        [$rule] = iterator_to_array($state->toolRules(new ToolCaller()), false);
+        $state->onToolRequested($call);
+        iterator_to_array($state->toolRules(new ToolCaller()), false);
+
+        $this->assertSame(1, $texts->pinnedReads);
+
+        $state->releaseTexts([$rule->key->get()]);
+
+        $this->assertSame([], iterator_to_array($state->toolRules(new ToolCaller()), false));
+    }
+
     /**
      * Published texts of which a newer version can be put in use.
      */
     private static function publishedTexts(): PublishedTextReader
     {
         return new class () implements PublishedTextReader {
+            public int $pinnedReads = 0;
+
             private string $text = 'Test before you commit.';
 
             public function publish(string $text): void
@@ -95,6 +122,8 @@ final class PublishedTextStateTest extends EngineTestCase
             #[Override]
             public function pinnedTextOf(string $actorId): Option
             {
+                $this->pinnedReads++;
+
                 return new Some($this->text);
             }
 

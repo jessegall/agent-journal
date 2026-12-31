@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ArtifactHeadData, ArtifactLineData, SystemHeadData, SystemListingData } from "@generated/types/artifacts";
+import ArtifactHeader from "../../components/ArtifactHeader.vue";
 import SystemComponents from "../../components/system/SystemComponents.vue";
 import SystemShell from "../../components/system/SystemShell.vue";
 
@@ -22,7 +23,8 @@ defineOptions({
 </script>
 
 <template>
-    <SystemShell :head="head" :line="line" :system-head="systemHead">
+    <SystemShell :system-head="systemHead">
+        <template #header><ArtifactHeader :head="head" :line="line" open="screens" /></template>
         <SystemComponents :listing="listing" />
     </SystemShell>
 </template>

@@ -11,6 +11,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Exceptions\RecordMissing;
+use App\Engine\Records\Exceptions\RecordReferenceMalformed;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Auth\Access;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -40,6 +41,10 @@ final readonly class ToolFailureResponder
             $failure instanceof ModelNotFoundException,
             $failure instanceof AuthorizationException => $this->missingResponseOf($tool, $failure),
             $failure instanceof DomainRefusal => $this->refusalOf($tool, $failure),
+            $failure instanceof RecordReferenceMalformed => $this->errorOf(
+                $tool,
+                __('core.mcp.malformed_record', ['text' => $failure->text]),
+            ),
             $failure instanceof ValidationException => $this->errorOf($tool, ValidationMessages::from($failure)),
             self::isMetByAnother($failure) => $this->reportedErrorOf($tool, $failure, __('core.mcp.met_by_another')),
             default => $this->reportedErrorOf($tool, $failure, __('core.mcp.failed')),

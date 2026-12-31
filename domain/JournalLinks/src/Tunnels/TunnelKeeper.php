@@ -18,8 +18,10 @@ use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
+use Domain\JournalLinks\Jobs\CheckPublicAddress;
 use Domain\JournalLinks\Listeners\WriteMachineTunnel;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
 use Psr\Log\LoggerInterface;
 
@@ -33,6 +35,16 @@ final class TunnelKeeper implements BackgroundWork
      * After how many seconds a tunnel that stopped for a lasting reason is tried again.
      */
     private const int SECONDS_BEFORE_NEXT = 60;
+
+    /**
+     * How long a check of the public address is given before another is asked for.
+     */
+    private const int SECONDS_BETWEEN_CHECKS = 30;
+
+    /**
+     * Until when a check of the address that was asked for is waited on.
+     */
+    private CarbonImmutable $checkedUntil;
 
     /**
      * The program that runs now.
@@ -60,11 +72,13 @@ final class TunnelKeeper implements BackgroundWork
         private readonly TunnelFinder $services,
         private readonly CommandBus $commands,
         private readonly WriteMachineTunnel $switch,
+        private readonly Dispatcher $jobs,
         private readonly LoggerInterface $log,
     ) {
         $this->running = new None();
         $this->failed = new None();
         $this->restsUntil = CarbonImmutable::now();
+        $this->checkedUntil = CarbonImmutable::now();
     }
 
     /**
@@ -149,6 +163,7 @@ final class TunnelKeeper implements BackgroundWork
 
         if ($tunnel->state->isNot(TunnelStatus::Starting)) {
             $this->record($tunnel, TunnelStatus::Starting);
+
             $this->carryFailures($tunnel->refresh());
         }
 
@@ -167,6 +182,7 @@ final class TunnelKeeper implements BackgroundWork
     private function follow(RunningTunnel $running, JournalTunnel $tunnel): void
     {
         $reading = $running->reading();
+
         if ($this->isOver($running, $reading)) {
             $this->close();
 
@@ -182,6 +198,24 @@ final class TunnelKeeper implements BackgroundWork
         if ($tunnel->isOpen() && $tunnel->isSightingDue()) {
             $this->commands->dispatch(new NoteTunnelSeenCommand($tunnel->id));
         }
+
+        $this->checkAddress($tunnel);
+    }
+
+    /**
+     * Has a worker open the public address of an open tunnel when that is due, as the request may wait.
+     */
+    private function checkAddress(JournalTunnel $tunnel): void
+    {
+        $tunnel->refresh();
+
+        if (! $tunnel->isOpen() || ! $tunnel->isReachDue() || $this->checkedUntil->isFuture()) {
+            return;
+        }
+
+        $this->checkedUntil = CarbonImmutable::now()->addSeconds(self::SECONDS_BETWEEN_CHECKS);
+
+        $this->jobs->dispatch(new CheckPublicAddress($tunnel->id));
     }
 
     /**

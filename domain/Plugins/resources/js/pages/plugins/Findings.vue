@@ -109,7 +109,7 @@ function go(id: string | null): void {
 }
 
 function filterByName(name: string): void {
-    router.visit(findingsHref(props.list, { ...filter.value, name }, { at: open.value?.id }), {
+    router.visit(findingsHref(props.list, { ...filter.value, name: name || null }, { at: open.value?.id }), {
         preserveState: true,
         replace: true,
         only: ["list"],

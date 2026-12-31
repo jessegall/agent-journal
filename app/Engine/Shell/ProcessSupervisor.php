@@ -19,6 +19,7 @@ use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\RecordSilentProcess\RecordSilentProcessCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
@@ -26,6 +27,7 @@ use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopIdleProcessData;
+use App\Engine\Shell\Enums\ProcessorUse;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -103,6 +105,16 @@ final readonly class ProcessSupervisor
      * The seconds the driver has to report the end of a command after its last segment stopped.
      */
     private const int REPORT_SECONDS = 60;
+
+    /**
+     * The seconds without output after which a test or build that works is noted.
+     */
+    private const int SILENT_SECONDS = 60;
+
+    /**
+     * The same for one whose work runs on another machine.
+     */
+    private const int SILENT_ELSEWHERE_SECONDS = 120;
 
     public function __construct(
         private CommandBus $commands,
@@ -200,6 +212,10 @@ final readonly class ProcessSupervisor
             return;
         }
 
+        if ($this->isSilentlyWorking($process)) {
+            $this->commands->dispatch(new RecordSilentProcessCommand($process->id));
+        }
+
         foreach ($this->nextStepFor($process) as $command) {
             try {
                 $this->commands->dispatch($command);
@@ -207,6 +223,41 @@ final readonly class ProcessSupervisor
                 return;
             }
         }
+    }
+
+    /**
+     * Whether a running test or build works without printing: for a minute while it uses the processor, or, as the
+     * processor of another machine is not seen, for two minutes on one that does its work there.
+     */
+    private function isSilentlyWorking(Process $process): bool
+    {
+        $isLeftAlone = ! $process->type->isHeavy() || $process->wasSilent() || $process->isWaiting()
+            || $process->isMovedByDriver() || $process->isJournalWork();
+
+        $seconds = $process->is_external ? self::SILENT_ELSEWHERE_SECONDS : self::SILENT_SECONDS;
+
+        if ($isLeftAlone || ! $process->review()->hasRunFor(intdiv($seconds, 60))) {
+            return false;
+        }
+
+        $latest = now()->subSeconds($seconds)->getTimestamp();
+
+        $hasPrinted = $this->machines->at($process->location())
+            ->lastPrintedAt()
+            ->filter(static fn (int $at): bool => $at > $latest)
+            ->isDefined();
+
+        return ! $hasPrinted && ($process->is_external || $this->usesProcessor($process));
+    }
+
+    /**
+     * Whether the process is seen to use the processor.
+     */
+    private function usesProcessor(Process $process): bool
+    {
+        $segments = $this->segments->segmentsOfCall($process->tool_call_id);
+
+        return $this->times->useOf($process->machineActorId(), $segments->ids()) === ProcessorUse::Working;
     }
 
     /**
@@ -219,7 +270,8 @@ final readonly class ProcessSupervisor
             return false;
         }
 
-        $signal = $this->machines->at($process->location())->output()->flatMap($this->progress->waitIn(...));
+        $machine = $this->machines->at($process->location());
+        $signal = $machine->output()->flatMap($this->progress->waitIn(...));
 
         foreach ($signal as $isWaiting) {
             return $this->waits->record($process, $isWaiting);
@@ -338,10 +390,8 @@ final readonly class ProcessSupervisor
     }
 
     /**
-     * What the time the process runs requires: more time when the agent replied, the stop when it showed no sign of
-     * life for too long, and another review after every few minutes. One that is seen to do nothing gets a few minutes;
-     * one that waits on purpose, or says it waits
-     * now, is reviewed only as often as a review may wait for a reply.
+     * What the time the process runs requires: more time after a reply, a stop after too long without a sign of life,
+     * or another review. One that waits, on purpose or by its own word, is reviewed only as often as a reply may take.
      *
      * @param  Process  $process
      * @return Option<Command<mixed>>

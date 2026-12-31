@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Contracts;
 
 use App\Engine\Bus\Command;
+use App\Engine\Dispatching\JournalWorker;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\DomainModel;
 use App\Engine\States\ActorState;
@@ -64,6 +65,13 @@ interface Journal
      * @return ClassSelection<object>
      */
     public function pages(): ClassSelection;
+
+    /**
+     * The dispatchers the engine signals when work waits.
+     *
+     * @return ClassSelection<JournalWorker>
+     */
+    public function dispatchers(): ClassSelection;
 
     /**
      * All of these classes, for a read that may mean any of them.

@@ -73,9 +73,9 @@ const chosenDetail = computed(() =>
 const buttonNote = computed(() => {
     if (props.name) return undefined;
 
-    const beside = chosenDetail.value
-        ? [modelLabel.value, effortLabel.value]
-        : [effortLabel.value, isAccountNamed.value ? account.value?.label : undefined];
+    let beside = [effortLabel.value, isAccountNamed.value ? account.value?.label : undefined];
+
+    if (chosenDetail.value) beside = [modelLabel.value, effortLabel.value];
 
     return beside.filter(Boolean).join(" · ") || undefined;
 });

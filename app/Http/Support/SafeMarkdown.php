@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\OutlineEntryData;
@@ -216,8 +217,9 @@ final class SafeMarkdown
     {
         if ($node instanceof FencedCode) {
             $language = Option::fromArraysValue($node->getInfoWords(), 0)->map(strtolower(...));
+            $firstLine = self::firstLineOf($node);
 
-            return new MarkdownBlock(code: new Some($node->getLiteral()), language: $language);
+            return new MarkdownBlock(code: new Some($node->getLiteral()), language: $language, firstLine: $firstLine);
         }
 
         if ($node instanceof IndentedCode) {
@@ -225,6 +227,23 @@ final class SafeMarkdown
         }
 
         return new MarkdownBlock(new Some((string) $renderer->renderNodes([$node])));
+    }
+
+    /**
+     * The first line of the file a code block says it holds, as in `ts lines=30-35`.
+     *
+     * @param  FencedCode  $node
+     * @return Option<int>
+     */
+    private static function firstLineOf(FencedCode $node): Option
+    {
+        foreach (array_slice($node->getInfoWords(), 1) as $word) {
+            if (preg_match('/^lines=(\d{1,7})(?:-\d{1,7})?$/', $word, $found) === 1) {
+                return new Some((int) $found[1]);
+            }
+        }
+
+        return new None();
     }
 
     /**

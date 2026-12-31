@@ -55,6 +55,7 @@ final class HostConfigData extends JournalData
      * @param  list<string>  $extraHosts  each as name:address
      * @param  list<MountConfigData>  $mounts
      * @param  int|Optional  $nanoCpus
+     * @param  int|Optional  $cpuShares
      * @param  int|Optional  $memoryBytes
      * @param  string|Optional  $networkMode
      * @param  array{Type: string, Config: array<string, string>}|Optional  $logConfig
@@ -80,6 +81,8 @@ final class HostConfigData extends JournalData
         public readonly int|Optional $nanoCpus,
         #[MapOutputName('Memory')]
         public readonly int|Optional $memoryBytes,
+        #[MapOutputName('CpuShares')]
+        public readonly int|Optional $cpuShares = new Optional(),
         #[MapOutputName('NetworkMode')]
         public readonly string|Optional $networkMode = new Optional(),
         #[MapOutputName('LogConfig')]
@@ -163,10 +166,16 @@ final class HostConfigData extends JournalData
             return [];
         }
 
-        return [
+        $limits = [
             'nanoCpus' => $start->limit->get()->nanoCpus,
             'memoryBytes' => $start->limit->get()->memoryBytes,
         ];
+
+        foreach ($start->limit->get()->cpuShares as $shares) {
+            $limits['cpuShares'] = $shares;
+        }
+
+        return $limits;
     }
 
     /**

@@ -75,11 +75,11 @@ final class BuildPart extends JournalDto
                 preg_match_all('/--package[ =]([\w-]+)/', $command, $packages);
 
                 // The build writes a header again when it goes back to a step, which keeps what it compiled.
-                $isKnown = isset($seen[$id]) && $seen[$id]->command === $command;
-
-                $step = $isKnown
-                    ? $seen[$id]
-                    : new ImageBuildStep($stage, (int) $number, (int) $count, $command, $packages[1]);
+                if (isset($seen[$id]) && $seen[$id]->command === $command) {
+                    $step = $seen[$id];
+                } else {
+                    $step = new ImageBuildStep($stage, (int) $number, (int) $count, $command, $packages[1]);
+                }
 
                 unset($running[$id]);
 

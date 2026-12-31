@@ -12,9 +12,11 @@ use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatMessageEntryData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\MessageDeliveryData;
+use Domain\Chat\Data\WrittenPlaceData;
 use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Entries\EntryRecordList;
 use Domain\Chat\Enums\MessageDelivery;
+use Domain\Chat\Support\WrittenPlaceReader;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -37,6 +39,7 @@ final readonly class MessageEntryFactory
         private array $shownTexts,
         private bool $isAgentAway,
         private array $missedIds,
+        private WrittenPlaceReader $writtenPlaces,
     ) {}
 
     /**
@@ -44,7 +47,8 @@ final readonly class MessageEntryFactory
      */
     public function entryOf(MessageContract $message): ChatMessageEntryData
     {
-        $shownText = $this->shownTexts[$message->id];
+        $places = $this->writtenPlaces->placesIn($message->body);
+        $shownText = self::withLinks($this->shownTexts[$message->id], $places);
 
         return ChatMessageEntryData::from([
             'id' => $message->id,
@@ -67,7 +71,25 @@ final readonly class MessageEntryFactory
             'isNarration' => $message->isNarration,
             'isMissed' => in_array($message->id, $this->missedIds, true),
             'writtenFor' => $message->writtenForActorId->map($this->authors->authorOf(...)),
+            'places' => $places,
         ]);
+    }
+
+    /**
+     * The text with each line that names a place made a link to it.
+     *
+     * @param  string  $text
+     * @param  list<WrittenPlaceData>  $places
+     * @return string
+     */
+    private static function withLinks(string $text, array $places): string
+    {
+        foreach ($places as $place) {
+            $label = addcslashes($place->label, '\\[]*_`<>');
+            $text = str_replace($place->line, "[{$label}]({$place->href})", $text);
+        }
+
+        return $text;
     }
 
     /**

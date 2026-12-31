@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
+use App\Engine\Domains\ExtensionNameReader;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -38,6 +39,8 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * @param  bool  $isArchived
      * @param  int  $labelRevision
      * @param  Option<Carbon>  $namingUntil
+     * @param  Option<string>  $madeByExtension
+     * @param  bool  $isUnlisted
      * @param  Option<int>  $unreadCount
      * @param  Option<Collection<int, AwaitedReaderResource>>  $awaitedReaders
      * @param  Option<Collection<int, InboxMemberResource>>  $members
@@ -56,6 +59,8 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly bool $isArchived,
         public readonly int $labelRevision,
         public readonly Option $namingUntil,
+        public readonly Option $madeByExtension,
+        public readonly bool $isUnlisted,
         public readonly Option $unreadCount,
         #[RelatedResourceOf(AwaitedReader::class)]
         public readonly Option $awaitedReaders,
@@ -71,6 +76,22 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
         public readonly Option $uploads,
         public readonly Option $lastWrittenAt,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isListed(): bool
+    {
+        if (! $this->isUnlisted) {
+            return true;
+        }
+
+        $running = app(ExtensionNameReader::class)->running();
+
+        return $this->madeByExtension->filter(in_array(?, $running, true))
+            ->isEmpty();
+    }
 
     /**
      * {@inheritDoc}

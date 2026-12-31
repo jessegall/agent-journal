@@ -13,10 +13,6 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class SystemComponentRequest extends SystemRequest
 {
-    /**
-     * @param  SystemComponentReader  $components
-     * @return bool
-     */
     public function authorize(SystemComponentReader $components): bool
     {
         abort_unless($components->has($this->record(), $this->component()), 404);

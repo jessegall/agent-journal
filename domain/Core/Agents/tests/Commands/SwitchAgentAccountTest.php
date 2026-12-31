@@ -4,22 +4,29 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
+use Domain\Core\Agents\Events\AgentAccountChosen;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Tests\Support\OpensTerminalAgents;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -32,6 +39,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(SwitchAgentAccountCommand::class)]
 final class SwitchAgentAccountTest extends EngineTestCase
 {
+    use OpensTerminalAgents;
     use RecordsNativeChildren;
     use SeedsInbox;
 
@@ -82,6 +90,56 @@ final class SwitchAgentAccountTest extends EngineTestCase
         ]);
     }
 
+    public function test_an_agent_whose_program_is_open_keeps_its_account_until_that_starts_again(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentInTerminal();
+
+        $this->recordEvents();
+
+        $accountId = $this->chosenAccountFor($agent);
+        $kept = Agent::query()->findOrFail($agent->id);
+
+        $this->assertSame([$agent->accountId, 'haiku'], [$kept->account_id, $kept->model->key()]);
+        $this->assertSame($accountId, $kept->next_choice->get()->accountId);
+        $this->assertRaised(AgentAccountChosen::class);
+        $this->assertNotRaised(AgentSwitched::class);
+    }
+
+    public function test_an_agent_of_a_closed_terminal_that_works_changes_at_once(): void
+    {
+        $agent = $this->terminalAgent();
+        $tokenHash = DriverRun::hashOf('relay-token');
+        $type = DriverRunType::Terminal;
+
+        $this->dispatch(new CreateDriverRunCommand($agent->actorId, 'chat', $tokenHash, RelayDriver::class, $type));
+
+        $accountId = $this->chosenAccountFor($agent);
+        $changed = Agent::query()->findOrFail($agent->id);
+
+        $this->assertSame($accountId, $changed->account_id);
+        $this->assertTrue($changed->next_choice->isEmpty());
+    }
+
+    public function test_choosing_the_account_it_works_on_undoes_the_choice(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentInTerminal();
+
+        $this->chosenAccountFor($agent);
+
+        $own = SwitchAgentAccountData::new('haiku', 'low');
+
+        $this->dispatch(new SwitchAgentAccountCommand($agent->id, $agent->accountId, $own));
+
+        $kept = Agent::query()->findOrFail($agent->id);
+
+        $this->assertSame($agent->accountId, $kept->account_id);
+        $this->assertTrue($kept->next_choice->isEmpty());
+    }
+
     public function test_an_agent_in_a_terminal_is_refused_an_account_it_cannot_work_on_there(): void
     {
         $this->actor();
@@ -122,6 +180,39 @@ final class SwitchAgentAccountTest extends EngineTestCase
             'account_id' => $accountId,
             'driver' => AppServerDriver::key(),
         ]);
+    }
+
+    public function test_only_a_choice_a_user_makes_is_kept_as_made_by_hand(): void
+    {
+        $this->actor();
+
+        $moved = $this->claudeAgent();
+        $picked = $this->claudeAgent();
+        $waiting = $this->agentInTerminal();
+        $automatic = SwitchAgentAccountData::new('gpt-6-luna', 'low', isAutomatic: true);
+
+        $this->dispatch(new SwitchAgentAccountCommand($moved->id, $this->codexAccount('Spare'), $automatic));
+        $this->dispatch(new SwitchAgentAccountCommand($picked->id, $this->codexAccount('Work'), self::luna()));
+        $this->chosenAccountFor($waiting);
+
+        $this->assertFalse(Agent::query()->findOrFail($moved->id)->is_choice_by_hand);
+        $this->assertTrue(Agent::query()->findOrFail($picked->id)->is_choice_by_hand);
+        $this->assertTrue(Agent::query()->findOrFail($waiting->id)->is_choice_by_hand);
+    }
+
+    public function test_picking_the_choice_it_has_is_kept_as_made_by_hand_and_switches_nothing(): void
+    {
+        $this->actor();
+
+        $agent = $this->claudeAgent();
+        $same = SwitchAgentAccountData::new($agent->model->key(), $agent->effort->key());
+
+        $this->recordEvents();
+
+        $this->dispatch(new SwitchAgentAccountCommand($agent->id, $agent->accountId, $same));
+
+        $this->assertTrue(Agent::query()->findOrFail($agent->id)->is_choice_by_hand);
+        $this->assertNotRaised(AgentSwitched::class);
     }
 
     public function test_the_form_of_the_agent_names_the_account(): void

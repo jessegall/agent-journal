@@ -10,8 +10,10 @@ use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
+use App\Engine\Records\RecordReference;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
@@ -26,6 +28,7 @@ use App\Engine\Sessions\Enums\StoppedWork;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
+use App\Engine\Shell\Events\ProcessRanSilently;
 use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\States\ActorState;
@@ -46,6 +49,7 @@ use App\Engine\Triggers\Events\WordsShown;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\AgentCommand;
+use Domain\Core\Agents\Commands\ConfirmAccount\ConfirmAccountCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
@@ -68,11 +72,17 @@ use Domain\Core\Agents\Events\AgentWorkArrived;
 use Domain\Core\Agents\Events\ChildCopyFellBehind;
 use Domain\Core\Agents\Events\HealthAlertNoticed;
 use Domain\Core\Agents\Events\RecordReplyUnwritten;
+use Domain\Core\Agents\Events\RestartStillHeld;
 use Domain\Core\Agents\Events\SlowQueriesSummed;
 use Domain\Core\Agents\Events\WorkProgressReported;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Commands\GoOnAfterStop\GoOnAfterStopCommand;
+use Domain\Core\Agents\Events\AgentGivenUp;
+use Domain\Core\Agents\Events\AgentGoesOnAfterStop;
+use Domain\Core\Agents\Events\AgentRestarted;
+use Domain\Core\Agents\Events\AgentStoppedWithAnother;
 use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Models\Agent;
@@ -82,6 +92,7 @@ use Domain\Core\Agents\Support\ContextSizeReader;
 use Domain\Core\Agents\Support\CopyLagPrompt;
 use Domain\Core\Agents\Support\LongProcessNoticeReader;
 use Domain\Core\Agents\Support\ManifestCommandReader;
+use Domain\Core\Agents\Support\OutputStreamingPrompt;
 use Domain\Core\Agents\Support\ProcessEndPrompt;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
 use Domain\Core\Agents\Support\SharedRecordLine;
@@ -106,11 +117,26 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     use HasNoToolRules;
 
     /**
+     * How many stopped processes the line that wakes an agent names.
+     */
+    private const int NAMED_PROCESSES_LIMIT = 5;
+
+    /**
      * The agent whose message started the running turn and when; none for a turn anything else started.
      *
      * @var Option<array{actorId: string, since: string}>
      */
     public Option $asked;
+
+    /**
+     * Whether the agent stopped with another and has not gone on.
+     */
+    public bool $isStoppedWithAnother = false;
+
+    /**
+     * Whether others stopped with the agent and have not gone on.
+     */
+    public bool $hasStoppedWithIt = false;
 
     public function __construct(
         private readonly StateBuilder $states,
@@ -183,7 +209,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Has an agent that comes back from another driver read its overview, which holds what it missed.
+     * Has an agent that takes up its session after messages came while it ran on another program read its overview,
+     * which holds them.
      *
      * @param  HookCall  $call
      * @return list<ActorState|StartLine>
@@ -193,8 +220,11 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     {
         $actor = $this->actors->actorOf($this->actorId);
 
-        if ($this->inbox->id()->flatMap($this->takeover->textFor($actor, ?))->isDefined()) {
-            return $this->readingOfOverview();
+        foreach ($this->inbox->id()->flatMap($this->takeover->countFor($actor, ?)) as $missed) {
+            return [
+                new StartLine($this->overviewLines->lineForReturn($this->actorId, $missed)),
+                $this->states->build(ReadOverviewState::class, ['isBack' => true], $this->actorId),
+            ];
         }
 
         return [];
@@ -233,6 +263,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         $messageIds = MessageTextWriter::messageIdsIn((string) $call->promptText());
 
         return [
+            ...$this->goingOn(),
             ...$this->settingsChangeOf($call),
             ...$this->branchChangeOf($call),
             ...$this->lagChangeOf($call),
@@ -258,14 +289,14 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * the state that follows those.
      *
      * @param  HookCall  $call
-     * @return list<RecordAgentBranchCommand|StartWithHook>
+     * @return list<ConfirmAccountCommand|RecordAgentBranchCommand|StartWithHook>
      */
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
         $this->shownTexts->dropReplaced($call);
 
-        return [...$this->branchChangeOf($call), ...$this->loadedToolsOf($call)];
+        return [...$this->branchChangeOf($call), ...$this->loadedToolsOf($call), ...$this->confirmedAccount()];
     }
 
     // ----------[ Events ]----------
@@ -391,6 +422,27 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         if (in_array($this->actorId, $event->actorIds, true)) {
             yield new WakeLine('slow-query', trans_choice('agents.prompts.slow_query_summary', $event->count));
         }
+    }
+
+    /**
+     * Notifies the agent that one it started still waits to restart, and starts it when it does nothing.
+     *
+     * @param  RestartStillHeld  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('parentActorId')]
+    public function onRestartStillHeld(RestartStillHeld $event): Generator
+    {
+        if ($event->parentActorId !== $this->actorId) {
+            return;
+        }
+
+        $processes = array_map(self::processPromptOf(...), $event->processes);
+
+        yield new WakeLine("restart-held:{$event->actorId}", __('agents.prompts.restart_held', [
+            'name' => $event->name,
+            'processes' => implode(', ', $processes),
+        ]));
     }
 
     /**
@@ -580,6 +632,88 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
+     * Keeps that a stop took the agent along, or took others along with it.
+     *
+     * @param  AgentStoppedWithAnother  $event
+     * @return list<never>
+     */
+    #[ForActor('actorIds')]
+    public function onAgentStoppedWithAnother(AgentStoppedWithAnother $event): array
+    {
+        $this->isStoppedWithAnother = $this->isStoppedWithAnother || $event->actorId === $this->actorId;
+        $this->hasStoppedWithIt = $this->hasStoppedWithIt || $event->stopperActorId === $this->actorId;
+
+        return [];
+    }
+
+    /**
+     * Notifies the agent that was stopped with another that it may go on, and starts it when it does nothing.
+     *
+     * @param  AgentGoesOnAfterStop  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('actorId')]
+    public function onAgentGoesOnAfterStop(AgentGoesOnAfterStop $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        $text = __('agents.prompts.go_on_after_stop');
+
+        if ($event->endedProcessNames !== []) {
+            $names = implode(', ', array_slice($event->endedProcessNames, 0, self::NAMED_PROCESSES_LIMIT));
+            $text .= ' '.__('agents.prompts.processes_stopped_along', ['names' => $names]);
+        }
+
+        yield new WakeLine("go-on-after-stop:{$event->agentId}", $text);
+    }
+
+    /**
+     * Notifies an agent that dropped out that its turn was cut off and what to go on with, which starts it again.
+     *
+     * @param  AgentRestarted  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('actorId')]
+    public function onAgentRestarted(AgentRestarted $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        $text = __('agents.prompts.dropped_out').' '.$event->words;
+
+        yield new WakeLine("restart:{$event->runId}", $text);
+    }
+
+    /**
+     * Notifies the agent above one that did not come back what nobody took over.
+     *
+     * @param  AgentGivenUp  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('toldActorIds')]
+    public function onAgentGivenUp(AgentGivenUp $event): Generator
+    {
+        if (! in_array($this->actorId, $event->toldActorIds, true)) {
+            return;
+        }
+
+        $names = $this->names->namesOf([$event->actorId]);
+        $work = implode(', ', array_map(static fn (RecordReference $record): string => $record->toText(), $event->records));
+
+        $name = $names[$event->actorId] ?? $event->actorId;
+
+        $text = __('agents.prompts.given_up', [
+            'name' => $name,
+            'work' => $work,
+        ]);
+
+        yield new WakeLine("given-up:{$event->actorId}", $text);
+    }
+
+    /**
      * Puts a waiting state on the stack when the actor says it waits for one of its background processes.
      *
      * @param  AgentWaitStarted  $event
@@ -659,6 +793,25 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
+     * Notifies the agent once how to let the output of a test or build that shows nothing stream.
+     *
+     * @param  ProcessRanSilently  $event
+     * @return Generator<mixed, DeliverNotice>
+     */
+    #[ForActor('actorId')]
+    public function onProcessRanSilently(ProcessRanSilently $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        yield from $this->noticesIn($event->subject, __('agents.prompts.process_silent', [
+            'process' => $event->number->getOrElse($event->processId),
+            'hint' => OutputStreamingPrompt::promptHintOf($event->command),
+        ]));
+    }
+
+    /**
      * Notifies the agent that a command of it still runs after its end was requested.
      *
      * @param  ProcessStopFailed  $event
@@ -696,6 +849,34 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The command that has the agent, and those that stopped with it, go on; none when no stop is noted.
+     *
+     * @return list<GoOnAfterStopCommand>
+     */
+    private function goingOn(): array
+    {
+        if (! $this->isStoppedWithAnother && ! $this->hasStoppedWithIt) {
+            return [];
+        }
+
+        $this->isStoppedWithAnother = false;
+        $this->hasStoppedWithIt = false;
+
+        return [new GoOnAfterStopCommand($this->actorId)];
+    }
+
+    /**
+     * The process as a notice names it.
+     */
+    private static function processPromptOf(HoldingProcessData $process): string
+    {
+        return __('agents.prompts.restart_held.process', [
+            'process' => $process->reference,
+            'name' => $process->name,
+        ]);
+    }
 
     /**
      * Whether a turn is to take the notice up: one that starts the agent, or any for an agent in a place of its own,
@@ -981,6 +1162,19 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
+     * The command that keeps the agent on a new account, as only one that answered has it use a tool.
+     *
+     * @return list<ConfirmAccountCommand>
+     */
+    private function confirmedAccount(): array
+    {
+        return $this->agents->agentOf($this->actorId)
+            ->filter(static fn (Agent $agent): bool => $agent->previous_choice->isDefined())
+            ->map(static fn (Agent $agent): array => [new ConfirmAccountCommand($agent->id)])
+            ->getOrElse([]);
+    }
+
+    /**
      * The change to the Git branch the agent works on, when it is another one than the journal has.
      *
      * @param  HookCall  $call
@@ -1088,8 +1282,11 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     /**
      * The command that records the choice the agent used, as shown in the chat.
      */
-    private static function recordOfChoice(Agent $agent, UsedChoiceData $choice, string $inboxId): RecordUsedChoiceCommand
-    {
+    private static function recordOfChoice(
+        Agent $agent,
+        UsedChoiceData $choice,
+        string $inboxId,
+    ): RecordUsedChoiceCommand {
         return new RecordUsedChoiceCommand($agent->id, $choice, $inboxId);
     }
 }

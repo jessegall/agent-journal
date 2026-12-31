@@ -16,6 +16,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\Log;
 use Override;
 use SensitiveParameter;
 use Throwable;
@@ -106,7 +107,13 @@ final readonly class ConnectionService implements FolderConnections
     #[Override]
     public function expectFolder(string $folderId, #[SensitiveParameter] string $key): bool
     {
-        return $this->request()->put("/folders/{$folderId}", ['key' => hash('sha256', $key)])->successful();
+        try {
+            return $this->request()->put("/folders/{$folderId}", ['key' => hash('sha256', $key)])->successful();
+        } catch (ConnectionException $failure) {
+            $this->warnUnreachable($failure);
+
+            return false;
+        }
     }
 
     /**
@@ -115,13 +122,27 @@ final readonly class ConnectionService implements FolderConnections
     #[Override]
     public function askFolder(string $folderId, array $question): Option
     {
-        $response = $this->request()->post("/folders/{$folderId}/ask", $question);
+        try {
+            $response = $this->request()->post("/folders/{$folderId}/ask", $question);
+        } catch (ConnectionException $failure) {
+            $this->warnUnreachable($failure);
+
+            return new None();
+        }
 
         if ($response->status() === self::NOT_CONNECTED) {
             return new None();
         }
 
         return new Some($response->throw()->body());
+    }
+
+    /**
+     * Writes a warning that the service did not answer.
+     */
+    private function warnUnreachable(ConnectionException $failure): void
+    {
+        Log::warning('The connection service did not answer.', ['detail' => $failure->getMessage()]);
     }
 
     /**

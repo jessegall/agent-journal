@@ -1,8 +1,17 @@
 # The seconds an agent that started for waiting work stays for more: longer than the journal takes to offer a line again.
 IDLE_SECONDS=${JOURNAL_IDLE_SECONDS:-90}
 
-# The seconds the program of a turn that is over gets to close by itself while a line waits.
+# The seconds the program of a turn that is over gets to close by itself, or to be given it, while a line waits.
 TURN_END_SECONDS=${JOURNAL_TURN_END_SECONDS:-8}
+
+# The seconds a program that takes messages keeps its input open after a turn that left something running.
+OPEN_SECONDS=${JOURNAL_OPEN_SECONDS:-600}
+
+# Runs a program behind a plain pipe, as Claude on a Mac never sees the end of a named one. The feeder names itself first
+# and is ended with the program. A stop is waited out until the program ended, and only the program writes errors.
+PLAIN_PIPE='trap : TERM; exec 9>&2 2> /dev/null
+    sh -c '\''printf "%s\n" "$$"; cat; exec tail -f /dev/null < /dev/null > /dev/null'\'' 3<&- 9>&- |
+    { trap : TERM; read -r feeder; "$@" 2>&9 9>&-; status=$?; kill "$feeder"; exit "$status"; }'
 
 # Runs the driver of a child agent on the user's machine without a window: one turn for each line the waiter hands
 # over, as it hands a line to a terminal's display, all on one session.
@@ -12,7 +21,9 @@ TURN_END_SECONDS=${JOURNAL_TURN_END_SECONDS:-8}
 # was claimed but whose start is not known, as after a crash, is neither started again nor told to have started.
 start_waiting_subagents() {
     local driver values session started
-    driver=$(print_parent_of "$(print_parent_of "$PPID")")
+    # The journal command around a terminal's driver stays when that starts again, so what runs below follows it.
+    driver=${JOURNAL_LAUNCHER_PID:-}
+    [ -n "$driver" ] || driver=$(print_parent_of "$(print_parent_of "$PPID")")
     started="$JOURNAL_SERVER_FOLDER/subagents-started"
     mkdir -p "$started"
     # This command signs a child in with a login the journal holds; an older one starts it on the user's own.
@@ -59,7 +70,7 @@ start_apart() (
     export JOURNAL_PARENT_PID
     unset JOURNAL_SEGMENT JOURNAL_COMMANDS_FOLDER
     unset JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_DISPLAY_FOLDER JOURNAL_SESSION_FILE JOURNAL_CONTEXT_USAGE_READER \
-        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER JOURNAL_CONTEXT_WINDOW JOURNAL_MACHINE_RUN
+        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER JOURNAL_CONTEXT_WINDOW JOURNAL_MACHINE_RUN JOURNAL_LAUNCHER_PID
     forget_driver_sessions
     shorten_subagents_log
     # A Mac has no setsid; its shell makes the process group itself.
@@ -87,8 +98,8 @@ start_subagent() {
     JOURNAL_HEADLESS=yes
     export JOURNAL_HEADLESS
     # Both stay in this shell: without the unset, a name the environment has would be exported again.
-    unset SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
-    SUBAGENT_LOGIN_KEY=$START_LOGIN_KEY
+    unset AGENT_LOGIN_KEY AGENT_LOGIN
+    AGENT_LOGIN_KEY=$START_LOGIN_KEY
     command -v "$driver" > /dev/null 2>&1 ||
         refuse_subagent "$values" "$(print_text launcher.program_missing driver "$START_DRIVER_LABEL")"
     branch=$START_BRANCH
@@ -110,8 +121,8 @@ start_machine_agent() {
     driver=$START_DRIVER
     JOURNAL_HEADLESS=yes
     export JOURNAL_HEADLESS
-    unset SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
-    SUBAGENT_LOGIN_KEY=$START_LOGIN_KEY
+    unset AGENT_LOGIN_KEY AGENT_LOGIN
+    AGENT_LOGIN_KEY=$START_LOGIN_KEY
     forget_driver_sessions
     SUBAGENT_DRIVER=$START_DRIVER_LABEL
     . "$JOURNAL_BUNDLE/lib/machine-process.sh"
@@ -197,11 +208,13 @@ refuse_subagent() {
     exit 1
 }
 
-# The turns of the child until its parent's driver ends, the journal ends its run, or a turn fails:
+# The turns of the child until the journal ends its run, a turn fails, or its parent's driver is gone and nothing is left:
 # run_headless <driver> <chat folder> <model> <effort> [the driver's flags...]
 run_headless() {
     local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure='' idle_until='' idle=''
     shift 4
+    # A driver that takes a message while it runs says in its wake file how its stream shows that a turn is over.
+    ! takes_messages || . "$JOURNAL_BUNDLE/lib/wake/$driver.sh"
     # Marks a run without a window, whose program a terminal that takes over looks for.
     : > "$config/headless"
     JOURNAL_DISPLAY_FOLDER="$config/display"
@@ -217,7 +230,8 @@ run_headless() {
         keep_waiter "$driver" "$config" "$$" > /dev/null 2>&1 &
         waiter=$!
     fi
-    while [ -z "$failure" ] && is_subagent_wanted "$config" && [ ! -e "$config/leaving" ]; do
+    while [ -z "$failure" ] && is_subagent_wanted "$config" && [ ! -e "$config/leaving" ] &&
+        ! is_left_idle "$config"; do
         # One that started for waiting work alone ends once no more work came for a while.
         if [ -n "${JOURNAL_ENDS_WHEN_IDLE:-}" ] && [ -z "$idle_until" ]; then
             idle_until=$(($(date +%s) + IDLE_SECONDS))
@@ -235,6 +249,8 @@ run_headless() {
             effort=${TURN_EFFORT:-$effort}
             if pull_turn_login; then
                 keep_turn_account "$config"
+                # What the program that starts now runs on, which a later message is held against.
+                HEADLESS_MODEL=$model HEADLESS_EFFORT=$effort
                 run_patient_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
                 session=$HEADLESS_SESSION
                 printf '%s\n' "$session" > "$config/session"
@@ -245,7 +261,7 @@ run_headless() {
             else
                 failure=$(read_login_refusal)
             fi
-            SUBAGENT_LOGIN=
+            AGENT_LOGIN=
             [ -z "$idle" ] || kill "$idle" 2> /dev/null
             idle_until=
         elif [ -n "$idle_until" ] && [ "$(date +%s)" -ge "$idle_until" ]; then
@@ -257,14 +273,14 @@ run_headless() {
     done
     [ -z "$idle" ] || kill "$idle" 2> /dev/null
     [ -z "$waiter" ] || kill "$waiter" 2> /dev/null
-    rm -f -- "$config/disconnected" "$wake"
+    rm -f -- "$config/disconnected" "$wake" "$JOURNAL_DISPLAY_FOLDER/input"
     HEADLESS_FAILURE=$failure
 }
 
-# Whether a process of the chat still runs or an agent it started still works: is_waited_on <chat folder>
+# Whether a process of the chat runs or waits its turn, or an agent it started still works: is_waited_on <chat folder>
 is_waited_on() {
     local file pid
-    for file in "$1"/processes/*.log.pid "$1"/subagents/*; do
+    for file in "$1"/processes/*.log.runner "$1"/processes/*.log.pid "$1"/subagents/*; do
         [ -f "$file" ] || continue
         { read -r pid < "$file"; } 2> /dev/null || continue
         ! kill -0 "$pid" 2> /dev/null || return 0
@@ -289,11 +305,21 @@ keep_waiter() {
     done
 }
 
-# Whether its parent's driver still runs and the journal still knows its run.
+# Whether the journal still knows its run. One on a connected machine also ends with the worker that runs it.
 is_subagent_wanted() {
     [ -d "$1" ] && [ ! -e "$1/disconnected" ] || return 1
-    [ -z "${JOURNAL_MACHINE_RUN:-}" ] || [ ! -e "$JOURNAL_MACHINE_RUN/stop" ] || return 1
-    [ -z "${JOURNAL_PARENT_PID:-}" ] || kill -0 "$JOURNAL_PARENT_PID" 2> /dev/null
+    [ -n "${JOURNAL_MACHINE_RUN:-}" ] || return 0
+    [ ! -e "$JOURNAL_MACHINE_RUN/stop" ] && ! is_parent_gone
+}
+
+is_parent_gone() {
+    [ -n "${JOURNAL_PARENT_PID:-}" ] && ! kill -0 "$JOURNAL_PARENT_PID" 2> /dev/null
+}
+
+# Whether the driver that started the child is gone and no turn, line or process of the child is left to keep:
+# is_left_idle <chat folder>
+is_left_idle() {
+    is_parent_gone && [ ! -f "$1/turn-group" ] && [ ! -s "$1/display/wake-line" ] && ! is_waited_on "$1"
 }
 
 # Waits until the journal answers, for ten minutes at most: a driver that finds it away as it starts, such as during an
@@ -307,21 +333,20 @@ await_journal() {
     done
 }
 
-# Keeps the login of the child's account for one turn in SUBAGENT_LOGIN, as the journal gives it; blank for the user's
+# Keeps the login of the child's account for one turn in AGENT_LOGIN, as the journal gives it; blank for the user's
 # own. It asks with the run's token and the key only this shell has, and writes neither down. Fails without a login.
 pull_turn_login() {
-    SUBAGENT_LOGIN=
-    [ -n "${SUBAGENT_LOGIN_KEY:-}" ] || return 0
-    SUBAGENT_LOGIN=$(printf 'data-urlencode = "key=%s"\n' "$SUBAGENT_LOGIN_KEY" |
+    AGENT_LOGIN=
+    [ -n "${AGENT_LOGIN_KEY:-}" ] || return 0
+    AGENT_LOGIN=$(printf 'data-urlencode = "key=%s"\n' "$AGENT_LOGIN_KEY" |
         send_signed_lines "$JOURNAL_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused \
         "$(head -n 1 "$JOURNAL_ORIGIN_FILE")/terminal/sessions/login") || return 1
-    [ -z "$SUBAGENT_LOGIN" ] || [ -n "$(print_login_value token)" ]
+    [ -z "$AGENT_LOGIN" ] || [ -n "$(print_login_value token)" ]
 }
 
-# Asks the journal what this turn runs on, which the user may have changed since the last one: the model and the effort in
-# TURN_MODEL and TURN_EFFORT with the models to go on with in START_OTHER_MODELS, and in JOURNAL_CONTEXT_WINDOW after how
-# many tokens it compacts, the size of its parent; blank when the driver chooses. The driver is started with that size and
-# its hooks name it to the journal. Without an answer the last ones stay: pull_turn_settings <chat folder>
+# Asks the journal what this turn runs on: TURN_MODEL, TURN_EFFORT, START_OTHER_MODELS and, as the tokens after which it
+# compacts, JOURNAL_CONTEXT_WINDOW, blank when the driver chooses. Without an answer the last ones stay:
+#   pull_turn_settings <chat folder>
 pull_turn_settings() {
     local window line end
     window=$(send_signed "$JOURNAL_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused \
@@ -345,7 +370,7 @@ CHOICE
 
 # One value of the login of this turn, or nothing: print_login_value <token|refusal>
 print_login_value() {
-    printf '%s' "${SUBAGENT_LOGIN:-}" | jq -r --arg name "$1" '.[$name] // ""' 2> /dev/null
+    printf '%s' "${AGENT_LOGIN:-}" | jq -r --arg name "$1" '.[$name] // ""' 2> /dev/null
 }
 
 # Why the child has no login to work with, in the words of the journal.
@@ -355,21 +380,44 @@ read_login_refusal() {
     printf '%s' "${refusal:-$(print_text launcher.login_unsent)}"
 }
 
-# One turn in a process group of its own, so a stop ends all it started; fails when the driver did, but not for a stop.
+# Whether the driver takes a message while its program runs, as one with a print_turn_message function does.
+takes_messages() {
+    command -v print_turn_message > /dev/null
+}
+
+# Makes the pipe the next program reads, open on 4 for that program and on 5 for the watch that writes to it, without
+# waiting for either side: open_turn_input <pipe> <file for errors>
+open_turn_input() {
+    rm -f -- "$1" && mkfifo "$1" 2> "$2" || return 1
+    exec 6<> "$1" 5> "$1" 4< "$1" 6>&-
+}
+
+# One program in a process group of its own, so a stop ends all it started; fails when the driver did, but not for a
+# stop. A driver that takes messages gets them on its input, one turn each; another gets one prompt.
 run_headless_turn() {
     local config=$1 turn status born
-    rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt" "$config/turn-stopped"
+    rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt" "$config/turn-stopped" "$config/turn-kept" "$config/turn-from"
     # A Mac has no setsid; its shell makes the group itself, which one on Linux does only in a terminal.
     command -v setsid > /dev/null 2>&1 || set -m
     : > "$config/turn.jsonl"
-    run_turn "$@" < "$config/prompt" > "$config/turn.jsonl" 2> "$config/turn.errors" 7>&- &
+    HEADLESS_INPUT=
+    if takes_messages; then
+        open_turn_input "$JOURNAL_DISPLAY_FOLDER/input" "$config/turn.errors" || { set +m; return 1; }
+        HEADLESS_INPUT=yes
+        run_turn "$@" <&4 > "$config/turn.jsonl" 2> "$config/turn.errors" 4<&- 5>&- 7>&- &
+    else
+        run_turn "$@" < "$config/prompt" > "$config/turn.jsonl" 2> "$config/turn.errors" 7>&- &
+    fi
     turn=$!
     HEADLESS_TURN=$turn
     set +m
     born=$(print_born "$turn")
     printf '%s %s\n' "$turn" "$born" > "$config/turn-group"
-    watch_headless_turn "$config" "$turn" "$$" > /dev/null 2>&1 &
+    HEADLESS_MARK=$turn-$born
+    watch_headless_turn "$config" "$turn" "$$" > /dev/null 2>&1 4<&- &
     HEADLESS_WATCH=$!
+    # The watch alone keeps the input, so the program sees its end once the watch ends.
+    [ -z "$HEADLESS_INPUT" ] || exec 4<&- 5>&-
     follow_provider "$config"
     wait "$turn" 2> /dev/null
     status=$?
@@ -380,12 +428,12 @@ run_headless_turn() {
     done
     HEADLESS_TURN=
     leave_provider
-    rm -f -- "$config/turn-group"
+    rm -f -- "$config/turn-group" "$config/turn-input"
     # The watch ends by itself, so a stop it is busy with is finished first.
     printf '\n' >&7
     wait "$HEADLESS_WATCH" 2> /dev/null
     HEADLESS_WATCH=
-    keep_turn_usage "$config" "$turn-$born"
+    keep_turn_usage "$config" "$HEADLESS_MARK"
     [ "$status" -eq 0 ] || [ -e "$config/turn-stopped" ] || ! is_subagent_wanted "$config"
 }
 
@@ -393,27 +441,44 @@ run_headless_turn() {
 # own login: keep_turn_account <chat folder>
 keep_turn_account() {
     local account=
-    [ -z "${SUBAGENT_LOGIN:-}" ] || account=$(print_login_value account)
+    [ -z "${AGENT_LOGIN:-}" ] || account=$(print_login_value account)
     printf '%s\n' "$account" > "$1/turn-account"
 }
 
-# Keeps what the stream of a turn that ended says of the account's use, until a request takes it along. The journal reads
-# the lines; here only its newest limit line and its end line are picked: keep_turn_usage <chat folder> <mark>
+# Keeps what the stream says of the account's use, until a request takes it along. The journal reads the lines; here each
+# end line is picked once, as one program may take several turns, with the newest limit line:
+#   keep_turn_usage <chat folder> <mark>
 keep_turn_usage() {
     [ -f "$1/turn.jsonl" ] || return 0
     # Claude may name the type of its end line anywhere in it.
     grep -E '^\{"(type":"(rate_limit_event|result|turn\.completed)"|([^t]|t[^y])[a-z_]*":.*"type":"result")' \
         "$1/turn.jsonl" | {
-        local line limit='' end=''
+        local line limit='' end='' number=0 kept=0
+        { read -r kept < "$1/turn-kept"; } 2> /dev/null || :
         while IFS= read -r line; do
             case $line in
                 '{"type":"rate_limit_event"'*) limit=$line ;;
-                *) end=$line ;;
+                *)
+                    [ -z "$end" ] || keep_usage_end "$1" "$2" "$number" "$kept" "$limit" "$end"
+                    end=$line
+                    number=$((number + 1))
+                    ;;
             esac
         done
         [ -n "$limit$end" ] || return 0
-        mkdir -p "$1/turn-usage" && print_usage_turn "$1" "$2" "$limit" "$end" > "$1/turn-usage/$2"
+        [ -n "$end" ] || number=1
+        keep_usage_end "$1" "$2" "$number" "$kept" "$limit" "$end"
+        [ -z "$end" ] || printf '%s\n' "$number" > "$1/turn-kept"
     }
+}
+
+# Keeps one end line of the program, under a mark of its own, unless it was kept before:
+#   keep_usage_end <chat folder> <mark> <number of the end line> <how many were kept> <limit line> <end line>
+keep_usage_end() {
+    local mark=$2
+    [ "$3" -gt "$4" ] || return 0
+    [ "$3" -eq 1 ] || mark=$2-$3
+    mkdir -p "$1/turn-usage" && print_usage_turn "$1" "$mark" "$5" "$6" > "$1/turn-usage/$mark"
 }
 
 # One turn of a report: print_usage_turn <chat folder> <mark> <line>...
@@ -448,31 +513,177 @@ LINES
     printf '%s\n' "$newest" > "$1/limit-sent"
 }
 
-# Stops the turn once it is interrupted, its provider lets it wait too long or the agent is no longer wanted. It starts
-# no program while it waits: a line in the pipe comes with each of them, and with the end of the turn.
+# Stops an interrupted, overdue or unwanted turn, and writes each waiting message into a program that takes them.
+# It starts no program while it waits, as a line in the pipe comes with each change:
 #   watch_headless_turn <chat folder> <id of the turn> <id of the launcher>
 watch_headless_turn() {
     local line=
+    TURN_STATE= TURN_LEFT=no INPUT_OPEN=
+    if [ "${HEADLESS_INPUT:-}" = yes ]; then
+        INPUT_OPEN=yes TURN_RESTED= TURN_MESSAGES=0 QUIET_TIMER= END_TIMER= ENDS_COUNTED=0
+        mark_turn_input "$1" "$2"
+        write_turn_message "$1"
+    fi
     while kill -0 "$2" 2> /dev/null && kill -0 "$3" 2> /dev/null; do
         if [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ] || ! is_subagent_wanted "$1"; then
             rm -f -- "$JOURNAL_DISPLAY_FOLDER/interrupt"
+            close_turn_input "$1"
             # Not with `:`, whose failure ends the shell when the folder of the chat is gone.
             printf '' > "$1/turn-stopped"
             stop_headless_turn "$2"
         fi
-        [ -z "$line" ] || judge_turn_line "$1" "$2" "$line"
+        [ -z "$line" ] || take_watched_line "$1" "$2" "$line"
+        [ "$INPUT_OPEN" != yes ] || tend_open_turn "$1" "$2"
+        [ "${HEADLESS_INPUT:-}" != yes ] || [ "$INPUT_OPEN" = yes ] || guard_closed_turn "$2"
         if is_subagent_wanted "$1"; then
-            IFS= read -r line <&7 || return 0
+            IFS= read -r line <&7 || break
         else
-            sleep 1 7>&-
+            sleep 1 5>&- 7>&-
         fi
     done
+    close_turn_input "$1"
+    stop_end_timer
+}
+
+# Takes one line of the pipe: what the stream says of the turn or of its provider, or that no message came for long:
+#   take_watched_line <chat folder> <id of the turn> <line>
+take_watched_line() {
+    if [ "${HEADLESS_INPUT:-}" != yes ]; then
+        judge_turn_line "$1" "$2" "$3"
+    elif [ "$3" = "quiet $2 $TURN_MESSAGES" ]; then
+        close_turn_input "$1"
+    elif [ "$3" = "stays $2 $ENDS_COUNTED" ]; then
+        end_staying_turn "$1" "$2"
+    elif ! judge_turn_state "$3"; then
+        judge_turn_line "$1" "$2" "$3"
+    elif [ "$TURN_STATE" = works ]; then
+        TURN_RESTED=
+        stop_end_timer
+    fi
+}
+
+# Gives a program whose input is closed TURN_END_SECONDS to end once its turn is over with nothing left running:
+#   guard_closed_turn <id of the turn>
+guard_closed_turn() {
+    [ "$TURN_STATE" = over ] && [ "$TURN_LEFT" != yes ] && [ -z "$END_TIMER" ] || return 0
+    ENDS_COUNTED=$((ENDS_COUNTED + 1))
+    start_watch_timer "$TURN_END_SECONDS" "stays $1 $ENDS_COUNTED"
+    END_TIMER=$WATCH_TIMER
+}
+
+stop_end_timer() {
+    [ -z "${END_TIMER:-}" ] || kill "$END_TIMER" 2> /dev/null
+    END_TIMER=
+}
+
+# Ends a program that stays although it has nothing left to do, which is no failure unless its turn was one:
+#   end_staying_turn <chat folder> <id of the turn>
+end_staying_turn() {
+    [ "$TURN_STATE" = over ] && [ "$TURN_LEFT" != yes ] || return 0
+    print_newest_turn "$1" | grep '"type":"result"' | tail -n 1 | grep -q '"is_error":true' ||
+        printf '' > "$1/turn-stopped"
+    stop_headless_turn "$2"
+}
+
+# Writes a line into the pipe of the watch after so many seconds, unless it is stopped before:
+#   start_watch_timer <seconds> <line>, which leaves its id in WATCH_TIMER
+start_watch_timer() {
+    {
+        trap 'kill "$!" 2> /dev/null; exit 0' TERM
+        sleep "$1" &
+        wait "$!"
+        printf '%s\n' "$2" >&7
+    } > /dev/null 2>&1 5>&- &
+    WATCH_TIMER=$!
+}
+
+# Ends the input of a program whose turn is over with nothing left running, so it ends; with something left, it gets the
+# message that waits: tend_open_turn <chat folder> <id of the turn>
+tend_open_turn() {
+    [ "$TURN_STATE" = over ] || return 0
+    if [ "$TURN_LEFT" != yes ]; then
+        close_turn_input "$1"
+        return 0
+    fi
+    [ "$TURN_RESTED" = yes ] || rest_open_turn "$1" "$2"
+    [ ! -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ] || feed_open_turn "$1" "$2"
+}
+
+# Does what follows each turn of a program that stays, and counts the time until its input ends:
+#   rest_open_turn <chat folder> <id of the turn>
+rest_open_turn() {
+    TURN_RESTED=yes
+    stop_quiet_timer
+    keep_turn_usage "$1" "$HEADLESS_MARK"
+    [ -z "${JOURNAL_MACHINE_RUN:-}" ] || return_machine_snapshot "$JOURNAL_MACHINE_RUN" 5>&- || :
+    start_watch_timer "$OPEN_SECONDS" "quiet $2 $TURN_MESSAGES"
+    QUIET_TIMER=$WATCH_TIMER
+}
+
+stop_quiet_timer() {
+    [ -z "${QUIET_TIMER:-}" ] || kill "$QUIET_TIMER" 2> /dev/null
+    QUIET_TIMER=
+}
+
+# Writes the message that waits into the open program as its next turn. It ends the program in place of that when the
+# journal gives another choice by now, so the next one starts on it: feed_open_turn <chat folder> <id of the turn>
+feed_open_turn() {
+    if is_turn_choice_changed "$1"; then
+        close_turn_input "$1"
+        printf '' > "$1/turn-stopped"
+        stop_headless_turn "$2"
+        return 0
+    fi
+    mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$1/prompt" || return 0
+    # What the stream holds by now belongs to the turns before.
+    wc -l < "$1/turn.jsonl" > "$1/turn-from"
+    TURN_STATE=works TURN_RESTED=
+    stop_quiet_timer
+    TURN_MESSAGES=$((TURN_MESSAGES + 1))
+    mark_turn_input "$1" "$2"
+    write_turn_message "$1"
+}
+
+# Whether the journal now gives another model, effort or account than the open program started on:
+#   is_turn_choice_changed <chat folder>
+is_turn_choice_changed() {
+    local account='' used=''
+    pull_turn_settings "$1"
+    [ "${TURN_MODEL:-$HEADLESS_MODEL}" = "$HEADLESS_MODEL" ] || return 0
+    [ "${TURN_EFFORT:-$HEADLESS_EFFORT}" = "$HEADLESS_EFFORT" ] || return 0
+    # Without a login the next turn says why, as it does for one that starts anew.
+    pull_turn_login || return 0
+    [ -z "$AGENT_LOGIN" ] || account=$(print_login_value account)
+    AGENT_LOGIN=
+    { read -r used < "$1/turn-account"; } 2> /dev/null || :
+    [ "$account" != "$used" ]
+}
+
+# Says that the program of the turn takes messages, and how many it got, for the waiter: mark_turn_input <chat folder>
+# <id of the turn>
+mark_turn_input() {
+    printf '%s %s\n' "$2" "$TURN_MESSAGES" > "$1/turn-input"
+}
+
+# Writes the prompt into the program apart from the watch, which one that reads slowly then never holds:
+#   write_turn_message <chat folder>
+write_turn_message() {
+    print_turn_message "$1/prompt" >&5 2> /dev/null 5>&- 7>&- &
+}
+
+# Ends the input of the program, after which it ends by itself: close_turn_input <chat folder>
+close_turn_input() {
+    [ "${INPUT_OPEN:-}" = yes ] || return 0
+    INPUT_OPEN=
+    exec 5>&-
+    printf '' > "$1/turn-input"
+    stop_quiet_timer
 }
 
 # Asks the turn to end with all it started: stop_headless_turn <id of the turn>
 stop_headless_turn() {
     if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
-        sh -c '. "$1" && end_tree "$2"' - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$1" 7>&-
+        sh -c '. "$1" && end_tree "$2"' - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$1" 5>&- 7>&-
     else
         kill -s TERM -- "-$1" 2> /dev/null
     fi
@@ -487,11 +698,11 @@ end_open_turn() {
     stop_headless_turn "$turn"
 }
 
-# Whether the program of a turn that is over stays, as Claude does while a command it moved to the background runs.
-# Until it ends, the launcher starts no turn. One that left nothing running only closes, which gets TURN_END_SECONDS. The
-# wake file of the driver reads the lines: is_turn_left_open <chat folder>
+# Whether the program of a turn that is over stays without taking the line that waits, as one with its input closed does
+# while a background command runs. One that only closes, or takes messages, gets TURN_END_SECONDS first:
+#   is_turn_left_open <chat folder>
 is_turn_left_open() {
-    local line turn since='' over='' TURN_STATE='' TURN_LEFT=no
+    local line turn open='' messages='' seen since='' over='' TURN_STATE='' TURN_LEFT=no
     is_turn_alive "$1" && read -r turn < "$1/turn-group" || return 1
     while IFS= read -r line; do
         [ -z "$line" ] || judge_turn_state "$line"
@@ -499,10 +710,17 @@ is_turn_left_open() {
 $(grep -oE "$TURN_LINES" "$1/turn.jsonl" 2> /dev/null)
 LINES
     [ "$TURN_STATE" = over ] || return 1
-    [ "$TURN_LEFT" != yes ] || return 0
+    seen=$turn
+    { read -r open messages < "$1/turn-input"; } 2> /dev/null || :
+    # The line of the turn holds its id and when it was born.
+    if [ "$open" = "${turn%% *}" ]; then
+        seen=$turn-$messages
+    elif [ "$TURN_LEFT" = yes ]; then
+        return 0
+    fi
     { read -r since over < "$1/turn-over"; } 2> /dev/null || :
-    if [ "$over" != "$turn" ]; then
-        printf '%s %s\n' "$(date +%s)" "$turn" > "$1/turn-over"
+    if [ "$over" != "$seen" ]; then
+        printf '%s %s\n' "$(date +%s)" "$seen" > "$1/turn-over"
         return 1
     fi
     [ $(($(date +%s) - since)) -ge "$TURN_END_SECONDS" ]
@@ -519,14 +737,22 @@ end_headless_turn() {
     HEADLESS_WATCH=
 }
 
-# Runs the driver in the place of this shell, as the first of a new process group. It keeps the ordinary place among the
-# programs of the user, as its hooks inherit it and every tool waits for them; what is heavy runs as a process, which
-# gives way: run_in_new_group <command...>
+# Runs the driver in the place of this shell, as the first of a new process group, at the ordinary place among the user's
+# programs, as every tool waits for its hooks. One that takes messages reads them from a plain pipe:
+#   run_in_new_group <command...>
 run_in_new_group() {
     # A look at the state of a project then never holds the index the user's editor needs.
     export GIT_OPTIONAL_LOCKS=0
+    [ "${HEADLESS_INPUT:-}" != yes ] || set -- sh -c "$PLAIN_PIPE" sh "$@"
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
+}
+
+# The lines of the stream since the newest message the program got: print_newest_turn <chat folder>
+print_newest_turn() {
+    local from=0
+    { read -r from < "$1/turn-from"; } 2> /dev/null || :
+    tail -n "+$((from + 1))" "$1/turn.jsonl" 2> /dev/null
 }
 
 # The session the turn ran in, as the driver itself names it, or else the one before.
@@ -542,15 +768,15 @@ read_turn_session() {
 # refused or nobody is signed in on a connected machine.
 read_turn_failure() {
     local reason
-    if [ -n "${SUBAGENT_LOGIN:-}" ] && is_login_refused "$1"; then
+    if [ -n "${AGENT_LOGIN:-}" ] && is_login_refused "$1"; then
         read_login_refusal
         return 0
     fi
-    if [ -n "${JOURNAL_MACHINE_RUN:-}" ] && [ -z "${SUBAGENT_LOGIN:-}" ] && is_signed_out "$1"; then
+    if [ -n "${JOURNAL_MACHINE_RUN:-}" ] && [ -z "${AGENT_LOGIN:-}" ] && is_signed_out "$1"; then
         print_text launcher.signed_out_there driver "${SUBAGENT_DRIVER:-}" machine "${JOURNAL_MACHINE_NAME:-}"
         return 0
     fi
-    reason=$(tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -rR 'fromjson? | objects
+    reason=$(print_newest_turn "$1" | tail -n 100 | jq -rR 'fromjson? | objects
         | if .type == "result" and .is_error then .result
           elif .type == "turn.failed" then .error.message
           elif .type == "error" then .message
@@ -574,8 +800,8 @@ prepare_subagent_folder() {
         git -C "$JOURNAL_PROJECT_ROOT" worktree remove --force "$staging" 2> /dev/null ||
             rm -rf -- "$staging" || return 1
     fi
-    if [ -e "$copy" ] && ! is_complete_copy "$copy"; then
-        printf '%s\n' 'Cannot start: the folder is not a complete separate copy.' >&2
+    if [ -e "$copy" ] && ! is_finished_copy "$copy" "$branch"; then
+        print_text launcher.copy_incomplete >&2
         return 1
     fi
     if [ ! -d "$copy" ]; then
@@ -589,6 +815,10 @@ prepare_subagent_folder() {
                 return 1
             }
         }
+        if ! is_whole_copy "$staging"; then
+            print_text launcher.copy_incomplete >&2
+            return 1
+        fi
         # A copy of this agent whose folder was removed by hand is still known, and nothing moves to where one is known.
         git -C "$JOURNAL_PROJECT_ROOT" worktree remove --force "$copy" 2> /dev/null || :
         git -C "$JOURNAL_PROJECT_ROOT" worktree move "$staging" "$copy" || return 1
@@ -598,16 +828,31 @@ prepare_subagent_folder() {
     printf '%s\n' "$copy"
 }
 
-# Whether the existing folder is a worktree with all files of its index and commit.
-is_complete_copy() {
-    local root actual missing removed
+# Whether the folder is a worktree of this project for the branch whose checkout finished, whatever changed in it since:
+# Git writes the index once all files are there.
+#   is_finished_copy <folder> <branch>
+is_finished_copy() {
+    local root actual entry
     [ -f "$1/.git" ] || return 1
     root=$(git -C "$1" rev-parse --show-toplevel 2> /dev/null) || return 1
     actual=$(cd "$1" && pwd -P) || return 1
     [ "$root" = "$actual" ] || return 1
+    [ "$(print_shared_repository "$1")" = "$(print_shared_repository "$JOURNAL_PROJECT_ROOT")" ] || return 1
+    git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$2" || return 1
+    entry=$(git -C "$1" rev-parse --absolute-git-dir) || return 1
+    [ -f "$entry/index" ]
+}
+
+# The folder of the repository the folder works on: print_shared_repository <folder>
+print_shared_repository() {
+    (cd "$1" && cd "$(git rev-parse --git-common-dir)" && pwd -P) 2> /dev/null
+}
+
+# Whether the copy that was just made holds every file of its commit: is_whole_copy <folder>
+is_whole_copy() {
+    local missing
     missing=$(git -C "$1" ls-files --deleted) || return 1
-    removed=$(git -C "$1" diff --cached --name-only --diff-filter=D HEAD) || return 1
-    [ -z "$missing" ] && [ -z "$removed" ]
+    [ -z "$missing" ]
 }
 
 print_subagent_copy() {

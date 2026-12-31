@@ -25,7 +25,9 @@ final class ReportedTurn extends JournalDto
     private const string ACCOUNT = 'account ';
 
     /**
+     * @param  string  $mark
      * @param  Option<string>  $accountId  none for the user's own login
+     * @param  string  $lines
      */
     public function __construct(
         public readonly string $mark,
@@ -36,6 +38,7 @@ final class ReportedTurn extends JournalDto
     /**
      * The turns of a report, in the order they were sent.
      *
+     * @param  string  $report
      * @return list<self>
      */
     public static function allIn(string $report): array

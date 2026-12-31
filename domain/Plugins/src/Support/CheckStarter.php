@@ -56,7 +56,7 @@ final readonly class CheckStarter
         return $plugin->projectPlugins()
             ->forProject($projectId)
             ->switchedOn()
-            ->first() ?? throw PluginRefused::notApproved($plugin->key);
+            ->firstOr(fn () => throw PluginRefused::notApproved($plugin->key));
     }
 
     /**

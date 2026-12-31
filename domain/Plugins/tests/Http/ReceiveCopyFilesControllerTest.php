@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Http;
 
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Tests\Support\AgentAssertableJournal;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Dto\PendingCopy;
 use Domain\Plugins\Http\Controllers\ReceiveCopyFilesController;
 use Domain\Plugins\Jobs\RunCopiedTool;
 use Domain\Plugins\Support\CopyRequests;
 use Domain\Plugins\Support\ReceivedFileDisk;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Override;
@@ -19,6 +23,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReceiveCopyFilesController::class)]
 final class ReceiveCopyFilesControllerTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string PROCESS = '01j0000000000000000000pr0c';
 
     private const string PLUGIN = '01j0000000000000000000p1ug';
@@ -72,16 +78,37 @@ final class ReceiveCopyFilesControllerTest extends EngineTestCase
         Queue::assertNothingPushed();
     }
 
+    public function test_too_many_files_are_refused_and_the_agent_is_told_why(): void
+    {
+        $agent = $this->agentActor();
+        $call = new PendingCopy(self::PLUGIN, self::PLUGIN, 'words_look', [], $agent->actorId());
+
+        $this->app->make(CopyRequests::class)->keep(self::PROCESS, $call);
+
+        $files = str_repeat('x', ReceivedFileDisk::BYTES_LIMIT + 1);
+
+        $this->journal->dispatched([
+            fn () => $this->send('its-key', $files)->assertStatus(Response::HTTP_REQUEST_ENTITY_TOO_LARGE),
+        ], static function (AgentAssertableJournal $journal) use ($agent): void {
+            $journal->assertAgentWasTold($agent);
+
+            $journal->assertRaised(
+                AgentNoticeHeld::class,
+                static fn (AgentNoticeHeld $notice): bool => $notice->text === __('plugins.prompts.copy.too_large'),
+            );
+        });
+    }
+
     /**
      * What the address answers to the files sent with the key.
      */
-    private function send(string $key): TestResponse
+    private function send(string $key, string $files = 'the files'): TestResponse
     {
         return $this->call('POST', route('plugins.copies.files', [self::PLUGIN, self::PROCESS]), server: [
             'PHP_AUTH_USER' => self::PROCESS,
             'PHP_AUTH_PW' => $key,
             'CONTENT_TYPE' => 'application/octet-stream',
             'HTTP_ACCEPT' => 'application/json',
-        ], content: 'the files');
+        ], content: $files);
     }
 }

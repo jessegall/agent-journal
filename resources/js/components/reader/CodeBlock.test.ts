@@ -19,6 +19,7 @@ const BLOCK: CodeBlockData = {
     key: "document:d1#1",
     code: CODE,
     language: null,
+    firstLine: null,
     menu: {
         key: "code",
         subject: "document:d1#1",
@@ -86,6 +87,19 @@ describe("CodeBlock", () => {
 
         expect(view.find("code").text()).toBe("SELECT 1");
         expect(view.find('[aria-label="Code colors"]').exists()).toBe(false);
+        view.unmount();
+    });
+
+    it("numbers code of a file from the line it starts at and folds it past six lines", async () => {
+        const code = "1\n2\n3\n4\n5\n6\n7\n8\n";
+        const view = mount(menuHosted(CodeBlock), { props: { block: { ...BLOCK, code, firstLine: 30 } } });
+
+        expect(view.findAll("[data-code-line]").map((line) => line.attributes("data-number"))).toHaveLength(6);
+        expect(view.get("[data-code-line]").attributes("data-number")).toBe("30");
+
+        await view.get("[data-code-fold]").trigger("click");
+
+        expect(view.findAll("[data-code-line]")).toHaveLength(8);
         view.unmount();
     });
 });

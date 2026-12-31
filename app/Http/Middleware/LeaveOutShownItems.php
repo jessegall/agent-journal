@@ -31,7 +31,7 @@ final readonly class LeaveOutShownItems
     /**
      * The fewest bytes an item takes to be left out; a smaller one costs less than its digest.
      */
-    public const int LEAST_BYTES = 64;
+    public const int MINIMUM_BYTES = 64;
 
     /**
      * How an item is written to take its digest, the same as a browser writes it.
@@ -121,7 +121,7 @@ final readonly class LeaveOutShownItems
     private static function shortened(mixed $value, array $shown): mixed
     {
         if (is_array($value)) {
-            return array_map(static fn (mixed $item): mixed => self::shortenedItem($item, $shown), $value);
+            return array_map(self::shortenedItem(?, $shown), $value);
         }
 
         if ($value instanceof stdClass) {
@@ -149,7 +149,7 @@ final readonly class LeaveOutShownItems
         $text = json_encode($item, self::JSON);
         $digest = self::digestOf($text);
 
-        if (strlen($text) >= self::LEAST_BYTES && isset($shown[$digest])) {
+        if (strlen($text) >= self::MINIMUM_BYTES && isset($shown[$digest])) {
             return [self::LEFT_OUT => $digest];
         }
 

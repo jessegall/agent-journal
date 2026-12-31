@@ -130,6 +130,19 @@ final class DockerDoorScriptTest extends EngineTestCase
         $this->assertStringEndsWith("\r\n\r\n".'{"message":"It did not start."}', $answer);
     }
 
+    public function test_the_connections_after_a_refusal_are_answered_at_once_without_asking_the_journal(): void
+    {
+        File::put("{$this->folder}/refuses", '');
+
+        $first = $this->runDoor('connect', "HEAD /_ping HTTP/1.1\r\n\r\n")->output();
+        $asked = File::lines("{$this->folder}/requests")->filter()->count();
+        $next = $this->runDoor('connect', "HEAD /_ping HTTP/1.1\r\n\r\n")->output();
+
+        $this->assertSame(2, $asked);
+        $this->assertSame($first, $next);
+        $this->assertCount($asked, File::lines("{$this->folder}/requests")->filter());
+    }
+
     /**
      * Runs the script with what a client sends, and gives how it ended.
      */

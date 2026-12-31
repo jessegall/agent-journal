@@ -17,24 +17,24 @@ final readonly class LineCounter
     /**
      * How many jobs wait to run now, those whose delay is over included; one still delayed or taken is left out.
      */
-    public function countReady(string $connection, string|null $name = null): int
+    public function countReady(string $connection): int
     {
         $queue = $this->queues->connection($connection);
 
         if ($queue instanceof RedisQueue) {
-            $line = $queue->getQueue($name);
+            $line = $queue->getQueue(null);
 
             $queue->migrateExpiredJobs("{$line}:delayed", $line);
         }
 
-        return $queue->pendingSize($name);
+        return $queue->pendingSize();
     }
 
     /**
      * How many jobs a worker has taken.
      */
-    public function countTaken(string $connection, string|null $name = null): int
+    public function countTaken(string $connection): int
     {
-        return $this->queues->connection($connection)->reservedSize($name);
+        return $this->queues->connection($connection)->reservedSize();
     }
 }

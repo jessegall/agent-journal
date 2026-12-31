@@ -43,6 +43,11 @@ interface InboxContract extends ApiRecord
     public bool $isArchived { get; }
 
     /**
+     * Whether it stands in the lists; false while a running extension keeps it out of them.
+     */
+    public function isListed(): bool;
+
+    /**
      * The person the chat is for, who alone changes its settings; none for a chat without an owner.
      *
      * @var Option<string>

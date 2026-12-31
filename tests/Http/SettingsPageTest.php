@@ -25,6 +25,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\UpdateLogDialog;
 use App\Http\Enums\IconStatus;
+use App\Http\Layouts\Settings\JournalSectionRegistry;
 use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\SettingsPage;
 use Illuminate\Support\Collection;
@@ -49,7 +50,7 @@ final class SettingsPageTest extends EngineTestCase
             ->where('section.title', SettingGroup::System->label())
             ->where('section.line', SettingGroup::System->line())
             ->where('section.settings', self::holdsOnlySystem(...))
-            ->where('section.settingsLabel', null)
+            ->where('section.settingsLabel', __('core.pages.settings.domain.settings_label'))
             ->where('sectionComponent.path', 'pages/settings/partials/SystemSummary')
             ->where('sectionFooterComponent.path', 'pages/settings/partials/SystemDanger')
             ->where('danger.title', __('core.pages.settings.danger.title'))
@@ -70,7 +71,8 @@ final class SettingsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $count = count($this->app->make(DomainRegistry::class)->listed());
+        $held = $this->app->make(JournalSectionRegistry::class)->holdingDomains();
+        $count = count($this->app->make(DomainRegistry::class)->listed()) - count($held);
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('sectionGroups', 3)
@@ -98,6 +100,19 @@ final class SettingsPageTest extends EngineTestCase
             ->where('version.fields.2.value', '2222222')
             ->where('version.updateAction.href', route('settings.updates.request'))
             ->where('version.updateAction.disabledReason', null)
+            ->etc());
+    }
+
+    public function test_the_system_section_shows_when_the_journal_was_updated(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nresult=failed\nupdated=1735689600\nfinished=1735689700\n");
+
+        $this->actor();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.fields.2.label', __('core.pages.settings.version.updated_label'))
+            ->where('version.fields.2.isDayTime', true)
+            ->where('version.fields.2.value', '2025-01-01T00:00:00+00:00')
             ->etc());
     }
 

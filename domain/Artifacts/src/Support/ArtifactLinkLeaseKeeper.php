@@ -90,6 +90,7 @@ final class ArtifactLinkLeaseKeeper implements BackgroundWork
                         $seconds,
                         $revision,
                         $this->viewerBuild,
+                        ReleaseRules::OLDEST_SAFE_COPY,
                     ),
                 );
 

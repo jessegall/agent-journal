@@ -22,7 +22,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Agents save what they need to remember. You can read it and set how important it is.',
+    'domain.description' => 'View and manage what agents remember.',
     'domain.title' => 'Memory',
 
     // ----------[ Empty Notice ]----------
@@ -43,7 +43,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.faded_memories_mark.faded' => 'Faded',
+    'frontend.faded_memories_mark.faded' => 'Importance lowered',
     'frontend.faded_memories_mark.removed' => 'Removed',
 
     // ----------[ List Item ]----------
@@ -57,7 +57,7 @@ return [
     'mark.deleted_group' => ':count memories deleted',
     'mark.edited' => 'Memory edited',
     'mark.edited_group' => ':count memories edited',
-    'mark.faded' => 'Memories faded',
+    'mark.faded' => 'Memory importance lowered',
     'mark.faded_and_removed_count' => '{1} 1 memory, :removed removed|[2,*] :lowered memories, :removed removed',
     'mark.faded_count' => '{1} 1 memory|[2,*] :lowered memories',
     'mark.faded_from' => 'Importance :from → :to',
@@ -112,8 +112,8 @@ return [
     // ----------[ Settings ]----------
 
     'settings.description.context_percents_at' => 'When the context is this full, the agent is asked to save what it needs and review its memories.',
-    'settings.description.permanent_review_from' => 'From this many permanent memories on, an agent is asked after each compaction to go through them. Once it holds more, each permanent memory it saves says so.',
-    'settings.label.permanent_review_from' => 'Review permanent memories from',
+    'settings.description.permanent_review_from' => 'An agent with this many permanent memories is asked to review them after each compaction.',
+    'settings.label.permanent_review_from' => 'Review permanent memories at',
     'settings.description.tokens_between_marks' => 'If two review points are closer than this, only the lower one is used, so the agent has room to save.',
     'settings.description.tool_uses_before' => 'An agent that takes this many steps without saving a memory is asked for one before it stops.',
     'settings.label.context_percents_at' => 'Review memories at',

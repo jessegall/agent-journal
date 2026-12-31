@@ -4,14 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shallowRef } from "vue";
 
 const post = vi.fn();
+const ask = vi.fn(async (href: string) => ({ link: `https://journal.example/view#${href.length}` }));
 const visit = vi.fn();
 const reload = vi.fn();
 const create = vi.fn(async () => "https://journal.example/view#secret");
 const listened: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { visit, on: () => () => undefined },
+    router: { visit, post: vi.fn(), on: () => () => undefined },
     useForm: () => ({ errors: {}, processing: false, post }),
+    useHttp: () => ({ post: ask, cancel: vi.fn() }),
     usePage: () => ({ props: {} }),
 }));
 vi.mock("@shared/useDialog", () => ({
@@ -23,6 +25,7 @@ vi.mock("../../composables/useIssueLink", () => ({
         status: shallowRef("idle"),
         refusal: shallowRef(""),
         link: shallowRef(null),
+        password: shallowRef(null),
         create,
         retry: vi.fn(),
         forgetAfter: vi.fn(),
@@ -33,24 +36,28 @@ const { default: PublicLinkSection } = await import("./PublicLinkSection.vue");
 
 enableAutoUnmount(afterEach);
 
-function review(values: Record<string, unknown> = {}) {
+function sharing(values: Record<string, unknown> = {}) {
     return {
         address: "https://journal.example",
         link: null,
         generation: 0,
-        version: 3,
-        prepare: { href: "/artifacts/7/releases?version=3" },
-        issueHref: "/artifacts/7/links",
-        endHref: "/artifacts/7/links/end",
-        copy: null,
         limitResetsAt: null,
         isEndedByUpdate: false,
         isOff: false,
-        turnOn: null,
+        canTurnOn: false,
         offReason: null,
         ...values,
     };
 }
+
+const ACTIONS = {
+    version: 3,
+    prepare: { href: "/artifacts/7/releases?version=3" },
+    turnOn: { href: "/artifacts/7/links/turn-on" },
+    issueHref: "/artifacts/7/links",
+    showHref: "/artifacts/7/links/show",
+    endHref: "/artifacts/7/links/end",
+};
 
 function copy(state: string) {
     return {
@@ -72,11 +79,15 @@ function content(values: Record<string, unknown> = {}) {
         restriction: null,
         setUpHref: null,
         newest: 3,
-        review: review(),
+        sharing: sharing(),
+        actions: ACTIONS,
+        copy: null,
         followed: [".artifacts.review"],
         drawn: 24,
         total: 60,
         goesOut: "What goes out · 60 screens, 12 files",
+        screenNames: ["Home"],
+        fileNames: ["screens/home.html"],
         ...values,
     };
 }
@@ -100,7 +111,7 @@ describe("The public link of an artifact in Share", () => {
         expect(section.find("[data-release-preparing]").exists()).toBe(true);
         expect(create).not.toHaveBeenCalled();
 
-        await section.setProps({ content: content({ review: review({ copy: copy("ready") }) }) } as never);
+        await section.setProps({ content: content({ copy: copy("ready") }) } as never);
 
         expect(create).toHaveBeenCalledWith(
             expect.objectContaining({ releaseId: "release-1", manifestHash: "manifest-1", lifetime: 7 }),
@@ -108,7 +119,7 @@ describe("The public link of an artifact in Share", () => {
     });
 
     it("makes the link of a copy that is ready at once", async () => {
-        await mounted({ review: review({ copy: copy("ready") }) })
+        await mounted({ copy: copy("ready") })
             .find("[data-link-create]")
             .trigger("click");
 
@@ -117,7 +128,7 @@ describe("The public link of an artifact in Share", () => {
     });
 
     it("says why the copy failed and starts it again", async () => {
-        const section = mounted({ review: review({ copy: copy("failed") }) });
+        const section = mounted({ copy: copy("failed") });
 
         expect(section.find("[data-release-fault]").text()).toBe("Not enough storage");
 
@@ -127,14 +138,14 @@ describe("The public link of an artifact in Share", () => {
     });
 
     it("shows a copy that another opening of the dialog started", () => {
-        const section = mounted({ review: review({ copy: copy("preparing") }) });
+        const section = mounted({ copy: copy("preparing") });
 
         expect(section.find("[data-release-preparing]").exists()).toBe(true);
         expect(section.find("[data-link-create]").exists()).toBe(false);
     });
 
     it("turns links on before anything is made", async () => {
-        const section = mounted({ review: review({ isOff: true, turnOn: { href: "/artifacts/7/links/turn-on" } }) });
+        const section = mounted({ sharing: sharing({ isOff: true, canTurnOn: true }) });
 
         expect(section.find("[data-link-create]").exists()).toBe(false);
 
@@ -144,7 +155,7 @@ describe("The public link of an artifact in Share", () => {
     });
 
     it("says what a tunnel service can read before one is set up", () => {
-        const section = mounted({ address: null, setUpHref: "/settings/tunnels", review: review({ address: null }) });
+        const section = mounted({ address: null, setUpHref: "/settings/tunnels", sharing: sharing({ address: null }) });
 
         expect(section.find("[data-share-provider]").exists()).toBe(true);
         expect(section.find("[data-link-create]").exists()).toBe(false);
@@ -152,14 +163,43 @@ describe("The public link of an artifact in Share", () => {
     });
 
     it("says how much goes out, and how far the screens are while it prepares", () => {
-        const section = mounted({ review: review({ copy: copy("preparing") }) });
+        const section = mounted({ copy: copy("preparing") });
 
         expect(section.find("[data-share-goes-out]").text()).toContain("60 screens, 12 files");
+        expect(section.find("[data-share-screens]").text()).toBe("Home");
+        expect(section.find("[data-share-files]").text()).toBe("screens/home.html");
         expect(section.find("[data-process-progress-bar]").attributes("style")).toContain("40%");
     });
 
+    it("asks for a password with the link once that is turned on, on a secure page only", async () => {
+        window.isSecureContext = true;
+        const section = mounted({ copy: copy("ready") });
+
+        await section.find("[data-link-password]").trigger("click");
+        await section.find("[data-link-create]").trigger("click");
+
+        expect(create).toHaveBeenCalledWith(expect.objectContaining({ withPassword: true }));
+
+        window.isSecureContext = false;
+        const plain = mounted();
+
+        expect(plain.find("[data-link-password]").attributes("disabled")).toBeDefined();
+        expect(plain.find("[data-link-password-https]").exists()).toBe(true);
+    });
+
+    it("shows the open link again, or says to replace one whose secret was not kept", () => {
+        const kept = mounted({ sharing: sharing({ link: { version: 3, canBeShown: true } }) });
+
+        expect(ask).toHaveBeenCalledWith("/artifacts/7/links/show");
+        expect(kept.find("[data-link-replace-to-see]").exists()).toBe(false);
+
+        const old = mounted({ sharing: sharing({ link: { version: 3, canBeShown: false } }) });
+
+        expect(old.find("[data-link-replace-to-see]").exists()).toBe(true);
+    });
+
     it("asks for a version first", () => {
-        const section = mounted({ newest: 0, review: null });
+        const section = mounted({ newest: 0, sharing: null, actions: null });
 
         expect(section.find("[data-link-create]").exists()).toBe(false);
         expect(section.find("[data-share-publish-first]").exists()).toBe(true);

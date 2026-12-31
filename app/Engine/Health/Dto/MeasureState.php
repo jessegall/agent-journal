@@ -14,6 +14,7 @@ use App\Engine\Health\Models\HealthPoint;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
 
 /**
  * One measure as it stands now: its newest point, its state, and what else belongs to the same alert.
@@ -106,7 +107,9 @@ final class MeasureState extends JournalDto
         }
 
         if ($this->state->isOneOf(HealthStatus::Near, HealthStatus::Over)) {
-            return $this->point->near_since;
+            return $this->point->near_since->map(
+                static fn (string $since): string => CarbonImmutable::parse($since)->toIso8601String(),
+            );
         }
 
         return new None();

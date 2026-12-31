@@ -145,6 +145,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'Actor',
             'ActorPresence',
             'Agent',
+            'AgentServiceLimit',
             'AgentAssignment',
             'AgentSession',
             'AgentStart',

@@ -22,7 +22,7 @@ final class RefusableCommandRegistry
     public function __construct(private readonly Journal $journal) {}
 
     /**
-     * Whether a state can refuse the command.
+     * Whether a state can refuse this call of the command.
      */
     public function isRefusable(Command $command): bool
     {
@@ -30,7 +30,7 @@ final class RefusableCommandRegistry
 
         return array_any(
             $this->sources,
-            static fn (RefusableCommandSource $source): bool => $source->isRefusable($command::class),
+            static fn (RefusableCommandSource $source): bool => $source->isRefusable($command),
         );
     }
 }

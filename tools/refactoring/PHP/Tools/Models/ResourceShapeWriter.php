@@ -21,6 +21,8 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\UnionType;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitorAbstract;
 use PhpParser\PrettyPrinter\Standard;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -240,7 +242,9 @@ final class ResourceShapeWriter extends CodeGenerator
 
         $documentation = self::documentationOf($parameters, $properties, $constructor->getDocComment()?->getText());
 
-        $isChanged = self::printed($parameters) !== self::printed(array_values($constructor->params))
+        $isCollapsed = self::isCollapsed($constructor);
+        $isChanged = $isCollapsed
+            || self::printed($parameters) !== self::printed(array_values($constructor->params))
             || $documentation !== $constructor->getDocComment()?->getText();
 
         if (! $isChanged) {
@@ -253,9 +257,61 @@ final class ResourceShapeWriter extends CodeGenerator
 
         $constructor->setAttribute('comments', $comments);
 
+        if ($isCollapsed) {
+            self::layOutAgain($resource, $constructor);
+        }
+
         $this->importAll($file, $resourceName, $properties);
 
         $file->markChanged();
+    }
+
+    /**
+     * Whether two parameters of the constructor stand on one line.
+     */
+    private static function isCollapsed(ClassMethod $constructor): bool
+    {
+        $lines = array_map(static fn (Param $parameter): int => $parameter->getStartLine(), $constructor->params);
+
+        return count($lines) !== count(array_unique($lines));
+    }
+
+    /**
+     * Puts a copy of the constructor in its place that is printed afresh, one parameter a line.
+     */
+    private static function layOutAgain(ClassLike $resource, ClassMethod $constructor): void
+    {
+        $subNodes = [
+            'flags' => $constructor->flags,
+            'params' => $constructor->params,
+        ];
+        $attributes = [
+            'comments' => $constructor->getComments(),
+            CodePrinter::PROMOTING => true,
+        ];
+        $fresh = new ClassMethod('__construct', $subNodes, $attributes);
+        $position = array_search($constructor, $resource->stmts, true);
+
+        new NodeTraverser(self::originDropper())->traverse($fresh->params);
+
+        $resource->stmts[$position] = $fresh;
+    }
+
+    /**
+     * A visitor that forgets how each node was written, so it is printed afresh.
+     */
+    private static function originDropper(): NodeVisitorAbstract
+    {
+        return new class extends NodeVisitorAbstract
+        {
+            #[Override]
+            public function enterNode(Node $node): null
+            {
+                $node->setAttribute('origNode', null);
+
+                return null;
+            }
+        };
     }
 
     /**
@@ -543,13 +599,15 @@ final class ResourceShapeWriter extends CodeGenerator
             {
                 return [
                     new ToolFixtureCase(
-                        'A Resource is given every column of its model and every relation, an Option of a related Resource or a collection of them; its own attributes but the rules of an id, and a property that is no column, stay, and a relation its model no longer has goes.',
+                        'A Resource is given every column of its model and every relation, an Option of a related Resource or a collection of them; its own attributes but the rules of an id, and a property that is no column, stay, and a relation its model no longer has goes. A constructor written on one line is laid out one parameter a line.',
                         new ResourceShapeWriter(),
                         [
                             'tests/Fixtures/RefactorTools/ResourceShapes/Models/Lamp.php',
                             'tests/Fixtures/RefactorTools/ResourceShapes/Models/Bulb.php',
                             'tests/Fixtures/RefactorTools/ResourceShapes/Resources/LampResource.php',
                             'tests/Fixtures/RefactorTools/ResourceShapes/Resources/BulbResource.php',
+                            'tests/Fixtures/RefactorTools/ResourceShapes/Models/Shade.php',
+                            'tests/Fixtures/RefactorTools/ResourceShapes/Resources/ShadeResource.php',
                         ],
                     ),
                 ];

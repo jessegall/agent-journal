@@ -25,4 +25,16 @@ final class PluginRightData extends JournalData
         public readonly Option $line,
         public readonly Icon $icon,
     ) {}
+
+    /**
+     * A right to read what a project holds.
+     */
+    public static function reading(string $label, string $line): self
+    {
+        return self::from([
+            'label' => $label,
+            'line' => $line,
+            'icon' => Icon::Documents,
+        ]);
+    }
 }

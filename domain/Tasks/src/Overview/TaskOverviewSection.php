@@ -9,6 +9,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\Overview\ShortList;
+use App\Engine\Sessions\Contracts\AgentSessionReader;
+use Carbon\CarbonInterface;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -38,6 +43,8 @@ final readonly class TaskOverviewSection implements OverviewSection
         private WorkingProjectReader $projects,
         private TaskFocusReader $focus,
         private TaskLineWriter $lines,
+        private AgentsApi $agents,
+        private AgentSessionReader $sessions,
     ) {}
 
     /**
@@ -68,10 +75,44 @@ final readonly class TaskOverviewSection implements OverviewSection
         $tasks = $this->focus->tasksBeside($actor, self::LISTED, $projectId);
 
         return [
+            ...$this->linesEndedElsewhere($actor),
             ...$this->lines->shortLinesOf($tasks),
             ...$this->linesOfParent($actor),
             ...$this->linesAround($actor, $projectId),
         ];
+    }
+
+    /**
+     * The tasks of the actor that ended while it ran on another program than it is back on.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    private function linesEndedElsewhere(Actor $actor): array
+    {
+        return $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))
+            ->filter(fn (AgentContract $agent): bool => $this->sessions->isBackFromAnother($actor, $agent->driver))
+            ->flatMap(fn (AgentContract $agent): Option => $this->sessions->lastTurnOn($actor, $agent->driver))
+            ->map(static fn (CarbonInterface $since): array => ShortList::ofQuery(
+                Task::query()->heldBy($actor->actorId())->endedSince($since)->lowestNumberFirst(),
+                self::lineOfEndedTask(...),
+                'tasks.overview.ended_elsewhere_left_out',
+                ShortList::LIMIT,
+            ))
+            ->getOrElse([]);
+    }
+
+    /**
+     * The line that shows a task that ended meanwhile.
+     */
+    private static function lineOfEndedTask(Task $task): string
+    {
+        return __('tasks.overview.ended_elsewhere', [
+            'number' => $task->number,
+            'id' => $task->id,
+            'status' => $task->status->value,
+            'title' => $task->title,
+        ]);
     }
 
     /**

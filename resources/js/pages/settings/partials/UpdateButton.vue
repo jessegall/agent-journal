@@ -19,7 +19,9 @@ const props = defineProps<{
 
 // ----------[ State ]----------
 
-const form = useForm({ asked: "" });
+const form = useForm({
+    asked: "",
+});
 
 // ----------[ Composables ]----------
 
@@ -46,6 +48,6 @@ function press(): void {
         <Spinner size="md" />
     </template>
     <template v-else>
-        <PrimaryButton @click="press">{{ update.label }}</PrimaryButton>
+        <PrimaryButton size="small" @click="press">{{ update.label }}</PrimaryButton>
     </template>
 </template>

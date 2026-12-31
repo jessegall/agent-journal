@@ -22,7 +22,7 @@
             "items": [
                 {
                     "key": "install",
-                    "label": "Yes, install it for me",
+                    "label": "Install Docker",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -36,7 +36,7 @@
                 },
                 {
                     "key": "guide",
-                    "label": "No, I will install it myself",
+                    "label": "Install manually",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -286,5 +286,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

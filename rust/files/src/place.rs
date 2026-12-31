@@ -24,7 +24,8 @@ impl Place {
         }
 
         let steps: Vec<String> = path.split('/').map(str::to_owned).collect();
-        let is_plain = path.len() <= BYTES_MOST && !path.contains(['\0', '\\']) && steps.iter().all(|step| is_step(step));
+        let is_plain =
+            path.len() <= BYTES_MOST && !path.contains(['\0', '\\']) && steps.iter().all(|step| is_step(step));
 
         if !is_plain {
             Err(Refusal::Malformed)
@@ -52,7 +53,7 @@ fn is_step(step: &str) -> bool {
     !step.is_empty() && step != "." && step != ".."
 }
 
-fn is_closed(path: &str, names: &[String]) -> bool {
+pub(crate) fn is_closed(path: &str, names: &[String]) -> bool {
     let is_named = |step: &str| {
         let step = folded(step);
 

@@ -56,4 +56,12 @@ final class GitAccountChoice extends JournalDto
 
         return Option::fromValue($found);
     }
+
+    /**
+     * Whether the account is one of them.
+     */
+    public function offers(string $accountId): bool
+    {
+        return $this->find($accountId)->isDefined();
+    }
 }

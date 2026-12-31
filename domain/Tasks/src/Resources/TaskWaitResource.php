@@ -25,6 +25,7 @@ final class TaskWaitResource extends JournalResource
      * @param  string  $taskId
      * @param  string  $subjectId
      * @param  string  $actorId
+     * @param  Option<string>  $inboxId
      * @param  string  $type
      * @param  Option<string>  $value
      * @param  bool  $isMet
@@ -39,6 +40,7 @@ final class TaskWaitResource extends JournalResource
         public readonly string $taskId,
         public readonly string $subjectId,
         public readonly string $actorId,
+        public readonly Option $inboxId,
         public readonly string $type,
         public readonly Option $value,
         public readonly bool $isMet,

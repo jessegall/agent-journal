@@ -18,6 +18,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\NameStart;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -169,7 +170,7 @@ final readonly class CollectionArrayScan extends CodeValidator
 
             return ($builder instanceof MethodCall || $builder instanceof Expr\StaticCall)
                 && $builder->name instanceof Identifier
-                && self::regexMatch('/^(many|all|collection)/', $builder->name->toString()) === 1;
+                && NameStart::isAnyOf($builder->name->toString(), ['many', 'all', 'collection']);
         }
 
         return ! in_array($name, self::ARRAY_CONVERSIONS, true) && self::isResolvedCollection($expression->var, $collections);

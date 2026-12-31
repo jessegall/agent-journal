@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
@@ -143,6 +144,22 @@ final class SilentAgentsStateTest extends EngineTestCase
         $written = preg_grep('/^(insert|update|delete)/', array_column(DB::getQueryLog(), 'query'));
 
         $this->assertSame([], $written);
+    }
+
+    public function test_a_child_that_stopped_without_a_word_starts_its_parent_once(): void
+    {
+        Queue::fake();
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $this->sessionStartOf($parent);
+        $this->openRun($child, $inboxId);
+        $this->dispatch(new EndDriverRunCommand(DriverRun::query()->sole()->id));
+
+        $this->app->call([new NotifyWorkProgress(), 'handle']);
+        $this->app->call([new NotifyWorkProgress(), 'handle']);
+
+        $expected = __('agents.prompts.started_agent_stopped_wordless', ['name' => $child->name, 'inbox' => $inboxId]);
+
+        $this->assertSame([$expected], array_values($this->noticesOf($parent->actorId())));
     }
 
     public function test_a_child_that_reported_is_no_reason_for_a_notice(): void

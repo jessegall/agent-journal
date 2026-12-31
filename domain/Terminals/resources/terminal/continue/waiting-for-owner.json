@@ -11,7 +11,7 @@
         {
             "type": "text",
             "lines": [
-                "Open the chat and allow the terminal with code {state.code}:",
+                "Open the chat and allow code {state.code}:",
                 "{state.address}",
                 "Chat resumes here after approval"
             ],
@@ -212,5 +212,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

@@ -17,7 +17,7 @@ const event = (type: string, keys: MouseEventInit = {}) => new MouseEvent(type, 
 
 describe("The playing screen", () => {
     beforeAll(() => {
-        document.body.innerHTML = '<template data-journal-screen="home"><a href="#else">Out</a><button data-screen="done">Pay</button></template>' +
+        document.body.innerHTML = '<template data-journal-screen="home"><a href="/else">Out</a><button data-screen="done">Pay</button></template>' +
             '<template data-journal-screen="done">Paid</template>';
         Object.defineProperty(document, "currentScript", { configurable: true, value: { remove: () => {} } });
         new Function(source)();
@@ -44,6 +44,14 @@ describe("The playing screen", () => {
 
     it("lets a plain click through", () => {
         expect(isStopped(event("click"))).toBe(false);
+    });
+
+    it("follows no link to a place in the screen, which would add an entry to the history", () => {
+        const link = document.body.querySelector("a") as HTMLAnchorElement;
+        link.setAttribute("href", "#else");
+
+        expect(isStopped(event("click"))).toBe(true);
+        link.setAttribute("href", "/else");
     });
 
     it("adds no entry to the history when a press leads to another screen", () => {

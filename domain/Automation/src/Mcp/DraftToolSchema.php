@@ -108,6 +108,8 @@ final readonly class DraftToolSchema
             'repeat' => $schema->object([
                 'type' => $schema->string()->enum(RepeatType::class)->nullable(),
                 'hours' => $schema->integer()->min(1)->max(RepeatData::HOURS_LIMIT)->nullable(),
+                'minutes' => $schema->integer()->min(RepeatData::MINUTES_MINIMUM)->max(RepeatData::MINUTES_LIMIT)
+                    ->nullable(),
                 'days' => $schema->array()->items($schema->integer()->min(1)->max(7))->nullable()
                     ->description(__('automation.mcp.days')),
                 'missedTimes' => $schema->string()->enum(CatchUp::class)->nullable(),

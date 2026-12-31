@@ -21,11 +21,14 @@ final class ArtifactLinkResource extends JournalResource
      * @param  Option<string>  $secretDigest
      * @param  int  $generation
      * @param  Carbon  $issuedAt
-     * @param  Carbon  $expiresAt
+     * @param  Option<Carbon>  $expiresAt
      * @param  Option<Carbon>  $endedAt
      * @param  Option<LinkEndReason>  $endReason
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  bool  $neverEnds
+     * @param  Option<string>  $passwordDigest
+     * @param  Option<string>  $secretReference
      */
     public function __construct(
         public readonly string $artifactId,
@@ -35,10 +38,13 @@ final class ArtifactLinkResource extends JournalResource
         public readonly Option $secretDigest,
         public readonly int $generation,
         public readonly Carbon $issuedAt,
-        public readonly Carbon $expiresAt,
+        public readonly Option $expiresAt,
         public readonly Option $endedAt,
         public readonly Option $endReason,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly bool $neverEnds,
+        public readonly Option $passwordDigest,
+        public readonly Option $secretReference,
     ) {}
 }

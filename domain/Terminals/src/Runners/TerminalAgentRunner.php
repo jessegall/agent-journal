@@ -67,6 +67,30 @@ final readonly class TerminalAgentRunner implements AgentRunner
     }
 
     /**
+     * One whose program never began a turn did not drop out of work: why it could not start is reported at once, unless
+     * it was being started again after an earlier drop-out.
+     */
+    #[Override]
+    public function canRestart(string $actorId): bool
+    {
+        return TerminalChat::query()->forAgent($actorId)->option()
+            ->filter(static fn (TerminalChat $chat): bool => $chat->isRestartedWhenDroppedOut())
+            ->filter(fn (TerminalChat $chat): bool => $chat->hasBegunTurn() || $this->isBeingRestarted($actorId))
+            ->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canRestartNow(string $actorId): bool
+    {
+        return TerminalChat::query()->forAgent($actorId)->option()
+            ->filter(static fn (TerminalChat $chat): bool => $chat->isStartableByNewTry())
+            ->isDefined();
+    }
+
+    /**
      * The driver in the terminal is sent what is held at its next hook. One without a window whose program ended is
      * started again while the terminal it ran in is open.
      */
@@ -96,6 +120,14 @@ final readonly class TerminalAgentRunner implements AgentRunner
         $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
 
         $this->startWhenEnded($notice->agentActorId, $notice->writerIds(), new Some($notice->inboxId));
+    }
+
+    /**
+     * Whether the agent dropped out earlier and has not come back.
+     */
+    private function isBeingRestarted(string $actorId): bool
+    {
+        return $this->agents->exists(AgentFilters::forActors($actorId)->droppedOut());
     }
 
     /**

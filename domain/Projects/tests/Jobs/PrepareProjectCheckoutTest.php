@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
+use App\Engine\Queue\Enums\WorkerLine;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
@@ -11,7 +12,6 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\QueryLimit;
-use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Commands\ChangeProjectCopy\ChangeProjectCopyCommand;
 use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutCommand;
@@ -280,10 +280,13 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         Sleep::assertSleptTimes(1);
     }
 
-    public function test_the_job_of_a_reader_runs_where_its_turn_does_and_a_copy_in_a_line_of_its_own(): void
+    public function test_the_job_of_a_reader_goes_ahead_of_the_copies_on_their_workers(): void
     {
-        $this->assertSame(TurnQueue::CONNECTION, PrepareProjectCheckout::forReader('project', 'operation')->connection);
-        $this->assertSame('copies', new PrepareProjectCheckout('project', 'operation')->connection);
+        $reader = PrepareProjectCheckout::forReader('project', 'operation');
+        $copy = new PrepareProjectCheckout('project', 'operation');
+
+        $this->assertSame([WorkerLine::Copies->value, WorkerLine::AWAITED_QUEUE], [$reader->connection, $reader->queue]);
+        $this->assertSame(WorkerLine::Copies->queues(), [$reader->queue, $copy->queue]);
     }
 
     #[TestWith([FolderMode::Worktree])]

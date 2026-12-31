@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\EditorAddressData;
 use App\Http\Data\EditorFieldsData;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\ReaderTitleExtensionData;
@@ -61,6 +62,14 @@ abstract class EditorPageLayout extends PageObject implements Screen
     #[Computed]
     public ClosureLazy|EditorFieldsData $textFields {
         get => Lazy::closure(fn (): EditorFieldsData => $this->readText()->fields);
+    }
+
+    /**
+     * Which text is shown and where it is saved.
+     */
+    #[Computed]
+    public ClosureLazy|EditorAddressData $textAddress {
+        get => Lazy::closure(fn (): EditorAddressData => $this->readText()->address());
     }
 
     /**

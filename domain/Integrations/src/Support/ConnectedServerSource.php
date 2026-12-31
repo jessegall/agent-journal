@@ -42,7 +42,13 @@ final readonly class ConnectedServerSource implements GitServerSource
      */
     public function serversIn(TurnChats $chats): array
     {
-        $accounts = array_merge(...array_map($this->accountsIn(...), $chats->offeringIds));
+        $found = array_merge(...array_map($this->accountsIn(...), $chats->offeringIds));
+
+        $accounts = array_filter(
+            $found,
+            static fn (IntegrationAccount $account): bool => $chats->limit->allows($account->id),
+        );
+
         $servers = array_map(static fn (IntegrationAccount $found): string => $found->repositoryHost(), $accounts);
 
         sort($servers);

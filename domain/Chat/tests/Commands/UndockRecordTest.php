@@ -16,7 +16,7 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Models\DockItem;
@@ -107,7 +107,7 @@ final class UndockRecordTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $processId = $this->commandIn($inboxId, 'call-1');
 
-        $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));
+        $dockable = new Dockable(RecordReference::to(Process::class, $processId));
 
         $this->dispatch(new DockIfRoomCommand($inboxId, $dockable));
 

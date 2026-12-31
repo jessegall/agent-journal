@@ -11,9 +11,8 @@ use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
-use Domain\Core\Inboxes\MessageFilters;
 use Domain\Tasks\Commands\MeetTaskWaits\MeetTaskWaitsCommand;
-use Domain\Tasks\Models\Task;
+use Domain\Tasks\Models\TaskWait;
 
 /**
  * Opens the tasks that waited for the answer to a message once it is answered, taken back or its chat is gone.
@@ -29,15 +28,14 @@ final readonly class OpenTasksWaitingForMessage
     {
         match (true) {
             $event instanceof MessageCreated => $this->meetAnswered($event),
-            $event instanceof MessageDeleted => $this->meetAll(
+            $event instanceof MessageDeleted => $this->meet(
                 $this->awaitedAmong($event->messageId),
                 __('tasks.waits.message.taken_back'),
             ),
-            $event instanceof InboxArchived => $this->meetAll(
-                $this->awaitedIn($event->inboxId),
+            $event instanceof InboxArchived, $event instanceof InboxDeleted => $this->meet(
+                TaskWait::awaitedInInbox('message', $event->inboxId),
                 __('tasks.waits.message.chat_gone'),
             ),
-            $event instanceof InboxDeleted => $this->meetAll($this->awaitedGone(), __('tasks.waits.message.chat_gone')),
         };
     }
 
@@ -53,22 +51,22 @@ final readonly class OpenTasksWaitingForMessage
                     ->isDefined();
 
                 if (! $isOwn) {
-                    $this->meetAll([$awaited], __('tasks.waits.message.answered'));
+                    $this->meet([$awaited], __('tasks.waits.message.answered'));
                 }
             }
         }
     }
 
     /**
-     * Meets the waits on each of the messages.
+     * Meets the waits on the messages; nothing for none.
      *
      * @param  list<string>  $messageIds
      * @param  string  $line
      */
-    private function meetAll(array $messageIds, string $line): void
+    private function meet(array $messageIds, string $line): void
     {
-        foreach ($messageIds as $messageId) {
-            $this->commands->dispatch(new MeetTaskWaitsCommand('message', $messageId, $line));
+        if ($messageIds !== []) {
+            $this->commands->dispatch(new MeetTaskWaitsCommand('message', $messageIds, $line));
         }
     }
 
@@ -80,65 +78,6 @@ final readonly class OpenTasksWaitingForMessage
      */
     private function awaitedAmong(string $messageId): array
     {
-        if (Task::query()->awaiting('message', $messageId)->exists()) {
-            return [$messageId];
-        }
-
-        return [];
-    }
-
-    /**
-     * The awaited messages of the inbox.
-     *
-     * @param  string  $inboxId
-     * @return list<string>
-     */
-    private function awaitedIn(string $inboxId): array
-    {
-        $awaited = $this->allAwaited();
-
-        if ($awaited === []) {
-            return [];
-        }
-
-        return $this->inboxes->findMessages(MessageFilters::inInbox($inboxId)->only($awaited))->keys()->values()->all();
-    }
-
-    /**
-     * The awaited messages that are not there any more.
-     *
-     * @return list<string>
-     */
-    private function awaitedGone(): array
-    {
-        $awaited = $this->allAwaited();
-
-        if ($awaited === []) {
-            return [];
-        }
-
-        $kept = $this->inboxes->findMessages(MessageFilters::all()->only($awaited))->keys()->all();
-
-        return array_values(array_diff($awaited, $kept));
-    }
-
-    /**
-     * Every message a task waits for.
-     *
-     * @return list<string>
-     */
-    private function allAwaited(): array
-    {
-        $awaited = [];
-
-        foreach (Task::query()->awaiting('message')->with('waits')->inPartsById() as $task) {
-            $waits = $task->unmetWaits()->where('type', 'message');
-
-            foreach ($waits->pluck('subject_id') as $messageId) {
-                $awaited[$messageId] = $messageId;
-            }
-        }
-
-        return array_values($awaited);
+        return TaskWait::awaitedSubjects('message', [$messageId]);
     }
 }

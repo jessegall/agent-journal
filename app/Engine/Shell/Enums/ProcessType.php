@@ -73,6 +73,14 @@ enum ProcessType: string
     }
 
     /**
+     * Whether one of this type runs until somebody stops it, so it never ends by itself.
+     */
+    public function staysOn(): bool
+    {
+        return $this->isOneOf(self::Server, self::Monitor);
+    }
+
+    /**
      * The types that need no place in the line.
      *
      * @return list<self>

@@ -9,6 +9,7 @@ const motion = ref("no-preference");
 vi.mock("@vueuse/core", () => ({
     useElementSize: () => ({ width: ref(size.width), height: ref(size.height) }),
     usePreferredReducedMotion: () => motion,
+    useIntersectionObserver: (_: unknown, see: (entries: object[]) => void) => see([{ isIntersecting: true }]),
 }));
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },

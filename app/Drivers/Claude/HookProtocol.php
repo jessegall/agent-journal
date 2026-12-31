@@ -420,11 +420,13 @@ final readonly class HookProtocol extends JsonHookProtocol
             return $reply;
         }
 
+        $shownReply = $reply;
+
         foreach ($response->context as $context) {
             $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
 
             if ($isToolHook) {
-                $printed = $reply->stdout->getOrThrow(HookOutputMissing::forContext());
+                $printed = $shownReply->stdout->getOrThrow(HookOutputMissing::forContext());
                 $output = json_decode($printed, true, flags: JSON_THROW_ON_ERROR);
             } else {
                 $output = [
@@ -440,10 +442,10 @@ final readonly class HookProtocol extends JsonHookProtocol
                 'systemMessage' => $context,
             ], JSON_THROW_ON_ERROR);
 
-            $reply = new ScriptReply($reply->exitCode, new Some($shown), $reply->stderr);
+            $shownReply = new ScriptReply($shownReply->exitCode, new Some($shown), $shownReply->stderr);
         }
 
-        return $reply;
+        return $shownReply;
     }
 
     /**

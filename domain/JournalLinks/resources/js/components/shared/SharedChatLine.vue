@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
+import SettingsBand from "@components/settings/SettingsBand.vue";
 import type { SharedChatData } from "@generated/types/journallinks";
 import { dayName, messageTime } from "@shared/format";
 import { translate } from "@shared/translate";
@@ -34,8 +35,8 @@ const state = computed(() => [props.chat.state, moment.value].filter(Boolean).jo
 </script>
 
 <template>
-    <div
-        class="grid min-h-13.5 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 border-b border-line py-1.5 text-body text-text-2 @2xl/page:grid-cols-[38%_18%_14%_minmax(0,1fr)_auto]"
+    <SettingsBand
+        class="grid min-h-15 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 py-2.5 text-body text-text-2 @2xl/page:grid-cols-[38%_18%_14%_minmax(0,1fr)_auto]"
         data-shared-chat
     >
         <div class="min-w-0">
@@ -59,9 +60,9 @@ const state = computed(() => [props.chat.state, moment.value].filter(Boolean).jo
             <PageActionButton
                 class="col-start-2 row-start-1 @2xl/page:col-start-auto @2xl/page:row-start-auto"
                 :action="chat.leave"
-                is-quiet
+                is-outlined
                 data-leave-chat
             />
         </template>
-    </div>
+    </SettingsBand>
 </template>

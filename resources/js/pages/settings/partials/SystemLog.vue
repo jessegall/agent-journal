@@ -6,7 +6,8 @@ import DataTable from "@components/display/DataTable.vue";
 import type { DataTableColumn } from "@components/display/DataTableCells.vue";
 import SearchField from "@components/form/SearchField.vue";
 import FilterMenu from "@components/list/FilterMenu.vue";
-import QuietLine from "@components/list/QuietLine.vue";
+import SettingsContent from "@components/settings/SettingsContent.vue";
+import SettingsEmpty from "@components/settings/SettingsEmpty.vue";
 import SystemLogCell from "./SystemLogCell.vue";
 import { addressOf } from "@shared/usePageVisit";
 import type { SystemLogData, SystemLogItemData } from "@/generated/types/core";
@@ -28,8 +29,6 @@ defineOptions({
 });
 
 const SEARCH_DELAY = 300;
-
-/** What a search or a filter changes. */
 const SEARCHED_PROPS = ["systemLog", "logEntries"];
 
 // ----------[ State ]----------
@@ -80,18 +79,20 @@ function search(searched: string): void {
 
 <template>
     <section data-system-log>
-        <div class="flex items-center gap-2 px-settings py-2.5">
-            <SearchField
-                v-model="words"
-                inset
-                :label="systemLog.filters.search?.label ?? ''"
-                :search-delay="SEARCH_DELAY"
-                class="max-w-90 min-w-0 flex-1"
-                data-system-log-search
-                @search="search"
-            />
-            <FilterMenu :filters="systemLog.filters" :only="SEARCHED_PROPS" />
-        </div>
+        <SettingsContent is-tight>
+            <div class="flex items-center gap-2">
+                <SearchField
+                    v-model="words"
+                    inset
+                    :label="systemLog.filters.search?.label ?? ''"
+                    :search-delay="SEARCH_DELAY"
+                    class="max-w-90 min-w-0 flex-1"
+                    data-system-log-search
+                    @search="search"
+                />
+                <FilterMenu :filters="systemLog.filters" :only="SEARCHED_PROPS" />
+            </div>
+        </SettingsContent>
         <template v-if="logEntries.length > 0">
             <DataTable :columns="columns" :items="logEntries" :item-key="keyOf" :item-href="hrefOf" :is-open="isOpen">
                 <template #cell="{ column, item }">
@@ -100,7 +101,7 @@ function search(searched: string): void {
             </DataTable>
         </template>
         <template v-else>
-            <QuietLine :icon="null" :text="systemLog.emptyText" class="px-settings py-3" />
+            <SettingsEmpty :title="systemLog.emptyText" />
         </template>
     </section>
 </template>

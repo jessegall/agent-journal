@@ -104,9 +104,7 @@ final readonly class IntegrationListResolver implements PageResolver, PlacedReso
             $permit = $this->access->permitFor($this->current->actor(), $account);
 
             // A limited token's repositories take a request for each public one, so a worker reads them.
-            $items = $this->isLimitedRepositoryList($account, $tool)
-                ? $this->readByWorker($permit)
-                : $this->readNow($account, $permit, $tool);
+            $items = $this->itemsOf($account, $permit, $tool);
         } catch (DomainRefusal $refusal) {
             return $reader->withFact($refusal->getMessage());
         }
@@ -116,6 +114,26 @@ final readonly class IntegrationListResolver implements PageResolver, PlacedReso
         }
 
         return $reader->withFact(__('integrations.provider_read.pending'));
+    }
+
+    /**
+     * The list items, read by a worker when a limited token needs several public repository requests.
+     *
+     * @param  IntegrationAccount  $account
+     * @param  KeyPermit  $permit
+     * @param  IntegrationToolData  $tool
+     * @return Option<list<IntegrationItem>>
+     */
+    private function itemsOf(
+        IntegrationAccount $account,
+        KeyPermit $permit,
+        IntegrationToolData $tool,
+    ): Option {
+        if ($this->isLimitedRepositoryList($account, $tool)) {
+            return $this->readByWorker($permit);
+        }
+
+        return $this->readNow($account, $permit, $tool);
     }
 
     /**

@@ -16,7 +16,7 @@ use Domain\Chat\Models\ChatPin;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Support\MessageLinkReader;
 use Domain\Chat\Support\PinSpaceReader;
-use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Contracts\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;

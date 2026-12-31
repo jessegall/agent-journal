@@ -99,6 +99,16 @@ final class JournalServer
     }
 
     /**
+     * Gives the terminal a moment to send its next request, and answers what came in.
+     */
+    public function awaitRequests(): void
+    {
+        usleep(20_000);
+
+        $this->respond();
+    }
+
+    /**
      * Stops answering, as a journal that is down.
      */
     public function stop(): void

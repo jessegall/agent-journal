@@ -30,9 +30,6 @@ defineProps<{
         </MarkFrame>
     </template>
     <template v-else>
-        <InitialsAvatar
-            :initials="author.initials"
-            class="-mr-0.5 size-4.5 bg-chip text-[9px] font-semibold text-text-2"
-        />
+        <InitialsAvatar :initials="author.initials" class="-mr-0.5 size-4.5 bg-chip font-semibold text-text-2" />
     </template>
 </template>

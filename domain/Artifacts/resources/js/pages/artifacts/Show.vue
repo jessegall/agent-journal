@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
-import PageActionButton from "@components/button/PageActionButton.vue";
+import GhostButton from "@components/button/GhostButton.vue";
+import IconButton from "@components/button/IconButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
+import Icon from "@components/icon/Icon.vue";
 import { useReadingKeys } from "@/composables/useReadingKeys";
 import { translate } from "@shared/translate";
 import type { ReaderTitleExtensionData } from "@generated/types/core";
@@ -17,16 +19,16 @@ import type {
 import ArtifactHeader from "../../components/ArtifactHeader.vue";
 import ArtifactLine from "../../components/ArtifactLine.vue";
 import PlayButton from "../../components/PlayButton.vue";
-import ScreenFrame from "../../components/ScreenFrame.vue";
 import ScreenPager from "../../components/ScreenPager.vue";
 import ScreenRows from "../../components/ScreenRows.vue";
-import ScreenStage from "../../components/ScreenStage.vue";
+import StagedScreen from "../../components/StagedScreen.vue";
 import SystemOverview from "../../components/system/SystemOverview.vue";
 import SystemShell from "../../components/system/SystemShell.vue";
 
 /**
  * A version of an artifact: one screen in a frame, or every screen in its rows. A newer version that comes while the
- * page is open only says that it is there, and what is shown stays.
+ * page is open only says that it is there, and what is shown stays. A screen that can be played is a picture with Play
+ * in the middle of what is in view of it; one with nothing to play can fill the window.
  */
 
 // ----------[ Setup ]----------
@@ -47,8 +49,9 @@ defineOptions({
 
 // ----------[ State ]----------
 
-const shown = shallowRef({ line: props.line, sheet: props.sheet });
-const stage = useTemplateRef<InstanceType<typeof ScreenStage>>("stage");
+const shown = shallowRef({ line: props.line, sheet: props.sheet, play: props.play });
+const stage = useTemplateRef<InstanceType<typeof StagedScreen>>("stage");
+const player = useTemplateRef<InstanceType<typeof PlayButton>>("player");
 
 // ----------[ Composables ]----------
 
@@ -57,30 +60,55 @@ const page = usePage();
 // ----------[ Computed ]----------
 
 const shownSheet = computed(() => shown.value.sheet);
+const isOverview = computed(() => shownSheet.value.rows.length > 0);
 
 // ----------[ Watchers ]----------
 
 watch(
-    () => [page.url, props.line, props.sheet] as const,
-    ([url, line, sheet], [oldUrl]) => {
+    () => [page.url, props.line, props.sheet, props.play] as const,
+    ([url, line, sheet, play], [oldUrl]) => {
         if (url === oldUrl && line.version !== shown.value.line.version) return;
 
-        shown.value = { line, sheet };
+        shown.value = { line, sheet, play };
     },
 );
 
 // ----------[ Lifecycle ]----------
 
-useReadingKeys({ previous: previousScreen, next: nextScreen }, () => null);
+useReadingKeys(
+    {
+        previous: previousScreen,
+        next: nextScreen,
+        get back() {
+            return isOverview.value ? leaveOverview : undefined;
+        },
+    },
+    () => null,
+);
 
 // ----------[ Methods ]----------
 
 function previousScreen(): void {
-    visitScreen(shown.value.sheet.previousHref);
+    if (isOverview.value) focusScreen(-1);
+    else visitScreen(shown.value.sheet.previousHref);
 }
 
 function nextScreen(): void {
-    visitScreen(shown.value.sheet.nextHref);
+    if (isOverview.value) focusScreen(1);
+    else visitScreen(shown.value.sheet.nextHref);
+}
+
+function focusScreen(step: -1 | 1): void {
+    const pictures = [...document.querySelectorAll<HTMLElement>("[data-screen-rows] [data-screen-preview]")];
+    const at = pictures.indexOf(document.activeElement as HTMLElement);
+
+    pictures[at === -1 ? shown.value.sheet.position - 1 : at + step]?.focus();
+}
+
+function leaveOverview(): void {
+    const href = shown.value.sheet.allScreensHref;
+
+    if (href !== null) router.visit(href, { preserveState: true });
 }
 
 function visitScreen(href: string | null): void {
@@ -92,18 +120,47 @@ function visitScreen(href: string | null): void {
 
 <template>
     <template v-if="system && systemHead">
-        <SystemShell :head="head" :line="shown.line" :system-head="systemHead">
+        <SystemShell :system-head="systemHead">
+        <template #header><ArtifactHeader :head="head" :line="shown.line" open="screens" /></template>
             <SystemOverview :overview="system" />
         </SystemShell>
     </template>
     <template v-else>
         <div class="flex h-full min-h-0 flex-1 flex-col" data-artifact-page>
             <ArtifactHeader :head="head" :line="shown.line" open="screens">
-                <template v-if="play || shownSheet.screen !== null">
-                    <PlayButton :play="play" :version="shown.line.version" @still="stage?.enter()" />
+                <template v-if="shown.play">
+                    <PlayButton
+                        ref="player"
+                        :play="shown.play"
+                        :version="shown.line.version"
+                        :position="shownSheet.position"
+                        @still="stage?.enter()"
+                    />
+                </template>
+                <template v-else-if="shownSheet.screen?.frame">
+                    <IconButton
+                        icon="wide"
+                        size="lg"
+                        round
+                        :label="translate('artifacts.frontend.full_screen')"
+                        data-full-screen
+                        @click="stage?.enter()"
+                    />
                 </template>
             </ArtifactHeader>
             <ArtifactLine :head="head" :line="shown.line" :title-extensions="titleExtensions">
+                <template v-if="shownSheet.allScreensHref !== null">
+                    <GhostButton
+                        :href="shownSheet.allScreensHref"
+                        size="small"
+                        preserve-state
+                        :class="{ 'bg-sel': isOverview }"
+                        data-all-screens
+                    >
+                        <Icon name="grid" />
+                        {{ translate("artifacts.frontend.all_screens") }}
+                    </GhostButton>
+                </template>
                 <template v-if="shownSheet.screen !== null && shownSheet.total > 1">
                     <ScreenPager
                         :position="shownSheet.position"
@@ -113,33 +170,16 @@ function visitScreen(href: string | null): void {
                     />
                 </template>
             </ArtifactLine>
-            <div class="flex min-h-0 flex-1 flex-col overflow-auto p-4" scroll-region>
+            <div class="flex min-h-0 flex-1 flex-col overflow-auto p-4 [container-type:size]" scroll-region>
                 <template v-if="shownSheet.rows.length > 0"><ScreenRows :rows="shownSheet.rows" /></template>
                 <template v-else-if="shownSheet.screen !== null">
-                    <ScreenStage ref="stage" :is-paged="shownSheet.total > 1">
-                        <template #default="{ isFull }">
-                            <template v-if="shownSheet.screen.frame !== null">
-                                <ScreenFrame :frame="shownSheet.screen.frame" :fills="isFull" />
-                            </template>
-                            <template v-else>
-                                <EmptyState :title="shownSheet.screen.line ?? ''" role="status">
-                                    <template v-if="shownSheet.screen.tryAgain !== null" #actions>
-                                        <PageActionButton :action="shownSheet.screen.tryAgain" class="mt-3" />
-                                    </template>
-                                </EmptyState>
-                            </template>
-                        </template>
-                        <template #pager>
-                            <template v-if="shownSheet.total > 1">
-                                <ScreenPager
-                                    :position="shownSheet.position"
-                                    :total="shownSheet.total"
-                                    :previous-href="shownSheet.previousHref"
-                                    :next-href="shownSheet.nextHref"
-                                />
-                            </template>
-                        </template>
-                    </ScreenStage>
+                    <StagedScreen
+                        ref="stage"
+                        :sheet="shownSheet"
+                        :screen="shownSheet.screen"
+                        :is-playable="shown.play !== null"
+                        @play="player?.press()"
+                    />
                 </template>
                 <template v-else><EmptyState :title="translate('artifacts.frontend.none')" /></template>
             </div>

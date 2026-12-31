@@ -13,6 +13,7 @@ use App\Engine\Attributes\Generated;
 trait AgentRelationApi
 {
     use AgentOpenRunsApi;
+    use AgentCutShortRunsApi;
     use AgentRunsApi;
     use AgentPublicationApi;
     use AgentNativeOccurrenceApi;

@@ -14,9 +14,9 @@ use Domain\Chat\Entries\StartedAgentRowWriter;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\WorkProgresses;
+use Domain\Core\Agents\Contracts\WorkStandings;
 use Domain\Core\Agents\Dto\WorkStanding;
-use Domain\Core\Agents\WorkProgresses;
-use Domain\Core\Agents\WorkStandings;
 use Override;
 
 /**

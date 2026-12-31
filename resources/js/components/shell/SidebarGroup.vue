@@ -6,6 +6,7 @@ import GroupLabel from "@components/list/GroupLabel.vue";
 import { useMenuFolds } from "@/composables/useMenuFolds";
 import { useGroupFolds } from "@shared/useGroupFolds";
 import type { NavigationGroupData } from "@/generated/types/all";
+import { useSidebarMini } from "./sidebarMini";
 import SidebarRow from "./SidebarRow.vue";
 
 /**
@@ -18,7 +19,6 @@ import SidebarRow from "./SidebarRow.vue";
 
 const props = defineProps<{
     group: NavigationGroupData;
-    isMini: boolean;
     holdsCurrent: boolean;
 }>();
 
@@ -28,6 +28,7 @@ const FOLDS = "sidebar-group";
 
 const { isOpen, setOpen } = useGroupFolds(FOLDS, () => [folding.value], { hasOthers: true });
 const folds = useMenuFolds();
+const isMini = useSidebarMini();
 
 // ----------[ Computed ]----------
 
@@ -38,8 +39,9 @@ const foldKey = computed(() => `group:${props.group.key}`);
 const isShown = computed(() => {
     if (!isHeading.value) return folds.isShown(foldKey.value, props.holdsCurrent);
 
-    return isOpen(folding.value) || props.isMini;
+    return isOpen(folding.value) || isMini.value;
 });
+
 const contentId = computed(() => `${FOLDS}-${props.group.key}`);
 
 // ----------[ Watchers ]----------

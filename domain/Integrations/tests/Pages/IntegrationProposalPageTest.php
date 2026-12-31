@@ -24,7 +24,11 @@ final class IntegrationProposalPageTest extends EngineTestCase
             ->where('reader.title', 'Weather')
             ->where('decision.address', self::WEATHER_URL)
             ->where('decision.reason', 'Look up the weather')
-            ->where('decision.facts', '1 without asking · 1 needs approval · Key needed')
+            ->where('decision.facts', implode(' · ', [
+                __('integrations.proposal.count_at_once', ['count' => 1]),
+                trans_choice('integrations.proposal.count_asking', 1),
+                __('integrations.proposal.key_needed'),
+            ]))
             ->where('decision.review.label', __('integrations.proposal.review')));
 
         $this->actingAs($this->newActor())->get($address)->assertOk();

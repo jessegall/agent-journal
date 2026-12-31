@@ -130,7 +130,10 @@ final class UpdateTaskToolTest extends EngineTestCase
             [UpdateTaskTool::class, TaskOverviewTool::class],
         );
 
-        $this->assertSame([[...WholeOutput::META, ...AlwaysLoaded::META], WholeOutput::META], $metadata);
+        $this->assertSame(
+            [[...WholeOutput::MAX_SIZE_META, ...AlwaysLoaded::META], WholeOutput::MAX_SIZE_META],
+            $metadata,
+        );
     }
 
     public function test_a_task_started_after_it_was_read_comes_short(): void

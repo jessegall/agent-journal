@@ -19,9 +19,11 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\TypedPromptReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
+use Domain\Terminals\Enums\CutOffCause;
 use Domain\Terminals\Events\CopyKeptReported;
 use Domain\Terminals\Events\TerminalChatReconnected;
 use Domain\Terminals\Events\TerminalNewsReported;
+use Domain\Terminals\Events\TerminalTurnCutOff;
 use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
@@ -166,6 +168,20 @@ final class TerminalChatState extends ActorState
     }
 
     /**
+     * Has the agent go on with the turn that was cut off.
+     *
+     * @param  TerminalTurnCutOff  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('agentActorId')]
+    public function onTerminalTurnCutOff(TerminalTurnCutOff $event): Generator
+    {
+        if ($event->agentActorId === $this->actorId) {
+            yield new WakeLine("turn-cut-off:{$event->terminalChatId}", self::cutOffPrompt($event->cause));
+        }
+    }
+
+    /**
      * Has the agent learn which monitors ended and check what it scheduled once its terminal started again, as a driver
      * keeps both in its program.
      *
@@ -193,6 +209,17 @@ final class TerminalChatState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The line that has the agent go on after the cause cut off its turn.
+     */
+    private static function cutOffPrompt(CutOffCause $cause): string
+    {
+        return match ($cause) {
+            CutOffCause::SignInRefused => __('terminals.prompts.account_change.turn_cut_off'),
+            CutOffCause::ProgramEnded => __('terminals.prompts.program_ended.turn_cut_off'),
+        };
+    }
 
     /**
      * The line that names a monitor, with its command when it runs one.

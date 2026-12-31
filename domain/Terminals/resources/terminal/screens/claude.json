@@ -1,4 +1,5 @@
 {
+  "refused_login": {"start": "(authentication rejected (401))", "turn": "please run /login", "code": "401"},
   "never": [
     "do you want to", "sign in", "select login method", "paste code", "api key", "trust this folder",
     "bypass permissions mode", "claude desktop"

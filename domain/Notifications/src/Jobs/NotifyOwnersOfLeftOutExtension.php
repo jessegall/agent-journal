@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Extensions\Fit\Dto\LeftOutPackage;
 use App\Engine\Extensions\LeftOutExtensionReader;
+use App\Engine\Options\Some;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Illuminate\Contracts\Cache\Repository;
@@ -33,7 +34,9 @@ final class NotifyOwnersOfLeftOutExtension implements BusMessage, ShouldQueue
         Repository $cache,
     ): void {
         foreach ($extensions->read() as $extension) {
-            if (! self::isNews($extension, $cache)) {
+            $occurrence = "notifications.left-out-extension.{$extension->package}.{$extension->version}";
+
+            if ($cache->has($occurrence)) {
                 continue;
             }
 
@@ -41,19 +44,13 @@ final class NotifyOwnersOfLeftOutExtension implements BusMessage, ShouldQueue
             $text = self::textOf($extension);
 
             foreach ($owners->ids() as $ownerId) {
-                $command = new CreateNotificationCommand(CreateNotificationData::new($title, $text, $ownerId));
+                $command = new CreateNotificationCommand(CreateNotificationData::new($title, $text, $ownerId, new Some($occurrence)));
 
                 $current->actingAsJournal(static fn (): mixed => $commands->dispatch($command));
             }
-        }
-    }
 
-    /**
-     * Whether this version of the extension was not told of yet.
-     */
-    private static function isNews(LeftOutPackage $extension, Repository $cache): bool
-    {
-        return $cache->add("notifications.left-out-extension.{$extension->package}.{$extension->version}", true);
+            $cache->forever($occurrence, true);
+        }
     }
 
     /**

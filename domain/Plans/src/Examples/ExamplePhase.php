@@ -60,6 +60,7 @@ final class ExamplePhase extends JournalDto
         );
 
         $label = $isCurrent ? 'plans.phase.label_now' : 'plans.phase.label';
+
         $dialog = DialogReferenceData::forRecord(
             AddPhaseTaskDialog::class,
             ExampleId::of("{$this->planKey}-{$this->position}"),

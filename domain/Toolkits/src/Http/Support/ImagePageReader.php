@@ -10,6 +10,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\ReaderStateData;
 use App\Http\Menus\RecordMenu;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use Domain\Toolkits\Catalogue\CatalogueEntrySource;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
@@ -42,7 +43,25 @@ use Domain\Toolkits\Support\ToolkitChoiceReader;
  */
 final readonly class ImagePageReader
 {
-    public function __construct(private CatalogueEntrySource $catalogue, private ToolkitChoiceReader $choices) {}
+    public function __construct(
+        private CatalogueEntrySource $catalogue,
+        private ToolkitChoiceReader $choices,
+        private ActorNameReader $names,
+    ) {}
+
+    /**
+     * When the image was built, and who allowed the program it was made for.
+     */
+    private function factsOf(ToolkitImage $image): string
+    {
+        $facts = [$image->builtLine()];
+
+        foreach ($image->program_allowed_by as $userActorId) {
+            $facts[] = __('toolkits.images_page.allowed_by', ['name' => $this->names->nameOrGone($userActorId)]);
+        }
+
+        return implode(' · ', $facts);
+    }
 
     /**
      * What the page shows of the image.
@@ -63,7 +82,7 @@ final readonly class ImagePageReader
         return ImagePageData::builder()
             ->name($image->name)
             ->state($state)
-            ->facts($image->builtLine())
+            ->facts($this->factsOf($image))
             ->usedBy($this->choices->usersOfImage($image->id))
             ->toolkitKeys(array_keys(array_intersect_key($names, array_flip($image->toolkits))))
             ->changes(self::changesOf($image, $names))

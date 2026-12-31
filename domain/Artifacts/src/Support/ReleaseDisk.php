@@ -62,18 +62,6 @@ final readonly class ReleaseDisk
     }
 
     /**
-     * The words of the file at the position, as they were written down beside it.
-     *
-     * @param  string  $releaseId
-     * @param  int  $position
-     * @return Option<string>
-     */
-    public function words(string $releaseId, int $position): Option
-    {
-        return $this->fileOf($releaseId, "{$position}.words");
-    }
-
-    /**
      * Removes the folder of the copy, when there is one.
      */
     public function remove(string $releaseId): void

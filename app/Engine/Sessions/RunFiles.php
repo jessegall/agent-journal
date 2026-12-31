@@ -70,6 +70,25 @@ final readonly class RunFiles
     }
 
     /**
+     * The paths that files of these changes moved away from, each from the run's working folder.
+     *
+     * @param  list<DriverRunFileChangeResource>  $changes
+     * @return list<string>
+     */
+    public function movedFrom(array $changes): array
+    {
+        $paths = [];
+
+        foreach ($changes as $change) {
+            foreach ($change->movedFrom as $path) {
+                $paths[] = $this->pathInProject($path);
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
      * Those of the changes that are of files in the run's working folder, each named by its path from there.
      *
      * @param  Collection<int, DriverRunFileChange>  $fileChanges

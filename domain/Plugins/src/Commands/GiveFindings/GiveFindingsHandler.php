@@ -6,6 +6,7 @@ namespace Domain\Plugins\Commands\GiveFindings;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Plugins\Dto\FindingTaskDraft;
 use Domain\Plugins\Data\GiveFindingsData;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\FindingTask;
@@ -61,7 +62,7 @@ final readonly class GiveFindingsHandler extends CommandHandler
     {
         $brief = $this->briefs->briefOf($run, $findings);
         $writer = $this->tasks->writer()->getOrThrow(PluginRefused::tasksOff());
-        $taskId = $writer->write($title, $brief, $data->agent, $run->project_id);
+        $taskId = $writer->write(new FindingTaskDraft($title, $brief, $data->agent, $run->project_id));
 
         FindingTask::createFor($run, $taskId, $findings->pluck('path')->unique()->values()->all());
     }

@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\DocumentComment;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -86,7 +87,7 @@ final readonly class ParameterTagValidator extends CodeValidator
     public static function untaggedParameters(ClassMethod $method): array
     {
         $comment = $method->getDocComment()?->getText() ?? '';
-        $hasTags = self::regexMatch('/^\s*\*\s*@\w/m', $comment) === 1;
+        $hasTags = DocumentComment::hasAnyTag($comment);
 
         if (! $hasTags || str_contains($comment, '{@inheritDoc}') || self::fillsContract($method)) {
             return [];
@@ -130,7 +131,7 @@ final readonly class ParameterTagValidator extends CodeValidator
      */
     private static function isTagged(string $comment, string $name): bool
     {
-        return self::regexMatch('/@param\s[^\n]*\$'.self::regexQuote($name, '/').'\b/', $comment) === 1;
+        return DocumentComment::namesParameter($comment, $name);
     }
 
     // ----------[ Tests ]----------

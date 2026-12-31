@@ -15,8 +15,10 @@ use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Enums\SignInOrigin;
 use Carbon\CarbonInterface;
+use Domain\JournalLinks\Data\TunnelReachData;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelFault;
+use Domain\JournalLinks\Enums\TunnelReach;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Events\JournalTunnelEvent;
@@ -63,6 +65,8 @@ use Override;
  * @property int $machine_number
  * @property ClearableOption<string> $printed_address
  * @property ClearableOption<string> $seen_at
+ * @property ClearableOption<TunnelReach> $reach
+ * @property ClearableOption<string> $checked_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> chosen()
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
@@ -99,6 +103,16 @@ final class JournalTunnel extends RootModel
      * How long a sighting stands before the next one is written.
      */
     private const int SIGHTING_SECONDS = 30;
+
+    /**
+     * How long an address that was reached stands before it is opened again.
+     */
+    private const int REACHED_SECONDS = 600;
+
+    /**
+     * How long any other answer of the address stands.
+     */
+    private const int UNREACHED_SECONDS = 60;
 
     /**
      * The values a new row starts with.
@@ -149,6 +163,8 @@ final class JournalTunnel extends RootModel
             'machine_number' => 'integer',
             'printed_address' => ClearableOption::class,
             'seen_at' => ClearableOption::class,
+            'reach' => ClearableOption::asCast(TunnelReach::class),
+            'checked_at' => ClearableOption::class,
         ];
     }
 
@@ -342,17 +358,19 @@ final class JournalTunnel extends RootModel
         $this->fault = $reading->fault;
 
         if ($reading->state->isNot(TunnelStatus::Open)) {
-            $this->clearAll($this->printed_address, $this->seen_at);
+            $this->clearAll($this->printed_address, $this->seen_at, $this->reach, $this->checked_at);
         } else {
             foreach ($reading->address as $address) {
                 if (! $reading->isRemembered) {
+                    if (! $this->printed_address->select($address)->isDefined()) {
+                        $this->clearAll($this->reach, $this->checked_at);
+                    }
+
                     $this->printed_address = $address;
                 }
             }
 
-            if ($reading->state->is(TunnelStatus::Open)) {
-                $this->seen_at = now();
-            }
+            $this->seen_at = now();
         }
 
         if ($this->isNameTaken() && ! $this->is_renamed) {
@@ -375,6 +393,29 @@ final class JournalTunnel extends RootModel
         $this->seen_at = now();
 
         $this->save();
+    }
+
+    /**
+     * Keeps what came back from the address, unless the tunnel has closed or moved since it was opened.
+     */
+    public function noteReach(TunnelReachData $data): void
+    {
+        $reach = $data->reach;
+
+        if (! $this->isOpen() || $this->printed_address->select($data->address)->isEmpty()) {
+            return;
+        }
+
+        $isNew = $this->reach->filter(static fn (TunnelReach $known): bool => $known->is($reach))->isEmpty();
+
+        $this->reach = $reach;
+        $this->checked_at = now();
+
+        $this->save();
+
+        if ($isNew) {
+            $this->raise(new JournalTunnelChanged($this->id));
+        }
     }
 
     /**
@@ -524,6 +565,19 @@ final class JournalTunnel extends RootModel
     }
 
     /**
+     * Whether the public address is due to be opened again.
+     */
+    public function isReachDue(): bool
+    {
+        $seconds = $this->reach->filter(static fn (TunnelReach $reach): bool => $reach->is(TunnelReach::Reached))
+            ->isDefined() ? self::REACHED_SECONDS : self::UNREACHED_SECONDS;
+
+        return $this->checked_at
+            ->filter(static fn (string $at): bool => Carbon::parse($at)->addSeconds($seconds)->isFuture())
+            ->isEmpty();
+    }
+
+    /**
      * Whether a link with the address may stop working: the service gave another one before, or gave only one so far.
      */
     public function isAddressTemporary(): bool
@@ -532,6 +586,16 @@ final class JournalTunnel extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The name of the time it has been closed now, such as for telling of it once; none while it is open.
+     *
+     * @return Option<string>
+     */
+    public function closedOccurrence(): Option
+    {
+        return $this->closed_at->map(fn (string $closedAt): string => "closed-tunnel.{$this->id}.{$closedAt}");
+    }
 
     /**
      * Why the tunnel is closed, as the user reads it, with the name of the service.
@@ -549,6 +613,16 @@ final class JournalTunnel extends RootModel
     public function signInDetails(): SignInDetails
     {
         return new SignInDetails($this->username, $this->server, $this->own_address);
+    }
+
+    /**
+     * The part that failed when the open tunnel's address was opened last; none while nothing did.
+     *
+     * @return Option<TunnelReach>
+     */
+    public function failedReach(): Option
+    {
+        return $this->reach->filter(fn (TunnelReach $reach): bool => $this->isOpen() && $reach->isFailure());
     }
 
     /**
@@ -641,6 +715,7 @@ final class JournalTunnel extends RootModel
     private function startAnew(): void
     {
         $this->clearAll($this->fault, $this->owners_told_at, $this->closed_at, $this->printed_address, $this->seen_at);
+        $this->clearAll($this->reach, $this->checked_at);
 
         $this->is_renamed = false;
 

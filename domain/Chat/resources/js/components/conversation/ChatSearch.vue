@@ -3,11 +3,14 @@ import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { translate } from "@shared/translate";
+import { useDismissal } from "@shared/useDismissal";
+import { useFullScreen } from "@shared/fullScreen";
 import { isSearchAsked, useChatSearch } from "../../composables/useChatSearch";
 
 /**
  * The search bar at the top right of the chat: the words, which result of how many, and by whom, with the way to the
  * older and the newer one. Enter goes to the older one, Shift and Enter to the newer one, and Escape closes it.
+ * In full screen it takes Escape from anywhere on the page, as it closes before full screen ends.
  */
 
 // ----------[ Setup ]----------
@@ -30,6 +33,8 @@ const field = useTemplateRef<InstanceType<typeof SearchField>>("field");
 // ----------[ Composables ]----------
 
 const { isOpen, words, at, hits, isCut, isAnswered, search, step, close } = useChatSearch(props.showMessage);
+const { isFullScreen } = useFullScreen();
+const dismissal = useDismissal({ isInside: () => true, dismiss: leave, close: leave });
 
 // ----------[ Computed ]----------
 
@@ -61,6 +66,8 @@ watch(isOpen, async (opened) => {
     await nextTick();
     field.value?.focus();
 });
+
+watch([isOpen, isFullScreen], ([opened, filled]) => (opened && filled ? dismissal.listen() : dismissal.forget()));
 
 // ----------[ Methods ]----------
 

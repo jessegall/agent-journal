@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ToolUseReader;
+use App\Engine\Files\Contracts\JournalFilesystem;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -30,12 +31,16 @@ use App\Engine\States\Models\ToolCard;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Models\ChatMark;
 use Illuminate\Contracts\Encryption\StringEncrypter;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Hooks\AgentCrowd;
+use Tests\Hooks\Counting\CountedFiles;
+use Tests\Hooks\Counting\FileCounter;
+use Tests\Hooks\Counting\WorkCounts;
 use Tests\Hooks\PlayedAgent;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -59,9 +64,14 @@ final class HandleHookEventsTest extends EngineTestCase
     private const int MOST_QUERIES = 36;
 
     /**
+     * The most records one hook of an agent at work writes. It only goes down.
+     */
+    private const int MOST_WRITTEN = 2;
+
+    /**
      * The most objects the container makes for a hook a worker handles by itself.
      */
-    private const int MOST_OBJECTS_ALONE = 383;
+    private const int MOST_OBJECTS_ALONE = 387;
 
     /**
      * The most objects the container makes for each hook of those a worker handles in one go.
@@ -69,7 +79,9 @@ final class HandleHookEventsTest extends EngineTestCase
     private const int MOST_OBJECTS_OF_BATCH = 62;
 
     /**
-     * The queries of the dearest hook of each kind a driver sends. They only go down.
+     * The queries of the dearest hook of each kind a driver sends. They only go down. A SubagentStart takes one more
+     * than it did: the parent notes that it started an agent, so no later stop of it looks for one. A PreCompact
+     * marks the run and its chat shows that the agent compacts, and a PostCompact shows that it is done.
      */
     private const array MOST_QUERIES_OF = [
         'SessionStart' => 60,
@@ -77,9 +89,11 @@ final class HandleHookEventsTest extends EngineTestCase
         'PreToolUse' => 36,
         'PostToolUse' => 46,
         'Stop' => 38,
-        'SubagentStart' => 77,
+        'SubagentStart' => 78,
         'SubagentStop' => 57,
         'SessionEnd' => 35,
+        'PreCompact' => 29,
+        'PostCompact' => 29,
     ];
 
     /**
@@ -182,6 +196,12 @@ final class HandleHookEventsTest extends EngineTestCase
 
     public function test_the_tools_of_an_agent_at_work_are_counted_and_cost_few_queries(): void
     {
+        $counts = new WorkCounts();
+        $files = new CountedFiles(new FileCounter($counts, base_path()));
+
+        $this->app->instance(JournalFilesystem::class, $files);
+        $this->app->instance('files', $files);
+
         [$run] = $this->openRuns();
         $agent = new PlayedAgent($run->id, 7);
 
@@ -205,6 +225,15 @@ final class HandleHookEventsTest extends EngineTestCase
 
         $hooks = array_map(static fn (): array => $agent->nextHook(), range(1, self::WORK_HOOKS));
 
+        $written = 0;
+
+        // A save without a change sends nothing to the database.
+        $this->app->make(Dispatcher::class)->listen('eloquent.saved: *', static function (string $event, array $models) use (&$written): void {
+            $written += (int) $models[0]->isDirty();
+        });
+
+        $counts->take();
+
         // The first use of a tool of the journal is noted, which is a change.
         $ofOwnTools = array_filter($hooks, static fn (array $hook): bool => ! str_starts_with($hook['tool_name'], 'mcp__'));
 
@@ -224,6 +253,8 @@ final class HandleHookEventsTest extends EngineTestCase
         $this->assertLessThanOrEqual(self::MOST_QUERIES, $perHook, json_encode($asked, JSON_PRETTY_PRINT));
         $this->assertArrayNotHasKey('profiles', $asked);
         $this->assertSame($before + $finished, $this->toolUsesOf($run));
+        $this->assertSame([], preg_grep('/^bytes of files read\t/', array_keys($counts->take())));
+        $this->assertLessThanOrEqual(self::MOST_WRITTEN, intdiv($written, count($ofOwnTools)));
     }
 
     public function test_a_worker_makes_few_objects_for_a_hook_alone_and_fewer_for_one_of_a_batch(): void
@@ -470,7 +501,23 @@ final class HandleHookEventsTest extends EngineTestCase
         return new Collection($payloads)
             ->filter(static fn (array $payload): bool => HookType::tryFrom($payload['hook_event_name']) !== null)
             ->sortBy(static fn (array $payload): bool => $payload['hook_event_name'] === HookType::SessionEnded->value)
+            ->flatMap(self::withEndOfCompaction(...))
             ->all();
+    }
+
+    /**
+     * The payload, and after the start of a compaction the hook a driver sends once it is done.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return list<array<string, mixed>>
+     */
+    private static function withEndOfCompaction(array $payload): array
+    {
+        if ($payload['hook_event_name'] !== HookType::CompactionStarted->value) {
+            return [$payload];
+        }
+
+        return [$payload, [...$payload, 'hook_event_name' => HookType::CompactionFinished->value]];
     }
 
     /**

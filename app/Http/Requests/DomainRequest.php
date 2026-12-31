@@ -8,6 +8,8 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Option;
+use App\Http\Layouts\Settings\JournalSectionRegistry;
+use App\Http\Pages\Contracts\SettingsSection;
 use App\Http\Support\DomainSettingsAddress;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
@@ -33,7 +35,8 @@ final class DomainRequest extends FormRequest
     }
 
     /**
-     * The address the domain is found at now, when this one names it by its key and not by the name it chose.
+     * The address the settings of the domain are found at now: the page of the section that holds them, or the one with
+     * the name it chose when this one names it by its key.
      *
      * @return Option<string>
      */
@@ -42,7 +45,10 @@ final class DomainRequest extends FormRequest
         $domain = $this->domain();
         $isOld = DomainSettingsAddress::nameOf($domain) !== $this->key();
 
-        return Option::when($isOld, DomainSettingsAddress::of($domain));
+        return $this->container->make(JournalSectionRegistry::class)
+            ->sectionHolding($domain)
+            ->map(static fn (SettingsSection $section): string => route($section->routeName()))
+            ->orElse(Option::when($isOld, DomainSettingsAddress::of($domain)));
     }
 
     /**

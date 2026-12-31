@@ -11,15 +11,16 @@ const PHONE_TABS_HEIGHT = "68px";
 
 /**
  * How the open chats stand over the page: which show as windows, in which order, and which as tabs at the bottom. On the
- * page of a chat its own window steps aside until the viewer goes on. A phone shows one chat at a time.
+ * page of a chat, or beside a panel that shows it, its window steps aside. A phone shows one chat at a time.
  */
 export function useChatWindows() {
-    const { windows, justOpened, minimise, close } = useOpenChats();
+    const { windows, panelKey, justOpened, minimise, close } = useOpenChats();
     const shownChat = useShownChat();
     const isPhone = useMediaMatch(PHONE_WIDTH);
     const isMounted = ref(false);
 
-    const others = computed(() => (isMounted.value ? windows.value.filter(({ key }) => key !== shownChat.value) : []));
+    const isElsewhere = (key: string): boolean => key === shownChat.value || key === panelKey.value;
+    const others = computed(() => (isMounted.value ? windows.value.filter(({ key }) => !isElsewhere(key)) : []));
     const standing = computed(() => others.value.filter(({ isMinimised }) => !isMinimised));
 
     const byLevel = computed(() =>
@@ -44,7 +45,7 @@ export function useChatWindows() {
 
     const { chats, conversations } = useOpenChatReads({
         chatKeys: () => (isMounted.value ? windows.value.map(({ key }) => key) : []),
-        conversationKeys: () => shownKeys.value,
+        conversationKeys: () => [...shownKeys.value, ...panelKeys()],
         onGone: close,
     });
 
@@ -58,6 +59,10 @@ export function useChatWindows() {
 
     onMounted(() => (isMounted.value = true));
     onBeforeUnmount(() => keepHeightFree(false));
+
+    function panelKeys(): string[] {
+        return isMounted.value && panelKey.value !== null ? [panelKey.value] : [];
+    }
 
     function keepHeightFree(isNeeded: boolean): void {
         const { style } = document.documentElement;

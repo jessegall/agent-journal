@@ -79,6 +79,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> offeredTo(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider, list<string> $actorIds, \App\Engine\Options\Option<string> $currentId)
+ * @method static \App\Engine\Domains\ModelQuery<static> openToUser(\App\Engine\Options\Option<string> $userId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readyFor(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> usableBy(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
@@ -352,7 +353,9 @@ final class Account extends RootModel implements ApiRecordProvider
      */
     public function learnsFrom(RecordUsageLimitsData $report): bool
     {
-        $known = $this->usage_limits->toCollection()->keyBy(static fn (UsageLimitData $limit): string => $limit->slot());
+        $known = $this->usage_limits->toCollection()->keyBy(
+            static fn (UsageLimitData $limit): string => $limit->slot(),
+        );
 
         return array_any(
             $report->usageLimits,
@@ -367,7 +370,9 @@ final class Account extends RootModel implements ApiRecordProvider
      */
     public function showsOtherThan(RecordUsageLimitsData $report): bool
     {
-        $known = $this->usage_limits->toCollection()->keyBy(static fn (UsageLimitData $limit): string => $limit->slot());
+        $known = $this->usage_limits->toCollection()->keyBy(
+            static fn (UsageLimitData $limit): string => $limit->slot(),
+        );
 
         return array_any(
             $report->usageLimits,
@@ -684,6 +689,25 @@ final class Account extends RootModel implements ApiRecordProvider
     protected function readyFor(Builder $query, string ...$actorIds): void
     {
         $query->held()->allowedFor(...$actorIds);
+    }
+
+    /**
+     * Limits the accounts to the logins the journal holds that the user may use; without a user, those every user may
+     * use.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $userId
+     */
+    #[Scope]
+    protected function openToUser(Builder $query, Option $userId = new None()): void
+    {
+        foreach ($userId as $id) {
+            $query->readyFor($id);
+
+            return;
+        }
+
+        $query->held()->allowedForAllUsers();
     }
 
     /**

@@ -44,20 +44,50 @@ final readonly class MetricPageBuilder
     public function __construct(private ActorNameReader $names) {}
 
     /**
-     * The metric with its chart and its actions.
+     * The metric with its actions.
      */
     public function metric(Metric $metric): MetricData
     {
-        $owner = $this->names->nameOrGone($metric->actor_id);
-        $line = [...$metric->findProjectName(), ...$metric->unit, $owner];
+        return new MetricData($metric->id, $metric->name, MetricActionsData::deletionOf($metric));
+    }
 
-        return new MetricData(
-            $metric->id,
-            $metric->name,
-            implode(' · ', $line),
-            $this->chartOf($metric),
-            MetricActionsData::deletionOf($metric),
-        );
+    /**
+     * The metric's project, unit and owner.
+     */
+    public function lineOf(Metric $metric): string
+    {
+        $owner = $this->names->nameOrGone($metric->actor_id);
+
+        return implode(' · ', [...$metric->findProjectName(), ...$metric->unit, $owner]);
+    }
+
+    /**
+     * The source of the chart of all numbers, along a label whose values are numbers when the newest one has one.
+     *
+     * @param  Metric  $metric
+     * @return Option<string>
+     */
+    public function chartOf(Metric $metric): Option
+    {
+        $selection = new MetricSelection(new MetricLabels());
+        $latest = $metric->latestOf($selection, 1)->first();
+
+        if ($latest === null) {
+            return new None();
+        }
+
+        $x = new None();
+        $split = new None();
+
+        foreach ((array) $latest->labels as $name => $value) {
+            if (is_int($value) && $x->isEmpty()) {
+                $x = new Some($name);
+            } elseif (! is_int($value) && $split->isEmpty()) {
+                $split = new Some($name);
+            }
+        }
+
+        return new Some(MetricChartText::codeOf($metric, $selection, $x, $split));
     }
 
     /**
@@ -83,35 +113,6 @@ final readonly class MetricPageBuilder
         ))->values()->all();
 
         return new MetricNumbersData($rows, $total, $page, $pages);
-    }
-
-    /**
-     * The source of the chart of all numbers, along a label whose values are numbers when the newest one has one.
-     *
-     * @param  Metric  $metric
-     * @return Option<string>
-     */
-    private function chartOf(Metric $metric): Option
-    {
-        $selection = new MetricSelection(new MetricLabels());
-        $latest = $metric->latestOf($selection, 1)->first();
-
-        if ($latest === null) {
-            return new None();
-        }
-
-        $x = new None();
-        $split = new None();
-
-        foreach ((array) $latest->labels as $name => $value) {
-            if (is_int($value) && $x->isEmpty()) {
-                $x = new Some($name);
-            } elseif (! is_int($value) && $split->isEmpty()) {
-                $split = new Some($name);
-            }
-        }
-
-        return new Some(MetricChartText::codeOf($metric, $selection, $x, $split));
     }
 
     /**

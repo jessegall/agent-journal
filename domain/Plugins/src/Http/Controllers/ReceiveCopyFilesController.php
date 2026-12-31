@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Controllers;
 
+use Domain\Plugins\Enums\MissingToolAnswer;
 use Domain\Plugins\Exceptions\FolderFilesRefused;
 use Domain\Plugins\Http\Requests\ReceiveCopyFilesRequest;
 use Domain\Plugins\Jobs\RunCopiedTool;
+use Domain\Plugins\Support\CopyCallEnder;
 use Domain\Plugins\Support\CopyRequests;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -20,6 +22,7 @@ final readonly class ReceiveCopyFilesController
     public function __construct(
         private CopyRequests $requests,
         private ReceivedFileDisk $received,
+        private CopyCallEnder $calls,
         private Dispatcher $jobs,
     ) {}
 
@@ -35,6 +38,8 @@ final readonly class ReceiveCopyFilesController
         }
 
         if (! $this->received->keep($processId, $request->getContent(true))) {
+            $this->calls->endWithout($processId, MissingToolAnswer::TooLarge);
+
             throw FolderFilesRefused::tooLarge();
         }
 

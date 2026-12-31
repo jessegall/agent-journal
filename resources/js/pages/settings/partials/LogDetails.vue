@@ -5,7 +5,7 @@ import FactList from "@components/list/FactList.vue";
 </script>
 
 <template>
-    <section class="flex flex-col gap-4 px-5 py-4">
+    <section class="flex flex-col gap-4 px-4 py-4">
         <slot name="before" />
         <FactList fixed-terms><slot /></FactList>
         <slot name="after" />

@@ -7,6 +7,7 @@ namespace Domain\Artifacts\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Artifacts\Events\ArtifactScreensMade;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Still\LeftOutReason;
@@ -31,6 +32,11 @@ final class ScreensNotice extends JournalDto implements AgentNotice
     private const string HOST = '/\A(?=.{1,40}\z)[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\z/';
 
     /**
+     * Ids that are told: short ones of letters, digits, points, hyphens and underscores.
+     */
+    private const string IDS = '/\A[A-Za-z0-9_.-]{1,40}(, [A-Za-z0-9_.-]{1,40})*\z/';
+
+    /**
      * The room kept for the line that counts what did not fit.
      */
     private const int MORE_LENGTH = 20;
@@ -42,7 +48,8 @@ final class ScreensNotice extends JournalDto implements AgentNotice
     ) {}
 
     /**
-     * The notice for the one who published, with as many lines as fit and a count of the others.
+     * The notice for the one who published: every screen that is not shown, with what is only left out counted; without
+     * one, as many lines of what is left out as fit and a count of the others.
      *
      * @param  ArtifactScreensMade  $event
      * @param  string  $reference
@@ -52,12 +59,25 @@ final class ScreensNotice extends JournalDto implements AgentNotice
      */
     public static function of(ArtifactScreensMade $event, string $reference, int $version, array $screens): self
     {
+        $broken = self::brokenTextOf($screens);
         $lines = self::linesOf($screens);
 
         $intro = [
             'artifact' => $event->number,
             'version' => $version,
         ];
+
+        foreach ($broken as $text) {
+            $parts = [__('artifacts.prompts.screens.not_shown', ['screens' => $text])];
+
+            if ($lines !== []) {
+                $parts[] = __('artifacts.prompts.screens.also_left_out', ['count' => count($lines)]);
+            }
+
+            $intro['lines'] = implode(' ', $parts);
+
+            return new self($event->publisherId, $reference, __('artifacts.prompts.screens.left_out', $intro));
+        }
 
         $room = self::LENGTH_LIMIT - self::MORE_LENGTH - mb_strlen(__('artifacts.prompts.screens.left_out', $intro));
         $fitting = [];
@@ -84,6 +104,68 @@ final class ScreensNotice extends JournalDto implements AgentNotice
     }
 
     /**
+     * The screens that are not shown with their reason, those with one reason together, such as "a, b (it draws too
+     * much)"; none when every screen is shown.
+     *
+     * @param  list<ArtifactScreen>  $screens
+     * @return Option<string>
+     */
+    public static function brokenTextOf(array $screens): Option
+    {
+        $names = [];
+
+        foreach ($screens as $screen) {
+            foreach (self::reasonOf($screen) as $reason) {
+                $names[$reason][] = $screen->name;
+            }
+        }
+
+        if ($names === []) {
+            return new None();
+        }
+
+        $groups = array_map(self::groupOf(...), array_keys($names), $names);
+
+        return new Some(implode('; ', $groups));
+    }
+
+    /**
+     * @param  string  $reason
+     * @param  list<string>  $names
+     * @return string
+     */
+    private static function groupOf(string $reason, array $names): string
+    {
+        return __('artifacts.prompts.screens.group', [
+            'screens' => implode(', ', $names),
+            'reason' => $reason,
+        ]);
+    }
+
+    /**
+     * Why the screen is not shown, naming the ids of a circle when they are safe to show; none for a shown screen.
+     *
+     * @param  ArtifactScreen  $screen
+     * @return Option<string>
+     */
+    public static function reasonOf(ArtifactScreen $screen): Option
+    {
+        foreach ($screen->reason as $reason) {
+            foreach ($screen->leftOutNotes() as $note) {
+                $ids = implode(', ', $note->names);
+
+                if ($note->reason->is(LeftOutReason::Circle) && preg_match(self::IDS, $ids) === 1) {
+                    return new Some(__('artifacts.prompts.reason.circle', ['ids' => $ids]));
+                }
+            }
+
+            return new Some(__("artifacts.prompts.reason.{$reason}"));
+        }
+
+        return new None();
+    }
+
+    /**
      * @param  list<ArtifactScreen>  $screens
      * @return list<string>
      */
@@ -92,13 +174,11 @@ final class ScreensNotice extends JournalDto implements AgentNotice
         $lines = [];
 
         foreach ($screens as $screen) {
-            foreach ($screen->reason as $reason) {
-                $words = __("artifacts.prompts.reason.{$reason}");
-
-                $lines[] = self::lineOf($screen, __('artifacts.prompts.screens.not_shown', ['reason' => $words]));
-            }
-
             foreach ($screen->leftOutNotes() as $note) {
+                if ($note->reason->is(LeftOutReason::Circle)) {
+                    continue;
+                }
+
                 $names = array_slice($note->names, 0, 2);
                 $words = array_combine(array_slice(['what', 'where'], 0, count($names)), $names);
                 $reason = self::toldReason($note->reason->value, $names);

@@ -34,6 +34,7 @@ use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Delegation\Enums\DispatchPlace;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Machines\Commands\ChangeMachineLimit\ChangeMachineLimitCommand;
 use Domain\Machines\Data\ChangeMachineLimitData;
@@ -221,6 +222,28 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         );
 
         $this->assertDatabaseCount('agent_assignments', 0);
+    }
+
+    public function test_a_child_asked_to_start_in_docker_does_so_though_its_parents_terminal_is_away(): void
+    {
+        $this->offerSharedFolder();
+
+        $parent = $this->startedParent();
+
+        $this->codexAccount('Work');
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($parent->project_id));
+
+        $parent->is_connected = false;
+
+        $parent->save();
+
+        $data = DispatchAgentData::new('Bo', 'Judge the plan.', startsIn: DispatchPlace::Docker);
+
+        $this->dispatchedFrom($parent, $this->criticProfile()->id, $data);
+
+        $this->assertDatabaseCount('agent_assignments', 1);
+        $this->assertDatabaseCount('machine_agents', 0);
     }
 
     public function test_a_retry_of_a_child_on_any_machine_gives_the_first_one_also_when_another_has_more_room(): void

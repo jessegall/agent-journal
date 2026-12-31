@@ -17,9 +17,6 @@ final readonly class ReleaseIntegrity
 
     /**
      * Whether the manifest and every file of the copy are as they were made.
-     *
-     * @param  ArtifactRelease  $release
-     * @return bool
      */
     public function isIntact(ArtifactRelease $release): bool
     {

@@ -51,7 +51,7 @@ final class PreviewJournalControllerTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->post('/journal-links/preview', ['link' => $this->linkOf($code)])->assertSessionHasErrors([
-            'link' => 'Withdrawn',
+            'link' => __('journal-links.join_refused.withdrawn'),
         ]);
 
         $this->post('/journal-links/preview', ['link' => 'https://host.example'])->assertSessionHasErrors([
@@ -59,7 +59,7 @@ final class PreviewJournalControllerTest extends EngineTestCase
         ]);
 
         $this->post('/journal-links/preview', ['link' => $this->linkOf(LinkSecret::make())])->assertSessionHasErrors([
-            'link' => 'Not found',
+            'link' => __('journal-links.join_refused.not_found'),
         ]);
     }
 }

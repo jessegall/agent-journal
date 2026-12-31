@@ -4,6 +4,7 @@ import IconButton from "@components/button/IconButton.vue";
 import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { translate } from "@shared/translate";
+import { useFullScreen } from "@shared/fullScreen";
 import { useFittingTabs } from "@shared/useFittingTabs";
 import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
@@ -13,7 +14,8 @@ import PhoneChatName from "./PhoneChatName.vue";
 
 /**
  * The open chats and the button for the list of chats. The oldest tabs that do not fit go behind a number, while the
- * current and pinned tabs stay in the strip. A phone shows only the current chat's name.
+ * current and pinned tabs stay in the strip. A phone shows only the current chat's name, and so
+ * does full screen.
  */
 
 // ----------[ Setup ]----------
@@ -37,6 +39,7 @@ const band = useTemplateRef<HTMLElement>("band");
 // ----------[ Composables ]----------
 
 const isPhone = useMediaMatch(PHONE_WIDTH);
+const { isFullScreen } = useFullScreen();
 
 const hiddenKeys = useFittingTabs(
     band,
@@ -64,12 +67,28 @@ function openSwitcher(event: MouseEvent): void {
 </script>
 
 <template>
-    <div ref="band" class="flex min-w-0 flex-1 items-center gap-1" data-chat-tabs-band>
+    <div
+        ref="band"
+        class="flex min-w-0 flex-1 items-center gap-1"
+        :class="{ 'justify-end': isFullScreen }"
+        data-chat-tabs-band
+    >
+        <template v-if="isFullScreen && openTab">
+            <span class="mr-auto flex min-w-0 items-center gap-1.5 px-1.5 font-semibold" data-chat-full-screen-name>
+                <ChatTabLabel :tab="openTab" />
+            </span>
+        </template>
         <template v-if="isPhone && openTab">
-            <PhoneChatName :tab="openTab" :hidden-tabs="otherTabs" @open="emit('openSwitcher', $event)" />
+            <PhoneChatName
+                v-show="!isFullScreen"
+                :tab="openTab"
+                :hidden-tabs="otherTabs"
+                @open="emit('openSwitcher', $event)"
+            />
         </template>
         <template v-else>
             <Tabs
+                v-show="!isFullScreen"
                 variant="bare"
                 :label="layout.tabsLabel"
                 :model-value="layout.currentKey"
@@ -88,6 +107,8 @@ function openSwitcher(event: MouseEvent): void {
                             :closable="!tab.isPinned"
                             :data-context-menu="tab.contextMenu?.mark"
                             :alone="isAlone"
+                            :pinned="tab.isPinned"
+                            :fixed="tab.moveUrl === null"
                             :value="tab.key"
                             :label="tab.label"
                             :href="tab.key === layout.currentKey ? undefined : tab.href"
@@ -102,6 +123,7 @@ function openSwitcher(event: MouseEvent): void {
                 </template>
             </Tabs>
             <IconButton
+                v-show="!isFullScreen"
                 icon="plus"
                 size="lg"
                 round

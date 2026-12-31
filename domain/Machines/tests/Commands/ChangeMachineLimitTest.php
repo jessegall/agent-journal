@@ -31,19 +31,21 @@ final class ChangeMachineLimitTest extends EngineTestCase
         $this->assertSame(3, $this->agentsAtOnceOf($machine->id));
     }
 
-    public function test_another_user_sets_the_limit_of_a_machine(): void
+    public function test_another_user_cannot_set_the_limit_of_a_machine_also_as_owner_of_the_journal(): void
     {
         $this->actor();
 
         $machine = $this->onlineMachine();
 
+        $before = $this->agentsAtOnceOf($machine->id);
+
         $this->actingOwner();
 
         $action = PageActionData::ofCommand('Agents at once', ChangeMachineLimitCommand::class, $machine->id);
 
-        $this->post($action->href->get(), ['agentsAtOnce' => 4])->assertSessionHasNoErrors();
+        $this->withExceptionHandling()->post($action->href->get(), ['agentsAtOnce' => 4])->assertNotFound();
 
-        $this->assertSame(4, $this->agentsAtOnceOf($machine->id));
+        $this->assertSame($before, $this->agentsAtOnceOf($machine->id));
     }
 
     /**

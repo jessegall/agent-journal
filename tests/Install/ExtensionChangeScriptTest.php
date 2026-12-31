@@ -653,7 +653,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertSame('start', $this->noted('reason'));
         $this->assertSame('yes', $this->noted('ran'));
         $this->assertSame('yes', $this->noted('back'));
-        $this->assertStringContainsString('did run for a moment', $run->errorOutput);
+        $this->assertStringContainsString(__('core.terminal_texts.update.extension_ran_back'), $run->errorOutput);
         $this->assertStringNotContainsString('journal:keep-extension-tables', implode("\n", $this->docker()->calls()));
 
         $this->assertStringContainsString(
@@ -922,7 +922,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame('interrupted', $this->noted('reason'));
         $this->assertSame('yes', $this->noted('back'));
-        $this->assertStringContainsString('The install was interrupted', $run->errorOutput);
+        $this->assertStringContainsString(__('core.terminal_texts.update.extension_interrupted'), $run->errorOutput);
 
         $this->assertStringContainsString(
             'DROP TABLE IF EXISTS public.box_labels',

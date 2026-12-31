@@ -22,6 +22,11 @@ final readonly class ReplayVerdict
     private const int LEAST_MORE = 2;
 
     /**
+     * From how many more programs a hook fails: one more in each fourth hook. Every agent waits for them at each tool.
+     */
+    private const float MORE_PROGRAMS = 0.25;
+
+    /**
      * How many lines of code that asked more are named.
      */
     private const int MOST_CODE = 5;
@@ -150,10 +155,22 @@ final readonly class ReplayVerdict
                 : sprintf('%s %.1f -> %.1f', $measure, $was, $count);
 
             // A kind that is new has nothing to spike against; the whole play holds it.
-            $isSpike = $isSpike || ($before !== null && self::isSpike($was, $count, self::KIND_SPIKE));
+            $isSpike = $isSpike || ($before !== null && self::isSpikeOf($measure, $was, $count));
         }
 
         return [$isSpike, $parts];
+    }
+
+    /**
+     * Whether one of a kind asks too much more of the measure. A release before that did not count it holds nothing.
+     */
+    private static function isSpikeOf(string $measure, int|float $before, int|float $now): bool
+    {
+        if ($measure === HeldCounts::PROGRAMS) {
+            return $before > 0 && $now - $before >= self::MORE_PROGRAMS;
+        }
+
+        return self::isSpike($before, $now, self::KIND_SPIKE);
     }
 
     private static function isSpike(int|float $before, int|float $now, float $part): bool

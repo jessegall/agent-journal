@@ -39,7 +39,11 @@ final readonly class PlanStatusFollowUps
         }
 
         // The last task of a plan that was held may have been done meanwhile.
-        if ($plan->status->is(PlanStatus::Started) && $previousStatus->is(PlanStatus::AwaitingApproval) && $plan->isDone()) {
+        if (
+            $plan->status->is(PlanStatus::Started)
+            && $previousStatus->is(PlanStatus::AwaitingApproval)
+            && $plan->isDone()
+        ) {
             $plan->updateWith(UpdatePlanData::fromPlanStatus(PlanStatus::Completed));
         }
 

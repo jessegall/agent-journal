@@ -420,5 +420,15 @@ final readonly class ScreenList
      */
     public const string SCRIPT_BREAKERS = '/<!--|<\/?script/i';
 
+    /**
+     * What the address of a link to another screen of the design begins with.
+     */
+    public const string SCREEN_LINK = 'screen:';
+
+    /**
+     * What the address of a link to another artifact begins with.
+     */
+    public const string ARTIFACT_LINK = 'artifact:';
+
     public const string FONT_ADDRESS = 'data:font/woff2;base64,';
 }

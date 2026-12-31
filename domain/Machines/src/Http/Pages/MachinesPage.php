@@ -9,13 +9,16 @@ use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Data\PageComponentData;
+use App\Engine\DomainSwitches\Events\DomainSwitchEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Data\SettingData;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\DomainSwitchData;
 use App\Http\Data\PageActionData;
 use App\Http\Layouts\Settings\SettingsPageLayout;
+use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
@@ -33,6 +36,7 @@ use Domain\Machines\Http\Requests\MachinesRequest;
 use Domain\Machines\Http\Resolvers\MachinePresencesResolver;
 use Domain\Machines\Http\Resolvers\MachineRoomsResolver;
 use Domain\Machines\Http\Resolvers\MachinesResolver;
+use Domain\Machines\Http\Resolvers\MachinesSwitchResolver;
 use Domain\Machines\Http\Resolvers\NewMachineLinesResolver;
 use Domain\Machines\Http\Resolvers\RemovedMachinesResolver;
 use Domain\Machines\Http\Resolvers\ServiceNoticeResolver;
@@ -126,6 +130,14 @@ final class MachinesPage extends SettingsPageLayout
     public LiveProp|array $removed;
 
     /**
+     * The switch that turns all of this off.
+     *
+     * @var LiveProp|Option<DomainSwitchData>
+     */
+    #[DataResolver(MachinesSwitchResolver::class, reloadSignals: [DomainSwitchEvent::class])]
+    public LiveProp|Option $domainSwitch;
+
+    /**
      * The warning for a journal opened by its name on the own network, whose certificate a browser does not know.
      *
      * @var ClosureLazy|Option<string>
@@ -161,8 +173,8 @@ final class MachinesPage extends SettingsPageLayout
             'key' => 'machines',
             'title' => __('machines.title'),
             'line' => __('machines.line'),
-            'settings' => $this->networkSettings(),
-        ]);
+            'settings' => $this->shownSettings(),
+        ])->withSettingsLabel();
     }
 
     /**
@@ -186,6 +198,18 @@ final class MachinesPage extends SettingsPageLayout
     }
 
     /**
+     * The switch of the domain, below its settings.
+     */
+    #[Override]
+    protected function sectionFooter(): Option
+    {
+        return Option::when($this->isOwner(), static fn (): PageComponentData => PageComponentData::ofPage(
+            DomainSettingsPage::class,
+            'pages/settings/partials/DomainSwitch',
+        ));
+    }
+
+    /**
      * The button that issues a line for Runs processes.
      */
     private function connectAction(): PageActionData
@@ -201,7 +225,7 @@ final class MachinesPage extends SettingsPageLayout
      */
     private function hostingAction(): PageActionData
     {
-        $label = __('machines.hosts_agents');
+        $label = __('machines.offer_host');
         $address = route('machines.offer', absolute: false);
 
         return PageActionData::post($label, $address);
@@ -221,21 +245,21 @@ final class MachinesPage extends SettingsPageLayout
     }
 
     /**
-     * The controls of who may reach the journal, which belong to its owners; Internet only with an https address.
+     * The settings of the domain, which belong to the owners of the journal; Internet only with an https address.
      *
      * @return list<SettingData>
      */
-    private function networkSettings(): array
+    private function shownSettings(): array
     {
-        if (! $this->owners->includes($this->current->actor())) {
+        if (! $this->isOwner()) {
             return [];
         }
 
         $settings = $this->settings->ofDomain(new MachinesDomain());
 
-        $doors = array_filter($settings, $this->isDoorSetting(...));
+        $shown = array_filter($settings, $this->isShown(...));
 
-        return array_values(array_map($this->withWhatHoldsIt(...), $doors));
+        return array_values(array_map($this->withWhatHoldsIt(...), $shown));
     }
 
     /**
@@ -251,14 +275,18 @@ final class MachinesPage extends SettingsPageLayout
     }
 
     /**
-     * Whether this is a setting of a door a machine may come through.
+     * Whether the setting does something in this journal: the one for the https address needs such an address.
      */
-    private function isDoorSetting(SettingData $setting): bool
+    private function isShown(SettingData $setting): bool
     {
-        if ($setting->key === MachineNetwork::SETTING) {
-            return true;
-        }
+        return $setting->key !== ConnectDoors::INTERNET || $this->doors->hasSecureAddress();
+    }
 
-        return $setting->key === ConnectDoors::INTERNET && $this->doors->hasSecureAddress();
+    /**
+     * Whether the user is an owner of the journal.
+     */
+    private function isOwner(): bool
+    {
+        return $this->owners->includes($this->current->actor());
     }
 }

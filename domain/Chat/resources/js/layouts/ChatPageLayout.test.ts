@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import { h } from "vue";
+import { h, nextTick } from "vue";
 import type { ChatLayoutData, ChatSwitcherData } from "@generated/types/chat";
 import type { PageActionData, PagePanelData } from "@generated/types/core";
 import { chatTab } from "../testing/chats";
@@ -60,7 +60,7 @@ const layout: ChatLayoutData = {
     recordAddresses: [],
 };
 
-const notice = { text: "", detail: null, command: null, action: null, refusal: null, blocker: null };
+const notice = { text: "", detail: null, command: null, action: null, refusal: null, blocker: null, choice: null };
 
 const panel: PagePanelData = {
     key: "chat",
@@ -102,6 +102,7 @@ describe("ChatPageLayout", () => {
         const other = { ...layout.tabs[0]!, key: "01JBBBBBBBBBBBBBBBBBBBBBBB", label: "Other", isPinned: true };
         const twoChats = { ...layout, tabs: [...layout.tabs, other] };
         const view = mount(menuHosted(ChatPageLayout), { props: { layout: twoChats, panel }, slots });
+        await nextTick();
 
         expect(view.findAll("[data-chat-tab]").map((tab) => tab.text())).toEqual(["Talk+1"]);
         expect(view.get("[data-chat-switcher-trigger]").attributes("data-chat-tab")).toBe(layout.currentKey);
@@ -146,15 +147,16 @@ describe("ChatPageLayout", () => {
         page.unmount();
     });
 
-    it("draws one header with the chat's name and menu, and at the right Undock and then the panel button", () => {
+    it("draws one header with the chat's name and menu, and at the right Undock, Full screen and the panel button", () => {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
 
         expect(page.get("[data-chat-bar]").text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);
         expect(page.find("[data-new-chat]").exists()).toBe(false);
-        expect(page.get("[data-chat-bar]").element.lastElementChild?.previousElementSibling?.outerHTML).toContain(
-            "data-float-chat",
-        );
+        const atRight = [...page.get("[data-chat-bar]").element.children].slice(-3).map((part) => part.outerHTML);
+        expect(atRight[0]).toContain("data-float-chat");
+        expect(atRight[1]).toContain("data-chat-full-screen");
+        expect(atRight[2]).toContain("data-chat-panel-button");
         expect(page.find("[data-chat-tabs-band] [data-chat-toolbar-menu]").exists()).toBe(true);
         expect(page.get("[data-chat-panel-button]").attributes("href")).toBe(
             "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
@@ -393,5 +395,127 @@ describe("ChatPageLayout", () => {
             preserveScroll: true,
             preserveState: true,
         });
+    });
+});
+
+describe("ChatPageLayout with a closed terminal", () => {
+    const offline = {
+        ...notice,
+        text: "Terminal offline",
+        command: "journal chat a",
+        action: { label: "Continue headless", href: "/go", method: "post", options: [], only: [] } as unknown as PageActionData,
+        choice: { title: "Terminal offline", place: "in the project folder · lamps" },
+        isBusy: false,
+    };
+    const box = () => h("form", { "data-chat-composer": "" }, [h("textarea")]);
+
+    function opened(shown: ChatLayoutData["notice"] = offline) {
+        return mount(hosted(ChatPageLayout), {
+            props: { layout: { ...layout, notice: shown }, panel },
+            slots: { default: box },
+            attachTo: document.body,
+        });
+    }
+
+    type Page = ReturnType<typeof opened>;
+
+    const dialog = (page: Page) => page.find("[data-chat-choice]");
+    const isBlurred = (page: Page) => page.get("[data-chat-conversation]").classes().includes("blur-sm");
+    const show = (page: Page, shown: ChatLayoutData["notice"]) =>
+        page.setProps({ layout: { ...layout, notice: shown } });
+
+    async function type(page: Page, text: string): Promise<void> {
+        const field = page.get("textarea");
+
+        (field.element as HTMLTextAreaElement).focus();
+        await field.setValue(text);
+    }
+
+    afterEach(() => {
+        document.body.innerHTML = "";
+    });
+
+    it("blurs the chat under a dialog with the command and the button", async () => {
+        const page = opened();
+        await flushPromises();
+
+        expect(isBlurred(page)).toBe(true);
+        expect(page.find("[data-notice-bar]").exists()).toBe(false);
+        expect(dialog(page).text()).toContain("journal chat a");
+        expect(dialog(page).text()).toContain("in the project folder · lamps");
+        expect(dialog(page).text()).toContain("Continue headless");
+        expect(page.get('[role="dialog"]').element).toBe(document.activeElement);
+        expect(page.find("[data-page-panel-tabs] [data-chat-choice]").exists()).toBe(false);
+        page.unmount();
+    });
+
+    it.each([
+        ["the cross", (page: Page) => page.get('[role="dialog"] header button').trigger("click")],
+        ["Esc", (page: Page) => page.get('[role="dialog"]').trigger("keydown", { key: "Escape" })],
+        ["a click beside it", (page: Page) => page.get("[data-scrim]").trigger("click")],
+    ])("is closed by %s, which brings the bar", async (_, close) => {
+        const page = opened();
+        await flushPromises();
+
+        await close(page);
+
+        expect(dialog(page).exists()).toBe(false);
+        expect(isBlurred(page)).toBe(false);
+        expect(page.find("[data-notice-bar]").exists()).toBe(true);
+        page.unmount();
+    });
+
+    it("comes back once a message is typed, which stays in the box with the caret", async () => {
+        const page = opened();
+        await flushPromises();
+        await page.get("[data-scrim]").trigger("click");
+
+        await type(page, "h");
+        await flushPromises();
+
+        expect(dialog(page).exists()).toBe(true);
+        expect((page.get("textarea").element as HTMLTextAreaElement).value).toBe("h");
+        expect(document.activeElement).toBe(page.get("textarea").element);
+
+        await page.get("textarea").trigger("keydown", { key: "Escape" });
+        await type(page, "hi");
+
+        expect(dialog(page).exists()).toBe(false);
+        page.unmount();
+    });
+
+    it("stays while the agent starts, and leaves once it is connected", async () => {
+        const page = opened();
+        await flushPromises();
+
+        await show(page, { ...offline, isBusy: true });
+        expect(dialog(page).exists()).toBe(true);
+
+        await show(page, null);
+        expect(dialog(page).exists()).toBe(false);
+        expect(isBlurred(page)).toBe(false);
+        page.unmount();
+    });
+
+    it.each([
+        ["is starting", { ...offline, isBusy: true }],
+        ["has a line alone, as one that never had a terminal or may only be read", { ...offline, choice: null }],
+    ])("does not open for a chat that %s", async (_, shown) => {
+        const page = opened(shown);
+        await flushPromises();
+
+        expect(dialog(page).exists()).toBe(false);
+        expect(isBlurred(page)).toBe(false);
+        expect(page.find("[data-notice-bar]").exists()).toBe(true);
+        page.unmount();
+    });
+
+    it("says why there is no button under the command", async () => {
+        const page = opened({ ...offline, action: null, blocker: "Machine offline" });
+        await flushPromises();
+
+        expect(page.get("[data-chat-choice-blocker]").text()).toBe("Machine offline");
+        expect(dialog(page).text()).not.toContain("Continue headless");
+        page.unmount();
     });
 });

@@ -9,6 +9,7 @@ use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\Overview\ShortList;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\BusyAgentReader;
+use Domain\Core\Agents\Support\StoppedAgentReader;
 use Override;
 
 /**
@@ -16,7 +17,7 @@ use Override;
  */
 final readonly class StartedAgentSection implements OverviewSection
 {
-    public function __construct(private BusyAgentReader $children) {}
+    public function __construct(private BusyAgentReader $children, private StoppedAgentReader $stopped) {}
 
     /**
      * {@inheritDoc}
@@ -55,7 +56,9 @@ final readonly class StartedAgentSection implements OverviewSection
      */
     private function linesOf(Agent $agent): array
     {
-        $children = $this->children->atWorkFor($agent->id)->load('assignment')->toBase();
+        $atWork = $this->children->atWorkFor($agent->id);
+        $stopped = array_column($this->stopped->among($atWork), 'agentId');
+        $children = $atWork->whereNotIn('id', $stopped)->load('assignment')->toBase();
 
         return ShortList::ofRecords($children, self::lineOf(...), 'agents.overview.started_agents_left_out');
     }

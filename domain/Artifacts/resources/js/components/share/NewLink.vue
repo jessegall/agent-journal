@@ -1,44 +1,41 @@
 <script setup lang="ts">
-import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Input from "@components/form/Input.vue";
 import { translate } from "@shared/translate";
-import { useCopy } from "@shared/useCopy";
+import CopyField from "./CopyField.vue";
 
 /**
- * A link that was just made: the one time it can be copied or selected.
+ * A link that was just made, with its password: the one time they can be copied or selected.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     link: string;
+    password: string | null;
 }>();
-
-// ----------[ Composables ]----------
-
-const { outcome, copy } = useCopy();
 </script>
 
 <template>
     <div class="flex flex-col gap-1.5" data-new-link>
-        <p class="m-0 text-small text-text-3">{{ translate("artifacts.frontend.review.once") }}</p>
-        <div class="flex items-center gap-2">
-            <Input
-                :model-value="props.link"
-                readonly
-                autocomplete="off"
-                class="min-w-0 flex-1"
-                :aria-label="translate('artifacts.frontend.review.link')"
-                data-new-link-text
-                @focus="(event: FocusEvent) => (event.target as HTMLInputElement).select()"
+        <p class="m-0 text-small text-text-3">
+            {{
+                password
+                    ? translate("artifacts.frontend.review.once_with_password")
+                    : translate("artifacts.frontend.review.once")
+            }}
+        </p>
+        <CopyField
+            :value="link"
+            :label="translate('artifacts.frontend.review.link')"
+            :copy-label="translate('artifacts.frontend.review.copy')"
+            data-new-link-field
+        />
+        <template v-if="password">
+            <CopyField
+                :value="password"
+                :label="translate('artifacts.frontend.review.password')"
+                :copy-label="translate('artifacts.frontend.review.copy_password')"
+                data-new-password-field
             />
-            <SecondaryButton data-new-link-copy @click="copy(props.link)">
-                {{
-                    outcome === "copied"
-                        ? translate("artifacts.frontend.review.copied")
-                        : translate("artifacts.frontend.review.copy")
-                }}
-            </SecondaryButton>
-        </div>
+        </template>
     </div>
 </template>

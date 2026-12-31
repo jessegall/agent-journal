@@ -49,15 +49,13 @@ final readonly class ExampleTaskList
      */
     public function find(string $key): Option
     {
-        return Option::fromValue(array_find(
-            $this->all(),
-            static fn (ExampleTask $task): bool => $task->key === $key,
-        ));
+        return Option::fromValue(array_find($this->all(), static fn (ExampleTask $task): bool => $task->key === $key));
     }
 
     /**
      * The tasks in the status.
      *
+     * @param  TaskStatus  $status
      * @return list<ExampleTask>
      */
     public function withStatus(TaskStatus $status): array
@@ -113,13 +111,13 @@ final readonly class ExampleTaskList
     private static function soldOutLogs(): array
     {
         $now = CarbonImmutable::now();
-        $yesterday = $now->subDay()->setTime(16, 20);
+        $writtenAt = $now->subDay()->setTime(16, 20);
 
         return [
             new ExampleTaskLog('sold-out.log.card', $now->subMinutes(4)),
             new ExampleTaskLog('sold-out.log.missing', $now->subMinutes(31), isImportant: true),
             new ExampleTaskLog('sold-out.log.till', $now->subMinutes(48)),
-            new ExampleTaskLog('sold-out.log.read', $yesterday),
+            new ExampleTaskLog('sold-out.log.read', $writtenAt),
         ];
     }
 }

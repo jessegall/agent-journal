@@ -7,8 +7,14 @@ const listeners = new Set<Listener>();
 /** The server sends it under this name, which App\\Http\\Live\\ProcessShown gives; listening for another is refused. */
 const SENT_AS = ".ProcessShown";
 
+class EventNeverSent extends Error {
+    constructor(event: string) {
+        super(`The server sends no event named ${event}; it sends ${SENT_AS}.`);
+    }
+}
+
 function listen(event: string, listener: Listener): void {
-    if (event !== SENT_AS) throw new Error(`The server sends no event named ${event}; it sends ${SENT_AS}.`);
+    if (event !== SENT_AS) throw new EventNeverSent(event);
 
     listeners.add(listener);
 }

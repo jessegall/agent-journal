@@ -15,6 +15,8 @@ final readonly class ArtifactScreensMade implements ArtifactEvent, ArtifactScree
      * @param  string  $actorId  the actor the artifact belongs to
      * @param  string  $publisherId  the actor who published the version
      * @param  string  $versionId
+     * @param  int  $version  the number of the version
+     * @param  int  $newest  the number of the artifact's newest version
      */
     public function __construct(
         public string $artifactId,
@@ -22,5 +24,7 @@ final readonly class ArtifactScreensMade implements ArtifactEvent, ArtifactScree
         public string $actorId,
         public string $publisherId,
         public string $versionId,
+        public int $version,
+        public int $newest,
     ) {}
 }

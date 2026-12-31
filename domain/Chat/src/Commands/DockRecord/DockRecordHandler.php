@@ -10,7 +10,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Contracts\WaitingRecordReader;
 use Domain\Chat\Commands\DockIfRoom\DockIfRoomCommand;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordCardRegistry;
 
@@ -29,14 +29,14 @@ final readonly class DockRecordHandler extends CommandHandler
     public function handle(DockRecordCommand $command): void
     {
         if ($this->needsMark($command)) {
-            $dockable = new ImmediateDockable($command->record, isWaiting: true);
+            $dockable = new Dockable($command->record, isWaiting: true);
 
             $this->commands->dispatch(new MarkAndDockRecordCommand($command->inboxId, $dockable));
 
             return;
         }
 
-        $dockable = new ImmediateDockable($command->record);
+        $dockable = new Dockable($command->record);
 
         $this->commands->dispatch(new DockIfRoomCommand($command->inboxId, $dockable));
     }

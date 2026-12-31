@@ -47,4 +47,21 @@ interface LinkedFolderReader
      * @return Option<LinkedFolder>
      */
     public function copyOf(string $agentActorId): Option;
+
+    /**
+     * Whether the journal has the program that reads files.
+     */
+    public function hasProgram(): bool;
+
+    /**
+     * The event groups after which the program may have arrived.
+     *
+     * @return list<class-string>
+     */
+    public function programSignals(): array;
+
+    /**
+     * Fetches the program again at once, as a person asked.
+     */
+    public function fetchProgramAgain(): void;
 }

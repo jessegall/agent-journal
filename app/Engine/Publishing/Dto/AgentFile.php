@@ -21,10 +21,13 @@ final class AgentFile extends JournalDto implements Contracts\AgentFile
     ) {}
 
     /**
-     * The text at the destination, published in the mode.
+     * The text at the destination, published by the journal on its own unless another mode is named.
      */
-    public static function of(PublicationPath $path, string $text, PublicationMode $mode): self
-    {
+    public static function of(
+        PublicationPath $path,
+        string $text,
+        PublicationMode $mode = PublicationMode::Automatically,
+    ): self {
         return new self($path, $text, $mode);
     }
 

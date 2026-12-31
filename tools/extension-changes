@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * Lists what changed between two versions of the journal in what an extension can use.
+ *
+ *   php tools/extension-changes <from commit> <to commit | .> [--update=<number>]
+ *       "." compares with the files of this folder; --update writes the list of that update into
+ *       docs/extension-development/changes/, without it the list is printed.
+ *
+ * A script of its own and no refactor tool: a tool reads one tree and never starts git.
+ */
+
+use Tests\Support\ExtensionChanges\ChangeList;
+use Tests\Support\ExtensionChanges\SurfaceComparison;
+use Tests\Support\ExtensionChanges\SurfaceReader;
+use Tests\Support\ExtensionChanges\VersionFiles;
+
+require __DIR__.'/../vendor/autoload.php';
+
+ini_set('memory_limit', '2G');
+
+$root = dirname(__DIR__);
+$words = [];
+$update = '';
+
+foreach (array_slice($argv, 1) as $argument) {
+    if (str_starts_with($argument, '--update=')) {
+        $update = substr($argument, strlen('--update='));
+    } else {
+        $words[] = $argument;
+    }
+}
+
+if (count($words) !== 2 || ($update !== '' && ! ctype_digit($update))) {
+    fwrite(STDERR, "Use: php tools/extension-changes <from commit> <to commit | .> [--update=<number>]\n");
+
+    exit(2);
+}
+
+[$from, $to] = $words;
+$reader = new SurfaceReader($root);
+$old = $reader->read(VersionFiles::fromCommit($root, $from));
+$new = $reader->read($to === '.' ? VersionFiles::fromFolder($root) : VersionFiles::fromCommit($root, $to));
+$title = $update === '' ? "Changes for extensions from {$from} to {$to}" : "Changes for extensions: update {$update}";
+$list = ChangeList::write($title, new SurfaceComparison($old, $new)->changes());
+
+if ($update === '') {
+    echo $list;
+
+    exit(0);
+}
+
+$folder = $root.'/'.ChangeList::FOLDER;
+
+if (! is_dir($folder)) {
+    mkdir($folder, recursive: true);
+}
+
+file_put_contents("{$folder}/{$update}.md", $list);
+echo ChangeList::FOLDER."/{$update}.md\n";

@@ -17,6 +17,17 @@ use Override;
 final readonly class InboxMemberFilters extends ResourceFilters
 {
     /**
+     * The newest active inbox shared by each actor and the actor paired with it.
+     *
+     * @param  array<string, string>  $companions  the companion actor id by actor id
+     * @return self
+     */
+    public static function newestShared(array $companions): self
+    {
+        return new self()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->newestShared($companions));
+    }
+
+    /**
      * The members of the given inboxes.
      *
      * @param  string|list<string>  $inboxId

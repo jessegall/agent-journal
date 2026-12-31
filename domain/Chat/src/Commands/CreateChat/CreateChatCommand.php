@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\CreateChat;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -18,6 +19,9 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\StartedChatData;
 use Domain\Core\Agents\Contracts\AgentPlace;
+use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
+use Domain\Core\Inboxes\Enums\InboxListing;
+use Override;
 
 /**
  * Creates a chat: a new agent on the chosen account, model, effort and project, and an inbox between the actor and
@@ -26,7 +30,7 @@ use Domain\Core\Agents\Contracts\AgentPlace;
  * @extends ChatCommand<StartedChatData>
  */
 #[Atomic]
-final readonly class CreateChatCommand extends ChatCommand
+final readonly class CreateChatCommand extends ChatCommand implements StartsOutsideDispatch
 {
     /**
      * @param  string  $accountId
@@ -44,6 +48,8 @@ final readonly class CreateChatCommand extends ChatCommand
      *                                      always starts a chat
      * @param  Option<AgentChoice>  $agentChoice
      * @param  Option<WorkspaceMode>  $workspace
+     * @param  Option<class-string<Domain>>  $extensionDomain  a domain of the extension the chat is of; none for any other
+     * @param  Option<InboxListing>  $listing  whether the chat of an extension stands in the lists; none for listed
      */
     public function __construct(
         #[Target(Account::class)]
@@ -61,5 +67,16 @@ final readonly class CreateChatCommand extends ChatCommand
         public Option $requestKey = new None(),
         public Option $agentChoice = new None(),
         public Option $workspace = new None(),
+        public Option $extensionDomain = new None(),
+        public Option $listing = new None(),
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startsOutsideDispatch(): bool
+    {
+        return true;
+    }
 }

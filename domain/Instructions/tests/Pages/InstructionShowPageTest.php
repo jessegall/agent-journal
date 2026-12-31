@@ -38,8 +38,9 @@ final class InstructionShowPageTest extends EngineTestCase
             ->where('breadcrumbs.0.href', route('instructions.index')));
 
         $text = $page->inertiaProps('text');
+        $saveHref = $page->inertiaProps('textAddress.saveHref');
 
-        $this->from($href)->post($text['saveHref'], [
+        $this->from($href)->post($saveHref, [
             'name' => 'Deploys',
             'body' => 'Tag it, then push.',
             'textVersion' => $text['textVersion'],
@@ -96,7 +97,7 @@ final class InstructionShowPageTest extends EngineTestCase
         $this->get(route('instructions.details', $proposal->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('text.previousBody', self::BODY)
             ->where('text.body', 'Say it in one line.')
-            ->where('text.saveHref', null)
+            ->where('textAddress.saveHref', null)
             ->where('details.1.value', __('instructions.list_item.number', ['number' => $held->number])));
     }
 }

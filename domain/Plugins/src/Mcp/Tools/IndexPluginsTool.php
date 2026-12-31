@@ -23,6 +23,8 @@ use Override;
 #[Description('plugins.mcp.tools.index.description')]
 final class IndexPluginsTool extends IndexTool
 {
+    protected bool $isNumbered = false;
+
     public function __construct(private readonly CurrentActor $current, private readonly JournalOwners $owners) {}
 
     /**

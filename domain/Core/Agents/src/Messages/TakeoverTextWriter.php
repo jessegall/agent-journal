@@ -44,13 +44,36 @@ final readonly class TakeoverTextWriter
      */
     public function textFor(Actor $actor, string $inboxId): Option
     {
+        return $this->missedIn($actor, $inboxId)->map($this->textOf(...));
+    }
+
+    /**
+     * How many messages that text holds or counts as left out; none when there is no text.
+     *
+     * @param  Actor  $actor
+     * @param  string  $inboxId
+     * @return Option<int>
+     */
+    public function countFor(Actor $actor, string $inboxId): Option
+    {
+        return $this->missedIn($actor, $inboxId)->map(static fn (Collection $messages): int => $messages->count());
+    }
+
+    /**
+     * The messages an agent back from another driver missed in the inbox; none when it missed none.
+     *
+     * @param  Actor  $actor
+     * @param  string  $inboxId
+     * @return Option<Collection<string, covariant MessageContract>>
+     */
+    private function missedIn(Actor $actor, string $inboxId): Option
+    {
         $agent = Agent::query()->forActor($actor)->option();
 
         return $agent
             ->filter(fn (Agent $found): bool => $this->sessions->isBackFromAnother($actor, $found->driver))
             ->map($this->missedBy(?, $inboxId))
-            ->filter(static fn (Collection $messages): bool => $messages->isNotEmpty())
-            ->map($this->textOf(...));
+            ->filter(static fn (Collection $messages): bool => $messages->isNotEmpty());
     }
 
     /**

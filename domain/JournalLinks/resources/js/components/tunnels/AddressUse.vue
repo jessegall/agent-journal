@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
 import type { AddressUseData } from "@generated/types/journallinks";
 import { dayName } from "@shared/format";
 import { translate } from "@shared/translate";
@@ -32,11 +33,7 @@ const state = computed(() => {
 </script>
 
 <template>
-    <div class="flex min-h-13 items-center gap-4 border-b border-line py-2 text-body" data-address-use>
-        <div class="min-w-0 flex-1">
-            <b class="block font-medium text-text">{{ use.name }}</b>
-            <small class="block text-field text-text-3">{{ use.line }}</small>
-        </div>
+    <SettingsItem :title="use.name" :line="use.line" data-address-use>
         <StateBadge :label="state" :tone="use.tone" is-quiet />
-    </div>
+    </SettingsItem>
 </template>

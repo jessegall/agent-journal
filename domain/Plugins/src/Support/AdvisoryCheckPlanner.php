@@ -95,7 +95,7 @@ final readonly class AdvisoryCheckPlanner
         $planned = [];
 
         foreach ($manifest->checkIds() as $checkKey) {
-            if (array_any($paths, $choice->filesToCheck($manifest, $checkKey)->holds(...))) {
+            if (array_any($paths, $choice->withinFolders($manifest->filesToCheck($checkKey))->holds(...))) {
                 $planned[] = new PlannedCheck(
                     $choice->plugin_id,
                     $choice->workingFolder(),

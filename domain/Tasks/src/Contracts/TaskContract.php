@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Contracts;
 
 use App\Engine\Domains\Contracts\ApiRecord;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
 use Domain\Tasks\Enums\TaskStatus;
 
@@ -55,6 +56,15 @@ interface TaskContract extends ApiRecord
      * @var Option<string>
      */
     public Option $waitingSince { get; }
+
+    /**
+     * What it waits for; a blocked task with nothing left that opens it waits for a user.
+     *
+     * @return list<TaskWaitContract>
+     *
+     * @throws RelationNotSelected when the waits were not selected
+     */
+    public function waits(): array;
 
     /**
      * Its status as users read it.

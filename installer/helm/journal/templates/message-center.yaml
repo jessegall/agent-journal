@@ -1,0 +1,45 @@
+{{- if and .Values.messageCenter.enabled (has .Values.stage (list "serve" "beside" "update")) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: message-center-data
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with .Values.storageClass }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources: {requests: {storage: {{ .Values.messageCenter.storage }}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: message-center}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {journal-role: message-center}}
+  template:
+    metadata:
+      labels: {journal-role: message-center}
+      annotations: {journal-commit: {{ .Values.commit | quote }}}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext: {runAsUser: 65534, runAsGroup: 65534, fsGroup: 65534}
+      volumes:
+        - {name: recovery, persistentVolumeClaim: {claimName: message-center-data}}
+      containers:
+        - name: message-center
+          image: {{ .Values.images.messageCenter | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          args: ["serve"]
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{ .Values.resources.messageCenter | toJson }}
+          volumeMounts:
+            - {name: recovery, mountPath: /data}
+          readinessProbe: {exec: {command: ["message-center", "up"]}, periodSeconds: 5, timeoutSeconds: 5}
+          livenessProbe: {exec: {command: ["message-center", "up"]}, periodSeconds: 30, timeoutSeconds: 5}
+{{- end }}

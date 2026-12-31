@@ -20,6 +20,14 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
+     * A named commit was asked for in the parent's own checkout.
+     */
+    public static function commitNeedsCopy(): self
+    {
+        return new self('delegation.commit_needs_copy', __('delegation.refused.commit_needs_copy'));
+    }
+
+    /**
      * A connected machine always gives the agent a separate copy.
      */
     public static function machineNeedsCopy(): self

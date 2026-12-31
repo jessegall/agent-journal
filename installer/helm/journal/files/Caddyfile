@@ -181,6 +181,10 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 	@connect_line path /install/* /settings/machines/line /machines/connect
 	log_skip @connect_line
 
+	# Every action of a public link carries or answers with its key.
+	@shared_link path /share /share/* /artifacts/*/links /artifacts/*/links/*
+	log_skip @shared_link
+
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
 

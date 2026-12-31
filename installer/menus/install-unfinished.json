@@ -22,7 +22,7 @@
             "items": [
                 {
                     "key": "resume",
-                    "label": "Resume the install",
+                    "label": "Resume install",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -34,7 +34,7 @@
                 },
                 {
                     "key": "start_over",
-                    "label": "Start over here",
+                    "label": "Start over",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -294,5 +294,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, DriverMarkData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, OutlineEntryData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, DriverMarkData, ListFactsData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, OutlineEntryData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { RecordCommentsData } from '../comments';
 export type ApproveRulesData = {
@@ -44,6 +44,7 @@ readonly title: string,
 readonly version: number,
 readonly newestVersion: number,
 readonly files: ContentFileData[],
+readonly screens: ContentScreenData[],
 readonly designSystem?: DrawnSystemData | string,
 readonly note?: string,
 readonly textsOfFiles?: FileTextData[],
@@ -105,12 +106,14 @@ readonly viewerBuild: string | null,
 readonly revision: number,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly oldestSafeCopy: number,
 };
 export type ArtifactLinkReceiptData = {
 readonly operationId: string,
 readonly generation: number,
 readonly origin: string,
-readonly expiresAt: string,
+readonly expiresAt: string | null,
+readonly asksPassword: boolean,
 };
 export type ArtifactLinkResource = {
 readonly artifactId: string,
@@ -120,19 +123,24 @@ readonly operationId: string,
 readonly secretDigest: string | null,
 readonly generation: number,
 readonly issuedAt: string,
-readonly expiresAt: string,
+readonly expiresAt: undefined | null,
 readonly endedAt: undefined | null,
 readonly endReason: LinkEndReason | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly neverEnds: boolean,
+readonly passwordDigest: string | null,
+readonly secretReference: string | null,
 };
 export type ArtifactLinkStateData = {
 readonly version: number,
 readonly origin: string,
-readonly endsAt: string,
+readonly endsAt: string | null,
 readonly sharedBy: string,
 readonly isTemporary: boolean,
 readonly isPaused: boolean,
+readonly asksPassword: boolean,
+readonly canBeShown: boolean,
 };
 export type ArtifactListFilter = 'all' | 'designs' | 'reports' | 'systems';
 export type ArtifactListItemData = {
@@ -158,7 +166,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type ArtifactPageLayout = {
 heading: string,
@@ -225,6 +235,7 @@ readonly updatedAt: string,
 readonly fault: ReleaseFault | null,
 readonly holdsSystem: boolean,
 readonly privateRules: string | null,
+readonly safeCopyNumber: number,
 readonly isPending: string | null,
 };
 export type ArtifactReleaseScreenResource = {
@@ -255,21 +266,6 @@ readonly updatedAt: string,
 readonly holdsChatFile: boolean,
 readonly systemVersion: number | null,
 readonly versions: ArtifactVersionResource[],
-};
-export type ArtifactReviewData = {
-readonly address: string | null,
-readonly link: ArtifactLinkStateData | null,
-readonly generation: number,
-readonly version: number,
-readonly prepare: PageActionData,
-readonly issueHref: string,
-readonly endHref: string,
-readonly copy: ReleaseReviewData | null,
-readonly limitResetsAt: string | null,
-readonly isEndedByUpdate: boolean,
-readonly isOff: boolean,
-readonly turnOn: PageActionData | null,
-readonly offReason: string | null,
 };
 export type ArtifactScreenData = {
 readonly name: string,
@@ -311,27 +307,40 @@ line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ArtifactShareActionsData = {
+readonly version: number,
+readonly prepare: PageActionData,
+readonly turnOn: PageActionData,
+readonly issueHref: string,
+readonly endHref: string,
+readonly showHref: string,
+};
 export type ArtifactShareData = {
 readonly address: string | null,
 readonly tunnels: ArtifactTunnelData[],
 readonly restriction: string | null,
 readonly setUpHref: string | null,
 readonly newest: number,
-readonly review: ArtifactReviewData | null,
+readonly sharing: ArtifactSharingData | null,
+readonly actions: ArtifactShareActionsData | null,
+readonly copy: ReleaseReviewData | null,
 readonly followed: string[],
 readonly drawn: number,
 readonly total: number,
 readonly goesOut: string | null,
+readonly screenNames: string[],
+readonly fileNames: string[],
 };
-export type ArtifactSharePage = {
-review: ArtifactReviewData,
-words?: ReleaseWordsData[],
-heading: string,
-head: ArtifactHeadData,
-titleExtensions: ReaderTitleExtensionData[],
-line: ArtifactLineData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
+export type ArtifactSharingData = {
+readonly address: string | null,
+readonly link: ArtifactLinkStateData | null,
+readonly generation: number,
+readonly limitResetsAt: string | null,
+readonly isEndedByUpdate: boolean,
+readonly isOff: boolean,
+readonly canTurnOn: boolean,
+readonly offReason: string | null,
+readonly tunnelAllowance: string | null,
 };
 export type ArtifactSheetData = {
 readonly total: number,
@@ -340,6 +349,7 @@ readonly screen: ShownScreenData | null,
 readonly previousHref: string | null,
 readonly nextHref: string | null,
 readonly rows: ScreenRowData[],
+readonly allScreensHref: string | null,
 };
 export type ArtifactShowPage = {
 sheet: ArtifactSheetData,
@@ -416,6 +426,7 @@ readonly change: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly systemVersion: number | null,
+readonly isInteractive: boolean | null,
 readonly root: ArtifactResource | null,
 };
 export type ArtifactVersionsPage = {
@@ -440,12 +451,21 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type BrokenScreensData = {
+readonly agentActorId: string,
+readonly screens: string[],
+};
 export type ChooseSystemData = {
 readonly system: string | null,
 };
 export type ContentFileData = {
 readonly path: string,
 readonly bytes: number,
+};
+export type ContentScreenData = {
+readonly name: string,
+readonly state: string,
+readonly reason?: string,
 };
 export type CreateArtifactData = {
 readonly type: ArtifactType,
@@ -481,7 +501,7 @@ readonly files: string[],
 export type KeptVersionsData = {
 readonly count: number,
 };
-export type LeftOutReason = 'from_outside' | 'address' | 'picture' | 'unlisted' | 'attribute' | 'script' | 'use_href' | 'use_address' | 'use_symbol' | 'field_type' | 'part_content' | 'part_depth' | 'part_missing' | 'style_unreadable' | 'style_property' | 'style_function' | 'style_address' | 'shape_function' | 'shape_in_sheet';
+export type LeftOutReason = 'from_outside' | 'address' | 'picture' | 'unlisted' | 'attribute' | 'script' | 'use_href' | 'use_address' | 'use_symbol' | 'field_type' | 'part_content' | 'part_depth' | 'part_missing' | 'style_unreadable' | 'style_property' | 'style_function' | 'style_address' | 'shape_function' | 'shape_in_sheet' | 'circle';
 export type LinkAddress = {
 readonly origin: string,
 readonly door: LinkDoor,
@@ -496,8 +516,10 @@ readonly secretDigest: string,
 readonly lifetime: LinkLifetime,
 readonly generation: number,
 readonly operationId: string,
+readonly passwordDigest: string | null,
+readonly secret: string | null,
 };
-export type LinkLifetime = 1 | 7 | 30 | 90;
+export type LinkLifetime = 0 | 1 | 7 | 30 | 90;
 export type NextVersionData = {
 readonly basedOn: number,
 readonly change: string,
@@ -510,6 +532,16 @@ readonly line: string | null,
 export type PlayData = {
 readonly askHref: string,
 readonly doorAddress: string,
+readonly screens: PlayLinkData[],
+readonly followHref: string,
+};
+export type PlayFollowData = {
+readonly play: PlayData | null,
+readonly version: number,
+};
+export type PlayLinkData = {
+readonly name: string,
+readonly href: string,
 };
 export type PlayTicketType = 'page' | 'frame';
 export type PublishArtifactData = {
@@ -519,16 +551,6 @@ readonly removed: string[],
 readonly change: string,
 };
 export type ReleaseFault = 'screen_not_shown' | 'not_certain' | 'too_large' | 'not_made' | 'no_room';
-export type ReleaseFileData = {
-readonly position: number,
-readonly caption: string,
-readonly frame: ScreenFrameData,
-readonly fileHref: string,
-};
-export type ReleaseLabelsData = {
-readonly title: string,
-readonly captions: string[],
-};
 export type ReleaseManifestData = {
 readonly manifestHash: string,
 };
@@ -539,22 +561,13 @@ readonly origin: string,
 readonly isMine: boolean,
 readonly state: ReleaseState,
 readonly fault: string | null,
-readonly title: string,
 readonly manifest: string | null,
-readonly holdsSystem: boolean,
-readonly labelsHref: string,
-readonly files: ReleaseFileData[],
 readonly discard: PageActionData,
 };
 export type ReleaseState = 'preparing' | 'ready' | 'failed';
 export type ReleaseWordData = {
 readonly where: string,
 readonly words: string,
-};
-export type ReleaseWordsData = {
-readonly position: number,
-readonly caption: string,
-readonly words: ReleaseWordData[],
 };
 export type RenameArtifactData = {
 readonly title: string,
@@ -566,12 +579,6 @@ readonly type: string,
 readonly change: string | null,
 };
 export type RulesFault = 'not_utf8' | 'too_large' | 'too_many_lines' | 'hidden';
-export type ScreenEntryData = {
-readonly title: string,
-readonly size: string,
-readonly href: string,
-readonly line: string | null,
-};
 export type ScreenFault = 'took_too_long' | 'not_checked' | 'stopped' | 'kept_failing' | 'not_made';
 export type ScreenFrameData = {
 readonly address: string,
@@ -583,13 +590,20 @@ export type ScreenLine = 'screen.refused' | 'screen.reload' | 'screen.getting_re
 export type ScreenRowData = {
 readonly title: string | null,
 readonly note: string | null,
-readonly screens: ScreenEntryData[],
+readonly screens: ArtifactPreviewData[],
 };
 export type ScreenState = 'unmade' | 'waiting' | 'writing' | 'shown' | 'not_shown';
 export type ScreensNotice = {
 readonly agentActorId: string,
 readonly reference: string,
 readonly line: string,
+};
+export type ScreensStanding = {
+readonly number: number,
+readonly version: number,
+readonly isPending: boolean,
+readonly broken: undefined[],
+readonly short: undefined[],
 };
 export type SentFileData = {
 readonly path: string,
@@ -802,16 +816,12 @@ readonly under: string | null,
 readonly text: string,
 };
 export type SystemRulesData = {
-readonly state: string | null,
-readonly notice: string | null,
-readonly action: SystemActionData | null,
-readonly asks: boolean,
 readonly html: string | null,
 readonly outline: OutlineEntryData[],
-readonly changes: SystemChangesData | null,
 };
 export type SystemRulesPage = {
 rules: SystemRulesData,
+standing: SystemStandingData,
 systemHead: SystemHeadData,
 heading: string,
 head: ArtifactHeadData,
@@ -856,6 +866,13 @@ readonly href: string,
 readonly isOpen: boolean,
 };
 export type SystemSource = 'named' | 'project' | 'journal';
+export type SystemStandingData = {
+readonly state: string | null,
+readonly notice: string | null,
+readonly action: SystemActionData | null,
+readonly asks: boolean,
+readonly changes: SystemChangesData | null,
+};
 export type SystemStepData = {
 readonly name: string,
 readonly size: string,
@@ -929,6 +946,9 @@ readonly new: string,
 export type TokensFault = 'too_large' | 'too_many_groups' | 'too_many_themes';
 export type UseSystemVersionData = {
 readonly version: number,
+};
+export type VersionInteractionsData = {
+readonly isInteractive: boolean,
 };
 export type ZipLineData = {
 readonly title: string,

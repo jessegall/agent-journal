@@ -5,6 +5,7 @@ import FoldChevron from "@components/list/FoldChevron.vue";
 import { useCurrentNavigation } from "@/composables/useCurrentNavigation";
 import { useMenuFolds } from "@/composables/useMenuFolds";
 import type { NavigationRowData } from "@/generated/types/all";
+import { useSidebarMini } from "./sidebarMini";
 import SidebarRow from "./SidebarRow.vue";
 import SidebarRowSign from "./SidebarRowSign.vue";
 
@@ -19,7 +20,6 @@ import SidebarRowSign from "./SidebarRowSign.vue";
 const props = defineProps<{
     row: NavigationRowData;
     place: string;
-    isMini: boolean;
     depth: number;
 }>();
 
@@ -27,17 +27,18 @@ const props = defineProps<{
 
 const { currentUrl, holds } = useCurrentNavigation();
 const folds = useMenuFolds();
+const isMini = useSidebarMini();
 
 // ----------[ Computed ]----------
 
 const foldKey = computed(() => `row:${props.place}:${props.row.url}`);
 const isInside = computed(() => holds(props.row));
 const isShown = computed(() => folds.isShown(foldKey.value, isInside.value));
-const isFolding = computed(() => props.row.rows.length > 0 && !props.isMini);
+const isFolding = computed(() => props.row.rows.length > 0 && !isMini.value);
 const holdsCurrent = computed(() => props.row.rows.some(holds));
 
 const hoverText = computed(() => {
-    if (!props.isMini) return props.row.hint ?? undefined;
+    if (!isMini.value) return props.row.hint ?? undefined;
 
     return props.row.hint === null ? props.row.label : `${props.row.label}, ${props.row.hint}`;
 });
@@ -86,7 +87,7 @@ function toggle(): void {
         <div :id="contentId" class="flex flex-none flex-col gap-px max-[760px]:gap-0">
             <template v-if="isShown">
                 <template v-for="child in row.rows" :key="child.url">
-                    <SidebarRecordRow :row="child" :place="place" :is-mini="isMini" :depth="depth + 1" />
+                    <SidebarRecordRow :row="child" :place="place" :depth="depth + 1" />
                 </template>
             </template>
         </div>

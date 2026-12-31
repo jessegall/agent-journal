@@ -2,6 +2,9 @@ import type { IconStatus } from "@/generated/types/core";
 
 /** The icons drawn by hand, each in a box of 16 px with lines of 1.4 px. */
 export const SHAPES = {
+    "journal-filled": '<path d="M4 1.2h.5v13.6H4a1.9 1.9 0 0 1-1.9-1.9V3.1A1.9 1.9 0 0 1 4 1.2ZM5.9 1.2h6.4a1.6 1.6 0 0 1 1.6 1.6v10.4a1.6 1.6 0 0 1-1.6 1.6H5.9ZM8 4.2v2.2h3.9V4.2Z" fill-rule="evenodd" fill="currentColor" stroke="none"/>',
+    "pencil-filled": '<path d="M10.9 1.9a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L12.9 6.3 9.7 3.1ZM8.7 4.1l3.2 3.2-6.7 6.7-3.9.7.7-3.9Z" fill="currentColor" stroke="none"/>',
+    "plug-filled": '<path d="M4.5 1.2h2v3.3h-2zM9.5 1.2h2v3.3h-2zM2.8 5.5h10.4v2.2a5.2 5.2 0 0 1-4.2 5.1v2.2H7v-2.2a5.2 5.2 0 0 1-4.2-5.1Z" fill="currentColor" stroke="none"/>',
     command:
         '<path d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"/>',
     plug: '<path d="M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3"/>',
@@ -33,6 +36,10 @@ export const SHAPES = {
         '<path d="M2.75 5h3.5M9.75 5h3.5M2.75 11h1.5M7.75 11h5.5"/><circle cx="8" cy="5" r="1.75"/><circle cx="6" cy="11" r="1.75"/>',
     bell: '<path d="M4.5 11V7.5a3.5 3.5 0 0 1 7 0V11l1 1.5h-9z"/><path d="M6.8 13.5a1.3 1.3 0 0 0 2.4 0"/>',
     close: '<path d="M4 4l8 8M12 4l-8 8"/>',
+    "match-case": '<path d="M1.5 12 4.5 4l3 8M2.6 9.3h3.8M14 7.5V12M14 9.7a2.2 2.2 0 1 0-4.4 0 2.2 2.2 0 1 0 4.4 0Z"/>',
+    "whole-word":
+        '<path d="M1.5 12.5V14h13v-1.5M6.6 6v4.4M6.6 8.2a2.2 2.2 0 1 0-4.4 0 2.2 2.2 0 1 0 4.4 0ZM9.4 3v7.4M9.4 8.2a2.2 2.2 0 1 0 4.4 0 2.2 2.2 0 1 0-4.4 0Z"/>',
+    regex: '<path d="M11 2.5v6M8.4 4l5.2 3M13.6 4 8.4 7M3.2 10.8h2v2h-2z"/>',
     enter: '<path d="M13 3.5v3.7A1.8 1.8 0 0 1 11.2 9H3.5M6.3 6.2 3.5 9l2.8 2.8"/>',
     "stop-filled": '<rect x="4" y="4" width="8" height="8" rx="2" fill="currentColor" stroke="none"/>',
     plus: '<path d="M8 3.5v9M3.5 8h9"/>',
@@ -60,6 +67,7 @@ export const SHAPES = {
     sequence:
         '<circle cx="3.5" cy="4" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><path d="M3.5 5.5v5M6.5 4h7M6.5 12h7M6.5 8h5"/>',
     scheme: '<circle cx="8" cy="8" r="5.75"/><path d="M8 2.25a5.75 5.75 0 0 1 0 11.5z" fill="currentColor" stroke="none"/>',
+    narrow: '<path d="M2.6 6.2h3.6V2.6M13.4 6.2H9.8V2.6M2.6 9.8h3.6v3.6M13.4 9.8H9.8v3.6"/>',
     wide: '<path d="M6.2 2.6H2.6v3.6M9.8 2.6h3.6v3.6M6.2 13.4H2.6V9.8M9.8 13.4h3.6V9.8"/>',
     "slide-up": '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 9.5 8 7l2.5 2.5"/>',
     "slide-down": '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M5.5 6.5 8 9l2.5-2.5"/>',
@@ -74,12 +82,14 @@ export const SHAPES = {
     chevron: '<path d="M6 3.5 10.5 8 6 12.5"/>',
     "chevron-back": '<path d="M10 3.5 5.5 8l4.5 4.5"/>',
     "chevron-down": '<path d="M3.5 6 8 10.5 12.5 6"/>',
+    "chevron-up": '<path d="M3.5 10.5 8 6l4.5 4.5"/>',
     speech: '<path d="M2.5 3h11v7.5H8L5 13v-2.5H2.5z"/>',
     agents: '<circle cx="6" cy="5.5" r="2"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0"/><path d="M10.5 3.8a2 2 0 0 1 0 3.4"/><path d="M11.5 9.8a3.5 3.5 0 0 1 2 3.2"/>',
     unassigned: '<circle cx="8" cy="8" r="5.5" stroke-dasharray="2.4 1.92"/>',
     "id-card":
         '<rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.4"/><circle cx="5.6" cy="6.8" r="1.3"/><path d="M3.6 10.6c.4-.8 1.1-1.2 2-1.2s1.6.4 2 1.2M9.3 6.7h2.7M9.3 9.6h2.7"/>',
     dashboard: '<path d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z"/>',
+    grid: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>',
     layout: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M9 3v10M9 8h4.5"/>',
     "pop-out":
         '<path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/>',

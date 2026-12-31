@@ -84,7 +84,7 @@ final class OfferProcessLineTest extends EngineTestCase
         $this->fakeSecretStorage();
         $programs = $this->mock(SealedProgramSource::class);
         $programs->shouldReceive('sealed')->andReturn(new None());
-        $programs->shouldReceive('fetch')->twice();
+        $programs->shouldReceive('fetchAgain')->twice();
 
         $first = $this->dispatch(new OfferProcessLineCommand());
         $this->dispatch(new OfferProcessLineCommand());

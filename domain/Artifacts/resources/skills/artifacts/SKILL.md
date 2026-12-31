@@ -16,6 +16,7 @@ few lines of words say well stays words.
 3. Go over your source once, as somebody who sees it for the first time, and publish what you repair. One round.
    Do you make pictures of it? One small overview first, all screens beside each other, 1,000 pixels wide at most. Then
    one screen sharp, only where you doubt: a picture costs you by its width and height.
+   No browser of your own? `screenshots_create` with the `artifact` gives the pictures of its screens.
 4. A line that says something is not shown, or not loaded, names what to change. Repair it and publish again. A screen
    that stays `Not shown` is not handed over as done.
 5. Hand over: the link from the answer, one sentence on what is there, and what you drew by hand.
@@ -40,6 +41,9 @@ The one of the project counts, else the one of the journal, else none.
 ```
 
 - Sizes: `desktop`, `laptop`, `phone`, `report`, or two numbers such as `[800, 600]`. A report has one screen.
+- Link every item that has a screen of its own, so a person can walk through the design when they play it:
+  `<a href="screen:detail">`, also around a whole row, with the screen's `name`. One screen needs no links.
+  Another artifact opens with `<a href="artifact:<id>">`, or `artifact:<id>/<name>` for one of its screens.
 - `screens/home.html` holds what stands in the body of the screen, and nothing around it: no head, no link to a style.
 - `style.css` is shared by all screens. `fonts/name.woff2` is used with `url(fonts/name.woff2)` in `@font-face`.
 - `parts/sidebar.html` is put where a screen says `<journal-part src="sidebar" count="3"></journal-part>`. There

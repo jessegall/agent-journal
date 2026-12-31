@@ -68,14 +68,6 @@ final class LinkRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for a title or caption that cannot be sent out as it is.
-     */
-    public static function label(): self
-    {
-        return new self('artifact_link.label', __('artifacts.link.refused.label'));
-    }
-
-    /**
      * The refusal for a link somebody changed meanwhile.
      */
     public static function changed(): self

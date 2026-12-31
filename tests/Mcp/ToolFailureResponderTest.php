@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Authorization\Exceptions\PolicyRefused;
 use App\Engine\Records\Exceptions\RecordMissing;
+use App\Engine\Records\Exceptions\RecordReferenceMalformed;
 use App\Mcp\Dto\KeptCall;
 use App\Mcp\JournalServer;
 use App\Mcp\KeptCallCache;
@@ -150,6 +151,10 @@ final class ToolFailureResponderTest extends EngineTestCase
             [
                 static fn (): Throwable => ValidationException::withMessages(['title' => 'The title is wrong.']),
                 'The title is wrong.',
+            ],
+            [
+                static fn (): Throwable => RecordReferenceMalformed::for('xx'),
+                __('core.mcp.malformed_record', ['text' => 'xx']),
             ],
             [static fn (): Throwable => self::metByAnother(), __('core.mcp.met_by_another')],
         ];

@@ -13,8 +13,10 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
+use Domain\Artifacts\Data\VersionInteractionsData;
 use Domain\Artifacts\Dto\ScreenPlan;
 use Domain\Artifacts\Models\Concerns\Api\ArtifactVersionRelationApi;
+use Domain\Artifacts\Models\Concerns\HasSystemTie;
 use Domain\Artifacts\Resources\ArtifactVersionResource;
 use Domain\Artifacts\Support\ArtifactLimits;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,6 +40,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property string|null $system_artifact_id
  * @property int|null $system_version
+ * @property bool|null $is_interactive
  * @property-read Artifact $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -49,6 +52,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> superseded()
  * @method static \App\Engine\Domains\ModelQuery<static> unheld()
+ * @method static \App\Engine\Domains\ModelQuery<static> unsearched()
  *
  * @mixin \Eloquent
  */
@@ -58,6 +62,7 @@ final class ArtifactVersion extends ChildModel implements Prunable
 {
     use ArtifactVersionRelationApi;
     use BelongsToOneActor;
+    use HasSystemTie;
 
     /**
      * The setting that holds how many versions beside the newest of each artifact are kept, over all artifacts.
@@ -68,6 +73,17 @@ final class ArtifactVersion extends ChildModel implements Prunable
      * The setting that holds how many of its newest versions each artifact keeps.
      */
     public const string KEPT_EACH = 'artifacts.versions_per_artifact';
+
+    // ----------[ Accessors ]----------
+
+    /**
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return ['is_interactive' => 'boolean'];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -135,6 +151,35 @@ final class ArtifactVersion extends ChildModel implements Prunable
         return $waits && ! $wasPending;
     }
 
+    /**
+     * Keeps whether the version has anything to play.
+     */
+    public function noteInteractions(VersionInteractionsData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->save();
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the version has screens and none of them is still to be made.
+     */
+    public function hasOnlyMadeScreens(): bool
+    {
+        return ArtifactScreen::query()->forVersion($this->id)->exists()
+            && ArtifactScreen::pendingVersionsAmong([$this->id]) === [];
+    }
+
+    /**
+     * Whether it has anything to play; false while it was not searched.
+     */
+    public function isInteractive(): bool
+    {
+        return $this->is_interactive === true;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -158,22 +203,6 @@ final class ArtifactVersion extends ChildModel implements Prunable
         return ArtifactFile::query()->forVersion($this->id)->inPartsById()
             ->keyBy(static fn (ArtifactFile $file): string => $file->name->get())
             ->collect();
-    }
-
-    /**
-     * The design system version it was drawn with as one text; none for one without.
-     *
-     * @return Option<string>
-     */
-    public function systemTie(): Option
-    {
-        $system = $this->getAttribute('system_artifact_id');
-
-        if ($system === null) {
-            return new None();
-        }
-
-        return new Some("{$system}@{$this->getAttribute('system_version')}");
     }
 
     /**
@@ -245,6 +274,37 @@ final class ArtifactVersion extends ChildModel implements Prunable
             ->all();
     }
 
+    /**
+     * The digest of each of its files by its name.
+     *
+     * @return array<string, string>
+     */
+    public function digests(): array
+    {
+        return ArtifactFile::digestsOf($this->files());
+    }
+
+    /**
+     * Its screens in their order.
+     *
+     * @return list<ArtifactScreen>
+     */
+    public function screens(): array
+    {
+        return ArtifactScreen::query()->forVersion($this->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
+            ->values()->all();
+    }
+
+    /**
+     * The names of its screens.
+     *
+     * @return list<string>
+     */
+    public function screenNames(): array
+    {
+        return array_column($this->screenPlans(), 'name');
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -269,6 +329,17 @@ final class ArtifactVersion extends ChildModel implements Prunable
     protected function numbered(Builder $query, int $number): void
     {
         $query->where('number', $number);
+    }
+
+    /**
+     * Limits the versions to those not searched for anything to play.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unsearched(Builder $query): void
+    {
+        $query->whereNull('is_interactive');
     }
 
     /**

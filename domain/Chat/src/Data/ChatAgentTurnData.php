@@ -48,7 +48,7 @@ final class ChatAgentTurnData extends JournalData
      */
     public function isOver(): bool
     {
-        return $this->stop->isEmpty();
+        return $this->stop->isEmpty() && ! $this->isWorking;
     }
 
     /**

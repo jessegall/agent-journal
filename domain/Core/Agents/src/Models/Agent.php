@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Concerns\ActsAsActor;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -28,6 +29,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\NativeDriver;
 use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Data\CopyLagData;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -38,6 +40,13 @@ use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\InternalAgentReader;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\Dto\Audience;
+use App\Engine\Records\Models\RecordShare;
+use App\Engine\Records\RecordOwnerFilter;
+use App\Engine\Records\Exceptions\TransferRefused;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Contracts\TransferableRecord;
+use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
@@ -62,7 +71,9 @@ use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Data\GoOnAfterStopData;
 use Domain\Core\Agents\Data\MoveBusyTurnData;
+use Domain\Core\Agents\Data\StoppedAlongData;
 use Domain\Core\Agents\Data\SwitchAgentAbilitiesData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
@@ -73,6 +84,7 @@ use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Enums\MainAgentStatus;
 use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
+use Domain\Core\Agents\Events\AgentAccountChosen;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentCompactWindowTaken;
@@ -82,12 +94,14 @@ use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentDismissed;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentGoesOnAfterStop;
 use Domain\Core\Agents\Events\AgentInheritedSizeChanged;
 use Domain\Core\Agents\Events\AgentLinked;
 use Domain\Core\Agents\Events\AgentModelReported;
 use Domain\Core\Agents\Events\AgentMoved;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentReturned;
+use Domain\Core\Agents\Events\AgentStoppedWithAnother;
 use Domain\Core\Agents\Events\AgentStopRequested;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentTakesTasksAgain;
@@ -109,6 +123,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -148,11 +163,17 @@ use Override;
  * @property ClearableOption<string> $reported_model
  * @property bool $hears_journal_errors
  * @property bool $is_news_untaken
+ * @property ClearableOption<UsedChoiceData> $next_choice
+ * @property ClearableOption<UsedChoiceData> $previous_choice
+ * @property ClearableOption<string> $stopped_with_actor_id
+ * @property array<string, string> $stopped_processes
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
+ * @property-read Collection<int, DriverRun> $cutShortRuns
+ * @property-read int|null $cut_short_runs_count
  * @property-read NativeOccurrence|null $nativeOccurrence
  * @property-read Collection<int, DriverRun> $openRuns
  * @property-read int|null $open_runs_count
@@ -166,10 +187,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> countedByAccount()
+ * @method static \App\Engine\Domains\ModelQuery<static> droppedOut()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forStandings()
+ * @method static \App\Engine\Domains\ModelQuery<static> givenWorkBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> givenWorkIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
@@ -197,6 +220,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> spent()
  * @method static \App\Engine\Domains\ModelQuery<static> started()
  * @method static \App\Engine\Domains\ModelQuery<static> startedBy(string $parentId)
+ * @method static \App\Engine\Domains\ModelQuery<static> stoppedWith(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> takingNewTasks()
  * @method static \App\Engine\Domains\ModelQuery<static> takingNoNewTasks()
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
@@ -264,6 +288,7 @@ final class Agent extends RootModel implements
         'answers_child_questions' => true,
         'hears_journal_errors' => false,
         'is_news_untaken' => false,
+        'stopped_processes' => '[]',
     ];
 
     /**
@@ -278,6 +303,7 @@ final class Agent extends RootModel implements
      * @column model \App\Engine\Drivers\Contracts\DriverModel
      * @column effort \App\Engine\Drivers\Contracts\DriverEffort
      * @column start_type \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Enums\AgentStartType>
+     * @column stopped_processes array<string, string>
      *
      * @return array<string, string>
      */
@@ -299,7 +325,11 @@ final class Agent extends RootModel implements
             'copy_bytes' => ClearableOption::class,
             'role' => ClearableOption::class,
             'used_choice' => ClearableOption::asCast(UsedChoiceData::class),
+            'next_choice' => ClearableOption::asCast(UsedChoiceData::class),
+            'previous_choice' => ClearableOption::asCast(UsedChoiceData::class),
             'used_compact_window' => ClearableOption::class,
+            'stopped_with_actor_id' => ClearableOption::class,
+            'stopped_processes' => 'array',
             'is_dismissed' => 'boolean',
             'is_kept' => 'boolean',
             'takes_new_tasks' => 'boolean',
@@ -352,6 +382,62 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Shares a record with the agent; refused for a record the sharer does not have, and for an id no agent has.
+     */
+    public static function shareRecordWith(Actor $sharer, RecordReference $record, string $agentActorId): void
+    {
+        Container::getInstance()->make(RecordOwnerFilter::class)->assertOwned($record, $sharer);
+
+        if (self::query()->forActorId($agentActorId)->option()->isEmpty()) {
+            throw AgentRefused::noSuchAgent($agentActorId);
+        }
+
+        RecordShare::between($sharer, $record, Audience::ofActor($agentActorId));
+    }
+
+    /**
+     * Whether the agent still has to get the record; refused for a record the giver does not have, and for an id no
+     * agent has.
+     *
+     * @param  Actor  $giver
+     * @param  RecordReference  $record
+     * @param  string  $agentActorId
+     * @return bool
+     */
+    public static function awaitsRecord(Actor $giver, RecordReference $record, string $agentActorId): bool
+    {
+        $container = Container::getInstance();
+
+        $container->make(RecordOwnerFilter::class)->assertOwned($record, $giver);
+
+        if (self::query()->forActorId($agentActorId)->option()->isEmpty()) {
+            if ($container->make(ActorResolver::class)->findActor($agentActorId)->isDefined()) {
+                throw AgentRefused::noSuchAgent($agentActorId);
+            }
+
+            throw TransferRefused::unknownReceiver($agentActorId);
+        }
+
+        foreach ($container->make(RecordTypeRegistry::class)->findRecord($record) as $found) {
+            if ($found instanceof TransferableRecord && $found->ownerActorId()->isSameAs(new Some($agentActorId))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Takes a record back from the agent; refused for a record the one who takes it does not have.
+     */
+    public static function endRecordShareWith(Actor $taker, RecordReference $record, string $agentActorId): void
+    {
+        Container::getInstance()->make(RecordOwnerFilter::class)->assertOwned($record, $taker);
+
+        RecordShare::endBetween($record, Audience::ofActor($agentActorId));
+    }
 
     /**
      * Takes a child agent whose work is over out of the lists.
@@ -466,6 +552,50 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Notes that the agent stopped with another, and which processes of its own ran then.
+     */
+    public function stopWith(StoppedAlongData $data): void
+    {
+        $this->stopped_with_actor_id = new Some($data->stopperActorId);
+        $this->stopped_processes = $data->processes;
+
+        $this->save();
+
+        $actorIds = [$this->actor_id, $data->stopperActorId];
+
+        $this->raise(new AgentStoppedWithAnother($this->actor_id, $data->stopperActorId, $actorIds));
+    }
+
+    /**
+     * Drops the note that the agent stopped with another; nothing without one.
+     */
+    public function forgetStop(): void
+    {
+        if ($this->stopped_with_actor_id->isEmpty()) {
+            return;
+        }
+
+        $this->stopped_with_actor_id->clear();
+
+        $this->stopped_processes = [];
+
+        $this->save();
+    }
+
+    /**
+     * Has the agent that stopped with another go on, naming those of its processes that no longer run.
+     */
+    public function goOnAfterStop(GoOnAfterStopData $data): void
+    {
+        $ended = collect($this->stopped_processes)->except($data->runningProcessIds);
+        $endedProcessNames = $ended->values()->all();
+
+        $this->forgetStop();
+
+        $this->raise(new AgentGoesOnAfterStop($this->id, $this->actor_id, $endedProcessNames));
+    }
+
+    /**
      * Changes what the agent may do, which only a user can; error notices only while the journal is developed.
      */
     public function switchAbilities(Actor $actor, AppEnvironment $environment, SwitchAgentAbilitiesData $data): void
@@ -499,7 +629,8 @@ final class Agent extends RootModel implements
 
     /**
      * Goes on with another account and its driver from the next turn on. The session on the old driver is kept, so the
-     * agent can go back to it.
+     * agent can go back to it. A program that stays open between turns keeps its login, so for that one the account is
+     * only kept until it starts again.
      */
     public function switchTo(Account $account, SwitchAgentAccountData $data): void
     {
@@ -507,6 +638,29 @@ final class Agent extends RootModel implements
 
         // Read before the account changes, as an agent that stays on its account keeps its driver.
         $driver = $this->driverOn($account, $data);
+
+        $this->is_choice_by_hand = $this->is_choice_by_hand || ! ($data->isHandover || $data->isAutomatic);
+
+        if ($this->needsNewStartFor($account, $data)) {
+            $model = $account->provider->modelOf($data->model)->key();
+            $effort = $account->provider->effortOf($data->effort)->key();
+            $choice = new UsedChoiceData($account->id, $account->provider->key(), $model, $effort);
+
+            $this->next_choice = new Some($choice);
+
+            if (! $this->saveChoice()) {
+                return;
+            }
+
+            $this->raise(new AgentAccountChosen($this->id, $this->actor_id, $this->number, $this->name));
+
+            return;
+        }
+
+        $isUndone = $this->next_choice->isDefined();
+
+        $this->next_choice->clear();
+        $this->previous_choice->clear();
 
         $this->setAccount($account);
 
@@ -516,13 +670,61 @@ final class Agent extends RootModel implements
 
         $this->forgetReportedModelOfAnother();
 
-        if (! $this->isDirty()) {
+        if (! $this->saveChoice()) {
             return;
         }
 
-        $this->save();
-
         $this->raise(new AgentSwitched($this->id, $this->actor_id, $this->number, $this->name));
+
+        if ($isUndone) {
+            $this->raise(new AgentAccountChosen($this->id, $this->actor_id, $this->number, $this->name));
+        }
+    }
+
+    /**
+     * Goes on with the account that was chosen while its program was open, and keeps the one it had until a turn ran.
+     */
+    public function takeChosenAccount(): void
+    {
+        foreach ($this->next_choice as $choice) {
+            $previous = UsedChoiceData::ofAgent($this->asResource());
+
+            $this->next_choice->clear();
+
+            $this->goOnWith($choice);
+
+            $this->previous_choice = new Some($previous);
+
+            $this->save();
+
+            $this->raise(new AgentSwitched($this->id, $this->actor_id, $this->number, $this->name));
+        }
+    }
+
+    /**
+     * Goes back to the account it had before the chosen one, while no turn ran on that yet.
+     */
+    public function returnToAccount(): void
+    {
+        foreach ($this->previous_choice as $choice) {
+            $this->previous_choice->clear();
+
+            $this->goOnWith($choice);
+
+            $this->save();
+
+            $this->raise(new AgentSwitched($this->id, $this->actor_id, $this->number, $this->name));
+        }
+    }
+
+    /**
+     * Stays on the account it works on, as that answered, and forgets the one before it.
+     */
+    public function confirmAccount(): void
+    {
+        $this->previous_choice->clear();
+
+        $this->save();
     }
 
     /**
@@ -827,6 +1029,16 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * The runs of the agent's actor whose turn was cut short and whose work no other run took up.
+     *
+     * @return HasMany<DriverRun, $this>
+     */
+    public function cutShortRuns(): HasMany
+    {
+        return $this->hasMany(DriverRun::class, 'actor_id', 'actor_id')->cutShort();
+    }
+
+    /**
      * The runs of the agent's actor.
      *
      * @return HasMany<DriverRun, $this>
@@ -989,9 +1201,7 @@ final class Agent extends RootModel implements
      */
     public function hasAssignment(): bool
     {
-        if (! $this->hasAttribute('has_assignment')) {
-            throw RelationNotSelected::named('has_assignment');
-        }
+        $this->assertReadWithStanding();
 
         return (bool) $this->getAttribute('has_assignment');
     }
@@ -1020,13 +1230,9 @@ final class Agent extends RootModel implements
             return [];
         }
 
-        $ancestors = [];
+        $above = self::query()->above($this->actor_id)->get()->keyBy('id');
 
-        foreach ($this->findParent() as $parent) {
-            $ancestors = [$parent, ...$parent->ancestors()];
-        }
-
-        return $ancestors;
+        return $this->lineAmong($above);
     }
 
     /**
@@ -1269,6 +1475,16 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Refuses an agent read without how it stands.
+     */
+    private function assertReadWithStanding(): void
+    {
+        if (! $this->hasAttribute('has_assignment')) {
+            throw RelationNotSelected::named('has_assignment');
+        }
+    }
+
+    /**
      * Refuses to compact at a newly chosen size that its driver does not offer for the model it then has.
      */
     private function assertCompactWindowOffered(UpdateAgentData $data): void
@@ -1387,6 +1603,23 @@ final class Agent extends RootModel implements
     // ----------[ Internals ]----------
 
     /**
+     * The agents above it that the collection holds, the nearest first.
+     *
+     * @param  Collection<array-key, Agent>  $above  keyed by id
+     * @return list<Agent>
+     */
+    private function lineAmong(Collection $above): array
+    {
+        foreach ($this->parent_id as $parentId) {
+            foreach (Option::fromValue($above->get($parentId)) as $parent) {
+                return [$parent, ...$parent->lineAmong($above)];
+            }
+        }
+
+        return [];
+    }
+
+    /**
      * Raises the update of each agent below that has no size of its own, as the size it compacts at is now another.
      */
     private function announceSizeBelow(): void
@@ -1411,6 +1644,18 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Who is notified that it did not come back: the agent above it, or its user when no agent is.
+     *
+     * @return list<string>
+     */
+    public function tellsOfDropOut(): array
+    {
+        return $this->parentActorId()->orElse($this->owner_actor_id)
+            ->map(static fn (string $actorId): array => [$actorId])
+            ->getOrElse([]);
+    }
+
+    /**
      * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.
      */
     private function isBelow(Actor $actor): bool
@@ -1428,6 +1673,59 @@ final class Agent extends RootModel implements
         }
 
         $agent->name = app(AgentNameChooser::class)->choose();
+    }
+
+    /**
+     * Saves what the agent goes on with, and gives whether that is another choice. That a user picked it by hand is kept
+     * too, and changes nothing of what the agent runs on.
+     */
+    private function saveChoice(): bool
+    {
+        $isOther = Arr::except($this->getDirty(), ['is_choice_by_hand']) !== [];
+
+        $this->save();
+
+        return $isOther;
+    }
+
+    /**
+     * Whether only a new start of the agent's program brings it on the account: it is another one, and the program stays
+     * open between turns and runs.
+     */
+    private function needsNewStartFor(Account $account, SwitchAgentAccountData $data): bool
+    {
+        return ! $data->isHandover
+            && $account->id !== $this->account_id
+            && $this->hasSessionOpen();
+    }
+
+    /**
+     * Whether a program runs that keeps the login it started with. One of an agent whose terminal is closed takes the
+     * login anew for each turn.
+     */
+    private function hasSessionOpen(): bool
+    {
+        return $this->openRuns()->pluck('driver')->contains(
+            static fn (string $driver): bool => $driver::lifetime()->is(RunLifetime::Session),
+        );
+    }
+
+    /**
+     * Puts the agent on the account, the model and the effort of the choice, with the driver its own keeps there.
+     */
+    private function goOnWith(UsedChoiceData $choice): void
+    {
+        $account = Account::query()->findOrFail($choice->accountId);
+        $data = SwitchAgentAccountData::new($choice->model, $choice->effort);
+        $driver = $this->driverOn($account, $data);
+
+        $this->setAccount($account);
+
+        $this->driver = $driver;
+        $this->model = $account->provider->modelOf($choice->model);
+        $this->effort = $account->provider->effortOf($choice->effort);
+
+        $this->forgetReportedModelOfAnother();
     }
 
     /**
@@ -1557,6 +1855,7 @@ final class Agent extends RootModel implements
         $query
             ->whereHas('nativeOccurrence', self::stillRunning(...))
             ->orWhereHas('openRuns')
+            ->orWhereHas('cutShortRuns')
             ->orWhereIn('actor_id', $waitingActorIds)
             ->orWhereHas('assignment', static fn (Builder $work): Builder => $work->withoutReport());
     }
@@ -1913,6 +2212,21 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Limits the query to the child agents the actor gave work itself.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function givenWorkBy(Builder $query, string $actorId): void
+    {
+        $query->whereHas(
+            'assignment',
+            static fn (Builder $work): Builder => $work->where('parent_actor_id', $actorId),
+        );
+    }
+
+    /**
      * Limits the query to agents whose copy of the project misses commits.
      *
      * @param  Builder<self>  $query
@@ -1977,6 +2291,29 @@ final class Agent extends RootModel implements
                 select parent_id from family where parent_id is not null
             ))
             SQL, [$actorId]);
+    }
+
+    /**
+     * Limits the query to those that stopped with the actor and have not gone on.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function stoppedWith(Builder $query, string $actorId): void
+    {
+        $query->where('stopped_with_actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the agents that dropped out in the middle of work and have not come back.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function droppedOut(Builder $query): void
+    {
+        $query->whereIn('actor_id', AgentRestart::query()->select('actor_id'));
     }
 
     /**

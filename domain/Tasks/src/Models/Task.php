@@ -33,6 +33,7 @@ use App\Http\Enums\IconStatus;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Carbon\CarbonInterface;
 use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
@@ -83,6 +84,7 @@ use Domain\Tasks\Support\TaskPriorityReader;
 use Domain\Tasks\Support\TaskProjectReader;
 use Domain\Tasks\Support\TaskUserNeeds;
 use Domain\Tasks\Support\Waits\TaskWaitingReader;
+use Domain\Tasks\Support\Waits\TaskWaitLoader;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -128,6 +130,7 @@ use Override;
  * @property bool $left_to_anyone
  * @property ClearableOption<string> $ended_at
  * @property ClearableOption<string> $waiting_since
+ * @property list<string> $work_subjects
  * @property-read Models\Actor|null $holder
  * @property-read Collection<int, TaskLog> $importantLogs
  * @property-read int|null $important_logs_count
@@ -144,6 +147,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> comingFrom(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> endedSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -185,6 +189,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withProject()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus ...$statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> withUserNeeds()
+ * @method static \App\Engine\Domains\ModelQuery<static> withWaitRecords()
  * @method static \App\Engine\Domains\ModelQuery<static> withWaitingLines()
  * @method static \App\Engine\Domains\ModelQuery<static> workableIn(\App\Engine\Options\Option<string> $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> workableOnlyIn(\App\Engine\Options\Option<string> $projectId)
@@ -234,6 +239,7 @@ final class Task extends RootModel implements
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'work_subjects' => '[]',
         'status' => TaskStatus::Open,
         'priority' => TaskPriority::Normal->value,
         'holding' => TaskHolding::Anyone,
@@ -252,7 +258,7 @@ final class Task extends RootModel implements
      *
      * @var list<string>
      */
-    protected $hidden = ['start', 'is_woken', 'returns', 'left_to_anyone'];
+    protected $hidden = ['start', 'is_woken', 'returns', 'left_to_anyone', 'work_subjects'];
 
     /**
      * The project read for the task, including a known absence.
@@ -282,11 +288,14 @@ final class Task extends RootModel implements
 
     /**
      * {@inheritDoc}
+     *
+     * @column work_subjects list<string>
      */
     #[Override]
     protected function casts(): array
     {
         return [
+            'work_subjects' => 'array',
             'status' => TaskStatus::class,
             'brief' => ClearableOption::class,
             'outcome' => ClearableOption::class,
@@ -343,6 +352,24 @@ final class Task extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps the chats the turn of an agent counted for as it wrote the task, beside those kept before.
+     *
+     * @param  list<string>  $subjects
+     */
+    public function keepWork(array $subjects): void
+    {
+        $kept = array_values(array_unique([...$this->work_subjects, ...$subjects]));
+
+        if ($kept === $this->work_subjects) {
+            return;
+        }
+
+        $this->work_subjects = $kept;
+
+        $this->save();
+    }
 
     /**
      * Changes the task by the given values and reports whether it just ended. A new brief keeps who wrote it.
@@ -509,11 +536,17 @@ final class Task extends RootModel implements
      * @param  string  $type
      * @param  string  $subjectId
      * @param  Option<string>  $value
+     * @param  Option<string>  $inboxId  the chat the record stands in
      * @return TaskWait
      */
-    public function waitFor(Actor $actor, string $type, string $subjectId, Option $value = new None()): TaskWait
-    {
-        return $this->createWait($actor, $type, $subjectId, $value);
+    public function waitFor(
+        Actor $actor,
+        string $type,
+        string $subjectId,
+        Option $value = new None(),
+        Option $inboxId = new None(),
+    ): TaskWait {
+        return $this->createWait($actor, $type, $subjectId, $value, $inboxId);
     }
 
     /**
@@ -569,7 +602,9 @@ final class Task extends RootModel implements
         }
 
         $taskIds = $changed->map(static fn (self $task): string => $task->id)->values()->all();
-        $projectIds = $changed->flatMap(static fn (self $task): array => $task->projectIds())->unique()->values()->all();
+
+        $projectIds = $changed->flatMap(static fn (self $task): array => $task->projectIds())
+            ->unique()->values()->all();
 
         self::query()->whereKey($taskIds)->update(['start' => $start]);
 
@@ -1111,9 +1146,7 @@ final class Task extends RootModel implements
     {
         $changes = array_filter([$this->updated_at, $this->lastLog?->created_at]);
 
-        if ($changes === []) {
-            throw TaskWithoutChangeTime::onSave();
-        }
+        $this->assertHasChangeTime($changes);
 
         return max($changes);
     }
@@ -1146,6 +1179,20 @@ final class Task extends RootModel implements
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a task without a change time.
+     *
+     * @param  array<int, Carbon>  $changes
+     *
+     * @phpstan-assert non-empty-array<int, Carbon> $changes
+     */
+    private function assertHasChangeTime(array $changes): void
+    {
+        if ($changes === []) {
+            throw TaskWithoutChangeTime::onSave();
+        }
+    }
 
     /**
      * Refuses a task that has ended, as there is nothing left to do on it.
@@ -1502,6 +1549,19 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Loads the waits of the selected tasks together, each with whether it asks for a user.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withWaitRecords(Builder $query): void
+    {
+        $waits = Container::getInstance()->make(TaskWaitLoader::class);
+
+        $query->afterQuery($waits->load(...));
+    }
+
+    /**
      * Loads why each of the selected tasks waits together.
      *
      * @param  Builder<Task>  $query
@@ -1788,6 +1848,18 @@ final class Task extends RootModel implements
     protected function ended(Builder $query): void
     {
         $query->whereIn('status', TaskStatus::endedCases());
+    }
+
+    /**
+     * Keeps the tasks that ended after that moment.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $since
+     */
+    #[Scope]
+    protected function endedSince(Builder $query, CarbonInterface $since): void
+    {
+        $query->ended()->where('ended_at', '>', $since);
     }
 
     /**

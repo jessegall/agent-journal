@@ -14,6 +14,8 @@ import type { CornerMark } from "./cornerMarks";
 defineProps<{
     mark: CornerMark;
     label?: string;
+    isInline?: boolean;
+    hideTitle?: boolean;
 }>();
 
 const COLOURS: Record<CornerMark, string> = {
@@ -22,22 +24,28 @@ const COLOURS: Record<CornerMark, string> = {
     done: "bg-tone-good text-bg",
     working: "bg-tone-work scale-75",
     resting: "border-[1.5px] border-text-3 bg-(--icon-ground,var(--bg)) scale-75",
+    "built-in": "border-2 border-text-3 bg-bg text-text-3",
+    changed: "bg-text-3 text-bg",
+    plugin: "border-2 border-text-3 bg-bg text-text-3",
 };
 </script>
 
 <template>
     <span
-        class="absolute -right-[max(18%,4px)] -bottom-[max(18%,4px)] grid aspect-square w-1/2 min-w-[9px] place-items-center rounded-full leading-none font-bold ring-2 ring-(--icon-ground,var(--bg)) [container-type:size]"
-        :class="COLOURS[mark]"
+        class="grid aspect-square place-items-center rounded-full leading-none font-bold [container-type:size]"
+        :class="[COLOURS[mark], isInline ? 'size-4' : 'absolute -right-[max(18%,4px)] -bottom-[max(18%,4px)] w-1/2 min-w-[9px] ring-2 ring-(--icon-ground,var(--bg))']"
         role="img"
         :aria-label="label"
-        :title="label"
+        :title="hideTitle ? undefined : label"
         :data-icon-corner="mark"
     >
         <SwitchCase :value="mark">
             <template #waiting><span class="text-[70cqh]">!</span></template>
             <template #failed><span class="text-[70cqh]">×</span></template>
             <template #done><Icon name="tick" :size="8" bold /></template>
+            <template #built-in><Icon name="journal-filled" :size="8" /></template>
+            <template #changed><Icon name="pencil-filled" :size="8" /></template>
+            <template #plugin><Icon name="plug-filled" :size="8" /></template>
         </SwitchCase>
     </span>
 </template>

@@ -11,7 +11,7 @@ const HOLDS_ESCAPE = '[role="dialog"], [role="alertdialog"], [role="menu"], [rol
  */
 export function startOverlayFrame(): () => void {
     // Runs before anything on the page closes by the same key, while that still stands.
-    const hear = (event: KeyboardEvent): void => {
+    const closeOnEscape = (event: KeyboardEvent): void => {
         if (event.key === "Escape" && !event.defaultPrevented && document.querySelector(HOLDS_ESCAPE) === null) {
             tellAround({ overlay: "close" });
         }
@@ -22,12 +22,12 @@ export function startOverlayFrame(): () => void {
 
     if (!opensOverPage(href)) tellAround({ overlay: "go", href: pathname + search, isOwnPage: false });
 
-    window.addEventListener("keydown", hear, true);
+    window.addEventListener("keydown", closeOnEscape, true);
     window.addEventListener("pagehide", leave);
 
     return () => {
         stopWatching();
-        window.removeEventListener("keydown", hear, true);
+        window.removeEventListener("keydown", closeOnEscape, true);
         window.removeEventListener("pagehide", leave);
     };
 }

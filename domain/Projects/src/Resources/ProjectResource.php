@@ -75,6 +75,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<Collection<int, ProjectCheckoutResource>>  $recentCopies
      * @param  Option<Collection<int, StorageOperationResource>>  $recentMoves
      * @param  Option<Collection<int, ProjectTransferResource>>  $recentTransfers
+     * @param  Option<Collection<int, ProjectStorageResource>>  $repositoryStorages
      * @param  Option<StorageOperationResource>  $runningBackup
      * @param  Option<Collection<int, StorageOperationResource>>  $runningOperations
      * @param  Option<Collection<int, StorageLockResource>>  $storageLocks
@@ -141,6 +142,8 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $recentMoves,
         #[RelatedResourceOf(ProjectTransfer::class)]
         public readonly Option $recentTransfers,
+        #[RelatedResourceOf(ProjectStorage::class)]
+        public readonly Option $repositoryStorages,
         #[RelatedResourceOf(StorageOperation::class)]
         public readonly Option $runningBackup,
         #[RelatedResourceOf(StorageOperation::class)]

@@ -25,8 +25,10 @@ use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
 use Domain\Integrations\Support\UserAccess;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Support\SessionKey;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
@@ -277,6 +279,22 @@ trait SeedsServices
         );
 
         return new ActionReference($account->id, $action->version, $key)->text();
+    }
+
+    /**
+     * Closes every service to the actor as another request does, past everything this one remembers.
+     */
+    #[WritesRecords('a list set by another request, which this one is not told of')]
+    protected function closeServicesElsewhere(string $actorId): void
+    {
+        DB::table('agent_service_limits')->insertOrIgnore([
+            'id' => Str::lower((string) Str::ulid()),
+            'actor_id' => $actorId,
+            'is_limited' => true,
+            'accesses' => '{}',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     /**

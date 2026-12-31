@@ -7,7 +7,7 @@ namespace Tests\Fixtures\PasswordMarks\Right;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\PasswordRequired;
 use App\Engine\Bus\Command;
-use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Actions\Contracts\PageCommandRunner;
 use App\Http\Contracts\RequiresPassword;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -30,7 +30,7 @@ final class NamedShelfRequest extends FormRequest implements RequiresPassword
 
 final readonly class ClearShelfController
 {
-    public function __construct(private PageCommandDispatcher $commands) {}
+    public function __construct(private PageCommandRunner $commands) {}
 
     public function __invoke(ExtendedShelfRequest $request): void
     {
@@ -42,3 +42,4 @@ final class EmptyShelfController
 {
     public function __invoke(NamedShelfRequest $request): void {}
 }
+

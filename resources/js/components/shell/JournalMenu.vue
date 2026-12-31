@@ -108,7 +108,7 @@ function holdsHealth(item: MenuItemData): boolean {
                     class="flex min-h-8 items-center gap-[9px] px-2 text-field font-medium text-text pointer-coarse:min-h-11 pointer-coarse:text-card"
                     data-menu-viewer
                 >
-                    <InitialsAvatar :initials="initials" class="-mx-1 size-5.5 bg-chip text-[10px] font-medium" />
+                    <InitialsAvatar :initials="initials" class="-mx-1 size-5.5 bg-chip font-medium" />
                     <span class="min-w-0 truncate">{{ name }}</span>
                     <template v-if="roleLine">
                         <span class="ml-auto flex-none text-small font-normal text-text-3">{{ roleLine }}</span>

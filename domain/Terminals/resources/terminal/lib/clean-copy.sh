@@ -13,7 +13,7 @@ add_project_copy() {
     # The files are those of the commit the copy stands on, also when the branch it starts from moves meanwhile.
     git -C "$root" worktree add --no-checkout "$@" "$copy" "$start" || return 1
     if [ "$(ls -A "$copy")" != .git ]; then
-        printf '%s\n' 'Cannot make the separate copy: its folder is not empty.' >&2
+        print_text launcher.copy_folder_taken >&2
         return 1
     fi
     if clean=$(prepare_clean_copy "$root" "$(git -C "$copy" rev-parse HEAD)"); then
@@ -104,7 +104,7 @@ clone_into() {
     fi
     if ! rmdir "$2"; then
         restore_copy_link "$clone" "$2"
-        printf '%s\n' 'Cannot make the separate copy: its folder is not empty.' >&2
+        print_text launcher.copy_folder_taken >&2
         return 2
     fi
     if ! mv "$clone" "$2"; then

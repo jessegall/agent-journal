@@ -63,8 +63,12 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
     /**
      * The run the chat goes on in.
      */
-    private function runIdOf(TerminalChat $terminalChat, TerminalRegistration $registration, ReconnectTerminalChatCommand $command, ProjectContract $project): string
-    {
+    private function runIdOf(
+        TerminalChat $terminalChat,
+        TerminalRegistration $registration,
+        ReconnectTerminalChatCommand $command,
+        ProjectContract $project,
+    ): string {
         if ($terminalChat->isRegisteredBy($registration)) {
             return $terminalChat->driver_run_id;
         }

@@ -7,17 +7,24 @@ namespace Domain\Toolkits\Commands\FinishToolkitAttempt;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
+use Domain\Toolkits\Commands\Concerns\HandsBuildToImages;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\Models\ToolkitImage;
+use Domain\Toolkits\Support\AgentProgramReader;
 
 #[Handles(FinishToolkitAttemptCommand::class)]
 final readonly class FinishToolkitAttemptHandler extends CommandHandler
 {
-    public function __construct(private InstalledCatalogueReader $catalogue) {}
+    use HandsBuildToImages;
+
+    public function __construct(private InstalledCatalogueReader $catalogue, private AgentProgramReader $agents) {}
 
     /**
      * Ends the attempt while the worker holds it, and hands the outcome to the images whose Build waits for it; from
-     * anyone else it changes nothing.
+     * anyone else it changes nothing. A build that was cut off and queued again is left for the recovery round.
+     *
+     * @param  FinishToolkitAttemptCommand  $command
+     * @param  ToolkitBuild  $build
+     * @return ToolkitBuild
      */
     public function handle(FinishToolkitAttemptCommand $command, ToolkitBuild $build): ToolkitBuild
     {
@@ -26,19 +33,9 @@ final readonly class FinishToolkitAttemptHandler extends CommandHandler
         foreach ($held as $attempt) {
             $build->finish($attempt, $command->end);
 
-            $this->handOver($build);
+            $this->handOver($build, $this->agents);
         }
 
         return $build;
-    }
-
-    /**
-     * Gives the outcome of the build to each image that waits for it.
-     */
-    private function handOver(ToolkitBuild $build): void
-    {
-        foreach (ToolkitImage::query()->awaitingSelection($build->selection_digest)->get() as $image) {
-            $image->takeOutcomeOf($build);
-        }
     }
 }

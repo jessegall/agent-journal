@@ -11,6 +11,7 @@ use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSyste
 use Domain\Artifacts\Data\ApproveRulesData;
 use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Mcp\Tools\ReadArtifactTool;
+use Domain\Artifacts\Tests\Support\PublishesBrokenScreens;
 use Domain\Artifacts\Tests\Support\SeedsDesignSystems;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Storage;
@@ -22,6 +23,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReadArtifactTool::class)]
 final class ReadArtifactToolTest extends EngineTestCase
 {
+    use PublishesBrokenScreens;
     use SeedsAccounts;
     use SeedsDesignSystems;
 
@@ -48,6 +50,21 @@ final class ReadArtifactToolTest extends EngineTestCase
 
         $this->read($agent, $id, ['files' => ['screens/home.html']])
             ->assertSee([__('artifacts.prompts.read.text_of_a_file'), '"textOfFile":"'.self::ORDERS.'"']);
+    }
+
+    public function test_each_screen_says_whether_it_is_shown_and_why_not(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $id = $this->artifactOf($agent)->id;
+
+        $this->publishScreen($agent, $id, 0);
+
+        $this->read($agent, $id, [])->assertSee([
+            '{"name":"home","state":"shown"}',
+            '{"name":"loop","state":"not shown","reason":"these ids lead back to each other: b, a"}',
+        ]);
     }
 
     public function test_an_earlier_version_holds_what_it_held(): void

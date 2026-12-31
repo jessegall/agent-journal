@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Requests\TerminalEndRequest;
+use Domain\Terminals\Support\TerminalAccountChange;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Illuminate\Http\Response;
 
@@ -19,21 +21,32 @@ final readonly class EndTerminalChatController
      */
     private const int FAILURE_LENGTH = 1000;
 
-    public function __construct(private TerminalRunEnder $runs) {}
+    public function __construct(private TerminalRunEnder $runs, private TerminalAccountChange $changes) {}
 
     /**
-     * No content once the run has ended; an unknown token is refused.
+     * No content once the run has ended; an unknown token is refused. A terminal that did not start on the account chosen
+     * for its agent gets a code to start again on the one before it.
      */
     public function __invoke(TerminalEndRequest $request): Response
     {
         $failure = $request->string('failure')->limit(self::FAILURE_LENGTH)->toString();
+        $token = (string) $request->bearerToken();
+
         $isEnded = $this->runs->end(
-            (string) $request->bearerToken(),
+            $token,
             $failure,
             $request->stoppedProcessIds(),
             $request->usageReport(),
         );
 
-        return new Response(status: $isEnded ? Response::HTTP_NO_CONTENT : Response::HTTP_UNAUTHORIZED);
+        foreach ($this->changes->undoFor($token, $failure) as $code) {
+            return new Response(status: Response::HTTP_NO_CONTENT, headers: [
+                WaiterHeader::ChangeAccount->value => $code,
+            ]);
+        }
+
+        $status = $isEnded ? Response::HTTP_NO_CONTENT : Response::HTTP_UNAUTHORIZED;
+
+        return new Response(status: $status);
     }
 }

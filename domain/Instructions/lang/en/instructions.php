@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Write the standing instructions every agent reads when it starts working for you.',
+    'domain.description' => 'Standing instructions for every agent.',
     'domain.title' => 'Instructions',
 
     // ----------[ Mcp ]----------
@@ -42,7 +42,7 @@ return [
     'actions.approve' => 'Approve',
     'actions.label' => 'New instruction',
     'actions.refuse' => 'Deny',
-    'actions.refuse_question' => 'Deny this instruction? This cannot be undone.',
+    'actions.refuse_question' => 'Deny this instruction? This can’t be undone.',
     'actions.saved' => 'Saved',
     'actions.enable' => 'Enable',
     'actions.disable' => 'Disable',
@@ -69,8 +69,8 @@ return [
     // ----------[ Shipped ]----------
 
     'shipped.title' => 'Built-in instructions',
-    'shipped.about' => 'Agents read this before your own instructions. A profile can leave it out.',
-    'shipped.subtitle' => 'Read before yours',
+    'shipped.about' => 'Agents read this before your own instructions. Profiles can exclude it.',
+    'shipped.subtitle' => 'Read before your instructions',
 
     // ----------[ Landing ]----------
 
@@ -92,8 +92,8 @@ return [
     // ----------[ Refused ]----------
 
     'refused.decided' => 'Instruction :number is not waiting for approval.',
-    'refused.only_users_approve' => 'Only a user approves instruction :number. No agent follows it until they do.',
-    'refused.only_users_change' => 'Agents follow instruction :number, so only a user deletes it. Ask your user.',
+    'refused.only_users_approve' => 'Only a user can approve instruction :number. No agent follows it until they do.',
+    'refused.only_users_change' => 'Agents follow instruction :number, so only a user can delete it. Ask your user.',
 
     // ----------[ Filters ]----------
 

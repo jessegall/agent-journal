@@ -23,7 +23,8 @@ function keyOf({ type, path }: Question): string {
 
 /** The questions as the address of the page takes them. */
 function asData(questions: Question[]): { folders: string[]; files: string[] } {
-    const pathsOf = (type: ProjectQuestionType) => questions.filter((asked) => asked.type === type).map(({ path }) => path);
+    const pathsOf = (type: ProjectQuestionType) =>
+        questions.filter((asked) => asked.type === type).map(({ path }) => path);
 
     return { folders: pathsOf("folder"), files: pathsOf("file") };
 }
@@ -36,6 +37,8 @@ export function useProjectFiles(filesKey: string | null): {
     folder: (path: string) => CodeAnswerData | undefined;
     file: (path: string) => CodeAnswerData | undefined;
     ask: (questions: Question[]) => void;
+    retry: (questions: Question[]) => void;
+    askUnloadable: () => void;
 } {
     const waiting = new Map<string, Question>();
     let isMounted = false;
@@ -55,23 +58,41 @@ export function useProjectFiles(filesKey: string | null): {
     });
 
     function ask(questions: Question[]): void {
+        add(questions, {});
+    }
+
+    // A person's press also has the program that reads the files fetched again.
+    function retry(questions: Question[]): void {
+        add(questions, { again: 1 });
+    }
+
+    // What could not be read for want of that program, read once it came.
+    function askUnloadable(): void {
+        const refused = [...held.answers.values()].filter(({ refusal }) => refusal === "program_unavailable");
+
+        ask(refused.map(({ type, path }) => ({ type, path })));
+    }
+
+    function add(questions: Question[], extra: { again?: 1 }): void {
         if (filesKey === null) return;
 
         for (const question of questions) waiting.set(keyOf(question), question);
 
-        if (isMounted) send(questions);
+        if (isMounted) send(questions, extra);
     }
 
     function askWaiting(): void {
         send([...waiting.values()]);
     }
 
-    function send(questions: Question[]): void {
-        if (questions.length > 0) reloadProps({ only: ["isReading"], data: asData(questions), preserveUrl: true });
+    function send(questions: Question[], extra: { again?: 1 } = {}): void {
+        if (questions.length === 0) return;
+
+        reloadProps({ only: ["isReading"], data: { ...asData(questions), ...extra }, preserveUrl: true });
     }
 
     function take({ filesKey: from, answer, ...question }: AnswerShown): void {
-        if (from !== filesKey) return;
+        if (from !== filesKey || question.type === "names" || question.type === "text") return;
 
         if (answer === null) fetch(question);
         else hold(answer);
@@ -105,5 +126,7 @@ export function useProjectFiles(filesKey: string | null): {
         folder: (path) => held.answers.get(keyOf({ type: "folder", path })),
         file: (path) => held.answers.get(keyOf({ type: "file", path })),
         ask,
+        retry,
+        askUnloadable,
     };
 }

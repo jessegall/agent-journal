@@ -50,7 +50,10 @@ final readonly class NoticeHealthAlert
      */
     private function notify(RecordReference $alert, string $line): void
     {
-        $actorIds = $this->developers->atWork()->map(static fn (Actor $agent): string => $agent->actorId())->values()->all();
+        $actorIds = $this->developers->atWork()
+            ->map(static fn (Actor $agent): string => $agent->actorId())
+            ->values()
+            ->all();
 
         if ($actorIds !== []) {
             $this->events->dispatch(new HealthAlertNoticed($actorIds, $alert->toText(), $line));

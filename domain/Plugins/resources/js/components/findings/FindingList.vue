@@ -32,7 +32,7 @@ const SEARCH_DELAY = 250;
 
 // ----------[ State ]----------
 
-const name = ref(props.list.filter.name);
+const name = ref(props.list.filter.name ?? "");
 
 // ----------[ Computed ]----------
 
@@ -51,7 +51,7 @@ const files = computed(() =>
 
 watch(
     () => props.list.filter.name,
-    (sent) => (name.value = sent),
+    (sent) => (name.value = sent ?? ""),
 );
 </script>
 

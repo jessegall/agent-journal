@@ -8,7 +8,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
@@ -35,7 +35,7 @@ final class QuestionDockRestrictionTest extends EngineTestCase
         $data = CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.');
         $question = $this->dispatch(new CreateQuestionCommand($data));
         $record = RecordReference::to(Question::class, $question->id);
-        $dockable = new ImmediateDockable($record);
+        $dockable = new Dockable($record);
         $this->dispatch(new MarkAndDockRecordCommand($inbox->id, $dockable));
 
         $item = CreateDockItemData::new($record->toText());

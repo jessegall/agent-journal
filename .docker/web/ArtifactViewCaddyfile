@@ -33,6 +33,8 @@
 		header_up -Cookie
 		header_up -Authorization
 		header_up -Forwarded
+		# Each server a request passed adds a line of its own, and the viewer takes no header twice.
+		header_up -Via
 		header_up -X-Forwarded-For
 		header_up -X-Forwarded-Host
 		header_up -X-Forwarded-Proto
@@ -58,6 +60,10 @@
 			@retry expression `{rp.header.Retry-After}.matches('^[1-9][0-9]{0,7}$')`
 			header @retry Retry-After {rp.header.Retry-After}
 			respond "{http.vars.screen_refusal}" 429
+		}
+		@locked status 401
+		handle_response @locked {
+			respond "{http.vars.screen_refusal}" 401
 		}
 		@missing status 404
 		handle_response @missing {
@@ -101,7 +107,7 @@
 				header {
 					Content-Type "text/html; charset=utf-8"
 					Cross-Origin-Opener-Policy same-origin
-					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-XNZXlKAggFGGofvNvvYQkpxJ7rIUbrisSWmDypRnNzw='; style-src 'sha256-ZcIcCCUJje2MnPc4j3RnDqLFDmgynBjjQ91eHHEJ0lg='; connect-src https://{host}/view/open; frame-src https://{host}/view/screen; form-action https://{host}/view/screen"
+					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-d5HJ0Krbw9T7X96dzWIBWkh6q1b/BZrJQsVn7OsFtPk='; style-src 'sha256-w2LkGt1Cxa+QUvdzYqYYE2F2LA4Iwfcb0fWbWowOfK8='; font-src data:; connect-src https://{host}/view/open; frame-src https://{host}/view/screen; form-action https://{host}/view/screen"
 				}
 				request_header -If-Modified-Since
 				request_header -If-None-Match

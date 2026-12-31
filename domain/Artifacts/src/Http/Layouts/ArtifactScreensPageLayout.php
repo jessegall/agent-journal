@@ -7,7 +7,6 @@ namespace Domain\Artifacts\Http\Layouts;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DiffersPerPage;
-use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Events\ArtifactChoiceEvent;
 use Domain\Artifacts\Events\ArtifactScreenEvent;
 use Domain\Artifacts\Events\ArtifactVersionEvent;
@@ -46,13 +45,13 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     public PlayReader $playReader;
 
     /**
-     * The Play button, for a person who may play what is shown.
+     * The Play button, for a person who may play what is shown when it has anything to play.
      *
      * @var ClosureLazy|Option<PlayData>
      */
     #[Computed, DiffersPerPage]
     public ClosureLazy|Option $play {
-        get => Lazy::closure(fn (): Option => $this->playReader->of($this->request->record()));
+        get => Lazy::closure($this->readPlay(...));
     }
 
     #[Hidden, FromContainer(SystemReader::class)]
@@ -130,7 +129,7 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
      */
     private function isSystemPage(): bool
     {
-        return $this->request->record()->type->is(ArtifactType::System) && ! $this->request->namesScreen();
+        return $this->request->isSystem() && ! $this->request->namesScreen();
     }
 
     /**
@@ -139,6 +138,16 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
     private function showsSystem(): bool
     {
         return $this->isSystemPage() && $this->request->record()->version > 0;
+    }
+
+    /**
+     * @return Option<PlayData>
+     */
+    private function readPlay(): Option
+    {
+        $artifact = $this->request->record();
+
+        return $this->playReader->of($artifact, $this->request->screens(), $this->request->version());
     }
 
     /**

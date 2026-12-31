@@ -3,6 +3,7 @@ import { vAutoAnimate } from "@formkit/auto-animate/vue";
 import LoadMoreButton from "@components/button/LoadMoreButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import ProcessPanelCard from "@components/list/ProcessPanelCard.vue";
+import SettingsBand from "@components/settings/SettingsBand.vue";
 import { LIST_MOTION } from "@shared/listMotion";
 import { usePanelListPages } from "@shared/usePanelListPages";
 import type { ProcessListData } from "@/generated/types/core";
@@ -32,10 +33,16 @@ const { showOlder } = usePanelListPages(() => [], "processes");
 
 <template>
     <section class="@container pb-4" data-process-list>
-        <p class="px-4 py-2.5 text-small text-text-3 tabular-nums" data-process-slots>{{ processes.slots }}</p>
-        <ul v-auto-animate="LIST_MOTION" role="list" class="m-0 list-none p-0">
+        <SettingsBand as="p" class="m-0 py-2.5 text-small text-text-3 tabular-nums" data-process-slots>
+            {{ processes.slots }}
+        </SettingsBand>
+        <ul
+            v-auto-animate="LIST_MOTION"
+            role="list"
+            class="m-0 list-none p-0 [--card-edge:1rem] [--card-ground:var(--bg)] @2xl/page:[--card-edge:2rem] [&_[data-record-card-action]]:mr-2"
+        >
             <template v-for="item in processes.items" :key="item.id">
-                <li class="border-t border-line last:border-b">
+                <li class="border-b border-line">
                     <ProcessPanelCard :item="item" :is-opened="item.id === processes.openedId" />
                 </li>
             </template>

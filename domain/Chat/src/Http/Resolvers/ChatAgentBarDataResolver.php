@@ -7,12 +7,14 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\PageActionAccess;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Contracts\AgentAccountWait;
 use Domain\Chat\Contracts\AgentMenuHeading;
 use Domain\Chat\Contracts\AgentMenuSetting;
 use Domain\Chat\Contracts\ConversationChat;
@@ -25,8 +27,11 @@ use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentBarReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ViewerSwitches;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Sessions\Contracts\AgentSessionReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Models\Agent;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -51,6 +56,8 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly CurrentActor $current,
         private readonly ChatAgentBarReader $bars,
         private readonly ViewerSwitches $switches,
+        private readonly AgentSessionReader $sessions,
+        private readonly ActorResolver $actors,
     ) {}
 
     /**
@@ -111,12 +118,21 @@ final class ChatAgentBarDataResolver implements PageResolver
         $mark = $this->drivers->markOf($agent->driver);
         $href = route('agents.show', $agent->id);
         $settings = $this->settingsOf($agent);
-        $accounts = $this->accounts->accountsFor($agent);
+        $accounts = $this->accounts->listedFor($agent);
+        $wait = $this->waitOf($agent);
         $inboxId = $this->chat->recordId();
+
+        $keptDrivers = $this->sessions->driversOf($this->actors->actorOf($agent->actorId));
 
         $choices = Option::when(
             $accounts->isNotEmpty(),
-            static fn (): ChatAgentChoicesData => ChatAgentChoicesData::of($agent, $inboxId, $accounts),
+            static fn (): ChatAgentChoicesData => ChatAgentChoicesData::of(
+                $agent,
+                $inboxId,
+                $accounts,
+                $wait,
+                $keptDrivers,
+            ),
         );
 
         $isLocal = ! $agent->worksInAgentContainer;
@@ -140,6 +156,21 @@ final class ChatAgentBarDataResolver implements PageResolver
             ->contextMenu($contextMenu)
             ->settingsNote($agent->driver::settingsNote())
             ->build();
+    }
+
+    /**
+     * What the agent waits for before it goes on with the account chosen for it.
+     *
+     * @param  AgentContract  $agent
+     * @return Option<string>
+     */
+    private function waitOf(AgentContract $agent): Option
+    {
+        $waits = $this->journal->extensions()->implementing(AgentAccountWait::class)->make();
+
+        return $agent->nextChoice->flatMap(static fn (): Option => new Collection([...$waits])
+            ->map(static fn (AgentAccountWait $wait): Option => $wait->waitOf($agent))
+            ->first(static fn (Option $words): bool => $words->isDefined(), new None()));
     }
 
     /**

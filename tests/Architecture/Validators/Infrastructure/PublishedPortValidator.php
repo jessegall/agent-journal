@@ -35,10 +35,7 @@ final readonly class PublishedPortValidator extends CodeValidator
     /**
      * A journal that serves its own domain answers everybody there, on every address and never on one alone.
      */
-    private const array DOMAIN_PORTS = [
-        "compose.domain.yaml\tweb\t80:80",
-        "compose.domain.yaml\tweb\t443:443",
-    ];
+    private const array DOMAIN_PORTS = ["compose.domain.yaml\tweb\t80:80", "compose.domain.yaml\tweb\t443:443"];
 
     /**
      * What gives a door its address, which only a script that asks first may do.
@@ -114,7 +111,7 @@ final readonly class PublishedPortValidator extends CodeValidator
     }
 
     /**
-     * The ports of the services that are open on another address than theirs.
+     * The ports of the services that are open on another address than the one each service is allowed.
      *
      * @param  string  $path
      * @param  string  $code
@@ -157,9 +154,7 @@ final readonly class PublishedPortValidator extends CodeValidator
             return (string) $port;
         }
 
-        $fields = [$port['host_ip'] ?? '', $port['published'] ?? '', $port['target'] ?? ''];
-
-        return implode(':', $fields);
+        return implode(':', [$port['host_ip'] ?? '', $port['published'] ?? '', $port['target'] ?? '']);
     }
 
     /**

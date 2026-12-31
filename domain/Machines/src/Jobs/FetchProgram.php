@@ -9,9 +9,11 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\Option;
+use Domain\Machines\Commands\KeepProgram\KeepProgramCommand;
 use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Commands\SendProgram\SendProgramCommand;
 use Domain\Machines\Commands\TellLineRequests\TellLineRequestsCommand;
+use Domain\Machines\Exceptions\ProgramReleaseInvalid;
 use Domain\Machines\Exceptions\ProgramServiceRefused;
 use Domain\Machines\Models\Machine;
 use Domain\Machines\Models\MachineLineRequest;
@@ -23,19 +25,29 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\Tries;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Throwable;
 
 /**
  * Downloads, verifies and records the machine release shipped with this journal.
  */
-#[Tries(5)]
-#[Backoff([60, 300, 900, 3600])]
+#[Tries(self::ATTEMPTS)]
 final class FetchProgram implements Job, ShouldQueue
 {
+    use InteractsWithQueue;
+
+    private const int ATTEMPTS = 5;
+
+    /**
+     * How long it waits after each attempt that did not get the release.
+     */
+    private const array RETRY_SECONDS = [60, 300, 900, 3600];
+
     /**
      * The most machines the journal has connected at once.
      */
@@ -64,14 +76,23 @@ final class FetchProgram implements Job, ShouldQueue
     ): void {
         $version = $download->version();
 
+        // A later attempt fetches only when nobody else has fetched or refused the release in the meantime.
+        if ($this->attempts() > 1 && ! MachineProgram::retryRefused($version)) {
+            return;
+        }
+
         try {
             $this->fetch($download, $http, $files, $commands, $secrets, $serviceAddress);
 
             if (MachineProgram::kept($version)->isDefined()) {
                 $this->answerWaiting($commands, $current);
             }
+        } catch (HttpClientException|ProgramServiceRefused|ProgramReleaseInvalid $failure) {
+            $this->refuse($commands, $version, 'download', $failure->getMessage());
+
+            $this->tryLater();
         } catch (Throwable $failure) {
-            $this->refuse($commands, $version, 'download');
+            $this->refuse($commands, $version, 'download', $failure->getMessage());
 
             throw $failure;
         }
@@ -84,7 +105,17 @@ final class FetchProgram implements Job, ShouldQueue
     {
         $download = app(ProgramDownload::class);
 
-        $this->refuse(app(CommandBus::class), $download->version(), 'download');
+        $this->refuse(app(CommandBus::class), $download->version(), 'download', $failure->getMessage());
+    }
+
+    /**
+     * Puts the job back to try again later, while it has attempts left.
+     */
+    private function tryLater(): void
+    {
+        if ($this->attempts() < self::ATTEMPTS) {
+            $this->release(self::RETRY_SECONDS[$this->attempts() - 1]);
+        }
     }
 
     /**
@@ -128,7 +159,7 @@ final class FetchProgram implements Job, ShouldQueue
             $answer = $connection->withBody($body, 'application/json')->post("{$address}/check");
 
             if ($answer->status() === 422) {
-                $this->refuse($commands, $version, 'seal');
+                $this->refuse($commands, $version, 'seal', 'The connection service did not accept the seal.');
 
                 return;
             }
@@ -136,7 +167,7 @@ final class FetchProgram implements Job, ShouldQueue
             $this->assertStatus($answer, 200);
 
             if (! $this->hasDownloadedFiles($files, $version, $digests)) {
-                $this->refuse($commands, $version, 'files');
+                $this->refuse($commands, $version, 'files', 'The stored files differ from the download.');
 
                 return;
             }
@@ -147,7 +178,7 @@ final class FetchProgram implements Job, ShouldQueue
                 $programs[$system] = $digests["journal-machine-{$system}"];
             }
 
-            MachineProgram::keep($version, $listDigest, $programs);
+            $commands->dispatch(new KeepProgramCommand($version, $listDigest, $programs));
 
             foreach (Machine::query()->runningProcesses()->limit(self::MACHINES_LIMIT)->pluck('id') as $machineId) {
                 $commands->dispatch(new SendProgramCommand($machineId));
@@ -185,11 +216,16 @@ final class FetchProgram implements Job, ShouldQueue
     }
 
     /**
-     * Records why the release was not kept and raises the change of each press that waits for it.
+     * Records why the release was not kept, warns about it and raises the change of each press that waits for it.
      */
-    private function refuse(CommandBus $commands, string $version, string $reason): void
+    private function refuse(CommandBus $commands, string $version, string $reason, string $detail): void
     {
         MachineProgram::refuse($version, $reason);
+
+        Log::warning("The program that reads files could not be fetched ({$reason}).", [
+            'version' => $version,
+            'detail' => $detail,
+        ]);
 
         $commands->dispatch(new TellLineRequestsCommand());
     }

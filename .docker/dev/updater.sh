@@ -127,7 +127,8 @@ run_update() {
     release_requests
     note_step 'requests go on' >> "$updates/last.log"
     [ "$result" = failed ] || build_agent_images
-    write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$newest" "$(date +%s)"
+    write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$newest" \
+        "$(date +%s)" "" "$([ "$result" = updated ] && printf yes)"
     notify_update
 }
 

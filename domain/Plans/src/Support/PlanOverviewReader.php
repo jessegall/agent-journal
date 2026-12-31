@@ -98,7 +98,12 @@ final readonly class PlanOverviewReader
     private static function unendedPhaseOf(Plan $plan, Phase $phase): PhaseOverviewData
     {
         $tasks = self::tasksOf($plan, $phase);
-        $unended = array_values(array_filter($tasks, static fn (TaskContract $task): bool => ! $task->status->isEnded()));
+
+        $unended = array_values(array_filter(
+            $tasks,
+            static fn (TaskContract $task): bool => ! $task->status->isEnded(),
+        ));
+
         $ended = count($tasks) - count($unended);
 
         return self::writtenPhaseOf($phase, $tasks, $unended, self::endedWords($ended));

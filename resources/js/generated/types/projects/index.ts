@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, NextStepData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, Mount, VolumeInspectionData, CreationFormData, ReaderStateData, PageLinkData, DeletionData, StateTone, ReaderFieldData, UsageData, BadgeData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, NextStepData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, Mount, VolumeInspectionData, CreationFormData, ReaderStateData, PageLinkData, DeletionData, StateTone, ReaderFieldData, UsageData, BadgeData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -222,7 +222,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type EarlierInstallPartData = {
 readonly key: string,
@@ -359,7 +361,7 @@ readonly chatName: string,
 readonly chatLine: string,
 readonly installers: ProgramInstallerData[],
 };
-export type LinkedFolderState = 'preparing' | 'not_connected';
+export type LinkedFolderState = 'preparing' | 'not_connected' | 'program_unavailable' | 'service_unreachable';
 export type ListedFile = {
 readonly mode: string,
 readonly blob: string,
@@ -459,6 +461,9 @@ export type ProjectAnswer = {
 readonly folder: ProjectFolderData | null,
 readonly file: ProjectFileData | null,
 readonly refusal: ProjectReadRefusal | null,
+readonly afterWaiting: ProjectReadRefusal | null,
+readonly names: ProjectNamesData | null,
+readonly text: ProjectTextData | null,
 };
 export type ProjectBackupReport = {
 readonly values: Record<string, string>,
@@ -624,6 +629,10 @@ export type ProjectFolderData = {
 readonly entries: ProjectEntryData[],
 readonly isCut: boolean,
 };
+export type ProjectFoundFileData = {
+readonly path: string,
+readonly marks: number[],
+};
 export type ProjectLeftoverResource = {
 readonly id: string,
 readonly projectId: string,
@@ -678,7 +687,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type ProjectMomentData = {
 readonly time: string,
@@ -687,6 +698,24 @@ readonly text: string,
 export type ProjectMovesData = {
 readonly line?: string,
 readonly actions: PageActionData[],
+};
+export type ProjectNamesData = {
+readonly files: ProjectFoundFileData[],
+readonly more: number,
+readonly listed: number,
+readonly isReading: boolean,
+readonly isCut: boolean,
+readonly isRestarted: boolean,
+readonly next: string | null,
+};
+export type ProjectNamesSought = {
+readonly query: string,
+readonly recent: string[],
+readonly folder: string | null,
+readonly near: string | null,
+readonly cursor: string | null,
+readonly withBuilt: boolean,
+readonly again: boolean,
 };
 export type ProjectNoticeData = {
 readonly tone: StateTone,
@@ -733,9 +762,13 @@ readonly actions: PageActionData[],
 export type ProjectQuestion = {
 readonly type: ProjectQuestionType,
 readonly path: string,
+readonly sought: ProjectNamesSought | null,
+readonly changed: string[],
+readonly isLost: boolean,
+readonly text: ProjectTextSought | null,
 };
-export type ProjectQuestionType = 'folder' | 'file';
-export type ProjectReadRefusal = 'malformed' | 'private' | 'link' | 'missing' | 'too_large' | 'binary' | 'unreadable' | 'preparing' | 'not_connected' | 'without_files' | 'copy_away' | 'copy_gone';
+export type ProjectQuestionType = 'folder' | 'file' | 'names' | 'changed' | 'text';
+export type ProjectReadRefusal = 'malformed' | 'private' | 'link' | 'missing' | 'too_large' | 'binary' | 'unreadable' | 'preparing' | 'not_connected' | 'without_files' | 'copy_away' | 'copy_gone' | 'program_unavailable' | 'service_unreachable' | 'not_able';
 export type ProjectResource = {
 readonly id: string,
 readonly actorId: string,
@@ -771,6 +804,7 @@ readonly recentBackups: ProjectBackupResource[] | null,
 readonly recentCopies: ProjectCheckoutResource[] | null,
 readonly recentMoves: StorageOperationResource[] | null,
 readonly recentTransfers: ProjectTransferResource[] | null,
+readonly repositoryStorages: ProjectStorageResource[] | null,
 readonly runningBackup: StorageOperationResource | null,
 readonly runningOperations: StorageOperationResource[] | null,
 readonly storageLocks: StorageLockResource[] | null,
@@ -861,6 +895,8 @@ readonly purpose: StoragePurpose,
 readonly format: number,
 readonly activeCheckouts: ProjectCheckoutResource[],
 readonly fills: StorageOperationResource[],
+readonly makingOperations: StorageOperationResource[],
+readonly preparingCheckouts: ProjectCheckoutResource[],
 readonly repositoryPreparations: StorageOperationResource[],
 readonly root: ProjectResource | null,
 readonly runningFills: StorageOperationResource[],
@@ -880,6 +916,29 @@ readonly action: PageActionData,
 export type ProjectTabData = {
 readonly label: string,
 readonly href: string,
+};
+export type ProjectTextData = {
+readonly matches: ProjectTextMatchData[],
+readonly searched: number,
+readonly total: number,
+readonly skipped: number,
+readonly isReading: boolean,
+readonly isCut: boolean,
+readonly next: string | null,
+};
+export type ProjectTextMatchData = {
+readonly path: string,
+readonly line: number,
+readonly text: string,
+readonly marks: number[],
+};
+export type ProjectTextSought = {
+readonly query: string,
+readonly folder: string | null,
+readonly cursor: string | null,
+readonly matchCase: boolean,
+readonly wholeWords: boolean,
+readonly withBuilt: boolean,
 };
 export type ProjectTransferResource = {
 readonly id: string,
@@ -983,6 +1042,8 @@ readonly codeExpiresAt: number,
 };
 export type StartAgentCheckoutData = {
 readonly mode: WorkspaceMode,
+readonly project?: string,
+readonly commit?: string,
 };
 export type StorageContentsData = {
 readonly entries: StorageEntryData[],
@@ -1149,7 +1210,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type UnusedVolumeResource = {
 readonly id: string,

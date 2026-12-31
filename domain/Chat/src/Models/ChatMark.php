@@ -26,12 +26,14 @@ use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use Carbon\CarbonInterface;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Dto\MarkBinding;
+use Domain\Chat\Dto\MarkPreview;
 use Domain\Chat\Dto\MarkWrite;
 use Domain\Chat\Dto\MarkWriteContext;
 use Domain\Chat\Dto\MarkWriter;
@@ -44,6 +46,7 @@ use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Models\Concerns\Api\ChatMarkRelationApi;
 use Domain\Chat\Resources\ChatMarkResource;
+use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -95,6 +98,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> bulkCards(list<string> $bulkIds)
  * @method static \App\Engine\Domains\ModelQuery<static> cards()
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> compactionLines(string $inboxId, string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -205,7 +209,7 @@ final class ChatMark extends RootModel implements Prunable
 
     /**
      * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one. A record already shown in
-     * that inbox, by its own mark or by that of the record it joins, keeps that mark.
+     * that inbox keeps its mark.
      *
      * @param  InboxContract  $inbox
      * @param  MarkWriter  $writer
@@ -222,7 +226,7 @@ final class ChatMark extends RootModel implements Prunable
         self::assertWrittenBy($writer, $inbox, $data);
 
         if ($data->type->is(ChatMarkType::Record)) {
-            foreach (self::query()->inInbox($inbox->id)->forRecords($data->recordsThatShowIt())->option() as $shown) {
+            foreach (self::query()->inInbox($inbox->id)->forRecords([$data->subject])->option() as $shown) {
                 return $shown;
             }
         }
@@ -387,6 +391,20 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
+     * Gives the line of a compaction the key, words and icon of another stage of it.
+     */
+    public function turnInto(string $key, MarkPreview $line): void
+    {
+        $this->mark_key = new Some($key);
+        $this->subject = new Some($line->title);
+        $this->icon = new Some($line->icon->value);
+
+        $this->save();
+
+        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id, $this->isStep()));
+    }
+
+    /**
      * Records the message that holds the answer to the question the mark stands for.
      */
     public function assignReplyMessage(MessageHeader $message): void
@@ -528,6 +546,14 @@ final class ChatMark extends RootModel implements Prunable
     /**
      * Whether the mark is that of a message between agents.
      */
+    /**
+     * Whether the chat wrote it under the key.
+     */
+    public function isOfKey(string $key): bool
+    {
+        return $this->isOfAction(ChatDomain::class, $key);
+    }
+
     public function isMessageBox(): bool
     {
         return $this->type->is(ChatMarkType::AgentMessages);
@@ -991,6 +1017,23 @@ final class ChatMark extends RootModel implements Prunable
         $query->where(static fn (Builder $changed): Builder => $changed
             ->where('updated_at', '>=', $time)
             ->orWhereIn('type', ChatMarkType::recordTypes()));
+    }
+
+    /**
+     * The lines of compactions of the run in the chat, the newest first.
+     *
+     * @param  Builder<ChatMark>  $query
+     * @param  string  $inboxId
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function compactionLines(Builder $query, string $inboxId, string $runId): void
+    {
+        $query->where('inbox_id', $inboxId)
+            ->where('run_id', $runId)
+            ->where('owner', ChatDomain::class)
+            ->whereIn('mark_key', ToolMarkReader::BOUNDARIES)
+            ->orderByDesc('created_at');
     }
 
     /**

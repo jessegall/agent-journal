@@ -6,6 +6,7 @@ namespace Tests\Engine\Shell;
 
 use App\Engine\Shell\Lines\RefusedLineMatcher;
 use App\Engine\States\Data\RefusedCommandData;
+use Illuminate\Filesystem\Filesystem;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -36,6 +37,21 @@ final class RefusedLineMatcherTest extends EngineTestCase
     public function test_an_ordinary_line_passes(string $line): void
     {
         $this->assertSame([], $this->refusalsOf($line));
+    }
+
+    public function test_a_rule_lets_through_a_command_with_one_of_its_options(): void
+    {
+        $table = $this->app->make(Filesystem::class)->json(base_path('tests/Fixtures/ToolCards/unless-options.json'));
+        $rules = array_map(RefusedCommandData::from(...), $table['rules']);
+        $matcher = $this->app->make(RefusedLineMatcher::class);
+        $expected = array_column($table['commands'], 'refused', 'command');
+        $refused = [];
+
+        foreach (array_keys($expected) as $command) {
+            $refused[$command] = $matcher->refusalsOf($command, $rules) !== [];
+        }
+
+        $this->assertSame($expected, $refused);
     }
 
     /**

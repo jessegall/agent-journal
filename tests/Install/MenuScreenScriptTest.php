@@ -611,9 +611,9 @@ final class MenuScreenScriptTest extends EngineTestCase
         $this->assertSame([
             '/srv/journal',
             'Replace this journal?',
-            'Its chats, settings and files are deleted. You cannot undo this.',
-            '1. Keep it',
-            '2. Replace it',
+            __('core.terminal_menus.offline.replace_install_menu.deleted'),
+            '1. '.__('core.terminal_menus.offline.replace_install_menu.keep'),
+            '2. '.__('core.terminal_menus.offline.replace_install_menu.replace'),
         ], $this->plainLinesOf('install-replace', ['existing_folder' => '/srv/journal']));
 
         $this->assertSame('1', $this->plainAnswerOn('install-replace', '1'));

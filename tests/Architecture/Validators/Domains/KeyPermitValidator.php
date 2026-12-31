@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Secrets\Console\CredentialServiceValidator;
 use App\Engine\Secrets\Contracts\SecretStorage;
+use Domain\Artifacts\Http\Controllers\ShowLinkController;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\IntegrationSecretReader;
@@ -68,6 +69,7 @@ final readonly class KeyPermitValidator extends CodeValidator
         RestoreBackupIntoVolume::class => 'The key that locks the backups of one project.',
         BackupKeyReader::class => 'The key that locks the backups of one project, for the user who asks for it.',
         OrderKey::class => 'The key the journal signs with for its machines, which no agent works with.',
+        ShowLinkController::class => 'The secret of a public link, for a person who may share its artifact.',
         Secret::class => 'A secret a user keeps, whose own policy decides who opens it.',
     ];
 

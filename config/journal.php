@@ -24,6 +24,7 @@ use Domain\Plugins\PluginsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Questions\QuestionsDomain;
+use Domain\Screenshots\ScreenshotsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Secrets\SecretsDomain;
 use Domain\Skills\SkillsDomain;
@@ -113,6 +114,7 @@ return [
         PlansDomain::class,
         NotesDomain::class,
         MetricsDomain::class,
+        ScreenshotsDomain::class,
         TagsDomain::class,
         SecretsDomain::class,
         NotificationsDomain::class,
@@ -258,6 +260,20 @@ return [
     */
 
     'worker_heartbeat' => env('JOURNAL_WORKER_HEARTBEAT'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Journal Engine
+    |--------------------------------------------------------------------------
+    |
+    | The database connection on which the engine listens and publishes, for
+    | itself alone.
+    |
+    */
+
+    'engine' => [
+        'connection' => env('JOURNAL_ENGINE_CONNECTION', 'engine'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

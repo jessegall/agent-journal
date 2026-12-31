@@ -1,4 +1,4 @@
-import { Icon, PageActionData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderSectionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, TriggerInputData, ChainData } from '../core';
+import { Icon, PageActionData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderSectionData, ListFactsData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, TriggerInputData, ChainData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type ActionAnswerData = {
 readonly key: string,
@@ -166,6 +166,8 @@ readonly title: number,
 readonly phrase: number,
 readonly command: number,
 readonly hours: number,
+readonly minutes: number,
+readonly minutesMinimum: number,
 };
 export type AutomationListFilter = 'all' | 'on' | 'off' | 'done' | 'needs_you';
 export type AutomationListItemData = {
@@ -191,7 +193,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type AutomationNewPage = {
 start: AutomationStartData,
@@ -670,11 +674,12 @@ export type ReachDecision = 'none' | 'pending' | 'approved' | 'declined';
 export type RepeatData = {
 readonly type: RepeatType,
 readonly hours: number,
+readonly minutes: number,
 readonly days: number[],
 readonly missedTimes: CatchUp,
 readonly until: string | null,
 };
-export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
+export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours' | 'minutes';
 export type RestrictedAutomationData = {
 readonly id: string,
 readonly version: number,

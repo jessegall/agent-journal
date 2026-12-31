@@ -70,6 +70,13 @@ final class LineWaitsTest extends AgentContainerTestCase
         $this->assertTrue($this->app->make(LineWaits::class)->isShortOfMemory($place));
         Queue::assertPushed(TryProcessLineAgain::class, 1);
 
+        $words = __('core.engine.shell.line_wait.memory_amounts', $amounts);
+        $behind = __('core.engine.shell.process_observation.queued', ['place' => '2nd'])
+            .' · '.lcfirst(__('core.engine.shell.line_wait.memory'));
+
+        $this->assertSame($words, $this->rowLabelOf($second));
+        $this->assertSame($behind, $this->rowLabelOf($third));
+
         $this->travel(30)->seconds();
         $this->writeMachine(14, 2.0);
         // A job of the queue begins with services of its own.
@@ -248,6 +255,11 @@ final class LineWaitsTest extends AgentContainerTestCase
         $process = Process::query()->withOutputEnd()->whereKey($processId)->firstOrFail();
 
         return $this->domain(ProcessReader::class)->observationOf($process, 1)->detailsAt(now());
+    }
+
+    private function rowLabelOf(ProcessResource $process): string
+    {
+        return $this->domain(ProcessReader::class)->progressOf($process)->rowLabel();
     }
 
     private function statusOf(ProcessResource $process): ProcessStatus

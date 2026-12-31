@@ -80,16 +80,14 @@ final readonly class ReleaseContentsBuilder
     public static function rightOf(string $permission): PluginRightData
     {
         return match ($permission) {
-            'project.read' => PluginRightData::from([
-                'label' => __('plugins.rights.read'),
-                'line' => __('plugins.rights.read_line'),
-                'icon' => Icon::Documents,
-            ]),
-            'project.read-named' => PluginRightData::from([
-                'label' => __('plugins.rights.read_named'),
-                'line' => __('plugins.rights.read_named_line'),
-                'icon' => Icon::Documents,
-            ]),
+            'project.read' => PluginRightData::reading(
+                __('plugins.rights.read'),
+                __('plugins.rights.read_line'),
+            ),
+            'project.read-named' => PluginRightData::reading(
+                __('plugins.rights.read_named'),
+                __('plugins.rights.read_named_line'),
+            ),
             'checks.run' => PluginRightData::from([
                 'label' => __('plugins.rights.check'),
                 'line' => __('plugins.rights.check_line'),

@@ -76,7 +76,7 @@ is_turn_refused() {
     local line
     [ ! -e "$1/turn-late" ] || return 0
     [ -n "${PROVIDER_LINES:-}" ] || return 1
-    line=$(grep -oE "$PROVIDER_LINES" "$1/turn.jsonl" 2> /dev/null | tail -n 1)
+    line=$(print_newest_turn "$1" | grep -oE "$PROVIDER_LINES" | tail -n 1)
     judge_provider_line "$line"
     [ "$LINE_SAYS" = refused ]
 }
@@ -84,7 +84,7 @@ is_turn_refused() {
 # Whether the turn wrote something or used a tool: has_turn_worked <chat folder>
 has_turn_worked() {
     local line
-    grep -oE "$PROVIDER_LINES" "$1/turn.jsonl" 2> /dev/null | {
+    print_newest_turn "$1" | grep -oE "$PROVIDER_LINES" | {
         while IFS= read -r line; do
             judge_provider_line "$line"
             [ "$LINE_SAYS" != worked ] || exit 0
@@ -93,18 +93,20 @@ has_turn_worked() {
     }
 }
 
-# Passes what the stream of the turn says of the provider on to the watch of the turn, as it comes. Both programs wait
-# for the file and the pipe, and start nothing: follow_provider <chat folder>
+# Passes what the stream of the turn says of the provider on to the watch of the turn, as it comes, and for a program
+# that takes messages what it says of its turns. Both programs wait for the file and the pipe, and start nothing:
+# follow_provider <chat folder>
 follow_provider() {
-    local lines="$JOURNAL_DISPLAY_FOLDER/provider"
+    local lines="$JOURNAL_DISPLAY_FOLDER/provider" picked="${PROVIDER_LINES:-}"
     FOLLOW_READER= FOLLOW_PICKER=
-    [ -n "${PROVIDER_LINES:-}" ] || return 0
+    [ "${HEADLESS_INPUT:-}" != yes ] || picked="${picked:+$picked|}$TURN_LINES"
+    [ -n "$picked" ] || return 0
     [ -p "$lines" ] || mkfifo "$lines" || return 0
     # Open for reading and writing at once, so neither side waits for the other.
     exec 8<> "$lines"
     tail -n +1 -f "$1/turn.jsonl" >&8 2> /dev/null 7>&- 8>&- &
     FOLLOW_READER=$!
-    grep --line-buffered -oE "$PROVIDER_LINES" <&8 >&7 2> /dev/null 7>&- 8>&- &
+    grep --line-buffered -oE "$picked" <&8 >&7 2> /dev/null 7>&- 8>&- &
     FOLLOW_PICKER=$!
     exec 8>&-
 }

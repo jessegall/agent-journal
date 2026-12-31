@@ -18,5 +18,7 @@ final class AutomationLimitsData extends JournalData
         public readonly int $phrase = SaidTriggerData::PHRASE_LIMIT,
         public readonly int $command = CheckTriggerData::COMMAND_LIMIT,
         public readonly int $hours = RepeatData::HOURS_LIMIT,
+        public readonly int $minutes = RepeatData::MINUTES_LIMIT,
+        public readonly int $minutesMinimum = RepeatData::MINUTES_MINIMUM,
     ) {}
 }

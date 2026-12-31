@@ -7,6 +7,7 @@
 #   limits, subscription: the limits of the subscription, with its name.
 #   texts: what the agent wrote since its last tool or since the user's message, each text with its id and how many
 #          milliseconds ago it was written.
+#   interrupted: yes when its newest turn was aborted, as a person's Escape or Ctrl+C does, else no.
 #   shownMessages: the ids of the messages of the journal a hook gave the agent, which Codex keeps as words of the developer.
 def age: .timestamp? // ""
     | try ((now - (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601)) * 1000
@@ -40,6 +41,8 @@ failed_patches as $failures
     else . end)) as $texts
 | [.[] | select(.type == "response_item") | .payload | select(.type == "message" and .role == "developer")
     | .content[]?.text? | strings | scan("\\[inbox=[0-9a-z]{26}, message=([0-9a-z]{26})")[0]] as $shown
+| ([.[] | select(.type == "event_msg") | .payload.type?
+    | select(. == "task_started" or . == "task_complete" or . == "turn_aborted")] | last) as $turn
 | (if $tokens == null then (if $compacted >= 0 then {compacted: true} else {} end) else {
       tokens: $tokens,
       window: $window,
@@ -51,6 +54,7 @@ failed_patches as $failures
               + (if $limits.limit_name == null then {} else {model: $limits.limit_name} end)
       ]
   } end)
+  + (if $turn == null then {} else {interrupted: (if $turn == "turn_aborted" then "yes" else "no" end)} end)
   + (if $effort == null then {} else {effort: $effort} end)
   + (if $model == null then {} else {model: $model} end)
   + (if $texts == [] then {} else {texts: $texts} end)

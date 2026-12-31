@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\ActorOriginReader;
-use App\Engine\Actors\ActorUserReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
-use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Core\Inboxes\MessageWriterIds;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Carbon;
 
@@ -23,7 +24,6 @@ final readonly class WakingWriters
     public function __construct(
         private InboxesApi $inboxes,
         private ActorOriginReader $origins,
-        private ActorUserReader $users,
         private AgentsApi $agents,
     ) {}
 
@@ -48,26 +48,39 @@ final readonly class WakingWriters
         }
 
         foreach ($chat->start_stopped_since as $stoppedSince) {
-            return $this->isAnyAllowed($this->writersSince($chat, $inboxId, $stoppedSince), $chat->owner_id);
+            return $this->hasAllowedWriterSince($chat, $inboxId, $stoppedSince);
         }
 
         return true;
     }
 
     /**
-     * Who else wrote a message in the inbox since the time.
+     * Whether an allowed writer wrote in the inbox since the time.
      *
      * @param  TerminalChat  $chat
      * @param  string  $inboxId
      * @param  string  $since
-     * @return list<string>
+     * @return bool
      */
-    private function writersSince(TerminalChat $chat, string $inboxId, string $since): array
+    private function hasAllowedWriterSince(TerminalChat $chat, string $inboxId, string $since): bool
     {
         $filters = MessageFilters::inInbox($inboxId)->since(Carbon::parse($since));
-        $messages = $this->inboxes->findMessages($filters, new MessageHeaders());
+        $after = new None();
 
-        return $messages->pluck('actorId')->unique()->reject($chat->agent_actor_id)->values()->all();
+        do {
+            $writers = $this->inboxes->findMessages($filters, new MessageWriterIds($after));
+            $others = array_values(array_diff($writers, [$chat->agent_actor_id]));
+
+            if ($this->isAnyAllowed($others, $chat->owner_id)) {
+                return true;
+            }
+
+            if ($writers !== []) {
+                $after = new Some($writers[array_key_last($writers)]);
+            }
+        } while (count($writers) === MessageWriterIds::LIMIT);
+
+        return false;
     }
 
     /**
@@ -79,19 +92,25 @@ final readonly class WakingWriters
      */
     private function isAnyAllowed(array $writerIds, string $ownerId): bool
     {
-        return array_any($writerIds, fn (string $writerId): bool => $this->isAllowed($writerId, $ownerId));
-    }
-
-    /**
-     * Whether the writer is a user of this journal, an automation or an agent of the owner.
-     */
-    private function isAllowed(string $writerId, string $ownerId): bool
-    {
-        if ($this->origins->originsOf([$writerId]) !== []) {
+        if ($writerIds === []) {
             return false;
         }
 
-        return ! $this->agents->exists(AgentFilters::forActors($writerId))
-            || $this->users->userIdOf($writerId) === $ownerId;
+        $local = array_values(array_diff($writerIds, array_keys($this->origins->originsOf($writerIds))));
+
+        if ($local === []) {
+            return false;
+        }
+
+        $agents = $this->agents->findMany(AgentFilters::forActors($local));
+        $agentIds = $agents->pluck('actorId')->all();
+
+        if (array_diff($local, $agentIds) !== []) {
+            return true;
+        }
+
+        $filters = AgentFilters::forActors($local)->ownedBy($ownerId);
+
+        return $this->agents->exists($filters);
     }
 }

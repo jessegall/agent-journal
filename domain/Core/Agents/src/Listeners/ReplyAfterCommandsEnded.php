@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Listeners;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
+use App\Engine\Shell\Resources\ProcessResource;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
@@ -27,8 +28,8 @@ final readonly class ReplyAfterCommandsEnded
     ) {}
 
     /**
-     * Queues the agent's reply in each inbox where a message waits for it, once it has no command left running in the
-     * background.
+     * Queues the agent's reply in each inbox where a message waits for it, once no command that ends by itself runs in
+     * its background.
      */
     public function handle(BackgroundProcessEnded $ended): void
     {
@@ -52,6 +53,9 @@ final readonly class ReplyAfterCommandsEnded
     {
         return ! $ended->isJournalWork
             && Agent::query()->forActorIds([$ended->actorId])->exists()
-            && $this->processes->runningInBackgroundOf($ended->actorId) === [];
+            && array_all(
+                $this->processes->runningInBackgroundOf($ended->actorId),
+                static fn (ProcessResource $process): bool => $process->type->staysOn(),
+            );
     }
 }

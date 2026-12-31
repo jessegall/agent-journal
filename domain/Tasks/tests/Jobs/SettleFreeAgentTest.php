@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use Domain\Core\Agents\Jobs\RestartDroppedAgent;
+use Domain\Core\Agents\Models\AgentRestart;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -16,7 +21,10 @@ use Domain\Tasks\Jobs\SettleFreeAgent;
 use Domain\Tasks\Tests\Support\SeedsOnlineAgents;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(SettleFreeAgent::class)]
@@ -103,6 +111,84 @@ final class SettleFreeAgentTest extends EngineTestCase
 
         $this->assertCount(0, $jobs->dispatched(NotifyTaskChange::class)->where('news', TaskNews::StillStarted));
         $this->assertSame(TaskStatus::Started, $this->taskNow($taskId)->status);
+    }
+
+    public function test_an_agent_whose_program_dies_is_started_by_the_rule_and_not_woken_at_once(): void
+    {
+        [$agent, $inboxId] = $this->agentAtStartedTask();
+        $jobs = Bus::fake([NotifyTaskChange::class]);
+
+        $this->killProgramOf($agent, $inboxId);
+        AgentRestart::query()->forActorId($agent->actorId())->delete();
+        $this->settle($agent);
+
+        $this->assertCount(0, $jobs->dispatched(NotifyTaskChange::class)->where('news', TaskNews::StillStarted));
+
+        $this->killProgramOf($agent, $inboxId);
+        $this->startDroppedAfter($agent, 11);
+        $this->killProgramOf($agent, $inboxId);
+        $this->startDroppedAfter($agent, 61);
+
+        $this->assertSame(2, AgentRestart::query()->sole()->tries);
+        $this->assertCount(0, $jobs->dispatched(NotifyTaskChange::class)->where('news', TaskNews::StillStarted));
+    }
+
+    #[WritesRecords('the three tries made, which would each take a whole run here')]
+    public function test_an_agent_that_dies_after_the_last_try_is_given_up_and_not_woken(): void
+    {
+        [$agent, $inboxId] = $this->agentAtStartedTask();
+        $jobs = Bus::fake([NotifyTaskChange::class]);
+        DB::table('agent_restarts')->insert([
+            'id' => (string) Str::ulid(),
+            'actor_id' => $agent->actorId(),
+            'run_id' => (string) Str::ulid(),
+            'tries' => 3,
+        ]);
+
+        $this->killProgramOf($agent, $inboxId);
+        $this->settle($agent);
+
+        $this->assertTrue(AgentRestart::query()->sole()->given_up_at->isDefined());
+        $this->assertCount(0, $jobs->dispatched(NotifyTaskChange::class)->where('news', TaskNews::StillStarted));
+    }
+
+    /**
+     * An online agent with a started task, and the inbox it works in.
+     *
+     * @return array{Actor, string}
+     */
+    private function agentAtStartedTask(): array
+    {
+        $this->holdHandOuts();
+        $user = $this->actor();
+        $agent = $this->onlineAgent();
+        $taskId = $this->taskFor($agent)->id;
+        $command = new UpdateTaskCommand($taskId, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+        $this->asActor($agent, fn () => $this->dispatch($command));
+
+        return [$agent, $this->openInbox('Talk', [$user, $agent])->id];
+    }
+
+    /**
+     * Ends the program of the agent in the middle of a turn, with no error from it.
+     */
+    private function killProgramOf(Actor $agent, string $inboxId): void
+    {
+        $run = $this->workInRun($agent, $inboxId);
+        $call = new HookCall('UserPromptSubmit', [], ToolType::Other);
+
+        $this->asActor($agent, fn () => $this->dispatch(new ReceiveHookCallCommand($run->id, $call)));
+        $this->dispatch(new EndDriverRunCommand($run->id));
+    }
+
+    /**
+     * Makes the try of the agent once the seconds passed.
+     */
+    private function startDroppedAfter(Actor $agent, int $seconds): void
+    {
+        $this->travel($seconds)->seconds();
+
+        $this->app->call([new RestartDroppedAgent($agent->actorId()), 'handle']);
     }
 
     /**

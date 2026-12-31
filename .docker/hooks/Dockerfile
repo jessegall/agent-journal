@@ -15,6 +15,7 @@ COPY rust/file-edits/Cargo.toml file-edits/
 COPY rust/files/Cargo.toml files/
 COPY rust/hooks/Cargo.toml hooks/
 COPY rust/machine/Cargo.toml machine/
+COPY rust/message-center/Cargo.toml message-center/
 COPY rust/paths/Cargo.toml paths/
 COPY rust/seal/Cargo.toml seal/
 COPY rust/service/Cargo.toml service/
@@ -68,6 +69,24 @@ RUN --network=none --mount=type=cache,target=/target,sharing=locked \
     && find /journal -type f -exec touch {} + \
     && CARGO_TARGET_DIR=/target cargo build ${BUILD_JOBS:+--jobs "$BUILD_JOBS"} --release --frozen --package artifact-viewer \
     && cp /target/release/artifact-viewer /artifact-viewer
+
+FROM crates AS message-center-build
+COPY rust/message-center message-center/
+ARG BUILD_JOBS=""
+RUN --network=none --mount=type=cache,target=/target,sharing=locked \
+    for manifest in */Cargo.toml; do crate=${manifest%/Cargo.toml}; [ -d "$crate/src" ] || { mkdir "$crate/src" \
+        && touch "$crate/src/lib.rs" && echo 'fn main() {}' > "$crate/src/main.rs"; } || exit 1; done \
+    && CARGO_TARGET_DIR=/target cargo build ${BUILD_JOBS:+--jobs "$BUILD_JOBS"} --release --frozen --package message-center \
+    && cp /target/release/message-center /message-center
+
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS message-center
+COPY --from=message-center-build /message-center /usr/local/bin/
+RUN install -d -o 65534 -g 65534 -m 0700 /data
+USER 65534:65534
+WORKDIR /
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD ["message-center", "up"]
+ENTRYPOINT ["message-center"]
+CMD ["serve"]
 
 FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS artifact-viewer
 

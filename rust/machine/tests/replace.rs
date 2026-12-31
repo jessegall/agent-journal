@@ -13,7 +13,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use common::{MEETING, NOW, Signer, keeper, place, started_again, whole};
+use common::{MEETING, NOW, Signer, keeper, place, started_again, text, whole};
 use journal_machine::control::{self, Word};
 use journal_machine::meeting::{Ended, Running, run};
 use journal_machine::{
@@ -263,7 +263,7 @@ impl Machine {
 
     /// The offer is refused with this reason, nothing of it stays, and the machine says which version runs and why.
     async fn refuses_body(&mut self, seals: Stand, body: &[u8], refused: Refused) {
-        let why = journal_machine::Texts::default().of(refused.text(), &[]);
+        let why = text(refused.text(), &[]);
         let running = String::from(self.keeper.release().version);
 
         assert_eq!(self.offer(seals, body).await, Err(why.clone()));
@@ -391,7 +391,7 @@ async fn a_lower_number_of_any_of_the_keys_is_a_no() {
         machine.folder().served().write_json(Highest::FILE, &highest).unwrap();
         machine.keeper = restarted(&machine.path);
 
-        let why = journal_machine::Texts::default().of(Refused::OldKeys.text(), &[]);
+        let why = text(Refused::OldKeys.text(), &[]);
         let body = release("1.1.0").body(&machine.signer, KEYS_TIME);
 
         assert_eq!(machine.offer(Stand::default(), &body).await, Err(why), "{floor}");
@@ -419,7 +419,7 @@ async fn the_next_program_takes_the_numbers_over_and_takes_nothing_lower() {
     machine.keeper = restarted(&machine.path);
 
     let older = release("1.1.0").body(&machine.signer, KEYS_TIME);
-    let why = journal_machine::Texts::default().of(Refused::NotNewer.text(), &[]);
+    let why = text(Refused::NotNewer.text(), &[]);
 
     assert_eq!(machine.offer(Stand::default(), &older).await, Err(why));
 }
@@ -596,7 +596,7 @@ async fn over_a_real_socket_a_wrong_signature_leaves_the_old_program_running_and
         .await
         .unwrap();
         let status = String::from_utf8(output.stdout).unwrap();
-        let refusal = journal_machine::Texts::default().of(Refused::NotSigned.text(), &[]);
+        let refusal = text(Refused::NotSigned.text(), &[]);
 
         assert!(output.status.success());
         assert!(status.contains("Version 1.0.0 · Running"), "{status}");
@@ -696,8 +696,10 @@ fn a_new_program_that_does_not_come_as_far_as_running_becomes_the_one_before_aga
 
     let version = String::from(Release::built().unwrap().version);
 
-    assert!(status.contains(&format!("Version {version} · Not running")), "{status}");
-    assert!(status.contains("Couldn’t update · The new version doesn’t start"), "{status}");
+    let reason = text(Refused::NoStart.text(), &[]);
+
+    assert!(status.contains(&text("status_stopped", &[("version", &version)])), "{status}");
+    assert!(status.contains(&text("status_refused", &[("reason", &reason)])), "{status}");
 }
 
 #[test]

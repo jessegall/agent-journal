@@ -36,7 +36,7 @@ export function chosenAmong<Choice extends { action: PageActionData; isCurrent: 
     return choices.find(({ action }) => isAsked(action)) ?? choices.find(({ isCurrent }) => isCurrent);
 }
 
-/** Whether the thing was taken off the page, or an action on its way takes it off. */
+/** Whether the entry was taken off the page, or an action on its way takes it off. */
 export function isRemoved(thing: string): boolean {
     return gone.has(thing) || [...asked.values()].some(({ removes }) => removes?.includes(thing));
 }

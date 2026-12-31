@@ -146,10 +146,60 @@ end.post = (args: { artifact: string | number } | [artifact: string | number ] |
     method: 'post',
 })
 
+/**
+* @see \Domain\Artifacts\Http\Controllers\ShowLinkController::__invoke
+* @route '/artifacts/{artifact}/links/show'
+*/
+export const show = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: show.url(args, options),
+    method: 'post',
+})
+
+show.definition = {
+    methods: ["post"],
+    url: '/artifacts/{artifact}/links/show',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\ShowLinkController::__invoke
+* @route '/artifacts/{artifact}/links/show'
+*/
+show.url = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { artifact: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            artifact: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        artifact: args.artifact,
+    }
+
+    return show.definition.url
+            .replace('{artifact}', parsedArgs.artifact.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Artifacts\Http\Controllers\ShowLinkController::__invoke
+* @route '/artifacts/{artifact}/links/show'
+*/
+show.post = (args: { artifact: string | number } | [artifact: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: show.url(args, options),
+    method: 'post',
+})
+
 const links = {
     issue: Object.assign(issue, issue),
     turn_on: Object.assign(turn_on, turn_on),
     end: Object.assign(end, end),
+    show: Object.assign(show, show),
 }
 
 export default links

@@ -5,6 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import TabCount from "@components/tabs/TabCount.vue";
 import { useAppContext } from "@/framework/appContext";
 import type { NavigationItemData } from "@/generated/types/all";
+import { useSidebarMini } from "./sidebarMini";
 import SidebarRow from "./SidebarRow.vue";
 
 /**
@@ -17,20 +18,20 @@ import SidebarRow from "./SidebarRow.vue";
 const props = defineProps<{
     item: NavigationItemData;
     currentKey: string | null;
-    isMini: boolean;
     depth: number;
 }>();
 
 // ----------[ Composables ]----------
 
 const { navigationCounts } = useAppContext();
+const isMini = useSidebarMini();
 
 // ----------[ Computed ]----------
 
 const isCurrent = computed(() => props.item.key === props.currentKey);
 const number = computed(() => navigationCounts.value[props.item.key]);
 const hint = computed(() => number.value?.hint ?? undefined);
-const indent = computed(() => (props.depth > 0 && !props.isMini ? "pl-7 max-[760px]:pl-9" : undefined));
+const indent = computed(() => (props.depth > 0 && !isMini.value ? "pl-7 max-[760px]:pl-9" : undefined));
 </script>
 
 <template>
@@ -74,7 +75,7 @@ const indent = computed(() => (props.depth > 0 && !props.isMini ? "pl-7 max-[760
     </template>
     <template v-if="!isMini">
         <template v-for="child in item.children" :key="child.key">
-            <SidebarItem :item="child" :current-key="currentKey" :is-mini="isMini" :depth="depth + 1" />
+            <SidebarItem :item="child" :current-key="currentKey" :depth="depth + 1" />
         </template>
     </template>
 </template>

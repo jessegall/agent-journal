@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import SettingGroup from "@components/display/SettingGroup.vue";
+import SettingsEmpty from "@components/settings/SettingsEmpty.vue";
+import SettingsSection from "@components/settings/SettingsSection.vue";
 import SettingControl from "./SettingControl.vue";
 import type { SettingGroupData } from "@/generated/types/core";
 
@@ -17,23 +18,23 @@ defineProps<{
 </script>
 
 <template>
-    <div class="flex flex-col gap-6 pt-6 pb-10" :data-setting-group="section.key">
-        <template v-if="section.settings.length > 0">
-            <SettingGroup :title="section.settingsLabel">
+    <div :data-setting-group="section.key">
+        <template v-if="section.settings.length > 0 || section.groups.length === 0">
+            <SettingsSection :title="section.settingsLabel">
                 <template v-for="setting in section.settings" :key="setting.key">
                     <SettingControl :setting="setting" />
                 </template>
-            </SettingGroup>
-        </template>
-        <template v-else>
-            <p class="px-settings text-field text-text-3" data-settings-empty>{{ emptyText }}</p>
+                <template v-if="section.settings.length === 0">
+                    <SettingsEmpty :title="emptyText" />
+                </template>
+            </SettingsSection>
         </template>
         <template v-for="group in section.groups" :key="group.key">
-            <SettingGroup :title="group.title" :line="group.line">
+            <SettingsSection :title="group.title" :line="group.line">
                 <template v-for="setting in group.settings" :key="setting.key">
                     <SettingControl :setting="setting" />
                 </template>
-            </SettingGroup>
+            </SettingsSection>
         </template>
     </div>
 </template>

@@ -15,12 +15,4 @@ final readonly class FindingGroup
         public int $files,
         public int $new,
     ) {}
-
-    /**
-     * All findings a filter leaves, which go by no name.
-     */
-    public static function ofAll(int $findings, int $files, int $new): self
-    {
-        return new self('', $findings, $files, $new);
-    }
 }

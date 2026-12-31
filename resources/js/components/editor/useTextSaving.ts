@@ -1,6 +1,6 @@
 import { router, useHttp } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
-import type { EditorTextData } from "@generated/types/core";
+import type { EditorAddressData, EditorTextData } from "@generated/types/core";
 import { reloadProps } from "@shared/partialReloads";
 import { useDelayedWork } from "@shared/useDelayedWork";
 
@@ -18,7 +18,7 @@ const QUIETLY = { async: true, showProgress: false, preserveState: true, preserv
  * Keeps what is typed in a text: saved a second after the last key, and at once when the page is left. A text somebody else
  * changed is taken over while nothing is typed here, and else both stay until one is chosen.
  */
-export function useTextSaving(text: () => EditorTextData) {
+export function useTextSaving(text: () => EditorTextData, address: () => EditorAddressData) {
     const title = ref(text().title);
     const body = ref(text().body);
     const state = ref<SavingState>("saved") as Ref<SavingState>;
@@ -33,7 +33,10 @@ export function useTextSaving(text: () => EditorTextData) {
     const isTyped = computed(() => title.value !== sent.value.title || body.value !== sent.value.body);
 
     watch([title, body], typed);
-    watch(text, follow);
+    watch([text, () => address().key], ([newest, key], [, shown]) => {
+        if (key !== shown) takeOver();
+        else follow(newest);
+    });
     onMounted(() => window.addEventListener("beforeunload", warn));
     onBeforeUnmount(() => {
         window.removeEventListener("beforeunload", warn);
@@ -55,7 +58,7 @@ export function useTextSaving(text: () => EditorTextData) {
     function save(): void {
         saving.drop();
 
-        const href = text().saveHref;
+        const href = address().saveHref;
 
         const isIdle = isSaving.value || !isTyped.value;
 
@@ -108,8 +111,7 @@ export function useTextSaving(text: () => EditorTextData) {
         return false;
     }
 
-    function follow(newest: EditorTextData, before: EditorTextData): void {
-        if (newest.key !== before.key) return takeOver();
+    function follow(newest: EditorTextData): void {
         if (isSaving.value || newest.textVersion === version) return;
 
         if (!isTyped.value) return takeOver();
@@ -155,7 +157,7 @@ export function useTextSaving(text: () => EditorTextData) {
     }
 
     function saveAsVersions([first, ...further]: TypedText[]): void {
-        const href = text().saveHref;
+        const href = address().saveHref;
 
         if (!href || !first) return takeOver();
 
@@ -178,7 +180,7 @@ export function useTextSaving(text: () => EditorTextData) {
     function leave(): void {
         saving.drop();
 
-        const href = text().saveHref;
+        const href = address().saveHref;
 
         if (!href || !isTyped.value) return;
 

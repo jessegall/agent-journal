@@ -37,6 +37,7 @@ defineSlots<{
     default?: () => unknown;
     status?: () => unknown;
     panel?: (props: { panel: string }) => unknown;
+    head?: (props: { panel: string }) => unknown;
 }>();
 
 const emit = defineEmits<{
@@ -98,7 +99,9 @@ function edgeBefore(place: PlaceName, axis: Edge["axis"], span: number, size: nu
 }
 
 function isShown(place: PlaceName): boolean {
-    return layout.value[place].front !== null && !layout.value[place].isFolded;
+    const { front, isFolded } = layout.value[place];
+
+    return !isFolded && props.panels.some(({ key }) => key === front);
 }
 
 function sizeOf(place: PlaceName): number {
@@ -158,6 +161,7 @@ function press(panel: string): void {
                                         @reset="emit('reset')"
                                     >
                                         <template #default="{ panel }"><slot name="panel" :panel="panel" /></template>
+                                        <template #head="{ panel }"><slot name="head" :panel="panel" /></template>
                                     </EditorPlace>
                                 </div>
                             </template>
@@ -189,6 +193,7 @@ function press(panel: string): void {
                                 @reset="emit('reset')"
                             >
                                 <template #default="{ panel }"><slot name="panel" :panel="panel" /></template>
+                                <template #head="{ panel }"><slot name="head" :panel="panel" /></template>
                             </EditorPlace>
                         </div>
                     </template>

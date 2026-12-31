@@ -34,6 +34,7 @@ final class PluginProposalResource extends JournalResource
      * @param  Option<string>  $failure
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $replacedByVersion
      * @param  Option<PluginReleaseResource>  $release
      */
     public function __construct(
@@ -51,6 +52,7 @@ final class PluginProposalResource extends JournalResource
         public readonly Option $failure,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $replacedByVersion,
         #[RelatedResourceOf(PluginRelease::class)]
         public readonly Option $release,
     ) {}

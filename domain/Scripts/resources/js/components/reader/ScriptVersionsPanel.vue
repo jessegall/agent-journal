@@ -42,7 +42,7 @@ function turnBack(version: ScriptVersionData): void {
 </script>
 
 <template>
-    <section class="flex min-h-0 flex-1 flex-col overflow-y-auto" data-script-versions>
+    <section class="flex min-h-0 flex-1 flex-col overflow-y-auto" scroll-region data-script-versions>
         <template v-for="version in versions.versions" :key="version.number">
             <ScriptVersionText
                 :version="version"

@@ -77,7 +77,8 @@ fn a_file_gives_its_text_with_its_version() {
 fn no_path_leads_out_of_the_project() {
     let world = World::new();
     let outside = world.0.join("secret.txt").display().to_string();
-    let paths = ["../secret.txt", "web/../../secret.txt", "web/..", "./web", "web//src", "web/", "a\0b", "..\\secret.txt"];
+    let paths =
+        ["../secret.txt", "web/../../secret.txt", "web/..", "./web", "web//src", "web/", "a\0b", "..\\secret.txt"];
 
     for path in paths.into_iter().chain([outside.as_str()]) {
         assert_eq!(world.project().read(path), Err(Refusal::Malformed), "{path}");
@@ -104,7 +105,8 @@ fn no_link_is_followed_wherever_it_stands_or_leads() {
     }
 
     let listed = world.project().list("").unwrap().entries;
-    let links: Vec<_> = listed.iter().filter(|entry| entry.r#type == EntryType::Link).map(|entry| &entry.name).collect();
+    let links: Vec<_> =
+        listed.iter().filter(|entry| entry.r#type == EntryType::Link).map(|entry| &entry.name).collect();
 
     assert_eq!(links, ["inside", "out.txt", "settings.txt", "up"]);
 }
@@ -210,7 +212,9 @@ fn a_private_key_never_opens_under_another_name_and_code_about_keys_does() {
         assert_eq!(world.project().read("notes.txt"), Err(Refusal::Private), "{key}");
     }
 
-    for code in [format!("if text.contains(\"{}\") {{}}", begins("")), format!("-----BEGIN CERTIFICATE-----\n{signs}\n")] {
+    for code in
+        [format!("if text.contains(\"{}\") {{}}", begins("")), format!("-----BEGIN CERTIFICATE-----\n{signs}\n")]
+    {
         world.write("notes.txt", &code);
 
         assert!(world.project().read("notes.txt").is_ok(), "{code}");
@@ -221,7 +225,9 @@ fn a_private_key_never_opens_under_another_name_and_code_about_keys_does() {
 fn ordinary_code_with_such_a_name_opens() {
     let world = World::new();
 
-    for path in [".env.example", ".docker/app/Dockerfile", "database/schema.sql", "app/[id]/page.tsx", "src/cookies/read.ts"] {
+    for path in
+        [".env.example", ".docker/app/Dockerfile", "database/schema.sql", "app/[id]/page.tsx", "src/cookies/read.ts"]
+    {
         world.write(path, "code");
 
         assert!(world.project().read(path).is_ok(), "{path}");
@@ -237,7 +243,9 @@ fn a_text_has_a_limit_and_other_bytes_are_no_text() {
     world.write("more.txt", "a".repeat(most + 1));
     world.write("program", b"\x7fELF\0\0");
     world.write("dot.png", png(4, 4));
+    world.write("composer.lock", "a".repeat(400_000));
 
+    assert!(world.project().read("composer.lock").is_ok(), "a file of the size of a lock file opens");
     assert!(world.project().read("most.txt").is_ok());
     assert_eq!(world.project().read("more.txt"), Err(Refusal::TooLarge));
     assert_eq!(world.project().read("program"), Err(Refusal::Binary));
@@ -288,6 +296,22 @@ fn what_is_gone_or_something_else_is_missing() {
 }
 
 #[test]
+fn a_name_a_disk_may_read_as_another_one_opens_only_as_it_is_listed() {
+    let world = World::new();
+
+    world.write("web~1/caf\u{e9}.md", "words");
+
+    assert!(matches!(world.project().read("web~1/caf\u{e9}.md"), Ok(FileRead::Text { .. })));
+
+    // The same letter written with a sign of its own, a sign nobody sees, and the short name of a longer one.
+    for path in ["web~1/cafe\u{301}.md", "web/src/refund\u{200c}.ts", "WEB~1/caf\u{e9}.md", "web/src/REFUND~1.TS"] {
+        assert_eq!(world.project().read(path), Err(Refusal::Missing), "{path}");
+    }
+
+    assert_eq!(world.project().list("we\u{200c}b"), Err(Refusal::Missing));
+}
+
+#[test]
 fn a_folder_with_too_much_is_cut_and_says_so() {
     let world = World::new();
 
@@ -323,8 +347,11 @@ fn only_the_two_questions_are_answered() {
     let project = world.project();
     let asked = |question: &str| serde_json::to_value(answer(&project, question.as_bytes())).unwrap();
 
-    assert_eq!(asked(r#"{"ask":"folder","path":"web"}"#)["folder"]["entries"][0]["name"], "src");
-    assert_eq!(asked(r#"{"ask":"file","path":"web/src/refund.ts"}"#)["file"]["text"], "const a = 1;\n");
+    let folder = asked(r#"{"ask":"folder","path":"web"}"#);
+    let file = asked(r#"{"ask":"file","path":"web/src/refund.ts"}"#);
+
+    assert_eq!(folder.pointer("/folder/entries/0/name"), Some(&"src".into()));
+    assert_eq!(file.pointer("/file/text"), Some(&"const a = 1;\n".into()));
 
     for question in [r#"{"ask":"run","path":"web"}"#, r#"{"ask":"file","path":"web","as":"root"}"#, "", "[]"] {
         assert_eq!(answer(&project, question.as_bytes()), Answer::Refused(Refusal::Malformed), "{question}");

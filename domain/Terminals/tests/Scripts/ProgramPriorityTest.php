@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Scripts;
 
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Finder\SplFileInfo;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Support\Attributes\WalkerTest;
 use Tests\Support\EngineTestCase;
 
@@ -46,6 +47,23 @@ final class ProgramPriorityTest extends EngineTestCase
      */
     private const array FOLDERS = ['app', 'domain', 'installer', 'resources', 'scripts'];
 
+    /**
+     * The service whose Docker holds the containers agents work in.
+     */
+    private const string AGENTS = 'agent-docker';
+
+    /**
+     * The services that build images, copy projects or do long work.
+     *
+     * @var list<string>
+     */
+    private const array BUILDING = ['background', 'checks', 'copies', 'images', 'long'];
+
+    /**
+     * The weight Docker gives a container that names none.
+     */
+    private const int ORDINARY_WEIGHT = 1024;
+
     public function test_no_script_lowers_the_place_of_a_program_but_those_of_a_process_and_a_build(): void
     {
         $this->assertSame(self::LOWERING, $this->scriptsWith(self::LOWERS));
@@ -54,6 +72,25 @@ final class ProgramPriorityTest extends EngineTestCase
     public function test_only_a_process_an_agent_starts_gives_way(): void
     {
         $this->assertSame(self::GIVING_WAY, $this->scriptsWith('#/give-way\.sh"#'));
+    }
+
+    public function test_the_containers_agents_work_in_go_before_everything_that_builds_or_copies(): void
+    {
+        $services = Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS)['services'];
+
+        foreach (self::BUILDING as $building) {
+            $this->assertGreaterThan(self::weightOf($services[$building]), self::weightOf($services[self::AGENTS]));
+        }
+    }
+
+    /**
+     * How much of a full processor the service gets beside the others.
+     *
+     * @param  array<string, mixed>  $service
+     */
+    private static function weightOf(array $service): int
+    {
+        return $service['cpu_shares'] ?? self::ORDINARY_WEIGHT;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Octane\LeftServiceRemover;
 use App\Http\Octane\RequestTimeLimit;
 use App\Mcp\ListedToolRegistry;
 use App\Mcp\ToolSnapshotRegistry;
@@ -71,6 +72,7 @@ return [
         WorkerStarting::class => [EnsureUploadedFilesAreValid::class, EnsureUploadedFilesCanBeMoved::class],
 
         RequestReceived::class => [
+            LeftServiceRemover::class,
             ...Octane::prepareApplicationForNextOperation(),
             ...Octane::prepareApplicationForNextRequest(),
             RequestTimeLimit::class,
@@ -85,6 +87,7 @@ return [
         ],
 
         TaskReceived::class => [
+            LeftServiceRemover::class,
             ...Octane::prepareApplicationForNextOperation(),
             //
         ],
@@ -94,6 +97,7 @@ return [
         ],
 
         TickReceived::class => [
+            LeftServiceRemover::class,
             ...Octane::prepareApplicationForNextOperation(),
             //
         ],

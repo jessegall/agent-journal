@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, StateTone, AccountLoginResource, SetupHeaderData, SetupStepLayoutData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, NativeSubagentData, MessageSender, JournalDto, StartStep, ToolType } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, StateTone, AccountLoginResource, SetupHeaderData, SetupStepLayoutData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, ListFactsData, RecordReaderData, PagePanelData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, NativeSubagentData, MessageSender, JournalDto, HoldingProcessData, StartStep, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -58,6 +58,9 @@ dockerAwayText: string,
 failedTitle: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type AccountlessAgentData = {
+readonly actions: PageActionData[],
 };
 export type AccountsIndexPage = {
 accounts: AccountCardData[],
@@ -183,7 +186,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type AgentListFilter = 'all' | 'journal' | 'terminal';
 export type AgentListItemData = {
@@ -205,7 +210,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type AgentPanelPageLayout = {
 reader: RecordReaderData,
@@ -263,6 +270,7 @@ readonly actorId: string,
 readonly accountId: string,
 readonly parentId: string | null,
 readonly ownerActorId: string | null,
+readonly stoppedWithActorId: string | null,
 readonly number: number,
 readonly name: string,
 readonly driver: string,
@@ -282,12 +290,16 @@ readonly takesNewTasks: boolean,
 readonly startsAgents: boolean,
 readonly answersChildQuestions: boolean,
 readonly hearsJournalErrors: boolean,
+readonly stoppedProcesses: Record<string, string>,
 readonly assignment: AgentAssignmentResource | null,
 readonly children: AgentResource[] | null,
 readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
 readonly isNative: boolean,
 readonly worksInAgentContainer: boolean,
+};
+export type AgentRestartResource = {
+readonly id: string,
 };
 export type AgentShowPage = {
 reader: RecordReaderData,
@@ -464,6 +476,13 @@ readonly reason: string | null,
 export type DeliveryVersionData = {
 readonly version: number,
 };
+export type DropOutReason = 'turn_cut_off';
+export type DroppedOutData = {
+readonly runId: string,
+readonly records: string[],
+readonly dueAt: string | null,
+readonly givenUpAt: string | null,
+};
 export type FamilyLink = {
 readonly type: AgentStartType,
 readonly originSubject: string,
@@ -472,6 +491,9 @@ readonly nativeKey: string | null,
 export type FileText = {
 readonly named: string,
 readonly whole: string,
+};
+export type GoOnAfterStopData = {
+readonly runningProcessIds: string[],
 };
 export type HeldNoticeData = {
 readonly text: string,
@@ -545,6 +567,9 @@ readonly label: string,
 readonly accountId: string | null,
 readonly role: string | null,
 };
+export type NextLookData = {
+readonly dueAt: string | null,
+};
 export type ObservedInRun = {
 readonly hostId: string,
 readonly run: undefined,
@@ -564,6 +589,14 @@ readonly commit: string | null,
 readonly sourceInbox: string | null,
 };
 export type OnServer = object;
+export type OpenWork = {
+readonly actorId: string,
+readonly record: undefined,
+readonly words: string,
+readonly isQuietFine: boolean,
+readonly ownerActorId: string | null,
+readonly rule: RestartRule,
+};
 export type OverviewPart = 'overview' | 'journal';
 export type PreparedAgentStart = {
 readonly driver: string,
@@ -578,6 +611,10 @@ readonly line: string,
 };
 export type RenameAccountMenuActionData = {
 type: string,
+};
+export type RestartRule = {
+readonly pauses: number[],
+readonly mayTakeOtherAccount: boolean,
 };
 export type ResumeAgentData = {
 readonly agentId: string,
@@ -604,6 +641,8 @@ export type StartFailureData = {
 readonly reason: string,
 readonly output: string | null,
 readonly isSignInNeeded: boolean,
+readonly holding: HoldingProcessData[],
+readonly isDroppedOut: boolean,
 };
 export type StartObservation = {
 readonly status: AgentStartStatus,
@@ -633,6 +672,19 @@ readonly inbox: undefined,
 readonly placement: string | null,
 readonly runId: string | null,
 };
+export type StoppedAgent = {
+readonly agentId: string,
+readonly name: string,
+readonly role: string | null,
+readonly inboxId: string,
+readonly reason: StoppedReason,
+};
+export type StoppedAlongData = {
+readonly stopperActorId: string,
+readonly processes: Record<string, string>,
+};
+export type StoppedBecause = 'no_report' | 'parent_stopped' | 'cut_off';
+export type StoppedReason = 'question' | 'done' | 'done_without_report' | 'stopped';
 export type SwitchAgentAbilitiesData = {
 readonly startsAgents?: boolean,
 readonly answersChildQuestions?: boolean,
@@ -729,6 +781,7 @@ readonly result: string | null,
 readonly startedAt: string,
 readonly changedAt: string,
 readonly waitingFor: WorkWait | null,
+readonly stoppedBecause: StoppedBecause | null,
 };
 export type WorkStanding = {
 readonly agentId: string,
@@ -740,6 +793,7 @@ export type WorkStatus = 'starting' | 'running' | 'waiting' | 'interrupted' | 's
 export type WorkWait = {
 readonly words: string,
 readonly isForUser: boolean,
+readonly agentId: string | null,
 };
 export type WorkWords = {
 readonly type: WorkMessageType,

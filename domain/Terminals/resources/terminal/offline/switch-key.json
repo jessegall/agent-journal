@@ -11,8 +11,8 @@
         {
             "type": "text",
             "lines": [
-                "Key that opens settings while the driver runs",
-                "Off · All keys go to the driver · Open settings with journal settings"
+                "Opens settings while an agent runs",
+                "Off · Open settings with journal settings"
             ],
             "look": "lead"
         },
@@ -440,5 +440,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

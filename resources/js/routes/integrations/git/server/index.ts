@@ -1,6 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
-* @see \Domain\Integrations\Http\Controllers\RelayGitServerController::relay
+* @see \Domain\Integrations\Http\Controllers\RelayGitController::relay
 * @route '/git/server/{host}/{path}/{operation}'
 */
 export const relay = (args: { host: string | number, path: string | number, operation: string | number } | [host: string | number, path: string | number, operation: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -14,7 +14,7 @@ relay.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Domain\Integrations\Http\Controllers\RelayGitServerController::relay
+* @see \Domain\Integrations\Http\Controllers\RelayGitController::relay
 * @route '/git/server/{host}/{path}/{operation}'
 */
 relay.url = (args: { host: string | number, path: string | number, operation: string | number } | [host: string | number, path: string | number, operation: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +42,7 @@ relay.url = (args: { host: string | number, path: string | number, operation: st
 }
 
 /**
-* @see \Domain\Integrations\Http\Controllers\RelayGitServerController::relay
+* @see \Domain\Integrations\Http\Controllers\RelayGitController::relay
 * @route '/git/server/{host}/{path}/{operation}'
 */
 relay.get = (args: { host: string | number, path: string | number, operation: string | number } | [host: string | number, path: string | number, operation: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -51,7 +51,7 @@ relay.get = (args: { host: string | number, path: string | number, operation: st
 })
 
 /**
-* @see \Domain\Integrations\Http\Controllers\RelayGitServerController::relay
+* @see \Domain\Integrations\Http\Controllers\RelayGitController::relay
 * @route '/git/server/{host}/{path}/{operation}'
 */
 relay.head = (args: { host: string | number, path: string | number, operation: string | number } | [host: string | number, path: string | number, operation: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -60,7 +60,7 @@ relay.head = (args: { host: string | number, path: string | number, operation: s
 })
 
 /**
-* @see \Domain\Integrations\Http\Controllers\RelayGitServerController::transfer
+* @see \Domain\Integrations\Http\Controllers\RelayGitController::transfer
 * @route '/git/server/{host}/{path}/{operation}'
 */
 export const transfer = (args: { host: string | number, path: string | number, operation: string | number } | [host: string | number, path: string | number, operation: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -74,7 +74,7 @@ transfer.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Integrations\Http\Controllers\RelayGitServerController::transfer
+* @see \Domain\Integrations\Http\Controllers\RelayGitController::transfer
 * @route '/git/server/{host}/{path}/{operation}'
 */
 transfer.url = (args: { host: string | number, path: string | number, operation: string | number } | [host: string | number, path: string | number, operation: string | number ], options?: RouteQueryOptions) => {
@@ -102,7 +102,7 @@ transfer.url = (args: { host: string | number, path: string | number, operation:
 }
 
 /**
-* @see \Domain\Integrations\Http\Controllers\RelayGitServerController::transfer
+* @see \Domain\Integrations\Http\Controllers\RelayGitController::transfer
 * @route '/git/server/{host}/{path}/{operation}'
 */
 transfer.post = (args: { host: string | number, path: string | number, operation: string | number } | [host: string | number, path: string | number, operation: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({

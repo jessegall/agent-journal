@@ -233,7 +233,8 @@ final class ChatShowPageOfDomainsTest extends EngineTestCase
         $this->get("/chats/{$terminalChat['chat']}")
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('layout.notice.text', $notice)
-                ->where('layout.notice.command', $command));
+                ->where('layout.notice.command', $command)
+                ->where('layout.notice.choice', null));
 
         $runId = $this->startChatRun($terminalChat['agent'], $terminalChat['chat']);
 

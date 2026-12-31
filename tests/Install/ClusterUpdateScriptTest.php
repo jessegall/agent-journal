@@ -53,6 +53,7 @@ final class ClusterUpdateScriptTest extends EngineTestCase
                 printf '%s\n' 498073600 508559360 536870912 ;;
             *' exec -i deployment/app -c app -- sh -c '*service-memory.json*)
                 cat > "$HOME/service-memory.json" ;;
+            *' exec deployment/web -c web -- test '*) [ ! -f "$HOME/old-door" ] ;;
             *'get deployments web reverb -o json')
                 printf '%s\n' '{"items":[' \
                     '{"metadata":{"name":"web"},"spec":{"template":{"spec":{"containers":[' \
@@ -224,6 +225,29 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('php artisan journal:hand-over', $calls);
         $this->assertStringNotContainsString('helm rollback', $calls);
         $this->assertStringNotContainsString('image rm journal/web:'.self::INSTALLED, $calls);
+    }
+
+    public function test_a_front_door_that_lacks_a_page_of_the_release_gets_the_new_image(): void
+    {
+        $dockerfile = "FROM caddy\nCOPY page.html /srv/artifact-view/artifact-view.html\n";
+
+        File::ensureDirectoryExists("{$this->folder}/.docker/web");
+        File::put("{$this->folder}/.docker/web/Dockerfile", $dockerfile);
+        File::put("{$this->docker->home}/old-door", '');
+
+        $this->commit = $this->repository->write('.docker/web/Dockerfile', $dockerfile)->publish();
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
+
+        $values = File::json("{$this->docker->home}/chart-values.json");
+
+        $this->assertNotSame('journal/web:'.self::INSTALLED, $values['images']['web'] ?? '');
+        $this->assertStringContainsString(
+            'exec deployment/web -c web -- test -f /srv/artifact-view/artifact-view.html',
+            $this->calls(),
+        );
     }
 
     public function test_play_at_the_journals_own_domain_stops_the_update_before_the_cluster_is_touched(): void
@@ -470,6 +494,11 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertLessThan(strpos($calls, 'pg_dump'), strpos($calls, 'php artisan down'));
         $this->assertLessThan(strpos($calls, 'php artisan down'), strpos($calls, 'logs journal-agent-images'));
+
+        $applied = File::get("{$this->docker->home}/applied");
+
+        $this->assertStringContainsString('"journal-images": "making"', $applied);
+        $this->assertStringContainsString('"kind": "NetworkPolicy"', $applied);
     }
 
     public function test_agent_images_that_cannot_be_made_hold_no_request_and_leave_the_release(): void

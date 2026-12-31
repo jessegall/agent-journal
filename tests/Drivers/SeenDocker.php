@@ -59,6 +59,12 @@ final class SeenDocker implements DockerService
      */
     public bool $isAway = false;
 
+    public bool $hasCpuShares = true;
+
+    public bool $hasCpuQuota = true;
+
+    public int $capacityReads = 0;
+
     /**
      * What Docker answers when it is asked to mount a folder it does not reach.
      */
@@ -238,6 +244,13 @@ final class SeenDocker implements DockerService
      * How many programs run in each container; the two that keep it open when nothing works there.
      */
     public int $programCount = 2;
+
+    /**
+     * The containers Docker gives no count of programs for, by their id.
+     *
+     * @var list<string>
+     */
+    public array $unansweringContainers = [];
 
     /**
      * Each exec made, by the container it runs in.
@@ -771,6 +784,10 @@ final class SeenDocker implements DockerService
     #[Override]
     public function programCountOf(string $containerId, string $leftOut): int
     {
+        if (in_array($containerId, $this->unansweringContainers, true)) {
+            throw new ConnectionException('Failed to connect to docker');
+        }
+
         return $this->programCount;
     }
 
@@ -789,7 +806,14 @@ final class SeenDocker implements DockerService
     #[Override]
     public function machineCapacity(): MachineCapacityData
     {
-        throw self::notMade(__FUNCTION__);
+        $this->capacityReads++;
+
+        return MachineCapacityData::from([
+            'NCPU' => 8,
+            'MemTotal' => 8_000_000_000,
+            'CPUShares' => $this->hasCpuShares,
+            'CpuCfsQuota' => $this->hasCpuQuota,
+        ]);
     }
 
     /**

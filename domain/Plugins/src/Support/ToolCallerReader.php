@@ -87,7 +87,9 @@ final readonly class ToolCallerReader
         }
 
         return $this->folders->readableFolderOf($actor)
-            ->map(static fn (WorkingFolder $folder): array => $folder->readOnlyMountsAt(PluginToolContainer::COPY_FOLDER))
+            ->map(static fn (WorkingFolder $folder): array => $folder->readOnlyMountsAt(
+                PluginToolContainer::COPY_FOLDER,
+            ))
             ->getOrThrow(PluginRefused::copyElsewhere());
     }
 

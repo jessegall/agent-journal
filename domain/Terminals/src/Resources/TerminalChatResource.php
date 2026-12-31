@@ -7,6 +7,7 @@ namespace Domain\Terminals\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Terminals\Enums\AccountChangeWait;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -43,8 +44,10 @@ final class TerminalChatResource extends JournalResource
      * @param  bool  $isInCopy
      * @param  bool  $hasTerminalWindow
      * @param  int  $copiesRemade
+     * @param  bool  $worksWithoutTerminal
      * @param  bool  $runsWithoutTerminal
      * @param  bool  $hasOwnFlags
+     * @param  Option<AccountChangeWait>  $accountChangeWait
      */
     public function __construct(
         public readonly string $id,
@@ -71,7 +74,9 @@ final class TerminalChatResource extends JournalResource
         public readonly bool $isInCopy,
         public readonly bool $hasTerminalWindow,
         public readonly int $copiesRemade,
+        public readonly bool $worksWithoutTerminal,
         public readonly bool $runsWithoutTerminal,
         public readonly bool $hasOwnFlags,
+        public readonly Option $accountChangeWait,
     ) {}
 }

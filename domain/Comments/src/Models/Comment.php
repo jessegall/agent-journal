@@ -50,6 +50,7 @@ use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Concerns\Api\CommentRelationApi;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\States\AnswerCommentsState;
+use Domain\Comments\Support\CommentAccess;
 use Domain\Comments\Support\CommentTalks;
 use Domain\Comments\Support\HiddenRecordReader;
 use Domain\Comments\Support\ShownCommentFilter;
@@ -93,6 +94,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inTalkOf(self $comment)
+ * @method static \App\Engine\Domains\ModelQuery<static> inTalksOf(list<string> $commentIds)
  * @method static \App\Engine\Domains\ModelQuery<static> lastNumbers(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -163,12 +165,19 @@ final class Comment extends RootModel implements
      * A new comment with the next comment number.
      *
      * @param  Actor  $actor
+     * @param  CommentAccess  $access  refuses one the actor may not write
      * @param  Option<self>  $repliesTo
      * @param  CreateCommentData  $data
      * @return self
      */
-    public static function create(Actor $actor, Option $repliesTo, CreateCommentData $data): self
-    {
+    public static function create(
+        Actor $actor,
+        CommentAccess $access,
+        Option $repliesTo,
+        CreateCommentData $data,
+    ): self {
+        $access->assertFor($actor, $data);
+
         $comment = new self();
 
         self::assertOnRecordOfParent($data->record, $repliesTo);
@@ -177,7 +186,7 @@ final class Comment extends RootModel implements
 
         $comment->setActor($actor);
 
-        $comment->parent_comment_id = $repliesTo->map(self::idOf(...));
+        $comment->parent_comment_id = $repliesTo->map(self::talkStartIdOf(...));
         $comment->record = $repliesTo->map(self::recordOf(...))->getOrElse($data->record);
         $comment->message_id = $repliesTo->map(self::messageIdOf(...))->getOrElse($data->messageId);
 
@@ -594,11 +603,11 @@ final class Comment extends RootModel implements
     }
 
     /**
-     * The id of the comment.
+     * The id of the comment that starts the talk of the comment, so every answer stands directly below it.
      */
-    private static function idOf(self $comment): string
+    private static function talkStartIdOf(self $comment): string
     {
-        return $comment->id;
+        return $comment->parent_comment_id->getOrElse($comment->id);
     }
 
     // ----------[ Scopes ]----------
@@ -646,10 +655,30 @@ final class Comment extends RootModel implements
     #[Scope]
     protected function inTalkOf(Builder $query, self $comment): void
     {
-        $query->whereRaw(<<<'SQL'
+        $query->inTalksOf([$comment->id]);
+    }
+
+    /**
+     * Limits the comments to the talks these comments stand in.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $commentIds
+     */
+    #[Scope]
+    protected function inTalksOf(Builder $query, array $commentIds): void
+    {
+        if ($commentIds === []) {
+            $query->whereKey($commentIds);
+
+            return;
+        }
+
+        $places = implode(', ', array_fill(0, count($commentIds), '?'));
+
+        $query->whereRaw(<<<SQL
             comments.id in (
                 with recursive above (id, parent_id) as (
-                    select id, parent_comment_id from comments where id = ?
+                    select id, parent_comment_id from comments where id in ({$places})
                     union
                     select comments.id, comments.parent_comment_id
                     from comments join above on comments.id = above.parent_id
@@ -660,7 +689,7 @@ final class Comment extends RootModel implements
                 )
                 select id from talk
             )
-            SQL, [$comment->id]);
+            SQL, $commentIds);
     }
 
     /**

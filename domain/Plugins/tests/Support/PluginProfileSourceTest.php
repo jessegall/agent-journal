@@ -14,6 +14,7 @@ use Domain\Plugins\Support\PluginProfileSource;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Profiles\Shipping\ShippedProfiles;
+use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -83,6 +84,8 @@ final class PluginProfileSourceTest extends EngineTestCase
 
         $this->assertSame('Cleaner', $profile->name);
         $this->assertTrue($this->app->make(ShippedProfiles::class)->broughtByOf($profile)->isDefined());
+        $this->actingAs($this->owner)->get("/profiles/{$profile->id}")
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('profile.top.origin.mark', 'plugin'));
         $this->assertSame([ToolType::Skill, ToolType::Read, ToolType::Write, ToolType::Shell], $access->tools);
         $this->assertSame(['imported_next'], $access->journalTools);
         $this->assertContains(ToolRuleType::AllowedCommands, array_column($access->toolRules(), 'type'));

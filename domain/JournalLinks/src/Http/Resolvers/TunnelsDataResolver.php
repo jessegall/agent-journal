@@ -297,7 +297,12 @@ final readonly class TunnelsDataResolver implements PageResolver
      * @param  Option<mixed>  $chosen
      * @return list<TunnelServiceData>
      */
-    private function servicesWhenOn(bool $isTunnelOn, Collection $tunnels, AddressUsage $chats, Option $chosen = new None()): array
+    private function servicesWhenOn(
+        bool $isTunnelOn,
+        Collection $tunnels,
+        AddressUsage $chats,
+        Option $chosen = new None(),
+    ): array
     {
         if (! $isTunnelOn) {
             return [];

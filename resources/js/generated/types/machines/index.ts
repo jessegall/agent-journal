@@ -1,4 +1,4 @@
-import { PageActionData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData, StateTone } from '../core';
+import { PageActionData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData, StateTone, DomainSwitchData } from '../core';
 export type ApproveMachineData = {
 readonly key: string,
 };
@@ -26,6 +26,7 @@ readonly memoryBytes: number,
 readonly diskBytes: number,
 readonly door: string,
 readonly caller: string,
+readonly protocol: number,
 };
 export type EnrollOutcome = 'taken' | 'line_taken' | 'no_line';
 export type LineDraft = {
@@ -56,6 +57,7 @@ readonly hasYes: boolean,
 readonly clock: number | null,
 readonly attended: boolean | null,
 readonly byItself: boolean | null,
+readonly heardAt: number | null,
 };
 export type MachineGoneData = {
 readonly at: number,
@@ -77,7 +79,7 @@ export type MachineLinesData = {
 readonly hostsAgents: ConnectLineData | null,
 readonly runsProcesses: ConnectLineData | null,
 readonly request: MachineRequestData | null,
-readonly program: ProgramWaitData | null,
+readonly program: MachineProgramWaitData | null,
 };
 export type MachineListFilter = 'all' | 'online';
 export type MachineLogEntry = {
@@ -102,7 +104,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly name: string | null,
 };
-export type MachineLogType = 'connected' | 'refused' | 'allowed' | 'removed' | 'removed_unclean';
+export type MachineLogType = 'connected' | 'refused' | 'allowed' | 'removed' | 'removed_unclean' | 'somebody_works' | 'nobody_works' | 'takes_by_itself' | 'takes_named_only';
 export type MachineNameData = {
 readonly name: string,
 readonly rename: PageActionData | null,
@@ -126,6 +128,7 @@ readonly requestedAt: string | null,
 readonly settledAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly protocol: number,
 };
 export type MachinePage = {
 name: MachineNameData,
@@ -170,6 +173,10 @@ readonly createdAt: string,
 readonly updatedAt: string,
 };
 export type MachineProgramState = 'fetching' | 'kept' | 'refused';
+export type MachineProgramWaitData = {
+readonly text: string,
+readonly retry: PageActionData | null,
+};
 export type MachineReport = {
 readonly machine: undefined,
 readonly settings: string | null,
@@ -222,6 +229,8 @@ readonly places: number,
 readonly docker: string,
 readonly freeMemoryBytes: number,
 readonly freeDiskBytes: number,
+readonly at: number | null,
+readonly heardAt: number | null,
 };
 export type MachineRowData = {
 readonly id: string,
@@ -260,6 +269,7 @@ rooms: MachineRoomLineData[],
 serviceNotice: MachineNoticeData | null,
 lines: MachineLinesData,
 removed: string[],
+domainSwitch: DomainSwitchData | null,
 browserWarning: string | null,
 connectMachine: PageActionData,
 connectHosting: PageActionData,
@@ -304,6 +314,8 @@ readonly reason: string,
 };
 export type ProgramSystem = 'mac-arm' | 'mac-intel' | 'linux-arm' | 'linux-intel';
 export type ProgramTextsData = {
+readonly askAttended: string,
+readonly askByItself: string,
 readonly askLogin: string,
 readonly otherJournal: string,
 readonly invalid: string,
@@ -318,10 +330,6 @@ readonly clockWrong: string,
 readonly dockerMissing: string,
 readonly dockerOff: string,
 };
-export type ProgramWaitData = {
-readonly text: string,
-readonly retry: PageActionData | null,
-};
 export type RenameMachineData = {
 readonly name: string,
 };
@@ -331,6 +339,8 @@ readonly site: MachineSite,
 readonly program: SealedProgram,
 readonly journalKeyDigest: string,
 readonly orderKey: string,
+readonly ownerId: string,
+readonly ownerName: string,
 };
 export type SealedProgram = {
 readonly version: string,
@@ -384,11 +394,13 @@ export const connectMachineLimits = {
 export const enrollMachineLimits = {
     "name": 60,
     "places": 65535,
-    "caller": 45
+    "caller": 45,
+    "protocol": 2147483647
 }
 export const machineConnectionLimits = {
     "caller": 45,
     "version": 40,
+    "protocol": 2147483647,
     "system": 20,
     "places": 65535,
     "updateRefused": 200

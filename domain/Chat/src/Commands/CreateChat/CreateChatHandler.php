@@ -28,6 +28,7 @@ use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxListing;
 use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
 
@@ -63,6 +64,12 @@ final readonly class CreateChatHandler extends CommandHandler
         }
 
         $chat = $this->startChat($command, $account);
+
+        foreach ($command->extensionDomain as $extensionDomain) {
+            $listing = $command->listing->getOrElse(InboxListing::Listed);
+
+            $this->inboxes->changeListing($chat->inbox->id, $extensionDomain, $listing);
+        }
 
         yield from $this->linkChat($chat, $command);
 

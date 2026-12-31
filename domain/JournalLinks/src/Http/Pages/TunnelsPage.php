@@ -59,7 +59,7 @@ final class TunnelsPage extends SettingsPageLayout
             'title' => __('journal-links.tunnels.title'),
             'line' => __('journal-links.tunnels.line'),
             'settings' => $this->machineSettings(),
-        ]);
+        ])->withSettingsLabel();
     }
 
     /**

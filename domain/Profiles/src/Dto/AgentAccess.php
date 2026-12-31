@@ -76,11 +76,15 @@ final readonly class AgentAccess
     /**
      * The rules for the tools it may not use, those of its own profile first.
      *
+     * @param  bool  $isContained  whether the agent works in its own container
      * @return list<ToolRuleData>
      */
-    public function toolRules(): array
+    public function toolRules(bool $isContained = false): array
     {
-        $perProfile = array_map(static fn (Profile $profile): array => $profile->access->toolRules(), $this->profiles);
+        $perProfile = array_map(
+            static fn (Profile $profile): array => $profile->access->toolRules($isContained),
+            $this->profiles,
+        );
 
         return array_merge([], ...$perProfile);
     }

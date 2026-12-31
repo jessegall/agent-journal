@@ -20,7 +20,9 @@ readonly provider?: string,
 readonly machine?: string,
 readonly commit?: string,
 readonly project?: string,
+readonly startsIn: DispatchPlace,
 };
+export type DispatchPlace = 'where_parent_works' | 'docker';
 export type DispatchRequest = {
 readonly requestDigest: string,
 readonly inputDigest: string,

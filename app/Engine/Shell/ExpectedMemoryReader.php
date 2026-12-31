@@ -25,6 +25,11 @@ final readonly class ExpectedMemoryReader
     private const int RUNS_LIMIT = 5;
 
     /**
+     * From how many runs on the one that held the most is left out, so that a single heavy run does not count.
+     */
+    private const int OUTLIER_RUNS_MINIMUM = 3;
+
+    /**
      * How many of the last runs are looked at to find those.
      */
     private const int READ_LIMIT = 20;
@@ -123,7 +128,7 @@ final readonly class ExpectedMemoryReader
             return self::largestOf($estimate, self::mostHeldIn($runs), $runs->count());
         }
 
-        $counted = $ended->merge(self::cutShortSince($ended, $runs));
+        $counted = self::withoutHeaviest($ended)->merge(self::cutShortSince($ended, $runs));
         $bytes = (int) (self::mostHeldIn($counted) * (1 + self::MARGIN));
 
         // What was not measured of it may be the most of it.
@@ -144,6 +149,21 @@ final readonly class ExpectedMemoryReader
         }
 
         return new ExpectedMemory($estimate);
+    }
+
+    /**
+     * The runs without the one that held the most; all of them while there are too few to leave one out.
+     *
+     * @param  Collection<int, Process>  $runs
+     * @return Collection<int, Process>
+     */
+    private static function withoutHeaviest(Collection $runs): Collection
+    {
+        if ($runs->count() < self::OUTLIER_RUNS_MINIMUM) {
+            return $runs;
+        }
+
+        return $runs->sortByDesc(static fn (Process $run): int => $run->memory_bytes->getOrElse(0))->skip(1);
     }
 
     /**

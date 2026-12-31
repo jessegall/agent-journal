@@ -17,6 +17,7 @@ use Domain\Core\Agents\Dto\BesideRun;
 use Domain\Core\Agents\Dto\OnMachine;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Delegation\Data\DispatchAgentData;
+use Domain\Delegation\Enums\DispatchPlace;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Projects\Enums\WorkspaceMode;
 
@@ -36,8 +37,8 @@ final readonly class AgentPlaceChooser
     }
 
     /**
-     * Beside the run when a terminal there offers that, or else the journal's containers. One with an image only runs in a
-     * container; refused beside a terminal that is away.
+     * Beside the run when a terminal there offers that, or else the journal's containers. One with an image, a project
+     * or a commit of its own only runs in a container; refused beside a terminal that is away.
      *
      * @param  DispatchAgentData  $data
      * @param  RunOrigin  $place
@@ -51,7 +52,9 @@ final readonly class AgentPlaceChooser
         WorkspaceMode $mode,
         Option $host = new None(),
     ): AgentPlace {
-        if ($data->imageChoice()->isDefined()) {
+        $namesFiles = $data->projectChoice()->isDefined() || $data->commitChoice()->isDefined();
+
+        if ($namesFiles || $data->imageChoice()->isDefined() || $data->startsIn === DispatchPlace::Docker) {
             return new OnServer();
         }
 

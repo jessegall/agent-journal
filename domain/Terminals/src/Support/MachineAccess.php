@@ -8,7 +8,7 @@ use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Contracts\PrivateTurns;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -23,6 +23,7 @@ final readonly class MachineAccess
         private ActorUserReader $users,
         private UserActorType $userType,
         private InboxesApi $inboxes,
+        private PrivateTurns $turns,
     ) {}
 
     /**
@@ -36,9 +37,9 @@ final readonly class MachineAccess
             throw MachineStartRefused::unknown();
         }
 
-        $inboxId = InboxSubject::inboxIdOf($origin->subject)->getOrThrow(MachineStartRefused::sharedChat());
-
-        $this->requirePrivateInbox($actor, $ownerId, $inboxId);
+        if (! $this->turns->isPrivateTo($ownerId, $actor->actorId(), $origin->runId)) {
+            throw MachineStartRefused::sharedChat();
+        }
 
         return $ownerId;
     }

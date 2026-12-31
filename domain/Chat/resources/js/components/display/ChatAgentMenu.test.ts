@@ -50,6 +50,7 @@ const choices = {
     model: "sonnet",
     effort: "low",
     saveHref: "/chats/1/agent",
+    wait: null,
 };
 
 const coordinator = {
@@ -90,6 +91,16 @@ it("shows a chosen model at once and saves the last choice in one go", async () 
 
     expect(post).toHaveBeenCalledOnce();
     expect(post.mock.calls[0][0]).toBe(choices.saveHref);
+    page.unmount();
+});
+
+it("says what a change of account waits for", async () => {
+    const page = openMenu({ choices: { ...choices, wait: "Changes after this turn" }, settingsNote: null });
+
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(document.body.querySelector("[data-account-wait]")?.textContent).toContain("Changes after this turn");
+
     page.unmount();
 });
 

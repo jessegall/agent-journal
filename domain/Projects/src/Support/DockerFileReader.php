@@ -82,6 +82,18 @@ final readonly class DockerFileReader
     }
 
     /**
+     * Hands the program that reads the storage a question, when one runs.
+     */
+    public function tell(ProjectStorageResource $storage, ProjectQuestion $question): void
+    {
+        try {
+            $this->answerAt($this->socketFolderOf($storage).'/'.self::SOCKET, $question);
+        } catch (ConnectionException) {
+            // Nobody listens, and a program that starts lists the files anew.
+        }
+    }
+
+    /**
      * What the program at the socket answers; it is tried again after each of the waits while nobody listens there.
      *
      * @param  string  $socket
@@ -120,6 +132,7 @@ final readonly class DockerFileReader
         $socketFolder = $this->socketFolderOf($storage);
 
         $this->files->ensureDirectoryExists($socketFolder);
+
         $this->files->chmod($socketFolder, self::SOCKET_FOLDER_MODE);
 
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));

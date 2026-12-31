@@ -13,6 +13,7 @@ use App\Http\Screens\Attributes\Route;
 use Domain\Metrics\Data\MetricData;
 use Domain\Metrics\Data\MetricNumbersData;
 use Domain\Metrics\Events\MetricEvent;
+use Domain\Metrics\Events\MetricMoveEvent;
 use Domain\Metrics\Http\Layouts\MetricsPageLayout;
 use Domain\Metrics\Http\Requests\MetricRequest;
 use Domain\Metrics\Http\Requests\MetricShowRequest;
@@ -43,9 +44,30 @@ final class MetricShowPage extends MetricsPageLayout
     public MetricPageBuilder $reading;
 
     #[Computed]
-    public LiveProp|MetricData $metric {
+    public ClosureLazy|MetricData $metric {
+        get => Lazy::closure(fn (): MetricData => $this->reading->metric($this->request->record()));
+    }
+
+    /**
+     * The metric's project, unit and owner.
+     */
+    #[Computed]
+    public LiveProp|string $line {
         get => DataResolver::liveReadWithLateEvents(
-            fn (): MetricData => $this->reading->metric($this->request->record()),
+            fn (): string => $this->reading->lineOf($this->request->record()),
+            $this->moveEvents(...),
+        );
+    }
+
+    /**
+     * What stands in the chart block; none while the metric has no number.
+     *
+     * @var LiveProp|Option<string>
+     */
+    #[Computed]
+    public LiveProp|Option $chart {
+        get => DataResolver::liveReadWithLateEvents(
+            fn (): Option => $this->reading->chartOf($this->request->record()),
             $this->events(...),
         );
     }
@@ -79,7 +101,7 @@ final class MetricShowPage extends MetricsPageLayout
     }
 
     /**
-     * The broadcasts after which the metric or its numbers read differently.
+     * The broadcasts after which the chart or the numbers read differently.
      *
      * @return list<string>
      */
@@ -88,5 +110,17 @@ final class MetricShowPage extends MetricsPageLayout
         $place = RecordReference::of($this->request->record());
 
         return DataResolver::broadcastNamesAt([MetricEvent::class], [$place]);
+    }
+
+    /**
+     * The broadcasts after which the metric belongs to another project.
+     *
+     * @return list<string>
+     */
+    private function moveEvents(): array
+    {
+        $place = RecordReference::of($this->request->record());
+
+        return DataResolver::broadcastNamesAt([MetricMoveEvent::class], [$place]);
     }
 }

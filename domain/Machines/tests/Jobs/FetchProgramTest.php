@@ -6,7 +6,7 @@ namespace Domain\Machines\Tests\Jobs;
 
 use Domain\Machines\Commands\OfferProcessLine\OfferProcessLineCommand;
 use Domain\Machines\Enums\MachineProgramState;
-use Domain\Machines\Exceptions\ProgramServiceRefused;
+use Domain\Machines\Events\MachineProgramKept;
 use Domain\Machines\Jobs\FetchProgram;
 use Domain\Machines\Jobs\SendProgram;
 use Domain\Machines\Jobs\TellConnections;
@@ -17,7 +17,9 @@ use Domain\Machines\Support\ProgramDownload;
 use Domain\Machines\Tests\Concerns\RunsOlderProgram;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Mockery\MockInterface;
 use Tests\Support\Attributes\TestSubject;
@@ -42,6 +44,7 @@ final class FetchProgramTest extends EngineTestCase
         $this->fakeStoredFiles();
         $version = $this->version();
         $address = self::SERVICE."/programs/{$version}/check";
+        Event::fake([MachineProgramKept::class]);
 
         $this->app->call([new FetchProgram(), 'handle']);
 
@@ -50,6 +53,7 @@ final class FetchProgramTest extends EngineTestCase
             'list_digest' => hash('sha256', 'manifest'),
             'state' => MachineProgramState::Kept->value,
         ]);
+        Event::assertDispatched(MachineProgramKept::class);
         $program = MachineProgram::kept($version)->get();
         $this->assertEquals([
             'mac-arm' => hash('sha256', 'mac arm'),
@@ -92,6 +96,21 @@ final class FetchProgramTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_service_built_for_an_earlier_version_leaves_the_program_refused(): void
+    {
+        $this->fakeRelease(200, upload: 422);
+        $this->fakeStoredFiles();
+        $job = new FetchProgram()->withFakeQueueInteractions();
+
+        $this->app->call([$job, 'handle']);
+
+        $this->assertDatabaseHas('machine_programs', [
+            'version' => $this->version(),
+            'state' => MachineProgramState::Refused->value,
+            'reason' => 'download',
+        ]);
+    }
+
     public function test_refuses_a_stored_binary_that_differs_from_the_github_download(): void
     {
         $this->fakeRelease(200);
@@ -125,13 +144,18 @@ final class FetchProgramTest extends EngineTestCase
         $this->assertSame(0, MachineLineRequest::query()->count());
     }
 
-    public function test_an_attempt_that_throws_shows_at_once_that_the_program_did_not_come(): void
+    public function test_an_attempt_that_fails_warns_once_shows_at_once_and_is_tried_later(): void
     {
         $this->fakeRelease(500);
         $this->fakeStoredFiles();
+        $log = Log::spy();
+        $job = new FetchProgram()->withFakeQueueInteractions();
 
-        $this->assertThrows(fn () => $this->app->call([new FetchProgram(), 'handle']), ProgramServiceRefused::class);
+        $this->app->call([$job, 'handle']);
 
+        $job->assertReleased(60);
+        $log->shouldHaveReceived('warning')->once();
+        $log->shouldNotHaveReceived('error');
         $this->assertDatabaseHas('machine_programs', [
             'version' => $this->version(),
             'state' => MachineProgramState::Refused->value,
@@ -139,10 +163,23 @@ final class FetchProgramTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_later_attempt_leaves_a_release_that_was_refused_a_moment_ago(): void
+    {
+        MachineProgram::startFetch($this->version());
+        MachineProgram::refuse($this->version(), 'download');
+        Http::preventStrayRequests();
+        $job = new FetchProgram()->withFakeQueueInteractions();
+        $job->job->attempts = 2;
+
+        $this->app->call([$job, 'handle']);
+
+        Http::assertNothingSent();
+    }
+
     /**
      * Supplies the exact release files and a small set of trust metadata for the service to verify.
      */
-    private function fakeRelease(int $check): void
+    private function fakeRelease(int $check, int $upload = 204): void
     {
         $hash = str_repeat('a', 64);
         $version = $this->version();
@@ -174,7 +211,7 @@ final class FetchProgramTest extends EngineTestCase
 
         foreach ($files as $name => $body) {
             $responses[$source.'/'.$name] = Http::response($body);
-            $responses[$service.'/'.$name] = Http::response('', 204);
+            $responses[$service.'/'.$name] = Http::response('', $upload);
         }
 
         foreach (['timestamp.json', '166.snapshot.json', '14.targets.json', "{$hash}.trusted_root.json"] as $name) {

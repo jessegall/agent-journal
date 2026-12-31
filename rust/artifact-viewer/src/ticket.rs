@@ -12,6 +12,8 @@ pub struct Binding {
     pub generation: i64,
     pub release: String,
     pub position: i32,
+    /// What the password given with the open gives; none without one.
+    pub password: Option<String>,
 }
 
 #[derive(Default)]
@@ -74,6 +76,7 @@ mod tests {
             generation: 1,
             release: "01abcdefghjkmnpqrstvwxyz01".into(),
             position: 2,
+            password: None,
         }
     }
 

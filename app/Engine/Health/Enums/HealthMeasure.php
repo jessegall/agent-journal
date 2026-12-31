@@ -18,6 +18,8 @@ enum HealthMeasure: string
     case StoppedServices = 'stopped-services';
     case AgentImages = 'agent-images';
     case ToolkitImages = 'toolkit-images';
+    case MachineProgram = 'machine-program';
+    case PublicAddress = 'public-address';
     case Memory = 'memory';
     case ServiceMemory = 'service-memory';
     case Blocked = 'blocked';
@@ -27,6 +29,7 @@ enum HealthMeasure: string
     case LeftCommands = 'left-commands';
     case Processor = 'processor';
     case DockerPriority = 'docker-priority';
+    case AgentPriority = 'agent-priority';
     case SecondJournal = 'second-journal';
     case Copies = 'copies';
     case TemporaryFiles = 'temporary-files';
@@ -50,6 +53,8 @@ enum HealthMeasure: string
             self::StoppedServices => __('core.engine.health.measure.stopped_services'),
             self::AgentImages => __('core.engine.health.measure.agent_images'),
             self::ToolkitImages => __('core.engine.health.measure.toolkit_images'),
+            self::MachineProgram => __('core.engine.health.measure.machine_program'),
+            self::PublicAddress => __('core.engine.health.measure.public_address'),
             self::Memory => __('core.engine.health.measure.memory'),
             self::ServiceMemory => __('core.engine.health.measure.service_memory'),
             self::Blocked => __('core.engine.health.measure.blocked'),
@@ -59,6 +64,7 @@ enum HealthMeasure: string
             self::LeftCommands => __('core.engine.health.measure.left_commands'),
             self::Processor => __('core.engine.health.measure.processor'),
             self::DockerPriority => __('core.engine.health.measure.docker_priority'),
+            self::AgentPriority => __('core.engine.health.measure.agent_priority'),
             self::SecondJournal => __('core.engine.health.measure.second_journal'),
             self::Copies => __('core.engine.health.measure.copies'),
             self::TemporaryFiles => __('core.engine.health.measure.temporary_files'),
@@ -82,6 +88,8 @@ enum HealthMeasure: string
             self::StoppedServices => __('core.engine.health.alert.stopped_services'),
             self::AgentImages => __('core.engine.health.alert.agent_images'),
             self::ToolkitImages => __('core.engine.health.alert.toolkit_images'),
+            self::MachineProgram => __('core.engine.health.alert.machine_program'),
+            self::PublicAddress => __('core.engine.health.alert.public_address'),
             self::Memory => __('core.engine.health.alert.memory'),
             self::ServiceMemory => __('core.engine.health.alert.service_memory'),
             self::Blocked => __('core.engine.health.alert.blocked'),
@@ -91,6 +99,7 @@ enum HealthMeasure: string
             self::LeftCommands => __('core.engine.health.alert.left_commands'),
             self::Processor => __('core.engine.health.alert.processor'),
             self::DockerPriority => __('core.engine.health.alert.docker_priority'),
+            self::AgentPriority => __('core.engine.health.alert.agent_priority'),
             self::SecondJournal => __('core.engine.health.alert.second_journal'),
             self::Copies => __('core.engine.health.alert.copies'),
             self::TemporaryFiles => __('core.engine.health.alert.temporary_files'),
@@ -125,8 +134,8 @@ enum HealthMeasure: string
             self::TerminalHooks,
             self::CommandWait => HealthUnit::Seconds,
             self::Queue, self::LeftCommands, self::SetAsideHooks, self::SecondJournal, self::DockerPriority,
-            self::ServiceMemory, self::StoppedServices,
-            self::AgentImages, self::ToolkitImages => HealthUnit::Count,
+            self::AgentPriority, self::ServiceMemory, self::StoppedServices,
+            self::AgentImages, self::ToolkitImages, self::MachineProgram, self::PublicAddress => HealthUnit::Count,
         };
     }
 

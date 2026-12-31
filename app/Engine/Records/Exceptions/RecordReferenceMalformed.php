@@ -11,11 +11,16 @@ use InvalidArgumentException;
  */
 final class RecordReferenceMalformed extends InvalidArgumentException
 {
+    private function __construct(public readonly string $text)
+    {
+        parent::__construct("\"{$text}\" does not name a record as type:id.");
+    }
+
     /**
      * Refuses text that does not name a record as type and id.
      */
     public static function for(string $text): self
     {
-        return new self("\"{$text}\" does not name a record as type:id.");
+        return new self($text);
     }
 }

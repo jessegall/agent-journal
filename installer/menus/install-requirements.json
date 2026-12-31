@@ -1,10 +1,10 @@
 {
     "key": "install-requirements",
-    "title": "Checking this machine",
+    "title": "Checking requirements",
     "sections": [
         {
             "type": "header",
-            "title": "Checking this machine",
+            "title": "Checking requirements",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -280,5 +280,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

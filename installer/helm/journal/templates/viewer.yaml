@@ -64,10 +64,6 @@ spec:
             - {name: VIEWER_COUNTERS, value: /data}
             - {name: VIEWER_SOCKET, value: /run/artifact-viewer/viewer.sock}
             - {name: VIEWER_BUILD, value: {{ .Values.viewerBuild | quote }}}
-            - {name: VIEWER_PERIOD_START, value: "0"}
-            - {name: VIEWER_PERIOD_SECONDS, value: "2592000"}
-            - {name: VIEWER_PERIOD_REQUESTS, value: "15000"}
-            - {name: VIEWER_PERIOD_BYTES, value: "750000000"}
           volumeMounts:
             - {name: work-data, subPath: artifact-releases, mountPath: /srv/journal/artifact-releases, readOnly: true}
             - {name: work-data, subPath: artifact-viewer, mountPath: /data}

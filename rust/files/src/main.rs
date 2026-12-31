@@ -8,9 +8,10 @@ use std::os::unix::fs::PermissionsExt as _;
 use std::os::unix::net::UnixListener;
 use std::path::Path;
 use std::process::ExitCode;
+use std::sync::Arc;
 use std::time::Duration;
 
-use files::{Project, serve};
+use files::{ANSWER_LIMIT, Project, serve, within};
 
 /// After how long without a question the program ends.
 const QUIET: Duration = Duration::from_secs(15 * 60);
@@ -30,7 +31,9 @@ fn main() -> ExitCode {
 }
 
 fn run(folder: &Path, socket: &Path, private_names: Vec<String>) -> io::Result<()> {
-    let project = Project::open(folder, private_names)
+    let root = folder.to_owned();
+    let project = within(ANSWER_LIMIT, move || Project::open(&root, private_names))?
+        .map(Arc::new)
         .map_err(|refusal| io::Error::other(format!("the project cannot be opened: {refusal:?}")))?;
 
     // One of an earlier start answers nobody any more.

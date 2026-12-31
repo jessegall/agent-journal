@@ -15,6 +15,7 @@ use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\Ids;
 use App\Engine\Domains\RootModel;
@@ -49,6 +50,7 @@ use Domain\Questions\Data\QuestionListItemData;
 use Domain\Questions\Data\QuestionReaderData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Dto\QuestionOrigin;
+use Domain\Questions\Enums\AnswererType;
 use Domain\Questions\Enums\QuestionAnswerer;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
@@ -69,6 +71,8 @@ use Override;
 /**
  * A choice only the user can make, put with its context and answered once. The root of the Questions domain.
  *
+ * @implements ApiRecordProvider<QuestionResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -85,9 +89,12 @@ use Override;
  * @property ClearableOption<string> $parent_actor_id
  * @property ClearableOption<string> $answered_by_actor_id
  * @property QuestionAnswerer $answerer
+ * @property Carbon|null $answered_at
+ * @property ClearableOption<AnswererType> $answered_by_type
  * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> answerableBy(\App\Engine\Actors\Contracts\Actor $actor, list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> answered()
  * @method static \App\Engine\Domains\ModelQuery<static> askedBelow(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> firstAsked(int $count)
@@ -121,6 +128,7 @@ use Override;
 ])]
 final class Question extends RootModel implements
     ActionableRecord,
+    ApiRecordProvider,
     ListedRecord,
     PrivateRecord,
     ReadableRecord,
@@ -173,6 +181,8 @@ final class Question extends RootModel implements
             'shown_inbox_id' => ClearableOption::class,
             'parent_actor_id' => ClearableOption::class,
             'answered_by_actor_id' => ClearableOption::class,
+            'answered_at' => 'datetime',
+            'answered_by_type' => ClearableOption::asCast(AnswererType::class),
             'choices' => DataCollection::asCast(QuestionChoiceData::class),
             'takes_several' => 'boolean',
             'answerer' => QuestionAnswerer::class,
@@ -231,7 +241,7 @@ final class Question extends RootModel implements
         $this->fillFromData($data, $this->assertCanSet(...));
 
         if ($this->isAnsweredSince($before)) {
-            $this->answered_by_actor_id = new Some($changer->actorId());
+            $this->noteAnswerer($changer->actorId());
         }
 
         $this->save();
@@ -245,6 +255,7 @@ final class Question extends RootModel implements
             $before->is(QuestionStatus::Open),
             $this->wasChanged(['title', 'context']),
             $this->parent_actor_id,
+            $data->givenReason(),
         ));
 
         return $this->isAnsweredSince($before);
@@ -263,7 +274,8 @@ final class Question extends RootModel implements
         $this->fillFromData($data);
 
         $this->status = QuestionStatus::Answered;
-        $this->answered_by_actor_id = new Some($origin->actorId);
+
+        $this->noteAnswerer($origin->actorId);
 
         $this->save();
 
@@ -465,7 +477,36 @@ final class Question extends RootModel implements
         }
     }
 
+    // ----------[ Internals ]----------
+
+    /**
+     * Keeps who gave the answer, whether that is a user, and when.
+     */
+    private function noteAnswerer(string $actorId): void
+    {
+        $type = AnswererType::Agent;
+
+        if (new UserActorType()->includesAnyOf([$actorId])) {
+            $type = AnswererType::User;
+        }
+
+        $this->answered_by_actor_id = new Some($actorId);
+        $this->answered_by_type = new Some($type);
+        $this->answered_at = Carbon::now();
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the questions that have their answer.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function answered(Builder $query): void
+    {
+        $query->where('status', QuestionStatus::Answered);
+    }
 
     /**
      * Keeps the questions that wait for their answer.

@@ -31,18 +31,18 @@ final class ChangeReviewDialogTest extends EngineTestCase
             ->where('dialog.changeForm.address.previous', null)
             ->where('dialog.changeForm.address.text', self::WEATHER_URL)
             ->where('dialog.changeForm.changes.0.key', 'createAlert')
-            ->where('dialog.changeForm.changes.0.change', 'Changed')
+            ->where('dialog.changeForm.changes.0.change', __('integrations.action_change.changed'))
             ->where('dialog.changeForm.changes.0.isOpen', true)
             ->where('dialog.changeForm.changes.0.lines', static fn ($lines): bool => (
                 $lines->where('name', 'level')->pluck('text', 'change')->all() === [
-                    'removed' => 'Whole number, from 1, up to 5',
-                    'added' => 'Whole number, from 1, up to 9',
+                    'removed' => self::levelUpTo(5),
+                    'added' => self::levelUpTo(9),
                 ]
             ))
             ->where('dialog.changeForm.changes.1.key', 'warnings')
-            ->where('dialog.changeForm.changes.1.change', 'New')
+            ->where('dialog.changeForm.changes.1.change', __('integrations.action_change.new'))
             ->where('dialog.changeForm.unchanged.0.key', 'forecast')
-            ->where('dialog.changeForm.unchangedLabel', '1 unchanged')
+            ->where('dialog.changeForm.unchangedLabel', __('integrations.action_change.count_unchanged', ['count' => 1]))
             ->where('dialog.changeForm.notice', null)
             ->where('dialog.changeForm.canApprove', true));
     }
@@ -78,6 +78,18 @@ final class ChangeReviewDialogTest extends EngineTestCase
             ]))
             ->where('dialog.changeForm.notice.next', null)
             ->has('dialog.changeForm.notice.time'));
+    }
+
+    /**
+     * The words of the level argument, which starts at 1.
+     */
+    private static function levelUpTo(int $highest): string
+    {
+        return implode(', ', [
+            __('integrations.field_types.integer'),
+            __('integrations.field_types.minimum', ['number' => 1]),
+            __('integrations.field_types.maximum', ['number' => $highest]),
+        ]);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Notifications\Tests\Jobs;
 
 use Domain\Notifications\Jobs\NotifyOwnersOfStoppedService;
 use Domain\Notifications\Models\Notification;
+use Domain\Notifications\Tests\Support\InterruptsNotifications;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -14,7 +15,24 @@ use Tests\Support\WritesUpdaterReports;
 #[TestSubject(NotifyOwnersOfStoppedService::class)]
 final class NotifyOwnersOfStoppedServiceTest extends EngineTestCase
 {
+    use InterruptsNotifications;
     use WritesUpdaterReports;
+
+    #[TestWith([1], 'before the first owner')]
+    #[TestWith([2], 'between the two owners')]
+    public function test_an_interrupted_notice_reaches_each_owner_once_also_when_it_is_given_up_later(int $interruptedAt): void
+    {
+        $owners = [$this->actingOwner()->actorId(), $this->makeOwner($this->newActor())->actorId()];
+
+        foreach (['back' => [1, 1], 'gave-up' => [2, 2]] as $outcome => $expected) {
+            $this->report($outcome);
+            $this->dispatchInterrupted($interruptedAt, new NotifyOwnersOfStoppedService());
+            $this->look();
+            $this->look();
+
+            $this->assertSame($expected, $this->notificationsOfEach($owners));
+        }
+    }
 
     #[TestWith(['back'], 'it came back')]
     #[TestWith(['gave-up'], 'it did not come back')]

@@ -13,5 +13,8 @@ use Spatie\LaravelData\Resource;
 #[Generated('resource-shapes')]
 final class BoxResource extends Resource
 {
-    public function __construct(public readonly string $id, public readonly string $label) {}
+    public function __construct(
+        public readonly string $id,
+        public readonly string $label,
+    ) {}
 }

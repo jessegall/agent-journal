@@ -9,7 +9,6 @@ use std::sync::atomic::Ordering;
 
 use common::Trial;
 use connections::{Journal as _, listen};
-use laravel::testing::MakesHttpRequests as _;
 use journal_socket::Carrier;
 use journal_socket::bytes::Bytes;
 use journal_socket::h2::server;
@@ -18,6 +17,7 @@ use journal_socket::tungstenite::handshake::server::Request;
 use journal_socket::tungstenite::protocol::frame::Frame;
 use journal_socket::tungstenite::protocol::frame::coding::{Data, OpCode};
 use journal_socket::tungstenite::{Message, client};
+use laravel::testing::MakesHttpRequests as _;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::time::timeout;

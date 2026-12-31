@@ -7,13 +7,17 @@ namespace Domain\Artifacts\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Artifacts\Dto\LinkIssue;
 use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkEndReason;
+use Domain\Artifacts\Enums\LinkLifetime;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Resources\ArtifactLinkResource;
 use Domain\Artifacts\Support\ReleaseIntegrity;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,19 +37,24 @@ use Override;
  * @property string $issuer_actor_id
  * @property string $operation_id
  * @property Carbon $issued_at
- * @property Carbon $expires_at
+ * @property Carbon|null $expires_at
  * @property Carbon|null $ended_at
  * @property ClearableOption<LinkEndReason> $end_reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $never_ends
+ * @property ClearableOption<string> $password_digest
+ * @property ClearableOption<string> $secret_reference
  *
  * @method static \App\Engine\Domains\ModelQuery<static> awayFrom(string $origin)
+ * @method static \App\Engine\Domains\ModelQuery<static> endedWithSecret()
  * @method static \App\Engine\Domains\ModelQuery<static> expired()
  * @method static \App\Engine\Domains\ModelQuery<static> issuedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> showingUnsafe(int $oldestSafe)
  * @method static \App\Engine\Domains\ModelQuery<static> throughDoor(\Domain\Artifacts\Enums\LinkDoor $door)
  *
  * @mixin \Eloquent
@@ -74,15 +83,26 @@ final class ArtifactLink extends RootModel
         return [
             'release_id' => ClearableOption::class,
             'secret_digest' => ClearableOption::class,
+            'secret_reference' => ClearableOption::class,
+            'password_digest' => ClearableOption::class,
             'generation' => 'integer',
             'issued_at' => 'datetime',
             'expires_at' => 'datetime',
+            'never_ends' => 'boolean',
             'ended_at' => 'datetime',
             'end_reason' => ClearableOption::asCast(LinkEndReason::class),
         ];
     }
 
     // ----------[ Constructors ]----------
+
+    /**
+     * Who the sealed secret of the link of that generation is opened for.
+     */
+    public static function secretOwner(string $artifactId, int $generation): string
+    {
+        return "artifact-link:{$artifactId}:{$generation}";
+    }
 
     /**
      * Gives the artifact the link to the copy, in place of the one of the generation the person saw.
@@ -92,6 +112,7 @@ final class ArtifactLink extends RootModel
      * @param  LinkIssue  $issue
      * @param  ArtifactRelease  $release
      * @param  string  $rules  the writer as it is now
+     * @param  Option<string>  $reference  where the secret is sealed
      * @return void
      *
      * @throws LinkRefused
@@ -102,29 +123,42 @@ final class ArtifactLink extends RootModel
         LinkIssue $issue,
         ArtifactRelease $release,
         string $rules,
+        Option $reference = new None(),
     ): void {
         self::assertIntact($release);
         self::assertRoomFor($artifact->id);
         self::assertSecretUnused($issue);
         self::assertLeased($release, $rules);
-        self::assertWritten(self::write($artifact, $issuer, $issue));
+        self::assertWritten(self::write($artifact, $issuer, $issue, $reference));
     }
 
     // ----------[ Mutations ]----------
 
     /**
      * Writes the link only while it is at the generation the person saw; false when it is at another one.
+     *
+     * @param  Artifact  $artifact
+     * @param  Actor  $issuer
+     * @param  LinkIssue  $issue
+     * @param  Option<string>  $reference  where the secret is sealed
+     * @return bool
      */
-    private static function write(Artifact $artifact, Actor $issuer, LinkIssue $issue): bool
-    {
+    private static function write(
+        Artifact $artifact,
+        Actor $issuer,
+        LinkIssue $issue,
+        Option $reference = new None(),
+    ): bool {
         $values = [
             'release_id' => $issue->releaseId,
             'secret_digest' => $issue->secretDigest,
+            'secret_reference' => $reference->getOrElse(null),
+            'password_digest' => $issue->passwordDigest->getOrElse(null),
             'generation' => $issue->generation + 1,
             'issuer_actor_id' => $issuer->actorId(),
             'operation_id' => $issue->operationId,
             'issued_at' => DB::raw('now()'),
-            'expires_at' => DB::raw("now() + interval '{$issue->lifetime->value} days'"),
+            ...self::endOf($issue->lifetime),
             'ended_at' => null,
             'end_reason' => null,
         ];
@@ -142,6 +176,23 @@ final class ArtifactLink extends RootModel
 
         return self::query()->where('artifact_id', $artifact->id)->where('generation', $issue->generation)
             ->update($values) === 1;
+    }
+
+    /**
+     * The columns that say when a link made now ends, for one that never does too.
+     *
+     * @param  LinkLifetime  $lifetime
+     * @return array<string, bool|Expression|null>
+     */
+    private static function endOf(LinkLifetime $lifetime): array
+    {
+        $isForGood = $lifetime === LinkLifetime::Never;
+        $end = $isForGood ? null : DB::raw("now() + interval '{$lifetime->value} days'");
+
+        return [
+            'never_ends' => $isForGood,
+            'expires_at' => $end,
+        ];
     }
 
     /**
@@ -168,6 +219,16 @@ final class ArtifactLink extends RootModel
         self::query()->whereKey($artifactIds)->open()->update(self::endedValues($reason));
 
         return $releaseIds->values()->all();
+    }
+
+    /**
+     * Lets go of where the secret was sealed, once it is erased.
+     */
+    public function forgetSecret(): void
+    {
+        $this->secret_reference->clear();
+
+        $this->save();
     }
 
     // ----------[ Asserts ]----------
@@ -238,6 +299,18 @@ final class ArtifactLink extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the links to those that show a copy made before the oldest one that is safe.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $oldestSafe
+     */
+    #[Scope]
+    protected function showingUnsafe(Builder $query, int $oldestSafe): void
+    {
+        $query->whereIn('release_id', ArtifactRelease::query()->unsafe($oldestSafe)->select('id'));
+    }
+
+    /**
      * Limits the links to those that were not ended, expired ones among them.
      *
      * @param  Builder<self>  $query
@@ -286,6 +359,17 @@ final class ArtifactLink extends RootModel
     }
 
     /**
+     * Limits the links to those that were ended and whose secret is still sealed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function endedWithSecret(Builder $query): void
+    {
+        $query->whereNotNull('secret_reference')->whereNotNull('ended_at');
+    }
+
+    /**
      * Limits the links to those the actor issued.
      *
      * @param  Builder<self>  $query
@@ -308,6 +392,7 @@ final class ArtifactLink extends RootModel
         return [
             'release_id' => null,
             'secret_digest' => null,
+            'password_digest' => null,
             'generation' => DB::raw('generation + 1'),
             'ended_at' => DB::raw('now()'),
             'end_reason' => $reason->value,

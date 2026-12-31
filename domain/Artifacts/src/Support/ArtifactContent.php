@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
+use Domain\Artifacts\Models\ArtifactVersion;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Data\ArtifactContentData;
 use Domain\Artifacts\Data\ContentFileData;
+use Domain\Artifacts\Data\ContentScreenData;
 use Domain\Artifacts\Data\DrawnSystemData;
 use Domain\Artifacts\Data\FileTextData;
+use Domain\Artifacts\Dto\ScreensNotice;
 use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Models\ArtifactScreen;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
 
@@ -51,7 +56,8 @@ final readonly class ArtifactContent
 
         $isSystem = $artifact->type->is(ArtifactType::System);
 
-        $designSystem = $isSystem ? Optional::create() : $this->systemOf($artifact, $number);
+        $drawn = $artifact->versionNumbered($number);
+        $designSystem = $isSystem ? Optional::create() : $this->systemOf($drawn);
         $note = $texts === [] ? Optional::create() : $this->textNotePrompt();
         $textsOfFiles = $texts === [] ? Optional::create() : $texts;
 
@@ -63,6 +69,7 @@ final readonly class ArtifactContent
             $number,
             $newest->getOrElse($artifact->version),
             $listed,
+            $this->screensOf($drawn),
             $designSystem,
             $note,
             $textsOfFiles,
@@ -70,16 +77,54 @@ final readonly class ArtifactContent
     }
 
     /**
+     * Each screen of the version and whether it is shown.
+     *
+     * @param  Option<ArtifactVersion>  $drawn
+     * @return list<ContentScreenData>
+     */
+    private function screensOf(Option $drawn = new None()): array
+    {
+        foreach ($drawn as $version) {
+            $screens = ArtifactScreen::query()->forVersion($version->id)
+                ->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get();
+
+            return $screens->map($this->screenOf(...))->values()->all();
+        }
+
+        return [];
+    }
+
+    /**
+     * The screen with where it stands, and why when it is not shown.
+     */
+    private function screenOf(ArtifactScreen $screen): ContentScreenData
+    {
+        $reason = ScreensNotice::reasonOf($screen);
+
+        $state = match ($screen->state) {
+            ScreenState::Shown => 'shown',
+            ScreenState::Waiting, ScreenState::Writing => 'being_made',
+            ScreenState::NotShown => 'not_shown',
+            ScreenState::Unmade => 'not_made',
+        };
+
+        return new ContentScreenData(
+            $screen->name,
+            __("artifacts.prompts.read.screen.{$state}"),
+            $reason->getOrCall(Optional::create(...)),
+        );
+    }
+
+    /**
      * The design system version the version was drawn with; "none" without one. Its title only while somebody's choice
      * of it holds.
      *
-     * @param  Artifact  $artifact
-     * @param  int  $number
+     * @param  Option<ArtifactVersion>  $drawn
      * @return DrawnSystemData|string
      */
-    private function systemOf(Artifact $artifact, int $number): DrawnSystemData|string
+    private function systemOf(Option $drawn = new None()): DrawnSystemData|string
     {
-        foreach ($artifact->versionNumbered($number) as $version) {
+        foreach ($drawn as $version) {
             $id = $version->system_artifact_id;
 
             if ($id === null) {

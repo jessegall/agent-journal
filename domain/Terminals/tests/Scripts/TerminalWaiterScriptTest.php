@@ -95,7 +95,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/functions.sh", Str::beforeLast(File::get($waiter), 'main "$@"'));
 
         $script = 'echo $$ > "$2/chat/processes/running.log.runner"; . "$2/functions.sh"; '
-            .'take_signal_offer "$2/headers"; asks_fast_polls "$2/headers" && echo fast; '
+            .'find_signal_offer "$2/headers"; signal=$SIGNAL_OFFER; asks_fast_polls "$2/headers" && echo fast; '
             .'take_interrupt "$2/headers" "$2/chat"; keep_container_memory "$2/headers" "$2/chat"; '
             .'echo "$signal"; live_processes "$2/chat"';
 
@@ -106,6 +106,37 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $this->assertSame(['fast', $signal, 'ids=ended,running,left'], $printed, $result->errorOutput());
         $this->assertSame([], $this->startedIn($folder)->pluck('name')->unique()->values()->all());
+    }
+
+    #[TestWith(['10 19', 'yes', 'rests'], 'gives way and had a turn')]
+    #[TestWith(['10 19', 'no', 'busy'], 'gives way and has no window of its own')]
+    #[TestWith(['0 31', 'yes', ''], 'ordinary')]
+    #[TestWith(['', 'yes', ''], 'gone')]
+    public function test_a_low_priority_of_the_driver_is_reported(string $priority, string $isHeadless, string $state): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::put("{$folder}/chat/headless", '');
+        File::put("{$folder}/chat/session", "session-1\n");
+
+        touch("{$folder}/chat/headless", time() - 60);
+
+        $waiter = $this->waiterIn($folder, 'codex');
+
+        File::put("{$folder}/functions.sh", Str::beforeLast(File::get($waiter), 'main "$@"'));
+
+        $script = '. "$2/functions.sh"; ps() { echo "$PRIORITY"; }; '
+            .'LOW_PRIORITY=$(! is_put_back 1 || echo yes); print_priority_line "$2/chat"';
+
+        $result = Process::env([
+            'PRIORITY' => $priority,
+            'JOURNAL_HEADLESS' => $isHeadless,
+        ])->run(['sh', '-c', $script, $waiter, 'sh', $folder]);
+
+        $line = $state === '' ? '' : "header = \"Journal-Low-Priority: {$state}\"\n";
+
+        $this->assertSame($line, $result->output(), $result->errorOutput());
     }
 
     public function test_an_idle_waiter_holds_at_most_three_questions_in_a_minute(): void
@@ -184,6 +215,29 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $checks = File::lines("{$folder}/checks")->filter()->values()->all();
 
         $this->assertSame(['1000 1', '1025 1', '1050 1'], $checks);
+    }
+
+    /**
+     * One waiter stands beside each agent, so with twenty agents each program here starts twenty times a minute. A
+     * number here only goes down.
+     */
+    #[TestWith([false, 18], 'at rest')]
+    #[TestWith([true, 36], 'with two processes')]
+    public function test_a_waiter_starts_only_a_few_programs_a_minute_while_nothing_changes(
+        bool $isAtWork,
+        int $most,
+    ): void {
+        $state = $isAtWork ? 'work' : 'rest';
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+
+        $counted = Process::timeout(30)
+            ->run(['sh', base_path('tests/Hooks/count-waiter.sh'), base_path(), $folder, $state])
+            ->throw();
+
+        File::deleteDirectory($folder);
+
+        $this->assertStringStartsWith("programs a waiter starts in a minute at {$state}=", $counted->output());
+        $this->assertLessThanOrEqual($most, (int) Str::after($counted->output(), '='), $counted->errorOutput());
     }
 
     public function test_it_goes_on_as_the_waiter_of_a_newer_client_beside_the_same_driver(): void
@@ -422,6 +476,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
+            'HOME' => $folder,
         ])->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder]);
 
         $journal->stop();
@@ -432,7 +487,12 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $signal = '/hooks/journal/terminal-work/'.str_repeat('a', 64);
 
         $this->assertCount(1, $this->requestsTo($report, $signal));
-        $this->assertGreaterThanOrEqual(2, $this->requestsTo($report, '/hooks/journal/processes')->count());
+
+        $marks = $this->requestsTo($report, '/hooks/journal/processes')->pluck('machineMark');
+
+        $this->assertGreaterThanOrEqual(2, $marks->count());
+        $this->assertCount(1, $marks->unique());
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $marks->first());
     }
 
     public function test_a_process_the_journal_started_runs_beside_the_chat_and_reports_with_its_own_key(): void

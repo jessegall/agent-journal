@@ -121,12 +121,49 @@ run_provider() {
     # Another account's session goes on without asking; the table of screens answers it, as the switch is undocumented.
     # The journal's segment wrapper is on the path, and only the chat folder's settings load. The added prompt says who
     # writes in the chat, as Claude takes what only a hook says for the word of a stranger.
-    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
-        CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1 CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1 \
+    set -- CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1 CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1 \
         claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" ${START_OTHER_MODELS:+--fallback-model "$START_OTHER_MODELS"} \
         ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
         --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
+    if [ -n "${AGENT_LOGIN:-}" ]; then
+        run_shown_with_login "$config" "$@"
+        return
+    fi
+    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= "$@"
+}
+
+# Runs Claude in the terminal with the setup token of the journal's account, which it gets as run_with_login gives it. The
+# display keeps files of its own open, so the token is opened inside the terminal the driver runs in. What the user has in
+# the environment stays there for a later start: run_shown_with_login <chat folder> <settings and command...>
+run_shown_with_login() {
+    local config=$1 file=$1/login writer='' status
+    shift
+    forget_user_account "$config" || return 1
+    rm -f -- "$file"
+    if [ "$(uname -s)" = Darwin ]; then
+        mkfifo -m 600 "$file" || return 1
+        write_login "$file" &
+        writer=$!
+    else
+        [ ! -w /dev/shm ] || file=/dev/shm/journal-login.$$
+        (umask 077 && set -C && write_login "$file") || return 1
+    fi
+    AGENT_LOGIN=
+    run_shown env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_BASE_URL -u CLAUDE_CODE_OAUTH_TOKEN \
+        -u CLAUDE_CODE_USE_BEDROCK -u CLAUDE_CODE_USE_FOUNDRY -u CLAUDE_CODE_USE_VERTEX \
+        -u CLAUDE_SECURESTORAGE_CONFIG_DIR PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" \
+        CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR=9 sh "$JOURNAL_BUNDLE/run-with-login.sh" "$file" env "$@"
+    status=$?
+    # A driver that never started leaves both.
+    [ -z "$writer" ] || kill "$writer" 2> /dev/null
+    rm -f -- "$file"
+    return "$status"
+}
+
+# Writes the token of the login to the file: write_login <file>
+write_login() {
+    print_login_value token | tr -d '\n' > "$1"
 }
 
 # The tools of the journal that read, search and answer, which a turn that may not skip its questions runs.
@@ -134,8 +171,13 @@ print_unattended_tools() {
     printf 'mcp__journal__%s ' $UNATTENDED_TOOLS
 }
 
-# One turn without a window, of the prompt on the standard input, which prints what happens as JSON lines. A driver that
-# may not skip its permission questions has nobody to ask, so it may read and use the journal, and is refused the rest:
+# The line on its input that gives Claude a prompt as its next turn: print_turn_message <prompt file>
+print_turn_message() {
+    jq -Rsc '{type: "user", parent_tool_use_id: null, message: {role: "user", content: .}}' "$1"
+}
+
+# Turns without a window, one for each such line on the standard input, printed as JSON lines. A driver that may not skip
+# its permission questions has nobody to ask, so it may only read and use the journal:
 # run_turn <chat folder> <model> <effort> <session or nothing> [the driver's flags...]
 run_turn() {
     local config=$1 model=$2 effort=$3 session=$4
@@ -152,12 +194,12 @@ run_turn() {
         CLAUDE_CODE_AUTO_COMPACT_WINDOW=$JOURNAL_CONTEXT_WINDOW
         export CLAUDE_CODE_AUTO_COMPACT_WINDOW
     fi
-    set -- claude --print --verbose --output-format stream-json \
+    set -- claude --print --verbose --input-format stream-json --output-format stream-json \
         --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" ${START_OTHER_MODELS:+--fallback-model "$START_OTHER_MODELS"} \
         ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
         --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
-    if [ -n "${SUBAGENT_LOGIN:-}" ]; then
+    if [ -n "${AGENT_LOGIN:-}" ]; then
         run_with_login "$config" "$@"
         return
     fi
@@ -180,7 +222,7 @@ run_with_login() {
         CLAUDE_CODE_USE_FOUNDRY CLAUDE_CODE_USE_VERTEX CLAUDE_SECURESTORAGE_CONFIG_DIR
     forget_user_account "$config" || return 1
     open_login "$config" || return 1
-    SUBAGENT_LOGIN=
+    AGENT_LOGIN=
     run_in_new_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" \
         CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR=3 "$@"
 }
@@ -192,10 +234,10 @@ open_login() {
     rm -f -- "$file"
     if [ "$(uname -s)" = Darwin ]; then
         mkfifo -m 600 "$file" || return 1
-        print_login_value token | tr -d '\n' > "$file" &
+        write_login "$file" &
     else
         [ ! -w /dev/shm ] || file=/dev/shm/journal-login.$$
-        (umask 077 && set -C && print_login_value token | tr -d '\n' > "$file") || return 1
+        (umask 077 && set -C && write_login "$file") || return 1
     fi
     exec 3< "$file"
     rm -f -- "$file"

@@ -15,7 +15,6 @@ use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
-use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use Domain\Skills\Journal\JournalSkill;
 use Domain\Skills\Models\Skill;
@@ -60,7 +59,7 @@ final readonly class SkillFileSource implements AgentFileSource
         foreach ($texts as $relative => $text) {
             $path = PublicationPath::of(PublicationRoot::DriverHome, $relative);
 
-            yield AgentFile::of($path, $text, PublicationMode::Automatically);
+            yield AgentFile::of($path, $text);
         }
     }
 
@@ -114,7 +113,11 @@ final readonly class SkillFileSource implements AgentFileSource
         $current = [];
 
         foreach ($skills as $skill) {
-            if (array_key_exists($skill->folder_name, $projectSkills) || in_array($skill->shipped_key, $leftOutKeys, true)) {
+            if (array_key_exists($skill->folder_name, $projectSkills) || in_array(
+                $skill->shipped_key,
+                $leftOutKeys,
+                true,
+            )) {
                 continue;
             }
 

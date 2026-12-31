@@ -137,7 +137,12 @@ final readonly class TunnelServiceSource implements ListedServiceSource
      * @param  Option<mixed>  $chosen
      * @return Option<string>
      */
-    private function opensOf(AddressUsage $chats, TunnelServiceStatus $status, Option $use = new None(), Option $chosen = new None()): Option
+    private function opensOf(
+        AddressUsage $chats,
+        TunnelServiceStatus $status,
+        Option $use = new None(),
+        Option $chosen = new None(),
+    ): Option
     {
         if (! $use->isDefined()) {
             return new None();

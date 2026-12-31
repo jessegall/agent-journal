@@ -10,6 +10,8 @@ use Domain\Artifacts\Still\PlayShell;
 use Domain\Artifacts\Still\PlaySource;
 use Domain\Artifacts\Still\PlayWriter;
 use Domain\Artifacts\Still\ScreenNotShown;
+use Domain\Artifacts\Still\ScreenSource;
+use Domain\Artifacts\Still\ScreenWriter;
 use Domain\Artifacts\Support\ScreenBytesCheck;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -77,6 +79,52 @@ final class PlayWriterTest extends EngineTestCase
         ]))->html;
 
         $this->assertStringContainsString('<style></style><a>a</a><form></form></template>', $screen);
+    }
+
+    public function test_a_link_to_a_place_in_the_screen_keeps_it_only_when_played(): void
+    {
+        $screen = '<a href="#terms">Terms</a><a href="#">Top</a><h2 id="terms">Terms</h2>';
+
+        $file = $this->played(new PlaySource(['a' => $screen]))->html;
+
+        $this->assertStringContainsString('<a href="#terms">Terms</a><a>Top</a>', $file);
+        $this->assertTrue($this->check()->passesPlaying($file));
+
+        $still = new ScreenWriter($this->shell())->write(new ScreenSource($screen, 800))->html;
+
+        $this->assertStringContainsString('<a>Terms</a>', $still);
+    }
+
+    public function test_a_link_to_a_screen_names_it_only_when_played(): void
+    {
+        $screen = '<a href="screen:done">Pay</a>';
+
+        $file = $this->played(new PlaySource([
+            'a' => $screen,
+            'done' => '<p>Paid</p>',
+        ]))->html;
+
+        $this->assertStringContainsString('<a data-screen="done">Pay</a>', $file);
+        $this->assertTrue($this->check()->passesPlaying($file));
+
+        $still = new ScreenWriter($this->shell())->write(new ScreenSource($screen, 800));
+
+        $this->assertStringContainsString('<a>Pay</a>', $still->html);
+        $this->assertSame([], $still->leftOut);
+    }
+
+    public function test_a_link_to_another_artifact_names_it_only_when_played(): void
+    {
+        $screen = '<a href="artifact:01arz3ndektsv4rrffq69g5fav/home">Desk</a>';
+
+        $file = $this->played(new PlaySource(['a' => $screen]))->html;
+
+        $this->assertStringContainsString('<a data-artifact="01arz3ndektsv4rrffq69g5fav/home">Desk</a>', $file);
+        $this->assertTrue($this->check()->passesPlaying($file));
+        $this->assertStringContainsString(
+            '<a>Desk</a>',
+            new ScreenWriter($this->shell())->write(new ScreenSource($screen, 800))->html,
+        );
     }
 
     public function test_a_file_of_too_much_is_refused(): void

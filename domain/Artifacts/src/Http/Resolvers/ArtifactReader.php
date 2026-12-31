@@ -24,8 +24,8 @@ use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Http\Data\ArtifactHeadData;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
+use Domain\Artifacts\Http\Data\ArtifactPreviewData;
 use Domain\Artifacts\Http\Data\ArtifactSheetData;
-use Domain\Artifacts\Http\Data\ScreenEntryData;
 use Domain\Artifacts\Http\Data\ScreenFrameData;
 use Domain\Artifacts\Http\Data\ScreenRowData;
 use Domain\Artifacts\Http\Data\ShownScreenData;
@@ -142,11 +142,14 @@ final readonly class ArtifactReader
         $number = $request->versionNumber();
         $screens = $request->screens();
         $total = count($screens);
+        $position = min($request->screenNumber(), max(1, $total));
 
         if ($request->isOverview()) {
             $rows = $request->version()
                 ->map(fn (ArtifactVersion $found): array => $this->rowsOf($artifact, $found, $screens))
                 ->getOrElse([]);
+
+            $backHref = Option::when($total > 1, fn (): string => $this->screenHref($artifact, $number, $position));
 
             return ArtifactSheetData::from([
                 'total' => $total,
@@ -155,10 +158,9 @@ final readonly class ArtifactReader
                 'previousHref' => new None(),
                 'nextHref' => new None(),
                 'rows' => $rows,
+                'allScreensHref' => $backHref,
             ]);
         }
-
-        $position = min($request->screenNumber(), max(1, $total));
 
         $screen = Option::fromValue($screens[$position - 1] ?? null)
             ->map(fn (ArtifactScreen $found): ShownScreenData => $this->shownScreenOf($artifact, $found));
@@ -173,6 +175,11 @@ final readonly class ArtifactReader
             fn (): string => $this->screenHref($artifact, $number, $position + 1),
         );
 
+        $allScreensHref = Option::when(
+            $total > 1,
+            fn (): string => $this->overviewHref($artifact, $number, new Some($position)),
+        );
+
         return ArtifactSheetData::from([
             'total' => $total,
             'position' => $position,
@@ -180,6 +187,7 @@ final readonly class ArtifactReader
             'previousHref' => $previousHref,
             'nextHref' => $nextHref,
             'rows' => [],
+            'allScreensHref' => $allScreensHref,
         ]);
     }
 
@@ -378,14 +386,9 @@ final readonly class ArtifactReader
                 }
 
                 $number = $numbers[$name];
-                $screen = $screens[$number - 1];
+                $href = $this->screenHref($artifact, $version->number, $number);
 
-                $entries[] = ScreenEntryData::from([
-                    'title' => $screen->title,
-                    'size' => $this->sizeOf($screen),
-                    'href' => $this->screenHref($artifact, $version->number, $number),
-                    'line' => $this->lineFor($screen),
-                ]);
+                $entries[] = $this->previewOf($screens[$number - 1], $href);
             }
 
             return ScreenRowData::from([
@@ -397,15 +400,14 @@ final readonly class ArtifactReader
     }
 
     /**
-     * The size of the screen as it reads.
+     * The small picture of one screen, or the line in its place.
      */
-    private function sizeOf(ArtifactScreen $screen): string
+    private function previewOf(ArtifactScreen $screen, string $href): ArtifactPreviewData
     {
-        if ($screen->height === 0) {
-            return __('artifacts.page.wide', ['width' => $screen->width]);
-        }
+        $line = $this->lineFor($screen);
+        $frame = Option::when($line->isEmpty(), fn (): ScreenFrameData => $this->frameOf($screen));
 
-        return "{$screen->width} × {$screen->height}";
+        return new ArtifactPreviewData($screen->title, $frame, $line, $href);
     }
 
     /**
@@ -417,14 +419,22 @@ final readonly class ArtifactReader
     }
 
     /**
-     * The address of every screen of the version in its rows.
+     * The address of every screen of the version in its rows, with the screen to go back to when there is one.
+     *
+     * @param  Artifact  $artifact
+     * @param  int  $number
+     * @param  Option<int>  $open
+     * @return string
      */
-    private function overviewHref(Artifact $artifact, int $number): string
+    private function overviewHref(Artifact $artifact, int $number, Option $open = new None()): string
     {
+        $screen = $open->map(static fn (int $position): array => ['screen' => $position])->getOrElse([]);
+
         return $this->urls->route('artifacts.version', [
             $artifact->id,
             $number,
             'view' => 'screens',
+            ...$screen,
         ]);
     }
 

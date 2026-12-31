@@ -29,6 +29,7 @@ use Domain\Projects\Enums\DockerState;
 use Domain\Projects\Enums\TestsRunOn;
 use Domain\Projects\Support\TestsChooser;
 use Domain\Projects\Models\FolderDocker;
+use Domain\Projects\Support\DockerStartNotes;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
@@ -72,6 +73,7 @@ final readonly class ProjectPageReader
         private PageActionAccess $access,
         private CurrentActor $current,
         private TestsChooser $testsChooser,
+        private DockerStartNotes $dockerStartNotes,
     ) {}
 
     /**
@@ -300,7 +302,9 @@ final readonly class ProjectPageReader
         return ProjectSectionData::from([
             'title' => __('projects.docker.title'),
             'switch' => $switch,
-            'text' => $isOn ? __('projects.page.docker.on_line') : __('projects.page.docker.off_line'),
+            'text' => $isOn
+                ? $this->dockerStartNotes->of($project->id)->getOrElse(__('projects.page.docker.on_line'))
+                : __('projects.page.docker.off_line'),
             'rows' => $folders,
         ]);
     }

@@ -49,6 +49,24 @@ final readonly class NativeAgentRunner implements AgentRunner, AgentStartDriver
 
     /**
      * {@inheritDoc}
+     */
+    #[Override]
+    public function canRestart(string $actorId): bool
+    {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canRestartNow(string $actorId): bool
+    {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
      *
      * The driver that started it runs it, so the journal holds no program of it.
      */

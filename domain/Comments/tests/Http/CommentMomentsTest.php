@@ -49,7 +49,7 @@ final class CommentMomentsTest extends EngineTestCase
             new CreateCommentCommand(CreateCommentData::new('All of them.', $record), new Some($asked->id)),
         ));
 
-        $reference = RecordReference::to(Comment::class, $answer->id);
+        $reference = RecordReference::to(Comment::class, $asked->id);
         $moment = $this->domain(RecordMomentRegistry::class)->momentsOf([$reference])[$reference->toText()];
 
         $this->assertSame(
@@ -58,9 +58,9 @@ final class CommentMomentsTest extends EngineTestCase
         );
 
         $this->assertInstanceOf(CommentMomentData::class, $moment);
-        $this->assertFalse($moment->isUserComment);
+        $this->assertTrue($moment->isUserComment);
         $this->assertSame('Which words?', $moment->comment->text);
-        $this->assertSame('All of them.', $moment->answer->get()->text);
+        $this->assertSame([$answer->id], array_column($moment->replies, 'key'));
         $this->assertStringContainsString('Stock list', $moment->title);
         $this->assertSame($record, $moment->about);
     }
@@ -80,7 +80,7 @@ final class CommentMomentsTest extends EngineTestCase
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $chat->id]);
     }
 
-    public function test_an_agent_reply_updates_the_users_comment_and_stands_in_its_own_bubble(): void
+    public function test_an_agent_reply_updates_the_users_comment_and_stands_as_one_talk_where_it_answers(): void
     {
         Queue::fake([StartWithNotice::class]);
 
@@ -105,7 +105,7 @@ final class CommentMomentsTest extends EngineTestCase
         $reply = new CreateCommentCommand(CreateCommentData::new('All of them.', $record), $replyTo);
         $answer = $this->asActor($agent, fn () => $this->dispatch($reply));
 
-        $this->assertSame("comment:{$answer->id}", ChatMark::query()->inInbox($work->id)->sole()->subject->get());
+        $this->assertSame("comment:{$comment->id}", ChatMark::query()->inInbox($work->id)->sole()->subject->get());
 
         $signal = "CommentEvent@comment:{$comment->id}";
 
@@ -120,13 +120,13 @@ final class CommentMomentsTest extends EngineTestCase
         $page->assertInertia(fn (AssertableInertia $props) => $props
             ->has('entries.items', 1)
             ->where('entries.items.0.moment.comment.text', 'Which words?')
-            ->where('entries.items.0.moment.answer', null)
+            ->has('entries.items.0.moment.replies', 1)
             ->reloadOnly('newestEntries', fn (AssertableInertia $reload) => $reload
                 ->has('newestEntries.items', 1)
-                ->where('newestEntries.items.0.moment.comment.id', $comment->id)
-                ->where('newestEntries.items.0.moment.answer.id', $answer->id)
-                ->where('newestEntries.items.0.moment.answer.writerName', $agent->name())
-                ->where('newestEntries.items.0.moment.answer.text', 'All of them.')));
+                ->where('newestEntries.items.0.moment.comment.key', $comment->id)
+                ->where('newestEntries.items.0.moment.replies.1.key', $answer->id)
+                ->where('newestEntries.items.0.moment.replies.1.authorName', $agent->name())
+                ->where('newestEntries.items.0.moment.replies.1.text', 'All of them.')));
     }
 
     public function test_a_comment_that_was_dealt_with_without_words_says_so(): void
@@ -140,8 +140,55 @@ final class CommentMomentsTest extends EngineTestCase
         $moment = $this->domain(RecordMomentRegistry::class)->momentsOf([$reference])[$reference->toText()];
 
         $this->assertInstanceOf(CommentMomentData::class, $moment);
-        $this->assertTrue($moment->isResolved);
-        $this->assertTrue($moment->answer->isEmpty());
+        $this->assertTrue($moment->comment->isResolved);
+        $this->assertSame([], $moment->replies);
+    }
+
+    public function test_a_talk_shows_every_reply_oldest_first_with_its_markdown_drawn(): void
+    {
+        $user = $this->actor();
+        $record = $this->bookmarkOf($user);
+        $asked = $this->commentOf($user, $record, 'Which words?');
+        $first = $this->replyTo($asked->id, $record, 'The **ready work**.');
+        $second = $this->replyTo($first->id, $record, 'And `the rest`.');
+        $reference = RecordReference::to(Comment::class, $second->id);
+
+        $moment = $this->domain(RecordMomentRegistry::class)->momentsOf([$reference])[$reference->toText()];
+
+        $this->assertInstanceOf(CommentMomentData::class, $moment);
+        $this->assertSame($asked->id, $moment->comment->key);
+        $this->assertSame([$first->id, $second->id], array_column($moment->replies, 'key'));
+        $this->assertStringContainsString('<strong>ready work</strong>', $moment->replies[0]->html);
+        $this->assertStringContainsString('<code>the rest</code>', $moment->replies[1]->html);
+        $this->assertTrue($moment->comment->replyHref->isDefined());
+    }
+
+    public function test_who_may_not_write_in_the_chat_of_a_message_gets_no_way_to_reply(): void
+    {
+        $user = $this->actor();
+        $chat = $this->openInbox('Talk', [$user]);
+        $message = $this->domain(InboxesApi::class)->send($chat->id, 'Copy the files first.');
+        $comment = $this->commentOnMessage($user, $chat->id, $message->id);
+        $reference = RecordReference::to(Comment::class, $comment->id);
+        $moments = $this->domain(RecordMomentRegistry::class);
+
+        $this->assertTrue($moments->momentsOf([$reference])[$reference->toText()]->comment->replyHref->isDefined());
+
+        $this->actingOwner();
+
+        $moment = $moments->momentsOf([$reference])[$reference->toText()];
+
+        $this->assertTrue($moment->comment->replyHref->isEmpty());
+    }
+
+    /**
+     * What the signed-in actor answers to the comment.
+     */
+    private function replyTo(string $commentId, string $record, string $text): CommentResource
+    {
+        $data = CreateCommentData::new($text, $record);
+
+        return $this->dispatch(new CreateCommentCommand($data, new Some($commentId)));
     }
 
     public function test_a_comment_on_a_message_leads_to_the_message(): void

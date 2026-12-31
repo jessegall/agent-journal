@@ -36,8 +36,20 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
     });
 }
 
-function settingOf(mark: "priority" | "complexity"): PanelItemData["settings"][number] {
-    return { title: mark, mark, label: "High", level: 30, menu: { mark: `records.${mark}/one` } };
+function factsOf(): NonNullable<PanelItemData["facts"]> {
+    return {
+        priority: {
+            title: "Priority",
+            mark: "priority",
+            label: "High",
+            level: 30,
+            menu: { mark: "records.priority/one" },
+        },
+        assignee: null,
+        assigneeLabel: "Unassigned",
+        badges: [],
+        words: null,
+    };
 }
 
 function draw(items: PanelItemData[], olderCounts: Record<string, number> = {}) {
@@ -189,18 +201,19 @@ it("starts a compact list of items with a mark with what happens now, until the 
     expect(view.text()).not.toContain("Runs a command");
 });
 
-it("offers the priority and the complexity only where an item has them, and hides what is switched off", async () => {
-    const item = { ...itemIn(STARTED, "one"), note: "7", settings: [settingOf("complexity"), settingOf("priority")] };
+it("offers the priority only where an item has facts, and hides it when switched off", async () => {
+    const item = { ...itemIn(STARTED, "one"), note: "7", facts: factsOf() };
     const view = mount(panelHosted(PanelList), { props: { items: [item], olderCounts: {} }, attachTo: document.body });
     await nextTick();
 
-    expect(panelViewOptions().map((option) => option.label)).toEqual(["Size · All lists", "Priority", "Complexity"]);
-    expect(view.findAll("[data-setting-menu]")).toHaveLength(2);
+    expect(panelViewOptions().map((option) => option.label)).toEqual(["Size · All lists", "Subtitle", "Priority"]);
+    expect(view.findAll("[data-setting-menu]")).toHaveLength(1);
 
-    panelViewOptions()[1].choose("off");
     panelViewOptions()[2].choose("off");
     await nextTick();
-    expect(view.find("[data-setting-menu]").exists()).toBe(false);
+
+    expect(view.findAll("[data-setting-menu]")).toHaveLength(0);
+    expect(view.find("[data-list-facts-assignee]").exists()).toBe(true);
 });
 
 it("keeps a title on one line, with the whole title under the pointer", () => {

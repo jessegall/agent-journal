@@ -27,4 +27,7 @@ enum ProjectReadRefusal: string
     case WithoutFiles = 'without_files';
     case CopyAway = 'copy_away';
     case CopyGone = 'copy_gone';
+    case ProgramUnavailable = 'program_unavailable';
+    case ServiceUnreachable = 'service_unreachable';
+    case NotAble = 'not_able';
 }

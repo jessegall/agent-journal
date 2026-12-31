@@ -8,9 +8,7 @@ use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Dto\PreparedStart;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
-use Domain\Chat\Dto\MarkContent;
-use Domain\Chat\Support\SessionMarkWriter;
-use Domain\Chat\Support\ToolMarkReader;
+use Domain\Chat\Support\CompactionLine;
 
 /**
  * Marks a compaction before an allowed session start in the chat of its run, as a line of its own.
@@ -20,18 +18,18 @@ final readonly class MarkSessionCompaction
 {
     public function __construct(
         private PreparedStartRegistry $starts,
-        private SessionMarkWriter $marks,
+        private CompactionLine $line,
     ) {}
 
     /**
-     * Writes the compaction line when the start follows one.
+     * Shows the compaction as done when the start follows one.
      */
     public function handle(SessionReplyPrepared $prepared): void
     {
         $starts = $this->starts->get($prepared->origin, $prepared->hookId)->filter(self::followsCompaction(...));
 
         foreach ($starts as $start) {
-            $this->marks->write($start, self::class, ToolMarkReader::COMPACT, new MarkContent());
+            $this->line->finish($start->origin);
         }
     }
 

@@ -66,6 +66,17 @@ final class FactCache
     private const string NO_FACTS = 'a:0:{}';
 
     /**
+     * Lets go of each lock that still has the owner given, in one request.
+     */
+    private const string RELEASE_SCRIPT = <<<'LUA'
+        for _, key in ipairs(KEYS) do
+            if redis.call('get', key) == ARGV[1] then
+                redis.call('del', key)
+            end
+        end
+        LUA;
+
+    /**
      * The start of each scan's hash of facts: one Redis hash per version of a scan, one field per version of a file,
      * named by the file's fingerprint, so checkouts with another version of a file each keep their own facts.
      */
@@ -84,6 +95,8 @@ final class FactCache
     private const int SCAN_VERSIONS = 1000;
 
     private static Repository|null $repository = null;
+
+    private static string|null $lockOwner = null;
 
     private static string|null $checkoutFolder = null;
 
@@ -228,6 +241,48 @@ final class FactCache
     }
 
     /**
+     * Takes each of these locks that is free, all in one request, for this process to let go with releaseLocks().
+     *
+     * @param  list<string>  $names
+     * @param  int  $seconds
+     * @return array<int, true> the places in the list of the locks taken
+     */
+    public static function takeLocks(array $names, int $seconds): array
+    {
+        // The facts of memory are this process's own, so nobody else holds a lock on them.
+        if ($names === [] || ! self::isShared()) {
+            return array_fill_keys(array_keys($names), true);
+        }
+
+        $keys = array_map(self::lockKeyOf(...), $names);
+        $owner = self::lockOwner();
+
+        $results = self::redis()->pipeline(static function ($pipe) use ($keys, $owner, $seconds): void {
+            foreach ($keys as $key) {
+                $pipe->set($key, $owner, ['nx', 'ex' => $seconds]);
+            }
+        });
+
+        return array_fill_keys(array_keys(array_filter((array) $results)), true);
+    }
+
+    /**
+     * Lets go of the locks this process took with takeLocks(), all in one request.
+     *
+     * @param  list<string>  $names
+     */
+    public static function releaseLocks(array $names): void
+    {
+        if ($names === [] || ! self::isShared()) {
+            return;
+        }
+
+        $keys = array_map(self::lockKeyOf(...), $names);
+
+        self::redis()->command('eval', [self::RELEASE_SCRIPT, [...$keys, self::lockOwner()], count($keys)]);
+    }
+
+    /**
      * The lock a worker holds while it makes the facts of one file, shared by the workers of this checkout alone: a
      * run of another checkout never waits for it.
      */
@@ -240,6 +295,19 @@ final class FactCache
         }
 
         return $store->lock(self::checkoutKey().':'.$name, $seconds);
+    }
+
+    /**
+     * The key lock() keeps the lock of that name under.
+     */
+    private static function lockKeyOf(string $name): string
+    {
+        return self::PREFIX.self::checkoutKey().':'.$name;
+    }
+
+    private static function lockOwner(): string
+    {
+        return self::$lockOwner ??= bin2hex(random_bytes(8));
     }
 
     /**
@@ -424,6 +492,11 @@ final class FactCache
      */
     private static function storedFormOf(array $facts): string
     {
+        // Most rules keep nothing of most files.
+        if ($facts === []) {
+            return self::NO_FACTS;
+        }
+
         return self::withFolderOf(serialize($facts), self::checkoutFolder(), self::CHECKOUT_MARK);
     }
 

@@ -112,7 +112,7 @@ function restart(href: string): void {
 
 <template>
     <section class="absolute inset-0 flex min-h-0 flex-col" data-health-panel>
-        <div class="flex min-h-0 flex-1 flex-col gap-4.5 overflow-y-auto px-4 pt-1 pb-4 *:flex-none">
+        <div class="flex min-h-0 flex-1 flex-col gap-4.5 overflow-y-auto px-4 pt-1 pb-4 *:flex-none" scroll-region>
             <div>
                 <p class="text-[30px] leading-[1.1] font-medium tracking-[-0.01em] text-text tabular-nums">
                     {{ healthMeasure.valueOfTotal }}

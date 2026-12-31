@@ -68,6 +68,9 @@ async fn a_folder_is_asked_once_its_program_came_with_the_announced_key() {
         let asked = read_frame(&mut program, 8_192).await.unwrap().unwrap();
 
         write_frame(&mut program, br#"{"refused":"private"}"#).await.unwrap();
+        read_frame(&mut program, 8_192).await.unwrap().unwrap();
+        // A text of 2 MB of which every byte is written as six.
+        write_frame(&mut program, "\\u0001".repeat(2_000_000).as_bytes()).await.unwrap();
 
         asked
     });
@@ -84,6 +87,7 @@ async fn a_folder_is_asked_once_its_program_came_with_the_announced_key() {
     };
 
     answered.assert_status(200).assert_see(r#"{"refused":"private"}"#);
+    app.post("/folders/atlas/ask").header("authorization", &bearer).json(&question).await.assert_status(200);
 
     let asked: serde_json::Value = serde_json::from_slice(&answering.await.unwrap()).unwrap();
 

@@ -19,7 +19,7 @@ main() {
     # An earlier version plays with the player of this one; start-journal.sh gave it what counts.
     cp "$HERE"/Minute*.php "$HERE/play-minute.php" "$HERE/prepare-starts.php" "$copy/tests/Hooks/"
     cp "$4" "$copy/storage/minute.json"
-    cp "$HERE/judge-replay.php" "$copy/tests/Hooks/"
+    cp "$HERE/judge-replay.php" "$HERE/count-waiter.sh" "$HERE/idle-journal.sh" "$copy/tests/Hooks/"
     cp "$HERE/replay-base.json" "$copy/storage/replay-base.json"
     [ -z "$earlier" ] || { cp "$reports/$earlier.json" "$copy/storage/before.json" && before=storage/before.json; }
     in_app composer dump-autoload --quiet --no-scripts
@@ -106,6 +106,9 @@ play_and_count() {
         echo "commands done again=$(count_lines postgres 'could not serialize')"
         echo "workers killed=$(count_lines app 'unexpected termination')"
         echo "tool hooks PHP answered=$(count_lines hooks 'PHP answers')"
+        # The waiting script stands beside an agent on the machine of a user, which a play has not.
+        docker exec "$NAME-app-1" sh tests/Hooks/count-waiter.sh . "/tmp/count-waiter-$$" 2> /dev/null ||
+            echo "waiters that could not be counted=1000"
         kill "$lister" 2> /dev/null || :
         [ "${STARTS:-no}" != yes ] || count_containers "$1/storage/containers"
     } > "$1/storage/readings/counts.ini"

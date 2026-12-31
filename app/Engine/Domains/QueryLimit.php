@@ -11,8 +11,8 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Psr\Log\LoggerInterface;
 
 /**
  * Refuses a query that gives back more records at once than a page or a hook should ever need, so one that reads a whole
@@ -48,6 +48,8 @@ final class QueryLimit
      * @var array<string, true>
      */
     private array $loggedPlaces = [];
+
+    public function __construct(private readonly LoggerInterface $log) {}
 
     /**
      * Leaves the queries of migrations alone.
@@ -94,7 +96,7 @@ final class QueryLimit
 
         $this->loggedPlaces[$refusal->place] = true;
 
-        Log::warning($refusal->getMessage());
+        $this->log->warning($refusal->getMessage());
     }
 
     /**

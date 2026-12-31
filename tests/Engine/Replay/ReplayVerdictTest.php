@@ -7,6 +7,7 @@ namespace Tests\Engine\Replay;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Hooks\Counting\HeldCounts;
 use Tests\Hooks\Counting\ReplayVerdict;
+use Tests\Hooks\Counting\WorkCounts;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -39,6 +40,29 @@ final class ReplayVerdictTest extends EngineTestCase
     public function test_a_spike_of_a_kind_or_of_the_whole_fails(int $queries, int $all): void
     {
         $this->assertFalse($this->verdictOn($this->madeUpPlay($queries, $all))->passed());
+    }
+
+    #[TestWith([20, 22, true])]
+    #[TestWith([20, 30, false])]
+    #[TestWith([20, 23, false])]
+    #[TestWith([0, 20, true])]
+    public function test_a_hook_that_starts_more_programs_fails_the_play(int $before, int $now, bool $isPassed): void
+    {
+        $play = function (int $programs): array {
+            $play = $this->madeUpPlay();
+
+            $play['work'][WorkCounts::COSTS]['hook PreToolUse'] = [
+                WorkCounts::TIMES => 10,
+                HeldCounts::PROGRAMS => $programs,
+            ];
+
+            return $play;
+        };
+
+        $verdict = new ReplayVerdict($play($now), HeldCounts::of($play($before)));
+
+        $this->assertSame($isPassed, $verdict->passed(), implode("\n", $verdict->lines()));
+        $this->assertStringContainsString('hook PreToolUse, for one: programs', implode("\n", $verdict->lines()));
     }
 
     public function test_a_failed_start_a_missing_hook_and_a_new_error_fail_without_the_reason_of_the_start(): void

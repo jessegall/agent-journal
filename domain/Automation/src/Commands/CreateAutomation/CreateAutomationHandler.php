@@ -7,6 +7,7 @@ namespace Domain\Automation\Commands\CreateAutomation;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\WriterWork;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
@@ -27,6 +28,7 @@ final readonly class CreateAutomationHandler extends CommandHandler
         private AutomationTriggers $triggers,
         private ServiceUseEditor $services,
         private AutomationNamer $names,
+        private WriterWork $work,
     ) {}
 
     /**
@@ -45,6 +47,10 @@ final readonly class CreateAutomationHandler extends CommandHandler
         $none = new ServiceUseBag();
         $services = $none->with($this->services->checked($actor, $place, $none, $data->integrations));
 
-        return Automation::create($actor, $action, $data->named($this->names), $this->editorAccess, $services);
+        $automation = Automation::create($actor, $action, $data->named($this->names), $this->editorAccess, $services);
+
+        $automation->keepWork($this->work->subjects());
+
+        return $automation;
     }
 }

@@ -45,6 +45,8 @@ final class ProjectStorageResource extends JournalResource
      * @param  int  $format
      * @param  Collection<int, ProjectCheckoutResource>  $activeCheckouts
      * @param  Collection<int, StorageOperationResource>  $fills
+     * @param  Collection<int, StorageOperationResource>  $makingOperations
+     * @param  Collection<int, ProjectCheckoutResource>  $preparingCheckouts
      * @param  Collection<int, StorageOperationResource>  $repositoryPreparations
      * @param  Option<ProjectResource>  $root
      * @param  Collection<int, StorageOperationResource>  $runningFills
@@ -78,6 +80,12 @@ final class ProjectStorageResource extends JournalResource
         #[RelatedResourceOf(StorageOperation::class)]
         #[DataCollectionOf(StorageOperationResource::class)]
         public readonly Collection $fills,
+        #[RelatedResourceOf(StorageOperation::class)]
+        #[DataCollectionOf(StorageOperationResource::class)]
+        public readonly Collection $makingOperations,
+        #[RelatedResourceOf(ProjectCheckout::class)]
+        #[DataCollectionOf(ProjectCheckoutResource::class)]
+        public readonly Collection $preparingCheckouts,
         #[RelatedResourceOf(StorageOperation::class)]
         #[DataCollectionOf(StorageOperationResource::class)]
         public readonly Collection $repositoryPreparations,

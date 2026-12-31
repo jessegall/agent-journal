@@ -5,20 +5,25 @@ declare(strict_types=1);
 namespace Domain\Tasks\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\ClosedWorkActorIds;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Tasks\Commands\MeetTaskWaits\MeetTaskWaitsCommand;
-use Domain\Tasks\Models\Task;
-use Illuminate\Support\Collection;
+use Domain\Tasks\Models\TaskWait;
 
 /**
- * Opens the tasks that waited for the work of a child agent once it is over.
+ * Opens the tasks that waited for an agent once it answered the one who waits, or its work is over.
  */
 final readonly class OpenTasksWaitingForAgent
 {
@@ -26,23 +31,28 @@ final readonly class OpenTasksWaitingForAgent
         private AgentsApi $agents,
         private ClosedWorkActorIds $closedWork,
         private CommandBus $commands,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
      * Looks only at the agents a task waits for.
      */
     public function handle(
-        DriverRunEnded|InboxArchived|InboxDeleted|InboxMemberRemoved|AgentDeleted $event,
+        DriverRunEnded|InboxArchived|InboxDeleted|InboxMemberRemoved|AgentDeleted|MessageCreated $event,
     ): void {
-        if ($event instanceof AgentDeleted) {
-            $this->meetAll([$event->actorId], __('tasks.waits.deleted'));
+        if ($event instanceof MessageCreated) {
+            $this->meetAnswered($event);
 
             return;
         }
 
-        $actorIds = $this->actorsOf($event);
+        if ($event instanceof AgentDeleted) {
+            $this->meet(TaskWait::awaitedSubjects('agent', [$event->actorId]), __('tasks.waits.deleted'));
 
-        $awaited = $this->awaitedAmong($actorIds);
+            return;
+        }
+
+        $awaited = TaskWait::awaitedSubjects('agent', $this->actorsOf($event));
 
         if ($awaited === []) {
             return;
@@ -50,41 +60,60 @@ final readonly class OpenTasksWaitingForAgent
 
         $closed = $this->agents->findMany(AgentFilters::forActors($awaited), $this->closedWork);
 
-        $this->meetAll($closed, __('tasks.waits.agent_done'));
+        $this->meet($closed, __('tasks.waits.agent_done'));
     }
 
     /**
-     * Meets the waits on each of the agents that a task waits for.
+     * Meets the waits on the writer of those its message answers; a message that asks for an answer answers nobody.
+     */
+    private function meetAnswered(MessageCreated $event): void
+    {
+        if ($event->isNarration || TaskWait::awaitedSubjects('agent', [$event->writerId]) === []) {
+            return;
+        }
+
+        $isQuestion = $this->inboxes->findMessageById($event->messageId)
+            ->filter(static fn (MessageContract $message): bool => $message->requestsAnswer)
+            ->isDefined();
+
+        $answered = $this->answeredBy($event);
+
+        if (! $isQuestion && $answered !== []) {
+            $this->meet([$event->writerId], __('tasks.waits.agent_answered'), new Some($answered));
+        }
+    }
+
+    /**
+     * The actors the message answers: the only other one in the chat, and the writer of the message it replies to.
+     *
+     * @param  MessageCreated  $event
+     * @return list<string>
+     */
+    private function answeredBy(MessageCreated $event): array
+    {
+        $answered = count($event->readerActorIds) === 1 ? $event->readerActorIds : [];
+
+        foreach ($event->repliesToMessageId as $messageId) {
+            foreach ($this->inboxes->findMessageById($messageId) as $asked) {
+                $answered[] = $asked->actorId;
+            }
+        }
+
+        return array_values(array_unique(array_diff($answered, [$event->writerId])));
+    }
+
+    /**
+     * Meets the waits on the agents; nothing for none.
      *
      * @param  list<string>  $actorIds
      * @param  string  $line
+     * @param  Option<list<string>>  $waiterActorIds
      */
-    private function meetAll(array $actorIds, string $line): void
+    private function meet(array $actorIds, string $line, Option $waiterActorIds = new None()): void
     {
-        foreach ($this->awaitedAmong($actorIds) as $actorId) {
-            $this->commands->dispatch(new MeetTaskWaitsCommand('agent', $actorId, $line));
+        if ($actorIds !== []) {
+            $this->commands->dispatch(new MeetTaskWaitsCommand('agent', $actorIds, $line, $waiterActorIds));
         }
-    }
-
-    /**
-     * Those of the actors a task waits for, in one query.
-     *
-     * @param  list<string>  $actorIds
-     * @return list<string>
-     */
-    private function awaitedAmong(array $actorIds): array
-    {
-        if ($actorIds === []) {
-            return [];
-        }
-
-        return Task::query()->awaiting('agent', ...$actorIds)->with('waits')->get()
-            ->flatMap(static fn (Task $task): Collection => $task->unmetWaits()->where('type', 'agent'))
-            ->pluck('subject_id')
-            ->intersect($actorIds)
-            ->unique()
-            ->values()
-            ->all();
     }
 
     /**

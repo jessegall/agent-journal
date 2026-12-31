@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Http;
 
 use App\Models\User;
+use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Http\Controllers\IssueLinkController;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
@@ -88,5 +89,53 @@ final class IssueLinkControllerTest extends EngineTestCase
             ...$asked,
             'lifetime' => 60,
         ], ['Sec-Fetch-Site' => 'same-origin']);
+    }
+
+    public function test_a_second_press_with_another_password_is_not_answered_as_the_first(): void
+    {
+        $this->lease();
+
+        $release = $this->readyRelease($this->artifactId);
+        $asked = [
+            'releaseId' => $release->id,
+            'manifestHash' => $release->manifest_hash->get(),
+            'secretDigest' => hash('sha256', 'the secret'),
+            'lifetime' => 7,
+            'generation' => 0,
+            'operationId' => '0b8f7b0e-6a1c-4b39-9c11-1c7f6f0e2a10',
+        ];
+        $route = route('artifacts.links.issue', $this->artifactId);
+        $digest = hash('sha256', 'the key');
+
+        $this->post($route, [...$asked, 'passwordDigest' => $digest], ['Sec-Fetch-Site' => 'same-origin'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($digest, $this->linkOf($this->artifactId)->password_digest->get());
+
+        $this->expectException(LinkRefused::class);
+        $this->post($route, [
+            ...$asked,
+            'passwordDigest' => hash('sha256', 'another key'),
+        ], ['Sec-Fetch-Site' => 'same-origin']);
+    }
+
+    public function test_a_link_that_never_ends_has_no_end_and_is_marked_so(): void
+    {
+        $this->lease();
+
+        $release = $this->readyRelease($this->artifactId);
+
+        $this->post(route('artifacts.links.issue', $this->artifactId), [
+            'releaseId' => $release->id,
+            'manifestHash' => $release->manifest_hash->get(),
+            'secretDigest' => hash('sha256', 'the secret'),
+            'lifetime' => 0,
+            'generation' => 0,
+            'operationId' => '0b8f7b0e-6a1c-4b39-9c11-1c7f6f0e2a10',
+        ], ['Sec-Fetch-Site' => 'same-origin'])->assertSessionHasNoErrors();
+
+        $link = $this->linkOf($this->artifactId);
+        $this->assertTrue($link->never_ends);
+        $this->assertNull($link->expires_at);
     }
 }

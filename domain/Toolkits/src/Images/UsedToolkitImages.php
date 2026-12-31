@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Images;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Drivers\Exceptions\LockedFileMismatch;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\UsedImagePreparer;
+use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
 use Carbon\CarbonImmutable;
@@ -115,12 +116,7 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
                 continue;
             }
 
-            $observed = $this->targets->observe($used->providerKey);
-            $selection = $this->manifests->manifestOf($used->pins)->digest;
-            $isServed = $this->isBuilt($used, $observed)
-                || $this->programs->presentImageOf($selection, $provider)->isDefined();
-
-            if (! $isServed) {
+            if (! $this->isServed($used, $provider)) {
                 $this->commands->dispatch(new MarkImageOutdatedCommand($used->imageId));
 
                 $ids[] = $used->imageId;
@@ -227,8 +223,22 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     }
 
     /**
+     * Whether an image with the toolkits is there for the driver: a build of its own, or a program that is present.
+     */
+    private function isServed(UsedToolkitImage $used, AccountProvider $provider): bool
+    {
+        $observed = $this->targets->observe($used->providerKey);
+        $selection = $this->manifests->manifestOf($used->pins)->digest;
+
+        return $this->isBuilt($used, $observed)
+            || $this->programs->presentImageOf($selection, $provider)->isDefined();
+    }
+
+    /**
      * The builds of the toolkits on the observed target.
      *
+     * @param  UsedToolkitImage  $used
+     * @param  TargetObservation  $observed
      * @return ModelQuery<ToolkitBuild>
      */
     private function buildsOn(UsedToolkitImage $used, TargetObservation $observed): ModelQuery

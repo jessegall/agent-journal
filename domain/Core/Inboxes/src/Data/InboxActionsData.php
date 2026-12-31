@@ -23,6 +23,10 @@ final class InboxActionsData extends RecordActionsData
     {
         $resource = $inbox->asResource();
 
+        if (! $resource->isListed()) {
+            return self::of([]);
+        }
+
         return self::of([])
             ->withForm(__('core.frontend.words.rename'), self::renameForm($resource))
             ->withDelete(

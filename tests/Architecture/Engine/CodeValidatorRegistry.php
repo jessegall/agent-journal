@@ -28,6 +28,7 @@ use Tests\Architecture\Validators\Architecture\GlobalEventValidator;
 use Tests\Architecture\Validators\Architecture\GuessedStatusValidator;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\JournalCallScan;
+use Tests\Architecture\Validators\Architecture\KeptServiceValidator;
 use Tests\Architecture\Validators\Architecture\ListenerRecordWriteValidator;
 use Tests\Architecture\Validators\Architecture\LockFreeValidator;
 use Tests\Architecture\Validators\Architecture\MenuActionParityValidator;
@@ -53,6 +54,7 @@ use Tests\Architecture\Validators\Architecture\TableScan;
 use Tests\Architecture\Validators\Architecture\ToolRuleStateValidator;
 use Tests\Architecture\Validators\Architecture\TransactionSqlScan;
 use Tests\Architecture\Validators\Architecture\UndocumentedMutationScan;
+use Tests\Architecture\Validators\Architecture\TurnLineValidator;
 use Tests\Architecture\Validators\Architecture\UniqueJobValidator;
 use Tests\Architecture\Validators\CodeStyle\ArrayLineValidator;
 use Tests\Architecture\Validators\CodeStyle\AttributeOrderValidator;
@@ -254,6 +256,7 @@ use Tests\Architecture\Validators\Frontend\RouterWriteValidator;
 use Tests\Architecture\Validators\Frontend\ScreenWriteValidator;
 use Tests\Architecture\Validators\Frontend\ScriptChoiceValidator;
 use Tests\Architecture\Validators\Frontend\ScriptKeyValidator;
+use Tests\Architecture\Validators\Frontend\SettingsPageLookValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
 use Tests\Architecture\Validators\Frontend\TerminalMenuComponentValidator;
@@ -371,6 +374,7 @@ use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
 use Tests\Architecture\Validators\Pages\PasswordMarkValidator;
 use Tests\Architecture\Validators\Pages\ReloadSignalMethodValidator;
+use Tests\Architecture\Validators\Pages\ReservedPagePropValidator;
 use Tests\Architecture\Validators\Pages\RulesMethodScan;
 use Tests\Architecture\Validators\Pages\ScopedRequestValidator;
 use Tests\Architecture\Validators\Rebuild\DeprecatedUseValidator;
@@ -432,6 +436,7 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\Exceptions\FilesNotHanded;
 use Tests\Support\ScanCache\FileScan;
 use Tests\Support\ScanCache\FolderFileIndex;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\ScanCache\WalkTimer;
 
@@ -526,6 +531,7 @@ final class CodeValidatorRegistry
         CallScan::class,
         BindingRulesValidator::class,
         SharedServiceValidator::class,
+        KeptServiceValidator::class,
         ChildPageScan::class,
         ClosedHookPointScan::class,
         CommandTestRequestScan::class,
@@ -677,6 +683,7 @@ final class CodeValidatorRegistry
         PageReadScan::class,
         PageSelectionValidator::class,
         PageTextValidator::class,
+        ReservedPagePropValidator::class,
         FrontendDeliveryValidator::class,
         ParameterCommentScan::class,
         RawNavigationScan::class,
@@ -687,6 +694,7 @@ final class CodeValidatorRegistry
         RequestServiceScan::class,
         CollectionArrayScan::class,
         ServiceNamesValidator::class,
+        SettingsPageLookValidator::class,
         SharedMarkupValidator::class,
         PreservedTextValidator::class,
         ButtonElementValidator::class,
@@ -769,6 +777,7 @@ final class CodeValidatorRegistry
         PagePathValidator::class,
         QueuedListenerValidator::class,
         ListenerRecordWriteValidator::class,
+        TurnLineValidator::class,
         UniqueJobValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
@@ -1887,7 +1896,22 @@ final class CodeValidatorRegistry
      */
     private static function validatorOf(string $validator): CodeValidator
     {
-        return self::$validators[$validator] ??= new $validator();
+        return self::$validators[$validator] ??= self::madeValidator($validator);
+    }
+
+    /**
+     * The rule, handed what it needs to know of the whole project.
+     *
+     * @param  class-string<CodeValidator<mixed>>  $validator
+     * @return CodeValidator<mixed>
+     */
+    private static function madeValidator(string $validator): CodeValidator
+    {
+        if ($validator === ExtensionNamedInJournalValidator::class) {
+            return new $validator(ParsedFile::filesMatching(base_path('tests/Fixtures/Packages/*')));
+        }
+
+        return new $validator();
     }
 
     /**

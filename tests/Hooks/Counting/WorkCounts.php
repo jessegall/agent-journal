@@ -128,6 +128,15 @@ final class WorkCounts
     }
 
     /**
+     * Counts what a number of one name took that was counted elsewhere, such as in the container of an agent.
+     */
+    public function addCosts(string $name, int $times, string $kind, int $count): void
+    {
+        $this->add([self::COSTS, $name, self::TIMES], $times);
+        $this->add([self::COSTS, $name, $kind], $count);
+    }
+
+    /**
      * Whether a request, job or command goes on.
      */
     public function isInside(): bool

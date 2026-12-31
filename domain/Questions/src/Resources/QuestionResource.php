@@ -7,6 +7,8 @@ namespace Domain\Questions\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Questions\Contracts\QuestionContract;
+use Domain\Questions\Enums\AnswererType;
 use Domain\Questions\Enums\QuestionAnswerer;
 use Domain\Questions\Enums\QuestionStatus;
 use Illuminate\Support\Carbon;
@@ -18,7 +20,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class QuestionResource extends JournalResource
+final class QuestionResource extends JournalResource implements QuestionContract
 {
     /**
      * @param  string  $id
@@ -34,6 +36,8 @@ final class QuestionResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  bool  $takesSeveral
      * @param  QuestionAnswerer  $answerer
+     * @param  Option<Carbon>  $answeredAt
+     * @param  Option<AnswererType>  $answeredByType
      */
     public function __construct(
         public readonly string $id,
@@ -49,5 +53,7 @@ final class QuestionResource extends JournalResource
         public readonly Carbon $updatedAt,
         public readonly bool $takesSeveral,
         public readonly QuestionAnswerer $answerer,
+        public readonly Option $answeredAt,
+        public readonly Option $answeredByType,
     ) {}
 }

@@ -26,6 +26,7 @@ final class StartedAgentStateData extends JournalData
      * @param  Option<string>  $workingSince  when it started, for one that works now
      * @param  MenuReferenceData  $menu
      * @param  bool  $isDismissed
+     * @param  Option<string>  $labelHref  where the label leads: the agent it names as waited for
      */
     public function __construct(
         #[Ulid]
@@ -37,5 +38,6 @@ final class StartedAgentStateData extends JournalData
         public readonly Option $workingSince,
         public readonly MenuReferenceData $menu,
         public readonly bool $isDismissed,
+        public readonly Option $labelHref,
     ) {}
 }

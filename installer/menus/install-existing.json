@@ -42,7 +42,7 @@
                 },
                 {
                     "key": "replace",
-                    "label": "Replace it",
+                    "label": "Replace journal",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -290,5 +290,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

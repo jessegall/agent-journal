@@ -273,6 +273,29 @@ final class StartDueAutomationsTest extends EngineTestCase
         $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
     }
 
+    public function test_one_of_every_twenty_minutes_runs_three_times_an_hour_and_once_for_the_times_it_missed(): void
+    {
+        $this->actor();
+
+        $repeat = RepeatData::from([
+            'type' => RepeatType::Minutes,
+            'minutes' => 20,
+        ]);
+
+        $this->automationAt('2027-02-01T14:00', repeat: $repeat);
+
+        foreach (['14:00', '14:19', '14:20', '14:40', '14:59'] as $time) {
+            $this->tickAt($time);
+        }
+
+        $this->assertSame(['14:00', '14:20', '14:40'], $this->timesThatRan()->all());
+
+        $this->tickAt('17:05');
+        $this->tickAt('17:06');
+
+        $this->assertSame(['14:00', '14:20', '14:40', '17:00'], $this->timesThatRan()->all());
+    }
+
     /**
      * An automation that runs five times on the first of February, from two in the afternoon to ten.
      */

@@ -50,6 +50,18 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertSame(['{http.vars.client_ip}'], $viewer['headers']['request']['set']['Journal-View-Client']);
     }
 
+    /**
+     * The viewer refuses a header that comes twice, as Via does behind a proxy of the owner.
+     */
+    #[TestWith([54707])]
+    #[TestWith([54443])]
+    public function test_the_viewer_gets_no_line_of_the_servers_a_request_passed(int $port): void
+    {
+        $viewer = $this->proxyTo(self::CUSTOM_SERVER, $port, 'unix//run/artifact-viewer/viewer.sock');
+
+        $this->assertContains('Via', $viewer['headers']['request']['delete']);
+    }
+
     public function test_the_viewer_gets_a_request_once_all_of_it_came_in(): void
     {
         [$caddy, $server, $socket, $address] = $this->startViewerDoor();
@@ -147,6 +159,7 @@ final class FrontDoorTest extends EngineTestCase
     }
 
     #[TestWith(["429 Too Many Requests\r\nRetry-After: 1"])]
+    #[TestWith(['401 Unauthorized'])]
     #[TestWith(['404 Not Found'])]
     #[TestWith(['503 Service Unavailable'])]
     public function test_a_refused_screen_says_to_try_again(string $refusal): void
@@ -159,6 +172,7 @@ final class FrontDoorTest extends EngineTestCase
 
             $this->assertStringEndsWith("\r\n\r\nTry again later", $screen);
             $this->assertStringEndsWith("\r\n\r\n", $open);
+            $this->assertStringStartsWith('HTTP/1.1 '.Str::before($refusal, "\r\n"), $open);
         } finally {
             $caddy->stop();
 
@@ -546,6 +560,22 @@ final class FrontDoorTest extends EngineTestCase
 
         foreach (['/projects/1', '/chats/1/codes', '/tasks/code/1'] as $path) {
             $this->assertDoesNotMatchRegularExpression("~{$found[1]}~", $path);
+        }
+    }
+
+    #[TestWith([self::CLUSTER])]
+    #[TestWith([self::CUSTOM_SERVER])]
+    public function test_the_actions_of_a_public_link_stay_out_of_the_access_log(string $file): void
+    {
+        $settings = File::get(base_path($file));
+
+        $this->assertStringContainsString('log_skip @shared_link', $settings);
+        $this->assertSame(1, preg_match('/@shared_link path (.+)/', $settings, $found));
+
+        $paths = ['/share', '/share/show', '/artifacts/1/links', '/artifacts/1/links/show', '/artifacts/1/links/end'];
+
+        foreach ($paths as $path) {
+            $this->assertTrue(Str::is(explode(' ', $found[1]), $path), $path);
         }
     }
 

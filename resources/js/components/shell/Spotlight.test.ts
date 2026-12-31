@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref, shallowRef } from "vue";
 import { shell } from "@shared/testing/shellTesting";
 import type { MenuData, MenuItemData, SearchResultData, SpotlightItemData } from "@/generated/types/all";
+import { translate } from "@/shared/translate";
 
 const results = ref<SearchResultData[]>([]);
 const words = ref("");
@@ -198,7 +199,7 @@ describe("Spotlight", () => {
         lines.value = [line("New task", { takesWords: true }), line("Help", { type: "page" })];
         await open("birthday cake");
 
-        expect(document.body.textContent).toContain("Nothing found");
+        expect(document.body.textContent).toContain(translate("core.frontend.spotlight.nothing_found"));
         expect(shown()).toEqual(["New task “birthday cake”Action"]);
 
         await press("Enter");

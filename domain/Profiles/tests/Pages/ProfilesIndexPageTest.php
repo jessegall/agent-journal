@@ -23,7 +23,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsOwnProfiles;
 
-    public function test_a_row_shows_the_mark_model_and_effort_of_the_driver_the_user_has(): void
+    public function test_a_row_shows_the_mark_and_model_of_the_driver_the_user_has(): void
     {
         $profile = $this->profile();
 
@@ -31,7 +31,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
 
         $choice = $profile->choices[1];
         $models = new CodexAccountProvider()->models();
-        $words = "{$models->labelOf($choice->model)} · {$models->effortLabelOf($choice->effort)}";
+        $words = $models->labelOf($choice->model);
 
         $this->get('/profiles')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.driverMark.label', 'Codex')

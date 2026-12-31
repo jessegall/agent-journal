@@ -11,11 +11,11 @@ use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Listeners\MarkCutOffRun;
 use Domain\Chat\Listeners\MarkProcessOfChat;
-use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Listeners\MarkSessionStart;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
+use Domain\Chat\Support\CompactionLine;
 use Domain\Chat\Support\ToolMarkReader;
 use Domain\Core\Agents\Mcp\Tools\CreateManyMessagesTool;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
@@ -71,9 +71,23 @@ final readonly class ChatMarkFactory
             new PlainMark(
                 ToolMarkReader::COMPACT,
                 __('chat.mark.compact'),
-                Icon::Restart,
+                Icon::Done,
                 MarkStep::Lifecycle,
-                writer: new Some(MarkSessionCompaction::class),
+                writer: new Some(CompactionLine::class),
+            ),
+            new PlainMark(
+                ToolMarkReader::COMPACTING,
+                __('chat.mark.compacting'),
+                Icon::Compacted,
+                MarkStep::Lifecycle,
+                writer: new Some(CompactionLine::class),
+            ),
+            new PlainMark(
+                ToolMarkReader::COMPACTION_LEFT,
+                __('chat.mark.compacting'),
+                Icon::Compacted,
+                MarkStep::Lifecycle,
+                writer: new Some(CompactionLine::class),
             ),
             new PlainMark(
                 ToolMarkReader::DONE,

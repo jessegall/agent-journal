@@ -1,10 +1,10 @@
 {
     "key": "install-sharing",
-    "title": "Let the journal see your folders?",
+    "title": "Share your home folder?",
     "sections": [
         {
             "type": "header",
-            "title": "Let the journal see your folders?",
+            "title": "Share your home folder?",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -14,8 +14,8 @@
             "items": [
                 {
                     "key": "private",
-                    "label": "Keep them private",
-                    "line": "You add folders by typing their path.",
+                    "label": "Don’t share",
+                    "line": "Add folders by path.",
                     "mark": null,
                     "detail": null,
                     "onSelect": {
@@ -29,8 +29,8 @@
                 },
                 {
                     "key": "shared",
-                    "label": "Share my home folder",
-                    "line": "Read only, so you can pick folders from a list.",
+                    "label": "Share home folder",
+                    "line": "Read-only. Select from a list.",
                     "mark": null,
                     "detail": null,
                     "onSelect": {
@@ -280,5 +280,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

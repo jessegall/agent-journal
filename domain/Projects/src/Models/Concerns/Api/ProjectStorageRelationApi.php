@@ -22,6 +22,8 @@ trait ProjectStorageRelationApi
     use ProjectStorageRunningUnlinksApi;
     use ProjectStorageVolumePreparationsApi;
     use ProjectStorageRepositoryPreparationsApi;
+    use ProjectStorageMakingOperationsApi;
+    use ProjectStoragePreparingCheckoutsApi;
     use ProjectStorageFillsApi;
     use ProjectStorageRunningFillsApi;
 }

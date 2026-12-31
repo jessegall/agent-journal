@@ -72,6 +72,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $call = 'compose exec -T app php artisan journal:update-log-reported';
 
         $this->knowNewest($folder);
+
         $this->world()->respond([...explode(' ', $call), '0']);
         $this->world()->respond([...explode(' ', $call), '1']);
 
@@ -229,6 +230,7 @@ final class UpdaterScriptTest extends EngineTestCase
             ."running=no\nresult=failed\n");
 
         File::ensureDirectoryExists("{$folder}/.update/work/change");
+
         File::put("{$folder}/.update/work/change/unreleased", '');
         File::put("{$folder}/.update/recovery-tried", (time() - $ago)."\n");
 
@@ -344,6 +346,7 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/^started=\d+$/m', $seen);
         $this->assertStringContainsString('result=updated', $status);
         $this->assertMatchesRegularExpression('/^finished=\d+$/m', $status);
+        $this->assertMatchesRegularExpression('/^updated=\d+$/m', $status);
         $this->assertStringNotContainsString('step=', $status);
         $this->assertStringContainsString('target='.self::NEWEST, $status);
     }
@@ -352,7 +355,10 @@ final class UpdaterScriptTest extends EngineTestCase
     {
         $folder = $this->installation();
 
-        $update = "mkdir -p .update/lock\necho 'swap to ".self::NEWEST."' > .update/lock/phase\nsleep 2\n"
+        file_put_contents("{$folder}/storage/installation/reports/status", "result=updated\nfinished=100\n");
+
+        $update = "cp storage/installation/reports/status seen\n"
+            ."mkdir -p .update/lock\necho 'swap to ".self::NEWEST."' > .update/lock/phase\nsleep 2\n"
             ."rm -r .update/lock\nsleep 2\nexit 1\n";
 
         file_put_contents("{$folder}/update.sh", $update);
@@ -364,6 +370,8 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $this->assertStringContainsString('result=failed', $status);
         $this->assertStringContainsString('step=build', $status);
+        $this->assertStringContainsString("updated=100\n", $status);
+        $this->assertStringContainsString("updated=100\n", (string) file_get_contents("{$folder}/seen"));
     }
 
     public function test_an_update_clears_the_build_cache_only_when_the_setting_says_so(): void

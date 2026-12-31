@@ -9,13 +9,13 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Agents suggest titles and text for the forms you fill in, so you only check and adjust them.',
+    'domain.description' => 'Agents suggest titles and text for the forms you fill in.',
     'domain.title' => 'Autofill',
 
     // ----------[ Draft ]----------
 
-    'draft.no_account' => 'Add an account to fill the form',
-    'draft.unfilled' => 'Form not filled · Try rephrasing',
+    'draft.no_account' => 'Add an account to use Autofill',
+    'draft.unfilled' => 'Couldn’t fill in form. Try rephrasing.',
 
     // ----------[ Draft Refused ]----------
 

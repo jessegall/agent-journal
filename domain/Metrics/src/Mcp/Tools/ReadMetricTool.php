@@ -129,6 +129,10 @@ final class ReadMetricTool extends JournalTool
         ]);
     }
 
+    /**
+     * @param  MetricArguments  $arguments
+     * @return ReadShow
+     */
     private function showOf(MetricArguments $arguments): ReadShow
     {
         $words = $arguments->words('show')->getOrElse(ReadShow::Points->value);
@@ -139,6 +143,9 @@ final class ReadMetricTool extends JournalTool
     /**
      * The sum and the mean; refused where numbers of the period were pruned.
      *
+     * @param  Metric  $metric
+     * @param  MetricSelection  $selection
+     * @param  MetricSummary  $summary
      * @return array<string, mixed>
      */
     private function totalsOf(Metric $metric, MetricSelection $selection, MetricSummary $summary): array
@@ -163,6 +170,8 @@ final class ReadMetricTool extends JournalTool
     /**
      * The number of the latest moment, and whether another one has that moment too.
      *
+     * @param  Metric  $metric
+     * @param  MetricSelection  $selection
      * @return array<string, mixed>
      */
     private function lastOf(Metric $metric, MetricSelection $selection): array
@@ -186,6 +195,10 @@ final class ReadMetricTool extends JournalTool
     /**
      * A page of the numbers, newest first, with the chart block of the whole selection.
      *
+     * @param  MetricArguments  $arguments
+     * @param  Metric  $metric
+     * @param  MetricSelection  $selection
+     * @param  MetricSummary  $summary
      * @return array<string, mixed>
      */
     private function pageOf(
@@ -259,6 +272,8 @@ final class ReadMetricTool extends JournalTool
     /**
      * The first moment that is complete, when the period asked for starts before it.
      *
+     * @param  Metric  $metric
+     * @param  MetricSelection  $selection
      * @return Option<string>
      */
     private function missingFrom(Metric $metric, MetricSelection $selection): Option
@@ -316,6 +331,7 @@ final class ReadMetricTool extends JournalTool
     }
 
     /**
+     * @param  MetricPoint  $point
      * @param  array<string, string>  $names
      * @return array<string, mixed>
      */

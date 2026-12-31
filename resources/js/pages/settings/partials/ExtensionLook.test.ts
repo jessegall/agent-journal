@@ -128,7 +128,7 @@ describe("ExtensionLook", () => {
         const refusals = ["Remove replaces/.", "Needs Box labels, which is not installed."];
         const page = mount(ExtensionLook, { props: { ...props, look: { ...look, refusals } } });
 
-        expect(page.findAll("[data-extension-refusals] li")).toHaveLength(2);
+        expect(page.findAll("[data-extension-refusals] [data-settings-item]")).toHaveLength(2);
         expect(page.text()).not.toContain("Plans what you eat");
         expect(page.text()).toContain("Check again");
     });

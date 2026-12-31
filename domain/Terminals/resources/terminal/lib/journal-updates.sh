@@ -9,15 +9,28 @@ UPDATE_FILES_LIMIT=1000
 # The minutes before files that could not be fetched are asked for again, and those a fetch may take.
 UPDATE_RETRY_MINUTES=5
 
-# The folder of the files of one address: print_updates_folder <origin>
+# The folder of the files of one address, with a dash for each character that is no letter or number. The shell does it
+# alone, as every sign of a terminal needs it: print_updates_folder <origin>
 print_updates_folder() {
-    printf '%s/journal/journals/%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}" \
-        "$(printf '%s' "$1" | tr -c 'A-Za-z0-9' '-')"
+    local rest=$1 name=
+    while [ -n "$rest" ]; do
+        case "$rest" in
+            [A-Za-z0-9]*) name=$name${rest%"${rest#?}"} ;;
+            *) name=$name- ;;
+        esac
+        rest=${rest#?}
+    done
+    printf '%s/journal/journals/%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}" "$name"
 }
 
 # Whether the user chose Always for this very address on this machine: updates_by_itself <origin>
 updates_by_itself() {
-    [ -n "$1" ] && [ "$(cat "$(print_updates_folder "$1")/always" 2> /dev/null)" = "$1" ]
+    local always='' file
+    [ -n "$1" ] || return 1
+    file=$(print_updates_folder "$1")/always
+    [ -f "$file" ] || return 1
+    read -r always < "$file" || :
+    [ "$always" = "$1" ]
 }
 
 # Keeps the yes of the user. Two addresses that give one folder name are not told apart by it, so the second is refused:

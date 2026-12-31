@@ -57,7 +57,7 @@ final readonly class SystemStanding
     /**
      * Whether the person uses the newest version somewhere and has not approved its rules.
      */
-    public function waitsForYes(): bool
+    public function isWaitingForYes(): bool
     {
         $waiting = array_filter(
             $this->mine,
@@ -73,7 +73,7 @@ final readonly class SystemStanding
      */
     public function asks(): bool
     {
-        return $this->versionBehind() > 0 || $this->waitsForYes();
+        return $this->versionBehind() > 0 || $this->isWaitingForYes();
     }
 
     /**

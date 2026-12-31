@@ -56,6 +56,28 @@
                 ]
             }
         ],
+        "PreCompact": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook claude PreCompact",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
+        "PostCompact": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "journal-hook claude PostCompact",
+                        "timeout": 600
+                    }
+                ]
+            }
+        ],
         "SubagentStart": [
             {
                 "hooks": [

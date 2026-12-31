@@ -21,7 +21,7 @@ function entryOf(id: string, status: RecordCardData["status"] = "open"): ChatCar
         label: "Command",
         title: `Process ${id}`,
         icon: "command",
-        badge: { label: "Running", tone: "busy" },
+        badge: { label: "Running", tone: "busy", href: null },
         status,
         href: "/chats/1/terminal",
         contextMenu: null,

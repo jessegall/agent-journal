@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
+import SettingsHeading from "@components/settings/SettingsHeading.vue";
 import type { ChildScreenTabData, PageComponentData, SettingGroupData } from "@/generated/types/core";
 
 /**
@@ -10,7 +12,7 @@ import type { ChildScreenTabData, PageComponentData, SettingGroupData } from "@/
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     section: SettingGroupData;
     tabs: ChildScreenTabData[];
     openTab?: string;
@@ -20,23 +22,23 @@ defineProps<{
 defineOptions({
     inheritAttrs: false,
 });
+
+// ----------[ Computed ]----------
+
+const closedTabs = computed(() => props.tabs.filter((tab) => tab.key !== props.openTab));
 </script>
 
 <template>
-    <header class="flex flex-none items-center gap-3 border-b border-line px-settings pt-5 pb-4">
-        <div class="min-w-0 flex-1">
-            <h2 class="truncate text-[15px] font-semibold text-text">{{ section.title }}</h2>
-            <p class="mt-0.75 text-small text-text-2" data-settings-section-line>{{ section.line }}</p>
-        </div>
-        <template v-if="component">
-            <PageComponent :named="component" v-bind="$attrs" />
-        </template>
-        <template v-for="tab in tabs" :key="tab.key">
-            <template v-if="tab.key !== openTab">
+    <SettingsHeading :title="section.title" :line="section.line">
+        <template v-if="component || closedTabs.length > 0" #default>
+            <template v-if="component">
+                <PageComponent :named="component" v-bind="$attrs" />
+            </template>
+            <template v-for="tab in closedTabs" :key="tab.key">
                 <SecondaryButton size="small" :href="tab.href" :data-settings-panel="tab.key">
                     {{ tab.label }}
                 </SecondaryButton>
             </template>
         </template>
-    </header>
+    </SettingsHeading>
 </template>

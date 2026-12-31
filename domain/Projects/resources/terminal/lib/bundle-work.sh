@@ -1,7 +1,12 @@
 # Exchanges bundles beside the terminal whose run is authorized to take them from or return them to its folder.
 
+# Asks whether there is a bundle to pack or to take. Mostly there is none, and then nothing else is started. With one it
+# asks again behind the lock, as an earlier round may have done it meanwhile:
+#   exchange_branch_bundles <origin> <chat folder> <project folder>
 exchange_branch_bundles() (
     local origin=$1 work="$2/bundles" root=$3 answer
+    answer=$(send_signed "$JOURNAL_TOKEN" --fail --max-time 10 "$origin/projects/bundles/work") || return 1
+    case "$answer" in *'"pack":{'* | *'"receive":{'*) ;; *) return 0 ;; esac
     mkdir -p "$work" || return 1
     mkdir "$work/lock" 2> /dev/null || return 0
     trap 'rmdir "$work/lock"' 0

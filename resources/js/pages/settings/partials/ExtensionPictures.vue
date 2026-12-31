@@ -7,8 +7,8 @@ import DialogTitle from "@components/dialog/DialogTitle.vue";
 import type { ExtensionLookData } from "@/generated/types/core";
 
 /**
- * The screenshots of an extension: one as wide as its place, more in a row that runs off the right edge; a press opens
- * one large.
+ * The screenshots of an extension: one as wide as its place, more in a line that scrolls sideways; a press opens one
+ * large.
  */
 
 // ----------[ Setup ]----------
@@ -38,7 +38,7 @@ function step(by: number): void {
 <template>
     <div
         class="flex min-w-0 gap-3"
-        :class="isAlone ? '' : '-mr-settings -ml-5 overflow-x-auto pr-settings @2xl/page:-ml-16 @2xl/page:pl-16'"
+        :class="{ 'overflow-x-auto': !isAlone }"
         data-extension-pictures
     >
         <template v-for="(each, position) in look.pictures" :key="each.src">

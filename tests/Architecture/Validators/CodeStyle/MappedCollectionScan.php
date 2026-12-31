@@ -65,7 +65,7 @@ final readonly class MappedCollectionScan extends CodeValidator
             /**
              * @var list<FunctionLike> $functions
              */
-            $functions = NodeIndex::find($declared->stmts, fn (Node $node) => $node instanceof Node\Stmt\ClassMethod);
+            $functions = NodeIndex::findInstanceOf($declared->stmts, Node\Stmt\ClassMethod::class);
 
             foreach ($functions as $function) {
                 foreach (self::slotsBuiltIn($function, $className) as [$class, $slot, $value]) {
@@ -93,7 +93,9 @@ final readonly class MappedCollectionScan extends CodeValidator
     {
         $slots = [];
 
-        foreach (NodeIndex::find($function->getStmts() ?? [], self::isBuild(...)) as $build) {
+        $builds = NodeIndex::findOfTypes($function->getStmts() ?? [], [New_::class, StaticCall::class], self::isBuild(...));
+
+        foreach ($builds as $build) {
             /**
              * @var New_|StaticCall $build
              */
@@ -145,9 +147,11 @@ final readonly class MappedCollectionScan extends CodeValidator
 
         $name = $value->name;
 
-        $assignments = NodeIndex::find(
+        $assignments = NodeIndex::findOfTypes(
             $function->getStmts() ?? [],
-            fn (Node $node) => $node instanceof Assign && $node->var instanceof Variable && $node->var->name === $name,
+            [Assign::class],
+            static fn (Node $node): bool => $node instanceof Assign && $node->var instanceof Variable
+                && $node->var->name === $name,
         );
 
         $assignment = count($assignments) === 1 ? $assignments[0] : null;

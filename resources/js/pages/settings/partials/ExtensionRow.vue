@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import IconTile from "@components/icon/IconTile.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import SettingsItem from "@components/settings/SettingsItem.vue";
 import ExtensionButtons from "./ExtensionButtons.vue";
 import DomainSwitchToggle from "./DomainSwitchToggle.vue";
 import UpdateButton from "./UpdateButton.vue";
@@ -21,19 +21,8 @@ defineProps<{
 </script>
 
 <template>
-    <div class="flex min-h-15 items-center gap-3 border-b border-line">
-        <IconTile :icon="row.icon" :class="{ 'text-text-4': row.isOff }" />
-        <component
-            :is="row.href ? Link : 'div'"
-            :href="row.href ?? undefined"
-            class="min-w-0 flex-1 py-2"
-            :class="{ 'hover:[&_b]:underline': row.href }"
-        >
-            <b class="block truncate text-empty font-medium" :class="row.isOff ? 'text-text-3' : 'text-text'">
-                {{ row.name }}
-            </b>
-            <span class="block text-field whitespace-pre-line text-text-3">{{ row.line }}</span>
-        </component>
+    <SettingsItem :title="row.name" :line="row.line" :href="row.href" :is-quiet="row.isOff" data-extension-item>
+        <template #lead><IconTile :icon="row.icon" :class="{ 'text-text-4': row.isOff }" /></template>
         <template v-if="row.update">
             <UpdateButton :update="row.update" :extension-fetch="extensionFetch" />
         </template>
@@ -44,5 +33,5 @@ defineProps<{
             <DomainSwitchToggle :domain-switch="row.switch" />
         </template>
         <ExtensionButtons :actions="row.actions" reloads="extensions" ghosts-danger />
-    </div>
+    </SettingsItem>
 </template>

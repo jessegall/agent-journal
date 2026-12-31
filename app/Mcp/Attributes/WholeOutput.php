@@ -16,5 +16,5 @@ final readonly class WholeOutput
     /**
      * What Claude Code reads beside a tool, with the most characters it takes.
      */
-    public const array META = ['anthropic/maxResultSizeChars' => 500_000];
+    public const array MAX_SIZE_META = ['anthropic/maxResultSizeChars' => 500_000];
 }

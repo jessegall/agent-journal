@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Delegation\Tests\Commands;
 
 use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -27,6 +30,9 @@ use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Domain\TestExtension\Jobs\DispatchWork;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -41,6 +47,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(DispatchForCommand::class)]
 final class DispatchForTest extends EngineTestCase
 {
+    use SeedsLinks;
     use SeedsNativeHosts;
     use SeedsProfiles;
 
@@ -210,6 +217,102 @@ final class DispatchForTest extends EngineTestCase
         $this->assertTrue($receipt->checkout->isEmpty());
     }
 
+    public function test_a_parent_without_a_project_gives_a_writer_a_copy_of_the_named_project(): void
+    {
+        [$parent, $project] = $this->restingParentAndProject();
+
+        $profile = $this->writerProfile();
+        $job = new DispatchWork($parent->actorId, $profile->id, 'named', new Some($project->id));
+
+        $this->current()->withoutActor(fn () => $this->app->make(Dispatcher::class)->dispatchSync($job));
+
+        $receipt = $this->dispatchInto($parent, $profile, 'named', $project->id);
+        $copy = $project->getCheckout($receipt->checkout->get()->id);
+
+        $this->assertSame(WorkspaceMode::Worktree, $receipt->workspaceMode);
+        $this->assertTrue($copy->start_commit->isEmpty());
+        $this->assertSame($project->id, $copy->project_id);
+        $this->assertDatabaseCount('agent_assignments', 1);
+    }
+
+    public function test_the_copy_of_the_named_project_starts_on_the_named_commit_also_for_a_reader(): void
+    {
+        [$parent, $project] = $this->restingParentAndProject();
+        $commit = str_repeat('c', 40);
+
+        $receipt = $this->dispatchInto($parent, $this->readerProfile(), 'at-commit', $project->id, new Some($commit));
+        $copy = $project->getCheckout($receipt->checkout->get()->id);
+
+        $this->assertSame(WorkspaceMode::Worktree, $receipt->workspaceMode);
+        $this->assertSame($commit, $copy->start_commit->get());
+    }
+
+    public function test_a_commit_the_named_project_lacks_fails_the_copy_and_names_the_commit(): void
+    {
+        [$parent, $project] = $this->restingParentAndProject();
+        $commit = str_repeat('c', 40);
+
+        $receipt = $this->dispatchInto($parent, $this->writerProfile(), 'lost', $project->id, new Some($commit));
+        $copy = $project->getCheckout($receipt->checkout->get()->id);
+
+        $this->app->make(DockerService::class)->exitCode = 4;
+        $this->app->call(new PrepareProjectCheckout($project->id, $copy->operation_id)->handle(...));
+
+        $reason = __('projects.refused.commit_not_found', ['commit' => 'ccccccc', 'project' => $project->name]);
+
+        $failed = Project::query()->findOrFail($project->id)->getCheckout($copy->id);
+
+        $this->assertSame($reason, $failed->failureReason()->get());
+    }
+
+    public function test_a_project_of_another_user_is_not_found(): void
+    {
+        [$parent] = $this->restingParentAndProject();
+        $other = $this->newActor();
+        $theirs = $this->asActor($other, fn (): Project => $this->projectIn('/projects/theirs'));
+
+        $this->assertThrows(
+            fn () => $this->dispatchInto($parent, $this->readerProfile(), 'theirs', $theirs->id),
+            ProjectRefused::class,
+            __('projects.refused.project_not_found'),
+        );
+
+        $this->assertDatabaseCount('agent_assignments', 0);
+    }
+
+    public function test_a_project_without_files_on_the_server_is_refused(): void
+    {
+        [$parent] = $this->restingParentAndProject();
+        $linked = $this->linkedProject();
+
+        $this->assertThrows(
+            fn () => $this->dispatchInto($parent, $this->writerProfile(), 'linked', $linked->id),
+            ProjectRefused::class,
+        );
+
+        $this->assertDatabaseCount('agent_assignments', 0);
+    }
+
+    public function test_a_commit_without_a_project_is_refused_for_a_parent_without_one(): void
+    {
+        [$parent] = $this->restingParentAndProject();
+        $profile = $this->writerProfile();
+
+        $this->assertThrows(
+            fn () => $this->domain(DelegationApi::class)->dispatchFor(
+                $parent->actorId,
+                $profile->id,
+                'Review changes',
+                'Review the latest changes.',
+                'bare',
+                commit: new Some(str_repeat('c', 40)),
+            ),
+            ProjectRefused::class,
+        );
+
+        $this->assertDatabaseCount('agent_assignments', 0);
+    }
+
     public function test_a_checkout_that_ended_cannot_be_shared_from_run_history(): void
     {
         [$parent, $checkout] = $this->hostWithCheckout();
@@ -236,6 +339,66 @@ final class DispatchForTest extends EngineTestCase
         $delegation = $this->domain(DelegationApi::class);
 
         return $delegation->dispatchFor($parent->actorId, $profile->id, 'Review changes', $work, $key);
+    }
+
+    /**
+     * A parent whose run outside a project ended, and a ready project of its user.
+     *
+     * @return array{AgentResource, Project}
+     */
+    private function restingParentAndProject(): array
+    {
+        $this->actor();
+
+        $parent = $this->host();
+        $project = $this->readyProject();
+        $runId = $this->scratchRunOf($parent);
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        Queue::fake([ReplyToMessage::class]);
+
+        return [$parent, $project];
+    }
+
+    /**
+     * The receipt of work dispatched into the project.
+     *
+     * @param  AgentResource  $parent
+     * @param  ProfileResource  $profile
+     * @param  string  $key
+     * @param  string  $projectId
+     * @param  Option<string>  $commit
+     * @return DispatchedAgentData
+     */
+    private function dispatchInto(
+        AgentResource $parent,
+        ProfileResource $profile,
+        string $key,
+        string $projectId,
+        Option $commit = new None(),
+    ): DispatchedAgentData {
+        return $this->domain(DelegationApi::class)->dispatchFor(
+            $parent->actorId,
+            $profile->id,
+            'Review changes',
+            'Review the latest changes.',
+            $key,
+            project: new Some($projectId),
+            commit: $commit,
+        );
+    }
+
+    /**
+     * A profile for work that changes files.
+     */
+    private function writerProfile(): ProfileResource
+    {
+        return $this->profile([
+            'driver' => 'codex',
+            'model' => 'gpt-6-luna',
+            'access' => ['tools' => ['write']],
+        ]);
     }
 
     /**

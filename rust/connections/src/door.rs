@@ -10,8 +10,8 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::time::{Instant, timeout_at};
 
-use crate::http_link::HttpLink;
 use crate::folders::PATH as FOLDER_PATH;
+use crate::http_link::HttpLink;
 use crate::{Arrival, Connections, Folders, Journal, Pass, proof};
 
 /// Serves the front doors until the listener is stopped.
@@ -57,12 +57,13 @@ async fn accept<J: Journal>(
             let callers = values(headers, "journal-caller");
 
             if let [host] = hosts.as_slice() {
-                admitted = service.admit(&doors, host, &callers).map(|(arrival, pass)| Admitted::Machine(arrival, pass));
+                admitted =
+                    service.admit(&doors, host, &callers).map(|(arrival, pass)| Admitted::Machine(arrival, pass));
             }
-        } else if request.uri().path_and_query().is_some_and(|target| target.as_str() == FOLDER_PATH) {
-            if let [key] = values(request.headers(), "authorization").as_slice() {
-                admitted = key.strip_prefix("Bearer ").and_then(|key| folders.admit(key)).map(Admitted::Folder);
-            }
+        } else if request.uri().path_and_query().is_some_and(|target| target.as_str() == FOLDER_PATH)
+            && let [key] = values(request.headers(), "authorization").as_slice()
+        {
+            admitted = key.strip_prefix("Bearer ").and_then(|key| folders.admit(key)).map(Admitted::Folder);
         }
 
         if admitted.is_some() {

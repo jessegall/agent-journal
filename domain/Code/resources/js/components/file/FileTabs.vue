@@ -3,11 +3,12 @@ import { computed, useTemplateRef } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
-import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import { translate } from "@shared/translate";
-import { withMarkedTurns } from "@shared/turningSigns";
 import { useFittingTabs } from "@shared/useFittingTabs";
+import type { MenuData } from "@/generated/types/core";
+import type { CodeTabChoice } from "@generated/types/code";
+import FileTab from "./FileTab.vue";
 import { fileIconOf, nameOf, tabLabels } from "../../fileTree";
 
 /**
@@ -20,6 +21,7 @@ import { fileIconOf, nameOf, tabLabels } from "../../fileTree";
 const props = defineProps<{
     paths: string[];
     current: string | null;
+    tabMenu: MenuData;
 }>();
 
 const emit = defineEmits<{
@@ -28,6 +30,7 @@ const emit = defineEmits<{
     closeOthers: [path: string];
     closeAll: [];
     move: [path: string, before: string | null];
+    choose: [path: string, choice: CodeTabChoice];
 }>();
 
 const MENU_WIDTH = 36;
@@ -80,7 +83,13 @@ function closeAllButCurrent(): void {
         >
             <template #tabs>
                 <template v-for="path in shown" :key="path">
-                    <Tab bare pill closable :value="path" :label="labels.get(path) ?? path" :title="withMarkedTurns(path)" />
+                    <FileTab
+                        :path="path"
+                        :label="labels.get(path) ?? path"
+                        :paths="paths"
+                        :menu="tabMenu"
+                        @choose="emit('choose', path, $event)"
+                    />
                 </template>
             </template>
         </Tabs>

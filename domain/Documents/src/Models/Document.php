@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\KeepsRevisions;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\AddressedRecord;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RootModel;
@@ -67,6 +68,8 @@ use Override;
 /**
  * Lasting knowledge about the project, revised and referred to later. The root of the Documents domain.
  *
+ * @implements ApiRecordProvider<DocumentResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -87,6 +90,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOtherDomains()
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Documents\Enums\DocumentType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -99,6 +103,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withBodyStart()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withReadText()
  * @method static \App\Engine\Domains\ModelQuery<static> withRevisionCount()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Documents\Enums\DocumentStatus ...$statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutBody()
@@ -126,6 +131,7 @@ use Override;
 final class Document extends RootModel implements
     ActionableRecord,
     AddressedRecord,
+    ApiRecordProvider,
     DownloadableRecord,
     ListedRecord,
     ReadableRecord,
@@ -447,6 +453,40 @@ final class Document extends RootModel implements
     protected function withRevisionCount(Builder $query): void
     {
         $query->withCount('revisions');
+    }
+
+    /**
+     * Gives the documents with every column another domain reads of them, which leaves their body out.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forOtherDomains(Builder $query): void
+    {
+        $query->select([
+            'id',
+            'actor_id',
+            'drafter_id',
+            'number',
+            'title',
+            'abstract',
+            'status',
+            'type',
+            'text_version',
+            'created_at',
+            'updated_at',
+        ]);
+    }
+
+    /**
+     * Adds to each document its body, and marks that it was read.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withReadText(Builder $query): void
+    {
+        $query->addSelect('body')->selectRaw('true as is_text_read');
     }
 
     /**

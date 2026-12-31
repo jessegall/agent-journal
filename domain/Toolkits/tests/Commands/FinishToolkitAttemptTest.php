@@ -46,9 +46,8 @@ final class FinishToolkitAttemptTest extends ToolkitAttemptTestCase
         $this->claim($this->build, 'secret-1');
         $this->finish($this->build, 1, 'secret-1');
 
-        $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Interrupted));
+        $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Queued));
 
-        $this->retryBuild($this->build);
         $this->claim($this->build, 'secret-2');
         $this->probe($this->build, 2, 'secret-2', 'rg', ProbeStatus::Passed);
         $this->finish($this->build, 2, 'secret-2', hasFailedInstall: true);

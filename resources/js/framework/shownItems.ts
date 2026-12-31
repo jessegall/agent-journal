@@ -10,7 +10,7 @@ export const SHOWN_ITEMS_HEADER = "Journal-Shown-Items";
 const LEFT_OUT = "$shown";
 
 /** The fewest bytes an item takes to be left out; a smaller one costs less than its digest. */
-const LEAST_BYTES = 64;
+const MINIMUM_BYTES = 64;
 
 /** The most items one request names, so its header stays small; the others come whole. */
 const MOST_ITEMS = 300;
@@ -95,7 +95,7 @@ function addItems(items: ShownItems, list: unknown[]): void {
 
         const text = JSON.stringify(item);
 
-        if (text.length >= LEAST_BYTES) items.set(digestOf(text), item);
+        if (text.length >= MINIMUM_BYTES) items.set(digestOf(text), item);
     }
 }
 

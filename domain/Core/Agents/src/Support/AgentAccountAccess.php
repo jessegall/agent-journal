@@ -123,14 +123,10 @@ final readonly class AgentAccountAccess
      */
     public function userIdsOf(Agent $agent): array
     {
-        foreach ($agent->owner_actor_id as $ownerId) {
-            return array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among([$ownerId]));
-        }
-
-        foreach ($agent->parent_id as $parentId) {
-            $parent = Agent::query()->findOrFail($parentId);
-
-            return $this->userIdsOf($parent);
+        foreach ([$agent, ...$agent->ancestors()] as $member) {
+            foreach ($member->owner_actor_id as $ownerId) {
+                return array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among([$ownerId]));
+            }
         }
 
         return [];

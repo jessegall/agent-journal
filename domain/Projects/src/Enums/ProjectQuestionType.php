@@ -17,4 +17,15 @@ enum ProjectQuestionType: string
 
     case Folder = 'folder';
     case File = 'file';
+    case Names = 'names';
+    case Changed = 'changed';
+    case Text = 'text';
+
+    /**
+     * Whether the question searches the files, which an older reader cannot.
+     */
+    public function isSearch(): bool
+    {
+        return $this === self::Names || $this === self::Text;
+    }
 }

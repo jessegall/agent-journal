@@ -133,6 +133,6 @@ final class ProjectPluginSettingsRequest extends ProjectPluginRequest
             return $this->string("settings.{$key}")->toString();
         }
 
-        return $this->input("settings.{$key}");
+        return $value;
     }
 }

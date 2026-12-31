@@ -25,7 +25,16 @@ const isOutputShown = ref(false);
 
 <template>
     <div class="mt-3 max-w-140 text-body leading-[1.55]" data-start-failure>
-        <template v-if="withReason">
+        <template v-if="failure.holding.length">
+            <template v-for="hold in failure.holding" :key="hold.line">
+                <div class="flex flex-wrap items-center gap-2">
+                    <p role="alert" class="min-w-0 [overflow-wrap:anywhere]">{{ hold.line }}</p>
+                    <PageActionButton :action="hold.stop" />
+                </div>
+            </template>
+            <p class="mt-1 text-text-2">{{ translate("agents.frontend.starts.kept") }}</p>
+        </template>
+        <template v-else-if="withReason">
             <p role="alert" class="text-pretty [overflow-wrap:anywhere]">
                 {{ failure.reason }} {{ translate("agents.frontend.starts.kept") }}
             </p>

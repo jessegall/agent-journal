@@ -1,4 +1,4 @@
-import { PageActionData, ReaderChoiceData, Icon, DialogChoiceData, PageComponentData, StepProgressData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, RepositoryAddress, CreationFormData, IconStatus, MenuReferenceData, DriverMarkData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
+import { PageActionData, ReaderChoiceData, Icon, DialogChoiceData, PageComponentData, StepProgressData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, RepositoryAddress, CreationFormData, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountActionData = {
 readonly label: string,
@@ -117,6 +117,15 @@ dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type AgentServiceLimitResource = {
+readonly id: string,
+readonly actorId: string,
+readonly parentActorId: string | null,
+readonly isLimited: boolean,
+readonly accesses: Record<string, string>,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type AnswerRepositoryRequestData = {
 readonly answer: RepositoryAnswer,
@@ -259,6 +268,13 @@ dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type ConnectedServiceRecord = {
+readonly id: string,
+readonly ownerActorId: string,
+readonly name: string,
+readonly isReadOnly: boolean,
+readonly accesses: ChatAccountAccess[],
 };
 export type CreateIntegrationAccountData = {
 readonly provider: string,
@@ -569,7 +585,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type IntegrationAccountPageLayout = {
 results: ListResultsData,

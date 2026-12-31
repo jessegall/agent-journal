@@ -20,6 +20,7 @@ final class PlannedWait extends JournalDto
      * @param  Option<string>  $value
      * @param  Option<CarbonImmutable>  $opensAt
      * @param  bool  $needsUser
+     * @param  Option<string>  $inboxId  the chat the record stands in
      */
     public function __construct(
         public readonly string $type,
@@ -27,5 +28,6 @@ final class PlannedWait extends JournalDto
         public readonly Option $value = new None(),
         public readonly Option $opensAt = new None(),
         public readonly bool $needsUser = false,
+        public readonly Option $inboxId = new None(),
     ) {}
 }

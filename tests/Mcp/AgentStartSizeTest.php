@@ -41,9 +41,9 @@ final class AgentStartSizeTest extends EngineTestCase
     private const int MOST_SKILL_LETTERS = 10_730;
 
     /**
-     * The most letters of the overview of an agent with a plan of a hundred finished tasks, a tenth over what it holds.
+     * The most letters of the overview of an agent with a plan of a hundred finished tasks, with the lines on how to write.
      */
-    private const int MOST_OVERVIEW_LETTERS = 625;
+    private const int MOST_OVERVIEW_LETTERS = 860;
 
     public function test_the_skill_on_the_journal_and_the_overview_of_a_long_plan_stay_small(): void
     {

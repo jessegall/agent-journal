@@ -2,6 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CreationFormData } from "@/generated/types/core";
+import { translate } from "@shared/translate";
 
 const posts: { url: string; sent: Record<string, string> }[] = [];
 type DraftOptions = { onSuccess: (page: { props: Record<string, unknown> }) => void; onNetworkError: () => unknown };
@@ -205,7 +206,9 @@ describe("CreationDialog", () => {
         await flushPromises();
 
         expect(posts).toEqual([]);
-        expect(document.body.querySelector("[data-creation-field='dataChoice']")?.textContent).toContain("Choose one");
+        expect(document.body.querySelector("[data-creation-field='dataChoice']")?.textContent).toContain(
+            translate("core.frontend.dialog.creation.choose_one"),
+        );
     });
 
     it("says what to know before it is sent", () => {
@@ -260,7 +263,7 @@ describe("CreationDialog", () => {
         sentence.value = "Fix the socket by Friday";
         sentence.dispatchEvent(new Event("input"));
         await flushPromises();
-        buttonLabelled("Draft").click();
+        buttonLabelled(translate("core.frontend.dialog.creation.draft")).click();
         await flushPromises();
 
         expect(draftPosts[0]?.url).toBe("/drafts");
@@ -396,7 +399,7 @@ describe("CreationDialog", () => {
         sentence.value = "Fix the socket";
         sentence.dispatchEvent(new Event("input"));
         await flushPromises();
-        buttonLabelled("Draft").click();
+        buttonLabelled(translate("core.frontend.dialog.creation.draft")).click();
         await flushPromises();
         draftPosts[0]?.options.onSuccess({ props: { dialogDraft: waitingDraft } });
 
@@ -425,7 +428,7 @@ describe("CreationDialog", () => {
         sentence.value = "Fix the socket";
         sentence.dispatchEvent(new Event("input"));
         await flushPromises();
-        buttonLabelled("Draft").click();
+        buttonLabelled(translate("core.frontend.dialog.creation.draft")).click();
         await flushPromises();
         draftPosts[0]?.options.onSuccess({ props: { dialogDraft: waitingDraft } });
         await view.setProps({

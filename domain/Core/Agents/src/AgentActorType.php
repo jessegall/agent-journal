@@ -6,19 +6,18 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorType;
 use App\Engine\Actors\JournalActor;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Cache\CacheManager;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The type of actor that an agent is.
  */
 #[Scoped]
 #[ActorKey('Agent')]
-final readonly class AgentActorType implements ActorType
+final readonly class AgentActorType implements Contracts\AgentActorType
 {
     /**
      * How long it is remembered that an actor is an agent, in seconds.
@@ -37,8 +36,9 @@ final readonly class AgentActorType implements ActorType
     }
 
     /**
-     * Whether the actor with the id is an agent, for one that is not read.
+     * {@inheritDoc}
      */
+    #[Override]
     public function includesId(string $actorId): bool
     {
         if (JournalActor::hasId($actorId)) {

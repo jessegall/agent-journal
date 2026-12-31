@@ -33,6 +33,14 @@ final readonly class SharedTask
     }
 
     /**
+     * Ends one part that is met, also one that waits, with what was done.
+     */
+    public function complete(string $taskId, string $outcome): void
+    {
+        $this->tasks->complete($taskId, $outcome);
+    }
+
+    /**
      * Takes one part off, with the reason.
      */
     public function cancel(string $taskId, string $reason): void

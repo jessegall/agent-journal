@@ -174,6 +174,23 @@ final class ArtifactScreen extends RootModel
     }
 
     /**
+     * Those of the versions that still have a screen that waits or is being made.
+     *
+     * @param  list<string>  $versionIds
+     * @return list<string>
+     */
+    public static function pendingVersionsAmong(array $versionIds): array
+    {
+        if ($versionIds === []) {
+            return [];
+        }
+
+        return self::query()->whereIn('version_id', $versionIds)
+            ->whereIn('state', [ScreenState::Waiting, ScreenState::Writing])
+            ->distinct()->pluck('version_id')->values()->all();
+    }
+
+    /**
      * Lets the screens wait again that a lost worker was writing, and gives up those lost too often. Gives the versions
      * of those given up, apart for those never made before and those made before.
      *

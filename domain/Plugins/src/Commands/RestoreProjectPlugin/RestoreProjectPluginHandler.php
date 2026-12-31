@@ -8,8 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Plugins\Jobs\ForgetRetiredReleases;
+use Domain\Plugins\Jobs\UndockProposal;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
+use Domain\Plugins\Support\OvertakenProposals;
 use Domain\Plugins\Support\OwnerOnly;
 use Domain\Plugins\Support\WorkingFolderReader;
 use Generator;
@@ -20,14 +22,17 @@ use Generator;
 #[Handles(RestoreProjectPluginCommand::class)]
 final readonly class RestoreProjectPluginHandler extends CommandHandler
 {
-    public function __construct(private WorkingFolderReader $workingFolders) {}
+    public function __construct(
+        private WorkingFolderReader $workingFolders,
+        private OvertakenProposals $proposals,
+    ) {}
 
     /**
      * @param  RestoreProjectPluginCommand  $command
      * @param  Plugin  $plugin
      * @param  ProjectPlugin  $projectPlugin
      * @param  Actor  $actor
-     * @return Generator<int, ForgetRetiredReleases, mixed, ProjectPlugin>
+     * @return Generator<int, ForgetRetiredReleases|UndockProposal, mixed, ProjectPlugin>
      */
     public function handle(
         RestoreProjectPluginCommand $command,
@@ -40,6 +45,10 @@ final readonly class RestoreProjectPluginHandler extends CommandHandler
         $this->workingFolders->requireFolderOfProject($projectPlugin->workingFolder());
 
         $plugin->restoreProject($projectPlugin, $command->data);
+
+        foreach ($this->proposals->close($projectPlugin) as $undock) {
+            yield $undock;
+        }
 
         yield new ForgetRetiredReleases($command->pluginId);
 

@@ -10,11 +10,15 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverImagePublished;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Toolkits\Archives\ArchiveInspector;
+use Domain\Toolkits\Commands\AddAgentProgram\AddAgentProgramCommand;
+use Domain\Toolkits\Commands\AnswerAgentProgram\AnswerAgentProgramCommand;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
@@ -55,7 +59,9 @@ use Domain\Toolkits\Images\UsedToolkitImages;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
 use Domain\Toolkits\Support\OutdatedImageGauge;
+use Domain\Toolkits\Support\ProgramImageChoiceSource;
 use Domain\Toolkits\Listeners\BuildLiveImages;
+use Domain\Toolkits\Listeners\FailAgentProgramsOfUnbuiltImage;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
 use Domain\Toolkits\Mcp\Tools\BuildToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\CopyToolkitTool;
@@ -102,6 +108,8 @@ use Override;
         UpdateToolkitImageCommand::class,
         DeleteToolkitImageCommand::class,
         ChooseAgentImageCommand::class,
+        AddAgentProgramCommand::class,
+        AnswerAgentProgramCommand::class,
         MarkImageOutdatedCommand::class,
         BuildToolkitImageCommand::class,
         SaveCustomToolCommand::class,
@@ -140,6 +148,7 @@ use Override;
         ReleaseFileDownloader::class,
         ArchiveInspector::class,
         ToolkitImageBuilder::class,
+        ProgramImageChoiceSource::class,
     ],
 )]
 final readonly class ToolkitsDomain implements Domain
@@ -168,7 +177,10 @@ final readonly class ToolkitsDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [InboxesDomain::class], optional: [ChatDomain::class]);
+        return new DependencyDeclaration(
+            required: [AgentsDomain::class, InboxesDomain::class],
+            optional: [ChatDomain::class],
+        );
     }
 
     /**
@@ -177,7 +189,10 @@ final readonly class ToolkitsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [DriverImagePublished::class => [BuildLiveImages::class]];
+        return [
+            DriverImageBuildFailed::class => [FailAgentProgramsOfUnbuiltImage::class],
+            DriverImagePublished::class => [BuildLiveImages::class],
+        ];
     }
 
     /**

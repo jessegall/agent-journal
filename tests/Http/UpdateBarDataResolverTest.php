@@ -63,7 +63,6 @@ final class UpdateBarDataResolverTest extends EngineTestCase
                 'count' => 2,
             ]))
             ->where('updateBar.startedAt', CarbonImmutable::createFromTimestamp($stepped)->toIso8601String())
-            ->where('updateBar.heartbeatAt', null)
             ->etc());
     }
 

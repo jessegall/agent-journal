@@ -24,6 +24,7 @@ final class MessageCopy extends JournalDto
      * @param  Option<string>  $bulkId  the same for each message of one that goes to several agents; none for one alone
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the message opens
      * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
+     * @param  list<string>  $workSubjects  what whoever it is written for worked for
      */
     public function __construct(
         public readonly Option $key = new None(),
@@ -34,14 +35,25 @@ final class MessageCopy extends JournalDto
         public readonly Option $bulkId = new None(),
         public readonly Option $writtenForActorId = new None(),
         public readonly bool $isNarration = false,
+        public readonly array $workSubjects = [],
     ) {}
 
     /**
      * The version of the message with the key.
+     *
+     * @param  string  $key
+     * @param  int  $revision
+     * @param  bool  $requestsAnswer
+     * @param  list<string>  $workSubjects  what whoever it is written for worked for
+     * @return self
      */
-    public static function keyed(string $key, int $revision, bool $requestsAnswer = false): self
-    {
-        return new self(new Some($key), $revision, requestsAnswer: $requestsAnswer);
+    public static function keyed(
+        string $key,
+        int $revision,
+        bool $requestsAnswer = false,
+        array $workSubjects = [],
+    ): self {
+        return new self(new Some($key), $revision, requestsAnswer: $requestsAnswer, workSubjects: $workSubjects);
     }
 
     /**

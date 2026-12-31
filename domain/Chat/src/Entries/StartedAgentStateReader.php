@@ -13,9 +13,10 @@ use Domain\Chat\Support\StartedAgentFactWriter;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\WorkProgresses;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
-use Domain\Core\Agents\WorkProgresses;
+use Domain\Core\Agents\InboxSubject;
 use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -86,6 +87,11 @@ final readonly class StartedAgentStateReader
         $driver = $this->drivers->markOf($agent->driver)->label;
         $facts = StartedAgentFactWriter::of($agent, $driver, $account);
         $workingSince = Option::when($progress->isRunning(), $progress->startedAt->toIso8601String());
+        $chatId = $agent->originSubject->flatMap(InboxSubject::inboxIdOf(...));
+
+        $labelHref = $chatId->flatMap(static fn (string $inboxId): Option => $progress->awaitedAgentId()->map(
+            TalkAddress::ofStarted($inboxId, ?),
+        ));
 
         return new StartedAgentStateData(
             $agent->id,
@@ -96,6 +102,7 @@ final readonly class StartedAgentStateReader
             $workingSince,
             StartedAgentMenu::reference($agent->id),
             $agent->isDismissed,
+            $labelHref,
         );
     }
 }

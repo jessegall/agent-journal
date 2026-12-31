@@ -1,6 +1,6 @@
 {
     "key": "confirm-get",
-    "title": "Get the files?",
+    "title": "Get files?",
     "sections": [
         {
             "type": "text",
@@ -12,12 +12,12 @@
         {
             "type": "confirm",
             "key": "confirm",
-            "prompt": "Get the files?",
-            "consequence": "Replaces files in this folder · Previous files kept outside it",
+            "prompt": "Get files?",
+            "consequence": "Replaces files in this folder · Previous files are saved",
             "items": [
                 {
                     "key": "keep",
-                    "label": "Keep mine",
+                    "label": "Cancel",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -29,7 +29,7 @@
                 },
                 {
                     "key": "move",
-                    "label": "Get the files",
+                    "label": "Get files",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -271,5 +271,5 @@
             }
         }
     ],
-    "waitingText": "Loading"
+    "waitingText": "Loading…"
 }

@@ -12,6 +12,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Utils\Contracts\SharedValues;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 
 /**
@@ -79,11 +80,33 @@ final readonly class RunDeliveries
         foreach ($this->current->origin() as $origin) {
             $key = self::keyOf($origin, $callId);
             $kept = [self::SUBJECT => $subject];
+            $connection = $this->database->connection();
 
-            $this->database->connection()->afterCommit(
-                fn () => $this->values->change($key, self::KEPT_SECONDS_LIMIT, static fn (): array => $kept),
-            );
+            $this->schedule($connection, $key, $kept);
         }
+    }
+
+    /**
+     * Keeps a delivery destination after the transaction commits.
+     *
+     * @param  Connection  $connection
+     * @param  string  $key
+     * @param  array{subject: string}  $kept
+     */
+    private function schedule(Connection $connection, string $key, array $kept): void
+    {
+        $connection->afterCommit(fn () => $this->saveKeptDestination($key, $kept));
+    }
+
+    /**
+     * Keeps a delivery destination for later recording.
+     *
+     * @param  string  $key
+     * @param  array{subject: string}  $kept
+     */
+    private function saveKeptDestination(string $key, array $kept): void
+    {
+        $this->values->change($key, self::KEPT_SECONDS_LIMIT, static fn (): array => $kept);
     }
 
     /**

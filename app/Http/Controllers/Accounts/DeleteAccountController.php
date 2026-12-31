@@ -8,7 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Actions\Contracts\PageCommandRunner;
 use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ use Illuminate\Http\RedirectResponse;
 #[Policy(Account::class, Authorize::Delete)]
 final readonly class DeleteAccountController
 {
-    public function __construct(private PageCommandDispatcher $commands, private PageActionResponder $responder) {}
+    public function __construct(private PageCommandRunner $commands, private PageActionResponder $responder) {}
 
     /**
      * Removes the account with the login the journal holds for it.

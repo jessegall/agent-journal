@@ -17,12 +17,12 @@ final class ToolOutcome extends JournalDto
      */
     private const int TEXT_LIMIT = 20_000;
 
-    public function __construct(public readonly string $text, public readonly bool $hasFailed = false) {}
-
     /**
      * The exit codes of a command whose output goes to the agent: a whole answer, and one it could not finish.
      */
     private const array ANSWER_EXIT_CODES = [0, 3];
+
+    public function __construct(public readonly string $text, public readonly bool $hasFailed = false) {}
 
     /**
      * What the container of the tool gave.

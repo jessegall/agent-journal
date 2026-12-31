@@ -46,7 +46,7 @@ final class AskForAutomationRequest extends FormRequest
             'body' => ['required_without:files', 'nullable', 'string'],
             'timezone' => ['required', 'timezone:all_with_bc'],
             'files' => ['array', 'max:10'],
-            'files.*' => ['file', FileSizeLimit::RULE],
+            'files.*' => ['file', FileSizeLimit::MAX_RULE],
         ];
     }
 

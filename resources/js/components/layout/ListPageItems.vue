@@ -9,11 +9,10 @@ import { useListPages } from "@shared/useListPages";
 import { useSectionMotion } from "@shared/useSectionMotion";
 import { pathOf } from "@shared/pathOf";
 import { computed, watch, type Component } from "vue";
-import PageActionButton from "@components/button/PageActionButton.vue";
 import { CORNER_MARKS } from "@components/icon/cornerMarks";
-import ListGroup from "@components/list/ListGroup.vue";
+import ListGroupLine from "@components/list/ListGroupLine.vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
-import OwnerGroupHead from "@components/list/OwnerGroupHead.vue";
+import ListSectionLine from "@components/list/ListSectionLine.vue";
 import ShowMoreLine from "@components/list/ShowMoreLine.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import type {
@@ -68,9 +67,7 @@ const props = defineProps<{
 }>();
 
 const RESULTS = "results";
-/** The name a list without sections has when more of its chats are asked for. */
 const WHOLE_LIST = "whole-list";
-const HEADING = { role: "heading", "aria-level": 2 };
 const LIST_PATH = pathOf(props.listHref);
 
 // ----------[ Composables ]----------
@@ -207,6 +204,10 @@ function moreChatsOf(heading: ListSectionData | null): MoreLine[] {
     return [{ key: `more-chats-${key}`, moreOf: key, label }];
 }
 
+function sectionOf(item: ListPageItemData): string | undefined {
+    return item.ownerGroup ?? item.section ?? undefined;
+}
+
 function foldAll(isEveryOpen: boolean): void {
     for (const { key } of props.results.groups) groupFolds.setOpen(key, isEveryOpen);
 }
@@ -238,52 +239,28 @@ function shownItemOf(item: ListPageItemData): ListPageItemData {
     >
         <template v-for="line in lines" :key="line.key">
             <template v-if="'heading' in line">
-                <li
-                    class="sticky top-0 z-2"
-                    :class="{ 'mt-[7px]': !line.isFirst && !line.isUnderHeading, '-mt-0.5': line.isUnderHeading }"
-                >
-                    <div v-bind="line.isFolding ? HEADING : {}">
-                        <ListGroup
-                            :variant="line.hasBand ? 'section' : 'page'"
-                            :label="line.heading.label"
-                            :count="line.heading.total"
-                            :has-line="!line.hasBand && !line.isFirst"
-                            :is-folding="line.isFolding"
-                            :open="line.isOpen"
-                            :waiting-count="line.waitingCount"
-                            @update:open="setOpen(line.heading.key, $event)"
-                        />
-                    </div>
-                </li>
+                <ListSectionLine
+                    :heading="line.heading"
+                    :has-band="line.hasBand"
+                    :is-first="line.isFirst"
+                    :is-under-heading="line.isUnderHeading"
+                    :is-folding="line.isFolding"
+                    :is-open="line.isOpen"
+                    :waiting-count="line.waitingCount"
+                    @update:open="setOpen(line.heading.key, $event)"
+                />
             </template>
             <template v-else-if="'group' in line">
-                <li
-                    :class="
-                        line.isInSection
-                            ? { 'mt-1': line.isUnderHead }
-                            : {
-                                  'sticky top-0 z-2': true,
-                                  'mt-[7px]': !line.isFirst && !line.isUnderHead,
-                                  '-mt-0.5': line.isUnderHead,
-                              }
-                    "
-                >
-                    <div role="heading" :aria-level="line.isInSection ? 3 : 2">
-                        <OwnerGroupHead
-                            :group="line.group"
-                            :is-in-section="line.isInSection"
-                            :open="line.isOpen"
-                            :waiting-count="line.waitingCount"
-                            @update:open="groupFolds.setOpen(line.group.key, $event)"
-                            @fold-all="foldAll"
-                        />
-                    </div>
-                </li>
-                <template v-if="line.isOpen && line.group.handOver">
-                    <li class="px-14.5 pt-2.5 pb-1" data-hand-over-all>
-                        <PageActionButton :action="line.group.handOver" />
-                    </li>
-                </template>
+                <ListGroupLine
+                    :group="line.group"
+                    :is-in-section="line.isInSection"
+                    :is-first="line.isFirst"
+                    :is-under-head="line.isUnderHead"
+                    :is-open="line.isOpen"
+                    :waiting-count="line.waitingCount"
+                    @update:open="groupFolds.setOpen(line.group.key, $event)"
+                    @fold-all="foldAll"
+                />
             </template>
             <template v-else-if="'moreOf' in line">
                 <li class="mx-2 last:mb-2">
@@ -294,7 +271,7 @@ function shownItemOf(item: ListPageItemData): ListPageItemData {
                 <li
                     class="mx-2 first:mt-2 last:mb-2"
                     :class="{ 'mt-1.5': line.isUnderBand }"
-                    :data-section="line.item.ownerGroup ?? line.item.section ?? undefined"
+                    :data-section="sectionOf(line.item)"
                 >
                     <component
                         :is="itemComponent"

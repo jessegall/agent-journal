@@ -21,7 +21,12 @@ final class RunToolkitBuild implements BusMessage, Interruptible, ShouldBeUnique
 {
     public string $connection = 'images';
 
-    public int $tries = 1;
+    /**
+     * The queue hands a job out again after its worker was killed; the claim then finds its build moved on.
+     */
+    public int $tries = 0;
+
+    public int $maxExceptions = 1;
 
     public int $timeout = 1830;
 

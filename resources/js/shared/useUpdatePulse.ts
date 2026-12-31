@@ -4,11 +4,9 @@ import { useNow } from "@shared/useNow";
 import type { UpdateBarData } from "@/generated/types/core";
 
 const TICK_MILLISECONDS = 1000;
-const SILENT_MILLISECONDS = 60_000;
 
 /**
- * The signs of life of a running update, counted by the browser: the time its step has taken, and the line for an
- * updater that wrote nothing for a minute in place of what it does.
+ * What a running update does, and the time its step has taken, counted by the browser.
  */
 export function useUpdatePulse(bar: () => UpdateBarData | null): {
     elapsed: ComputedRef<string>;
@@ -26,15 +24,7 @@ export function useUpdatePulse(bar: () => UpdateBarData | null): {
         return startedAt ? runTime(millisecondsSince(startedAt)) : "";
     });
 
-    const news = computed(() => {
-        const update = bar();
-
-        if (update?.heartbeatAt && millisecondsSince(update.heartbeatAt) > SILENT_MILLISECONDS) {
-            return update.silentLabel ?? "";
-        }
-
-        return update?.detail ?? "";
-    });
+    const news = computed(() => bar()?.detail ?? "");
 
     return { elapsed, news };
 }

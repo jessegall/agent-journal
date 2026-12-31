@@ -103,16 +103,18 @@ final readonly class MovedRecordReader
         $found = $this->response->data->{$path[0]} ?? null;
         $record = $found->{$path[1]} ?? null;
 
+        $missing = self::missing($field, $path);
+
         if ($record instanceof stdClass && $this->isMoved($record, $found)) {
             $found->{$path[1]} = null;
 
-            $this->response->errors[] = self::missing($field, $path);
+            $this->response->errors[] = $missing;
         }
 
         $errors = Arr::wrap($this->response->errors ?? null);
 
         foreach (array_keys(array_filter($errors, self::isMissingAt(?, $path))) as $index) {
-            $this->response->errors[$index] = self::missing($field, $path);
+            $this->response->errors[$index] = $missing;
         }
     }
 

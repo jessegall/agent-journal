@@ -21,7 +21,7 @@ final class ProcessMemoryDataTest extends EngineTestCase
     #[TestWith([332, MemorySource::Measured, '332 MB', 'Peak'])]
     #[TestWith([1229, MemorySource::MeasuredInPart, '1.2 GB+', 'Peak, without Docker builds'])]
     #[TestWith([1024, MemorySource::Estimate, 'Needs 1.0 GB', 'Estimate'])]
-    #[TestWith([640, MemorySource::Agent, 'Needs 640 MB', 'Set by the agent'])]
+    #[TestWith([640, MemorySource::Agent, 'Needs 640 MB', 'Set by agent'])]
     public function test_it_is_written_as_drawn(int $megabytes, MemorySource $from, string $words, string $source): void
     {
         $memory = ProcessMemoryData::ofMemory(new ProcessMemory($megabytes * 1024 ** 2, $from));

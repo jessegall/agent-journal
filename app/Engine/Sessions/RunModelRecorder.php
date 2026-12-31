@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReportRunModel\ReportRunModelCommand;
 
 /**
@@ -12,20 +15,27 @@ use App\Engine\Sessions\Commands\ReportRunModel\ReportRunModelCommand;
  */
 final class RunModelRecorder
 {
-    private string $newest = '';
-
-    public function __construct(private readonly string $runId, private readonly CommandBus $commands) {}
+    /**
+     * @param  string  $runId
+     * @param  CommandBus  $commands
+     * @param  Option<string>  $newest  the model the driver named last
+     */
+    public function __construct(
+        private readonly string $runId,
+        private readonly CommandBus $commands,
+        private Option $newest = new None(),
+    ) {}
 
     /**
      * Keeps the model on the run when it is another one than the driver named last.
      */
     public function record(string $model): void
     {
-        if ($model === $this->newest) {
+        if ($this->newest->select($model)->isDefined()) {
             return;
         }
 
-        $this->newest = $model;
+        $this->newest = new Some($model);
 
         $this->commands->dispatch(new ReportRunModelCommand($this->runId, $model));
     }

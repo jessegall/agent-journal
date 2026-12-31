@@ -13,9 +13,12 @@ use App\Engine\Sessions\Events\DriverRunSessionEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use Domain\Chat\Contracts\ChatNoticeSource;
+use Domain\Chat\Data\ChatNoticeChoiceData;
 use Domain\Chat\Dto\ChatNotice;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Dto\MachineChatStatus;
@@ -47,6 +50,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         private MachineChatNotice $machines,
         private KnownTerminalChats $chats,
         private HeadlessContinuation $headless,
+        private ProjectsApi $projects,
         private MachinePresence $presence,
     ) {}
 
@@ -229,11 +233,31 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             ->map(fn (TerminalChat $chat): ChatNotice => new ChatNotice(
                 $notice->text,
                 $notice->command,
-                action: $this->headless->actionFor($chat),
+                action: $this->headless->actionFor($chat->asClosedTerminal()),
                 isBusy: $chat->is_start_asked,
-                blocker: $this->headless->blockerFor($chat),
+                blocker: $this->headless->blockerFor($chat->asClosedTerminal()),
+                choice: $this->choiceOf($chat),
             ))
             ->getOrElse($notice);
+    }
+
+    /**
+     * The dialog of a chat whose own terminal is closed; none for one that is connected or never had a terminal.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<ChatNoticeChoiceData>
+     */
+    private function choiceOf(TerminalChat $chat): Option
+    {
+        if (! $chat->isLeftByItsTerminal()) {
+            return new None();
+        }
+
+        return $this->projects->findById($chat->project_id)
+            ->map(static fn (ProjectContract $project): ChatNoticeChoiceData => new ChatNoticeChoiceData(
+                __('terminals.chat_notice.choice_title'),
+                __('terminals.chat_notice.choice_place', ['project' => $project->name]),
+            ));
     }
 
     /**

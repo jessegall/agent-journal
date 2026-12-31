@@ -18,20 +18,21 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\StartedAgentData;
 use Domain\Chat\Data\StartedAgentNowData;
 use Domain\Chat\Data\StartedAgentReaderData;
+use Domain\Chat\Entries\TalkAddress;
 use Domain\Chat\Http\Requests\StartedAgentRequest;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\AccountLabelReader;
 use Domain\Chat\Support\StartedAgentActivityReader;
 use Domain\Chat\Support\StartedAgentFactWriter;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentStatuses;
+use Domain\Core\Agents\Contracts\WorkMessageContents;
+use Domain\Core\Agents\Contracts\WorkToolCalls;
 use Domain\Core\Agents\Dto\WorkMessageContent;
 use Domain\Core\Agents\Enums\WorkStatus;
-use Domain\Core\Agents\WorkMessageContents;
 use Domain\Core\Agents\WorkMessageFilters;
-use Domain\Core\Agents\WorkToolCalls;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -73,12 +74,14 @@ final readonly class StartedAgentDataResolver implements PageResolver
         $parentName = $this->parentNameOf($agent);
         $runsOn = $this->runsOn($agent);
         $origin = self::originOf($parentName);
+        $chatId = (string) $this->request->route('inbox');
+        $awaited = $progress->awaitedAgentId()->map(TalkAddress::ofStarted($chatId, ?));
 
         return new StartedAgentData(
             key: $agent->id,
             name: $agent->name,
             parentName: $parentName,
-            reader: StartedAgentReaderData::ofChild($agent, $progress, $origin, $runsOn),
+            reader: StartedAgentReaderData::ofChild($agent, $progress, $origin, $runsOn, $awaited),
             stop: $this->stopOf($this->run()->filter($this->mayStop(...))),
         );
     }

@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Events;
 /**
  * A person made a link to an artifact, or replaced it.
  */
-final readonly class ArtifactShared implements ArtifactReviewEvent
+final readonly class ArtifactShared implements ArtifactLinkEvent, ArtifactReviewEvent
 {
     /**
      * @param  string  $artifactId

@@ -16,7 +16,12 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Enums\StoppedWork;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Commands\GoOnAfterStop\GoOnAfterStopCommand;
+use Domain\Core\Agents\Commands\NoteStoppedWith\NoteStoppedWithCommand;
+use Domain\Core\Agents\Commands\EndRecordShareWithAgent\EndRecordShareWithAgentCommand;
+use Domain\Core\Agents\Commands\HandOverRecordToAgent\HandOverRecordToAgentCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
+use Domain\Core\Agents\Commands\ShareRecordWithAgent\ShareRecordWithAgentCommand;
 use Domain\Core\Agents\Commands\MoveBusyTurn\MoveBusyTurnCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
@@ -24,7 +29,9 @@ use Domain\Core\Agents\Commands\ResumeWaitingDelivery\ResumeWaitingDeliveryComma
 use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Commands\StartAgent\StartAgentCommand;
 use Domain\Core\Agents\Commands\StopAgent\StopAgentCommand;
+use Domain\Core\Agents\Commands\ReturnToAccount\ReturnToAccountCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Commands\TakeChosenAccount\TakeChosenAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentPlace;
@@ -111,11 +118,14 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         Option $accountId = new None(),
         Option $role = new None(),
         Option $setup = new None(),
+        Option $isChildAgent = new None(),
     ): StartedAgent {
         $driver = $choice->driver->key();
         $data = NewAgentData::new($driver, $choice->model, $choice->effort, $label, $accountId, $role);
 
-        return $this->commands->dispatch(new StartAgentCommand($place, $data, $choice->otherwise, $setup));
+        $command = new StartAgentCommand($place, $data, $choice->otherwise, $setup, $isChildAgent);
+
+        return $this->commands->dispatch($command);
     }
 
     /**
@@ -160,9 +170,45 @@ final readonly class AgentsApi implements Contracts\AgentsApi
      * {@inheritDoc}
      */
     #[Override]
+    public function takeChosenAccount(string $agentId): void
+    {
+        $this->commands->dispatch(new TakeChosenAccountCommand($agentId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function returnToAccount(string $agentId): void
+    {
+        $this->commands->dispatch(new ReturnToAccountCommand($agentId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function stop(string $agentId, StoppedWork $work = StoppedWork::Ended): void
     {
         $this->commands->dispatch(new StopAgentCommand($agentId, $work));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function noteStoppedWith(string $actorId, array $actorIds): void
+    {
+        $this->commands->dispatch(new NoteStoppedWithCommand($actorId, $actorIds));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function goOnAfterStop(string $actorId): void
+    {
+        $this->commands->dispatch(new GoOnAfterStopCommand($actorId));
     }
 
     /**
@@ -283,6 +329,33 @@ final readonly class AgentsApi implements Contracts\AgentsApi
     public function linkRecord(RecordReference $record, string $actorId): void
     {
         $this->commands->dispatch(new LinkAgentToRecordCommand($actorId, $record));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shareRecord(RecordReference $record, string $agentActorId): void
+    {
+        $this->commands->dispatch(new ShareRecordWithAgentCommand($record, $agentActorId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function handOverRecord(RecordReference $record, string $agentActorId): void
+    {
+        $this->commands->dispatch(new HandOverRecordToAgentCommand($record, $agentActorId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function endRecordShare(RecordReference $record, string $agentActorId): void
+    {
+        $this->commands->dispatch(new EndRecordShareWithAgentCommand($record, $agentActorId));
     }
 
     /**

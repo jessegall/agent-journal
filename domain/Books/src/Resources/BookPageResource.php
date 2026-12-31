@@ -47,13 +47,26 @@ final class BookPageResource extends JournalResource implements ActionNotice
      * @param  Collection<int, BookPageRevisionResource>  $revisions
      */
     public function __construct(
-        public readonly string $id, public readonly string $bookId, public readonly string $chapterId, public readonly Option $deleterId, public readonly int $position, public readonly string $title, public readonly Option $body, public readonly BookPageStatus $status, public readonly int $textVersion, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $deletedAt, #[RelatedResourceOf(
-            Book::class,
-        )]
-        public readonly Option $book, #[RelatedResourceOf(BookChapter::class)]
-        public readonly Option $chapter, #[RelatedResourceOf(BookPageReading::class)]
+        public readonly string $id,
+        public readonly string $bookId,
+        public readonly string $chapterId,
+        public readonly Option $deleterId,
+        public readonly int $position,
+        public readonly string $title,
+        public readonly Option $body,
+        public readonly BookPageStatus $status,
+        public readonly int $textVersion,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        public readonly Option $deletedAt,
+        #[RelatedResourceOf(Book::class)]
+        public readonly Option $book,
+        #[RelatedResourceOf(BookChapter::class)]
+        public readonly Option $chapter,
+        #[RelatedResourceOf(BookPageReading::class)]
         #[DataCollectionOf(BookPageReadingResource::class)]
-        public readonly Collection $readings, #[RelatedResourceOf(BookPageRevision::class)]
+        public readonly Collection $readings,
+        #[RelatedResourceOf(BookPageRevision::class)]
         #[DataCollectionOf(BookPageRevisionResource::class)]
         public readonly Collection $revisions,
     ) {}

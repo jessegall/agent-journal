@@ -15,7 +15,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Dto\MarkWriter;
 use Domain\Chat\Jobs\ShowChatStep;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Contracts\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Generator;
 

@@ -9,6 +9,7 @@ const reload = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page, router: { reload, on: () => () => undefined } }));
 
 const { default: ChatSearch } = await import("./ChatSearch.vue");
+const { useFullScreen } = await import("@shared/fullScreen");
 
 const APPLE = "Mozilla/5.0 (Macintosh; Intel Mac OS X)";
 const OTHER = "Mozilla/5.0 (Windows NT 10.0)";
@@ -54,6 +55,23 @@ describe("the search in the chat", () => {
 
         expect(view.find("[data-chat-search]").exists()).toBe(true);
         expect(pressKeys("metaKey")).toBe(false);
+    });
+
+    it("closes at Escape from anywhere in full screen, and only the next one ends full screen", async () => {
+        const { isFullScreen, enterFullScreen } = useFullScreen();
+        pressKeys("metaKey");
+        await nextTick();
+        enterFullScreen();
+        await nextTick();
+        const press = () => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+        press();
+        await nextTick();
+        expect(view.find("[data-chat-search]").exists()).toBe(false);
+        expect(isFullScreen.value).toBe(true);
+
+        press();
+        expect(isFullScreen.value).toBe(false);
     });
 
     it("opens with Control elsewhere", async () => {

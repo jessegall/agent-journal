@@ -77,6 +77,7 @@ interface AgentsApi extends ResourceApi
      * @param  Option<string>  $accountId  none lets the place choose one of those on offer
      * @param  Option<string>  $role  what it is there for, such as Code reviewer
      * @param  Option<AgentSetup>  $setup  what it is given before its driver takes it up
+     * @param  Option<bool>  $isChildAgent  true only for a child agent that its parent dispatches
      * @return StartedAgent
      */
     public function start(
@@ -86,6 +87,7 @@ interface AgentsApi extends ResourceApi
         Option $accountId = new None(),
         Option $role = new None(),
         Option $setup = new None(),
+        Option $isChildAgent = new None(),
     ): StartedAgent;
 
     /**
@@ -99,7 +101,8 @@ interface AgentsApi extends ResourceApi
     public function update(string $agentId, string $model, string $effort): void;
 
     /**
-     * Lets the agent go on with another account, from its next turn on.
+     * Lets the agent go on with another account, from its next turn on. One whose program stays open between turns goes on
+     * with it once that program starts again.
      */
     public function switchAccount(
         string $agentId,
@@ -110,10 +113,33 @@ interface AgentsApi extends ResourceApi
     ): void;
 
     /**
+     * Puts the agent on the account that was chosen while its program was open; nothing without one.
+     */
+    public function takeChosenAccount(string $agentId): void;
+
+    /**
+     * Puts the agent back on the account it had before the chosen one; nothing once a turn ran on that.
+     */
+    public function returnToAccount(string $agentId): void;
+
+    /**
      * Stops the turn the agent works on, as its Stop button does; refused for who may not stop it. Paused work may
      * start the agent again, ended work waits until it is asked for.
      */
     public function stop(string $agentId, StoppedWork $work = StoppedWork::Ended): void;
+
+    /**
+     * Notes that agents below the actor ended with its program, so they go on when it does.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $actorIds
+     */
+    public function noteStoppedWith(string $actorId, array $actorIds): void;
+
+    /**
+     * Has the actor go on after a stop, with those that stopped with it.
+     */
+    public function goOnAfterStop(string $actorId): void;
 
     /**
      * Tries again what waits for the agent in the chat after a start that failed, as the Try again button there does,
@@ -203,6 +229,23 @@ interface AgentsApi extends ResourceApi
      * Links the record once to the agent that read it; nothing for an actor that is no agent.
      */
     public function linkRecord(RecordReference $record, string $actorId): void;
+
+    /**
+     * Has one agent find a record the actor or an agent below it has, and read one only its viewers read; refused for
+     * any other record and for an id no agent has.
+     */
+    public function shareRecord(RecordReference $record, string $agentActorId): void;
+
+    /**
+     * Gives a record of the actor, or of an agent below it, to another agent; refused for any other record and for an
+     * id no agent has.
+     */
+    public function handOverRecord(RecordReference $record, string $agentActorId): void;
+
+    /**
+     * Takes a record back from the agent it was shared with; nothing happens to one that is not shared with it.
+     */
+    public function endRecordShare(RecordReference $record, string $agentActorId): void;
 
     /**
      * Writes why the work of an assignment stopped as the child agent's report, once for a run; one that answered

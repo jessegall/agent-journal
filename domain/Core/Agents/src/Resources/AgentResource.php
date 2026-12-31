@@ -41,6 +41,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  string  $accountId
      * @param  Option<string>  $parentId
      * @param  Option<string>  $ownerActorId
+     * @param  Option<string>  $stoppedWithActorId
      * @param  int  $number
      * @param  string  $name
      * @param  class-string<Driver>  $driver
@@ -65,6 +66,9 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Option<string>  $reportedModel  the model its driver last said it works on
      * @param  bool  $hearsJournalErrors
      * @param  bool  $isNewsUntaken
+     * @param  Option<UsedChoiceData>  $nextChoice  what it goes on with once its program starts again
+     * @param  Option<UsedChoiceData>  $previousChoice  what it had before its last change, until a turn ran
+     * @param  array<string, string>  $stoppedProcesses
      * @param  Option<AgentAssignmentResource>  $assignment
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
@@ -78,6 +82,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly string $accountId,
         public readonly Option $parentId,
         public readonly Option $ownerActorId,
+        public readonly Option $stoppedWithActorId,
         public readonly int $number,
         public readonly string $name,
         #[WithTransformer(DriverKeyTransformer::class)]
@@ -108,6 +113,11 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly bool $hearsJournalErrors,
         #[Hidden]
         public readonly bool $isNewsUntaken,
+        #[Hidden]
+        public readonly Option $nextChoice,
+        #[Hidden]
+        public readonly Option $previousChoice,
+        public readonly array $stoppedProcesses,
         #[RelatedResourceOf(AgentAssignment::class)]
         public readonly Option $assignment,
         #[RelatedResourceOf(Agent::class)]

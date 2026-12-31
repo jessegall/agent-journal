@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, TextWordsOfferData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, TextWordsOfferData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -10,12 +10,6 @@ export type CommentDeliveryData = {
 readonly state: CommentDelivery,
 readonly agentName: string,
 readonly readAt: string | null,
-};
-export type CommentExcerptData = {
-readonly id: string,
-readonly writerName: string,
-readonly text: string,
-readonly quote: string | null,
 };
 export type CommentListFilter = 'all' | 'threads' | 'replies';
 export type CommentListItemData = {
@@ -37,16 +31,17 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type CommentMomentData = {
 readonly title: string,
 readonly icon: Icon | `${string}:${string}`,
 readonly href: string,
-readonly comment: CommentExcerptData,
+readonly comment: PanelCommentData,
 readonly isUserComment: boolean,
-readonly isResolved: boolean,
-readonly answer: CommentExcerptData | null,
+readonly replies: PanelCommentData[],
 readonly component: PageComponentData,
 readonly about: string,
 readonly label: string,

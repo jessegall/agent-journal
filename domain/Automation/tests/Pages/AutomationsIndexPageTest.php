@@ -255,6 +255,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
             'one day of the week' => [static fn () => self::time(RepeatType::ChosenDays, [5]), 'Fridays 09:00'],
             'more days' => [static fn () => self::time(RepeatType::ChosenDays, [1, 3]), 'Mon, Wed 09:00'],
             'hours' => [static fn () => self::time(RepeatType::Hours), 'Every hour'],
+            'minutes' => [static fn () => self::time(RepeatType::Minutes), 'Every 15 minutes'],
         ];
     }
 

@@ -35,8 +35,7 @@ final class StillElement
     }
 
     /**
-     * @param  string  $name
-     * @return bool
+     * Whether the element has the attribute.
      */
     public function has(string $name): bool
     {

@@ -54,6 +54,7 @@ use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Dto\ProcessReview;
 use App\Engine\Shell\Dto\ProcessStop;
+use App\Engine\Shell\Enums\LineTurn;
 use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -66,6 +67,7 @@ use App\Engine\Shell\Events\ProcessFilesWanted;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ProcessKept;
 use App\Engine\Shell\Events\ProcessMovedUp;
+use App\Engine\Shell\Events\ProcessRanSilently;
 use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Events\ProcessStarted;
 use App\Engine\Shell\Events\ProcessStopFailed;
@@ -140,12 +142,16 @@ use Override;
  * @property ClearableOption<string> $place_line
  * @property ClearableOption<string> $files_wanted_at
  * @property ClearableOption<string> $files_fixed_at
+ * @property ClearableOption<string> $silent_at
+ * @property ClearableOption<string> $replaced_at
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingContainer()
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> besideTheAgent()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> earlierRunsOf(string $repeatKey, Process $process)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstWithAndWithoutName()
@@ -267,6 +273,11 @@ final class Process extends RootModel implements
     private const int START_SECONDS = 180;
 
     /**
+     * Where the turns of agents begin in the order of the line, so whatever a person starts goes before them.
+     */
+    private const int AGENTS_ORDER = 1 << 40;
+
+    /**
      * The most characters of an output a reader of its end gets.
      */
     public const int OUTPUT_END_CHARACTER_LIMIT = 32768;
@@ -322,6 +333,7 @@ final class Process extends RootModel implements
         'memory_megabytes',
         'memory_bytes',
         'is_memory_incomplete',
+        'silent_at',
         'created_at',
         'updated_at',
     ];
@@ -374,6 +386,8 @@ final class Process extends RootModel implements
         'is_short',
         'is_external',
         'asked_at',
+        'silent_at',
+        'replaced_at',
         'kept_at',
         'without_reply_since',
         'stop_failed_at',
@@ -421,6 +435,8 @@ final class Process extends RootModel implements
             'working_folder' => ClearableOption::class,
             'native_key' => ClearableOption::class,
             'asked_at' => ClearableOption::class,
+            'silent_at' => ClearableOption::class,
+            'replaced_at' => ClearableOption::class,
             'kept_at' => ClearableOption::class,
             'looked_at' => ClearableOption::class,
             'without_reply_since' => ClearableOption::class,
@@ -517,6 +533,16 @@ final class Process extends RootModel implements
 
         $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfNative()));
 
+        $last = self::query()->withoutOutput()->earlierRunsOf($process->repeat_key->get(), $process)->first();
+
+        if ($last?->wasSilent()) {
+            $process->silent_at = now();
+
+            $process->save();
+
+            $process->raiseSilence();
+        }
+
         foreach ($readiness->place as $place) {
             $process->raise(new ProcessFilesWanted($process->id, $run->id, $place->machineId));
         }
@@ -527,7 +553,7 @@ final class Process extends RootModel implements
     /**
      * Creates a process that does work of the journal itself, for the actor that set it off. It has no run.
      */
-    public static function createOfJournal(Actor $actor, CreateJournalProcessData $data): self
+    public static function createOfJournal(Actor $actor, CreateJournalProcessData $data, LineTurn $turn): self
     {
         $process = new self();
 
@@ -535,13 +561,17 @@ final class Process extends RootModel implements
 
         $process->source = ProcessSource::Journal;
 
-        $process->putInLine();
+        $process->putInLine($turn);
         $process->setActor($actor);
         $process->assignNumber();
 
         $process->save();
 
         $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, isOfNative: false));
+
+        if ($turn->is(LineTurn::Person)) {
+            $process->moveUpNextInLine();
+        }
 
         return $process;
     }
@@ -610,6 +640,31 @@ final class Process extends RootModel implements
         $this->status = ProcessStatus::Running;
 
         $this->save();
+    }
+
+    /**
+     * Takes the process whose container is replaced out of its run, until it is started again in the new one with the
+     * same number.
+     */
+    public function awaitNewContainer(): void
+    {
+        $this->assertPending();
+
+        $this->status = ProcessStatus::Queued;
+        $this->replaced_at = now();
+
+        $this->clearAll(
+            $this->started_at,
+            $this->counted_from,
+            $this->waiting_since,
+            $this->asked_at,
+            $this->without_reply_since,
+            $this->output,
+        );
+
+        $this->save();
+
+        $this->raise(new ProcessWaitChanged($this->id, $this->actor_id));
     }
 
     /**
@@ -705,7 +760,7 @@ final class Process extends RootModel implements
     {
         $this->assertPending();
 
-        $this->files_fixed_at = now()->toIso8601String();
+        $this->files_fixed_at = now();
 
         $this->save();
     }
@@ -832,6 +887,22 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Records that the process works while its output stands still, and raises the event once for it.
+     */
+    public function recordSilence(): void
+    {
+        if (! $this->isRunning() || $this->wasSilent()) {
+            return;
+        }
+
+        $this->silent_at = now();
+
+        $this->save();
+
+        $this->raiseSilence();
+    }
+
+    /**
      * Requests the end of the command; it runs, and keeps its place, until its end is known or its stop failed.
      */
     public function requestStop(): void
@@ -913,6 +984,14 @@ final class Process extends RootModel implements
     public function isRunning(): bool
     {
         return $this->status->is(ProcessStatus::Running);
+    }
+
+    /**
+     * Whether the process was noted to work while its output stood still.
+     */
+    public function wasSilent(): bool
+    {
+        return $this->silent_at->isDefined();
     }
 
     /**
@@ -1561,6 +1640,21 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Raises the event of a silent process.
+     */
+    private function raiseSilence(): void
+    {
+        $this->raise(new ProcessRanSilently(
+            $this->id,
+            $this->actor_id,
+            $this->subject(),
+            $this->shownName(),
+            $this->command,
+            $this->number,
+        ));
+    }
+
+    /**
      * The description the agent gave its shell command, in the request the process came from.
      *
      * @return Option<string>
@@ -1613,7 +1707,7 @@ final class Process extends RootModel implements
     /**
      * Puts the new process last in the line, with its own id in place of a tool call.
      */
-    private function putInLine(): void
+    private function putInLine(LineTurn $turn = LineTurn::Agents): void
     {
         $this->id = $this->newUniqueId();
         $this->tool_call_id = $this->id;
@@ -1622,6 +1716,10 @@ final class Process extends RootModel implements
         $queue = new SequenceNumber('queue_order', isAutomatic: false);
 
         $queue->assignTo($this);
+
+        if ($turn->is(LineTurn::Agents)) {
+            $this->queue_order += self::AGENTS_ORDER;
+        }
     }
 
     /**
@@ -1633,7 +1731,7 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Lets every process that waits behind this one report that it stands a place further, as this one left the line.
+     * Lets every process that waits behind this one report its new place, as this one left the line or joined ahead.
      */
     private function moveUpNextInLine(): void
     {
@@ -1715,7 +1813,7 @@ final class Process extends RootModel implements
         $this->place = new Some($place->key);
         $this->place_line = new Some($place->line);
         $this->execution_host = new Some($place->machineId);
-        $this->files_wanted_at = now()->toIso8601String();
+        $this->files_wanted_at = now();
         $this->is_external = false;
     }
 
@@ -2361,6 +2459,17 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Limits the processes to those that wait for the new container of their agent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaitingContainer(Builder $query): void
+    {
+        $query->where('status', ProcessStatus::Queued)->whereNotNull('replaced_at');
+    }
+
+    /**
      * Limits the processes to those waiting for a running slot.
      *
      * @param  Builder<self>  $query
@@ -2368,7 +2477,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function queuedInBackground(Builder $query): void
     {
-        $query->where('status', ProcessStatus::Queued);
+        $query->where('status', ProcessStatus::Queued)->whereNull('replaced_at');
     }
 
     /**
@@ -2430,6 +2539,20 @@ final class Process extends RootModel implements
     {
         $query->queuedInBackground()->where('place', $key)->where('execution_host', $machineId)
             ->whereNotNull('files_fixed_at');
+    }
+
+    /**
+     * Limits the processes to the earlier runs of the command by the same actor, the newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $repeatKey
+     * @param  Process  $process
+     */
+    #[Scope]
+    protected function earlierRunsOf(Builder $query, string $repeatKey, self $process): void
+    {
+        $query->where('repeat_key', $repeatKey)->where('actor_id', $process->actor_id)
+            ->where('id', '<', $process->id)->latest('id');
     }
 
     /**

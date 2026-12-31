@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import EmptyState from "@components/feedback/EmptyState.vue";
 import LoadingText from "@components/feedback/LoadingText.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import { translate } from "@shared/translate";
 import type { CodeAnswerData, CodeFolderData } from "@generated/types/code";
 import { folderOf, treeLines, type TreeLine } from "../../fileTree";
 import { refusalWords } from "../../refusalWords";
+import RefusalState from "../RefusalState.vue";
 import FileTreeLine from "./FileTreeLine.vue";
 
 /**
@@ -123,7 +123,7 @@ function walk(event: KeyboardEvent): void {
         <SkeletonLines class="px-3 py-2" :count="8" :label="translate('code.frontend.files.label')" />
     </template>
     <template v-else-if="rootRefusal !== null">
-        <EmptyState density="panel" v-bind="refusalWords(rootRefusal, 'folder')">
+        <RefusalState density="panel" :refusal="rootRefusal" type="folder">
             <template v-if="rootRefusal !== 'preparing'" #actions>
                 <SecondaryButton class="mt-3" @click="emit('retry', '')">
                     {{ translate("code.frontend.file.try_again") }}
@@ -134,13 +134,15 @@ function walk(event: KeyboardEvent): void {
                     </SecondaryButton>
                 </template>
             </template>
-        </EmptyState>
+        </RefusalState>
     </template>
     <template v-else>
         <div
             ref="list"
             role="tree"
             class="h-full overflow-y-auto px-1.5 pb-3"
+            scroll-region
+            scroll-stays
             :aria-label="translate('code.frontend.files.label')"
             data-file-tree
             @keydown="walk"

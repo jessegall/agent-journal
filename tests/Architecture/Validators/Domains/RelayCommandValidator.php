@@ -82,16 +82,34 @@ final readonly class RelayCommandValidator extends CodeValidator
     private static function isRelay(ClassMethod $handle): bool
     {
         $statements = $handle->stmts ?? [];
-        $commands = NodeIndex::find($statements, self::isCommandMade(...));
+        $commands = NodeIndex::findOfTypes($statements, [Node\Expr\New_::class], self::isCommandMade(...));
         $inside = [];
 
         foreach ($commands as $command) {
-            foreach (NodeIndex::find([$command], self::isWork(...)) as $node) {
+            foreach (NodeIndex::findOfTypes(
+                [$command],
+                [
+                    Node\Expr\MethodCall::class,
+                    Node\Expr\StaticCall::class,
+                    Node\Expr\FuncCall::class,
+                    Node\Expr\New_::class,
+                ],
+                self::isWork(...),
+            ) as $node) {
                 $inside[spl_object_id($node)] = true;
             }
         }
 
-        foreach (NodeIndex::find($statements, self::isWork(...)) as $node) {
+        foreach (NodeIndex::findOfTypes(
+            $statements,
+            [
+                Node\Expr\MethodCall::class,
+                Node\Expr\StaticCall::class,
+                Node\Expr\FuncCall::class,
+                Node\Expr\New_::class,
+            ],
+            self::isWork(...),
+        ) as $node) {
             $isSending = self::isDispatch($node) || self::isCommandMade($node);
 
             if (! isset($inside[spl_object_id($node)]) && ! $isSending) {

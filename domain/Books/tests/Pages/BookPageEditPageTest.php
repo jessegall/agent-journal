@@ -29,7 +29,7 @@ final class BookPageEditPageTest extends EngineTestCase
             ->where('text.titleName', 'title')
             ->etc());
 
-        $this->post($shown->inertiaProps('text.saveHref'), [
+        $this->post($shown->inertiaProps('textAddress.saveHref'), [
             'title' => 'Free slots',
             'body' => 'It fits.',
             'textVersion' => 1,

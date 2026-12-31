@@ -77,7 +77,7 @@ provideActionScope(() => props.recordActions?.forms ?? []);
                         title-on-page="none"
                     >
                         <SaveMark :status="LATEST" />
-                        <template v-if="profile.shipped">
+                        <template v-if="profile.shipped?.isNewVersion">
                             <ShippedMark :state="profile.shipped" @view="shipped.open" />
                         </template>
                         <template v-if="record"><RecordActions :reader="record" /></template>
@@ -87,7 +87,7 @@ provideActionScope(() => props.recordActions?.forms ?? []);
                     </RecordHeader>
                 </template>
                 <fieldset :disabled="!profile.isEditable" class="min-w-0 pb-7" data-profile-page>
-                    <ProfileTop :top="profile.top" />
+                    <ProfileTop :top="profile.top" :shipped="profile.shipped" @view="shipped.open" />
                     <ProfileTabs
                         :tabs="tabs ?? []"
                         :tab="tab ?? 'all'"

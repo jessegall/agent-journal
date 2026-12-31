@@ -20,6 +20,11 @@ final readonly class HeldCounts
     public const string HOOK_ERRORS = 'hook errors';
 
     /**
+     * The programs that one hook of an agent started, which stand under the name of its event.
+     */
+    public const string PROGRAMS = 'programs';
+
+    /**
      * What one request, job or command took, by the name a line gives it, with the kinds of work it adds up.
      */
     public const array MEASURES = [
@@ -28,6 +33,7 @@ final readonly class HeldCounts
         'cache' => ['cache hits', 'cache misses', 'cache writes', 'cache clears'],
         'files' => ['files read', 'files written'],
         'sent out' => ['requests sent out', 'broadcasts'],
+        self::PROGRAMS => [self::PROGRAMS],
     ];
 
     /**

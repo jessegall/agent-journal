@@ -23,6 +23,7 @@ use Domain\Plugins\Dto\DashboardDescription;
 use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginToolDescription;
+use Domain\Plugins\Dto\PluginVersion;
 use Domain\Plugins\Dto\ProjectFolders;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckRuns;
@@ -178,6 +179,7 @@ final class ProjectPlugin extends ChildModel
     public function switchOn(PluginRelease $release, WorkingFolder $workingFolder, int $seenRevision): void
     {
         $this->assertRevision($seenRevision);
+        $this->assertNotOlder($release);
 
         $this->release_id = $release->id;
         $this->checkout_id = $workingFolder->checkoutId;
@@ -224,6 +226,7 @@ final class ProjectPlugin extends ChildModel
     {
         $this->assertRevision($data->seenRevision);
         $this->assertUsable($release);
+        $this->assertNotOlder($release);
 
         $release->assertDigest($data->reviewedDigest);
 
@@ -249,9 +252,7 @@ final class ProjectPlugin extends ChildModel
     {
         $this->assertRevision($data->seenRevision);
 
-        $previous = $this->previousRelease()->option()->getOrCall(
-            static fn (): never => throw PluginRefused::nothingToRestore(),
-        );
+        $previous = $this->assertPreviousRelease();
 
         $this->assertUsable($previous);
 
@@ -581,12 +582,11 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * The files a check of a release with the manifest reads in this project: those of the check in the folders of the
-     * project. An empty key stands for every check.
+     * The files a check reads in this project: those of the check in the folders of the project.
      */
-    public function filesToCheck(PluginManifest $manifest, string $checkKey): FilesToCheck
+    public function withinFolders(FilesToCheck $files): FilesToCheck
     {
-        return $manifest->filesToCheck($checkKey)->within($this->folders());
+        return $files->within($this->folders());
     }
 
     /**
@@ -639,6 +639,16 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * Refuses a release older than the one the project uses; only restoring goes back.
+     */
+    private function assertNotOlder(PluginRelease $release): void
+    {
+        if ($this->isOn() && PluginVersion::compareTexts($release->version, $this->release->version) < 0) {
+            throw PluginRefused::older($release->version, $this->release->version);
+        }
+    }
+
+    /**
      * Asserts that the release is another than the project's, and takes the settings the project has.
      */
     private function assertMovesTo(PluginRelease $release): void
@@ -662,6 +672,16 @@ final class ProjectPlugin extends ChildModel
         if (! $folders->areInProject()) {
             throw PluginRefused::invalidPaths();
         }
+    }
+
+    /**
+     * The release used before the last update; refused when none is kept.
+     */
+    private function assertPreviousRelease(): PluginRelease
+    {
+        return $this->previousRelease()->option()->getOrCall(
+            static fn (): never => throw PluginRefused::nothingToRestore(),
+        );
     }
 
     // ----------[ Internals ]----------

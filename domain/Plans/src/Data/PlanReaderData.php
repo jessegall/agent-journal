@@ -40,17 +40,17 @@ final class PlanReaderData extends RecordReaderData
      */
     private static function withYes(RecordReaderData $reader, PlanYesData $yes): RecordReaderData
     {
-        $reader = $reader->withTimeField($yes->label, CarbonImmutable::parse($yes->approvedAt));
+        $updated = $reader->withTimeField($yes->label, CarbonImmutable::parse($yes->approvedAt));
 
         foreach ($yes->title as $title) {
-            $reader = self::withRecord($reader, $yes, $title);
+            $updated = self::withRecord($updated, $yes, $title);
         }
 
         foreach ($yes->withdrawnAt as $withdrawnAt) {
-            $reader = $reader->withTimeField($yes->takenBackLabel, CarbonImmutable::parse($withdrawnAt));
+            $updated = $updated->withTimeField($yes->takenBackLabel, CarbonImmutable::parse($withdrawnAt));
         }
 
-        return $reader;
+        return $updated;
     }
 
     /**

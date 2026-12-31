@@ -3,6 +3,7 @@ import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import ValueLine from "@components/display/ValueLine.vue";
 import HealthMark from "@components/health/HealthMark.vue";
+import SettingsBand from "@components/settings/SettingsBand.vue";
 import { messageTime, span } from "@shared/format";
 import { translate } from "@shared/translate";
 import { MEASURE_COLUMNS, HIDDEN_BESIDE_PANEL, LINE_TONES, VALUE_COLORS } from "./healthTones";
@@ -10,7 +11,8 @@ import type { HealthMeasureData } from "@/generated/types/core";
 
 /**
  * One measure of the journal's health in the list: its value beside its limit, how it went in the last hours, and since
- * when it is over or near that limit. One that belongs to the alert above it stands indented on a line from it.
+ * when it is over or near that limit, with a mark for that. One that belongs to the alert above it stands indented on a
+ * line from it.
  */
 
 // ----------[ Setup ]----------
@@ -30,6 +32,12 @@ const LIMIT_OF_NOTHING = 0.72;
 const top = computed(() => (props.measure.limitPoint || LIMIT_OF_NOTHING) * TOP_MARGIN);
 const threshold = computed(() => (props.measure.state === "near" ? props.measure.nearPoint : props.measure.limitPoint));
 const lasted = computed(() => (props.measure.since === null ? "" : span(props.measure.since, props.now)));
+
+const nameColumns = computed(() => {
+    if (props.measure.isLed) return "grid-cols-[16px_16px_minmax(0,1fr)]";
+
+    return props.measure.state === "fine" ? "grid-cols-1" : "grid-cols-[16px_minmax(0,1fr)]";
+});
 
 const until = computed(() => {
     if (props.measure.ignoredUntil === null) return null;
@@ -55,7 +63,8 @@ const lineLabel = computed(() =>
 </script>
 
 <template>
-    <Link
+    <SettingsBand
+        :as="Link"
         :href="measure.isOpen ? closeHref : measure.href"
         preserve-scroll
         preserve-state
@@ -66,8 +75,8 @@ const lineLabel = computed(() =>
         :data-state="measure.state"
     >
         <span
-            class="relative grid grid-cols-[16px_minmax(0,1fr)] items-center gap-x-2.5"
-            :class="{ 'pl-6.5': measure.isLed }"
+            class="relative grid items-center gap-x-2.5"
+            :class="nameColumns"
         >
             <template v-if="measure.isLed">
                 <span
@@ -75,9 +84,9 @@ const lineLabel = computed(() =>
                     class="absolute bottom-1/2 left-1.75 w-6.75 rounded-bl-[5px] border-b border-l border-border-3"
                     :class="isFirstLed ? 'h-4.75 max-[760px]:h-6' : 'h-9.5 max-[760px]:h-12'"
                 />
-                <span />
+                <span class="col-span-2" />
             </template>
-            <template v-else>
+            <template v-else-if="measure.state !== 'fine'">
                 <HealthMark :state="measure.state" />
             </template>
             <span class="min-w-0">
@@ -111,5 +120,5 @@ const lineLabel = computed(() =>
         <span class="truncate text-small text-text-3 tabular-nums max-[760px]:hidden" data-health-since>
             {{ since }}
         </span>
-    </Link>
+    </SettingsBand>
 </template>

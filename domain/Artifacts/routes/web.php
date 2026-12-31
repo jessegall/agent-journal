@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\AnswerOwnPageOnly;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
@@ -14,17 +15,16 @@ use Domain\Artifacts\Http\Controllers\CheckDesignSystemController;
 use Domain\Artifacts\Http\Controllers\CreateDesignSystemController;
 use Domain\Artifacts\Http\Controllers\DownloadArtifactController;
 use Domain\Artifacts\Http\Controllers\EndLinkController;
+use Domain\Artifacts\Http\Controllers\FollowPlayLinkController;
 use Domain\Artifacts\Http\Controllers\IssueLinkController;
-use Domain\Artifacts\Http\Controllers\OpenPlayScreenController;
 use Domain\Artifacts\Http\Controllers\OpenPlayPageController;
+use Domain\Artifacts\Http\Controllers\OpenPlayScreenController;
+use Domain\Artifacts\Http\Controllers\OpenShareController;
 use Domain\Artifacts\Http\Controllers\PrepareReleaseController;
 use Domain\Artifacts\Http\Controllers\ProbePlayWallController;
-use Domain\Artifacts\Http\Controllers\RelabelReleaseController;
-use Domain\Artifacts\Http\Controllers\ShowReleaseFileController;
-use Domain\Artifacts\Http\Controllers\ShowReleaseScreenController;
+use Domain\Artifacts\Http\Controllers\ShowLinkController;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
 use Domain\Artifacts\Http\Controllers\TurnOnLinksController;
-use Domain\Artifacts\Http\Middleware\AnswerOwnPageOnly;
 use Domain\Artifacts\Http\Play\PlayWall;
 use Domain\Artifacts\Http\ScreenWall;
 use Illuminate\Support\Facades\Route;
@@ -38,12 +38,6 @@ Route::withoutMiddleware([
     LoadChildPage::class,
     LimitActionResponse::class,
 ])->group(static function (): void {
-    Route::get('/artifact-screens/releases/{release}/{position}', ShowReleaseScreenController::class)
-        ->whereNumber('position')
-        ->defaults(WalledRoute::DEFAULT, ScreenWall::class)
-        ->defaults(SensitiveRoute::DEFAULT, true)
-        ->name('artifacts.releases.screen');
-
     Route::get('/artifact-screens/{screen?}', ShowStillScreenController::class)
         ->where('screen', '.*')
         ->defaults(WalledRoute::DEFAULT, ScreenWall::class)
@@ -74,35 +68,43 @@ Route::get('/artifacts/{artifact}/versions/{version}/download', DownloadArtifact
     ->whereNumber('version')
     ->name('artifacts.download');
 
+Route::get('/artifacts/{artifact}/versions/{version}/share', OpenShareController::class)
+    ->whereNumber('version')
+    ->name('artifacts.share');
+
 // Sharing by a link. End is not marked sensitive, so it waits through an update in place of being refused.
-Route::middleware(AnswerOwnPageOnly::class)->withoutMiddleware(ServedRequestRecorder::class)->group(static function (): void {
-    Route::post('/artifacts/{artifact}/releases', PrepareReleaseController::class)
-        ->defaults(SensitiveRoute::DEFAULT, true)
-        ->name('artifacts.releases.create');
+Route::middleware(AnswerOwnPageOnly::class)
+    ->withoutMiddleware(ServedRequestRecorder::class)
+    ->group(static function (): void {
+        Route::post('/artifacts/{artifact}/releases', PrepareReleaseController::class)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('artifacts.releases.create');
 
-    Route::post('/artifacts/{artifact}/releases/{release}/labels', RelabelReleaseController::class)
-        ->defaults(SensitiveRoute::DEFAULT, true)
-        ->name('artifacts.releases.labels');
+        Route::post('/artifacts/{artifact}/play', AskToPlayController::class)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('artifacts.play.ask');
 
-    Route::get('/artifacts/{artifact}/releases/{release}/screens/{position}/file', ShowReleaseFileController::class)
-        ->whereNumber('position')
-        ->defaults(SensitiveRoute::DEFAULT, true)
-        ->name('artifacts.releases.file');
+        Route::post('/artifacts/{artifact}/play/follow', FollowPlayLinkController::class)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('artifacts.play.follow');
 
-    Route::post('/artifacts/{artifact}/play', AskToPlayController::class)
-        ->defaults(SensitiveRoute::DEFAULT, true)
-        ->name('artifacts.play.ask');
+        Route::post('/artifacts/{artifact}/links', IssueLinkController::class)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('artifacts.links.issue');
 
-    Route::post('/artifacts/{artifact}/links', IssueLinkController::class)
-        ->defaults(SensitiveRoute::DEFAULT, true)
-        ->name('artifacts.links.issue');
+        Route::post('/artifacts/{artifact}/links/turn-on', TurnOnLinksController::class)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('artifacts.links.turn_on');
 
-    Route::post('/artifacts/{artifact}/links/turn-on', TurnOnLinksController::class)
-        ->defaults(SensitiveRoute::DEFAULT, true)
-        ->name('artifacts.links.turn_on');
+        Route::post('/artifacts/{artifact}/links/end', EndLinkController::class)->name('artifacts.links.end');
 
-    Route::post('/artifacts/{artifact}/links/end', EndLinkController::class)->name('artifacts.links.end');
-});
+        Route::post('/artifacts/{artifact}/links/show', ShowLinkController::class)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('artifacts.links.show');
+    });
 
-Route::post('/artifacts/design-systems/check', CheckDesignSystemController::class)->name('artifacts.design_systems.check');
+Route::post(
+    '/artifacts/design-systems/check',
+    CheckDesignSystemController::class,
+)->name('artifacts.design_systems.check');
 Route::post('/artifacts/design-systems', CreateDesignSystemController::class)->name('artifacts.design_systems.create');

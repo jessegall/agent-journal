@@ -485,19 +485,9 @@ final class Plugin extends RootModel
      */
     public function stageUpdate(PluginUpdate $update, StagedPackage $staged, string $digest): PluginRelease
     {
-        $source = $staged->source;
-        $manifest = $staged->package->manifest;
-        $selected = PluginVersion::read($update->version)->getOrThrow(PluginRefused::revisionMoved());
-        $version = PluginVersion::read($manifest->version)->getOrThrow(PluginRefused::revisionMoved());
+        $this->assertStagesUpdate($update, $staged);
 
-        $matches = $this->isCheckingUpdate($update->checkId) && $this->source === $source->origin()
-            && $this->key === $manifest->key && $version->compare($selected) === 0;
-
-        if (! $matches || ! $this->hasOlderReleasesThan($version)) {
-            throw PluginRefused::revisionMoved();
-        }
-
-        return $this->stage($source, $manifest, $digest);
+        return $this->stage($staged->source, $staged->package->manifest, $digest);
     }
 
     /**
@@ -565,6 +555,26 @@ final class Plugin extends RootModel
     public function asResource(): PluginResource
     {
         return PluginResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a staged release that is not the newer one the running update check found for this plugin.
+     */
+    private function assertStagesUpdate(PluginUpdate $update, StagedPackage $staged): void
+    {
+        $source = $staged->source;
+        $manifest = $staged->package->manifest;
+        $selected = PluginVersion::read($update->version)->getOrThrow(PluginRefused::revisionMoved());
+        $version = PluginVersion::read($manifest->version)->getOrThrow(PluginRefused::revisionMoved());
+
+        $matches = $this->isCheckingUpdate($update->checkId) && $this->source === $source->origin()
+            && $this->key === $manifest->key && $version->compare($selected) === 0;
+
+        if (! $matches || ! $this->hasOlderReleasesThan($version)) {
+            throw PluginRefused::revisionMoved();
+        }
     }
 
     // ----------[ Internals ]----------

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\TestExtension\Support;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Data\StartedChatData;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\ProjectCheckoutFilters;
 use Domain\Projects\ProjectsDomain;
@@ -20,7 +23,34 @@ use Domain\Projects\ProjectsDomain;
 #[RequiresOptionalDomain(ProjectsDomain::class)]
 final readonly class ProjectWork
 {
-    public function __construct(private ChatApi $chats, private ProjectsApi $projects) {}
+    public function __construct(
+        private ChatApi $chats,
+        private ProjectsApi $projects,
+        private CurrentActor $current,
+    ) {}
+
+    /**
+     * Gives an agent that already works a separate copy of the project, and its chat the project.
+     */
+    public function addProject(string $agentActorId, string $projectId, string $inboxId): ProjectCheckoutContract
+    {
+        $this->projects->giveToChat($projectId, $inboxId);
+
+        $chat = new Some($inboxId);
+
+        return $this->current->actingAs(
+            $agentActorId,
+            fn (): ProjectCheckoutContract => $this->projects->createCheckout($projectId, FolderMode::Worktree, $chat),
+        );
+    }
+
+    /**
+     * Creates a project with a new repository that the journal keeps.
+     */
+    public function startRepository(string $name): ProjectContract
+    {
+        return $this->projects->startRepository($name);
+    }
 
     /**
      * Starts a chat in a separate copy of the project.

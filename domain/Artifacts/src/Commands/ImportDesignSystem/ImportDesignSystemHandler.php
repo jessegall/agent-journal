@@ -11,6 +11,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Data\NextVersionData;
+use Domain\Artifacts\Data\VersionInteractionsData;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Jobs\DockNewArtifact;
 use Domain\Artifacts\Jobs\MakeStillScreens;
@@ -60,6 +61,9 @@ final readonly class ImportDesignSystemHandler extends CommandHandler
         if ($version->addScreens($command->screens, $this->rules->number())) {
             yield new MakeStillScreens($version->actor_id);
         }
+
+        // A design system is not played.
+        $version->noteInteractions(VersionInteractionsData::from(['isInteractive' => false]));
 
         if ($command->isDefault) {
             $this->choosing->choose(ArtifactSystemChoice::JOURNAL, $actor, new Some($artifact->id));

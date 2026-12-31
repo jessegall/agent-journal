@@ -60,6 +60,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> overlappingStatuses(list<\Domain\Core\Agents\Enums\AgentStartStatus> $statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Core\Agents\Enums\AgentStartStatus $status)
  *
  * @mixin \Eloquent
@@ -264,17 +265,29 @@ final class AgentStart extends RootModel
      */
     private function moveTo(StartObservation $observation): void
     {
-        $before = [$this->status, $this->steps->toArray()];
+        $before = $this->seen();
 
         $this->fillFrom($observation);
 
-        if ($before == [$this->status, $this->steps->toArray()]) {
+        if ($before == $this->seen()) {
             return;
         }
 
         $this->save();
 
         $this->raise(new AgentStartMoved($this->id, $this->actor_id, $this->inbox_id));
+    }
+
+    /**
+     * How far the start is and why it failed, as one value to compare.
+     *
+     * @return array{AgentStartStatus, array<mixed>, array<mixed>}
+     */
+    private function seen(): array
+    {
+        $failure = $this->failure->map(static fn (StartFailureData $why): array => $why->toArray())->getOrElse([]);
+
+        return [$this->status, $this->steps->toArray(), $failure];
     }
 
     /**
@@ -341,6 +354,22 @@ final class AgentStart extends RootModel
     protected function inInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Limits the starts to those that run and are at the wait for a free place.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingForPlace(Builder $query): void
+    {
+        $step = [
+            'step' => StartStep::WaitForPlace->value,
+            'status' => StartStepStatus::Running->value,
+        ];
+
+        $query->where('status', AgentStartStatus::Running)->whereJsonContains('steps', [$step]);
     }
 
     /**

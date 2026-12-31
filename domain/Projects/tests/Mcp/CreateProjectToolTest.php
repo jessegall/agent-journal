@@ -55,4 +55,38 @@ final class CreateProjectToolTest extends EngineTestCase
         $this->assertSame('version-6', $project->branch->get());
         $this->assertSame(StorageOperationType::PrepareRepository, $project->allOperations()->sole()->type);
     }
+
+    public function test_a_new_repository_is_created_where_the_server_has_no_folders(): void
+    {
+        $this->actor();
+
+        $this->agentsDocker();
+
+        config(['projects.host_folders' => false]);
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        JournalServer::tool(CreateProjectTool::class, [
+            'name' => self::NAME,
+            'startsRepository' => true,
+        ])->assertHasNoErrors();
+
+        $project = Project::query()->where('name', self::NAME)->sole();
+
+        $this->assertSame(StorageOperationType::PrepareRepository, $project->allOperations()->sole()->type);
+    }
+
+    public function test_a_folder_is_refused_with_the_other_ways_where_the_server_has_no_folders(): void
+    {
+        $this->actor();
+
+        config(['projects.host_folders' => false]);
+
+        JournalServer::tool(CreateProjectTool::class, [
+            'name' => self::NAME,
+            'folder' => '/srv/projects/agent-journal',
+        ])->assertHasErrors([__('projects.refused.host_folders_for_agents')]);
+
+        $this->assertDatabaseMissing('projects', ['name' => self::NAME]);
+    }
 }

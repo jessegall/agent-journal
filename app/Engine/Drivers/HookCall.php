@@ -89,6 +89,11 @@ final readonly class HookCall
     private const string COMPACT_WINDOW = 'journal_compact_window';
 
     /**
+     * The payload key the hook relay adds with whether a person interrupted the last turn, as yes or no.
+     */
+    private const string INTERRUPTED = 'journal_interrupted';
+
+    /**
      * The payload key the hook relay adds with what the agent wrote in the answer the call belongs to.
      */
     private const string TEXTS = 'journal_texts';
@@ -552,6 +557,16 @@ final readonly class HookCall
     }
 
     /**
+     * Whether a session ended for good after a person interrupted its last turn.
+     */
+    public function endsInterrupted(): bool
+    {
+        $isInterrupted = ($this->payload[self::INTERRUPTED] ?? null) === 'yes';
+
+        return $isInterrupted && $this->isOf(HookType::SessionEnded) && ! $this->isSessionSwitch();
+    }
+
+    /**
      * Why the agent starts a panic with this call; none for any other call.
      *
      * @return Option<string>
@@ -931,6 +946,14 @@ final readonly class HookCall
         $texts = array_column(self::blocksOf($response), 'text');
 
         return Option::fromValue(implode($texts));
+    }
+
+    /**
+     * Whether the call reports the start or the end of a compaction.
+     */
+    public function isOfCompaction(): bool
+    {
+        return $this->isOf(HookType::CompactionStarted) || $this->isOf(HookType::CompactionFinished);
     }
 
     /**

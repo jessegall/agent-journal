@@ -9,6 +9,8 @@ DOOR=${JOURNAL_DOCKER_DOOR:-/run/journal-docker/docker.sock}
 PROJECT_DOCKER=${PROJECT_DOCKER:-/run/project-docker/docker.sock}
 # The seconds the Docker of a project may take to start.
 START_SECONDS=${JOURNAL_DOCKER_START_SECONDS:-120}
+# The seconds after a refusal in which the next connections get the same answer at once.
+QUIET_SECONDS=${JOURNAL_DOCKER_QUIET_SECONDS:-60}
 # The seconds one side of a connection may go on after the other is done, such as a container that prints on.
 IDLE_SECONDS=3600
 
@@ -35,13 +37,32 @@ open_door() {
 }
 
 connect() {
-    local answer
+    local answer later
     if ! is_open; then
+        refused_lately && return 0
         answer=$(ask_journal)
-        wait_until_open || { refuse "$answer"; return 0; }
+        wait_until_open || {
+            # The journal knows more now than when the start was asked for.
+            later=$(ask_journal)
+            remember "${later:-$answer}"
+            refuse "${later:-$answer}"
+            return 0
+        }
     fi
     lead_to_docker
     exec socat -t "$IDLE_SECONDS" - "UNIX-CONNECT:$PROJECT_DOCKER"
+}
+
+remember() {
+    printf '%s\n%s\n' "$(($(date +%s) + QUIET_SECONDS))" "$1" > "$DOOR.refused"
+}
+
+# Refuses at once with the answer of a refusal that is not long ago, and fails when there is none.
+refused_lately() {
+    local latest words
+    { read -r latest && read -r words; } 2> /dev/null < "$DOOR.refused" || return 1
+    [ "$(date +%s)" -lt "$latest" ] || return 1
+    refuse "$words"
 }
 
 # Puts the socket of the Docker itself in the place of the door. The connections the door took go on.

@@ -15,8 +15,8 @@ export type PanelPlace = {
 /** Where every panel of the editor stands. */
 export type EditorLayout = Record<PlaceName, PanelPlace>;
 
-/** A panel of the editor, and the place it starts in. */
-export type PanelStart = { key: string; place: PlaceName };
+/** A panel of the editor, the place it starts in, and the narrowest window in which that place starts open. */
+export type PanelStart = { key: string; place: PlaceName; foldedBelow?: number };
 
 /** The least size of a place and of the code beside it. */
 export const LEAST_SIZE = 140;
@@ -34,12 +34,18 @@ export function firstSizeOf(place: PlaceName, windowWidth: number): number {
     return FIRST_SIZES[place][WINDOW_WIDTHS.findIndex((least) => windowWidth >= least)];
 }
 
-/** Every panel in the place it starts in. */
-export function firstLayout(starts: PanelStart[]): EditorLayout {
-    const placeOf = (place: PlaceName): PanelPlace => {
-        const panels = starts.filter((start) => start.place === place).map(({ key }) => key);
+/** Whether a panel starts folded in a window of this width. */
+function startsFolded(starts: PanelStart[], windowWidth: number): boolean {
+    return starts.some(({ foldedBelow }) => foldedBelow !== undefined && windowWidth < foldedBelow);
+}
 
-        return { size: null, panels, front: panels[0] ?? null, isFolded: false };
+/** Every panel in the place it starts in. */
+export function firstLayout(starts: PanelStart[], windowWidth = Number.POSITIVE_INFINITY): EditorLayout {
+    const placeOf = (place: PlaceName): PanelPlace => {
+        const here = starts.filter((start) => start.place === place);
+        const panels = here.map(({ key }) => key);
+
+        return { size: null, panels, front: panels[0] ?? null, isFolded: startsFolded(here, windowWidth) };
     };
 
     return { left: placeOf("left"), right: placeOf("right"), bottom: placeOf("bottom") };
@@ -94,20 +100,25 @@ export function withPanelMoved(layout: EditorLayout, panel: string, to: PlaceNam
 
 /**
  * The layout as it was kept, for the panels there are now: one that is gone is left out and a new one stands where it
- * starts. None for anything that is no layout.
+ * starts, in front there. None for anything that is no layout.
  */
-export function layoutFrom(kept: unknown, starts: PanelStart[]): EditorLayout | null {
+export function layoutFrom(
+    kept: unknown,
+    starts: PanelStart[],
+    windowWidth = Number.POSITIVE_INFINITY,
+): EditorLayout | null {
     if (!isLayout(kept)) return null;
 
     const known = new Set(starts.map(({ key }) => key));
     const missing = starts.filter(({ key }) => placeOfPanel(kept, key) === undefined);
 
     const placeOf = (place: PlaceName): PanelPlace => {
-        const added = missing.filter((start) => start.place === place).map(({ key }) => key);
-        const panels = [...kept[place].panels.filter((key) => known.has(key)), ...added];
-        const front = panels.find((key) => key === kept[place].front) ?? panels[0] ?? null;
+        const added = missing.filter((start) => start.place === place);
+        const panels = [...kept[place].panels.filter((key) => known.has(key)), ...added.map(({ key }) => key)];
+        const front = added[0]?.key ?? panels.find((key) => key === kept[place].front) ?? panels[0] ?? null;
+        const isFolded = added.length > 0 ? startsFolded(added, windowWidth) : kept[place].isFolded;
 
-        return { ...kept[place], panels, front };
+        return { ...kept[place], panels, front, isFolded };
     };
 
     return { left: placeOf("left"), right: placeOf("right"), bottom: placeOf("bottom") };

@@ -5,10 +5,15 @@
 # system that does not tell it. A Mac says itself when it is short, but warns while half of its memory is free, so a
 # warning counts only below 30 percent. Linux is short when a twelfth or less can still be used.
 machine_memory() {
-    local total level free
-    if total=$(sysctl -n hw.memsize 2> /dev/null) && [ -n "$total" ]; then
-        level=$(sysctl -n kern.memorystatus_vm_pressure_level 2> /dev/null) || level=1
-        free=$(sysctl -n kern.memorystatus_level 2> /dev/null) || free=0
+    local total='' level='' free=''
+    {
+        read -r total && read -r free && read -r level || :
+    } << MEMORY
+$(sysctl -n hw.memsize kern.memorystatus_level kern.memorystatus_vm_pressure_level 2> /dev/null)
+MEMORY
+    if [ -n "$total" ]; then
+        free=${free:-0}
+        level=${level:-1}
         if [ "${1:-}" = values ]; then
             printf '%s %s\n' "$total" "$((total * free / 100))"
             return 0

@@ -125,13 +125,22 @@ final readonly class LineWaits
      */
     public function reasonFor(LinePlace $place): Option
     {
+        return $this->holdingUp($place)->map(static fn (LineWait $wait): string => $wait->reason());
+    }
+
+    /**
+     * The wait that holds the process in the line, also when it is that of one before it; none for one that left.
+     *
+     * @param  LinePlace  $place
+     * @return Option<LineWait>
+     */
+    public function holdingUp(LinePlace $place): Option
+    {
         if ($place->status->isNot(ProcessStatus::Queued)) {
             return new None();
         }
 
-        return $this->waitBeside($place)
-            ->filter(self::concerns(?, $place))
-            ->map(static fn (LineWait $wait): string => $wait->reason());
+        return $this->waitBeside($place)->filter(self::concerns(?, $place));
     }
 
     /**

@@ -28,7 +28,7 @@ Do you want to make an extension? Start with the guide,
 | give agents a tool, which starts a subagent | `src/Mcp/Tools/StartNotesReaderTool.php`, `src/Commands/StartNotesReader` |
 | make a profile for agents | `src/Profiles/NotesProfile.php`, `src/Commands/AddNotesProfile` |
 | write a plan for an agent, on the yes of the user who asks | `src/Commands/PlanNotesReading`, `src/Commands/ExtendNotesReading` |
-| read where the tasks of an agent stand, why they wait and when they ended | `src/Commands/NoteWaitingTasks` |
+| read where the tasks of an agent stand, why and what they wait for and when they ended | `src/Commands/NoteWaitingTasks` |
 | stop an agent, for who may stop it | `src/Commands/StopNotesAgent` |
 | say no, with a reason a user can read | `src/Exceptions/NotesRefused.php` |
 | have your records wait for a user, beside those of the journal | `src/Support/WaitingNoteSource.php` |

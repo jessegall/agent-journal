@@ -124,8 +124,7 @@ final readonly class SystemColourReading
     }
 
     /**
-     * @param  string  $theme
-     * @return bool
+     * Whether the name of the theme says it is a dark one.
      */
     private function isDark(string $theme): bool
     {
@@ -133,8 +132,7 @@ final readonly class SystemColourReading
     }
 
     /**
-     * @param  string  $name
-     * @return string
+     * The first word of the name, in lower case.
      */
     private function startOf(string $name): string
     {
@@ -149,8 +147,10 @@ final readonly class SystemColourReading
     private function namedIn(array $colours, array $names): Option
     {
         foreach ($names as $name) {
-            if (isset($colours[$name])) {
-                return Option::fromValue($colours[$name]);
+            $colour = Option::fromValue($colours[$name] ?? null);
+
+            if ($colour->isDefined()) {
+                return $colour;
             }
         }
 

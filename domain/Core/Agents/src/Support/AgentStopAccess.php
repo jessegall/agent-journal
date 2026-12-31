@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\InboxSubject;
@@ -18,13 +19,21 @@ use Illuminate\Support\Collection;
  */
 final readonly class AgentStopAccess
 {
-    public function __construct(private AgentPolicy $policy, private JournalOwners $owners) {}
+    public function __construct(
+        private AgentPolicy $policy,
+        private JournalOwners $owners,
+        private UserActorType $users,
+    ) {}
 
     /**
-     * Whether the actor may stop the run: it takes part in the run's chat, or may change the agent that runs it.
+     * Whether the actor may stop the run: a user in the run's chat, or who may change the agent that runs it.
      */
     public function allowsRun(Actor $actor, DriverRunContract $run): bool
     {
+        if (! $this->users->includes($actor)) {
+            return $this->allowsActor($actor, $run->actorId);
+        }
+
         return InboxSubject::inboxIdOf($run->subject)
             ->map($this->policy->takesPart($actor, ?))
             ->getOrCall(fn (): bool => $this->allowsActor($actor, $run->actorId));

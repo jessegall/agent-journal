@@ -14,6 +14,7 @@ use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Policies\QuestionPolicy;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -21,7 +22,11 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class ChildQuestionAccess
 {
-    public function __construct(private AgentsApi $agents, private UserActorType $users) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private UserActorType $users,
+        private QuestionPolicy $policy,
+    ) {}
 
     /**
      * Whether the actor is an agent that may answer them.
@@ -51,10 +56,17 @@ final readonly class ChildQuestionAccess
     }
 
     /**
-     * Refuses a change by an agent to a question for a user alone, but for the one that asked withdrawing it.
+     * Refuses a change by an agent to a question for a user alone, but for the one that asked withdrawing it, and a
+     * withdrawal with a reason by anyone but that agent or a user who may change the question.
      */
     public function assertMayChange(Question $question, Actor $actor, UpdateQuestionData $data): void
     {
+        if ($data->givenReason()->isDefined()) {
+            $this->assertMayWithdraw($question, $actor);
+
+            return;
+        }
+
         if (! $question->isForUserOnly() || $this->users->includes($actor)) {
             return;
         }
@@ -65,6 +77,20 @@ final readonly class ChildQuestionAccess
 
         if ($question->actor_id !== $actor->actorId() || ! $isWithdrawal) {
             throw QuestionRefused::userOnly($question->number);
+        }
+    }
+
+    /**
+     * Refuses an actor that neither asked the question nor is a user who may change it.
+     */
+    private function assertMayWithdraw(Question $question, Actor $actor): void
+    {
+        if ($question->actor_id === $actor->actorId()) {
+            return;
+        }
+
+        if (! $this->users->includes($actor) || $this->policy->update($actor, $question) !== true) {
+            throw QuestionRefused::notYours($question->number);
         }
     }
 }

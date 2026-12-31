@@ -25,11 +25,15 @@ final class ArtifactShareData extends JournalData
      * @param  Option<string>  $restriction  who can set one up, for someone who cannot
      * @param  Option<string>  $setUpHref  where one is set up; none for someone who cannot
      * @param  int  $newest  the number of the newest version; 0 without one
-     * @param  Option<ArtifactReviewData>  $review  where sharing of that version stands; none without one
+     * @param  Option<ArtifactSharingData>  $sharing  where the link stands; none without a version
+     * @param  Option<ArtifactShareActionsData>  $actions  what can be done for that version; none without one
+     * @param  Option<ReleaseReviewData>  $copy  the copy of that version being made or ready; none while there is none
      * @param  list<string>  $followed  the events after which the dialog reads it again
      * @param  int  $drawn  how many screens of that version are drawn and ready to go out
      * @param  int  $total  how many screens that version has
      * @param  Option<string>  $goesOut  how much a link to that version sends out; none without one
+     * @param  list<string>  $screenNames  the captions of the screens a link sends out
+     * @param  list<string>  $fileNames  the files of that version
      */
     public function __construct(
         public readonly Option $address,
@@ -38,12 +42,18 @@ final class ArtifactShareData extends JournalData
         public readonly Option $restriction,
         public readonly Option $setUpHref = new None(),
         public readonly int $newest = 0,
-        #[WithCastAndTransformer(OptionCast::class, ArtifactReviewData::class)]
-        public readonly Option $review = new None(),
+        #[WithCastAndTransformer(OptionCast::class, ArtifactSharingData::class)]
+        public readonly Option $sharing = new None(),
+        #[WithCastAndTransformer(OptionCast::class, ArtifactShareActionsData::class)]
+        public readonly Option $actions = new None(),
+        #[WithCastAndTransformer(OptionCast::class, ReleaseReviewData::class)]
+        public readonly Option $copy = new None(),
         public readonly array $followed = [],
         public readonly int $drawn = 0,
         public readonly int $total = 0,
         public readonly Option $goesOut = new None(),
+        public readonly array $screenNames = [],
+        public readonly array $fileNames = [],
     ) {}
 
     /**
@@ -57,14 +67,22 @@ final class ArtifactShareData extends JournalData
     /**
      * The same with where sharing stands, and the events that change it.
      *
-     * @param  ArtifactReviewData  $review
+     * @param  ArtifactSharingData  $sharing
+     * @param  ArtifactShareActionsData  $actions
+     * @param  Option<ReleaseReviewData>  $copy
      * @param  list<string>  $followed
      * @return self
      */
-    public function withSharing(ArtifactReviewData $review, array $followed): self
-    {
+    public function withSharing(
+        ArtifactSharingData $sharing,
+        ArtifactShareActionsData $actions,
+        Option $copy,
+        array $followed,
+    ): self {
         return clone ($this, [
-            'review' => new Some($review),
+            'sharing' => new Some($sharing),
+            'actions' => new Some($actions),
+            'copy' => $copy,
             'followed' => $followed,
         ]);
     }
@@ -73,15 +91,18 @@ final class ArtifactShareData extends JournalData
      * The same with how far the screens of the version are and what goes out of it.
      *
      * @param  int  $drawn
-     * @param  int  $total
+     * @param  list<string>  $screenNames
+     * @param  list<string>  $fileNames
      * @param  string  $goesOut
      * @return self
      */
-    public function withScreens(int $drawn, int $total, string $goesOut): self
+    public function withScreens(int $drawn, array $screenNames, array $fileNames, string $goesOut): self
     {
         return clone ($this, [
             'drawn' => $drawn,
-            'total' => $total,
+            'total' => count($screenNames),
+            'screenNames' => $screenNames,
+            'fileNames' => $fileNames,
             'goesOut' => new Some($goesOut),
         ]);
     }

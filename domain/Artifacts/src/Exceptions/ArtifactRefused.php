@@ -34,6 +34,30 @@ final class ArtifactRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of screenshots of an artifact the actor may not read or that is not there.
+     */
+    public static function notReadable(): self
+    {
+        return new self('artifact.not_readable', __('core.policy.unavailable'));
+    }
+
+    /**
+     * The refusal of screenshots while the screens are still being made.
+     */
+    public static function stillBeingMade(): self
+    {
+        return new self('artifact.still_being_made', __('artifacts.refused.still_being_made'));
+    }
+
+    /**
+     * The refusal of screenshots of an artifact, or a screen, that shows nothing.
+     */
+    public static function nothingToShow(): self
+    {
+        return new self('artifact.nothing_to_show', __('artifacts.refused.nothing_to_show'));
+    }
+
+    /**
      * The refusal for an agent that shares an artifact a file of a chat is in.
      */
     public static function sharedByPersonOnly(string $name): self
@@ -391,6 +415,44 @@ final class ArtifactRefused extends DomainRefusal
     public static function screenMissing(string $screen): self
     {
         return new self('artifact.screen_missing', __('artifacts.refused.screen_missing', ['screen' => $screen]));
+    }
+
+    /**
+     * The refusal for a link to a screen the index does not name, with the names there are.
+     *
+     * @param  string  $path
+     * @param  string  $screen
+     * @param  list<string>  $screens
+     * @return self
+     */
+    public static function linkToNoScreen(string $path, string $screen, array $screens): self
+    {
+        return new self('artifact.link_to_no_screen', __('artifacts.refused.link_to_no_screen', [
+            'path' => $path,
+            'screen' => $screen,
+            'screens' => implode(', ', $screens),
+        ]));
+    }
+
+    /**
+     * The refusal for a link to an artifact there is none of for the writer.
+     */
+    public static function linkToNoArtifact(string $path, string $link): self
+    {
+        return new self('artifact.link_to_no_artifact', __('artifacts.refused.link_to_no_artifact', [
+            'path' => $path,
+            'link' => $link,
+        ]));
+    }
+
+    /**
+     * The refusal for a version that links to more artifacts than it may.
+     */
+    public static function tooManyArtifactLinks(int $limit): self
+    {
+        return new self('artifact.too_many_artifact_links', __('artifacts.refused.too_many_artifact_links', [
+            'limit' => $limit,
+        ]));
     }
 
     /**

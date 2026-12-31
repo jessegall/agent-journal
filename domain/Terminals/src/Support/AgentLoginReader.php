@@ -24,7 +24,26 @@ final readonly class AgentLoginReader
         private AgentsApi $agents,
         private LoginFileWriter $logins,
         private AccountsApi $accounts,
+        private AgentLoginKey $keys,
     ) {}
+
+    /**
+     * The key with which the terminal of the run gets the login of its account; none for one that works on the user's own
+     * login.
+     *
+     * @param  string  $runId
+     * @return Option<string>
+     */
+    public function keyOf(string $runId): Option
+    {
+        $chat = TerminalChat::query()->forRun($runId)->firstOrFail();
+
+        $isOwnLogin = $this->accountOf($chat)
+            ->filter(static fn (AccountContract $account): bool => $account->isLocal)
+            ->isDefined();
+
+        return Option::when(! $isOwnLogin, fn (): string => $this->keys->of($runId));
+    }
 
     /**
      * The login of the account the child agent of the run works on; none for one that works on the user's own login. An
@@ -36,13 +55,25 @@ final readonly class AgentLoginReader
     public function loginOf(string $runId): Option
     {
         $chat = TerminalChat::query()->forRun($runId)->firstOrFail();
-        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
 
-        foreach ($this->accounts->findById($agent->accountId) as $account) {
+        foreach ($this->accountOf($chat) as $account) {
             return Option::when(! $account->isLocal, fn (): AgentLoginData => $this->loginOn($account, $chat));
         }
 
         return new Some(AgentLoginData::withoutToken(__('terminals.started_agent.account_gone')));
+    }
+
+    /**
+     * The account the agent of the chat works on; none once it is deleted.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<AccountContract>
+     */
+    private function accountOf(TerminalChat $chat): Option
+    {
+        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+
+        return $this->accounts->findById($agent->accountId);
     }
 
     /**

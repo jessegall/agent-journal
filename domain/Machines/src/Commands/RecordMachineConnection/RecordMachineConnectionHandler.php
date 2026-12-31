@@ -37,6 +37,8 @@ final readonly class RecordMachineConnectionHandler extends CommandHandler
     {
         foreach ($machine as $known) {
             if ($known->process_key_digest->isDefined()) {
+                $turned = $known->turnedAnswers($command->data);
+
                 $known->connectedThrough($command->data);
 
                 MachineLogLine::createOrRepeat(new MachineLogEntry(
@@ -46,6 +48,10 @@ final readonly class RecordMachineConnectionHandler extends CommandHandler
                     new Some($command->data->door),
                     new Some($command->data->caller),
                 ));
+
+                foreach ($turned as $type) {
+                    MachineLogLine::createOrRepeat(new MachineLogEntry($known->actor_id, $type, new Some($known->id)));
+                }
 
                 if (! $command->data->hasYes) {
                     yield new TellConnections(yesFor: new Some($known->id));

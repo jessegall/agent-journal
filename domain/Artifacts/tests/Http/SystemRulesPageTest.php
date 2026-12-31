@@ -45,10 +45,10 @@ final class SystemRulesPageTest extends EngineTestCase
 
         $this->get(route('artifacts.rules', $artifactId))->assertOk()->assertInertia(
             fn (AssertableInertia $page) => $page->component('artifacts/SystemRules')
-                ->where('rules.state', __('artifacts.system.needs_approval'))
-                ->where('rules.action.label', __('artifacts.system.use_rules'))
-                ->where('rules.action.version', 1)
-                ->where('rules.changes', null)
+                ->where('standing.state', __('artifacts.system.needs_approval'))
+                ->where('standing.action.label', __('artifacts.system.use_rules'))
+                ->where('standing.action.version', 1)
+                ->where('standing.changes', null)
                 ->where('rules.html', static fn (string $html): bool => str_contains($html, '<li>One button leads.</li>')),
         );
 
@@ -57,19 +57,19 @@ final class SystemRulesPageTest extends EngineTestCase
         $this->publishNewRules($owner, $artifactId, 1);
 
         $this->get(route('artifacts.rules', $artifactId))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('rules.action.version', 2)
-                ->where('rules.notice', __('artifacts.system.you_use', ['version' => 1]))
-                ->where('rules.asks', true)
-                ->where('rules.changes.lines.0.change', 'removed'),
+            fn (AssertableInertia $page) => $page->where('standing.action.version', 2)
+                ->where('standing.notice', __('artifacts.system.you_use', ['version' => 1]))
+                ->where('standing.asks', true)
+                ->where('standing.changes.lines.0.change', 'removed'),
         );
 
         $this->dispatch(new UseDesignSystemVersionCommand($artifactId, UseSystemVersionData::new(2)));
         $this->dispatch(new ApproveDesignSystemRulesCommand($artifactId, ApproveRulesData::new(2)));
 
         $this->get(route('artifacts.rules', $artifactId))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('rules.action', null)
-                ->where('rules.state', __('artifacts.system.follows'))
-                ->where('rules.changes', null),
+            fn (AssertableInertia $page) => $page->where('standing.action', null)
+                ->where('standing.state', __('artifacts.system.follows'))
+                ->where('standing.changes', null),
         );
     }
 
@@ -83,7 +83,7 @@ final class SystemRulesPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('artifacts.rules', $id))->assertInertia(
-            fn (AssertableInertia $page) => $page->where('rules.action', null)->where('rules.asks', false),
+            fn (AssertableInertia $page) => $page->where('standing.action', null)->where('standing.asks', false),
         );
     }
 }

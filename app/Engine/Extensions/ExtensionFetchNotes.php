@@ -99,10 +99,21 @@ final readonly class ExtensionFetchNotes
      */
     public function runOf(string $actorId, Option $asked = new None()): Option
     {
-        return $asked->map(fn (string $id): FetchRun => new FetchRun(
-            self::containerNameOf($actorId, $id),
-            fn (): bool => ! $this->isStopped($actorId, $asked),
-        ));
+        foreach ($asked as $id) {
+            return new Some($this->runFor($actorId, $id));
+        }
+
+        return new None();
+    }
+
+    /**
+     * The containers and stop check for one requested look.
+     */
+    private function runFor(string $actorId, string $asked): FetchRun
+    {
+        $containerName = self::containerNameOf($actorId, $asked);
+
+        return new FetchRun($containerName, fn (): bool => ! $this->isStopped($actorId, new Some($asked)));
     }
 
     /**

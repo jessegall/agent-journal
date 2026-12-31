@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
-import CodeLines from "@components/code/CodeLines.vue";
 import type { CodePlace } from "@components/code/codePlace";
-import EmptyState from "@components/feedback/EmptyState.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
-import { translate } from "@shared/translate";
-import type { CodeAnswerData } from "@generated/types/code";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import type { CodeAnswerData, CodeChatData, CodeWordsData } from "@generated/types/code";
+import type { TextWordsOfferData } from "@generated/types/core";
 import { nameOf } from "../../fileTree";
-import { refusalWords } from "../../refusalWords";
+import FileCode from "./FileCode.vue";
+import FileRefusal from "./FileRefusal.vue";
 
 /**
- * The file in front: its code, its picture, or why it does not show.
+ * The file in front: its code, its picture, or why it does not show. Lines chosen in the code are quoted, made a task,
+ * commented on or asked about.
  */
 
 // ----------[ Setup ]----------
@@ -19,6 +19,14 @@ import { refusalWords } from "../../refusalWords";
 const props = defineProps<{
     path: string;
     answer?: CodeAnswerData;
+    address: string;
+    focusLine: number | null;
+    offers: TextWordsOfferData[];
+    comments: CodeWordsData[];
+    chat: CodeChatData | null;
+    sendHref: string | null;
+    withChat: (work: (chat: CodeChatData) => void) => void;
+    say: (words: string, asks: boolean) => void;
 }>();
 
 const emit = defineEmits<{
@@ -35,38 +43,47 @@ const refusal = computed(() => props.answer?.refusal ?? null);
 const picture = computed(() =>
     file.value?.type === "picture" ? `data:${file.value.media};base64,${file.value.content}` : null,
 );
+
+const shown = computed(() => {
+    if (props.answer === undefined) return "reading";
+    if (refusal.value !== null) return "refused";
+
+    return picture.value === null ? "code" : "picture";
+});
 </script>
 
 <template>
     <div class="h-full min-h-0" :data-open-file="path">
-        <template v-if="answer === undefined">
-            <SkeletonLines class="px-12 py-4" :count="12" :label="name" />
-        </template>
-        <template v-else-if="refusal !== null">
-            <div class="flex h-full items-center justify-center">
-                <EmptyState v-bind="refusalWords(refusal, 'file')">
-                    <template v-if="!['preparing', 'private', 'link'].includes(refusal)" #actions>
-                        <SecondaryButton class="mt-3" @click="emit('retry')">
-                            {{ translate("code.frontend.file.try_again") }}
-                        </SecondaryButton>
-                    </template>
-                </EmptyState>
-            </div>
-        </template>
-        <template v-else-if="picture !== null">
-            <div class="flex h-full items-center justify-center overflow-auto p-6">
-                <img :src="picture" :alt="name" class="max-h-full max-w-full object-contain" />
-            </div>
-        </template>
-        <template v-else>
-            <CodeLines
-                class="h-full"
-                :code="file?.text ?? ''"
-                :file-name="name"
-                :label="path"
-                is-whole
-                @place="(place) => emit('place', place)"
-            />
-        </template>
+        <SwitchCase :value="shown">
+            <template #reading>
+                <SkeletonLines class="px-12 py-4" :count="12" :label="name" />
+            </template>
+            <template #refused>
+                <div class="flex h-full items-center justify-center">
+                    <FileRefusal :refusal="refusal!" @retry="emit('retry')" />
+                </div>
+            </template>
+            <template #picture>
+                <div class="flex h-full items-center justify-center overflow-auto p-6" scroll-region>
+                    <img :src="picture!" :alt="name" class="max-h-full max-w-full object-contain" />
+                </div>
+            </template>
+            <template #code>
+                <FileCode
+                    :path="path"
+                    :name="name"
+                    :text="file?.text ?? ''"
+                    :address="address"
+                    :focus-line="focusLine"
+                    :offers="offers"
+                    :comments="comments"
+                    :chat="chat"
+                    :send-href="sendHref"
+                    :with-chat="(work) => withChat(work)"
+                    :say="(words, asks) => say(words, asks)"
+                    @place="(place) => emit('place', place)"
+                />
+            </template>
+        </SwitchCase>
     </div>
 </template>

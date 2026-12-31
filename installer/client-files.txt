@@ -39,6 +39,7 @@ journal-hook.sh	app/Drivers/resources/journal-hook.sh
 launcher.sh	domain/Terminals/resources/terminal/launcher.sh
 lib/agent-folders.sh	domain/Projects/resources/terminal/lib/agent-folders.sh
 lib/agent-guides.sh	domain/Projects/resources/checkout/lib/agent-guides.sh
+lib/answer-headers.sh	domain/Terminals/resources/terminal/lib/answer-headers.sh
 lib/branch-bundle.sh	domain/Projects/resources/file-transfer/lib/branch-bundle.sh
 lib/bundle-parts.sh	domain/Projects/resources/terminal/lib/bundle-parts.sh
 lib/bundle-work.sh	domain/Projects/resources/terminal/lib/bundle-work.sh
@@ -108,6 +109,7 @@ lib/share-sessions.sh	resources/terminal/lib/share-sessions.sh
 lib/show-help.sh	domain/Terminals/resources/terminal/lib/show-help.sh
 lib/sign-ins/codex.sh	resources/terminal-drivers/codex/lib/sign-ins/codex.sh
 lib/signed-request.sh	resources/terminal/lib/signed-request.sh
+lib/start-again.sh	domain/Terminals/resources/terminal/lib/start-again.sh
 lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
 lib/start-screens.sh	domain/Terminals/resources/terminal/lib/start-screens.sh
 lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
@@ -158,6 +160,7 @@ run-newest.sh	domain/Terminals/resources/terminal/run-newest.sh
 run-process.sh	domain/Terminals/resources/terminal/run-process.sh
 run-provider.sh	domain/Terminals/resources/terminal/run-provider.sh
 run-subagents.sh	domain/Terminals/resources/terminal/run-subagents.sh
+run-with-login.sh	domain/Terminals/resources/terminal/run-with-login.sh
 run-with-waiter.sh	resources/terminal-drivers/codex/run-with-waiter.sh
 screen-address.jq	domain/Terminals/resources/terminal/screen-address.jq
 screen-check.jq	resources/terminal/screen-check.jq

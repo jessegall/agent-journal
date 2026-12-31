@@ -37,6 +37,7 @@ final readonly class ProcessObservation
      * @param  Option<ProcessLane>  $lane  where it runs or waits; none for one that ended
      * @param  Option<ProcessMemory>  $memory  the most it held, or what it needs while it waits; none when nobody knows
      * @param  Option<bool>  $waitSignal  whether its output says it waits for something elsewhere; none when it says nothing
+     * @param  Option<LineWait>  $lineWait  what holds its line up; none while nothing does
      */
     public function __construct(
         public ProcessResource $process,
@@ -51,6 +52,7 @@ final readonly class ProcessObservation
         public Option $lane = new None(),
         public Option $memory = new None(),
         public Option $waitSignal = new None(),
+        public Option $lineWait = new None(),
     ) {}
 
     /**
@@ -184,6 +186,26 @@ final readonly class ProcessObservation
         $place = Number::ordinal($this->queuePosition, app()->getLocale());
 
         return __('core.engine.shell.process_observation.queued', ['place' => $place]);
+    }
+
+    /**
+     * The queued status as a row shows it, with what the process waits for.
+     */
+    public function rowLabel(): string
+    {
+        return $this->lineWait->map($this->waitingLabel(...))->getOrCall($this->queuedLabel(...));
+    }
+
+    /**
+     * What the process is short of when the wait is its own, else its place with what the line waits for.
+     */
+    private function waitingLabel(LineWait $wait): string
+    {
+        if ($wait->processId === $this->process->id) {
+            return $wait->words();
+        }
+
+        return $this->queuedLabel().' · '.lcfirst($wait->causeWords());
     }
 
     /**

@@ -61,7 +61,12 @@ final readonly class BuildTargetResolver
         ]);
 
         $others = Arr::except($this->keptTargets($providerKey), $image->digest);
-        $kept = [...$others, $image->digest => $target->toArray()];
+
+        $kept = [
+            ...$others,
+            $image->digest => $target->toArray(),
+        ];
+
         $latest = array_slice($kept, -self::KEPT_LIMIT, preserve_keys: true);
 
         $this->cache->forever(self::cacheKeyOf($providerKey), $latest);
@@ -124,6 +129,7 @@ final readonly class BuildTargetResolver
     /**
      * The targets kept of the driver's observations, the latest last.
      *
+     * @param  string  $providerKey
      * @return array<string, array<string, string>> each target by the digest of its provider image
      */
     private function keptTargets(string $providerKey): array

@@ -105,6 +105,33 @@ final class TimetableTest extends EngineTestCase
                 '2027-03-27T22:00Z',
                 ['2027-03-28T01:00+01:00', '2027-03-28T04:00+02:00', '2027-03-28T06:00+02:00'],
             ],
+            'minutes run on over midnight' => [
+                '2027-02-01T23:10',
+                [
+                    'type' => RepeatType::Minutes,
+                    'minutes' => 20,
+                ],
+                '2027-02-01T22:15Z',
+                ['2027-02-01T23:30+01:00', '2027-02-01T23:50+01:00', '2027-02-02T00:10+01:00'],
+            ],
+            'minutes run on as summer time starts' => [
+                '2027-03-28T01:30',
+                [
+                    'type' => RepeatType::Minutes,
+                    'minutes' => 20,
+                ],
+                '2027-03-28T00:35Z',
+                ['2027-03-28T01:50+01:00', '2027-03-28T03:10+02:00', '2027-03-28T03:30+02:00'],
+            ],
+            'minutes run on as summer time ends' => [
+                '2027-10-31T02:30',
+                [
+                    'type' => RepeatType::Minutes,
+                    'minutes' => 20,
+                ],
+                '2027-10-31T00:35Z',
+                ['2027-10-31T02:50+02:00', '2027-10-31T02:10+01:00', '2027-10-31T02:30+01:00'],
+            ],
             'until its last day, that day included' => [
                 '2027-02-01T09:00',
                 [

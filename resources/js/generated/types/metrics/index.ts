@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type MetricActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -27,8 +27,6 @@ readonly selection: MetricSelection,
 export type MetricData = {
 readonly id: string,
 readonly name: string,
-readonly line: string,
-readonly chart: string | null,
 readonly delete: PageActionData,
 };
 export type MetricLabels = {
@@ -53,7 +51,9 @@ readonly image: string | null,
 readonly driverMark: DriverMarkData | null,
 readonly detail: string | null,
 readonly tag: string | null,
+readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
+readonly facts: ListFactsData | null,
 };
 export type MetricNumberData = {
 readonly id: string,
@@ -124,6 +124,8 @@ readonly until: undefined | null,
 };
 export type MetricShowPage = {
 metric: MetricData,
+line: string,
+chart: string | null,
 numbers: MetricNumbersData,
 title: string,
 results: ListResultsData,

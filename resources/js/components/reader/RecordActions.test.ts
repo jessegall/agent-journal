@@ -51,4 +51,16 @@ describe("RecordActions", () => {
         expect(view.findAll("[data-page-action]")).toHaveLength(1);
         vi.restoreAllMocks();
     });
+
+    it("leaves a button only its icon in a narrow header, with its name still read out", () => {
+        const code = { label: "Code", icon: "code", options: [], isDangerous: false, isIconWhenNarrow: true };
+        const header = { leadingActions: [code, edit] } as unknown as ShownRecord;
+
+        const view = mount(hosted(defineComponent(() => () => h(RecordActions, { reader: header }))));
+        const [first, second] = view.findAll("[data-page-action] span.truncate");
+
+        expect(first.text()).toBe("Code");
+        expect(first.classes()).toContain("@max-md:sr-only");
+        expect(second.classes()).not.toContain("@max-md:sr-only");
+    });
 });

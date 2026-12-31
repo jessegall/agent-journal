@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\Jobs;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -72,7 +73,7 @@ final class ReplyToNoticeTest extends EngineTestCase
         $this->mock(DriverLauncher::class)
             ->shouldIgnoreMissing()
             ->shouldReceive('stepsOf')
-            ->andThrow(CommandsStillRunning::named(['the server']));
+            ->andThrow(CommandsStillRunning::holding([new HoldingProcessData('server', 'the server', '1')]));
 
         $this->app->call([new ReplyToNotice($agent->actorId(), $inbox->id, self::NOTICE), 'handle']);
 

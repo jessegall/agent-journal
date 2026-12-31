@@ -19,6 +19,7 @@ $line = [
     'query' => $_SERVER['QUERY_STRING'] ?? '',
     'authorization' => $_SERVER['HTTP_AUTHORIZATION'] ?? '',
     'body' => file_get_contents('php://input'),
+    'machineMark' => $_SERVER['HTTP_JOURNAL_MACHINE_MARK'] ?? '',
     'menuWaits' => $_SERVER['HTTP_JOURNAL_MENU_WAITS'] ?? '',
     'questionEnded' => $_SERVER['HTTP_JOURNAL_QUESTION_ENDED'] ?? '',
     'takesWake' => $_SERVER['HTTP_JOURNAL_TAKES_WAKE'] ?? '',

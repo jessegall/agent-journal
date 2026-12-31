@@ -266,16 +266,12 @@ final readonly class ChatRepositoryLineReader
         $filters = ProjectFilters::all()->withRepository()->only($givenIds);
 
         return $this->projects->findMany($filters, new EveryById())
-            ->map(static fn (ProjectContract $project): ChatRepositoryLineData => ChatRepositoryLineData::from([
-                'key' => $project->id,
-                'owner' => new None(),
-                'name' => $project->name,
-                'line' => __('integrations.chat_panel.no_repository'),
-                'note' => __('integrations.chat_panel.project'),
-                'remove' => new None(),
-                'undo' => new None(),
-                'ask' => new None(),
-            ]))
+            ->map(static fn (ProjectContract $project): ChatRepositoryLineData => ChatRepositoryLineData::withoutActions(
+                $project->id,
+                $project->name,
+                new Some(__('integrations.chat_panel.no_repository')),
+                __('integrations.chat_panel.project'),
+            ))
             ->values()
             ->all();
     }
@@ -287,15 +283,11 @@ final readonly class ChatRepositoryLineReader
     {
         $as = __('integrations.chat_panel.as', ['account' => $account->shortName()]);
 
-        return ChatRepositoryLineData::from([
-            'key' => $account->id,
-            'owner' => new None(),
-            'name' => __('integrations.chat_panel.all_repositories'),
-            'line' => Option::when($isNamed, $as),
-            'note' => __('integrations.chat_panel.new_ones_too'),
-            'remove' => new None(),
-            'undo' => new None(),
-            'ask' => new None(),
-        ]);
+        return ChatRepositoryLineData::withoutActions(
+            $account->id,
+            __('integrations.chat_panel.all_repositories'),
+            Option::when($isNamed, $as),
+            __('integrations.chat_panel.new_ones_too'),
+        );
     }
 }

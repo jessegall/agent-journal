@@ -112,6 +112,9 @@
                         },
                         "labelRevision": {
                             "type": "integer"
+                        },
+                        "isUnlisted": {
+                            "type": "boolean"
                         }
                     },
                     "required": [
@@ -119,7 +122,8 @@
                         "ownerActorId",
                         "label",
                         "isArchived",
-                        "labelRevision"
+                        "labelRevision",
+                        "isUnlisted"
                     ]
                 },
                 "placement": [],

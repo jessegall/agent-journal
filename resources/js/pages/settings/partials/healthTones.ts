@@ -18,10 +18,10 @@ export const VALUE_COLORS: Record<HealthStatus, string> = {
 
 /** The columns of the list of measures: fewer beside an open panel, and only the line and the value on a phone. */
 export const MEASURE_COLUMNS = [
-    "grid w-full items-center gap-x-5 border-b border-line px-settings",
+    "grid w-full items-center gap-x-5",
     "grid-cols-[minmax(0,1.15fr)_92px_74px_minmax(120px,1.5fr)_124px]",
     "min-[761px]:@max-[640px]/health:grid-cols-[minmax(0,1fr)_84px_116px]",
-    "min-[761px]:@max-[640px]/health:gap-x-4 min-[761px]:@max-[640px]/health:pr-5",
+    "min-[761px]:@max-[640px]/health:gap-x-4",
     "max-[760px]:grid-cols-[minmax(0,1fr)_90px_84px] max-[760px]:gap-x-3.5",
 ];
 

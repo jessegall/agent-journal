@@ -54,13 +54,18 @@ export function filesKey(chat: string): string {
 
 /** The draft in the stored text; an earlier version kept the words alone, as they are. */
 function draftIn(kept: string): StoredDraft {
-    try {
-        const decoded = JSON.parse(kept) as StoredDraft | null;
+    const decoded = jsonOrText(kept) as StoredDraft | null;
 
-        if (typeof decoded === "object" && typeof decoded?.words === "string") return { ...EMPTY, ...decoded };
-    } catch {
-        // Plain words are no JSON.
-    }
+    if (typeof decoded === "object" && typeof decoded?.words === "string") return { ...EMPTY, ...decoded };
 
     return { ...EMPTY, words: kept, keptAt: Date.now() };
+}
+
+/** What the text holds as JSON, or the text itself when it is plain words. */
+function jsonOrText(text: string): unknown {
+    try {
+        return JSON.parse(text);
+    } catch {
+        return text;
+    }
 }

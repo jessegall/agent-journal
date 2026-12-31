@@ -52,7 +52,11 @@ final readonly class TransactionSqlScan extends CodeValidator
             return $found;
         }
 
-        foreach (NodeIndex::find($file->statements, self::isText(...)) as $text) {
+        foreach (NodeIndex::findOfTypes(
+            $file->statements,
+            [Node\Scalar\String_::class, Node\InterpolatedStringPart::class],
+            self::isText(...),
+        ) as $text) {
             if (self::regexMatchAll(self::WORDS, self::textOf($text), $words) > 0) {
                 $found[] = [
                     'line' => $text->getStartLine(),

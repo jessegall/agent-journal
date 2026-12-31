@@ -12,7 +12,7 @@ use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Models\Process;
 use Domain\Chat\Commands\MarkAndDockRecord\MarkAndDockRecordCommand;
-use Domain\Chat\Docking\ImmediateDockable;
+use Domain\Chat\Docking\Dockable;
 use Domain\Chat\Support\ChatMarkSender;
 use Domain\Core\Agents\InboxSubject;
 
@@ -52,7 +52,7 @@ final readonly class ShowBackgroundProcess
      */
     private function showIn(string $inboxId, ProcessOrigin $origin, string $processId): void
     {
-        $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));
+        $dockable = new Dockable(RecordReference::to(Process::class, $processId));
         $command = new MarkAndDockRecordCommand($inboxId, $dockable);
 
         $this->current->actingAs($origin->actorId, fn () => $this->marks->send($command));

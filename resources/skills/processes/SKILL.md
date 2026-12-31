@@ -25,6 +25,7 @@ Give it a short name, such as “frontend test suite”, and the command without
 - `memoryMegabytes`: you know it takes much memory. It counts only the first time; after that the journal has measured it.
 - Let the output stream, so the user sees it move: no quiet flag such as `--silent`. Several commands in one process all
   write to this one output, each after a line that names it, never to files of their own.
+- You are told when a test or build works but prints nothing: drop `| tail` and `> file`, and turn progress on.
 
 ## Waiting for one: the ladder
 
@@ -57,6 +58,8 @@ The journal refuses those. Your turn would hang, the user could not reach you, a
 
 ## What stays behind
 
+- Start a container from the user's machine with its caches and temporary files, such as those of a compiler, in a Docker
+  volume or `--tmpfs`. In a mounted folder each small file slows the whole machine down. Mount the source read-only.
 - What a command leaves running ends with it, also what it started in a container, with `docker exec -d` or with `&`.
 - Stop a server you no longer need with `processes_stop`. `processes_stop_all` stops everything you run or have in the
   line, or all of an agent below you. You get no message about what you stopped yourself.

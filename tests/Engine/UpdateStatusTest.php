@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Options\None;
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\VersionStatus;
@@ -18,6 +19,26 @@ use Tests\Support\EngineTestCase;
 final class UpdateStatusTest extends EngineTestCase
 {
     private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    public function test_the_last_successful_update_survives_later_runs(): void
+    {
+        foreach (['updated', 'failed', 'running'] as $result) {
+            $status = UpdateStatus::ofStatusFile("result={$result}\nupdated=100\nfinished=200", new None());
+
+            $this->assertSame(100, $status->updated->get()->getTimestamp());
+        }
+    }
+
+    public function test_an_old_successful_status_uses_its_finish_time(): void
+    {
+        $success = UpdateStatus::ofStatusFile("result=updated\nfinished=100", new None());
+        $failure = UpdateStatus::ofStatusFile("result=failed\nfinished=200", new None());
+        $extension = UpdateStatus::ofStatusFile("result=updated\nfinished=200\nchange=install", new None());
+
+        $this->assertSame(100, $success->updated->get()->getTimestamp());
+        $this->assertTrue($failure->updated->isEmpty());
+        $this->assertTrue($extension->updated->isEmpty());
+    }
 
     public function test_an_update_whose_updater_wrote_lately_that_it_runs_is_updating(): void
     {

@@ -38,7 +38,7 @@ final readonly class WantedStarts
 
         $this->cache->forever(self::KEY.$machineDigest, $first);
 
-        // Only the web server may write there; elsewhere the note in the cache reaches the open terminals of the machine.
+        // A service without the folder leaves the note in the cache, which reaches the open terminals of the machine.
         if ($this->files->isWritable($this->installation.self::REQUESTS)) {
             $this->files->ensureDirectoryExists($this->installation.self::FOLDER);
 

@@ -30,6 +30,16 @@ final class ArtifactPlayingResource extends JournalResource
      * @param  Carbon  $updatedAt
      */
     public function __construct(
-        public readonly string $id, public readonly string $versionId, public readonly Option $claimId, public readonly ScreenState $state, public readonly Option $rules, public readonly Option $fileDigest, public readonly Option $fileSize, public readonly Option $reason, public readonly Option $claimedAt, public readonly Carbon $createdAt, public readonly Carbon $updatedAt,
+        public readonly string $id,
+        public readonly string $versionId,
+        public readonly Option $claimId,
+        public readonly ScreenState $state,
+        public readonly Option $rules,
+        public readonly Option $fileDigest,
+        public readonly Option $fileSize,
+        public readonly Option $reason,
+        public readonly Option $claimedAt,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
     ) {}
 }

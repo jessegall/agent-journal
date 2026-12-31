@@ -28,7 +28,7 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
         $this->get(route('instructions.built-in', 'access'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('editor/Editor')
             ->where('text.title', 'Access')
-            ->where('text.saveHref', null)
+            ->where('textAddress.saveHref', null)
             ->where('text.body', fn (string $body): bool => str_starts_with(trim($body), '- Use your own account'))
             ->has('panels', 1)
             ->where('breadcrumbs.0.href', route('instructions.index')));
@@ -132,7 +132,7 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
 
         $body = $page->inertiaProps('text.body')."\n- Ask first.";
 
-        $this->from($href)->post($page->inertiaProps('text.saveHref'), [
+        $this->from($href)->post($page->inertiaProps('textAddress.saveHref'), [
             'name' => 'Shell',
             'body' => $body,
         ]);
@@ -174,7 +174,7 @@ final class ShippedInstructionShowPageTest extends EngineTestCase
         $page = $this->get($href)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('textFields.isTitleFixed', true));
 
-        $this->from($href)->post($page->inertiaProps('text.saveHref'), [
+        $this->from($href)->post($page->inertiaProps('textAddress.saveHref'), [
             'name' => 'Access',
             'body' => 'Ask first.',
         ]);

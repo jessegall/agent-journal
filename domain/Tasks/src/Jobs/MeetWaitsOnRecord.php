@@ -25,7 +25,7 @@ final readonly class MeetWaitsOnRecord implements Job
         $isAwaited = Task::query()->awaiting($this->record->type, $this->record->id)->exists();
 
         if ($isAwaited) {
-            $commands->dispatch(new MeetTaskWaitsCommand($this->record->type, $this->record->id, $this->line));
+            $commands->dispatch(new MeetTaskWaitsCommand($this->record->type, [$this->record->id], $this->line));
         }
     }
 }

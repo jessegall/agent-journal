@@ -24,6 +24,17 @@ final readonly class TalkAddress
     }
 
     /**
+     * The child agent itself, as it opens beside the chat.
+     */
+    public static function ofStarted(string $chatId, string $agentId): string
+    {
+        return route('chats.subagents.show', [
+            'inbox' => $chatId,
+            'record' => $agentId,
+        ], absolute: false);
+    }
+
+    /**
      * What the agent of the chat and its child agent write each other, at the mark of one of their messages.
      */
     public static function ofChild(string $chatId, string $agentId, string $markId): string

@@ -34,4 +34,12 @@ interface AgentSessionReader
      * @return Option<CarbonInterface>
      */
     public function lastTurnOn(Actor $agent, string $driver): Option;
+
+    /**
+     * The drivers the agent has a session on, which it takes up when it goes on with one of them.
+     *
+     * @param  Actor  $agent
+     * @return list<class-string<Driver>>
+     */
+    public function driversOf(Actor $agent): array;
 }

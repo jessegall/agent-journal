@@ -14,14 +14,12 @@ use App\Engine\Shell\FreeMemoryReader;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Events\Dispatcher;
-use Illuminate\Contracts\Queue;
-use Illuminate\Queue\LuaScripts;
-use Illuminate\Queue\RedisQueue;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Sleep;
 
 /**
  * Starts a worker process for each turn ready on the turns queue, one turn per worker, never more running at once than
- * the installation allows, and none while the journal updates: those turns wait for the new release.
+ * the installation allows, and none while an update holds new work.
  */
 final class TurnDispatcher
 {
@@ -67,7 +65,8 @@ final class TurnDispatcher
     public function __construct(
         private readonly StartedWorkers $workers,
         private readonly LineCounter $counter,
-        private readonly Queue\Factory $queues,
+        private readonly ClaimedTurns $claimed,
+        private readonly Application $application,
         private readonly SettingDeclarationRegistry $declarations,
         private readonly Settings $settings,
         private readonly UpdateFolder $updates,
@@ -81,7 +80,7 @@ final class TurnDispatcher
 
     /**
      * Forgets the workers that ended, then starts one worker for each turn ready now that no worker is on its way for,
-     * while fewer than the allowed number run and no update is requested or runs; what a worker prints goes to
+     * while fewer than the allowed number run and no update holds new work; what a worker prints goes to
      * the output handler. The turns a person waits for stand in front.
      *
      * @param  callable(string, string): void  $writeOutput
@@ -89,6 +88,7 @@ final class TurnDispatcher
     public function dispatch(callable $writeOutput): void
     {
         $this->round++;
+
         $this->workers->countRunning();
 
         if ($this->isHeldByUpdate()) {
@@ -96,6 +96,10 @@ final class TurnDispatcher
         }
 
         $this->moveWaitingTurns();
+
+        if ($this->isLookRound()) {
+            $this->claimed->release();
+        }
 
         // The workers first: one that takes its turn between the two looks is then counted twice, and never missed.
         $onTheirWay = $this->workers->countFree($this->counter->countTaken(TurnQueue::CONNECTION));
@@ -193,21 +197,11 @@ final class TurnDispatcher
     }
 
     /**
-     * Puts every turn a worker had claimed back in line, for a dispatcher that starts while none of its workers runs:
-     * a worker that ended with an earlier dispatcher never finishes the turn it held.
+     * Puts the turns whose worker is gone back in line.
      */
     public function releaseClaimedTurns(): void
     {
-        $queue = $this->queues->connection(TurnQueue::CONNECTION);
-
-        if ($queue instanceof RedisQueue) {
-            $line = $queue->getQueue(null);
-            $script = LuaScripts::migrateExpiredJobs();
-
-            $arguments = ["{$line}:reserved", $line, "{$line}:notify", '+inf', -1];
-
-            $queue->getConnection()->command('eval', [$script, $arguments, 3]);
-        }
+        $this->claimed->release();
     }
 
     /**
@@ -234,11 +228,12 @@ final class TurnDispatcher
     }
 
     /**
-     * Whether an update is requested or runs, for which new turns wait.
+     * Whether new turns wait: while requests are held, or while an update says it waits for agents to end.
      */
     private function isHeldByUpdate(): bool
     {
-        return $this->updates->status()->isHoldingWork(CarbonImmutable::now());
+        return $this->application->isDownForMaintenance()
+            || $this->updates->status()->isHoldingTurns(CarbonImmutable::now());
     }
 
     /**

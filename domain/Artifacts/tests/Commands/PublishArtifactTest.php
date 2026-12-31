@@ -470,6 +470,26 @@ final class PublishArtifactTest extends EngineTestCase
             [[$named('{"name":"home","size":[10,0]}'), self::SCREEN], ArtifactRefused::screenSize('home')],
             [[$named($home.',{"name":"other"}'), self::SCREEN], ArtifactRefused::screenMissing('other')],
             [[$named($home.','.$home), self::SCREEN], ArtifactRefused::screenTwice('home')],
+            [
+                [
+                    $named($home),
+                    [
+                        'path' => 'screens/home.html',
+                        'text' => '<a href="screen:gone">Go</a>',
+                    ],
+                ],
+                ArtifactRefused::linkToNoScreen('screens/home.html', 'gone', ['home']),
+            ],
+            [
+                [
+                    $named($home),
+                    [
+                        'path' => 'screens/home.html',
+                        'text' => '<a href="artifact:01arz3ndektsv4rrffq69g5fav">Go</a>',
+                    ],
+                ],
+                ArtifactRefused::linkToNoArtifact('screens/home.html', '01arz3ndektsv4rrffq69g5fav'),
+            ],
         ];
 
         foreach ($refused as [$files, $refusal]) {

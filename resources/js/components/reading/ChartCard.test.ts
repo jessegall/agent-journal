@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { translate } from "@/shared/translate";
 
 vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPage")).standInInertia());
 
@@ -41,7 +42,7 @@ describe("a chart of lines", () => {
 
         expect(values()).toEqual(["143,258", "690,056"]);
         expect(tip()).toBe("46");
-        expect(view.find("[data-chart-foot]").text()).toBe("Not from 0");
+        expect(view.find("[data-chart-foot]").text()).toBe(translate("core.frontend.reading.chart.not_from_zero"));
     });
 
     it("shows those of the place the pointer is over, and the last again once it leaves", async () => {
@@ -183,7 +184,7 @@ describe("a chart that cannot be drawn", () => {
         drawn("lines: Queries\nUpdate | Queries\n45 | 141514\n46 | still measuring");
 
         expect(textsOf("[data-chart-table] td")).toEqual(["45", "141514", "46", "still measuring"]);
-        expect(view.find("[data-chart-why]").text()).toBe("No chart: “still measuring” is no number");
+        expect(view.find("[data-chart-why]").text()).toBe(translate("core.frontend.reading.chart.problem.number", { written: "still measuring" }));
     });
 
     it("turns nothing that is written into markup", () => {

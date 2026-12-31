@@ -92,6 +92,23 @@ final class ImageInputsScriptTest extends EngineTestCase
         $this->assertFalse($this->hashing()->isSuccessful());
     }
 
+    public function test_a_raised_version_of_the_machine_program_has_the_connections_service_built_anew(): void
+    {
+        File::copy(base_path('.dockerignore'), "{$this->release}/.dockerignore");
+        File::ensureDirectoryExists("{$this->release}/resources/machines");
+        File::put("{$this->release}/resources/machines/program.json", '{"version":"1.0.0"}');
+
+        $before = $this->digest();
+
+        File::put("{$this->release}/resources/machines/program.json", '{"version":"1.1.0"}');
+
+        $this->assertNotSame($before, $this->digest());
+        $this->assertStringContainsString(
+            "COPY resources/machines /journal/resources/machines/\n",
+            File::get(base_path('.docker/hooks/Dockerfile')),
+        );
+    }
+
     public function test_a_pattern_among_what_a_build_takes_along_fails_the_number(): void
     {
         File::append("{$this->release}/.dockerignore", "!vite*.ts\n");

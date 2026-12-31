@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Contracts;
 
+use Domain\Plugins\Dto\FindingTaskDraft;
 use Domain\Plugins\Dto\FindingTaskMark;
 
 /**
@@ -14,14 +15,8 @@ interface FindingTaskWriter
 {
     /**
      * Makes a task of the actor who works now and gives back its id.
-     *
-     * @param  string  $title
-     * @param  string  $brief
-     * @param  string  $holderActorId
-     * @param  string  $projectId
-     * @return string
      */
-    public function write(string $title, string $brief, string $holderActorId, string $projectId): string;
+    public function write(FindingTaskDraft $draft): string;
 
     /**
      * How each of the tasks that have not ended is shown, by its id.

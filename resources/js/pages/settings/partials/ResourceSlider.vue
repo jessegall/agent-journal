@@ -87,9 +87,9 @@ function take(text: string): void {
 </script>
 
 <template>
-    <div class="relative px-2 py-1.5 text-field" :class="{ 'opacity-45': disabled }" data-resource-slider>
+    <div class="relative text-field" :class="{ 'opacity-45': disabled }" data-resource-slider>
         <template v-if="isOwn">
-            <span class="absolute top-3 -left-1 size-1.5 rounded-full bg-brand" data-resource-own />
+            <span class="absolute top-1.75 -left-3 size-1.5 rounded-full bg-brand" data-resource-own />
         </template>
         <div class="flex h-5 items-center gap-2.5">
             <span class="min-w-0 flex-1 truncate text-text-3">{{ label }}</span>

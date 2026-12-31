@@ -4,12 +4,11 @@ import type { PluginRunPageData } from "@generated/types/plugins";
 import { runTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
-import { numberText } from "../../composables/findingNumbers";
 import FindingMark from "./FindingMark.vue";
 import FindingState from "./FindingState.vue";
 
 /**
- * How far a scan is that waits or runs: how much of the folder was read, or how many files were scanned, with a bar.
+ * How far a scan is that waits or runs: how much of the folder was read, or how many files it judges, with a bar.
  */
 
 // ----------[ Setup ]----------
@@ -23,18 +22,6 @@ const props = defineProps<{
 const now = useNow();
 
 // ----------[ Computed ]----------
-
-const filesText = computed(() => {
-    if (props.run.stage !== null) return props.run.stage;
-
-    const files = props.run.progress;
-    if (files === null || files.checked === 0) return null;
-
-    return translate("plugins.frontend.findings.of_files", {
-        checked: numberText(files.checked),
-        total: numberText(files.total),
-    });
-});
 
 const timeText = computed(() => {
     const { startedAt } = props.run.times;
@@ -54,8 +41,12 @@ const waitText = computed(() => {
     return [reason ?? label, percent.value === null ? null : `${percent.value}%`];
 });
 
+// The scanner says how far it is in percent and never which files it went over, so neither does the page.
+const percentText = computed(() => (percent.value ? `${percent.value}%` : null));
+
 const line = computed(() => {
-    const parts = props.run.outcome.state === "queued" ? waitText.value : [filesText.value, timeText.value];
+    const doing = [props.run.stage ?? props.run.filesLabel, percentText.value, timeText.value];
+    const parts = props.run.outcome.state === "queued" ? waitText.value : doing;
 
     return parts.filter(Boolean).join(" · ");
 });

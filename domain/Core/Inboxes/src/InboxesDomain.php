@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\Commands\AwaitInboxName\AwaitInboxNameCommand;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\ChangeInboxListing\ChangeInboxListingCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -81,6 +82,7 @@ use Override;
         AwaitInboxNameCommand::class,
         DeleteInboxCommand::class,
         ArchiveInboxCommand::class,
+        ChangeInboxListingCommand::class,
         UnarchiveInboxCommand::class,
         AddInboxMemberCommand::class,
         HideInboxCommand::class,

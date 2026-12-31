@@ -15,7 +15,6 @@ use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
-use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use Generator;
 use Override;
@@ -61,7 +60,7 @@ final readonly class InstructionFileSource implements ShippedFileSource
 
         $text = $this->composer->textOf($pieces);
 
-        return AgentFile::of($path, $text, PublicationMode::Automatically);
+        return AgentFile::of($path, $text);
     }
 
     /**
@@ -76,7 +75,7 @@ final readonly class InstructionFileSource implements ShippedFileSource
         foreach ($fileInUse as $inUse) {
             $pieces = self::withShippedPieces($inUse, $this->composer->readingOrderFor($agent));
 
-            yield AgentFile::of($path, $this->composer->textOf($pieces), PublicationMode::Automatically);
+            yield AgentFile::of($path, $this->composer->textOf($pieces));
         }
     }
 

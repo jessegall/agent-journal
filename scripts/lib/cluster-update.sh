@@ -33,6 +33,7 @@ run_cluster_update() {
     keep_cluster_service_images "$release" "$namespace" "$values" "$work/service-images"
     # Without its database the journal runs no work and cannot say so.
     if database_answers "$namespace"; then
+        mark_waiting_for_agents "$lock"
         ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || stop_for_work "$?"
     else
         repair_cluster_database "$release" "$namespace" "$values"
@@ -66,7 +67,7 @@ run_cluster_update() {
     print_text update.updated tip "$commit"
 }
 
-# Has the candidate make its agent images while the release before still answers; what it said is in CLUSTER_PROBLEMS
+# Has the candidate make its agent images while the release before still answers; what it wrote is in CLUSTER_PROBLEMS
 # when it cannot: make_cluster_agent_images <namespace>
 make_cluster_agent_images() {
     local output
@@ -158,7 +159,7 @@ print_images_pod() {
     jq --arg name "$1" --arg image "$2" --arg policy "$policy" '
         {"10.0.0.0/8": 1, "172.16.0.0/12": 1, "192.168.0.0/16": 1, "169.254.0.0/16": 1, "100.64.0.0/10": 1,
             "127.0.0.0/8": 1} as $private
-        | ($private | keys) + (.network.blockedRanges // []) as $closed
+        | (($private | keys) + (.network.blockedRanges // [])) as $closed
         | {apiVersion: "v1", kind: "List", items: [
             {apiVersion: "networking.k8s.io/v1", kind: "NetworkPolicy", metadata: {name: $name},
                 spec: {podSelector: {matchLabels: {"journal-images": "making"}}, policyTypes: ["Egress"],
@@ -331,7 +332,7 @@ keep_cluster_service_images() {
     printf '%s\n' "$keep" > "$4"
 
     if cluster_files_match "$1" .docker/web/Dockerfile .docker/web/Caddyfile .docker/web/ArtifactViewCaddyfile \
-        .docker/web/artifact-view.html installer/helm/journal/files/Caddyfile; then
+        .docker/web/artifact-view.html installer/helm/journal/files/Caddyfile && cluster_door_has_pages "$1" "$2"; then
         web=$(printf '%s\n' "$keep" | jq -r '.web // empty')
     fi
     if cluster_files_match "$1" .docker/app/Dockerfile composer.lock config/reverb.php routes/channels.php; then
@@ -340,6 +341,17 @@ keep_cluster_service_images() {
     jq --arg web "$web" --arg reverb "$reverb" '
         (if $web == "" then . else .images.web = $web end)
         | (if $reverb == "" then . else .images.reverb = $reverb end)' "$3" > "$3.new" && mv -f "$3.new" "$3"
+}
+
+# Whether the front door that runs has every page the release puts in its image, whatever the release before it holds:
+#   cluster_door_has_pages <release folder> <namespace>
+cluster_door_has_pages() {
+    local tests
+    [ -f "$1/.docker/web/Dockerfile" ] || return 0
+    tests=$(print_page_tests "$1")
+    # The options and paths of test are words of their own.
+    # shellcheck disable=SC2086
+    [ -z "$tests" ] || kubectl -n "$2" exec deployment/web -c web -- test $tests < /dev/null
 }
 
 # Compares the files that a cluster service uses across two releases.

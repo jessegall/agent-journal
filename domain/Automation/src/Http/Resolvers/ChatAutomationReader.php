@@ -121,8 +121,8 @@ final readonly class ChatAutomationReader
             'actions' => self::actionChoices($this->offeredDescriptions(), $this->actions->forms()),
             'speakers' => ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds)),
             'events' => $this->eventChoices(),
-            'destinations' => $this->placeChoices(InboxFilters::writableBy($viewer), $place->id),
-            'sources' => $this->placeChoices(InboxFilters::forActor($viewer), $place->id),
+            'destinations' => $this->placeChoices(InboxFilters::writableBy($viewer)->listed(), $place->id),
+            'sources' => $this->placeChoices(InboxFilters::forActor($viewer)->listed(), $place->id),
             'checkTargets' => $this->runners->choices($viewer, $place),
             'integrations' => array_map(
                 static fn (ServiceStanding $one): AutomationIntegrationData => AutomationIntegrationData::choice(

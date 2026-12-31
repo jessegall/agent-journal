@@ -19,7 +19,7 @@ use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
 
 /**
- * Shows a comment of a user in the newest active chat they share with the agent that was notified of it.
+ * Shows the talk of a user's comment in the newest active chat they share with the agent that was notified of it.
  */
 #[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -46,10 +46,15 @@ final readonly class ShowToldComment
 
         $agent = $this->actors->actorOf($told->actorId);
         $filters = InboxFilters::forActor($agent)->alsoWith($writer)->matching(ArchiveFilter::Active)->limit(1);
-        $comment = RecordReference::to(Comment::class, $told->commentId);
+
+        $startId = Comment::findById($told->commentId)
+            ->map(static fn (Comment $comment): string => $comment->startIdAmong([]))
+            ->getOrElse($told->commentId);
+
+        $talk = RecordReference::to(Comment::class, $startId);
 
         foreach ($this->inboxes->findMany($filters) as $inbox) {
-            $this->current->actingAs($writer->actorId(), fn () => $this->chats->markRecord($inbox->id, $comment));
+            $this->current->actingAs($writer->actorId(), fn () => $this->chats->markRecord($inbox->id, $talk));
         }
     }
 }

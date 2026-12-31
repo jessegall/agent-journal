@@ -67,16 +67,15 @@ abstract class IndexTool extends JournalTool
         ActorNameReader $names,
     ): Response {
         $query = $this->query($request);
+        $asked = $this->numberIn($request);
 
-        if ($this->ownerGroups() !== [] && $this->numberIn($request)->isEmpty()) {
+        if ($this->ownerGroups() !== [] && $asked->isEmpty()) {
             $owner = $choices->read($request->string('owner')->toString(), $this->ownerGroups());
 
             $owners->limit($query, $owner, $current->actor()->actorId());
         }
 
         $page = max(1, $request->integer('page', 1));
-
-        $asked = $this->numberIn($request);
 
         if ($request->filled('filter') || $asked->isEmpty()) {
             $this->filterOf($request->string('filter')->toString())->filter($query);

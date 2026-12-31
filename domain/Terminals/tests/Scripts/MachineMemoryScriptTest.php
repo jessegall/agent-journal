@@ -33,11 +33,14 @@ final class MachineMemoryScriptTest extends EngineTestCase
             "{$folder}/sysctl",
             <<<SH
                 #!/bin/sh
-                case "\$2" in
-                    hw.memsize) echo 25769803776 ;;
-                    kern.memorystatus_level) echo {$freePercent} ;;
-                    *) echo {$level} ;;
-                esac
+                shift
+                for name in "\$@"; do
+                    case "\$name" in
+                        hw.memsize) echo 25769803776 ;;
+                        kern.memorystatus_level) echo {$freePercent} ;;
+                        *) echo {$level} ;;
+                    esac
+                done
 
                 SH,
         );

@@ -10,7 +10,7 @@ use aws_lc_rs::rand::SystemRandom;
 use aws_lc_rs::signature::{Ed25519KeyPair, KeyPair as _};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
-use journal_machine::{Allowed, Answer, Clock, Folder, Journal, Keeper, MachineKey, System};
+use journal_machine::{Allowed, Answer, Clock, Folder, Journal, Keeper, MachineKey, System, Texts};
 use wire::{Digest, MeetingId};
 
 pub const MACHINE: &str = "01mb0000000000000000000001";
@@ -27,6 +27,15 @@ pub fn place() -> PathBuf {
     std::fs::remove_dir_all(&path).ok();
 
     path
+}
+
+/// What the program says under the key, which has to have a text.
+pub fn text(key: &str, values: &[(&str, &str)]) -> String {
+    let text = Texts::default().of(key, values);
+
+    assert_ne!(text, key, "no text");
+
+    text
 }
 
 /// The order key of a journal.

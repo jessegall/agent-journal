@@ -40,7 +40,7 @@ const SEARCH_DELAY = 250;
 
 // ----------[ State ]----------
 
-const name = ref(props.findings.filter.name);
+const name = ref(props.findings.filter.name ?? "");
 const isShownOnPhone = ref(isNarrowed(props.findings.filter));
 
 // ----------[ Computed ]----------
@@ -66,7 +66,7 @@ const listed = computed(() =>
 
 watch(
     () => props.findings.filter.name,
-    (sent) => (name.value = sent),
+    (sent) => (name.value = sent ?? ""),
 );
 
 // ----------[ Methods ]----------
@@ -98,7 +98,7 @@ function toggleFolder(folder: string): void {
                 class="w-62.5 max-sm:w-full"
                 :label="translate('plugins.frontend.findings.file_name')"
                 :search-delay="SEARCH_DELAY"
-                @search="change({ name: $event.trim() })"
+                @search="change({ name: $event.trim() || null })"
             />
             <FindingFilterMenu
                 :label="translate('plugins.frontend.findings.rule')"

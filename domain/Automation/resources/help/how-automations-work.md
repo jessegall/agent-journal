@@ -9,7 +9,7 @@ An automation starts work in a chat without you: at a set time, when someone wri
 
 | Start | For example |
 |---|---|
-| At a time | every weekday at 08:45 |
+| At a time | every weekday at 08:45, or every 20 minutes |
 | Words in a chat | somebody writes “stuck” |
 | A check fails | the tests on main fail |
 | An event | a task is completed |

@@ -50,3 +50,23 @@ it("starts with sizes that fit the window", () => {
     expect([1280, 1440, 1920].map((width) => firstSizeOf("left", width))).toEqual([220, 240, 264]);
     expect([1280, 1440, 1920].map((width) => firstSizeOf("right", width))).toEqual([360, 420, 460]);
 });
+
+it("starts a panel folded in a window without room for it, also one that is new in a kept layout", () => {
+    const starts: PanelStart[] = [STARTS[0]!, { key: "chat", place: "right", foldedBelow: 1000 }];
+    const kept = JSON.parse(JSON.stringify(firstLayout([STARTS[0]!])));
+
+    expect(isPanelShown(firstLayout(starts, 1100), "chat")).toBe(true);
+    expect(isPanelShown(firstLayout(starts, 900), "chat")).toBe(false);
+    expect(isPanelShown(firstLayout(starts, 900), "files")).toBe(true);
+    expect(isPanelShown(layoutFrom(kept, starts, 1440)!, "chat")).toBe(true);
+    expect(isPanelShown(layoutFrom(kept, starts, 900)!, "chat")).toBe(false);
+});
+
+it("opens a new panel in front of its place, and leaves a folded one folded", () => {
+    const moved = withPanelPressed(withPanelMoved(firstLayout([STARTS[0]!]), "files", "right"), "files");
+    const read = layoutFrom(JSON.parse(JSON.stringify(moved)), STARTS)!;
+    const folded = withPanelPressed(read, "chat");
+
+    expect(read.right).toMatchObject({ front: "chat", isFolded: false });
+    expect(layoutFrom(JSON.parse(JSON.stringify(folded)), STARTS)!.right.isFolded).toBe(true);
+});

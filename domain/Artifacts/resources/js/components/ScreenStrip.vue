@@ -22,11 +22,10 @@ const STEP_SHARE = 0.75;
 
 const hasBefore = ref(false);
 const hasAfter = ref(false);
-
-// ----------[ Composables ]----------
-
 const strip = useTemplateRef<HTMLElement>("strip");
 const line = useTemplateRef<HTMLElement>("line");
+
+// ----------[ Lifecycle ]----------
 
 useResizeObserver([strip, line], measure);
 
@@ -56,8 +55,8 @@ function slide(direction: -1 | 1): void {
             class="overflow-x-auto rounded-field [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-focus motion-safe:scroll-smooth"
             data-screen-strip
             @scroll.passive="measure"
-            @keydown.left.prevent="slide(-1)"
-            @keydown.right.prevent="slide(1)"
+            @keydown.left.self.prevent="slide(-1)"
+            @keydown.right.self.prevent="slide(1)"
         >
             <div ref="line" class="flex w-max gap-2">
                 <template v-for="screen in screens" :key="screen.href">

@@ -116,6 +116,7 @@ use Override;
  * @property bool $check_started
  * @property ClearableOption<string> $approved_at
  * @property bool $is_off_by_user
+ * @property list<string> $work_subjects
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
  * @property-read Collection<int, AutomationRun> $runsWaiting
@@ -172,6 +173,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @var array<string, mixed>
      */
     protected $attributes = [
+        'work_subjects' => '[]',
         'status' => AutomationStatus::On,
         'version' => 1,
         'limit' => Limit::None,
@@ -187,6 +189,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @var list<string>
      */
     protected $hidden = [
+        'work_subjects',
         'request_key',
         'decision',
         'editor_actor_id',
@@ -225,6 +228,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column check_attempt \App\Engine\Options\ClearableOption<string>
      * @column check_state \App\Engine\Options\ClearableOption<\Domain\Automation\Data\CheckStateData>
      * @column integrations array<string, array<string, mixed>>
+     * @column work_subjects list<string>
      *
      * @return array<string, string>
      */
@@ -232,6 +236,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     protected function casts(): array
     {
         return [
+            'work_subjects' => 'array',
             'status' => AutomationStatus::class,
             'trigger' => TriggerData::class,
             'action' => ActionData::class,
@@ -328,6 +333,24 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps the chats the turn of an agent counted for as it wrote the automation, beside those kept before.
+     *
+     * @param  list<string>  $subjects
+     */
+    public function keepWork(array $subjects): void
+    {
+        $kept = array_values(array_unique([...$this->work_subjects, ...$subjects]));
+
+        if ($kept === $this->work_subjects) {
+            return;
+        }
+
+        $this->work_subjects = $kept;
+
+        $this->save();
+    }
 
     /**
      * Takes over the draft it is tried with, as if it never ran before. It is approved at once when who pressed is the

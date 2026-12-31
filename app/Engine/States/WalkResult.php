@@ -41,13 +41,6 @@ final class WalkResult
     public array $children = [];
 
     /**
-     * The line that sends an agent to its overview at the start of a session; none when no state gave it.
-     *
-     * @var list<string>
-     */
-    private array $startLines = [];
-
-    /**
      * The children a frame started with the hook call, each entered and given the call, by the frame's place from the top.
      *
      * @var array<int, list<StartedChild>>
@@ -67,6 +60,13 @@ final class WalkResult
      * @var list<BusMessage|AtomicCommandBatch>
      */
     public array $messages = [];
+
+    /**
+     * The line that sends an agent to its overview at the start of a session; none when no state gave it.
+     *
+     * @var list<string>
+     */
+    private array $startLines = [];
 
     /**
      * The place of the frame in hand, from the top.

@@ -869,6 +869,8 @@ Know this about your Vue files:
 
 - **Draw `PageHeader` first.** It is the bar at the top, with the title and, on a phone, the button that opens the menu.
   Without it a user on a phone cannot leave your page. Your buttons go in its slot `actions`.
+- **Mark what scrolls** with the attribute `scroll-region`, as above. A page loaded anew or come back to then stands
+  where the reader left it. Add `scroll-stays` to a part that stays from page to page, such as a menu.
 - **The types** come from `@generated/types/boxlabels`: the name of your domain in small letters. They are there after
   `npm run types:generate`.
 - **The journal's own parts** are in `@components`, such as buttons and icons. Look in `resources/js/components` before
@@ -1192,3 +1194,30 @@ There are more in `domain/Chat/src/Http/Menus`. The item in the menu at the left
 An open page follows what others change. Your events do that: `reloadSignals:` of a value, and `#[ReloadSignal]` above
 the model for a list and a page about one record. The page then reads only that value again. See
 [Commands and events](commands-and-events.md#an-event).
+
+To put a new value on the page without a request, or to show something that moves, see
+[Live messages](live-messages.md).
+
+## Words on a screen
+
+Your screens stand between those of the journal, so they use the same words. Write what a good web dashboard writes: the
+word GitHub, Linear or Stripe would use, also when it is longer or sounds technical. Never a homemade one.
+
+1. **Does the screen show it already?** Then write nothing.
+2. **Is there a usual term?** Use exactly that one: Enter manually, Permissions, Mark done, Select all that apply.
+3. **Take out the words in between:** the, a, it, its, your, yourself, there is. "Applying update", not "Applying the
+   update".
+4. **Do two words do the work of the sentence?** Then they stand there alone. Only a description and an error may be a
+   sentence, and then one.
+
+| Text | How it looks | Right | Not |
+|---|---|---|---|
+| Button | a verb, with its object when needed | Edit ticket | Change it here |
+| Status | one or two words | Running · 5 min | It is running now |
+| Work that goes on | the verb with three dots, or with its object | Loading… · Checking code | Checking the code |
+| Choice | the answer itself | Other | Something else |
+| Empty list | "No … yet", and the button that adds one | No active agents | No agent is at work right now. |
+| Error | what failed, then what to do | Couldn’t save. Try again. | Your changes were not kept |
+
+Capitals: only the first word and names. No exclamation marks, no "please", no "successfully". When you change a word,
+change it on every page, and in the help.

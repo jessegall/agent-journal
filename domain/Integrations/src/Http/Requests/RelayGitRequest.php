@@ -16,7 +16,7 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 
 /**
- * One request of Git in an agent's container for a repository on GitHub: the list of its branches, or a fetch or a push.
+ * One request of Git in an agent's container for a repository: the list of its branches, or a fetch or a push.
  */
 #[Scoped]
 class RelayGitRequest extends GitRequest

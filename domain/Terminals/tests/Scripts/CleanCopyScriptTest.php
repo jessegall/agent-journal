@@ -121,6 +121,7 @@ final class CleanCopyScriptTest extends EngineTestCase
             printf 'tracked\n' > tracked && git add tracked && git commit -qm one
             printf 'tracked\n' > "$HOME/clean/tracked"
             . "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+            print_text() { printf '%s\n' "$1"; }
             prepare_clean_copy() { printf '%s\n' "$HOME/clean"; }
             clone_folder() { cp -R "$1" "$2" && printf 'keep\n' > "${2%.clone}/tracked"; }
             if add_project_copy "$HOME/project" "$HOME/copies/ada" HEAD -b work/ada; then exit 1; fi
@@ -134,7 +135,7 @@ final class CleanCopyScriptTest extends EngineTestCase
         File::deleteDirectory($folder);
 
         $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
-        $this->assertStringContainsString('folder is not empty', $result->errorOutput());
+        $this->assertStringContainsString('launcher.copy_folder_taken', $result->errorOutput());
     }
 
     /**

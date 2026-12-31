@@ -59,6 +59,7 @@ final class PageActionData extends JournalData
      * @param  Option<AddedItemData>  $adds  what the action adds to a list of the page, shown there while it is asked
      * @param  list<string>|Optional  $removes  what the action takes off the page, at once and for good unless it fails
      * @param  bool  $opensOwnPage  whether the address opens as a page of its own, also one that opens over a page
+     * @param  bool  $isIconWhenNarrow  whether a button in a narrow header shows only the icon
      */
     public function __construct(
         public readonly string $label,
@@ -80,6 +81,7 @@ final class PageActionData extends JournalData
         public readonly string|Optional $confirmLabel = new Optional(),
         public readonly array|Optional $removes = new Optional(),
         public readonly bool $opensOwnPage = false,
+        public readonly bool $isIconWhenNarrow = false,
     ) {}
 
     /**
@@ -282,6 +284,14 @@ final class PageActionData extends JournalData
     }
 
     /**
+     * The action whose button shows only its icon where the header has little room.
+     */
+    public function iconWhenNarrow(): self
+    {
+        return clone ($this, ['isIconWhenNarrow' => true]);
+    }
+
+    /**
      * The action, adding an item with the words to the list of the page with the key, shown there while the action
      * runs.
      */
@@ -294,7 +304,7 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * The action, taking the things off the page, such as the record it deletes: each by a name no later thing gets.
+     * The action, taking entries off the page, such as the record it deletes: each by a name no later entry gets.
      */
     public function removing(string ...$things): self
     {

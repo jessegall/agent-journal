@@ -8,7 +8,7 @@ use std::os::unix::fs::PermissionsExt as _;
 
 use common::{MEETING, NOW, Signer, keeper, line, place, started_again, whole};
 use journal_machine::{
-    Allowed, Answer, Clock, Enrolling, Folder, Journal, Keeper, MachineKey, PAUSE_FILE, most_body_bytes,
+    Allowed, Answer, Clock, Enrolling, Folder, Journal, Keeper, MachineKey, Owner, PAUSE_FILE, most_body_bytes,
 };
 use wire::{Digest, Docker, Enroll, Hello};
 
@@ -314,6 +314,48 @@ fn protocol_2_says_the_two_answers_and_takes_a_yes_without_its_owner_as_none() {
 
     assert_eq!(whole(keeper.answer("PUT", "/yes", &owned, NOW)).0, 204);
     assert!(hello_of(&mut keeper, "/hello?connection=1&protocol=2").meeting.is_some());
+}
+
+#[test]
+fn a_yes_that_takes_the_place_of_one_without_its_owner_keeps_the_pause() {
+    let signer = Signer::new();
+    let key = MachineKey::make().unwrap();
+    let path = place();
+    let mut keeper = keeper(&path, &signer, &key);
+
+    keeper.answer("PUT", "/yes", &signer.yes(&key.digest(), MEETING, NOW), NOW);
+    Folder::open(path.clone()).unwrap().served().write_json(PAUSE_FILE, &(NOW + 60)).unwrap();
+    keeper.reread_pause(NOW);
+
+    let owned = signer.owned_yes(&key.digest(), MEETING, NOW);
+
+    assert_eq!(whole(keeper.answer("PUT", "/yes", &owned, NOW)).0, 204);
+
+    let mut again = started_again(&path);
+
+    assert_eq!(hello(&mut again).places, 0);
+    assert!(hello_of(&mut again, "/hello?connection=1&protocol=2").meeting.is_some());
+}
+
+#[test]
+fn a_yes_that_names_another_user_than_the_line_is_refused_also_after_a_restart() {
+    let signer = Signer::new();
+    let key = MachineKey::make().unwrap();
+    let path = place();
+    let mut keeper = keeper(&path, &signer, &key);
+    let owned = signer.owned_yes(&key.digest(), MEETING, NOW);
+
+    keeper.expect_owner(Owner::of("01mb0000000000000000000002".to_owned(), "Ada"));
+
+    assert_eq!(whole(keeper.answer("PUT", "/yes", &owned, NOW)).0, 403);
+    assert!(!keeper.has_yes());
+
+    // A yes of protocol 1 names nobody, so the line has nothing to hold it to.
+    assert_eq!(whole(keeper.answer("PUT", "/yes", &signer.yes(&key.digest(), MEETING, NOW), NOW)).0, 204);
+
+    let mut again = started_again(&path);
+
+    assert_eq!(whole(again.answer("PUT", "/yes", &owned, NOW)).0, 403);
 }
 
 #[test]

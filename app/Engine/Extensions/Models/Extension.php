@@ -6,6 +6,7 @@ namespace App\Engine\Extensions\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Attributes\KeyedByName;
 use App\Engine\Domains\RootModel;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Data\ExtensionRemovalData;
@@ -332,7 +333,7 @@ final class Extension extends RootModel
      */
     public function installedVersion(): Option
     {
-        return Option::fromValue($this->versions()->whereKey($this->installed_version_id)->first());
+        return $this->versions()->whereKey($this->installed_version_id)->option();
     }
 
     /**
@@ -356,6 +357,26 @@ final class Extension extends RootModel
         $tables = $facts->map(static fn (ExtensionFacts $found): array => $found->tables)->getOrElse([]);
 
         return array_values(array_filter($tables, ExtensionTableName::isPlainNameOf(?, $this->key)));
+    }
+
+    /**
+     * The id of the extension that owns each plain table name.
+     *
+     * @param  iterable<self>  $extensions
+     * @return array<string, string>
+     */
+    #[KeyedByName('the table name')]
+    public static function ownersOfTables(iterable $extensions): array
+    {
+        $owners = [];
+
+        foreach ($extensions as $extension) {
+            foreach ($extension->plainTableNames() as $name) {
+                $owners[$name] = $extension->id;
+            }
+        }
+
+        return $owners;
     }
 
     /**

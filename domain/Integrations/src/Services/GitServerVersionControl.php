@@ -116,7 +116,12 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
         throw_if($reply->is(GitServerReply::LoginRefused), self::refusedAt(self::PASSWORD, 'login'));
         throw_if($reply->is(GitServerReply::NotFound), self::refusedAt(self::REPOSITORY, 'not_found'));
 
-        return new SignIn($login->password, new SignInDetails(new Some($login->username), new Some($address->host)));
+        $details = SignInDetails::from([
+            'username' => $login->username,
+            'server' => $address->host,
+        ]);
+
+        return new SignIn($login->password, $details);
     }
 
     /**

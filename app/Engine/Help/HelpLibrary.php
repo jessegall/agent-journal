@@ -184,7 +184,9 @@ final class HelpLibrary
 
         return Option::when(
             $isPart,
-            static fn (): string => app()->make(ExtensionRoot::ofDomainClass($domain::class)->extensionClass())->title(),
+            static fn (): string => app()
+                ->make(ExtensionRoot::ofDomainClass($domain::class)->extensionClass())
+                ->title(),
         );
     }
 }

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Starts a second journal here for the trials of the hooks, from the commit a checkout stands at, or stops it with all it
-# wrote. The journal beside it is never touched, also when its database is copied:
-#   start-journal.sh <checkout> <folder for its files> [container of the database to copy], or stop <folder>
+# Starts or stops a second journal for trials, from the commit of a checkout; the journal beside it is never touched.
+#   start-journal.sh <checkout> <folder for its files> [database to copy: a container or a dump], or stop <folder>
+# With ONLY_DATABASE=yes it starts the database, Redis and the program that judges commands alone.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -21,13 +21,26 @@ main() {
     [ "${STARTS:-no}" != yes ] || echo "HOOKS_STARTS=true" >> "$2/.env"
     keep_installed_memory_limits "$2"
     run_compose "$2" up --detach --wait postgres redis
-    [ -z "${3:-}" ] || copy_database "$2" "$3"
+    [ -z "${3:-}" ] || load_database "$2" "$3"
     run_compose "$2" run --rm --no-deps app php artisan migrate --force --quiet
+    if [ "${ONLY_DATABASE:-no}" = yes ]; then
+        start_hook_program "$2"
+        return 0
+    fi
     run_compose "$2" up --detach --wait app
     # shellcheck disable=SC2046 # one name to a service
     run_compose "$2" up --detach hooks reverb queue background web scheduler turns signals signal-listener images long signins \
         file-edits $(! starts_agents "$2" || echo agent-docker copies)
     run_compose "$2" ps
+}
+
+# Each command is judged by the hooks program: without it PHP waits for it in vain at every one.
+start_hook_program() {
+    if docker image inspect "${HOOKS_PROGRAM_IMAGE:-agent-journal-6-hooks}" > /dev/null 2>&1; then
+        run_compose "$1" up --detach --wait hooks
+    else
+        echo "== the hooks program has no image here, so the commands of the recording are refused"
+    fi
 }
 
 # Uses the installation's effective memory limits for the services the trial actually starts.
@@ -53,7 +66,7 @@ keep_installed_memory_limits() (
 stop_journal() {
     [ -d "$1" ] || return 0
     [ ! -f "$1/.env" ] || run_compose "$1" down --volumes --remove-orphans --timeout 5 2> /dev/null || :
-    case "$1" in */journal-hooks | */journal-trial/agent-journal-6) rm -rf "$1" ;; esac
+    case "$1" in */journal-hooks | */journal-events | */journal-trial/agent-journal-6) rm -rf "$1" ;; esac
 }
 
 # The files of the commit, with the libraries of the checkout and the page files built there: copy_checkout <checkout> <folder>
@@ -81,6 +94,53 @@ count_work() {
 \
 &\
     \\Tests\\Hooks\\Counting\\CountWorkProvider::class,|' "$1/bootstrap/providers.php"
+}
+
+# The database from a dump, or from the container that holds it: load_database <folder> <dump or container>
+load_database() {
+    if [ -f "$2" ]; then
+        restore_dump "$1" "$2" journal
+        [ ! -f "$2.shell" ] || restore_shell_dump "$1" "$2.shell"
+    else
+        copy_database "$1" "$2"
+    fi
+}
+
+# The database of the shell stands in a dump of its own beside it: restore_shell_dump <folder> <file>
+restore_shell_dump() {
+    run_compose "$1" exec -T postgres createdb --username journal journal_shell
+    restore_dump "$1" "$2" journal_shell
+}
+
+# A dump in the custom form of pg_dump, or SQL, plain or packed: restore_dump <folder> <file> <database>
+restore_dump() {
+    echo "== restoring the dump of $3"
+    add_viewer_users "$1"
+    change_disk_waits "$1" 'alter system set fsync = off'
+    case "$(head -c 5 "$2" | LC_ALL=C tr -d '\000')" in
+        PGDMP) run_compose "$1" exec -T postgres pg_restore --username journal --dbname "$3" \
+            --no-owner --no-privileges --exit-on-error < "$2" ;;
+        *) read_sql "$2" | run_compose "$1" exec -T postgres \
+            psql --quiet --username journal --dbname "$3" --set ON_ERROR_STOP=1 > /dev/null ;;
+    esac
+    change_disk_waits "$1" 'alter system reset fsync'
+}
+
+# Makes the two users of the viewer of shared artifacts, which a dump of one database leaves out and a later migration
+# gives rights: add_viewer_users <folder>
+add_viewer_users() {
+    local role
+    for role in artifact_viewer_owner artifact_viewer; do
+        run_compose "$1" exec -T postgres psql --quiet --username journal --dbname postgres \
+            --command "DO \$\$ BEGIN CREATE ROLE $role; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$" < /dev/null
+    done
+}
+
+read_sql() {
+    case "$1" in
+        *.gz) gunzip -c "$1" ;;
+        *) cat "$1" ;;
+    esac
 }
 
 # Copies a real database, straight from one container to the other: copy_database <folder> <container>

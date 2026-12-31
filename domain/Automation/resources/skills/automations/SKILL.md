@@ -10,6 +10,9 @@ need a reminder to return to this chat. For a reminder, choose `chat.send_messag
 `automations_index`. Use `automations_update`, `automations_switch`, or `automations_delete` when the request
 changes. Use `automations_run` to do the work immediately within the limit. Reuse the request key if the answer is lost.
 
+To repeat within a day, set `trigger.repeat.type` to `minutes` with `minutes` from 5 to 59, or to `hours` with `hours`.
+Both count from `localTime`. Make one automation for this, never one for each time.
+
 When your user is still thinking about one, or something about it is not known yet, start a draft with
 `automation_drafts_create` and only what you know. Your user sees it as you fill it in and changes it too, so give
 `automation_drafts_update` only the fields that change. Both say what is `left`. With nothing left, your user turns it on,

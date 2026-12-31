@@ -16,10 +16,13 @@ use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Enums\OverviewPart;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
+use Generator;
 use Override;
 
 /**
@@ -33,6 +36,16 @@ final class ReadOverviewState extends ActorState implements ToolRuleSource
      */
     public bool $isRead = false;
 
+    /**
+     * Whether messages came while the agent ran on another program, so it may not end its turn without reading them.
+     */
+    public bool $isBack = false;
+
+    /**
+     * Whether a stop was refused for that already: one is, so an agent that cannot read still ends.
+     */
+    public bool $isStopRefused = false;
+
     public function __construct(private readonly OverviewLineWriter $overviewLines) {}
 
     /**
@@ -42,6 +55,8 @@ final class ReadOverviewState extends ActorState implements ToolRuleSource
     public function combine(ActorState $incoming): void
     {
         $this->isRead = false;
+        $this->isStopRefused = false;
+        $this->isBack = $this->isBack || ($incoming instanceof self && $incoming->isBack);
     }
 
     /**
@@ -85,7 +100,37 @@ final class ReadOverviewState extends ActorState implements ToolRuleSource
         return [];
     }
 
+    /**
+     * Refuses the first stop of an agent back from another program that has not read what came meanwhile.
+     *
+     * @return Generator<mixed, StateResponse|OnDelivery>
+     */
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(): Generator
+    {
+        if (! $this->isBack || $this->isStopRefused) {
+            return;
+        }
+
+        $refusal = StateResponse::deny($this->overviewLines->refusalOfStopFor($this->actorId));
+
+        yield $refusal;
+        yield new OnDelivery($this->noteStopRefused(...), new Some($refusal));
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Notes that the agent was shown the refusal of its stop.
+     *
+     * @return list<never>
+     */
+    private function noteStopRefused(): array
+    {
+        $this->isStopRefused = true;
+
+        return [];
+    }
 
     /**
      * Whether the tool is the one that gives the agent its overview.

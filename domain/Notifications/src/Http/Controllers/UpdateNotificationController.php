@@ -6,7 +6,7 @@ namespace Domain\Notifications\Http\Controllers;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Actions\Contracts\PageCommandRunner;
 use App\Http\Actions\PageCommandInput;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
@@ -20,7 +20,7 @@ use Illuminate\Http\RedirectResponse;
 #[Policy(Notification::class, Authorize::Update)]
 final readonly class UpdateNotificationController
 {
-    public function __construct(private PageCommandDispatcher $commands) {}
+    public function __construct(private PageCommandRunner $commands) {}
 
     /**
      * Changes the notification by the values of the form.

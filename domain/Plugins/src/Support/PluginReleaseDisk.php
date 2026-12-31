@@ -6,13 +6,13 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Files\Contracts\TemporaryFolderSource;
 use App\Engine\Files\Dto\TemporaryFolder;
+use Domain\Plugins\Exceptions\PluginFilesNotKept;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
-use RuntimeException;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -68,7 +68,7 @@ final readonly class PluginReleaseDisk implements TemporaryFolderSource
         }
 
         if (! $this->disk->moveDirectory($staging, $kept)) {
-            throw new RuntimeException('Could not keep the staged plugin files.');
+            throw PluginFilesNotKept::at($kept);
         }
 
         return $kept;

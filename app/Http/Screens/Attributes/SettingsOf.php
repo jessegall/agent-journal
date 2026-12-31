@@ -9,7 +9,8 @@ use App\Engine\Reflection\Reflector;
 use Attribute;
 
 /**
- * The domain whose section of the settings a panel opens beside.
+ * The domain whose section of the settings a panel opens beside, or whose settings a section added to the journal's own
+ * ones holds.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class SettingsOf

@@ -8,7 +8,7 @@ use App\Models\User;
 use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
 use Domain\Artifacts\Data\ArtifactLinkEndData;
 use Domain\Artifacts\Enums\LinkEndReason;
-use Domain\Artifacts\Events\ArtifactReviewChanged;
+use Domain\Artifacts\Events\ArtifactLinkEnded;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
 use Domain\Artifacts\Models\ArtifactLinkLease;
@@ -76,7 +76,7 @@ final class EndArtifactLinkTest extends EngineTestCase
                 new EndArtifactLinkCommand($this->artifactId, 1),
                 new EndArtifactLinkCommand($this->artifactId, 1),
             ], function (AssertableJournal $journal): void {
-                $journal->assertRaised(ArtifactReviewChanged::class, times: 1);
+                $journal->assertRaised(ArtifactLinkEnded::class, times: 1);
             });
     }
 
