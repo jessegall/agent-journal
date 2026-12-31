@@ -12,7 +12,6 @@ return [
     'chat_notice.command' => 'journal chat :chat',
     'chat_notice.continue_headless' => 'Continue headless',
     'chat_notice.headless_machine_offline' => 'Machine offline',
-    'chat_notice.headless_off' => 'Work without terminal is off',
     'chat_notice.headless_own_flags' => 'Needs its terminal',
     'chat_notice.headless_signed_out' => 'Signed out',
     'chat_notice.headless_unknown_machine' => 'Open once in a terminal',
@@ -422,12 +421,6 @@ return [
     // ----------[ Update Offer ]----------
 
     'update_offer.question_header' => 'Journal-Asks-Updates',
-
-    // ----------[ Work Without ]----------
-
-    'work_without.off' => 'Off',
-    'work_without.on' => 'On',
-    'work_without.title' => 'Work without terminal',
 
     // ----------[ Old Folder Service ]----------
 

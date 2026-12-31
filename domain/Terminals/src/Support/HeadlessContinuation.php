@@ -66,10 +66,6 @@ final readonly class HeadlessContinuation
      */
     public function blockerOf(TerminalChat $chat): Option
     {
-        if (! $chat->works_without_terminal) {
-            return new Some(__('terminals.chat_notice.headless_off'));
-        }
-
         $machine = $this->machineOf($chat);
 
         if ($machine->isEmpty()) {

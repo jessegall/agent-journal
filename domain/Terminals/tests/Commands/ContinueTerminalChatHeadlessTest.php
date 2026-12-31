@@ -10,8 +10,6 @@ use Domain\Terminals\Commands\ContinueTerminalChatHeadless\ContinueTerminalChatH
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
 use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
-use Domain\Terminals\Commands\SwitchWorkWithoutTerminal\SwitchWorkWithoutTerminalCommand;
-use Domain\Terminals\Data\SwitchWorkWithoutTerminalData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\TerminalSecret;
@@ -19,7 +17,6 @@ use Domain\Terminals\Support\WantedStarts;
 use Domain\Terminals\Tests\Concerns\SignsInOnMachines;
 use Domain\Terminals\Tests\Concerns\TakesStarts;
 use Illuminate\Filesystem\Filesystem;
-use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -120,17 +117,11 @@ final class ContinueTerminalChatHeadlessTest extends EngineTestCase
         $this->dispatch(new ContinueTerminalChatHeadlessCommand($chat->id));
     }
 
-    #[TestWith(['away', 'headless_machine_offline'])]
-    #[TestWith(['off', 'headless_off'])]
-    public function test_it_is_refused_with_why_it_cannot_go_on(string $case, string $text): void
+    public function test_it_is_refused_while_the_machine_of_its_terminal_is_offline(): void
     {
-        [, $chat] = $this->closedChat(isHere: $case !== 'away');
+        [, $chat] = $this->closedChat(isHere: false);
 
-        if ($case === 'off') {
-            $this->dispatch(new SwitchWorkWithoutTerminalCommand($chat->id, SwitchWorkWithoutTerminalData::new(false)));
-        }
-
-        $this->expectExceptionMessage(__("terminals.chat_notice.{$text}"));
+        $this->expectExceptionMessage(__('terminals.chat_notice.headless_machine_offline'));
 
         $this->dispatch(new ContinueTerminalChatHeadlessCommand($chat->id));
     }

@@ -66,7 +66,6 @@ use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
 use Domain\Terminals\Commands\StopTerminalStart\StopTerminalStartCommand;
-use Domain\Terminals\Commands\SwitchWorkWithoutTerminal\SwitchWorkWithoutTerminalCommand;
 use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Commands\WithdrawTerminalChatContinuation\WithdrawTerminalChatContinuationCommand;
 use Domain\Terminals\Files\ClientFilesFile;
@@ -83,7 +82,6 @@ use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Http\Extensions\TerminalWaitingStartsNews;
 use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\Extensions\TypedChoice;
-use Domain\Terminals\Http\Extensions\WorkWithoutTerminalSetting;
 use Domain\Terminals\Http\Menus\MoveMachineChatMenuExtension;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Jobs\ResumeMachineMoves;
@@ -167,7 +165,6 @@ use Override;
         NoteOwnFlagsCommand::class,
         RecordTypedSettingsCommand::class,
         RecordTerminalUpdateCommand::class,
-        SwitchWorkWithoutTerminalCommand::class,
         ContinueTerminalChatHeadlessCommand::class,
         WantTerminalStartCommand::class,
         RecordTerminalMachineCommand::class,
@@ -206,7 +203,6 @@ use Override;
         TerminalFolderShell::class,
         TerminalChatNotice::class,
         TypedChoice::class,
-        WorkWithoutTerminalSetting::class,
         UnattendedRunProcesses::class,
         DisconnectedMenu::class,
         JournalOfflineMenu::class,

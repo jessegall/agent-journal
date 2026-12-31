@@ -11,10 +11,8 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
-use Domain\Terminals\Commands\SwitchWorkWithoutTerminal\SwitchWorkWithoutTerminalCommand;
 use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
-use Domain\Terminals\Data\SwitchWorkWithoutTerminalData;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
@@ -64,19 +62,6 @@ final class WantTerminalStartTest extends EngineTestCase
 
         $this->assertTrue($chat->fresh()->waitsForOneOpening());
         $this->assertTrue($chat->fresh()->start_wanted_since->isDefined());
-        $this->assertFalse($chat->fresh()->canStartAgain());
-    }
-
-    public function test_a_switch_that_is_off_keeps_the_work_waiting(): void
-    {
-        $chat = $this->closedChat();
-
-        $this->dispatch(new SwitchWorkWithoutTerminalCommand($chat->id, SwitchWorkWithoutTerminalData::new(false)));
-        $this->dispatch(new WantTerminalStartCommand($chat->id));
-
-        $this->travel(TerminalChat::REOPEN_SECONDS + 1)->seconds();
-
-        $this->assertTrue($chat->fresh()->start_wanted_since->isEmpty());
         $this->assertFalse($chat->fresh()->canStartAgain());
     }
 

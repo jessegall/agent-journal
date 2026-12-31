@@ -27,7 +27,6 @@ use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\RefuseTerminalChatContinuationData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
-use Domain\Terminals\Data\SwitchWorkWithoutTerminalData;
 use Domain\Terminals\Data\TerminalMachineData;
 use Domain\Terminals\Data\TerminalStartFailureData;
 use Domain\Terminals\Dto\AtPreviousHost;
@@ -47,7 +46,6 @@ use Domain\Terminals\Events\TerminalSettingsTyped;
 use Domain\Terminals\Events\TerminalStartFailed;
 use Domain\Terminals\Events\TerminalStartWanted;
 use Domain\Terminals\Events\TerminalWantedBack;
-use Domain\Terminals\Events\TerminalWorkWithoutSwitched;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Exceptions\TerminalRegistrationRefused;
@@ -98,7 +96,6 @@ use Override;
  * @property int $copies_remade
  * @property bool $ends_with_report
  * @property ClearableOption<string> $machine_mark
- * @property bool $works_without_terminal
  * @property bool $runs_without_terminal
  * @property ClearableOption<string> $start_wanted_since
  * @property ClearableOption<string> $start_failure
@@ -196,7 +193,6 @@ final class TerminalChat extends RootModel
         'copies_remade' => 0,
         'has_terminal_window' => true,
         'ends_with_report' => false,
-        'works_without_terminal' => true,
         'runs_without_terminal' => false,
         'is_wanted_back' => false,
         'is_start_asked' => false,
@@ -278,7 +274,6 @@ final class TerminalChat extends RootModel
             'registration_digest' => ClearableOption::class,
             'registered_run_id' => ClearableOption::class,
             'machine_mark' => ClearableOption::class,
-            'works_without_terminal' => 'boolean',
             'runs_without_terminal' => 'boolean',
             'start_wanted_since' => ClearableOption::class,
             'start_stopped_since' => ClearableOption::class,
@@ -755,32 +750,6 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Lets its agent work without a terminal, or has its work wait for one. Raises the event for it.
-     */
-    public function switchWorkWithoutTerminal(SwitchWorkWithoutTerminalData $data, AgentContract $agent): void
-    {
-        $this->works_without_terminal = $data->isOn;
-
-        $this->start_failure->clear();
-
-        if (! $data->isOn) {
-            $this->start_wanted_since->clear();
-            $this->is_start_asked = false;
-        }
-
-        $this->save();
-
-        $this->raise(new TerminalWorkWithoutSwitched(
-            $this->id,
-            $this->agent_actor_id,
-            $this->inbox_id,
-            $this->agent_actor_id,
-            $agent->id,
-            $agent->number,
-        ));
-    }
-
-    /**
      * Keeps that a terminal asks for the chat of an agent that runs without one; nothing otherwise. Raises the event
      * for it.
      */
@@ -884,12 +853,11 @@ final class TerminalChat extends RootModel
 
     /**
      * Whether the agent of the chat may go on without a terminal once it is offline: a terminal of a user ran it on a
-     * machine that is known, and its switch is on.
+     * machine that is known.
      */
     public function mayStartWithoutTerminal(): bool
     {
         return ! $this->is_connected
-            && $this->works_without_terminal
             && $this->start_failure->isEmpty()
             && $this->has_terminal_window
             && $this->parent_actor_id->isEmpty()
@@ -957,7 +925,6 @@ final class TerminalChat extends RootModel
     public function waitsForOneOpening(): bool
     {
         return ! $this->is_connected
-            && $this->works_without_terminal
             && $this->has_terminal_window
             && $this->parent_actor_id->isEmpty()
             && $this->machine_mark->isEmpty();

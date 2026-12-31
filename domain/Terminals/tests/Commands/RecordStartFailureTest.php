@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use Domain\Terminals\Data\SwitchWorkWithoutTerminalData;
 use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
-use Domain\Terminals\Commands\SwitchWorkWithoutTerminal\SwitchWorkWithoutTerminalCommand;
 use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Tests\Concerns\TakesStarts;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -39,9 +37,5 @@ final class RecordStartFailureTest extends EngineTestCase
         $this->assertSame($reason, $failed->start_failure->get());
         $this->assertTrue($failed->start_wanted_since->isEmpty());
         $this->assertFalse($failed->canStartAgain());
-
-        $this->dispatch(new SwitchWorkWithoutTerminalCommand($chat->id, SwitchWorkWithoutTerminalData::new(true)));
-
-        $this->assertTrue($chat->fresh()->start_failure->isEmpty());
     }
 }

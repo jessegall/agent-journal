@@ -282,9 +282,6 @@ readonly notices: MenuNoticeData[],
 readonly values: Record<string, string>,
 readonly refreshValues: Record<string, string>,
 };
-export type SwitchWorkWithoutTerminalData = {
-readonly isOn: boolean,
-};
 export type TerminalAgentData = {
 readonly name: string,
 readonly model: string,
@@ -331,7 +328,6 @@ readonly copyBranch: string | null,
 readonly isInCopy: boolean,
 readonly hasTerminalWindow: boolean,
 readonly copiesRemade: number,
-readonly worksWithoutTerminal: boolean,
 readonly runsWithoutTerminal: boolean,
 readonly hasOwnFlags: boolean,
 };
