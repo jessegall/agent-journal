@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
+import { router, useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -36,8 +36,7 @@ const LIFETIMES = [
 
 const lifetime = ref("7");
 const asked = ref<number | null>(null);
-const problem = ref("");
-const isTurningOn = ref(false);
+const form = useForm({});
 
 // ----------[ Composables ]----------
 
@@ -49,7 +48,6 @@ const { copy: copyToClipboard } = useCopy();
 
 const review = computed(() => props.content.review);
 
-/** The copy of this version at the address that runs, which this person started. */
 const own = computed(() => {
     const copy = review.value?.copy;
 
@@ -61,6 +59,16 @@ const own = computed(() => {
 const isPreparing = computed(
     () => (asked.value !== null && own.value?.state !== "failed") || own.value?.state === "preparing",
 );
+
+const problem = computed(() => Object.values(form.errors)[0]);
+
+const makeLabel = computed(() => {
+    if (own.value?.state === "failed") return translate("artifacts.frontend.review.retry");
+
+    return review.value?.link
+        ? translate("artifacts.frontend.review.replace_link")
+        : translate("artifacts.frontend.review.create");
+});
 
 // ----------[ Watchers ]----------
 
@@ -89,30 +97,15 @@ function readAgain(): void {
     reload({ only: ["section"] });
 }
 
-function send(href: string, after: () => void = () => {}): void {
-    problem.value = "";
-    router.post(
-        href,
-        {},
-        {
-            preserveState: true,
-            preserveScroll: true,
-            onSuccess: () => readAgain(),
-            onError: (errors) => {
-                asked.value = null;
-                problem.value = Object.values(errors)[0];
-            },
-            onFinish: after,
-        },
-    );
+function send(href: string): void {
+    form.post(href, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => readAgain(),
+        onError: () => (asked.value = null),
+    });
 }
 
-function turnOn(href: string): void {
-    isTurningOn.value = true;
-    send(href, () => (isTurningOn.value = false));
-}
-
-/** Makes the link at once of a copy that is ready, and starts the copy first without one. */
 function make(): void {
     const days = Number(lifetime.value);
 
@@ -175,7 +168,7 @@ function setUp(): void {
 
 <template>
     <section class="flex flex-col gap-3 px-4 pt-3 pb-4" data-public-link>
-        <template v-if="review === null">
+        <template v-if="!review">
             <p class="m-0 text-field text-text-2" data-share-publish-first>
                 {{ translate("artifacts.frontend.share.publish_first") }}
             </p>
@@ -216,9 +209,9 @@ function setUp(): void {
             <template v-if="review.turnOn?.href">
                 <PrimaryButton
                     class="self-start"
-                    :pending="isTurningOn"
+                    :pending="form.processing"
                     data-links-turn-on
-                    @click="turnOn(review.turnOn.href)"
+                    @click="send(review.turnOn.href)"
                 >
                     {{ translate("artifacts.frontend.review.turn_on") }}
                 </PrimaryButton>
@@ -243,13 +236,7 @@ function setUp(): void {
             </template>
             <template v-else>
                 <PrimaryButton class="self-start" :pending="status === 'sending'" data-link-create @click="make">
-                    {{
-                        own?.state === "failed"
-                            ? translate("artifacts.frontend.review.retry")
-                            : review.link
-                              ? translate("artifacts.frontend.review.replace_link")
-                              : translate("artifacts.frontend.review.create")
-                    }}
+                    {{ makeLabel }}
                 </PrimaryButton>
             </template>
             <details class="text-small text-text-3" data-share-goes-out>

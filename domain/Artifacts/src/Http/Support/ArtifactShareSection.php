@@ -71,7 +71,7 @@ final readonly class ArtifactShareSection implements ShareSectionSource
             __('artifacts.frontend.share.public_link'),
             __('artifacts.frontend.share.public_link_line'),
             Icon::Link,
-            $link->filter(static fn (ArtifactLinkStateData $open): bool => ! $open->isPaused)
+            $link->filterNot(static fn (ArtifactLinkStateData $open): bool => $open->isPaused)
                 ->map(static fn (ArtifactLinkStateData $open): string => $open->endsAt),
             $copy->filter(static fn (ReleaseReviewData $release): bool => $release->isMine
                 && $release->state->is(ReleaseState::Preparing))->isDefined(),

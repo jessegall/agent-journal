@@ -242,7 +242,10 @@ final readonly class ReviewReader
             'version' => $release->version,
             'origin' => $release->origin,
             'isMine' => $isMine,
-            'discard' => $this->prepareAction($artifact, ['version' => $version, 'replaces' => $release->id]),
+            'discard' => $this->prepareAction($artifact, [
+                'version' => $version,
+                'replaces' => $release->id,
+            ]),
             'state' => $release->state,
             'fault' => $release->fault->map(static fn ($fault): string => $fault->label()),
             'title' => $release->title,

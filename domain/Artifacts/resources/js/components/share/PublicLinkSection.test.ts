@@ -10,7 +10,8 @@ const create = vi.fn(async () => "https://journal.example/view#secret");
 const listened: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
-    router: { post, visit, on: () => () => undefined },
+    router: { visit, on: () => () => undefined },
+    useForm: () => ({ errors: {}, processing: false, post }),
     usePage: () => ({ props: {} }),
 }));
 vi.mock("@shared/useDialog", () => ({

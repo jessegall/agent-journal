@@ -45,7 +45,6 @@ const { isSaving, save } = useSavedInTurn();
 // ----------[ Computed ]----------
 
 const section = computed(() => props.content?.section);
-
 const shownWay = computed(() => (section.value ? way.value : "agents"));
 
 const groups = computed(() => {

@@ -74,13 +74,19 @@ final class IssueLinkControllerTest extends EngineTestCase
         ];
         $route = route('artifacts.links.issue', $this->artifactId);
 
-        $this->post($route, [...$asked, 'lifetime' => 90], ['Sec-Fetch-Site' => 'same-origin'])
+        $this->post($route, [
+            ...$asked,
+            'lifetime' => 90,
+        ], ['Sec-Fetch-Site' => 'same-origin'])
             ->assertSessionHasNoErrors();
 
         $link = $this->linkOf($this->artifactId);
         $this->assertSame(90, (int) round($link->issued_at->diffInDays($link->expires_at)));
 
         $this->expectException(ValidationException::class);
-        $this->post($route, [...$asked, 'lifetime' => 60], ['Sec-Fetch-Site' => 'same-origin']);
+        $this->post($route, [
+            ...$asked,
+            'lifetime' => 60,
+        ], ['Sec-Fetch-Site' => 'same-origin']);
     }
 }

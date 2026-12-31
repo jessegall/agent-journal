@@ -57,6 +57,9 @@ final class ArtifactShareData extends JournalData
      */
     public function withSharing(ArtifactReviewData $review, array $followed): self
     {
-        return clone ($this, ['review' => new Some($review), 'followed' => $followed]);
+        return clone ($this, [
+            'review' => new Some($review),
+            'followed' => $followed,
+        ]);
     }
 }
