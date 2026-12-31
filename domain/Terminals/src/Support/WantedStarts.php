@@ -16,7 +16,7 @@ final readonly class WantedStarts
 {
     private const string KEY = 'terminals.starts-wanted.';
 
-    private const string FOLDER = '/starts-wanted';
+    private const string FOLDER = '/requests/starts-wanted';
 
     private const string LEAVING = 'terminals.leaving.';
 
