@@ -26,7 +26,7 @@ const props = defineProps<{
     play: PlayData;
     version: number;
     position: number;
-    update?: unknown;
+    finishedAt?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -59,7 +59,7 @@ const warned = useLocalStorage<string[]>("artifacts.play.warned", []);
 
 // ----------[ Watchers ]----------
 
-watch(() => props.update, () => {
+watch(() => props.finishedAt, () => {
     updates += 1;
     if (line.value !== null) start();
 });

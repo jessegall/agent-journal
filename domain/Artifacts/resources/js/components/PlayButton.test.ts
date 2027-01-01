@@ -262,10 +262,21 @@ describe("The Play button", () => {
         await pressAndAccept(shown);
         answers({ ticket: "ready", line: null });
 
-        await shown.setProps({ update: {} } as never);
+        await shown.setProps({ finishedAt: "2027-01-01T10:00:00Z" } as never);
         await flushPromises();
 
         expect(shown.get("[data-screen-of]").text()).toContain("ready");
+        shown.unmount();
+    });
+
+    it("does not ask again while the file is still being made", async () => {
+        answers({ ticket: null, line: "Preparing…" });
+        const shown = mounted();
+        await shown.setProps({ finishedAt: null } as never);
+        await pressAndAccept(shown);
+        await shown.setProps({ finishedAt: null } as never);
+
+        expect(post).toHaveBeenCalledTimes(1);
         shown.unmount();
     });
 
@@ -274,7 +285,7 @@ describe("The Play button", () => {
         post.mockImplementation((_href, _data, options) => replies.push(options.onSuccess));
         const shown = mounted();
         await pressAndAccept(shown);
-        await shown.setProps({ update: {} } as never);
+        await shown.setProps({ finishedAt: "2027-01-01T10:00:00Z" } as never);
         replies.shift()!({ flash: { play: { ticket: null, line: "Preparing…" } } });
         replies.shift()!({ flash: { play: { ticket: "ready", line: null } } });
         await flushPromises();
@@ -288,7 +299,7 @@ describe("The Play button", () => {
         const shown = mounted();
         await pressAndAccept(shown);
         await shown.setProps({ position: 2 } as never);
-        await shown.setProps({ update: {} } as never);
+        await shown.setProps({ finishedAt: "2027-01-01T10:00:00Z" } as never);
 
         expect(post).toHaveBeenCalledTimes(1);
         expect(shown.get("[data-play]").attributes("disabled")).toBeUndefined();
@@ -300,7 +311,7 @@ describe("The Play button", () => {
         const shown = mounted();
         await pressAndAccept(shown);
         answers({ ticket: null, line: null });
-        await shown.setProps({ update: {} } as never);
+        await shown.setProps({ finishedAt: "2027-01-01T10:00:00Z" } as never);
         await flushPromises();
 
         expect(shown.emitted("still")).toHaveLength(1);

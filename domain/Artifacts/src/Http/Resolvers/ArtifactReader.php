@@ -15,6 +15,7 @@ use App\Http\Data\EditorVersionData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Menus\RecordShareMenuExtension;
+use Carbon\CarbonImmutable;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Commands\TryStillScreenAgain\TryStillScreenAgainCommand;
 use Domain\Artifacts\Contracts\ArtifactCommentsPlace;
@@ -33,6 +34,7 @@ use Domain\Artifacts\Http\Data\ShownScreenData;
 use Domain\Artifacts\Http\Requests\ArtifactRequest;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Models\ArtifactPlaying;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Still\NotShownReason;
@@ -144,6 +146,7 @@ final readonly class ArtifactReader
         $screens = $request->screens();
         $total = count($screens);
         $position = min($request->screenNumber(), max(1, $total));
+        $playFinishedAt = $request->version()->flatMap($this->playFinishedAt(...));
 
         if ($request->isOverview()) {
             $rows = $request->version()
@@ -161,6 +164,7 @@ final readonly class ArtifactReader
                 'nextHref' => new None(),
                 'rows' => $rows,
                 'allScreensHref' => $backHref,
+                'playFinishedAt' => $playFinishedAt,
             ]);
         }
 
@@ -193,6 +197,7 @@ final readonly class ArtifactReader
             'rows' => [],
             'allScreensHref' => $allScreensHref,
             'inProgress' => $this->newInProgressLineOf($artifact),
+            'playFinishedAt' => $playFinishedAt,
         ]);
     }
 
@@ -256,6 +261,22 @@ final readonly class ArtifactReader
             "artifacts.screen.in_progress_new.{$artifact->type->value}",
             ['name' => $this->names->nameOrGone($actorId)],
         ));
+    }
+
+    /**
+     * When the file to play of the version was finished; none for a design without interactions.
+     *
+     * @param  ArtifactVersion  $version
+     * @return Option<CarbonImmutable>
+     */
+    private function playFinishedAt(ArtifactVersion $version): Option
+    {
+        if (! $version->isInteractive()) {
+            return new None();
+        }
+
+        return ArtifactPlaying::query()->forVersion($version->id)->option()
+            ->flatMap(static fn (ArtifactPlaying $playing): Option => $playing->finishedAt());
     }
 
     /**

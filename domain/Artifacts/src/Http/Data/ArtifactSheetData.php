@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,6 +25,7 @@ final class ArtifactSheetData extends JournalData
      * @param  list<ScreenRowData>  $rows  empty while a screen is open
      * @param  Option<string>  $allScreensHref  to every screen, or from there back; none for fewer than two
      * @param  Option<string>  $inProgress  who works on an artifact without a version, as a line
+     * @param  Option<CarbonImmutable>  $playFinishedAt  when the file to play was made, or found impossible to make
      */
     public function __construct(
         public readonly int $total,
@@ -35,5 +37,6 @@ final class ArtifactSheetData extends JournalData
         public readonly array $rows,
         public readonly Option $allScreensHref,
         public readonly Option $inProgress,
+        public readonly Option $playFinishedAt,
     ) {}
 }

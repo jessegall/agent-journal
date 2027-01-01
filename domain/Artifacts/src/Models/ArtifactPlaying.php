@@ -167,6 +167,18 @@ final class ArtifactPlaying extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * When the file was made or found impossible to make; none while somebody still has to.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function finishedAt(): Option
+    {
+        return Option::fromValue($this->updated_at)
+            ->filter(fn (): bool => $this->isDone())
+            ->map(static fn (Carbon $time): CarbonImmutable => $time->toImmutable());
+    }
+
+    /**
      * The finished file by its digest, only when the writer of the number made it.
      *
      * @param  string  $rules

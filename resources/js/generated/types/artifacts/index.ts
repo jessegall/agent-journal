@@ -379,6 +379,7 @@ readonly nextHref: string | null,
 readonly rows: ScreenRowData[],
 readonly allScreensHref: string | null,
 readonly inProgress: string | null,
+readonly playFinishedAt: string | null,
 };
 export type ArtifactShowPage = {
 sheet: ArtifactSheetData,

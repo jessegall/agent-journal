@@ -4,14 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Http;
 
+use App\Engine\Options\Some;
+use Domain\Artifacts\Commands\ClaimPlayingFile\ClaimPlayingFileCommand;
+use Domain\Artifacts\Commands\RecordPlayingFile\RecordPlayingFileCommand;
+use Domain\Artifacts\Dto\ScreenOutcome;
 use Domain\Artifacts\Http\Controllers\AskToPlayController;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactPlaying;
 use Domain\Artifacts\Models\ArtifactPlayTicket;
 use Domain\Artifacts\Tests\Support\PlaysArtifacts;
 use Domain\Artifacts\Tests\Support\UnreadableArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -62,6 +69,24 @@ final class AskToPlayTest extends EngineTestCase
         $this->press($id, '')->assertNotFound();
 
         $this->assertSame(0, ArtifactPlayTicket::query()->count());
+    }
+
+    public function test_the_sheet_says_when_the_file_was_finished_and_forgets_it_once_it_is_made_again(): void
+    {
+        [, $id] = $this->playableDesign();
+        Queue::fake();
+        $this->press($id, self::CHROME);
+        $this->assertSheetFinishedAt($id, null);
+
+        $playing = ArtifactPlaying::query()->sole();
+        $claim = (string) Str::ulid();
+        $this->dispatch(new ClaimPlayingFileCommand($playing->version_id, $claim));
+        $outcome = new ScreenOutcome($playing->id, 3, reason: new Some('file_too_large'));
+        $this->dispatch(new RecordPlayingFileCommand($playing->version_id, $claim, $outcome, 'earlier rules'));
+        $this->assertSheetFinishedAt($id, $playing->refresh()->updated_at?->toIso8601String());
+
+        $this->press($id, self::CHROME);
+        $this->assertSheetFinishedAt($id, null);
     }
 
     public function test_somebody_who_may_not_read_the_artifact_gets_no_ticket(): void
@@ -148,5 +173,15 @@ final class AskToPlayTest extends EngineTestCase
             'Sec-Fetch-Site' => 'same-origin',
         ])
             ->post(self::JOURNAL."/artifacts/{$artifactId}/play", $version);
+    }
+
+    /**
+     * Checks when the sheet on the page of the artifact says the file to play was finished.
+     */
+    private function assertSheetFinishedAt(string $artifactId, string|null $time): void
+    {
+        $this->get(self::JOURNAL."/artifacts/{$artifactId}")->assertInertia(
+            static fn (AssertableInertia $page): AssertableInertia => $page->where('sheet.playFinishedAt', $time),
+        );
     }
 }
