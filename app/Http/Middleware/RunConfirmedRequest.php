@@ -10,6 +10,7 @@ use App\Http\Passwords\PasswordNeeded;
 use App\Http\Passwords\PasswordRule;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -59,6 +60,23 @@ final readonly class RunConfirmedRequest
 
         PasswordRule::confirm($waiting);
 
-        return $next($waiting);
+        try {
+            return $next($waiting);
+        } finally {
+            self::forgetController($waiting);
+        }
+    }
+
+    /**
+     * Lets go of the controller the router made for the request. Octane only does so for the request that came in, and a
+     * controller that stays holds the services of a request that is over.
+     */
+    private static function forgetController(Request $waiting): void
+    {
+        $route = $waiting->route();
+
+        if ($route instanceof Route) {
+            $route->flushController();
+        }
     }
 }
