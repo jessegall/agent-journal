@@ -14,6 +14,7 @@ use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Client\RequestException;
@@ -57,13 +58,13 @@ final readonly class ReplacedImageCleaner
     }
 
     /**
-     * The digests of the earlier builds that may go: all but the newest of each image.
+     * The earlier builds that no run, session or container needs.
      *
-     * @return list<string>
+     * @return Collection<int, DriverImage>
      */
-    public function earlierDigests(): array
+    public function earlierImages(): Collection
     {
-        return $this->removableImages(1)->flatMap(self::digestsOf(...))->values()->all();
+        return $this->removableImages(1);
     }
 
     /**
@@ -71,15 +72,21 @@ final readonly class ReplacedImageCleaner
      *
      * @param  int  $bytes
      * @param  array<string, int>  $sizes  the bytes removing each image gives back, by its digest
-     * @return int  the bytes that came back
+     * @return int the bytes that came back
      */
     public function removeEarlier(int $bytes, array $sizes): int
     {
         $freed = 0;
 
-        foreach ($this->removableImages(1)->reverse() as $image) {
+        $cutoff = CarbonImmutable::now()->subHour();
+
+        foreach ($this->earlierImages()->reverse() as $image) {
             if ($freed >= $bytes) {
                 break;
+            }
+
+            if (! $image->wasUnusedSince($cutoff)) {
+                continue;
             }
 
             $this->try(fn () => $this->remove($image));

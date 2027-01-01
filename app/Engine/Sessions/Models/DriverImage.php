@@ -326,6 +326,19 @@ final class DriverImage extends RootModel
         return $this->uses()->forKey($useKey);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the image was last used before the cutoff.
+     */
+    public function wasUnusedSince(CarbonImmutable $cutoff): bool
+    {
+        $created = $this->created_at ?? CarbonImmutable::now();
+        $usedAt = $this->last_used_at->getOrElse($created->toDateTimeString());
+
+        return CarbonImmutable::parse($usedAt)->lessThanOrEqualTo($cutoff);
+    }
+
     // ----------[ Getters ]----------
 
     /**

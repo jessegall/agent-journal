@@ -77,19 +77,15 @@ final readonly class UnusedImageCleaner
     }
 
     /**
-     * Removes every image of the Docker of agents nothing uses, the oldest first, however short it stood unused, until at
-     * least the bytes are free.
+     * Removes eligible images from the Docker of agents, oldest first, until at least the bytes are free.
      *
      * @param  int  $bytes
-     * @return int  the bytes that came back
+     * @return int the bytes that came back
      */
     public function clearNow(int $bytes): int
     {
         $images = $this->reachable->listed($this->docker->images(...));
-        $keptDigests = $this->keptDigests();
-        $isKept = static fn (ImageListing $image): bool => $image->isOfJournal() || $image->hasDigestIn($keptDigests);
-        $now = CarbonImmutable::now()->getTimestamp();
-        $removable = $this->removableOf($this->docker, $images, $isKept, self::UNUSED_KEY, $now);
+        $removable = $this->clearableImages($images);
 
         usort($removable, static fn (ImageListing $one, ImageListing $other): int => $one->created <=> $other->created);
 
@@ -106,6 +102,25 @@ final readonly class UnusedImageCleaner
         }
 
         return $freed;
+    }
+
+    /**
+     * Images that can be cleared after at least an hour unused.
+     *
+     * @param  array<int, ImageListing>  $images
+     * @return list<ImageListing>
+     */
+    public function clearableImages(array $images): array
+    {
+        if ($images === []) {
+            return [];
+        }
+
+        $keptDigests = $this->keptDigests();
+        $isKept = static fn (ImageListing $image): bool => $image->isOfJournal() || $image->hasDigestIn($keptDigests);
+        $expired = CarbonImmutable::now()->subHour()->getTimestamp();
+
+        return $this->removableOf($this->docker, $images, $isKept, self::UNUSED_KEY, $expired);
     }
 
     /**
@@ -163,7 +178,7 @@ final readonly class UnusedImageCleaner
         $removable = [];
 
         foreach ($images as $image) {
-            if (isset($inUse[$image->id])) {
+            if (isset($inUse[$image->id]) || $isKept($image)) {
                 continue;
             }
 
@@ -176,7 +191,7 @@ final readonly class UnusedImageCleaner
             }
 
             // One whose every layer another image holds gives nothing back, as the base of an image the journal built.
-            if ($image->ownBytes() === 0 || $isKept($image)) {
+            if ($image->ownBytes() === 0) {
                 continue;
             }
 

@@ -20,11 +20,6 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class StorageClearer
 {
-    /**
-     * The part of the disk that stays free.
-     */
-    private const float FREE_SHARE = 0.1;
-
     public function __construct(
         private Settings $settings,
         private VolumeDiskReader $disk,
@@ -33,20 +28,18 @@ final readonly class StorageClearer
     ) {}
 
     /**
-     * The bytes that have to go: what is over the limit, or what the disk lacks to stay free, whichever is more.
+     * The bytes a low disk can request in this round.
      *
      * @param  Option<DiskSpace>  $space
      * @return int
      */
-    public function neededBytes(Option $space = new None()): int
+    public function diskShortageBytes(Option $space = new None()): int
     {
-        $overLimit = $this->overLimitBytes();
+        if (! $this->report->canClearForDisk()) {
+            return 0;
+        }
 
-        $lacking = $space
-            ->map(static fn (DiskSpace $space): int => (int) ($space->totalBytes * self::FREE_SHARE) - $space->freeBytes)
-            ->getOrElse(0);
-
-        return max(0, $overLimit, $lacking);
+        return $space->map(static fn (DiskSpace $space): int => $space->shortageBytes())->getOrElse(0);
     }
 
     /**
@@ -56,7 +49,7 @@ final readonly class StorageClearer
     {
         $limit = $this->settings->numberOf(StorageLimit::SETTING) * StorageLimit::GIGABYTE;
 
-        return $this->report->totalBytes() - $limit;
+        return $this->report->clearableBytes() - $limit;
     }
 
     /**

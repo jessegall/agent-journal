@@ -924,6 +924,7 @@ export const texts = {
     "core.frontend.pages.settings.search_results.match_many": ":count settings match “:words”",
     "core.frontend.pages.settings.search_results.match_one": "1 setting matches “:words”",
     "core.frontend.pages.settings.search_results.no_match": "No matches for “:words”",
+    "core.frontend.pages.settings.storage.cache": "Cache",
     "core.frontend.pages.settings.storage.empty": "No measurements yet",
     "core.frontend.pages.settings.storage.title": "Usage",
     "core.frontend.pages.settings.storage.total": "Total",

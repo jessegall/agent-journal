@@ -244,6 +244,8 @@ final readonly class DockerClient implements TemporaryFolderSource
      */
     public function pruneBuildCache(int $keepBytes): int
     {
+        $filters = json_encode(['until' => ['1h']], JSON_THROW_ON_ERROR);
+
         // Docker before 28 knows the ceiling as keep-storage, a newer one as max-used-space.
         $response = $this->endpoint()
             ->timeout(self::PRUNE_SECONDS)
@@ -251,6 +253,7 @@ final readonly class DockerClient implements TemporaryFolderSource
                 'keep-storage' => $keepBytes,
                 'max-used-space' => $keepBytes,
                 'all' => 'true',
+                'filters' => $filters,
             ])
             ->post('build/prune')
             ->throw();
@@ -805,15 +808,38 @@ final readonly class DockerClient implements TemporaryFolderSource
 
         $images = array_values(ImageListing::collect($report->collect('Images')->all(), 'array'));
 
-        $buildCacheBytes = (int) $report->collect('BuildCache')->where('Shared', false)->sum('Size');
+        $buildCache = $report->collect('BuildCache')->where('Shared', false);
+        $buildCacheBytes = (int) $buildCache->sum('Size');
+        $cutoff = CarbonImmutable::now()->subHour();
 
-        $volumeBytes = $report->collect('Volumes')
+        $clearableBuildCacheBytes = (int) $buildCache
+            ->whereStrict('InUse', false)
+            ->filter(static function (array $entry) use ($cutoff): bool {
+                $createdAt = Option::fromArraysValue($entry, 'CreatedAt');
+                $usedAt = Option::fromArraysValue($entry, 'LastUsedAt')->orElse($createdAt);
+
+                return $usedAt->map(CarbonImmutable::parse(...))
+                    ->filter(static fn (CarbonImmutable $date): bool => $date->lessThanOrEqualTo($cutoff))
+                    ->isDefined();
+            })
+            ->sum('Size');
+
+        $volumes = $report->collect('Volumes')
             ->whereNotNull('UsageData.Size')
-            ->where('UsageData.Size', '>=', 0)
-            ->pluck('UsageData.Size', 'Name')
-            ->all();
+            ->where('UsageData.Size', '>=', 0);
 
-        return new DockerUsage((int) $report->json('LayersSize', 0), $images, $buildCacheBytes, $volumeBytes);
+        $layersBytes = (int) $report->json('LayersSize', 0);
+        $volumeBytes = $volumes->pluck('UsageData.Size', 'Name')->all();
+        $unusedVolumes = $volumes->whereStrict('UsageData.RefCount', 0)->pluck('Name')->values()->all();
+
+        return new DockerUsage(
+            $layersBytes,
+            $images,
+            $buildCacheBytes,
+            $volumeBytes,
+            $clearableBuildCacheBytes,
+            $unusedVolumes,
+        );
     }
 
     /**

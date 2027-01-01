@@ -17,12 +17,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class StorageData extends JournalData
 {
     /**
-     * @param  string  $total  such as "12 GB of 30 GB"
+     * @param  string  $total
+     * @param  string  $cache  the clearable size against the limit
      * @param  list<StorageRowData>  $rows  none before the first measurement
-     * @param  Option<string>  $warning  what clearing could not solve
+     * @param  Option<string>  $warning  what the user needs to know when disk space is low
      */
     public function __construct(
         public readonly string $total,
+        public readonly string $cache,
         #[DataCollectionOf(StorageRowData::class)]
         public readonly array $rows,
         public readonly Option $warning = new None(),

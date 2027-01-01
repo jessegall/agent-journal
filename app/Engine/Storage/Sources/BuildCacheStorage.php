@@ -24,7 +24,15 @@ final readonly class BuildCacheStorage implements ClearableStorageSource
     #[Override]
     public function storageShares(): array
     {
-        return [StorageShare::measuredNow(StorageKind::BuildCache, $this->usage->read()->buildCacheBytes)];
+        $usage = $this->usage->read();
+
+        $share = StorageShare::measuredNow(
+            StorageKind::BuildCache,
+            $usage->buildCacheBytes,
+            $usage->clearableBuildCacheBytes,
+        );
+
+        return [$share];
     }
 
     /**
@@ -42,7 +50,13 @@ final readonly class BuildCacheStorage implements ClearableStorageSource
     #[Override]
     public function clearOldest(int $bytes): int
     {
-        $keep = max(0, $this->usage->read()->buildCacheBytes - $bytes);
+        $usage = $this->usage->read();
+
+        if ($usage->clearableBuildCacheBytes === 0) {
+            return 0;
+        }
+
+        $keep = $usage->buildCacheBytes - min($bytes, $usage->clearableBuildCacheBytes);
 
         return $this->docker->pruneBuildCache($keep);
     }

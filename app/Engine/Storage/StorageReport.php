@@ -25,7 +25,9 @@ final readonly class StorageReport
 
     private const string DISK_KEY = 'storage:server-disk';
 
-    private const string SHORT_KEY = 'storage:is-short';
+    private const string DISK_RETRY_KEY = 'storage:disk-cleanup-retry';
+
+    private const int DISK_RETRY_SECONDS = 21600;
 
     private const int KEPT_SECONDS = 2592000;
 
@@ -115,11 +117,11 @@ final readonly class StorageReport
     }
 
     /**
-     * The bytes the journal takes together.
+     * The bytes that the journal can clear.
      */
-    public function totalBytes(): int
+    public function clearableBytes(): int
     {
-        return array_sum($this->bytesByKind());
+        return array_sum(array_column($this->shares(), 'clearableBytes'));
     }
 
     /**
@@ -150,23 +152,23 @@ final readonly class StorageReport
     }
 
     /**
-     * Keeps whether clearing all that can be made again was not enough.
+     * Delays another low-disk cleanup after one failed to free enough space.
      */
-    public function recordShortage(bool $isShort): void
+    public function delayDiskCleanup(): void
     {
-        $this->values->change(
-            self::SHORT_KEY,
-            self::KEPT_SECONDS,
-            static fn (array $kept): array => array_filter(['isShort' => $isShort]),
-        );
+        $retryAt = CarbonImmutable::now()->getTimestamp() + self::DISK_RETRY_SECONDS;
+
+        $this->values->change(self::DISK_RETRY_KEY, self::DISK_RETRY_SECONDS, static fn (): array => [$retryAt]);
     }
 
     /**
-     * Whether the journal still took too much after its last clearing.
+     * Whether low disk space can trigger cleanup again.
      */
-    public function isShort(): bool
+    public function canClearForDisk(): bool
     {
-        return $this->values->read(self::SHORT_KEY) !== [];
+        $retryAt = array_sum($this->values->read(self::DISK_RETRY_KEY));
+
+        return $retryAt <= CarbonImmutable::now()->getTimestamp();
     }
 
     /**
@@ -189,13 +191,14 @@ final readonly class StorageReport
      * The share as plain values.
      *
      * @param  StorageShare  $share
-     * @return array{kind: string, bytes: int, at: int, hrefs: list<string>}
+     * @return array{kind: string, bytes: int, at: int, hrefs: list<string>, clearableBytes: int}
      */
     private static function rowOf(StorageShare $share): array
     {
         return [
             'kind' => $share->kind->value,
             'bytes' => $share->bytes,
+            'clearableBytes' => $share->clearableBytes,
             'at' => $share->measuredAt->getTimestamp(),
             'hrefs' => [...$share->href],
         ];
@@ -204,18 +207,21 @@ final readonly class StorageReport
     /**
      * The share of the plain values.
      *
-     * @param  array{kind: string, bytes: int, at: int, hrefs: list<string>}  $row
+     * @param  array{kind: string, bytes: int, at: int, hrefs: list<string>, clearableBytes?: int}  $row
      * @return StorageShare
      */
     private static function shareOf(array $row): StorageShare
     {
         $href = Option::when($row['hrefs'] !== [], static fn (): string => $row['hrefs'][0]);
+        $measuredAt = CarbonImmutable::createFromTimestamp($row['at']);
+        $row += ['clearableBytes' => 0];
 
         return new StorageShare(
             StorageKind::from($row['kind']),
             $row['bytes'],
-            CarbonImmutable::createFromTimestamp($row['at']),
+            $measuredAt,
             $href,
+            $row['clearableBytes'],
         );
     }
 }

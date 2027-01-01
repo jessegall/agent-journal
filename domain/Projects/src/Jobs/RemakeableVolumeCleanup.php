@@ -29,6 +29,6 @@ final class RemakeableVolumeCleanup implements BusMessage, ShouldQueue
     {
         $seenBefore = now()->subDays($settings->numberOf(self::WAITING_DAYS));
 
-        $remover->removeSeenBefore($seenBefore, PHP_INT_MAX, []);
+        $remover->removeSeenBefore($seenBefore, PHP_INT_MAX, [], requireMeasurement: false);
     }
 }

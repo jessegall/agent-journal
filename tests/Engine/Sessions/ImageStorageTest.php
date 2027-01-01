@@ -30,6 +30,12 @@ final class ImageStorageTest extends EngineTestCase
         $docker->startContainer(ContainerStart::shortLived('sha256:used', new EnvironmentVariableBag(), []));
         $this->app->instance(DockerService::class, $docker);
 
+        $this->app->make(ImageStorage::class)->storageShares();
+        $this->dispatch(new ClearStorageCommand(StorageKind::Images));
+
+        $this->assertSame([], $docker->removedImages);
+        $this->travel(1)->hours();
+
         $this->dispatch(new ClearStorageCommand(StorageKind::Images));
 
         $this->assertSame(['alpine:3.21'], $docker->removedImages);

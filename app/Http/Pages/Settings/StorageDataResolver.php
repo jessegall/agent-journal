@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
-use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Storage\Commands\ClearStorage\ClearStorageCommand;
-use App\Engine\Storage\Contracts\ClearableStorageSource;
 use App\Engine\Storage\Dto\StorageShare;
 use App\Engine\Storage\Enums\StorageKind;
 use App\Engine\Storage\StorageLimit;
@@ -32,7 +31,6 @@ final readonly class StorageDataResolver implements PageResolver
     public function __construct(
         private StorageReport $report,
         private Settings $settings,
-        private Journal $journal,
     ) {}
 
     /**
@@ -42,7 +40,8 @@ final readonly class StorageDataResolver implements PageResolver
     public function resolve(): StorageData
     {
         $shares = $this->report->shares();
-        $total = $this->report->totalBytes();
+        $total = array_sum(array_column($shares, 'bytes'));
+        $clearable = array_sum(array_column($shares, 'clearableBytes'));
         $limit = $this->settings->numberOf(StorageLimit::SETTING) * StorageLimit::GIGABYTE;
 
         $rows = [];
@@ -55,26 +54,27 @@ final readonly class StorageDataResolver implements PageResolver
             }
         }
 
-        $used = __('core.pages.settings.storage.used', [
-            'used' => self::sizeOf($total),
+        $cache = __('core.pages.settings.storage.used', [
+            'used' => self::sizeOf($clearable),
             'limit' => self::sizeOf($limit),
         ]);
 
-        return new StorageData($used, $rows, $this->warning());
+        return new StorageData(self::sizeOf($total), $cache, $rows, $this->warning($clearable));
     }
 
     /**
-     * What the user has to know when clearing was not enough.
+     * The warning for a disk that has less than ten percent free.
      *
+     * @param  int  $clearable
      * @return Option<string>
      */
-    private function warning(): Option
+    private function warning(int $clearable): Option
     {
-        if ($this->report->isShort()) {
-            return new Some(__('core.pages.settings.storage.short'));
-        }
+        $isLow = $this->report->disk()->filter(static fn (DiskSpace $space): bool => $space->shortageBytes() > 0);
 
-        return new None();
+        return $isLow->map(static fn (): string => $clearable > 0
+            ? __('core.pages.settings.storage.low')
+            : __('core.pages.settings.storage.short'));
     }
 
     /**
@@ -98,7 +98,9 @@ final readonly class StorageDataResolver implements PageResolver
         $linked = array_find($shares, static fn (StorageShare $share): bool => $share->href->isDefined());
         $href = Option::fromValue($linked)->flatMap(static fn (StorageShare $share): Option => $share->href);
 
-        return new StorageRowData($kind->value, $kind->label(), $size, $href, $this->clearOf($kind, $bytes));
+        $clearable = array_sum(array_column($shares, 'clearableBytes'));
+
+        return new StorageRowData($kind->value, $kind->label(), $size, $href, $this->clearOf($kind, $clearable));
     }
 
     /**
@@ -110,7 +112,7 @@ final readonly class StorageDataResolver implements PageResolver
      */
     private function clearOf(StorageKind $kind, int $bytes): Option
     {
-        if ($bytes === 0 || ! in_array($kind, $this->clearedKinds(), true)) {
+        if ($bytes === 0) {
             return new None();
         }
 
@@ -119,18 +121,6 @@ final readonly class StorageDataResolver implements PageResolver
         $confirm = __('core.pages.settings.storage.clear_confirm', ['kind' => $kind->label()]);
 
         return new Some(PageActionData::post($label, $address)->withConfirm($confirm)->asDangerous());
-    }
-
-    /**
-     * The kinds a switched-on part can clear.
-     *
-     * @return list<StorageKind>
-     */
-    private function clearedKinds(): array
-    {
-        $sources = $this->journal->extensions()->implementing(ClearableStorageSource::class)->make();
-
-        return array_map(static fn (ClearableStorageSource $source): StorageKind => $source->clearedKind(), $sources);
     }
 
     /**

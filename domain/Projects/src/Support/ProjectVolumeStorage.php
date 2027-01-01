@@ -41,11 +41,17 @@ final readonly class ProjectVolumeStorage implements ClearableStorageSource
     {
         $volumes = array_filter($this->docker->volumes($this->installation->value()), self::isOfThisKind(...));
 
-        $bytes = $this->usage->read()->bytesOfVolumes(array_column($volumes, 'name'));
+        $usage = $this->usage->read();
+        $names = array_column($volumes, 'name');
+        $bytes = $usage->bytesOfVolumes($names);
+        $unused = array_intersect($names, $usage->unusedVolumes);
+        $sizes = array_intersect_key($usage->volumeBytes, array_flip($unused));
+        $seenBefore = CarbonImmutable::now()->subDays(self::SEEN_UNUSED_DAYS);
+        $clearableBytes = $this->remover->clearableBytes($seenBefore, $sizes);
 
         $href = new Some(route('projects.unused-files', absolute: false));
 
-        return [new StorageShare(StorageKind::Volumes, $bytes, CarbonImmutable::now(), $href)];
+        return [new StorageShare(StorageKind::Volumes, $bytes, CarbonImmutable::now(), $href, $clearableBytes)];
     }
 
     /**
@@ -65,7 +71,10 @@ final readonly class ProjectVolumeStorage implements ClearableStorageSource
     {
         $seenBefore = CarbonImmutable::now()->subDays(self::SEEN_UNUSED_DAYS);
 
-        return $this->remover->removeSeenBefore($seenBefore, $bytes, $this->usage->read()->volumeBytes);
+        $usage = $this->usage->read();
+        $sizes = array_intersect_key($usage->volumeBytes, array_flip($usage->unusedVolumes));
+
+        return $this->remover->removeSeenBefore($seenBefore, $bytes, $sizes);
     }
 
     /**

@@ -8,15 +8,15 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\DockerUsageReader;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Storage\Commands\AnnounceStorageChange\AnnounceStorageChangeCommand;
 use App\Engine\Storage\Contracts\StorageSource;
 use App\Engine\Storage\DiskWatch;
-use App\Engine\Storage\Commands\AnnounceStorageChange\AnnounceStorageChangeCommand;
 use App\Engine\Storage\Events\StorageStayedOverLimit;
 use App\Engine\Storage\StorageClearer;
 use App\Engine\Storage\StorageReport;
-use Illuminate\Contracts\Events\Dispatcher;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
@@ -68,10 +68,10 @@ final class MeasureStorage implements ShouldBeUnique, ShouldQueue
 
         $disks->look();
 
-        $needed = $clearer->neededBytes($space);
+        $diskShortage = $clearer->diskShortageBytes($space);
+        $needed = max($clearer->overLimitBytes(), $diskShortage);
 
         if ($needed === 0) {
-            $report->recordShortage(false);
             $report->recordOverLimit(false);
 
             $commands->dispatch(new AnnounceStorageChangeCommand());
@@ -81,7 +81,9 @@ final class MeasureStorage implements ShouldBeUnique, ShouldQueue
 
         $freed = $clearer->clear($needed, $sources);
 
-        $report->recordShortage($freed < $needed);
+        if ($freed < $diskShortage) {
+            $report->delayDiskCleanup();
+        }
 
         if ($freed > 0) {
             $docker->forget();

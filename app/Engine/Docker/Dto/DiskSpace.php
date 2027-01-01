@@ -27,6 +27,14 @@ final class DiskSpace extends JournalDto
     ) {}
 
     /**
+     * The bytes needed to leave ten percent of the disk free.
+     */
+    public function shortageBytes(): int
+    {
+        return max(0, (int) ceil($this->totalBytes / 10) - $this->freeBytes);
+    }
+
+    /**
      * The space `df -P -k` prints for one folder; none for an output that holds no disk.
      *
      * @param  string  $report

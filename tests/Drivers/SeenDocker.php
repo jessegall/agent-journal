@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
-use App\Engine\Docker\ImageSealReader;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\ContainerUsageData;
@@ -31,6 +30,7 @@ use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\ExecOutput;
+use App\Engine\Docker\ImageSealReader;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -39,8 +39,8 @@ use Carbon\CarbonImmutable;
 use Closure;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7;
-use GuzzleHttp\Psr7\Utils;
 use GuzzleHttp\Psr7\Request;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
@@ -198,6 +198,8 @@ final class SeenDocker implements DockerService
      * How many bytes its build cache takes.
      */
     public int $buildCacheBytes = 0;
+
+    public int $protectedBuildCacheBytes = 0;
 
     /**
      * How often it was asked what it keeps.
@@ -537,6 +539,8 @@ final class SeenDocker implements DockerService
     {
         $this->buildCacheCeilings[] = $keepBytes;
 
+        $this->buildCacheBytes = max(0, $this->buildCacheBytes - $this->buildCacheFreed);
+
         return $this->buildCacheFreed;
     }
 
@@ -821,7 +825,17 @@ final class SeenDocker implements DockerService
 
         $layers = array_sum(array_map(static fn (ImageListing $image): int => $image->size, $this->listedImages));
 
-        return new DockerUsage($layers, $this->listedImages, $this->buildCacheBytes, $this->volumeSizes);
+        $unused = array_keys($this->volumeSizes);
+        $clearable = max(0, $this->buildCacheBytes - $this->protectedBuildCacheBytes);
+
+        return new DockerUsage(
+            $layers,
+            $this->listedImages,
+            $this->buildCacheBytes,
+            $this->volumeSizes,
+            $clearable,
+            $unused,
+        );
     }
 
     /**

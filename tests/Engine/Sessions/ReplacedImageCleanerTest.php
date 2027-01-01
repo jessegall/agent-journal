@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\ImageListing;
 use App\Engine\Domains\ConnectionLock;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
@@ -22,14 +23,13 @@ use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Enums\DriverImageStatus;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\PreviousImageStorage;
 use App\Engine\Sessions\ReplacedImageCleaner;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
-use App\Engine\Docker\Dto\ImageListing;
-use App\Engine\Sessions\PreviousImageStorage;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
@@ -77,7 +77,10 @@ final class ReplacedImageCleanerTest extends EngineTestCase
         $start = ContainerStart::shortLived($inContainer->image_digest->get(), new EnvironmentVariableBag(), []);
         $this->docker->startContainer($start);
         $this->docker->listedImages = [new ImageListing($old->image_digest->get(), 1, 40, 0)];
-        $this->letHoldsEnd();
+        $this->travel(10)->minutes();
+
+        $this->assertSame(0, $this->app->make(PreviousImageStorage::class)->clearOldest(PHP_INT_MAX));
+        $this->travel(1)->hours();
 
         $freed = $this->app->make(PreviousImageStorage::class)->clearOldest(PHP_INT_MAX);
 

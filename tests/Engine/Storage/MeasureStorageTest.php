@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ImageListing;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Contracts\InstallationId;
@@ -16,6 +17,7 @@ use App\Engine\Storage\Jobs\MeasureStorage;
 use App\Engine\Storage\StorageLimit;
 use App\Engine\Storage\StorageReport;
 use Domain\Notifications\Models\Notification;
+use Domain\Terminals\Support\MachineSizeCache;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
@@ -99,6 +101,8 @@ final class MeasureStorageTest extends EngineTestCase
         $this->dispatch(new UpdateSettingCommand(StorageLimit::SETTING, 1));
         $this->docker->buildCacheBytes = 2 * StorageLimit::GIGABYTE;
         $this->docker->buildCacheFreed = 2 * StorageLimit::GIGABYTE;
+        $this->docker->protectedBuildCacheBytes = StorageLimit::GIGABYTE;
+        $this->docker->buildCacheBytes += StorageLimit::GIGABYTE;
         $this->docker->volumes = [
             $this->volume('journal-repository', 'repository'),
             $this->volume('journal-clean', 'clean-copies'),
@@ -112,10 +116,10 @@ final class MeasureStorageTest extends EngineTestCase
 
         $this->measure();
 
-        $this->assertSame([0], $this->docker->buildCacheCeilings);
-        $this->assertSame(['journal-clean'], $this->docker->removedVolumes);
+        $this->assertSame([StorageLimit::GIGABYTE], $this->docker->buildCacheCeilings);
+        $this->assertSame([], $this->docker->removedVolumes);
         $this->assertFileExists($backup);
-        $this->assertTrue($this->app->make(StorageReport::class)->isShort());
+        $this->assertSame(StorageLimit::GIGABYTE, $this->app->make(StorageReport::class)->clearableBytes());
     }
 
     public function test_within_the_limit_nothing_goes(): void
@@ -127,7 +131,36 @@ final class MeasureStorageTest extends EngineTestCase
 
         $this->assertSame([], $this->docker->removedVolumes);
         $this->assertSame([], $this->docker->buildCacheCeilings);
-        $this->assertFalse($this->app->make(StorageReport::class)->isShort());
+    }
+
+    public function test_chats_over_the_cache_limit_trigger_no_cleanup(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(StorageLimit::SETTING, 1));
+        $this->docker->buildCacheBytes = 500;
+        $sizes = $this->app->make(MachineSizeCache::class);
+        $sizes->record(HealthMeasure::ChatFolders, 'project', 2 * StorageLimit::GIGABYTE);
+
+        $this->measure();
+
+        $this->assertSame([], $this->docker->buildCacheCeilings);
+        $this->assertSame(500, $this->app->make(StorageReport::class)->clearableBytes());
+    }
+
+    public function test_a_disk_shortage_waits_six_hours_after_an_unsuccessful_cleanup(): void
+    {
+        $this->docker->output = self::report(209715200, 10485760);
+        $this->docker->buildCacheBytes = 500;
+
+        $this->measure();
+        $this->travel(1)->hours();
+        $this->measure();
+
+        $this->assertSame([0], $this->docker->buildCacheCeilings);
+
+        $this->travel(5)->hours();
+        $this->measure();
+
+        $this->assertSame([0, 0], $this->docker->buildCacheCeilings);
     }
 
     public function test_the_limit_nobody_chose_follows_the_disk_between_its_bounds(): void
@@ -143,8 +176,7 @@ final class MeasureStorageTest extends EngineTestCase
     {
         $this->actingOwner();
         $this->dispatch(new UpdateSettingCommand(StorageLimit::SETTING, 1));
-        $this->docker->volumes = [$this->volume('journal-repository', 'repository')];
-        $this->docker->volumeSizes = ['journal-repository' => 2 * StorageLimit::GIGABYTE];
+        $this->docker->buildCacheBytes = 2 * StorageLimit::GIGABYTE;
 
         $this->measure();
         $this->travel(1)->hours();
@@ -152,10 +184,10 @@ final class MeasureStorageTest extends EngineTestCase
 
         $this->assertSame(1, Notification::query()->count());
 
-        $this->docker->volumeSizes = ['journal-repository' => 1];
+        $this->docker->buildCacheBytes = 1;
         $this->travel(1)->hours();
         $this->measure();
-        $this->docker->volumeSizes = ['journal-repository' => 2 * StorageLimit::GIGABYTE];
+        $this->docker->buildCacheBytes = 2 * StorageLimit::GIGABYTE;
         $this->travel(1)->hours();
         $this->measure();
 

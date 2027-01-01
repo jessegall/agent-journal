@@ -20,19 +20,21 @@ final class StorageShare extends JournalDto
      * @param  int  $bytes
      * @param  CarbonImmutable  $measuredAt
      * @param  Option<string>  $href  the page that shows what the share holds
+     * @param  int  $clearableBytes
      */
     public function __construct(
         public readonly StorageKind $kind,
         public readonly int $bytes,
         public readonly CarbonImmutable $measuredAt,
         public readonly Option $href = new None(),
+        public readonly int $clearableBytes = 0,
     ) {}
 
     /**
      * The share of the kind measured now.
      */
-    public static function measuredNow(StorageKind $kind, int $bytes): self
+    public static function measuredNow(StorageKind $kind, int $bytes, int $clearableBytes = 0): self
     {
-        return new self($kind, $bytes, CarbonImmutable::now());
+        return new self($kind, $bytes, CarbonImmutable::now(), clearableBytes: $clearableBytes);
     }
 }

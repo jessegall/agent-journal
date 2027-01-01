@@ -392,7 +392,7 @@ final class DockerServiceTest extends EngineTestCase
         Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build/prune')
             && str_contains($request->url(), 'max-used-space='.(10240 * 1048576))
             && str_contains($request->url(), 'keep-storage='.(10240 * 1048576))
-            && ! str_contains($request->url(), 'filters'));
+            && str_contains(urldecode($request->url()), '"until":["1h"]'));
     }
 
     public function test_a_build_that_fails_trims_the_build_cache_too_and_stays_the_failure(): void
