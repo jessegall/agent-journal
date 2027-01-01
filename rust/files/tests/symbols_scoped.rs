@@ -101,7 +101,10 @@ impl Printer {
 }
 ";
 
-    assert_eq!(of("src/print.rs", source, &class("billing#Invoice")), [(1, Role::Import, None), (5, Role::Named, None)]);
+    assert_eq!(
+        of("src/print.rs", source, &class("billing#Invoice")),
+        [(1, Role::Import, None), (5, Role::Named, None)]
+    );
     assert_eq!(of("src/print.rs", source, &method("billing#Invoice", "new")), [(5, Role::Call, None)]);
     assert_eq!(of("src/print.rs", source, &method("src/print#Printer", "print")), [(4, Role::Definition, None)]);
 }

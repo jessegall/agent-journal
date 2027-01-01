@@ -40,11 +40,8 @@ pub fn names(path: &str, source: &str) -> Names {
 
 /// The module a file is, as an import of it would name it.
 pub fn module_of(path: &str) -> String {
-    let stem = ENDINGS
-        .iter()
-        .filter(|ending| **ending != ".vue")
-        .find_map(|ending| path.strip_suffix(ending))
-        .unwrap_or(path);
+    let stem =
+        ENDINGS.iter().filter(|ending| **ending != ".vue").find_map(|ending| path.strip_suffix(ending)).unwrap_or(path);
     let stem = stem.strip_suffix(".d").unwrap_or(stem);
 
     stem.strip_suffix("/index").unwrap_or(stem).to_owned()
@@ -285,7 +282,10 @@ impl<'a> Walk<'a> {
         match node.kind() {
             "import_statement" => return,
             "export_statement" if node.child_by_field_name("source").is_some() => return self.export_from(node),
-            "class_declaration" | "class" | "interface_declaration" | "abstract_class_declaration"
+            "class_declaration"
+            | "class"
+            | "interface_declaration"
+            | "abstract_class_declaration"
             | "enum_declaration" => return self.class(node, depth),
             "function_declaration" | "function_expression" | "arrow_function" | "method_definition" => {
                 return self.function(node, depth);
@@ -503,8 +503,7 @@ impl<'a> Walk<'a> {
     }
 
     fn member(&mut self, node: Node<'_>) {
-        let (Some(object), Some(property)) =
-            (node.child_by_field_name("object"), node.child_by_field_name("property"))
+        let (Some(object), Some(property)) = (node.child_by_field_name("object"), node.child_by_field_name("property"))
         else {
             return;
         };

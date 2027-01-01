@@ -72,11 +72,9 @@ impl Tongue {
         match self {
             Self::Go => folder.to_owned(),
             Self::Python => stem.strip_suffix("/__init__").unwrap_or(stem).to_owned(),
-            Self::Rust => ["/mod", "/lib", "/main"]
-                .iter()
-                .find_map(|last| stem.strip_suffix(last))
-                .unwrap_or(stem)
-                .to_owned(),
+            Self::Rust => {
+                ["/mod", "/lib", "/main"].iter().find_map(|last| stem.strip_suffix(last)).unwrap_or(stem).to_owned()
+            }
             Self::CSharp | Self::Java => String::new(),
         }
     }
@@ -147,10 +145,9 @@ fn is_type_declaration(tongue: Tongue, kind: &str) -> bool {
                 | "record_declaration"
                 | "enum_declaration"
         ),
-        Tongue::Java => matches!(
-            kind,
-            "class_declaration" | "interface_declaration" | "record_declaration" | "enum_declaration"
-        ),
+        Tongue::Java => {
+            matches!(kind, "class_declaration" | "interface_declaration" | "record_declaration" | "enum_declaration")
+        }
         Tongue::Python => kind == "class_definition",
         Tongue::Go => kind == "type_spec",
         Tongue::Rust => matches!(kind, "struct_item" | "enum_item" | "trait_item" | "type_item"),
@@ -276,8 +273,10 @@ impl<'a> Walk<'a> {
 
         if is_wide {
             self.wide.push(self.text(path).to_owned());
-        } else if let (Some(scope), Some(name)) = (path.child_by_field_name("scope"), path.child_by_field_name("name")) {
-            let (called, whole) = (self.text(name).to_owned(), format!("{}#{called}", self.text(scope), called = self.text(name)));
+        } else if let (Some(scope), Some(name)) = (path.child_by_field_name("scope"), path.child_by_field_name("name"))
+        {
+            let (called, whole) =
+                (self.text(name).to_owned(), format!("{}#{called}", self.text(scope), called = self.text(name)));
 
             self.bind(name, &called, whole);
         }
@@ -434,8 +433,13 @@ impl<'a> Walk<'a> {
         match kind {
             _ if is_type_declaration(tongue, kind) => self.type_declaration(node),
             "impl_item" => self.class = node.child_by_field_name("type").and_then(|name| self.class_of(name)),
-            "method_declaration" | "method_elem" | "function_definition" | "function_declaration"
-            | "function_item" | "function_signature_item" | "constructor_declaration" => self.function(node),
+            "method_declaration"
+            | "method_elem"
+            | "function_definition"
+            | "function_declaration"
+            | "function_item"
+            | "function_signature_item"
+            | "constructor_declaration" => self.function(node),
             "property_declaration" => self.member_declaration(node.child_by_field_name("name"), false),
             "field_declaration" => self.fields(node),
             "enum_member_declaration" | "enum_constant" | "enum_variant" => {
@@ -443,7 +447,10 @@ impl<'a> Walk<'a> {
             }
             "const_item" | "static_item" | "const_spec" => self.value_declaration(node),
             "parameter" | "formal_parameter" | "parameter_declaration" | "typed_parameter" => self.typed(node),
-            "variable_declaration" | "local_variable_declaration" | "let_declaration" | "short_var_declaration"
+            "variable_declaration"
+            | "local_variable_declaration"
+            | "let_declaration"
+            | "short_var_declaration"
             | "assignment" => self.local(node),
             "member_access_expression" => self.member(node, "expression", "name"),
             "attribute" if tongue == Tongue::Python => self.member(node, "object", "attribute"),
@@ -464,13 +471,17 @@ impl<'a> Walk<'a> {
         }
 
         // A local name lasts as long as the function or type it stands in.
-        if is_type_declaration(tongue, kind) || kind == "impl_item" {
-            (self.class, self.values, self.hidden) = outer;
-        } else if matches!(
-            kind,
-            "method_declaration" | "function_definition" | "function_declaration" | "function_item"
-                | "constructor_declaration"
-        ) {
+        if is_type_declaration(tongue, kind)
+            || matches!(
+                kind,
+                "impl_item"
+                    | "method_declaration"
+                    | "function_definition"
+                    | "function_declaration"
+                    | "function_item"
+                    | "constructor_declaration"
+            )
+        {
             (self.class, self.values, self.hidden) = outer;
         }
     }
@@ -502,10 +513,7 @@ impl<'a> Walk<'a> {
             "identifier" | "type_identifier" => {
                 let written = self.text(node);
 
-                self.bound
-                    .get(written)
-                    .cloned()
-                    .or_else(|| (tongue != Tongue::Python).then(|| self.reachable(written)))
+                self.bound.get(written).cloned().or_else(|| (tongue != Tongue::Python).then(|| self.reachable(written)))
             }
             _ => None,
         }
@@ -606,9 +614,9 @@ impl<'a> Walk<'a> {
     /// The type a value is made of here, when the code says it.
     fn made(&self, value: Node<'_>) -> Option<String> {
         match value.kind() {
-            "object_creation_expression" | "composite_literal" | "struct_expression" => self.class_of(
-                value.child_by_field_name("type").or_else(|| value.child_by_field_name("name"))?,
-            ),
+            "object_creation_expression" | "composite_literal" | "struct_expression" => {
+                self.class_of(value.child_by_field_name("type").or_else(|| value.child_by_field_name("name"))?)
+            }
             // A call of a class makes one in Python.
             "call" => self.bound.get(self.text(value.child_by_field_name("function")?)).cloned(),
             "expression_list" => self.made(value.named_child(0)?),
@@ -632,7 +640,8 @@ impl<'a> Walk<'a> {
 
         if pairs.is_empty() {
             let left = node.child_by_field_name("pattern").or_else(|| node.child_by_field_name("left"));
-            let name = left.and_then(|left| if left.kind() == "expression_list" { left.named_child(0) } else { Some(left) });
+            let name =
+                left.and_then(|left| if left.kind() == "expression_list" { left.named_child(0) } else { Some(left) });
             let value = node.child_by_field_name("value").or_else(|| node.child_by_field_name("right"));
 
             pairs.push((name, value));
@@ -781,7 +790,10 @@ impl<'a> Walk<'a> {
         let is_field = |field: &str| parent.child_by_field_name(field) == Some(node);
         // The names of declarations and members are taken where those are read.
         let is_taken = (is_field("name")
-            && !matches!(parent.kind(), "attribute" | "annotation" | "marker_annotation" | "struct_expression" | "generic_name"))
+            && !matches!(
+                parent.kind(),
+                "attribute" | "annotation" | "marker_annotation" | "struct_expression" | "generic_name"
+            ))
             || is_field("pattern")
             || is_field("field")
             || (tongue == Tongue::Python && parent.kind() == "attribute")
@@ -793,8 +805,7 @@ impl<'a> Walk<'a> {
 
         let is_type = node.kind() == "type_identifier"
             || (tongue == Tongue::CSharp
-                && (is_field("type")
-                    || matches!(parent.kind(), "base_list" | "type_argument_list" | "attribute")));
+                && (is_field("type") || matches!(parent.kind(), "base_list" | "type_argument_list" | "attribute")));
         let whole = match self.bound.get(written) {
             Some(whole) => whole.clone(),
             None if is_type => self.reachable(written),

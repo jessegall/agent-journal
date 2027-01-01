@@ -93,7 +93,8 @@ impl Query {
 
 impl Match {
     fn mark(&mut self, path: &Path, word: &Word, marks: Vec<usize>) {
-        self.is_other_case |= marks.iter().zip(&word.written).any(|(mark, typed)| path.written.get(*mark) != Some(typed));
+        self.is_other_case |=
+            marks.iter().zip(&word.written).any(|(mark, typed)| path.written.get(*mark) != Some(typed));
         self.marks.extend(marks);
     }
 }

@@ -14,8 +14,8 @@ use rustix::io::Errno;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
-use crate::parser::ParserProgram;
 use crate::content::is_private_text;
+use crate::parser::ParserProgram;
 use crate::picture::{can_be_shown, media_of};
 use crate::place::GIT;
 use crate::search::{Lists, Stamp};
@@ -34,10 +34,11 @@ pub const TEXT_BYTES_MOST: u64 = 2_000_000;
 pub const PICTURE_BYTES_MOST: u64 = 2_000_000;
 
 /// How a folder on the way is opened: only a folder, and never through a link.
-const FOLDER: OFlags = OFlags::RDONLY.union(OFlags::DIRECTORY).union(OFlags::NOFOLLOW).union(OFlags::CLOEXEC);
+pub(crate) const FOLDER: OFlags =
+    OFlags::RDONLY.union(OFlags::DIRECTORY).union(OFlags::NOFOLLOW).union(OFlags::CLOEXEC);
 
 /// How a file is opened: never through a link, and without waiting for the other end of a pipe.
-const FILE: OFlags = OFlags::RDONLY.union(OFlags::NOFOLLOW).union(OFlags::NONBLOCK).union(OFlags::CLOEXEC);
+pub(crate) const FILE: OFlags = OFlags::RDONLY.union(OFlags::NOFOLLOW).union(OFlags::NONBLOCK).union(OFlags::CLOEXEC);
 
 /// What something in a folder is.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
@@ -235,7 +236,7 @@ impl Project {
 
 /// Lets a name pass that every disk reads as it is written. One a disk may take for another name has to stand in the
 /// folder exactly like that, as the tree gives it.
-fn check_name(folder: &OwnedFd, name: &str) -> Result<(), Refusal> {
+pub(crate) fn check_name(folder: &OwnedFd, name: &str) -> Result<(), Refusal> {
     if name.is_ascii() && !name.contains('~') {
         return Ok(());
     }

@@ -114,8 +114,13 @@ impl Project {
 
         let needle = Needle::of(sought);
         let endings: Vec<&str> = Some(sought.ending.as_str()).filter(|ending| !ending.is_empty()).into_iter().collect();
-        let slice =
-            Slice { folder: &sought.folder, cursor: sought.cursor.as_deref(), endings: &endings, heavy_most: FILES_SLICE };
+        let slice = Slice {
+            folder: &sought.folder,
+            near: None,
+            cursor: sought.cursor.as_deref(),
+            endings: &endings,
+            heavy_most: FILES_SLICE,
+        };
         let mut size = 0;
 
         let reached = self.each_file(names, &slice, |path, text, after| {
@@ -164,9 +169,10 @@ impl Needle {
         let mut places = Vec::new();
         let mut from = 0;
 
-        while let Some(at) = small.get(from..).and_then(|rest| {
-            rest.windows(self.signs.len()).position(|window| window == self.signs.as_slice())
-        }) {
+        while let Some(at) = small
+            .get(from..)
+            .and_then(|rest| rest.windows(self.signs.len()).position(|window| window == self.signs.as_slice()))
+        {
             let start = from + at;
             let end = start + self.signs.len();
 

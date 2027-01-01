@@ -42,8 +42,11 @@ fn an_imported_name_means_the_module_it_comes_from() {
 
     assert_eq!(found, [(1, Role::Import, None), (7, Role::Type, None), (8, Role::New, None)]);
     assert_eq!(of("src/send.ts", SEND, &class("src/money#round")), [(12, Role::Call, None)]);
-    assert_eq!(of("src/send.ts", SEND, &class("src/mailer#default"))[1], (6, Role::Extends, None));
-    assert_eq!(of("src/send.ts", SEND, &class("@models/order#Order"))[0].2, Some(Doubt::UnresolvedImport));
+    assert_eq!(of("src/send.ts", SEND, &class("src/mailer#default")).get(1), Some(&(6, Role::Extends, None)));
+    assert_eq!(
+        of("src/send.ts", SEND, &class("@models/order#Order")).first().and_then(|place| place.2),
+        Some(Doubt::UnresolvedImport)
+    );
     assert_eq!(of("src/send.ts", SEND, &class("src/send#Sender")), [(6, Role::Definition, None)]);
 }
 

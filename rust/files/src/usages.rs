@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use crate::names::Names;
 use crate::parser::Parser;
+use crate::place::Place;
 use crate::search::Lists;
 use crate::slice::{Slice, Step};
 use crate::symbols::{Doubt, Occurrence, Role, Target};
@@ -85,6 +86,10 @@ impl Project {
             return Err(Refusal::NotAble);
         }
 
+        let place = Place::of(&sought.path, &self.private_names)?;
+        let (_, folders) = place.steps().split_last().ok_or(Refusal::Missing)?;
+        self.search_parent(folders, &mut Names::new(true))?;
+
         let FileRead::Text { text, .. } = self.read(&sought.path)? else {
             return Err(Refusal::Binary);
         };
@@ -105,7 +110,8 @@ impl Project {
         let Lists { plain, .. } = &mut *lists;
         let names = self.listed(plain, false);
 
-        let asked = Asked { target, endings: family, cursor: sought.cursor.as_deref() };
+        let near = sought.path.rsplit_once('/').map_or("", |(parent, _)| parent);
+        let asked = Asked { target, endings: family, near, cursor: sought.cursor.as_deref() };
 
         self.places(&mut parser, names, &asked, &mut found)?;
 
@@ -130,7 +136,7 @@ impl Project {
         asked: &Asked<'_>,
         found: &mut Usages,
     ) -> Result<(), Refusal> {
-        let &Asked { target, endings, cursor } = asked;
+        let &Asked { target, endings, near, cursor } = asked;
 
         found.is_reading = !names.waiting.is_empty();
         found.is_cut = names.is_cut;
@@ -144,7 +150,7 @@ impl Project {
         }
 
         let word = short(target).to_lowercase();
-        let slice = Slice { folder: "", cursor, endings, heavy_most: PARSED_MOST };
+        let slice = Slice { folder: "", near: Some(near), cursor, endings, heavy_most: PARSED_MOST };
         let mut size = 0;
         let mut failed = None;
 
@@ -194,6 +200,7 @@ impl Project {
 struct Asked<'a> {
     target: &'a Target,
     endings: &'a [&'a str],
+    near: &'a str,
     cursor: Option<&'a str>,
 }
 

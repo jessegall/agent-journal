@@ -182,9 +182,7 @@ fn the_folder_a_person_is_in_and_the_last_visits_break_a_tie() {
     let world = World::holding(&["a/note.md", "b/note.md", "c/note.md"]);
     let project = world.project();
     let mut asked = Sought { recent: vec!["c/note.md".to_owned()], ..sought("note") };
-    let rows = |asked: &Sought| {
-        found(&project, asked).files.into_iter().map(|file| file.path).collect::<Vec<_>>()
-    };
+    let rows = |asked: &Sought| found(&project, asked).files.into_iter().map(|file| file.path).collect::<Vec<_>>();
 
     assert_eq!(rows(&asked), ["c/note.md", "a/note.md", "b/note.md"]);
 
@@ -232,6 +230,77 @@ fn private_names_links_and_built_folders_never_count() {
     assert_eq!(with_built.listed, 3);
     assert_eq!(project.names(&Sought { folder: ".ssh".to_owned(), ..sought("key") }), Err(Refusal::Private));
     assert_eq!(project.names(&Sought { folder: "..".to_owned(), ..sought("key") }), Err(Refusal::Malformed));
+}
+
+#[test]
+fn nested_checkouts_are_always_out_and_git_ignores_follow_the_built_switch() {
+    let world = World::holding(&[
+        "root/item.txt",
+        "root/ignored/item.txt",
+        "nested/ignored/item.txt",
+        "nested/out-6/item.txt",
+        "nested/deep/out-7/item.txt",
+        "deep/cache/item.txt",
+        "deep/cache/keep/item.txt",
+        "deep/cache/keep/extra/item.txt",
+        "item space.txt",
+        "#item.txt",
+        "!item.txt",
+        "local/item.txt",
+        "trash/item.txt",
+        "trash/reopened/item.txt",
+        "copies/one/item.txt",
+        "copies/two/item.txt",
+        "nested-repo/.git/HEAD",
+        "nested-repo/item.txt",
+        "modules/sub/item.txt",
+    ]);
+
+    fs::write(world.path("copies/one/.git"), "gitdir: ../../.git/worktrees/one\n").unwrap();
+    fs::write(world.path("copies/two/.git"), "gitdir: /other/project/.git/worktrees/two\n").unwrap();
+    fs::write(world.path("modules/sub/.git"), "gitdir: ../../.git/modules/sub\n").unwrap();
+    fs::create_dir_all(world.path(".git/info")).unwrap();
+    fs::write(world.path(".git/info/exclude"), "local/\nroot/\n").unwrap();
+    fs::write(
+        world.path(".gitignore"),
+        "!root/\n/root/ignored/\ndeep/**/cache/**\n!deep/cache/keep/\n!deep/cache/keep/item.txt\n\
+         trash/\n!trash/reopened/item.txt\nitem\\ space.txt\n\\#item.txt\n\\!item.txt\n",
+    )
+    .unwrap();
+    fs::write(world.path("nested/.gitignore"), "/ignored/\n/out-[[:digit:]]/\n").unwrap();
+
+    let project = world.project();
+    let plain = paths(&project, "item");
+
+    assert_eq!(plain.len(), 4);
+    for path in ["root/item.txt", "nested/deep/out-7/item.txt", "deep/cache/keep/item.txt", "modules/sub/item.txt"] {
+        assert!(plain.iter().any(|found| found == path), "{path}");
+    }
+
+    let with_built = found(&project, &Sought { with_built: true, ..sought("item") });
+
+    assert_eq!(with_built.files.len(), 15);
+    assert!(
+        with_built.files.iter().all(|file| !file.path.starts_with("copies/") && !file.path.starts_with("nested-repo/"))
+    );
+    assert_eq!(project.files_opened(), 0);
+
+    world.write("copies/one/new.txt");
+    world.write("local/new.txt");
+    world.write("root/new.txt");
+    project.changed(&["copies/one/new.txt".to_owned(), "local/new.txt".to_owned(), "root/new.txt".to_owned()]);
+
+    assert_eq!(paths(&project, "new"), ["root/new.txt"]);
+
+    fs::write(world.path(".gitignore"), "").unwrap();
+    project.changed(&[".gitignore".to_owned()]);
+
+    assert!(paths(&project, "item").iter().any(|path| path == "trash/item.txt"));
+    assert!(!paths(&project, "item").iter().any(|path| path.starts_with("copies/")));
+
+    let copy = Project::open(&world.path("copies/one"), Vec::new()).unwrap();
+
+    assert_eq!(paths(&copy, "item"), ["item.txt"]);
 }
 
 #[test]
@@ -352,7 +421,10 @@ fn the_question_over_the_wire_is_versioned_and_bounded() {
     let long = format!(r#"{{"ask":"names","version":1,"query":"{}"}}"#, "a".repeat(257));
 
     assert_eq!(said(long), r#"{"refused":"too_large"}"#);
-    assert_eq!(answer(&project, br#"{"ask":"names","version":1,"query":"a","run":1}"#), Answer::Refused(Refusal::Malformed));
+    assert_eq!(
+        answer(&project, br#"{"ask":"names","version":1,"query":"a","run":1}"#),
+        Answer::Refused(Refusal::Malformed)
+    );
 }
 
 #[test]

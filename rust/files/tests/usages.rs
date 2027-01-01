@@ -84,10 +84,10 @@ fn a_class_is_found_where_it_is_declared_and_used_and_nowhere_a_namesake_stands(
     assert_eq!(
         places(&found),
         [
-            ("legacy.php", 2, "new", Some("no_namespace")),
             ("src/Invoice.php", 4, "definition", None),
             ("src/Order.php", 4, "import", None),
             ("src/Order.php", 6, "new", None),
+            ("legacy.php", 2, "new", Some("no_namespace")),
         ],
     );
     assert_eq!(found.next, None);
@@ -103,9 +103,9 @@ fn a_method_takes_in_the_calls_nothing_can_tell_apart_as_possible() {
     assert_eq!(
         places(&found),
         [
-            ("legacy.php", 3, "call", Some("unknown_receiver")),
             ("src/Invoice.php", 6, "definition", None),
             ("src/Order.php", 7, "call", None),
+            ("legacy.php", 3, "call", Some("unknown_receiver")),
         ],
     );
 }
@@ -141,6 +141,48 @@ fn a_lookup_starts_one_program_and_parses_only_the_files_that_hold_the_name() {
 }
 
 #[test]
+fn a_project_with_two_nested_worktrees_reads_each_own_file_once_per_search_slice() {
+    let folder = Folder::new(
+        "worktrees",
+        &[
+            ("open/Invoice.php", INVOICE),
+            ("z-source/Order.php", ORDER),
+            ("a/tests/Order.php", ORDER),
+            ("submodule/.git", "gitdir: ../.git/modules/submodule\n"),
+            ("submodule/Order.php", ORDER),
+            ("copies/one/.git", "gitdir: ../../.git/worktrees/one\n"),
+            ("copies/one/open/Invoice.php", INVOICE),
+            ("copies/one/z-source/Order.php", ORDER),
+            ("copies/two/.git", "gitdir: /repo/.git/worktrees/two\n"),
+            ("copies/two/open/Invoice.php", INVOICE),
+            ("copies/two/z-source/Order.php", ORDER),
+        ],
+    );
+    let project = folder.open();
+    let found = usages(&project, &sought("open/Invoice.php", 4, 14));
+
+    assert_eq!((found.searched, found.total), (4, 4));
+    // One read locates the subject, then four reads search the project. The old walk searched eight files.
+    assert_eq!(project.files_opened(), 5);
+    assert_eq!(project.entries_looked_at(), 12);
+    assert_eq!(
+        places(&found),
+        [
+            ("open/Invoice.php", 4, "definition", None),
+            ("submodule/Order.php", 4, "import", None),
+            ("submodule/Order.php", 6, "new", None),
+            ("z-source/Order.php", 4, "import", None),
+            ("z-source/Order.php", 6, "new", None),
+            ("a/tests/Order.php", 4, "import", None),
+            ("a/tests/Order.php", 6, "new", None),
+        ],
+    );
+
+    assert_eq!(project.usages(&sought("copies/one/open/Invoice.php", 4, 14)), Err(files::Refusal::Missing));
+    assert_eq!(project.files_opened(), 5);
+}
+
+#[test]
 fn a_parser_that_ends_or_hangs_fails_its_lookup_alone() {
     let folder = project("crash");
     let wait = Duration::from_millis(100);
@@ -169,7 +211,11 @@ fn a_typescript_name_is_found_in_scripts_and_never_in_php() {
     assert_eq!(found.subjects, ["Invoice · src/invoice"]);
     assert_eq!(
         places(&found),
-        [("src/invoice.ts", 1, "definition", None), ("src/order.ts", 1, "import", None), ("src/order.ts", 2, "new", None)],
+        [
+            ("src/invoice.ts", 1, "definition", None),
+            ("src/order.ts", 1, "import", None),
+            ("src/order.ts", 2, "new", None)
+        ],
     );
     assert_eq!(found.total, 2);
 }
@@ -188,6 +234,10 @@ fn a_rust_name_is_found_from_the_crate_path_that_names_it() {
     assert_eq!(found.subjects, ["Invoice · src/billing"]);
     assert_eq!(
         places(&found),
-        [("src/billing.rs", 1, "definition", None), ("src/print.rs", 1, "import", None), ("src/print.rs", 2, "type", None)],
+        [
+            ("src/billing.rs", 1, "definition", None),
+            ("src/print.rs", 1, "import", None),
+            ("src/print.rs", 2, "type", None)
+        ],
     );
 }

@@ -3,6 +3,7 @@
 
 mod content;
 mod deadline;
+mod git;
 mod matching;
 mod names;
 mod parser;

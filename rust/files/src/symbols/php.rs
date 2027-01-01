@@ -145,9 +145,8 @@ impl<'a> Walk<'a> {
 
         for clause in clauses {
             let mut parts = clause.walk();
-            let Some(written) = clause
-                .named_children(&mut parts)
-                .find(|part| matches!(part.kind(), "name" | "qualified_name"))
+            let Some(written) =
+                clause.named_children(&mut parts).find(|part| matches!(part.kind(), "name" | "qualified_name"))
             else {
                 continue;
             };
@@ -288,7 +287,8 @@ impl<'a> Walk<'a> {
                     continue;
                 }
 
-                if let (Some(class), Some(name)) = (self.single_type(parameter), parameter.child_by_field_name("name")) {
+                if let (Some(class), Some(name)) = (self.single_type(parameter), parameter.child_by_field_name("name"))
+                {
                     self.properties.insert(self.text(name).trim_start_matches('$').to_owned(), class);
                 }
             }
@@ -397,8 +397,10 @@ impl<'a> Walk<'a> {
 
     fn declare_property(&mut self, name: Option<Node<'_>>) {
         if let Some(name) = name {
-            let target =
-                Target::Property { owner: self.class.clone(), name: self.text(name).trim_start_matches('$').to_owned() };
+            let target = Target::Property {
+                owner: self.class.clone(),
+                name: self.text(name).trim_start_matches('$').to_owned(),
+            };
 
             self.add(name, target, Role::Definition, None);
         }

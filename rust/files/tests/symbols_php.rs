@@ -51,7 +51,7 @@ fn an_imported_alias_means_the_imported_class_and_no_other_of_that_name() {
     );
     assert_eq!(of(PRINT, &class("Sales\\Invoice")), [(11, Role::Type, None), (20, Role::New, None)]);
     assert_eq!(of(PRINT, &class("Sales\\Printer")), [(7, Role::Definition, None)]);
-    assert_eq!(of(PRINT, &class("Billing\\Mail\\Mailer"))[..1], [(5, Role::Import, None)]);
+    assert_eq!(of(PRINT, &class("Billing\\Mail\\Mailer")).first(), Some(&(5, Role::Import, None)));
 }
 
 #[test]
@@ -61,10 +61,7 @@ fn a_method_belongs_to_a_class_only_as_far_as_the_code_shows_it() {
         [(14, Role::Call, None), (15, Role::Call, Some(Doubt::DeclaredType))],
     );
     assert_eq!(of(PRINT, &method(None, "send")), [(16, Role::Call, Some(Doubt::UnknownReceiver))]);
-    assert_eq!(
-        of(PRINT, &method(Some("Billing\\Mail\\Mailer"), "to")),
-        [(17, Role::Call, Some(Doubt::DeclaredType))],
-    );
+    assert_eq!(of(PRINT, &method(Some("Billing\\Mail\\Mailer"), "to")), [(17, Role::Call, Some(Doubt::DeclaredType))],);
     assert_eq!(
         of(PRINT, &method(Some("Sales\\Printer"), "print")),
         [(11, Role::Definition, None), (18, Role::Call, None)],
@@ -80,8 +77,8 @@ fn a_name_is_marked_at_its_last_part_and_two_imports_of_one_name_are_in_doubt() 
 
     let twice = "<?php\nuse A\\Invoice;\nuse B\\Invoice;\nnew Invoice();\n";
 
-    assert_eq!(of(twice, &class("A\\Invoice"))[1], (4, Role::New, Some(Doubt::AmbiguousImport)));
-    assert_eq!(of(twice, &class("B\\Invoice"))[1], (4, Role::New, Some(Doubt::AmbiguousImport)));
+    assert_eq!(of(twice, &class("A\\Invoice")).get(1), Some(&(4, Role::New, Some(Doubt::AmbiguousImport))));
+    assert_eq!(of(twice, &class("B\\Invoice")).get(1), Some(&(4, Role::New, Some(Doubt::AmbiguousImport))));
 }
 
 #[test]

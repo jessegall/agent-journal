@@ -1,6 +1,10 @@
-//! The names of the files a project allows, listed once and kept while the program runs. No file is opened for it.
+//! The names of the files a project allows, listed once and kept while the program runs.
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::ops::Bound::{Included, Unbounded};
+use std::os::fd::OwnedFd;
+
+use crate::git::IgnoreRules;
 
 /// The most files and folders that are looked at for one list.
 pub const NAMES_ENTRIES_MOST: usize = 50_000;
@@ -32,7 +36,8 @@ pub(crate) struct Names {
     pub(crate) is_cut: bool,
     /// Another one after each change, so a cursor of an earlier list is known.
     pub(crate) generation: u64,
-    with_built: bool,
+    pub(crate) with_built: bool,
+    ignores: BTreeMap<String, IgnoreRules>,
 }
 
 impl Names {
@@ -46,12 +51,38 @@ impl Names {
             is_cut: false,
             generation: 0,
             with_built,
+            ignores: BTreeMap::new(),
         }
     }
 
-    /// Whether a folder of this name is left out of this list.
-    pub(crate) fn leaves_out(&self, name: &str) -> bool {
-        !self.with_built && BUILT.contains(&name)
+    /// Loads the ignore rules that apply inside this folder.
+    pub(crate) fn load_ignores(&mut self, path: &str, folder: &OwnedFd) {
+        if !self.with_built
+            && let Some(rules) = IgnoreRules::read(folder, path.is_empty())
+        {
+            self.ignores.insert(path.to_owned(), rules);
+        }
+    }
+
+    /// Whether a file or directory is excluded by the current search mode.
+    pub(crate) fn leaves_out(&self, path: &str, is_directory: bool) -> bool {
+        if self.with_built {
+            return false;
+        }
+
+        if is_directory && path.rsplit('/').next().is_some_and(|name| BUILT.contains(&name)) {
+            return true;
+        }
+
+        path.rmatch_indices('/')
+            .filter_map(|(at, _)| {
+                let (folder, relative) = path.split_at_checked(at)?;
+
+                Some((folder, relative.strip_prefix('/')?))
+            })
+            .chain(std::iter::once(("", path)))
+            .find_map(|(folder, relative)| self.ignores.get(folder)?.ignores(relative, is_directory))
+            .unwrap_or(false)
     }
 
     /// Puts a file in the list, unless the list is full.
@@ -78,7 +109,19 @@ impl Names {
 
     /// Takes everything below a folder out of the list.
     pub(crate) fn remove_below(&mut self, folder: &str) {
+        self.ignores.remove(folder);
         let start = format!("{folder}/").into_boxed_str();
+        let ignored: Vec<String> = self
+            .ignores
+            .range::<str, _>((Included(start.as_ref()), Unbounded))
+            .take_while(|(path, _)| path.starts_with(&*start))
+            .map(|(path, _)| path.clone())
+            .collect();
+
+        for path in ignored {
+            self.ignores.remove(&path);
+        }
+
         let below: Vec<Box<str>> =
             self.files.range(start.clone()..).take_while(|path| path.starts_with(&*start)).cloned().collect();
 

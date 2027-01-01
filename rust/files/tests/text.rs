@@ -6,7 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use files::{Matched, Project, SoughtText, FILES_SLICE, TEXT_ROWS_MOST};
+use files::{FILES_SLICE, Matched, Project, SoughtText, TEXT_ROWS_MOST};
 
 static NUMBER: AtomicU32 = AtomicU32::new(0);
 
@@ -117,4 +117,32 @@ fn a_search_stops_at_its_limits_and_goes_on_from_there() {
 
     assert_eq!(lines(&third), [("z", 51), ("z", 52)]);
     assert!(third.next.is_none());
+}
+
+#[test]
+fn text_keeps_its_order_across_pages_and_only_includes_ignored_files_when_asked() {
+    let world = World::new();
+
+    world.write(".gitignore", "*.log\n");
+    world.write("a/tests/match.txt", "word\n");
+    world.write("z-source/match.txt", "word\n".repeat(TEXT_ROWS_MOST));
+    world.write("ignored.log", "word\n");
+    world.write("copies/one/.git", "gitdir: ../../.git/worktrees/one\n");
+    world.write("copies/one/match.txt", "word\n");
+
+    let project = world.project();
+    let first = project.text(&sought("word")).unwrap();
+
+    assert_eq!(first.matches.len(), TEXT_ROWS_MOST);
+    assert!(first.matches.iter().all(|row| row.path == "z-source/match.txt"));
+
+    let next = project.text(&SoughtText { cursor: first.next, ..sought("word") }).unwrap();
+
+    assert_eq!(lines(&next), [("a/tests/match.txt", 1)]);
+    assert_eq!(next.next, None);
+
+    let built = project.text(&SoughtText { with_built: true, ..sought("word") }).unwrap();
+
+    assert_eq!(lines(&built).first(), Some(&("ignored.log", 1)));
+    assert_eq!(built.total, 4);
 }

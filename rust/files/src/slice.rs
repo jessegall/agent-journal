@@ -1,6 +1,7 @@
 //! Reads the listed files of a project one after another, for as many as one answer may take.
 
 use crate::names::Names;
+use crate::search::{inside, priority};
 use crate::{FileRead, Project, Refusal};
 
 /// The most files one question reads.
@@ -34,6 +35,8 @@ pub(crate) struct Reached {
 pub(crate) struct Slice<'a> {
     /// The folder to stay in; the project with an empty path.
     pub(crate) folder: &'a str,
+    /// The open file's folder, when the search starts from a file.
+    pub(crate) near: Option<&'a str>,
     /// Where an earlier slice ended.
     pub(crate) cursor: Option<&'a str>,
     /// How the names of the files may end; none for every file.
@@ -54,19 +57,26 @@ impl Project {
             .cursor
             .and_then(|cursor| cursor.split_once(':'))
             .map_or((0, ""), |(skip, path)| (skip.parse().unwrap_or(0), path));
-        let folder = format!("{}/", slice.folder);
         let is_in = |path: &str| {
-            (slice.folder.is_empty() || path.starts_with(&folder))
+            (slice.folder.is_empty() || inside(slice.folder, path))
                 && (slice.endings.is_empty() || slice.endings.iter().any(|ending| path.ends_with(ending)))
         };
-        let (mut files, mut bytes, mut heavy) = (0, 0, 0);
-        let mut reached = Reached {
-            total: names.files.iter().filter(|path| is_in(path)).count(),
-            searched: names.files.iter().filter(|path| is_in(path) && ***path < *start).count(),
-            ..Reached::default()
-        };
+        let mut groups = [Vec::new(), Vec::new(), Vec::new()];
 
-        for path in names.files.range(Box::<str>::from(start)..).filter(|path| is_in(path)) {
+        for path in names.files.iter().filter(|path| is_in(path)) {
+            if let Some(paths) = groups.get_mut(priority(path, slice.near)) {
+                paths.push(path.as_ref());
+            }
+        }
+
+        let start_priority = if start.is_empty() { 0 } else { priority(start, slice.near) };
+        let total = groups.iter().map(Vec::len).sum();
+        let searched = groups.iter().take(start_priority).map(Vec::len).sum::<usize>()
+            + groups.get(start_priority).map_or(0, |paths| paths.partition_point(|path| *path < start));
+        let (mut files, mut bytes, mut heavy) = (0, 0, 0);
+        let mut reached = Reached { total, searched, ..Reached::default() };
+
+        for path in groups.into_iter().flatten().skip(searched) {
             if files == FILES_SLICE || bytes >= BYTES_SLICE || heavy >= slice.heavy_most {
                 reached.next = Some(format!("0:{path}"));
 
@@ -79,7 +89,7 @@ impl Project {
                 Ok(FileRead::Text { text, .. }) => {
                     bytes += text.len();
 
-                    let after = if &**path == start { skip } else { 0 };
+                    let after = if path == start { skip } else { 0 };
 
                     match visit(path, &text, after) {
                         Step::Done { is_heavy } => heavy += usize::from(is_heavy),
