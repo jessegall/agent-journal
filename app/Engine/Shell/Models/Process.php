@@ -354,6 +354,7 @@ final class Process extends RootModel implements
         'number',
         'name',
         'command',
+        'created_at',
     ];
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\ModelSearch;
@@ -13,6 +14,7 @@ use App\Engine\Search\SearchHit;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Data\CreateJournalProcessData;
 use App\Engine\Shell\Models\Process;
+use Carbon\CarbonImmutable;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Models\Comment;
@@ -177,6 +179,34 @@ final class SearchTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing(['task', 'document', 'inbox'], array_slice($types, 0, 3));
         $this->assertSame('process', $types[3]);
+    }
+
+    public function test_a_period_holds_for_each_sort_of_record_also_for_a_process(): void
+    {
+        $actor = $this->actor();
+
+        $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Cobalt task', brief: '')));
+
+        $this->dispatch(new CreateDocumentCommand(
+            CreateDocumentData::new(title: 'Notes', abstract: 'Cobalt details.', body: 'More details.'),
+        ));
+
+        $inbox = $this->dispatch(new CreateInboxCommand(CreateInboxData::new('Team'), [$actor->actorId()]));
+
+        $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Cobalt update.')));
+
+        $work = RecordReference::to(Process::class, 'cobalt-work');
+        $process = CreateJournalProcessData::new($work, $actor->actorId(), 'Cobalt process', 'Run the task');
+
+        $this->dispatch(new CreateJournalProcessCommand($process));
+
+        $yesterday = new Some(CarbonImmutable::now()->subDay());
+        $search = $this->app->make(Search::class);
+        $since = $search->find(new SearchQuery('Cobalt', 10, after: $yesterday));
+        $types = array_map(static fn (SearchHit $hit): string => $hit->record->type, $since);
+
+        $this->assertEqualsCanonicalizing(['task', 'document', 'inbox', 'process'], $types);
+        $this->assertSame([], $search->find(new SearchQuery('Cobalt', 10, before: $yesterday)));
     }
 
     public function test_the_words_in_messages_and_tasks_are_found_by_an_index_and_not_by_reading_every_text(): void
