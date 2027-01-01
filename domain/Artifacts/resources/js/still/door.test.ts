@@ -17,7 +17,8 @@ function hear(data: unknown, from: MessageEventSource | null) {
 describe("The page of the door", () => {
     beforeAll(() => {
         document.body.innerHTML =
-            '<button id="stop"></button><p id="unfit" hidden></p><iframe id="screen"></iframe>' +
+            '<button id="stop"></button><p id="unfit" hidden></p>' +
+            '<main><iframe id="screen"></iframe><div id="wait"></div></main>' +
             `<form id="open" data-journal="${JOURNAL}" data-of="abc"></form>`;
         design = document.querySelector("#screen")!;
         vi.spyOn(window.parent, "postMessage").mockImplementation(said);
@@ -33,6 +34,25 @@ describe("The page of the door", () => {
         const probes = [...document.querySelectorAll("iframe[data-probe]")].map((frame) => frame.getAttribute("src"));
 
         expect(probes).toEqual(["/play/probe/open?of=abc", "/play/probe/walled?of=abc"]);
+    });
+
+    it("shows that it is busy until the design is there", () => {
+        const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => undefined);
+        const [open, walled] = [...document.querySelectorAll("iframe[data-probe]")].map((frame) => {
+            const contentWindow = {} as MessageEventSource;
+            Object.defineProperty(frame, "contentWindow", { value: contentWindow });
+
+            return contentWindow;
+        });
+        hear("reached", open!);
+        expect(submit).not.toHaveBeenCalled();
+
+        hear("refused", walled!);
+        expect(submit).toHaveBeenCalledOnce();
+        expect(document.getElementById("wait")).not.toBeNull();
+
+        design.dispatchEvent(new Event("load"));
+        expect(document.getElementById("wait")).toBeNull();
     });
 
     it("tells the journal that asked one word, and only when its screen or its own keys say so", () => {

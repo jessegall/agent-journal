@@ -4,6 +4,7 @@
     // The screen is loaded only in a browser that showed it keeps the wall: a frame without it reaches the door, and
     // one with it does not.
     const screen = document.getElementById("screen");
+    const wait = document.getElementById("wait");
     const form = document.getElementById("open");
     const { journal, of } = form.dataset;
 
@@ -19,9 +20,13 @@
         removeEventListener("message", hear);
         for (const frame of frames.values()) frame.remove();
 
-        if (isWalled) return form.submit();
+        if (isWalled) {
+            screen.addEventListener("load", () => wait.remove(), { once: true });
 
-        screen.remove();
+            return form.submit();
+        }
+
+        screen.parentElement.remove();
         document.getElementById("unfit").hidden = false;
     }
 
@@ -80,6 +85,7 @@
 
     document.getElementById("stop").addEventListener("click", () => {
         settled = true;
+        wait.remove();
         screen.remove();
         closed();
     });

@@ -28,6 +28,7 @@ final readonly class PlayPages
             '{{ title }}' => e(__('artifacts.play.title')),
             '{{ line }}' => e(__('artifacts.play.line')),
             '{{ stop }}' => e(__('artifacts.play.stop')),
+            '{{ wait }}' => e(__('artifacts.play.making')),
             '{{ unfit }}' => e(__('artifacts.play.browser')),
             '{{ ticket }}' => e($ticket),
             '{{ journal }}' => e($journalOrigin),
