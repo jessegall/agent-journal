@@ -6,8 +6,10 @@ namespace Domain\Screenshots\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\ImageInspection;
@@ -16,6 +18,7 @@ use App\Engine\Docker\ImageBuildLog;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Closure;
 use Domain\Screenshots\Support\BrowserImage;
 use Illuminate\Support\Facades\File;
 
@@ -28,6 +31,11 @@ trait FakesBrowser
      * @var list<ShortLivedContainer>
      */
     private array $browserRuns = [];
+
+    /**
+     * @var list<ContainerStart>
+     */
+    private array $gateStarts = [];
 
     /**
      * @var list<array<string, mixed>>
@@ -78,6 +86,7 @@ trait FakesBrowser
         $docker->method('inspectImage')->willReturn($isInstalled ? new Some($held) : new None());
         $docker->method('containers')->willReturnCallback(fn (): array => $this->runningContainers);
         $docker->method('inspectNamed')->willReturnCallback($this->inspectionOf(...));
+        $docker->method('withTemporaryContainer')->willReturnCallback($this->withGate(...));
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
 
@@ -108,6 +117,18 @@ trait FakesBrowser
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
         return $work;
+    }
+
+    /**
+     * Starts the gate for the duration of the browser run.
+     *
+     * @param  Closure(Container): string  $work
+     */
+    private function withGate(ContainerStart $start, Closure $work): string
+    {
+        $this->gateStarts[] = $start;
+
+        return $work(new Container('gate', $start->name));
     }
 
     /**

@@ -2,79 +2,26 @@
 
 declare(strict_types=1);
 
-// The one way out of the browser when it pictures an address: a proxy that connects only to the container's own
-// loopback and to public addresses, on the address it checked. It prints the port it listens on. Its argument is
-// `own` when the address asked for is the container's own loopback; only then is loopback open.
-
+// The gate connects to public addresses and, for an explicitly local screenshot, the agent's loopback.
 require __DIR__.'/route.php';
+require __DIR__.'/proxy.php';
 
-$isOwnOpen = ($argv[1] ?? null) === 'own';
+$job = json_decode((string) file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+$host = (string) parse_url($job['shots'][0]['address'], PHP_URL_HOST);
+$isOwnOpen = Reach::isWrittenLoopback($host);
+$socket = $argv[2];
 
-$server = stream_socket_server('tcp://127.0.0.1:0');
+if (file_exists($socket) && ! unlink($socket)) {
+    exit(1);
+}
+
+umask(0007);
+$server = stream_socket_server("unix://{$socket}");
 
 if ($server === false) {
     exit(1);
 }
 
-echo parse_url('tcp://'.stream_socket_get_name($server, false), PHP_URL_PORT), "\n";
+echo "ready\n";
 
-$pairs = [];
-$waiting = [];
-$next = 0;
-
-while (true) {
-    $read = [$server, ...array_values($waiting), ...array_column($pairs, 0)];
-    $none = null;
-
-    if (! stream_select($read, $none, $none, null)) {
-        continue;
-    }
-
-    foreach ($read as $stream) {
-        if ($stream === $server) {
-            $client = stream_socket_accept($server, 5);
-
-            if ($client !== false) {
-                stream_set_timeout($client, 5);
-                $waiting[] = $client;
-            }
-
-            continue;
-        }
-
-        $at = array_search($stream, $waiting, true);
-
-        if ($at !== false) {
-            unset($waiting[$at]);
-
-            $upstream = Reach::open($stream, $isOwnOpen);
-
-            if ($upstream === null) {
-                fclose($stream);
-            } else {
-                $pairs[$next++] = [$stream, $upstream];
-                $pairs[$next++] = [$upstream, $stream];
-            }
-
-            continue;
-        }
-
-        foreach ($pairs as $key => [$from, $to]) {
-            if ($from !== $stream) {
-                continue;
-            }
-
-            $bytes = fread($from, 65536);
-
-            if (! $bytes || ! Reach::send($to, $bytes)) {
-                fclose($from);
-                fclose($to);
-
-                // The two ways of one connection stand under an even number and the one after it.
-                unset($pairs[$key], $pairs[$key ^ 1]);
-            }
-
-            break;
-        }
-    }
-}
+forwardConnections($server, static fn ($client) => Reach::open($client, $isOwnOpen));

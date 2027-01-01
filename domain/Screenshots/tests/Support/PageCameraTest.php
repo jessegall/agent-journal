@@ -24,6 +24,7 @@ final class PageCameraTest extends EngineTestCase
         $pictures = $this->taken([$this->shot('wide'), $this->shot('phone')]);
 
         $this->assertCount(1, $this->browserRuns);
+        $this->assertSame([], $this->gateStarts);
 
         $start = $this->browserRuns[0]->start;
 

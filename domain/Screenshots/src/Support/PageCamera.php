@@ -23,13 +23,14 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
 /**
- * Takes several pictures in one closed container: it reads only the pages of its run, writes to no disk, has no right,
- * and has no network but the one of the container whose address it pictures.
+ * Takes several pictures in an offline browser, with a gate on the agent's network for address requests.
  */
 #[RawData('the run\'s own notes beside its pictures, written and read here alone')]
 final readonly class PageCamera
 {
     private const int MEMORY_LIMIT = 768 * 1024 * 1024;
+
+    private const int GATE_MEMORY_LIMIT = 64 * 1024 * 1024;
 
     /**
      * The seconds a page gets to load before the picture is taken as it is.
@@ -126,7 +127,7 @@ final readonly class PageCamera
         $lines = [];
 
         // The container named for an address is looked at again, as it may have gone or changed since the call.
-        $isAllowed = $networkOf->map($this->isContainerOf(?, $actorId))->getOrElse(true);
+        $isAllowed = $networkOf->map(fn (string $id): bool => $this->isContainerOf($id, $actorId))->getOrElse(true);
 
         if ($isAllowed) {
             $lines = explode("\n", $this->printedBy($run, $imageId, $networkOf));
@@ -188,21 +189,45 @@ final readonly class PageCamera
     private function printedBy(string $run, string $imageId, Option $networkOf = new None()): string
     {
         $work = MountSource::of($this->root);
-
-        $start = ContainerStart::shortLived(
-            $imageId,
-            new EnvironmentVariableBag()->with('HOME', '/tmp'),
-            [$work->folder("{$run}/in")->readOnlyAt('/in')],
-        )
-            ->named(BrowserImage::NAME.'-'.Str::lower($run))
-            ->isolatedWithin(ContainerLimit::ofBytes(1, self::MEMORY_LIMIT))
-            ->withLogOf(self::LOG_MEGABYTES);
+        $input = $work->folder("{$run}/in")->readOnlyAt('/in');
+        $name = BrowserImage::NAME.'-'.Str::lower($run);
+        $environment = new EnvironmentVariableBag()->with('HOME', '/tmp');
+        $mounts = [$input];
 
         foreach ($networkOf as $containerId) {
-            $start = $start->sharingNetworkOf($containerId);
+            $socketFolder = "{$run}/gate";
+            $this->files->ensureDirectoryExists("{$this->root}/{$socketFolder}", 0777);
+            $this->files->chmod("{$this->root}/{$socketFolder}", 0777);
+            $socket = $work->folder($socketFolder);
+            $gateMounts = [$input, $socket->mountAt('/gate', false)];
+            $gate = ContainerStart::shortLived($imageId, $environment, $gateMounts)
+                ->named("{$name}-gate")
+                ->withEntrypoint(['/usr/bin/php', '-n', '/opt/screenshots/gate.php'])
+                ->withCommand(['/in/job.json', '/gate/proxy.sock'])
+                ->isolatedWithin(ContainerLimit::ofBytes(1, self::GATE_MEMORY_LIMIT))
+                ->sharingNetworkOf($containerId);
+            $mounts[] = $socket->readOnlyAt('/gate');
         }
 
-        return $this->containers->run(new ShortLivedContainer($start, self::RUN_SECONDS))->output;
+        $start = ContainerStart::shortLived($imageId, $environment, $mounts)
+            ->named($name)
+            ->isolatedWithin(ContainerLimit::ofBytes(1, self::MEMORY_LIMIT))
+            ->withLogOf(self::LOG_MEGABYTES);
+        $browser = new ShortLivedContainer($start, self::RUN_SECONDS);
+
+        if (isset($gate)) {
+            return $this->docker->withTemporaryContainer($gate, fn (): string => $this->browserOutput($browser));
+        }
+
+        return $this->browserOutput($browser);
+    }
+
+    /**
+     * The browser's output within the time allowed for its shots.
+     */
+    private function browserOutput(ShortLivedContainer $browser): string
+    {
+        return $this->containers->run($browser)->output;
     }
 
     /**

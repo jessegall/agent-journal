@@ -41,8 +41,21 @@ final class ContainerPagesTest extends EngineTestCase
             ->assertSee(['page-wide-light'])
             ->assertDontSee('secret');
 
-        $this->assertSame('mine', $this->browserRuns[0]->start->networkOf->get());
-        $this->assertTrue($this->browserRuns[0]->start->isIsolated);
+        $this->assertCount(1, $this->gateStarts);
+        $this->assertCount(1, $this->browserRuns);
+        $gate = $this->gateStarts[0];
+        $browser = $this->browserRuns[0]->start;
+        $this->assertSame('mine', $gate->networkOf->get());
+        $this->assertTrue($gate->isIsolated);
+        $this->assertTrue($browser->networkOf->isEmpty());
+        $this->assertTrue($browser->isOffline);
+        $this->assertTrue($browser->isIsolated);
+        $this->assertSame($gate->mounts[1]->source->get(), $browser->mounts[1]->source->get());
+        $this->assertSame($gate->mounts[1]->subpath->get(), $browser->mounts[1]->subpath->get());
+        $this->assertSame('/gate', $gate->mounts[1]->target);
+        $this->assertSame('/gate', $browser->mounts[1]->target);
+        $this->assertFalse($gate->mounts[1]->isReadOnly);
+        $this->assertTrue($browser->mounts[1]->isReadOnly);
         $this->assertSame('http://localhost:5173/?token=secret', $this->browserShots[0]['address']);
     }
 
@@ -58,6 +71,7 @@ final class ContainerPagesTest extends EngineTestCase
             ->assertHasErrors([__('screenshots.mcp.tools.create.refused.address')]);
 
         $this->assertSame([], $this->browserRuns);
+        $this->assertSame([], $this->gateStarts);
     }
 
     private function agentInChat(): Actor

@@ -6,17 +6,13 @@ declare(strict_types=1);
 // each shot: its picture and what went wrong on the page.
 
 require __DIR__.'/browser.php';
-require __DIR__.'/route.php';
 
 $job = json_decode((string) file_get_contents('/in/job.json'), true, flags: JSON_THROW_ON_ERROR);
 $gatePort = 0;
 
 if (isset($job['shots'][0]['address'])) {
-    // All shots of a run picture the one address asked for.
-    $host = (string) parse_url($job['shots'][0]['address'], PHP_URL_HOST);
-    $reach = Reach::isWrittenLoopback($host) ? 'own' : 'public';
-    $gate = proc_open([PHP_BINARY, '-n', __DIR__.'/gate.php', $reach], [1 => ['pipe', 'w']], $pipes);
-    $gatePort = $gate === false ? 0 : (int) fgets($pipes[1]);
+    $relay = proc_open([PHP_BINARY, '-n', __DIR__.'/relay.php'], [1 => ['pipe', 'w']], $pipes);
+    $gatePort = $relay === false ? 0 : (int) fgets($pipes[1]);
 
     if ($gatePort === 0) {
         exit(1);
@@ -55,7 +51,7 @@ try {
 } finally {
     $browser->close();
 
-    if (isset($gate)) {
-        proc_terminate($gate, 9);
+    if (isset($relay)) {
+        proc_terminate($relay, 9);
     }
 }

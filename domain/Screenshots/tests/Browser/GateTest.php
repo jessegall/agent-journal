@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Screenshots\Tests\Browser;
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Reach;
@@ -63,35 +64,42 @@ final class GateTest extends EngineTestCase
         $listener = stream_socket_server('tcp://127.0.0.1:0');
         $port = parse_url('tcp://'.stream_socket_get_name($listener, false), PHP_URL_PORT);
 
-        $this->assertStringContainsString('403', $this->answerOf('public', "http://localhost:{$port}/"));
+        $this->assertStringContainsString('403', $this->answerOf('https://example.com', "http://localhost:{$port}/"));
         $this->assertFalse(@stream_socket_accept($listener, 0));
-        $this->assertStringContainsString('200 Connection established', $this->answerOf('own', "localhost:{$port}"));
+        $answer = $this->answerOf('http://localhost', "localhost:{$port}");
+        $this->assertStringContainsString('200 Connection established', $answer);
         $this->assertNotFalse(@stream_socket_accept($listener, 1));
     }
 
     /**
      * The first line a gate of this reach answers to a request for the target.
      */
-    private function answerOf(string $reach, string $target): string
+    private function answerOf(string $address, string $target): string
     {
-        $gate = Process::path(base_path(self::FOLDER))->start([PHP_BINARY, 'gate.php', $reach]);
+        $folder = sys_get_temp_dir().'/gate-'.bin2hex(random_bytes(6));
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/job.json", json_encode(['shots' => [['address' => $address]]], JSON_THROW_ON_ERROR));
+        $gate = Process::path(base_path(self::FOLDER))->start([
+            PHP_BINARY, 'gate.php', "{$folder}/job.json", "{$folder}/proxy.sock",
+        ]);
         $printed = '';
 
-        $gate->waitUntil(static function (string $type, string $output) use (&$printed): bool {
-            $printed .= $output;
+        try {
+            $gate->waitUntil(static function (string $type, string $output) use (&$printed): bool {
+                $printed .= $output;
 
-            return str_contains($printed, "\n");
-        });
+                return str_contains($printed, "ready\n");
+            });
 
-        $client = stream_socket_client('tcp://127.0.0.1:'.trim($printed));
-        $method = str_starts_with($target, 'http') ? 'GET' : 'CONNECT';
+            $client = stream_socket_client("unix://{$folder}/proxy.sock");
+            $method = str_starts_with($target, 'http') ? 'GET' : 'CONNECT';
 
-        fwrite($client, "{$method} {$target} HTTP/1.1\r\nHost: localhost\r\n\r\n");
+            fwrite($client, "{$method} {$target} HTTP/1.1\r\nHost: localhost\r\n\r\n");
 
-        $line = (string) fgets($client);
-
-        $gate->stop();
-
-        return $line;
+            return (string) fgets($client);
+        } finally {
+            $gate->stop();
+            File::deleteDirectory($folder);
+        }
     }
 }
