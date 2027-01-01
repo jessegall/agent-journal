@@ -8,7 +8,6 @@ use App\Engine\Domains\Exceptions\ShippedRefused;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Instructions\Commands\UpdateShippedInstruction\UpdateShippedInstructionCommand;
-use Domain\Instructions\Data\UpdateShippedInstructionData;
 use Domain\Instructions\Models\ShippedInstruction;
 use Domain\Instructions\Tests\Support\ShipsInstructions;
 use Tests\Support\Attributes\TestSubject;

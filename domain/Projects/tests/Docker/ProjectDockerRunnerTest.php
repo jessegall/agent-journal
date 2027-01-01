@@ -100,8 +100,7 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->refuseDockerTo($agent);
         $docker = $this->startAgent($agent);
         $start = $this->startedNamed($docker, 'journal-agent-');
-        $refusals = array_filter($docker->execs, static fn (array $exec): bool =>
-            $exec['start']->environment->valueOf('JOURNAL_DOCKER_REFUSAL')->isSameAs(new Some('profile'))
+        $refusals = array_filter($docker->execs, static fn (array $exec): bool => $exec['start']->environment->valueOf('JOURNAL_DOCKER_REFUSAL')->isSameAs(new Some('profile'))
         );
 
         $this->assertNotEmpty($refusals);

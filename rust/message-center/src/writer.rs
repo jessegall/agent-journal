@@ -1,5 +1,7 @@
 //! The one task that follows a stream, keeps its recovery folder and answers for it.
 
+use crate::store::{Store, Wrote};
+use crate::{BufferBudget, DiskLedger, Fragment};
 use std::collections::VecDeque;
 use std::io;
 use std::path::PathBuf;
@@ -9,8 +11,6 @@ use tokio::net::UnixStream;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
-use crate::store::{Store, Wrote};
-use crate::{BufferBudget, DiskLedger, Fragment};
 
 /// How long a writer waits before it asks a disk that refused it again.
 const RETRY: Duration = Duration::from_millis(200);
@@ -173,12 +173,17 @@ impl Writer {
     }
 
     /// Runs file work away from the other streams.
-    async fn on_store<T: Send + 'static>(&mut self, job: impl FnOnce(&mut Store) -> T + Send + 'static) -> io::Result<T> {
+    async fn on_store<T: Send + 'static>(
+        &mut self,
+        job: impl FnOnce(&mut Store) -> T + Send + 'static,
+    ) -> io::Result<T> {
         let mut store = self.store.take().ok_or_else(|| io::Error::other("storage lost"))?;
         let (store, result) = tokio::task::spawn_blocking(move || {
             let result = job(&mut store);
             (store, result)
-        }).await.map_err(|_| io::Error::other("storage stopped"))?;
+        })
+        .await
+        .map_err(|_| io::Error::other("storage stopped"))?;
         self.store = Some(store);
         Ok(result)
     }
@@ -193,9 +198,9 @@ impl Writer {
     async fn settle(&mut self) {
         self.retry = None;
         while let Some(fragment) = self.waiting.pop_front() {
-            let written = self.on_store(move |store| {
-                (store.write(fragment.position, fragment.complete, &fragment.bytes), fragment)
-            }).await;
+            let written = self
+                .on_store(move |store| (store.write(fragment.position, fragment.complete, &fragment.bytes), fragment))
+                .await;
             let Ok((wrote, fragment)) = written else { return };
             if wrote == Wrote::Stored {
                 self.kept = self.kept.saturating_sub(1);
@@ -210,7 +215,9 @@ impl Writer {
             break;
         }
         self.finish();
-        if self.waiting.is_empty() && self.source.is_none() { let _ = self.on_store(Store::seal).await; }
+        if self.waiting.is_empty() && self.source.is_none() {
+            let _ = self.on_store(Store::seal).await;
+        }
     }
 
     /// Lets receivers read waiting fragments from memory, as far as there is room.
@@ -218,7 +225,9 @@ impl Writer {
         let mut bytes: usize = self.waiting.iter().take(self.kept).map(Fragment::memory).sum();
         while let Some(fragment) = self.waiting.get_mut(self.kept) {
             bytes += fragment.memory();
-            if bytes > KEPT_BYTES || !self.budget.keep(fragment) { break; }
+            if bytes > KEPT_BYTES || !self.budget.keep(fragment) {
+                break;
+            }
             let position = fragment.position;
             self.kept += 1;
             if self.risk == Risk::None {
@@ -237,7 +246,9 @@ impl Writer {
 
     /// Ends a stream once its source is gone and all of it can be read.
     fn finish(&self) {
-        if self.source.is_some() || self.waiting.len() > self.kept || self.progress.borrow().ended.is_some() { return; }
+        if self.source.is_some() || self.waiting.len() > self.kept || self.progress.borrow().ended.is_some() {
+            return;
+        }
         let clean = self.clean;
         self.progress.send_modify(|progress| progress.ended = Some(clean));
     }
@@ -270,11 +281,17 @@ impl Writer {
             self.risk = Risk::Told;
             return Ok(Some(Part::AtRisk));
         }
-        let read = self.on_store(move |store| {
-            if after >= store.durable() { return Ok(None); }
-            store.read_after(after)
-        }).await??;
-        if let Some((end, complete, bytes)) = read { return Ok(Some(Part::Bytes { end, complete, bytes })); }
+        let read = self
+            .on_store(move |store| {
+                if after >= store.durable() {
+                    return Ok(None);
+                }
+                store.read_after(after)
+            })
+            .await??;
+        if let Some((end, complete, bytes)) = read {
+            return Ok(Some(Part::Bytes { end, complete, bytes }));
+        }
         let kept = self.waiting.iter().take(self.kept).find(|fragment| fragment.position > after);
         Ok(kept.map(|fragment| Part::Bytes {
             end: fragment.position,
@@ -285,13 +302,20 @@ impl Writer {
 
     /// Stores a confirmed position when a line ends there, on disk or in memory.
     async fn receipt(&mut self, position: u64) -> bool {
-        let in_memory = self.waiting.iter().take(self.kept)
-            .any(|fragment| fragment.complete && fragment.position == position);
-        let accepted = self.on_store(move |store| {
-            if position < store.confirmed() { return false; }
-            if position == store.confirmed() { return true; }
-            (in_memory || store.has_line_end(position).unwrap_or(false)) && store.confirm(position).is_ok()
-        }).await.unwrap_or(false);
+        let in_memory =
+            self.waiting.iter().take(self.kept).any(|fragment| fragment.complete && fragment.position == position);
+        let accepted = self
+            .on_store(move |store| {
+                if position < store.confirmed() {
+                    return false;
+                }
+                if position == store.confirmed() {
+                    return true;
+                }
+                (in_memory || store.has_line_end(position).unwrap_or(false)) && store.confirm(position).is_ok()
+            })
+            .await
+            .unwrap_or(false);
         // What the receiver has need not be written anymore.
         while accepted && self.kept > 0 && self.waiting.front().is_some_and(|fragment| fragment.position <= position) {
             self.waiting.pop_front();
@@ -305,7 +329,9 @@ impl Writer {
         let Some(mut source) = self.source.take() else { return false };
         source.reader.abort();
         let _ = source.reader.await;
-        while let Ok(fragment) = source.fragments.try_recv() { self.waiting.push_back(fragment); }
+        while let Ok(fragment) = source.fragments.try_recv() {
+            self.waiting.push_back(fragment);
+        }
         self.clean = false;
         self.settle().await;
         true

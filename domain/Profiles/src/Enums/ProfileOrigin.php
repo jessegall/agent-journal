@@ -6,7 +6,9 @@ namespace Domain\Profiles\Enums;
 
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The mark of a shipped profile's origin. */
+/**
+ * The mark of a shipped profile's origin.
+ */
 #[TypeScript]
 enum ProfileOrigin: string
 {

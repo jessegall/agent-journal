@@ -18,8 +18,8 @@ use Domain\Toolkits\Data\ImageProposalData;
 use Domain\Toolkits\Data\ImageProposalListData;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Models\ToolkitImageProposal;
-use Domain\Toolkits\Support\DockerfileLines;
 use Domain\Toolkits\Policies\ToolkitImageProposalPolicy;
+use Domain\Toolkits\Support\DockerfileLines;
 use Domain\Toolkits\Support\LineDiff;
 use Domain\Toolkits\Support\ProposalDraftReader;
 

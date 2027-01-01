@@ -19,6 +19,7 @@ trait ProjectTransfersApi
     /**
      * The transfer with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectTransfer
      */
     public function getTransfer(string $id): ProjectTransfer
@@ -40,6 +41,7 @@ trait ProjectTransfersApi
     /**
      * Whether the record has the transfer with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasTransfer(string $id): bool

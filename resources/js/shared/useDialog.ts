@@ -36,6 +36,7 @@ const failure = ref("");
 const isReading = ref(false);
 const newestRead = ref(0);
 const cancelRead = shallowRef<(() => void) | null>(null);
+const waitingParts = new Map<string, ReloadOptions>();
 
 /**
  * The headers with which a reload reads the open dialog; none while no dialog is open.
@@ -80,6 +81,7 @@ function close(): void {
     cancelRead.value?.();
     cancelRead.value = null;
     isReading.value = false;
+    waitingParts.clear();
     opened.value = null;
     stepBefore.value = null;
     content.value = undefined;
@@ -89,11 +91,21 @@ function close(): void {
 
 /**
  * Reads the dialog again, or only the values of it that `only` names. Nothing of the page behind it is read.
+ * While the whole dialog is being read, a read of a part waits until that is done.
  */
-function reload({ only = [], data, ...options }: ReloadOptions = {}): void {
+function reload(asked: ReloadOptions = {}): void {
+    const { only = [], data, ...options } = asked;
+
     if (!opened.value) return;
 
     const isWhole = only.length === 0;
+
+    if (!isWhole && isReading.value) {
+        waitingParts.set(only.join(), asked);
+
+        return;
+    }
+
     const requested = isWhole ? ++newestRead.value : newestRead.value;
 
     if (isWhole) startWholeRead(data as Record<string, FormDataConvertible> | undefined);
@@ -117,9 +129,9 @@ function reload({ only = [], data, ...options }: ReloadOptions = {}): void {
         onHttpException: () => (isWhole ? fail(requested) : undefined),
         onNetworkError: () => (isWhole ? fail(requested) : undefined),
         onFinish: (visit) => {
-            if (isWhole && requested === newestRead.value) isReading.value = false;
-
             options.onFinish?.(visit);
+
+            if (isWhole && requested === newestRead.value) finishWholeRead();
         },
     });
 }
@@ -138,9 +150,22 @@ function startWholeRead(values?: Record<string, FormDataConvertible>): void {
 }
 
 /**
- * Takes what a reload of the page brought for the dialog; a page that came without it is read again.
+ * Reads the parts that were asked for in the meantime, the newest of each.
  */
-function take(brought: DialogValues | null | undefined): void {
+function finishWholeRead(): void {
+    const parts = [...waitingParts.values()];
+
+    isReading.value = false;
+    waitingParts.clear();
+
+    for (const part of parts) reload(part);
+}
+
+/**
+ * Takes what a reload of the page brought for the dialog; a page that came without it is read again. A part without the
+ * dialog it belongs to is left alone.
+ */
+function take(brought: Record<string, unknown> | null | undefined): void {
     if (!opened.value) return;
 
     if (brought === undefined) {
@@ -149,17 +174,22 @@ function take(brought: DialogValues | null | undefined): void {
         return;
     }
 
-    if (!brought || !isOfOpened(brought.openedAs)) return;
+    if (!brought || !isOfOpened(brought)) return;
 
     content.value = brought;
     status.value = "read";
     stepBefore.value = null;
 }
 
-function isOfOpened({ key, recordId }: OpenedAsData): boolean {
+function isOfOpened(brought: Record<string, unknown>): brought is DialogValues {
+    const openedAs = brought.openedAs as OpenedAsData | undefined;
     const reference = opened.value?.reference;
 
-    return key === reference?.key && (recordId ?? null) === (reference.recordId ?? null);
+    return (
+        openedAs !== undefined &&
+        openedAs.key === reference?.key &&
+        (openedAs.recordId ?? null) === (reference.recordId ?? null)
+    );
 }
 
 /**

@@ -16,5 +16,4 @@ use Illuminate\Support\Collection;
  * @extends ResultFormat<Collection<string, list<DriverRunFileChangeResource>>>
  */
 #[Bind(Agents\WorkFileChanges::class)]
-interface WorkFileChanges extends ResultFormat
-{}
+interface WorkFileChanges extends ResultFormat {}

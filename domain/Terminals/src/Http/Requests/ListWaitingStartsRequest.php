@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
-use App\Engine\Options\Option;
 use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MachineMark;

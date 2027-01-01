@@ -85,7 +85,12 @@ describe("the notifications in the sidebar", () => {
     });
 
     it("names what is over its limit beside what is unread", async () => {
-        page.props.health = { alerts: [{ measure: "memory" }, { measure: "queue" }], near: [], solved: null, href: "/" };
+        page.props.health = {
+            alerts: [{ measure: "memory" }, { measure: "queue" }],
+            near: [],
+            solved: null,
+            href: "/",
+        };
 
         const view = mount(ShellSection);
         const bell = view.get("[data-notification-bell]");

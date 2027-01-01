@@ -7,10 +7,14 @@ namespace Acme\TestLibrary\Loans\Commands\ReleaseLoansOf;
 use Acme\TestLibrary\Loans\Models\Loan;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Records\RecordReference;
+use Domain\Core\Agents\Contracts\AgentsApi;
 
 #[Handles(ReleaseLoansOfCommand::class)]
 final readonly class ReleaseLoansOfHandler extends CommandHandler
 {
+    public function __construct(private AgentsApi $agents) {}
+
     /**
      * Frees each of those unreturned loans.
      *
@@ -29,6 +33,8 @@ final readonly class ReleaseLoansOfHandler extends CommandHandler
 
         foreach ($held->inPartsById() as $loan) {
             $loan->release();
+            $record = RecordReference::to(Loan::class, $loan->id);
+            $this->agents->freeGoalsChanged($record);
 
             $freed[] = $loan->id;
         }

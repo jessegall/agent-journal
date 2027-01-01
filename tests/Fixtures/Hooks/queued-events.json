@@ -170,6 +170,7 @@
       "isKnown": true,
       "isReadOnly": true,
       "changesFiles": false,
+      "changesFilesInContainer": false,
       "isSingleCommand": false,
       "hasTokens": false,
       "unfilledTokens": []

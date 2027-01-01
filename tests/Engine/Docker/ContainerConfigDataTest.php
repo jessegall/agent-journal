@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Docker;
 
-use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Docker\Data\ContainerConfigData;
 use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

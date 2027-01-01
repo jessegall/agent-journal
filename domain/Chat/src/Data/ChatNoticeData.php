@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Dto\ChatNotice;
-use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -38,7 +37,6 @@ final class ChatNoticeData extends JournalData
         public readonly bool $isBusy,
         public readonly Option $blocker,
         public readonly Option $choice,
-        #[LiteralTypeScriptType('string | null')]
         public readonly Option $since,
     ) {}
 

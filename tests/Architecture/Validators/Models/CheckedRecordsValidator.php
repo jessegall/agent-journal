@@ -275,7 +275,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     {
         $calls = NodeIndex::findOfTypes(
             $method->stmts ?? [],
-            [Node\Expr\MethodCall::class, Node\Expr\StaticCall::class],
+            [MethodCall::class, StaticCall::class],
             self::isCallBesideQuery(...),
         );
 
@@ -306,7 +306,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     {
         $isCall = ($node instanceof MethodCall || $node instanceof StaticCall)
             && ! $node->isPartialFunctionApplication();
-        $isQueryStep = $node instanceof MethodCall && NodeIndex::findOfTypes($node->var, [Node\Expr\StaticCall::class], self::startsModelQuery(...)) !== [];
+        $isQueryStep = $node instanceof MethodCall && NodeIndex::findOfTypes($node->var, [StaticCall::class], self::startsModelQuery(...)) !== [];
 
         return $isCall && ! $isQueryStep;
     }
@@ -383,7 +383,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
         $statements = $method->stmts ?? [];
         $uses = count(NodeIndex::findOfTypes(
             $statements,
-            [Node\Expr\Variable::class],
+            [Variable::class],
             self::isVariableNamed(?, $name),
         ));
         $refusals = 0;
@@ -391,7 +391,7 @@ final readonly class CheckedRecordsValidator extends CodeValidator
         foreach (self::conditionNodes($statements) as $condition) {
             $refusals += count(NodeIndex::findOfTypes(
                 $condition,
-                [Node\Expr\Variable::class],
+                [Variable::class],
                 self::isVariableNamed(?, $name),
             ));
         }
@@ -412,11 +412,11 @@ final readonly class CheckedRecordsValidator extends CodeValidator
         foreach (NodeIndex::findOfTypes(
             $statements,
             [
-                Node\Expr\MethodCall::class,
-                Node\Expr\StaticCall::class,
-                Node\Stmt\If_::class,
-                Node\Stmt\ElseIf_::class,
-                Node\Expr\Ternary::class,
+                MethodCall::class,
+                StaticCall::class,
+                If_::class,
+                ElseIf_::class,
+                Ternary::class,
             ],
             self::refusals(...),
         ) as $node) {

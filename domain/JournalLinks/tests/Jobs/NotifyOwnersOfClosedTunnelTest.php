@@ -24,9 +24,9 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(NotifyOwnersOfClosedTunnel::class)]
 final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
 {
+    use InterruptsNotifications;
     use SeedsJournalLinks;
     use SeedsJournalTunnels;
-    use InterruptsNotifications;
 
     protected function setUp(): void
     {

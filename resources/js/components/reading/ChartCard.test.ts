@@ -184,7 +184,9 @@ describe("a chart that cannot be drawn", () => {
         drawn("lines: Queries\nUpdate | Queries\n45 | 141514\n46 | still measuring");
 
         expect(textsOf("[data-chart-table] td")).toEqual(["45", "141514", "46", "still measuring"]);
-        expect(view.find("[data-chart-why]").text()).toBe(translate("core.frontend.reading.chart.problem.number", { written: "still measuring" }));
+        expect(view.find("[data-chart-why]").text()).toBe(
+            translate("core.frontend.reading.chart.problem.number", { written: "still measuring" }),
+        );
     });
 
     it("turns nothing that is written into markup", () => {

@@ -18,6 +18,7 @@ trait PlanPhaseTasksApi
     /**
      * The phase task with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return PhaseTask
      */
     public function getPhaseTask(string $id): PhaseTask
@@ -39,6 +40,7 @@ trait PlanPhaseTasksApi
     /**
      * Whether the record has the phase task with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasPhaseTask(string $id): bool

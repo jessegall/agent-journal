@@ -8,8 +8,8 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
-use Domain\Chat\Data\TalkEntryData;
 use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\TalkEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Http\Pages\AgentMessagesPage;
@@ -83,9 +83,10 @@ final class AgentMessagesPageTest extends EngineTestCase
         $messageId = $this->domain(InboxesApi::class)->findMessages($inShared, new MessageHeaders())->sole()->id;
         $opened = $this->entriesIn($this->chatId)[0]->href;
 
-        $this->assertSame("{$this->besideChat()}?at={$messageId}", $opened);
+        $this->assertSame("{$this->besideChat()}/{$messageId}", $opened);
 
         $this->get($opened)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('openedPanelMessageId', $messageId)
             ->where('agentMessages.messages.0.text', 'Do the tests pass?')
             ->where('agentMessages.messages.0.isOwn', true)
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));

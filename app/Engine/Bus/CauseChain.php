@@ -7,8 +7,8 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Options\Option;
 use Closure;
-use Illuminate\Log\Context\Repository;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Log\Context\Repository;
 
 /**
  * What led to the work that is done now, kept in Laravel's Context so it goes along with the jobs that work queues. What

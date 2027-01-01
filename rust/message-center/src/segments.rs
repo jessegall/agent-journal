@@ -1,8 +1,8 @@
 //! Sequential reading of a stream's retained recovery segments.
 
+use crate::{RecordFile, RecoveryKey, STREAM_SEGMENTS};
 use std::io;
 use std::path::{Path, PathBuf};
-use crate::{RecordFile, RecoveryKey, STREAM_SEGMENTS};
 
 /// Reads retained segments in order and checks their source positions.
 pub struct SegmentReader {
@@ -22,12 +22,18 @@ impl SegmentReader {
         for entry in std::fs::read_dir(folder)? {
             let name = entry?.file_name();
             let name = name.to_str().ok_or(io::ErrorKind::InvalidData)?;
-            if name == "key" || name == "receipt" { continue; }
+            if name == "key" || name == "receipt" {
+                continue;
+            }
             let suffix = name.strip_prefix("segment-").ok_or(io::ErrorKind::InvalidData)?;
-            if suffix.len() != 16 { return Err(io::ErrorKind::InvalidData.into()); }
+            if suffix.len() != 16 {
+                return Err(io::ErrorKind::InvalidData.into());
+            }
             let number = u64::from_str_radix(suffix, 16).map_err(|_| io::ErrorKind::InvalidData)?;
             numbers.push(number);
-            if numbers.len() > STREAM_SEGMENTS { return Err(io::ErrorKind::InvalidData.into()); }
+            if numbers.len() > STREAM_SEGMENTS {
+                return Err(io::ErrorKind::InvalidData.into());
+            }
         }
         numbers.sort_unstable();
         for pair in numbers.windows(2) {
@@ -36,15 +42,21 @@ impl SegmentReader {
             }
         }
         let next = numbers.first().copied().unwrap_or(0);
-        if next > 0 && confirmed == 0 { return Err(io::ErrorKind::InvalidData.into()); }
+        if next > 0 && confirmed == 0 {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
         Ok(Self { folder: folder.to_path_buf(), key, current: None, next, position: None, confirmed })
     }
 
     /// The number of the segment that is read next.
-    pub(crate) fn number(&self) -> u64 { self.next }
+    pub(crate) fn number(&self) -> u64 {
+        self.next
+    }
 
     /// Allows a gap up to a position the receiver confirmed since this reader was opened.
-    pub(crate) fn confirm(&mut self, position: u64) { self.confirmed = self.confirmed.max(position); }
+    pub(crate) fn confirm(&mut self, position: u64) {
+        self.confirmed = self.confirmed.max(position);
+    }
 
     /// Reads the next fragment, or none when the next segment is not available yet.
     pub fn next_fragment(&mut self) -> io::Result<Option<(u64, bool, Vec<u8>)>> {
@@ -66,7 +78,9 @@ impl SegmentReader {
             match read {
                 Some((end, complete, bytes)) => {
                     let start = end.checked_sub(bytes.len() as u64).ok_or(io::ErrorKind::InvalidData)?;
-                    if self.position.is_some_and(|position| end <= position) { continue; }
+                    if self.position.is_some_and(|position| end <= position) {
+                        continue;
+                    }
                     // Only what the receiver confirmed may be missing.
                     if self.position != Some(start) && start > self.confirmed {
                         return Err(io::ErrorKind::InvalidData.into());

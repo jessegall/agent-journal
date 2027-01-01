@@ -2,6 +2,7 @@ import { PanelListData, ChildCardData, ChildCardBadgeData, PageActionData, PageP
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatComposerTopData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ChatMemoriesPage = {
 items: PanelListData,
+openedPanelMessageId: string | null,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
@@ -41,6 +42,7 @@ recordOwners: ReaderAdditionData,
 recordAdditions: ReaderAdditionData,
 recordMarks: ReaderTitleExtensionData[],
 recordComments: ReaderAdditionData,
+openedPanelMessageId: string | null,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,

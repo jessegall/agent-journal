@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\EndTaskCheck;
 
-use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Jobs\EndApprovedChecks;
 use Domain\Tasks\Models\Task;
 use Generator;
 

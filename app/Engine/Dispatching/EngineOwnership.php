@@ -52,16 +52,16 @@ final readonly class EngineOwnership
             )
             select generation, pg_notify('journal_ready', 'engine') from owner
             SQL, [
-                (string) Str::ulid(),
-                $engine->installation,
-                $engine->instance,
-                EngineMode::Running->value,
-                self::timeOf(CarbonImmutable::now()),
-                $engine->installation,
-                $engine->installation,
-                SqlArray::of($ids),
-                SqlArray::of($keys),
-            ]);
+            (string) Str::ulid(),
+            $engine->installation,
+            $engine->instance,
+            EngineMode::Running->value,
+            self::timeOf(CarbonImmutable::now()),
+            $engine->installation,
+            $engine->installation,
+            SqlArray::of($ids),
+            SqlArray::of($keys),
+        ]);
 
         return (int) $row->generation;
     }
@@ -76,10 +76,10 @@ final readonly class EngineOwnership
         $held = $this->connection->database()->selectOne(<<<'SQL'
             select 1 from engine_owners where installation = ? and mode = ? and progressed_at > ?
             SQL, [
-                $engine->installation,
-                EngineMode::Running->value,
-                self::timeOf($now->subSeconds(self::LEASE_SECONDS)),
-            ]);
+            $engine->installation,
+            EngineMode::Running->value,
+            self::timeOf($now->subSeconds(self::LEASE_SECONDS)),
+        ]);
 
         return Option::fromValue($held)->isEmpty();
     }

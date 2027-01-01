@@ -8,9 +8,9 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
-use App\Engine\Sessions\Enums\GitMoveType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Enums\GitMoveType;
 
 /**
  * A file a run changed, as its file watcher reported it, with the native child that changed it.

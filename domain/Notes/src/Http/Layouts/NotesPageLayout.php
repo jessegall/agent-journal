@@ -198,6 +198,7 @@ abstract class NotesPageLayout extends ListPageLayout
     {
         return trans_choice('notes.landing.count', $count);
     }
+
     /**
      * {@inheritDoc}
      */
@@ -206,5 +207,4 @@ abstract class NotesPageLayout extends ListPageLayout
     {
         return [NoteEvent::class];
     }
-
 }

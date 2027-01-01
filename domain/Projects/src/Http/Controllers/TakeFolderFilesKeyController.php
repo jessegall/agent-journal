@@ -28,7 +28,7 @@ final readonly class TakeFolderFilesKeyController
 
         $key = $request->folder()
             ->flatMap($this->takeKey(?, $folderKey))
-            ->getOrThrow(new NotFoundHttpException);
+            ->getOrThrow(new NotFoundHttpException());
 
         return new Response("{$key}\n", headers: [
             'Content-Type' => 'text/plain',

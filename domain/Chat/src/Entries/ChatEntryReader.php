@@ -386,8 +386,7 @@ final readonly class ChatEntryReader
         InboxContract $inbox,
         ChatEntryPage $page,
         array $firstIds,
-    ): array
-    {
+    ): array {
         if ($showsRecord) {
             return $this->factoriesAsEach($inbox, $page, $firstIds);
         }

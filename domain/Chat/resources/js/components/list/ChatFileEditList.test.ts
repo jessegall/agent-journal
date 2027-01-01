@@ -53,13 +53,16 @@ describe("ChatFileEditList", () => {
     });
 
     it("shows what one merge brought in as one closed row that opens to its files", async () => {
-        const brought = Array.from({ length: 40 }, (_, index): ChatEditedFileData => ({
-            ...file,
-            path: `brought-${index}.txt`,
-            displayPath: `brought-${index}.txt`,
-            editKey: `m${index}`,
-            gitMove: { type: "merge", call: "toolu-merge" },
-        }));
+        const brought = Array.from(
+            { length: 40 },
+            (_, index): ChatEditedFileData => ({
+                ...file,
+                path: `brought-${index}.txt`,
+                displayPath: `brought-${index}.txt`,
+                editKey: `m${index}`,
+                gitMove: { type: "merge", call: "toolu-merge" },
+            }),
+        );
         const view = mount(menuHosted(ChatFileEditList), {
             props: { files: [file, ...brought], openByDefault: false, showsWholeFile: false },
         });

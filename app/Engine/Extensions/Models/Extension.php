@@ -501,6 +501,7 @@ final class Extension extends RootModel
                 ->whereNull('newest_looked_at')
                 ->orWhere('newest_looked_at', '<', $before))
             ->orderByRaw('newest_tried_at asc nulls first')
+            ->orderBy('package')
             ->limit(1);
     }
 

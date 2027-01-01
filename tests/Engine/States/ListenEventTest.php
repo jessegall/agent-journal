@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\States;
 
+use App\Engine\Actors\JournalActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
@@ -130,17 +131,19 @@ final class ListenEventTest extends TestDomainTestCase
         $this->outsideTestTransaction(function () use (&$tries, &$sent, &$counted): void {
             $actorId = $this->rootedActorId();
 
-            ActorFrame::updated(static function () use (&$tries): void {
-                if (++$tries === 1) {
-                    DB::statement('do $$ begin raise exception using errcode = \'40P01\'; end $$');
-                }
-            });
+            try {
+                ActorFrame::updated(static function () use (&$tries): void {
+                    if (++$tries === 1) {
+                        DB::statement('do $$ begin raise exception using errcode = \'40P01\'; end $$');
+                    }
+                });
 
-            $sent = $this->sentAfterHandover($actorId, [new BoxCounted($actorId), new BoxSigned('second')]);
-            $counted = $this->countedBy($actorId);
-
-            foreach (['actor_frames', 'users', 'actors'] as $table) {
-                DB::table($table)->delete();
+                $sent = $this->sentAfterHandover($actorId, [new BoxCounted($actorId), new BoxSigned('second')]);
+                $counted = $this->countedBy($actorId);
+            } finally {
+                DB::table('actor_frames')->where('actor_id', $actorId)->delete();
+                DB::table('users')->where('id', $actorId)->delete();
+                DB::table('actors')->where('id', $actorId)->delete();
             }
         });
 
@@ -149,6 +152,7 @@ final class ListenEventTest extends TestDomainTestCase
         $this->assertSame(2, $tries);
         $this->assertSame(['walked here', 'second'], $sent);
         $this->assertSame(1, $counted);
+        $this->assertDatabaseHas('actors', ['id' => JournalActor::ID]);
     }
 
     /**

@@ -142,8 +142,7 @@ final readonly class TunnelServiceSource implements ListedServiceSource
         TunnelServiceStatus $status,
         Option $use = new None(),
         Option $chosen = new None(),
-    ): Option
-    {
+    ): Option {
         if (! $use->isDefined()) {
             return new None();
         }

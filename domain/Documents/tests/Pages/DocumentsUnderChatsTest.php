@@ -79,6 +79,7 @@ final class DocumentsUnderChatsTest extends EngineTestCase
     {
         $user = $this->actor();
         $account = $this->codexAccount('Agents');
+
         foreach (range(1, 5) as $place) {
             $agent = $this->agentOn($account);
 

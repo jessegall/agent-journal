@@ -8,8 +8,8 @@ use Domain\Artifacts\Jobs\SettleArtifactProgress;
 use Domain\Artifacts\Tests\Support\MarksScreens;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
-use Illuminate\Support\Facades\Queue;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

@@ -9,9 +9,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Events\RecordSettledEvent;
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use Override;
-use App\Engine\Shell\Enums\StopReason;
 
 /**
  * A process an agent started beside its work ended, or was stopped by someone else.

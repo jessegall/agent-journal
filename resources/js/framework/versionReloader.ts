@@ -158,7 +158,9 @@ export class VersionReloader implements RouterMiddleware {
 
         const isSelecting = String(window.getSelection() ?? "") !== "";
 
-        return document.hidden || isTyping || isSelecting || document.querySelector(`${ON_ITS_WAY}, ${DIALOG}`) !== null;
+        return (
+            document.hidden || isTyping || isSelecting || document.querySelector(`${ON_ITS_WAY}, ${DIALOG}`) !== null
+        );
     }
 }
 
@@ -166,11 +168,20 @@ export class VersionReloader implements RouterMiddleware {
  * The path and query of the address, the query in one order, as the server may give it back in another.
  */
 function addressOf(url: URL): string {
-    const query = new URLSearchParams(url.search);
+    const fields = url.search.slice(1).split("&").filter(Boolean);
+    const ordered = fields.toSorted((left, right) => {
+        const key = queryKey(left);
+        const other = queryKey(right);
 
-    query.sort();
+        return key < other ? -1 : Number(key > other);
+    });
 
-    return `${url.pathname}?${query}`;
+    return `${url.pathname}?${ordered.join("&")}`;
+}
+
+/** The part of an encoded query field that determines its order, including for repeated fields. */
+function queryKey(field: string): string {
+    return field.split("=", 1)[0] ?? "";
 }
 
 /**

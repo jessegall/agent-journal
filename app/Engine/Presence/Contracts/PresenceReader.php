@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Presence\Contracts;
 
 use App\Engine\Options\Option;
-use Carbon\CarbonImmutable;
-
 use App\Engine\Presence;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 

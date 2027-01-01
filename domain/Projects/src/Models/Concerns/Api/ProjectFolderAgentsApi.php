@@ -19,6 +19,7 @@ trait ProjectFolderAgentsApi
     /**
      * The folder agent with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectFolderAgent
      */
     public function getFolderAgent(string $id): ProjectFolderAgent
@@ -40,6 +41,7 @@ trait ProjectFolderAgentsApi
     /**
      * Whether the record has the folder agent with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasFolderAgent(string $id): bool

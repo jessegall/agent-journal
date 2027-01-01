@@ -13,7 +13,9 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Shipping\ShippedProfiles;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The origin and mark of a shipped profile. */
+/**
+ * The origin and mark of a shipped profile.
+ */
 #[TypeScript]
 final class ProfileOriginData extends JournalData
 {
@@ -54,7 +56,9 @@ final class ProfileOriginData extends JournalData
         ]));
     }
 
-    /** The words for a changed profile from an extension. */
+    /**
+     * The words for a changed profile from an extension.
+     */
     private static function changedSource(string $name): string
     {
         return __('profiles.profile_page.brought_by_changed', ['name' => $name]);

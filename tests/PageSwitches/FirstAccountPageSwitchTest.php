@@ -16,6 +16,7 @@ use Tests\Support\Attributes\WalkerTest;
 final class FirstAccountPageSwitchTest extends PageSwitchTestCase
 {
     use PressesPageActions;
+
     /**
      * The steps that make the first account.
      */

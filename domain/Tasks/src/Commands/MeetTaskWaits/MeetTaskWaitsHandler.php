@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\MeetTaskWaits;
 
-use Domain\Tasks\Jobs\EndApprovedChecks;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -14,10 +13,11 @@ use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Enums\OpensWhen;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Jobs\EndApprovedChecks;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskWait;
-use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
 #[Handles(MeetTaskWaitsCommand::class)]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets;
 
+use App\Engine\Options\Option;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Closure;
 use Illuminate\Database\DatabaseManager;
@@ -20,7 +21,7 @@ final readonly class StagedSeals
      *
      * @template TMade
      *
-     * @param  Closure(Closure(string, string): string): \App\Engine\Options\Option<TMade>  $make
+     * @param  Closure(Closure(string, string): string): Option<TMade>  $make
      * @return StagedSeal<TMade>
      */
     public function of(Closure $make): StagedSeal

@@ -8,11 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\WriterWork;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Support\NewInboxOwner;
 use Domain\Core\Inboxes\Support\OutsiderPlaces;
-use App\Engine\Sessions\WriterWork;
 
 #[Handles(OpenDirectInboxCommand::class)]
 final readonly class OpenDirectInboxHandler extends CommandHandler

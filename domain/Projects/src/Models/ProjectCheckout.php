@@ -567,6 +567,31 @@ final class ProjectCheckout extends RootModel
         return self::query()->forRun($run)->option();
     }
 
+    /**
+     * The project ids of the runs' ready checkouts, keyed by their exact mount keys.
+     *
+     * @param  list<DriverRunContract>  $runs
+     * @return array<string, string>
+     */
+    public static function projectIdsByMountOf(array $runs): array
+    {
+        if ($runs === []) {
+            return [];
+        }
+
+        $storages = ProjectStorage::queryUnder(Project::query())->select('id', 'generation');
+
+        return self::query()->forRuns($runs)->toBase()
+            ->joinSub($storages, 'mounted_storage', 'mounted_storage.id', '=', 'project_checkouts.storage_id')
+            ->select('project_checkouts.project_id')
+            ->selectRaw(
+                'project_checkouts.id || ?::text || mounted_storage.generation as mount_key',
+                [self::GENERATION_MARK],
+            )
+            ->pluck('project_id', 'mount_key')
+            ->all();
+    }
+
     // ----------[ Asserts ]----------
 
     /**

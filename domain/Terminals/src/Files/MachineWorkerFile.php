@@ -15,6 +15,8 @@ use Illuminate\Filesystem\Filesystem;
  */
 final readonly class MachineWorkerFile
 {
+    private const string LOGIN_PATH = 'resources/terminal/lib/login-path.sh';
+
     private const array SOURCES = [
         'resources/terminal/lib/signed-request.sh',
         'resources/terminal/lib/machine-process.sh',
@@ -43,12 +45,16 @@ final readonly class MachineWorkerFile
     {
         $paths = array_map(base_path(...), self::SOURCES);
         $sources = array_map($this->files->get(...), $paths);
-        $source = implode("\n", ['#!/bin/sh', ...$sources]);
+        $loginPath = $this->files->get(base_path(self::LOGIN_PATH));
+        $source = implode("\n", ['#!/bin/sh', $loginPath, ...$sources]);
         $providers = array_map(DriversFile::lineOf(...), $this->providers->all());
         $window = $this->files->get(base_path(self::WINDOW));
         $stop = escapeshellarg(__('terminals.machines.window_stop'));
-        $windowScript = strtr($window, ['@STOP@' => $stop]);
         $windowFiles = json_encode($this->window->contents(), JSON_THROW_ON_ERROR);
+        $windowScript = strtr($window, [
+            '@STOP@' => $stop,
+            '@LOGIN_PATH@' => $loginPath,
+        ]);
 
         return strtr($source, [
             '@WINDOW@' => escapeshellarg($windowScript),

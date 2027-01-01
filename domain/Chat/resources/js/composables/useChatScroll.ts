@@ -29,7 +29,11 @@ export function useChatScroll(options: ChatScrollOptions) {
     const hasNews = ref(false);
     const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownText, { followsWhenAway: false });
     const { positionBefore } = useGlidingTurns(messageLog, shownText, isFollowing);
-    const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(chatKey, scrollToMessage);
+    const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(
+        chatKey,
+        scrollToMessage,
+        () => entryWindow().openedAtKey,
+    );
 
     const toNewestLabel = computed(() =>
         hasNews.value

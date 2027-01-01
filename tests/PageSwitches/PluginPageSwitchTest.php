@@ -13,7 +13,7 @@ use Tests\Support\Attributes\WalkerTest;
 #[WalkerTest]
 final class PluginPageSwitchTest extends PageSwitchTestCase
 {
-    use PressesPageActions;
-    use OpensSecondRecords;
     use MakesPluginPageRecords;
+    use OpensSecondRecords;
+    use PressesPageActions;
 }

@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { defineComponent, h, reactive, ref } from "vue";
 
-const page = reactive({ url: "" });
+const page = reactive<{ props: { openedPanelMessageId: string | null } }>({ props: { openedPanelMessageId: null } });
 
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page }));
 
@@ -39,8 +39,8 @@ async function settle(): Promise<void> {
     await drawFrame();
 }
 
-async function openAt(url: string): Promise<void> {
-    page.url = url;
+async function openAt(id: string | null): Promise<void> {
+    page.props.openedPanelMessageId = id;
     mount(
         defineComponent({
             setup() {
@@ -61,16 +61,16 @@ async function openAt(url: string): Promise<void> {
 }
 
 it("stands at the message the address names and lights it", async () => {
-    await openAt("/chats/1/agent-messages/2?at=m2");
+    await openAt("m2");
 
     expect(seen.at(-1)).toBe("m2");
     expect(opened.litId.value).toBe("m2");
 });
 
 it("goes to the next message when another card is pressed", async () => {
-    await openAt("/chats/1/agent-messages/2?at=m2");
+    await openAt("m2");
 
-    page.url = "/chats/1/agent-messages/2?at=m1";
+    page.props.openedPanelMessageId = "m1";
     await settle();
 
     expect(seen.at(-1)).toBe("m1");
@@ -78,7 +78,7 @@ it("goes to the next message when another card is pressed", async () => {
 });
 
 it("waits for the message and does not move again for what is added later", async () => {
-    await openAt("/chats/1/agent-messages/2?at=m3");
+    await openAt("m3");
     expect(seen).toEqual([]);
 
     ids.value = [...ids.value, "m3"];
@@ -92,16 +92,16 @@ it("waits for the message and does not move again for what is added later", asyn
 });
 
 it("leaves a panel without a named message as it is", async () => {
-    await openAt("/chats/1/agent-messages/2");
+    await openAt(null);
 
     expect(seen).toEqual([]);
     expect(opened.litId.value).toBeNull();
 });
 
 it("moves only after the frame in which Inertia puts the lists back where they stood", async () => {
-    await openAt("/chats/1/agent-messages/2?at=m2");
+    await openAt("m2");
 
-    page.url = "/chats/1/agent-messages/2?at=m1";
+    page.props.openedPanelMessageId = "m1";
     await flushPromises();
     await drawFrame();
     expect(seen.at(-1)).toBe("m2");

@@ -100,6 +100,7 @@ final readonly class ChatRepositoryLineReader
             ->values()
             ->all();
     }
+
     /**
      * What is on the list while no account uses it; empty when nothing is.
      *
@@ -230,6 +231,7 @@ final readonly class ChatRepositoryLineReader
             && ! $lent->isAsked
             && $this->policy->use($viewer, $repository);
     }
+
     /**
      * The projects of the chat whose repository is not there yet.
      *

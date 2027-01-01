@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -50,8 +50,8 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use Tests\Engine\Fixtures\BoxValidationState;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

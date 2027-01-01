@@ -36,15 +36,31 @@ describe("a brand icon", () => {
     it("is drawn by the picture the journal keeps of its provider, and as a drawing without one", async () => {
         shared.providerIcons = { gitlab: "/integrations/icons/1" };
 
-        expect(mount(Icon, { props: { name: "gitlab" } }).find("img").attributes("src")).toBe("/integrations/icons/1");
-        expect(mount(Icon, { props: { name: "sentry" } }).find("svg").exists()).toBe(true);
+        expect(
+            mount(Icon, { props: { name: "gitlab" } })
+                .find("img")
+                .attributes("src"),
+        ).toBe("/integrations/icons/1");
+        expect(
+            mount(Icon, { props: { name: "sentry" } })
+                .find("svg")
+                .exists(),
+        ).toBe(true);
     });
 
     it("is no function of the empty list a journal without pictures sends", () => {
         shared.providerIcons = [] as unknown as Record<string, string>;
 
-        expect(mount(Icon, { props: { name: "filter" } }).find("img").exists()).toBe(false);
-        expect(mount(Icon, { props: { name: "filter" } }).find("svg").exists()).toBe(true);
+        expect(
+            mount(Icon, { props: { name: "filter" } })
+                .find("img")
+                .exists(),
+        ).toBe(false);
+        expect(
+            mount(Icon, { props: { name: "filter" } })
+                .find("svg")
+                .exists(),
+        ).toBe(true);
     });
 });
 

@@ -83,7 +83,7 @@ final readonly class HandWrittenScreenValidator extends CodeValidator
 
         $written = array_map(self::pathOf(...), NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Attribute::class],
+            [Attribute::class],
             self::isPregenerated(...),
         ));
 

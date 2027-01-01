@@ -12,8 +12,8 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * {@inheritDoc}

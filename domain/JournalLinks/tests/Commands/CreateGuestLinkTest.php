@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Commands;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
@@ -44,7 +45,7 @@ final class CreateGuestLinkTest extends EngineTestCase
 
         $this->assertSame($first->handle, $again->handle);
         $this->assertSame([true, false], DB::table('journal_guest_links')->orderBy('created_at')->pluck('ended_at')
-            ->map(static fn (?string $at): bool => $at !== null)->all());
+            ->map(static fn (string|null $at): bool => $at !== null)->all());
     }
 
     public function test_a_sixth_link_of_a_chat_and_an_agent_are_refused(): void
@@ -78,7 +79,7 @@ final class CreateGuestLinkTest extends EngineTestCase
 
     private function create(string $operationId, string $replaces = ''): GuestLinkReceiptData
     {
-        $old = $replaces === '' ? new \App\Engine\Options\None() : new Some($replaces);
+        $old = $replaces === '' ? new None() : new Some($replaces);
         $requested = new GuestRequested(60, false, hash('sha256', 'invite'), $operationId, $old);
 
         return $this->dispatch(new CreateGuestLinkCommand($this->inboxId, $requested));

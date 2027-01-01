@@ -38,7 +38,6 @@ final class ToolUseCountdown extends Behaviour implements ToolRuleSource
         private readonly Option $shared = new None(),
     ) {}
 
-
     /**
      * {@inheritDoc}
      *

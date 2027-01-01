@@ -11,8 +11,8 @@ use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use App\Engine\Settings\Contracts\InstallationId;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Gives the lasting volumes behind an actor's scratch folder and temporary folder, making each in the agents' Docker the

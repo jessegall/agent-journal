@@ -327,8 +327,7 @@ final readonly class ModelSearch
         SearchQuery $query,
         int $most,
         Option $facts = new None(),
-    ): array
-    {
+    ): array {
         $terms = $query->terms();
         $parts = $this->relationOf($relation);
         $foreignKey = $parts->getForeignKeyName();

@@ -13,9 +13,12 @@ import { fileIconOf, type TreeLine } from "../../fileTree";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    line: Extract<TreeLine, {
-        type: "folder" | "file",
-    }>;
+    line: Extract<
+        TreeLine,
+        {
+            type: "folder" | "file";
+        }
+    >;
     isCurrent: boolean;
     isFocusable: boolean;
 }>();

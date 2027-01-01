@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Some;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
-use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

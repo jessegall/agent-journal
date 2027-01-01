@@ -8,8 +8,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Enums\ProcessorUse;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Keeps the processor time that the commands of an agent's processes and shell segments used, as its machine reports

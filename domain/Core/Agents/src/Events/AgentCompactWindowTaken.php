@@ -7,6 +7,4 @@ namespace Domain\Core\Agents\Events;
 /**
  * Raised when an agent takes the size it compacts at.
  */
-final readonly class AgentCompactWindowTaken extends AgentUpdated
-{
-}
+final readonly class AgentCompactWindowTaken extends AgentUpdated {}

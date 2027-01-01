@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Delegation\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

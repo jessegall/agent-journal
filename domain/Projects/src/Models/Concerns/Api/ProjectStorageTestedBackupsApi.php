@@ -18,6 +18,7 @@ trait ProjectStorageTestedBackupsApi
     /**
      * The tested backup with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectBackup
      */
     public function getTestedBackup(string $id): ProjectBackup
@@ -39,6 +40,7 @@ trait ProjectStorageTestedBackupsApi
     /**
      * Whether the record has the tested backup with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasTestedBackup(string $id): bool

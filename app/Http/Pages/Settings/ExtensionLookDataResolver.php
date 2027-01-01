@@ -6,11 +6,11 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Extensions\Commands\FetchExtension\FetchExtensionCommand;
 use App\Engine\Extensions\Data\ExtensionDomainData;
-use App\Engine\Extensions\Dto\InstalledExtension;
-use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Data\ExtensionScreenshotData;
 use App\Engine\Extensions\Dto\ExtensionRefusal;
+use App\Engine\Extensions\Dto\InstalledExtension;
+use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;

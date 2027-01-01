@@ -24,7 +24,7 @@ final class AgentMessagesRequest extends RecordRequest
     use ParsesOptionalInput;
 
     /**
-     * The query parameter that names the message the panel opens at; `message` names one of the chat beside it.
+     * The route parameter that names the message the panel opens at.
      */
     public const string OPENED_MESSAGE = 'at';
 
@@ -62,7 +62,13 @@ final class AgentMessagesRequest extends RecordRequest
      */
     public function openedMessageId(): Option
     {
-        return $this->optionalString(self::OPENED_MESSAGE);
+        /**
+         * @var string|null $id
+         */
+        $id = $this->route(self::OPENED_MESSAGE);
+
+        return Option::fromValue($id)
+            ->orElse($this->optionalString(self::OPENED_MESSAGE));
     }
 
     /**

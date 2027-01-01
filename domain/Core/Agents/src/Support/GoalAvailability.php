@@ -15,10 +15,13 @@ use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\GoalSource;
 use Domain\Core\Agents\Contracts\RequiredGoals;
+use Domain\Core\Agents\Dto\GoalCandidate;
 use Domain\Core\Agents\Dto\GoalOffer;
 use Domain\Core\Agents\Dto\RequiredGoalItem;
 use Domain\Core\Agents\FreeAgentActorIds;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 
 /**
  * Says whether an agent may be given a new goal.
@@ -38,6 +41,7 @@ final readonly class GoalAvailability
         private DriverRunStore $runs,
         private AllowedSenderFilter $senders,
         private RequiredGoals $required,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -53,17 +57,40 @@ final readonly class GoalAvailability
     }
 
     /**
+     * Whether an eligible agent can take work within its turn or while idle and has no active goal.
+     */
+    public function mayTake(GoalCandidate $candidate, bool $isWithinTurn): bool
+    {
+        $actorId = $candidate->actorId;
+
+        $isOpen = match ($isWithinTurn) {
+            true => $this->isTakingWorkInTurn($actorId),
+            false => $this->isFree($candidate) && $this->hasPlace(),
+        };
+
+        return $isOpen && ! $this->isAtWork($actorId);
+    }
+
+    /**
+     * Whether an eligible agent is idle and owes no work.
+     */
+    private function isFree(GoalCandidate $candidate): bool
+    {
+        return $this->required->of($candidate->actorId) === [] && $this->free->among(collect([$candidate])) !== [];
+    }
+
+    /**
      * Whether the agent takes new work and is in a turn, none of which a user stopped. Only an answer or a report it owes
      * for a message that came during a turn or waited holds that back: the message a turn began with does not.
      */
-    public function isTakingWorkInTurn(string $actorId): bool
+    private function isTakingWorkInTurn(string $actorId): bool
     {
         $owesInBetween = array_any(
             $this->required->of($actorId),
             static fn (RequiredGoalItem $item): bool => $item->isCounted,
         );
 
-        if ($owesInBetween || self::takingWork($actorId)->recordsOf(Agent::query())->isEmpty()) {
+        if ($owesInBetween) {
             return false;
         }
 
@@ -74,9 +101,9 @@ final readonly class GoalAvailability
     }
 
     /**
-     * Whether the work is assigned already, or else nobody gave the agent work and its giver may put it to work.
+     * Whether the offer is assigned or its giver may send work and the agent has someone to reach.
      */
-    public function mayBeGiven(GoalOffer $offer): bool
+    public function mayBeGiven(GoalOffer $offer, GoalCandidate $candidate): bool
     {
         if ($offer->isAssigned) {
             return true;
@@ -86,13 +113,15 @@ final readonly class GoalAvailability
             return false;
         }
 
-        return self::takingWork($offer->actorId)->withoutHandedWork()->recordsOf(Agent::query())->isNotEmpty();
+        $filters = InboxFilters::forAnyOf([$offer->actorId])->withUsers();
+
+        return $candidate->parentId->isDefined() || $this->inboxes->exists($filters);
     }
 
     /**
      * Whether the agent works on a goal of any kind now.
      */
-    public function isAtWork(string $actorId): bool
+    private function isAtWork(string $actorId): bool
     {
         return $this->activeAmong([$actorId]) !== [];
     }

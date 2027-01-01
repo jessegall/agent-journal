@@ -15,16 +15,33 @@ use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Extensions\Commands\KeepExtensionTables\KeepExtensionTablesCommand;
+use App\Engine\Extensions\Commands\KeepExtensionVersion\KeepExtensionVersionCommand;
+use App\Engine\Extensions\Commands\NoteNewestVersion\NoteNewestVersionCommand;
+use App\Engine\Extensions\Data\ExtensionFacts;
+use App\Engine\Extensions\Data\ExtensionScreenshotData;
+use App\Engine\Extensions\Dto\CreateExtensionData;
+use App\Engine\Extensions\Dto\CreateExtensionVersionData;
+use App\Engine\Extensions\ExtensionFiles;
+use App\Engine\Extensions\Models\Extension;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\InstallationName;
+use App\Engine\Sharing\Commands\IssueSharedLink\IssueSharedLinkCommand;
+use App\Engine\Sharing\Dto\SharedLinkIssue;
+use App\Engine\Sharing\Enums\ShareLifetime;
+use App\Engine\Sharing\PublicLinks;
 use App\Mcp\JournalServer;
 use Closure;
+use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
 use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
+use Domain\Artifacts\Data\ApproveRulesData;
 use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
@@ -42,6 +59,7 @@ use Domain\Automation\Models\Automation;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
@@ -52,6 +70,12 @@ use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\OffersActions;
+use Domain\JournalLinks\Commands\CreateGuestLink\CreateGuestLinkCommand;
+use Domain\JournalLinks\Dto\GuestRequested;
+use Domain\JournalLinks\Models\GuestLink;
+use Domain\Machines\Commands\RecordMachineConnection\RecordMachineConnectionCommand;
+use Domain\Machines\Data\MachineConnectionData;
+use Domain\Machines\Models\Machine;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
@@ -62,6 +86,7 @@ use Domain\Plugins\Dashboards\DashboardButton;
 use Domain\Plugins\Data\ProjectPluginReviewData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Enums\ReviewTime;
+use Domain\Plugins\Jobs\RunDashboard;
 use Domain\Plugins\Mcp\Tools\CreatePluginProposalTool;
 use Domain\Plugins\Models\PluginProposal;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -70,13 +95,18 @@ use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Jobs\WriteShippedProfiles;
 use Domain\Profiles\Models\Profile;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
+use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
@@ -91,14 +121,18 @@ use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCom
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Models\MachineAgent;
-use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Tests\Engine\Extensions\DrawsScreenshots;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\FakeSecretStorage;
+use Tests\Support\SeedsSharedLinks;
 
 /**
  * Brings records to a state few of them are in, and notes the input that is right for each: the version that was read,
@@ -106,11 +140,13 @@ use Illuminate\Support\Str;
  */
 trait MakesRecordsInRareStates
 {
+    use DrawsScreenshots;
     use OffersActions;
     use OffersMachines;
     use SeedsDashboards;
     use SeedsDesignSystems;
     use SeedsEarlierInstalls;
+    use SeedsSharedLinks;
     use VerifiesArchives;
 
     /**
@@ -156,7 +192,124 @@ trait MakesRecordsInRareStates
             'a chat of a closed terminal' => $this->closeTerminal(...),
             'forms that go on to a next step' => $this->noteForms(...),
             'an import that failed' => $this->failRepositoryImport(...),
+            'a repository that failed to start' => $this->failRepositorySetup(...),
+            'an extension version with a screenshot' => $this->noteExtensionScreenshot(...),
+            'a request to allow more room on a machine' => $this->noteMachineRoom(...),
+            'a guest link in a chat of its own' => $this->noteGuestLink(...),
         ];
+    }
+
+    /**
+     * Leaves a failed repository operation for the retry action.
+     */
+    private function failRepositorySetup(): void
+    {
+        $jobs = Bus::getFacadeRoot();
+        Bus::fake([PrepareProjectRepository::class]);
+
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Repository to retry', true)));
+        $project = Project::query()->findOrFail($created->id);
+        $operation = $project->allOperations()->sole();
+
+        $this->dispatch(
+            new UpdateStorageOperationCommand($project->id, $operation->id, UpdateStorageOperationData::failedWith()),
+        );
+        Bus::swap($jobs);
+
+        $this->noteInput('RetryProjectRepositoryCommand', ['target' => $project->id]);
+    }
+
+    /**
+     * Keeps an extension version with a PNG the settings route can send.
+     */
+    private function noteExtensionScreenshot(): void
+    {
+        $extension = new CreateExtensionData(
+            'acme/screens',
+            'screens',
+            'https://github.com/acme/screens',
+            $this->viewer()->actorId(),
+        );
+        $files = ExtensionFiles::pack(['screenshots/one.png' => $this->png(10, 10)]);
+        $facts = ExtensionFacts::from(['screenshots' => [new ExtensionScreenshotData('one.png', 'image/png', 10, 10)]]);
+        $version = new CreateExtensionVersionData(
+            commit: str_repeat('a', 40),
+            version: '1.0.0',
+            digest: 'first',
+            files: $files,
+            facts: $facts,
+            refusals: [],
+        );
+        $kept = $this->dispatch(new KeepExtensionVersionCommand($extension, $version));
+        $address = 'settings/extensions/versions/{version}/screenshots/{screenshot}';
+
+        $this->recordIds["{$address}#{version}"] = $kept->id;
+        $this->recordIds["{$address}#{screenshot}"] = 'one.png';
+
+        $extensionId = $this->recordIds['settings/extensions/{extension}'];
+        $installed = Extension::query()->findOrFail($extensionId)->versions()->firstOrFail();
+        $this->dispatch(new KeepExtensionTablesCommand($installed->id, []));
+        $this->dispatch(new NoteNewestVersionCommand($extensionId, str_repeat('b', 40), 'v1.1.0'));
+        $this->noteInput('FetchExtensionUpdateCommand', ['target' => $extensionId, 'asked' => 'walk']);
+    }
+
+    /**
+     * Keeps a connected machine whose reported capacity exceeds the owner's approval.
+     */
+    private function noteMachineRoom(): void
+    {
+        $url = config('app.url');
+        $secrets = $this->app->make(SecretStorage::class);
+        $this->assertInstanceOf(FakeSecretStorage::class, $secrets);
+        $this->secretStorage = $secrets;
+        $this->openSecureJournal();
+        $this->reachConnectionService();
+        $id = $this->processMachine()->id;
+        $report = MachineConnectionData::validateAndCreate([
+            'door' => 'front',
+            'caller' => 'unknown',
+            'version' => '1.0.0',
+            'protocol' => 1,
+            'system' => 'linux-arm',
+            'docker' => 'on',
+            'places' => 5,
+            'memoryBytes' => 4 * 1024 ** 3,
+            'diskBytes' => 20 * 1024 ** 3,
+            'hasYes' => true,
+        ]);
+        $this->dispatch(new RecordMachineConnectionCommand(new Some($id), $report));
+
+        $machine = Machine::query()->findOrFail($id);
+        $this->noteInput('ApproveMachineRoomCommand', ['target' => $id, ...$machine->reportedGrant()]);
+        $this->noteInput('POST machines/service/reports', ['type' => 'alive', 'revision' => 0]);
+        config(['app.url' => $url]);
+    }
+
+    /**
+     * Gives the end action a link and the create endpoint another chat with room for a guest.
+     */
+    private function noteGuestLink(): void
+    {
+        $url = config('app.url');
+        config(['app.url' => self::SHARED_ORIGIN]);
+        $viewer = $this->viewer();
+        $agent = $this->chatAgent();
+        $inbox = $this->openInbox('One guest', [$viewer, $agent]);
+        $digest = hash('sha256', 'guest key');
+        $request = new GuestRequested(60, false, $digest, (string) Str::uuid());
+        $this->dispatch(new CreateGuestLinkCommand($inbox->id, $request));
+        $link = GuestLink::query()->forInbox($inbox->id)->sole();
+
+        $this->noteInput('EndGuestLinkCommand', ['target' => $link->id]);
+        $this->recordIds['chats/{inbox}/guest-links#{inbox}'] = $inbox->id;
+        $this->noteInput('POST chats/{inbox}/guest-links', [
+            'role' => 'read',
+            'minutes' => 60,
+            'earlier' => false,
+            'secretDigest' => hash('sha256', 'another guest'),
+            'operationId' => (string) Str::uuid(),
+        ]);
+        config(['app.url' => $url]);
     }
 
     /**
@@ -194,7 +347,7 @@ trait MakesRecordsInRareStates
             ])->assertHasNoErrors();
         });
 
-        $changeId = IntegrationChange::query()->latest('id')->firstOrFail()->id;
+        $changeId = IntegrationChange::query()->where('account_id', $account->id)->sole()->id;
 
         $this->noteInput('AllowIntegrationChangeCommand', ['target' => $changeId]);
         $this->noteInput('RefuseIntegrationChangeCommand', ['target' => $changeId]);
@@ -295,6 +448,7 @@ trait MakesRecordsInRareStates
         $systemId = $this->systemOf($viewer);
 
         $this->dispatch(new ChooseJournalDesignSystemCommand(ChooseSystemData::new($systemId)));
+        $this->dispatch(new ApproveDesignSystemRulesCommand($systemId, ApproveRulesData::new(1)));
 
         $this->publishNewRules($viewer, $systemId, 1);
 
@@ -305,6 +459,8 @@ trait MakesRecordsInRareStates
             'target' => $systemId,
             'version' => 1,
         ]);
+
+        $this->noteInput('design_systems_search', ['system' => $systemId]);
     }
 
     /**
@@ -317,7 +473,7 @@ trait MakesRecordsInRareStates
 
         $this->noteInput('TryStillScreenAgainCommand', [
             'target' => $version->artifact_id,
-            'screenId' => $screen->id,
+            'screen' => $screen->id,
         ]);
     }
 
@@ -371,6 +527,7 @@ trait MakesRecordsInRareStates
         ]);
 
         $this->noteInput('CreateProjectCheckoutCommand', ['target' => $project->id]);
+        $this->noteInput('CopyProjectStorageCommand', ['target' => $project->id]);
     }
 
     /**
@@ -463,9 +620,12 @@ trait MakesRecordsInRareStates
         [, $runId] = $this->terminalChat();
 
         $parent = DriverRun::query()->findOrFail($runId)->asResource();
-        $start = $this->startOnMachine($this->onlineMachine('Laptop 1'), $parent);
+        $source = $this->onlineMachine('Laptop 1');
+        $start = $this->startOnMachine($source, $parent);
 
-        $this->onlineMachine('Laptop 2');
+        $destination = $this->onlineMachine('Laptop 2');
+        $this->recordIds['machine move source'] = $source->id;
+        $this->recordIds['machine move destination'] = $destination->id;
 
         $this->asActor($parent->actorId, fn () => $this->dispatch($start));
 
@@ -750,11 +910,18 @@ trait MakesRecordsInRareStates
     private function movePlugin(): void
     {
         $first = $this->approvedImport($this->owner, '3.0.0', ['project.read']);
-        $second = $this->approvedImport($this->owner, '4.0.0', ['project.read', 'checks.run']);
+        $second = $this->approvedImport($this->owner, '4.0.0', ['project.read', 'checks.run', 'checks.run-image'], [
+            'manifestVersion' => 2,
+            'checker' => self::SCANNER_CHECKER,
+        ]);
         $choice = $this->switchedOnFor($this->projectWithCheckout(), $first);
         $data = UpdateProjectPluginData::new($second->digest, $choice->grantRevision);
         $update = new UpdateProjectPluginCommand($choice->pluginId, $choice->id, $second->id, $data);
         $moved = $this->asActor($this->owner, fn (): ProjectPluginResource => $this->dispatch($update));
+        $next = $this->approvedImport($this->owner, '4.1.0', ['project.read', 'checks.run', 'checks.run-image'], [
+            'manifestVersion' => 2,
+            'checker' => self::SCANNER_CHECKER,
+        ]);
 
         $this->noteInput('RestoreProjectPluginCommand', [
             'target' => $moved->pluginId,
@@ -777,6 +944,15 @@ trait MakesRecordsInRareStates
             'plugin' => $moved->pluginId,
             'project' => $moved->projectId,
         ]);
+
+        $check = 'plugins/{plugin}/projects/{project}/checks';
+        $this->recordIds["{$check}#{plugin}"] = $moved->pluginId;
+        $this->recordIds["{$check}#{project}"] = $moved->projectId;
+
+        $failed = $this->checkRunOf($moved, ['state' => 'failed', 'reason' => 'changing']);
+        $retry = 'plugins/{plugin}/checks/{run}/retry';
+        $this->recordIds["{$retry}#{plugin}"] = $failed->plugin_id;
+        $this->recordIds["{$retry}#{run}"] = $failed->id;
 
         $update = 'plugins/{plugin}/projects/{project}/update/{release}';
 
@@ -813,8 +989,8 @@ trait MakesRecordsInRareStates
 
         $this->noteInput('project_plugins_update', [
             ...$seen,
-            'release' => $first->id,
-            'reviewedDigest' => $first->digest,
+            'release' => $next->id,
+            'reviewedDigest' => $next->digest,
         ]);
 
         $this->noteInput('project_plugin_settings_update', [
@@ -834,9 +1010,10 @@ trait MakesRecordsInRareStates
         $release = $this->approvedImport(
             $this->owner,
             '5.0.0',
-            ['project.read', 'checks.run', 'dashboard.show', 'tools.run'],
+            ['project.read', 'checks.run', 'checks.run-image', 'dashboard.show', 'tools.run'],
             [
                 'manifestVersion' => 2,
+                'checker' => self::SCANNER_CHECKER,
                 'tools' => [[
                     'id' => 'explain',
                     'title' => 'Explain',
@@ -874,6 +1051,10 @@ trait MakesRecordsInRareStates
         ])));
 
         $this->dispatch(new MakeDashboardCommand($choice->pluginId, $choice->id));
+
+        foreach (Queue::pushed(RunDashboard::class) as $job) {
+            $this->app->call([$job, 'handle']);
+        }
 
         $this->app->forgetInstance(ShortLivedContainerRunner::class);
 
@@ -993,7 +1174,7 @@ trait MakesRecordsInRareStates
 
         $this->noteInput('plugin_releases_create', [
             'source' => 'folder',
-            'location' => 'line-counter',
+            'location' => '9.0.0',
         ]);
 
         $this->noteInput('plugin_releases_approve', [
@@ -1047,6 +1228,10 @@ trait MakesRecordsInRareStates
      */
     private function noteForms(): void
     {
+        $setting = ShellLineState::TOOL_USES_BEFORE_CLASSIFYING;
+        $this->noteInput('settings_reset', ['key' => $setting]);
+        $this->noteInput('settings_update', ['key' => $setting, 'value' => '12']);
+
         $next = ['next' => '/tasks'];
         $place = ['place' => "inbox:{$this->recordIds['chats/{inbox}']}"];
 
@@ -1072,6 +1257,12 @@ trait MakesRecordsInRareStates
 
         $this->noteInput('POST join/{user}', ['password' => 'Secret-words-2027']);
         $this->noteInput('POST automation-choices', [...$place, ...self::sayingReady()]);
+        $this->noteInput('CreateExampleAutomationsCommand', [
+            ...$place,
+            'examples' => ['plan'],
+            'timezone' => 'Europe/Amsterdam',
+        ]);
+        $this->noteInput('POST settings/uninstall', ['name' => config('app.name'), 'docker' => false]);
 
         $this->noteInput('POST automation-sentences', [
             ...$place,
@@ -1124,8 +1315,87 @@ trait MakesRecordsInRareStates
         $this->recordIds['uploads/texts/{type}/{record}#{record}'] = $this->recordIds['documents/{document}'];
 
         foreach (['users/{user}/role', 'users/{user}/delete'] as $address) {
-            $this->recordIds["{$address}#{user}"] = $this->newActor()->actorId();
+            $this->recordIds["{$address}#{user}"] = $this->joinedUserId();
         }
+    }
+
+    /**
+     * The id of a user who accepted the invitation.
+     */
+    #[WritesRecords('a user that already joined before the walk starts')]
+    private function joinedUserId(): string
+    {
+        $user = $this->newActor();
+        $user->joined_at = now()->toImmutable();
+        $user->save();
+
+        return $user->actorId();
+    }
+
+    /**
+     * Keeps a reviewed copy for both publishing and updating a document link.
+     */
+    private function notePublicShares(): void
+    {
+        config(['app.url' => self::SHARED_ORIGIN]);
+        Storage::fake('shared-copies');
+        $this->dispatch(new UpdateSettingCommand(PublicLinks::ON_SETTING, true));
+        $this->leaseShared();
+
+        $document = $this->document();
+        $reviewed = $this->reviewDocument($document);
+        $key = str_repeat('w', 43);
+        $issue = new SharedLinkIssue(
+            $reviewed['copyId'],
+            $reviewed['manifest'],
+            hash('sha256', $key),
+            $key,
+            ShareLifetime::Week,
+            0,
+            (string) Str::uuid(),
+        );
+        $link = $this->dispatch(new IssueSharedLinkCommand(new RecordReference('document', $document), $issue));
+        $revised = $this->reviewDocument($document);
+        $reference = ['type' => 'document', 'id' => $document];
+        $fresh = $this->document();
+        $review = $this->reviewDocument($fresh);
+
+        foreach (['share', 'share/preview', 'share/show'] as $address) {
+            $this->noteInput("POST {$address}", $reference);
+        }
+
+        $this->noteInput('POST share/end', [...$reference, 'generation' => $link->generation]);
+        $this->noteInput('POST share/update', [
+            ...$reference,
+            'copyId' => $revised['copyId'],
+            'manifestHash' => $revised['manifest'],
+            'generation' => $link->generation,
+            'operationId' => (string) Str::uuid(),
+        ]);
+        $secret = str_repeat('x', 43);
+        $this->noteInput('POST share/issue', [
+            'type' => 'document',
+            'id' => $fresh,
+            'copyId' => $review['copyId'],
+            'manifestHash' => $review['manifest'],
+            'generation' => 0,
+            'lifetime' => 7,
+            'secret' => $secret,
+            'secretDigest' => hash('sha256', $secret),
+            'operationId' => (string) Str::uuid(),
+        ]);
+    }
+
+    /**
+     * The preview the share dialog reviews before publishing it.
+     *
+     * @return array{copyId: string, manifest: string}
+     */
+    private function reviewDocument(string $document): array
+    {
+        $reference = ['type' => 'document', 'id' => $document];
+
+        return $this->post('/share/preview', $reference, ['Sec-Fetch-Site' => 'same-origin'])->assertOk()->json();
     }
 
     /**

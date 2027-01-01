@@ -148,7 +148,7 @@ final class StopExtensionLookupCommandTest extends EngineTestCase
     /**
      * Has every container answer with one release tag and a file, after the closure ran.
      */
-    private function containersAnswer(?\Closure $whileRunning = null): void
+    private function containersAnswer(\Closure|null $whileRunning = null): void
     {
         $tags = self::COMMIT."\trefs/tags/v1.2.0\nresult\ttags\n";
         $tree = "commit\t".self::COMMIT."\nfile\tcomposer.json\t".base64_encode('{}')."\nresult\tstaged\n";

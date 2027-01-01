@@ -18,14 +18,14 @@ final class StoppedAgent extends JournalDto
      * @param  string  $name
      * @param  Option<string>  $role
      * @param  string  $inboxId  the inbox of its work
-     * @param  StoppedReason  $reason
+     * @param  string  $reason
      */
     public function __construct(
         public readonly string $agentId,
         public readonly string $name,
         public readonly Option $role,
         public readonly string $inboxId,
-        public readonly StoppedReason $reason,
+        public readonly string $reason,
     ) {}
 
     /**
@@ -35,7 +35,17 @@ final class StoppedAgent extends JournalDto
     {
         return __('agents.prompts.stopped_agent', [
             'name' => $this->name,
-            'reason' => $this->reason->prompt(),
+            'reason' => $this->reasonPrompt(),
         ]);
+    }
+
+    /**
+     * The words for the recorded retirement blockers.
+     */
+    public function reasonPrompt(): string
+    {
+        $reasons = array_map(StoppedReason::from(...), explode(',', $this->reason));
+
+        return implode(', ', array_map(static fn (StoppedReason $reason): string => $reason->prompt(), $reasons));
     }
 }

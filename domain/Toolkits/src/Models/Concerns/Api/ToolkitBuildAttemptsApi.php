@@ -19,6 +19,7 @@ trait ToolkitBuildAttemptsApi
     /**
      * The attempt with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ToolkitAttempt
      */
     public function getAttempt(string $id): ToolkitAttempt
@@ -40,6 +41,7 @@ trait ToolkitBuildAttemptsApi
     /**
      * Whether the record has the attempt with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasAttempt(string $id): bool

@@ -104,6 +104,17 @@ final class DeleteMetricPointTool extends CommandTool implements Confirmable
     }
 
     /**
+     * Keeps the metric reference intact for the lookup after confirmation.
+     *
+     * @return array<string, mixed>
+     */
+    #[Override]
+    public function argumentsForKeptCall(Request $request): array
+    {
+        return $request->all();
+    }
+
+    /**
      * @param  MetricArguments  $arguments
      * @return Metric
      */

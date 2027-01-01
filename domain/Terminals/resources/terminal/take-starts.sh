@@ -12,20 +12,25 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$JOURNAL_BUNDLE/lib/texts.sh"
 . "$JOURNAL_BUNDLE/lib/headless.sh"
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
+. "$JOURNAL_BUNDLE/lib/login-path.sh"
 
 # What this script can start, which the journal reads before it offers a start: 2 takes a chat that never had a program.
 START_LEVEL=2
 
 main() {
     local folder name origin tab
-    # A service starts with few folders in its path.
-    PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
-    export PATH
-    command -v jq > /dev/null 2>&1 || return 1
+    # An older folder worker starts this script itself.
+    if [ -n "${JOURNAL_STARTS_REQUEST:-}" ] && [ -z "${JOURNAL_LOGIN_PATH_FILE:-}" ]; then
+        : > "$JOURNAL_STARTS_REQUEST"
+        return
+    fi
     JOURNAL_TEXTS="$JOURNAL_BUNDLE/texts.tsv"
-    tab=$(printf '\t')
     [ -f "$(print_linked_folders_file)" ] || return 0
     is_due_to_ask "${1:-}" || return 0
+    PATH=$(print_terminal_path "${XDG_DATA_HOME:-$HOME/.local/share}/journal/bin")
+    export PATH
+    command -v jq > /dev/null 2>&1 || return 1
+    tab=$(printf '\t')
     while IFS=$tab read -r folder name origin; do
         may_start_in "$folder" || continue
         take_starts_of "$folder/.journal/$name" "$origin"
@@ -84,7 +89,6 @@ print_asker_lines() {
 # It starts only in the folder whose key asked: take_start <origin> <key> <chat> <previous run> <version> <server folder>
 take_start() {
     local server=$6 earlier project token digest values
-    local JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_TEXTS JOURNAL_ENDS_WHEN_IDLE
     case "$3" in *[!0-9a-z]*) return 0 ;; esac
     # A dash is a new chat: it has no earlier run here and starts in the linked folder itself.
     if [ "$4" = - ]; then
@@ -125,11 +129,22 @@ take_start() {
     # A user's chat stays reachable as in a terminal: its launcher outlives its turns.
     local JOURNAL_KEEPS_RUN=yes
     (
+        apply_login_path
         export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_TEXTS JOURNAL_KEEPS_RUN
-        unset JOURNAL_MACHINE_RUN JOURNAL_CHAT_FOLDER JOURNAL_STARTS_FOLDERS
+        unset JOURNAL_MACHINE_RUN JOURNAL_CHAT_FOLDER JOURNAL_STARTS_FOLDERS JOURNAL_STARTS_REQUEST JOURNAL_LOGIN_PATH_FILE
         forget_surroundings
         start_apart '' "$values"
     )
+}
+
+# Uses the service's login PATH for a start the machine accepted.
+apply_login_path() {
+    local login
+    [ -n "${JOURNAL_LOGIN_PATH_FILE:-}" ] || return 0
+    login=$(read_login_path "$JOURNAL_LOGIN_PATH_FILE") || return 0
+    [ -n "$login" ] || return 0
+    PATH=$(print_terminal_path "${XDG_DATA_HOME:-$HOME/.local/share}/journal/bin" "$login")
+    export PATH
 }
 
 # Ends the run it took and cannot start, with the reason: end_start <origin> <token> <reason>

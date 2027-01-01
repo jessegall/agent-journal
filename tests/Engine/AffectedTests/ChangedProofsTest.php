@@ -49,4 +49,12 @@ final class ChangedProofsTest extends EngineTestCase
         $this->assertSame(0, $proofs->count());
         $this->assertSame('', $proofs->filterPart());
     }
+
+    public function test_a_fact_scan_has_no_standalone_proof(): void
+    {
+        $proofs = ChangedProofs::of(['tests/Architecture/Validators/Models/RawRecordAccess.php']);
+
+        $this->assertSame(0, $proofs->count());
+        $this->assertSame('', $proofs->filterPart());
+    }
 }

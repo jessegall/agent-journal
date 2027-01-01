@@ -26,8 +26,8 @@ use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Agents\InboxSubject;
-use Illuminate\Contracts\Container\Container;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Container\Container;
 
 /**
  * What the action behind a mark says of it: the command that writes the mark, with its private content sealed, and how

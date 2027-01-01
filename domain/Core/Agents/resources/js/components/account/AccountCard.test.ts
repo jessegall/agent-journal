@@ -72,6 +72,10 @@ describe("AccountCard", () => {
     it("lets a busy provider go once it is too long ago", () => {
         const until = new Date(Date.now() - 1000).toISOString();
 
-        expect(card({ ...own, busy: { label: "Codex is busy", until } }).findComponent(StateBadge).exists()).toBe(false);
+        expect(
+            card({ ...own, busy: { label: "Codex is busy", until } })
+                .findComponent(StateBadge)
+                .exists(),
+        ).toBe(false);
     });
 });

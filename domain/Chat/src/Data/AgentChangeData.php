@@ -41,7 +41,6 @@ final class AgentChangeData extends JournalData
         public readonly Option $label = new None(),
         #[WithCast(OptionCast::class, PageActionData::class)]
         public readonly Option $action = new None(),
-        #[LiteralTypeScriptType('string | null')]
         public readonly Option $usedUpUntil = new None(),
         #[LiteralTypeScriptType('string | null')]
         public readonly Option $reportedRecord = new None(),

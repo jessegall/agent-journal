@@ -25,7 +25,9 @@ use Domain\Plugins\Support\StagedPluginFiles;
 #[Handles(StagePluginReleaseCommand::class)]
 final readonly class StagePluginReleaseHandler extends CommandHandler implements StagesData
 {
-    /** @use StagesPluginFiles<StagePluginReleaseCommand> */
+    /**
+     * @use StagesPluginFiles<StagePluginReleaseCommand>
+     */
     use StagesPluginFiles;
 
     public function __construct(private ReleaseStager $stager, private ActorResolver $actors) {}

@@ -9,6 +9,7 @@ recordOwners: ReaderAdditionData,
 recordAdditions: ReaderAdditionData,
 recordMarks: ReaderTitleExtensionData[],
 recordComments: ReaderAdditionData,
+openedPanelMessageId: string | null,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
@@ -42,6 +43,7 @@ hasTopBar: boolean,
 };
 export type ChatDocumentsPage = {
 items: PanelListData,
+openedPanelMessageId: string | null,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
@@ -75,6 +77,7 @@ hasTopBar: boolean,
 };
 export type ChatReportsPage = {
 items: PanelListData,
+openedPanelMessageId: string | null,
 wordsOffers: WordsOfferData[],
 messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,

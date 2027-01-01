@@ -235,7 +235,7 @@ final class DataBuilderWriter extends CodeGenerator
         }
 
         if ($type instanceof UnionType || $type instanceof IntersectionType) {
-            $glue = $type instanceof UnionType ? ' | ' : ' & ';
+            $glue = $type instanceof UnionType ? '|' : '&';
             $members = [];
 
             foreach ($type->types as $member) {
@@ -265,7 +265,7 @@ final class DataBuilderWriter extends CodeGenerator
     private static function setterCode(string $name, string $type, string|null $documentType, TreeFile $file, array &$imports): string
     {
         $words = Str::lower(Str::headline($name));
-        $isNullable = str_starts_with($type, '?') || in_array('null', explode(' | ', $type), true);
+        $isNullable = str_starts_with($type, '?') || in_array('null', explode('|', $type), true);
         $parameterCode = "{$type} \${$name}";
 
         if ($isNullable) {

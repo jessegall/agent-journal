@@ -32,8 +32,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReceiveFolderFilesController::class)]
 final class ReceiveFolderFilesControllerTest extends EngineTestCase
 {
-    use SeedsImportedReleases;
     use ScansWithImage;
+    use SeedsImportedReleases;
 
     private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 

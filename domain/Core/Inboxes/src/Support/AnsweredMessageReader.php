@@ -10,8 +10,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Finds which message an agent answers when it names none, as the enabled domains say, such as a child agent its brief.

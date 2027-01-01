@@ -9,8 +9,8 @@ use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads the catalogue for the resolver and the reviewer: pinned entries, all pins of one call in one query, current

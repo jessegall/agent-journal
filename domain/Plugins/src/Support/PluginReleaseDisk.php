@@ -10,10 +10,10 @@ use Domain\Plugins\Exceptions\PluginFilesNotKept;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the exact files of every staged release in a folder named after its digest, so two projects on two releases

@@ -41,17 +41,18 @@ watch(
 
 function search(typed: string): void {
     const address = new URL(props.listing.groups[0].href, window.location.origin);
+    const words = typed.trim();
+    const group = props.listing.group;
+    const filters = {
+        ...(group === null ? {} : { group }),
+        ...(words === "" ? {} : { search: words }),
+    };
 
-    address.search = "";
-
-    if (props.listing.group !== null) address.searchParams.set("group", props.listing.group);
-    if (typed.trim() !== "") address.searchParams.set("search", typed.trim());
-
-    visit(`${address.pathname}${address.search}`);
+    visit(address.pathname, filters);
 }
 
-function visit(href: string): void {
-    router.visit(href, { preserveState: true, preserveScroll: true, replace: true, only: ["listing"] });
+function visit(href: string, data: Record<string, string> = {}): void {
+    router.visit(href, { data, preserveState: true, preserveScroll: true, replace: true, only: ["listing"] });
 }
 
 function openGroup(href: string | null): void {

@@ -14,7 +14,9 @@ use Domain\Questions\Models\Question;
  */
 final readonly class WithdrawQuestionNotice implements Job
 {
-    /** @param string|list<string> $questionId */
+    /**
+     * @param  string|list<string>  $questionId
+     */
     public function __construct(public string|array $questionId, public string $parentActorId) {}
 
     /**

@@ -63,23 +63,23 @@ final readonly class WaitingWorkReader
               ) as d on true
              where o.installation = ? and o.instance = ? and o.generation = ? and o.mode = ?
             SQL, [
-                $time,
-                $installation,
-                $instance,
-                $generation,
-                EngineOwnership::timeOf($now->subSeconds(self::PROGRESS_SECONDS)),
-                SqlArray::of($dispatchers->keys()),
-                $time,
-                $round->served(),
-                $time,
-                $time,
-                $round->after,
-                DispatchPage::LIMIT,
-                $installation,
-                $instance,
-                $generation,
-                EngineMode::Running->value,
-            ]);
+            $time,
+            $installation,
+            $instance,
+            $generation,
+            EngineOwnership::timeOf($now->subSeconds(self::PROGRESS_SECONDS)),
+            SqlArray::of($dispatchers->keys()),
+            $time,
+            $round->served(),
+            $time,
+            $time,
+            $round->after,
+            DispatchPage::LIMIT,
+            $installation,
+            $instance,
+            $generation,
+            EngineMode::Running->value,
+        ]);
 
         if ($rows === []) {
             return new None();

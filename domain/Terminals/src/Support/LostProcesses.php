@@ -20,10 +20,10 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Domain\Terminals\Enums\WaiterHeader;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Ends the running processes of a terminal agent of which its waiter has nothing left, as their end never reached the

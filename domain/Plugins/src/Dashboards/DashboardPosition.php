@@ -39,7 +39,7 @@ final readonly class DashboardPosition
      */
     public function at(int|string $step): self
     {
-        return clone($this, ['steps' => [...$this->steps, $step]]);
+        return clone ($this, ['steps' => [...$this->steps, $step]]);
     }
 
     /**
@@ -47,7 +47,7 @@ final readonly class DashboardPosition
      */
     public function inBlock(string $type): self
     {
-        return clone($this, ['block' => $type]);
+        return clone ($this, ['block' => $type]);
     }
 
     /**

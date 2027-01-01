@@ -18,6 +18,7 @@ trait InboxNewestMessagesApi
     /**
      * The newest message with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return Message
      */
     public function getNewestMessage(string $id): Message
@@ -39,6 +40,7 @@ trait InboxNewestMessagesApi
     /**
      * Whether the record has the newest message with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasNewestMessage(string $id): bool

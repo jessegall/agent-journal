@@ -17,9 +17,9 @@ use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Arr;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The agent image of a provider: the shared base recipe with the provider's own steps inserted at its marker, written

@@ -6,8 +6,8 @@ namespace Tests\Agents;
 
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ConfirmTool;
-use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentWorkTool;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Notes\Mcp\Tools\CreateNoteTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;

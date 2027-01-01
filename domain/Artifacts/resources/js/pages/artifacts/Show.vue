@@ -129,7 +129,7 @@ function visitScreen(href: string | null): void {
 <template>
     <template v-if="system && systemHead">
         <SystemShell :system-head="systemHead">
-        <template #header><ArtifactHeader :head="head" :line="shown.line" open="screens" /></template>
+            <template #header><ArtifactHeader :head="head" :line="shown.line" open="screens" /></template>
             <SystemOverview :overview="system" />
         </SystemShell>
     </template>

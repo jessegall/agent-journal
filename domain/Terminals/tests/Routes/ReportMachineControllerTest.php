@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use Domain\Machines\Commands\RemoveMachine\RemoveMachineCommand;
-use Domain\Terminals\Http\Controllers\ReportMachineController;
 use Domain\Machines\Models\Machine;
+use Domain\Terminals\Http\Controllers\ReportMachineController;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;

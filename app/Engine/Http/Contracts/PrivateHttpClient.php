@@ -8,8 +8,8 @@ use App\Engine\Http;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\ResponseSizeLimit;
 use Illuminate\Container\Attributes\Bind;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\Client\PendingRequest;
 
 /**
  * Requests that carry a credential, sent only to the address they were meant for.

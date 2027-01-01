@@ -136,6 +136,7 @@ final class ProviderAttachScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
     }
+
     public function test_a_turn_that_is_stopped_takes_the_provider_and_its_reader_along(): void
     {
         $folder = $this->scriptFolder();

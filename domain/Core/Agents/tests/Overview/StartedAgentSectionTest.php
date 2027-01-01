@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Overview;
 
+use Domain\Core\Agents\Jobs\DoneAgentRetirement;
 use Domain\Core\Agents\Overview\StartedAgentSection;
 use Domain\Core\Agents\Overview\StoppedAgentSection;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -39,6 +40,8 @@ final class StartedAgentSectionTest extends EngineTestCase
         $working = $this->childOf($parent);
 
         $this->asActor($child, fn (): string => $this->write($inboxId, 'The routes are read.'));
+
+        $this->app->call([new DoneAgentRetirement(), 'handle']);
 
         $atWork = $this->app->make(StartedAgentSection::class)->linesFor($parent);
         $stopped = $this->app->make(StoppedAgentSection::class)->linesFor($parent);

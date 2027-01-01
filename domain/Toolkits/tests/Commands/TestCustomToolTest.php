@@ -26,8 +26,8 @@ use Tests\Support\EngineTestCase;
 final class TestCustomToolTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
-    use SeedsToolkitImages;
     use SeedsAccounts;
+    use SeedsToolkitImages;
     use WorksToolkitAttempts;
 
     /**

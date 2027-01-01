@@ -79,7 +79,7 @@ if ($step === 'page') {
     $socket = $app->make(DemoSockets::class)->pathOf($demo->id, $demo->run_number);
 
     echo Http::withOptions(['curl' => [CURLOPT_UNIX_SOCKET_PATH => $socket]])->timeout(5)->get('http://demo/')->body(),
-        PHP_EOL;
+    PHP_EOL;
 }
 
 if ($step === 'stop') {

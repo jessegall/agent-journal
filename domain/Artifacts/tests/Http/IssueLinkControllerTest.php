@@ -11,6 +11,7 @@ use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -59,6 +60,27 @@ final class IssueLinkControllerTest extends EngineTestCase
         $response->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame($digest, $this->linkOf($this->artifactId)->secret_digest->get());
         $this->assertStringNotContainsString($digest, json_encode(session()->all(), JSON_THROW_ON_ERROR));
+    }
+
+    #[TestWith([null])]
+    #[TestWith([['invalid']])]
+    public function test_it_refuses_a_malformed_secret(mixed $secret): void
+    {
+        $this->withExceptionHandling();
+        $this->lease();
+
+        $release = $this->readyRelease($this->artifactId);
+        $response = $this->postJson(route('artifacts.links.issue', $this->artifactId), [
+            'releaseId' => $release->id,
+            'manifestHash' => $release->manifest_hash->get(),
+            'secretDigest' => hash('sha256', 'the secret'),
+            'secret' => $secret,
+            'lifetime' => 30,
+            'generation' => 0,
+            'operationId' => '0b8f7b0e-6a1c-4b39-9c11-1c7f6f0e2a10',
+        ], ['Sec-Fetch-Site' => 'same-origin']);
+
+        $response->assertUnprocessable()->assertJsonValidationErrors('secret');
     }
 
     public function test_it_takes_90_days_and_refuses_any_other_number_of_days(): void

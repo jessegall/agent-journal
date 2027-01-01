@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Everything\Calls;
 
 use App\Engine\Drivers\Contracts\ToolIndex;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\Everything\Inputs\CallInput;
 use Tests\Everything\Inputs\RecordFinder;
 use Tests\Everything\Inputs\RuleInputs;
@@ -34,6 +37,7 @@ trait CallsEveryTool
         $this->withExceptionHandling();
 
         $this->withoutMiddleware(ThrottleRequests::class);
+        $this->prepareWalkedTool($name);
 
         $this->address = ToolList::callerOf($name) === Caller::User ? '/mcp' : '/agent/mcp/v1';
 
@@ -43,6 +47,7 @@ trait CallsEveryTool
 
         $call = function (CallInput $input) use ($name): TestResponse {
             $this->keepFiles();
+            $this->prepareWalkedToolCall($name);
 
             $response = $this->answerOf($name, $input->values);
             $answer = json_decode((string) $response->json('result.content.0.text'), true);
@@ -89,13 +94,41 @@ trait CallsEveryTool
         ];
 
         try {
-            return $this->postJson($this->address, $call);
+            $response = $this->postJson($this->address, $call);
+
+            if ($response->baseResponse instanceof StreamedResponse) {
+                return self::streamReply($response);
+            }
+
+            return $response;
         } catch (Throwable $failure) {
             // In a test the server of the tools passes on what the program of an agent would get as a failure.
             $response = new Response(status: Response::HTTP_INTERNAL_SERVER_ERROR);
 
             return TestResponse::fromBaseResponse($response->withException($failure));
         }
+    }
+
+    /**
+     * Reads the reply to the call from the event stream, after any progress events.
+     */
+    private static function streamReply(TestResponse $response): TestResponse
+    {
+        $lines = explode("\n", $response->streamedContent());
+
+        foreach ($lines as $line) {
+            if (! str_starts_with($line, 'data:')) {
+                continue;
+            }
+
+            $packet = json_decode(substr($line, strlen('data:')), true);
+
+            if (is_array($packet) && ($packet['id'] ?? null) === 1) {
+                return TestResponse::fromBaseResponse(new JsonResponse($packet, $response->baseResponse->getStatusCode()));
+            }
+        }
+
+        throw new RuntimeException('The tool stream ended without a reply.');
     }
 
     /**

@@ -118,15 +118,18 @@ it("opens the card the address names, and takes it out of the address once it cl
 
 it("opens a window the address named only once, also when the page reads its cards again or draws them anew", async () => {
     page.url = "/pages/1?card=agents";
-    router.replace.mockImplementation(({ url }: { url: string }) => (page.url = url));
-
     const cards = ref([cardOf("agents", true, "window")]);
+    router.replace.mockImplementation(({ url, props }) => {
+        page.url = url;
+        cards.value = props({ cards: cards.value }).cards;
+    });
+
     const shown = cardsOf(cards);
 
     expect(shown.openKeys()).toEqual(["agents"]);
 
     shown.setOpen(cardOf("agents", true, "window"), false);
-    cards.value = [cardOf("agents", true, "window")];
+    cards.value = [cardOf("agents", false, "window")];
     await nextTick();
 
     expect(shown.openKeys()).toEqual([]);

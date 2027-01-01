@@ -3,11 +3,12 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
-import type { DeletionData, PageActionData } from "@/generated/types/core";
+import type { DeletionData } from "@/generated/types/core";
 import CreationField from "@components/dialog/CreationField.vue";
 import { computed, ref } from "vue";
 import type { CreationValue } from "@components/dialog/creationValues";
 import { translate } from "@shared/translate";
+import type { PageAction } from "@shared/usePageActions";
 
 /**
  * What would be lost with a record or its files, read when the dialog opens, and the Delete that agrees to lose exactly
@@ -43,16 +44,12 @@ const deletion = computed(deletionOf);
 
 // ----------[ Methods ]----------
 
-function deletionOf(): PageActionData | undefined {
+function deletionOf(): PageAction | undefined {
     const action = props.content?.deleteAction;
 
     if (!action?.href || !choice.value) return action;
 
-    const address = new URL(action.href, window.location.origin);
-
-    address.searchParams.set(choice.value.name, String(answer.value));
-
-    return { ...action, href: address.toString() };
+    return { ...action, data: { [choice.value.name]: String(answer.value) } };
 }
 </script>
 

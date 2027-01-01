@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Machines\Http\Controllers;
 
 use App\Engine\Secrets\Contracts\SecretStorage;
-use Domain\Machines\Data\ServiceStateData;
 use Domain\Machines\Http\Requests\ShowServiceStateRequest;
 use Domain\Machines\Models\MachineKeys;
 use Domain\Machines\Support\ServiceState;

@@ -24,6 +24,7 @@ final readonly class CallerReader
         );
 
         return match (true) {
+            in_array($route->getName(), ['artifacts.play.page', 'artifacts.play.screen'], true) => Caller::PlayFrame,
             str_starts_with((string) $route->getName(), 'folder-work.') => Caller::FolderAgents,
             in_array(ActAsDriverRun::class, $middleware, true) => Caller::Run,
             in_array('guest', $middleware, true) => Caller::Visitor,

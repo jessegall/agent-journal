@@ -43,7 +43,8 @@ describe("useWaitingPage", () => {
         posted.length = 0;
         visited.length = 0;
         left.length = 0;
-        navigator.sendBeacon = (_url, body) => left.push(String(body)) > 0;
+        navigator.sendBeacon = (_url, body) =>
+            left.push(body instanceof FormData ? String(body.get("project")) : "") > 0;
     });
 
     it("says it waits as its command shows, and that it is gone once left", () => {
@@ -53,7 +54,7 @@ describe("useWaitingPage", () => {
 
         wrapper.unmount();
 
-        expect(left).toEqual(["project=atlas"]);
+        expect(left).toEqual(["atlas"]);
     });
 
     it("says it is gone when the tab closes, once", () => {
@@ -62,7 +63,7 @@ describe("useWaitingPage", () => {
         window.dispatchEvent(new Event("pagehide"));
         wrapper.unmount();
 
-        expect(left).toEqual(["project=atlas"]);
+        expect(left).toEqual(["atlas"]);
     });
 
     it("goes to the chat of the project it waits for, and no other", () => {

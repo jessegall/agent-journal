@@ -13,7 +13,6 @@ use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\CheckPluginUpdate\CheckPluginUpdateCommand;
 use Domain\Plugins\Enums\PluginUpdateStatus;
 use Domain\Plugins\Models\Plugin;
-use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,7 +33,6 @@ final class PluginUpdateCheckData extends JournalData
         public readonly bool $isChecking,
         public readonly bool $isReady,
         public readonly Option $label,
-        #[LiteralTypeScriptType('string | null')]
         public readonly Option $checkedAt,
     ) {}
 

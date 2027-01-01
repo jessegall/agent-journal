@@ -268,7 +268,7 @@ final class JournalCommandScreensTest extends EngineTestCase
             JournalCommandWorld::LeftoverLogins => $machine->addOldLogin(),
             JournalCommandWorld::NewerClient => $this->runNewerClient($machine),
             JournalCommandWorld::AllowAgents => $machine->addDocker(),
-            JournalCommandWorld::UnsentFiles => $machine->addProjectFile('README', 'new'),
+            JournalCommandWorld::UnsentFiles => $machine->addProjectHistory('README', 'new'),
             JournalCommandWorld::RunningChat => $this->runChats($machine, $key, 'Grace'),
             JournalCommandWorld::RunningChats => $this->runChats($machine, $key, 'Grace', 'Ada'),
             JournalCommandWorld::EndedChat => $machine->endChats(),

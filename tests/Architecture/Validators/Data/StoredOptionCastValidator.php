@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\Data\StoredOptionCastWriter;
  * Requires a cast for a saved Option that holds a journal value instead of a plain scalar.
  *
  * @phpstan-import-type StoredType from StoredValueScan
+ *
  * @phpstan-type MissingCast array{class: string, property: string, value: string}
  *
  * @extends CodeValidator<StoredType>

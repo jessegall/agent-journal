@@ -1,3 +1,4 @@
+import type { RequestPayload } from "@inertiajs/core";
 import { router } from "@inertiajs/vue3";
 import { inject, provide, shallowRef, type InjectionKey } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
@@ -7,6 +8,9 @@ import { isExampleOpen, isWayOut, showUnavailable } from "@shared/examplePage";
 import { OWN_PAGE_HEADER } from "@shared/overlay";
 import { useDialog } from "@shared/useDialog";
 
+/** A page action with values supplied by the control that sends it. */
+export type PageAction = PageActionData & { data?: Record<string, string> };
+
 /** A part of the page that holds forms. */
 export type ActionScope = {
     formOf: (action: PageActionData) => CreationFormData | null;
@@ -14,7 +18,7 @@ export type ActionScope = {
 
 /** An action chosen in a scope, with the form it opens captured when it was chosen; none for an action without one. */
 export type ChosenAction = {
-    action: PageActionData;
+    action: PageAction;
     form: CreationFormData | null;
     scope: ActionScope;
 };
@@ -77,9 +81,10 @@ export function usePageActions(draftProps: () => Record<string, unknown> = () =>
         const keepsPage = chosen.action.method !== "get";
         const remembered = keepsPage ? rememberAsked(chosen.action) : {};
 
-        router.visit(chosen.action.href, {
+        router.visit<RequestPayload>(chosen.action.href, {
             method: chosen.action.method,
             only: chosen.action.only,
+            ...(chosen.action.data === undefined ? {} : { data: chosen.action.data }),
             ...(chosen.action.opensOwnPage ? { headers: { [OWN_PAGE_HEADER]: "1" } } : {}),
             preserveScroll: keepsPage,
             preserveState: keepsPage,
@@ -99,7 +104,7 @@ export function usePageActions(draftProps: () => Record<string, unknown> = () =>
      * what the action would do, for a value of a setting with the name of that setting.
      */
     function chooseWithForms(
-        action: PageActionData,
+        action: PageAction,
         scope: ActionScope,
         onDone: () => void = () => undefined,
         setting?: string,
@@ -189,7 +194,7 @@ export function linkOf(action: PageActionData): string | undefined {
 /** The actions of the page this part stands on, chosen in the scope around it. */
 export function useHostedActions(): {
     linkOf: typeof linkOf;
-    choose: (action: PageActionData, onDone?: () => void, setting?: string) => void;
+    choose: (action: PageAction, onDone?: () => void, setting?: string) => void;
 } {
     const actions = inject(pageActionsKey, null);
     const scope = inject(actionScopeKey, NO_SCOPE);

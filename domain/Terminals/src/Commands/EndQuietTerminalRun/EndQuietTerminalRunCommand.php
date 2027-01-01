@@ -6,11 +6,11 @@ namespace Domain\Terminals\Commands\EndQuietTerminalRun;
 
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 
 /**
  * Ends the run of a terminal chat that has stayed quiet past its connection, looked at again on the locked chat.

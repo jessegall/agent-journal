@@ -14,7 +14,11 @@ const { useFullScreen } = await import("@shared/fullScreen");
 const APPLE = "Mozilla/5.0 (Macintosh; Intel Mac OS X)";
 const OTHER = "Mozilla/5.0 (Windows NT 10.0)";
 
-const hits = (words: string, ids: string[]) => ({ words, hits: ids.map((id) => ({ id, writer: "Ada" })), isCut: false });
+const hits = (words: string, ids: string[]) => ({
+    words,
+    hits: ids.map((id) => ({ id, writer: "Ada" })),
+    isCut: false,
+});
 
 function pressKeys(held: "metaKey" | "ctrlKey"): boolean {
     const event = new KeyboardEvent("keydown", { key: "f", [held]: true, cancelable: true });

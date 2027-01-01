@@ -12,8 +12,8 @@ use Domain\Demos\Models\Demo;
 use Domain\Demos\Support\DemoAccess;
 use Domain\Demos\Support\DemoFollowUp;
 use Domain\Demos\Support\DemoRoom;
-use Generator;
 use Domain\Projects\Models\Project;
+use Generator;
 
 #[Handles(CreateDemoCommand::class)]
 final readonly class CreateDemoHandler extends CommandHandler

@@ -19,7 +19,9 @@ use Override;
 #[State(Actor::class, 'boxes.note')]
 final class BoxNoteState extends ActorState implements ToolRuleSource
 {
-    /** @return list<ToolRuleData> */
+    /**
+     * @return list<ToolRuleData>
+     */
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {

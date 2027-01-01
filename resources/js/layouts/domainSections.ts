@@ -25,7 +25,9 @@ const placed: Record<SectionLocation, Record<string, () => Promise<ComponentModu
         ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/ShellFooterSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/ShellFooterSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../vendor/*/*/resources/js/layouts/ShellFooterSection.vue"),
-        ...import.meta.glob<ComponentModule>("../../../vendor/*/*/domain/*/resources/js/layouts/ShellFooterSection.vue"),
+        ...import.meta.glob<ComponentModule>(
+            "../../../vendor/*/*/domain/*/resources/js/layouts/ShellFooterSection.vue",
+        ),
     },
 };
 

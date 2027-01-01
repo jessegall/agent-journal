@@ -105,7 +105,7 @@ final class BulkMessageReaderTest extends EngineTestCase
 
         $this->get($ofChild['href'])->assertInertia(fn (AssertableInertia $page) => $page
             ->has('childMessages', 2)
-            ->where('childMessages.1.id', fn (string $id): bool => str_ends_with($ofChild['href'], "at={$id}"))
+            ->where('childMessages.1.id', fn (string $id): bool => str_ends_with($ofChild['href'], "/{$id}"))
             ->etc());
     }
 
@@ -165,6 +165,8 @@ final class BulkMessageReaderTest extends EngineTestCase
      */
     private static function inboxIdIn(array $receiver): string
     {
-        return basename((string) parse_url($receiver['href'], PHP_URL_PATH));
+        $path = (string) parse_url($receiver['href'], PHP_URL_PATH);
+
+        return explode('/', $path)[4];
     }
 }

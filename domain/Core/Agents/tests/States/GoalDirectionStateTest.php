@@ -196,6 +196,7 @@ final class GoalDirectionStateTest extends EngineTestCase
     #[TestWith(['left'])]
     public function test_a_chat_that_is_gone_lets_the_tools_go_at_once(string $how): void
     {
+        $this->openInbox('Sales', [$this->actor(), $this->agent]);
         $this->startTurn();
         $this->write();
         $this->requestShell();

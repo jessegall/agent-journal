@@ -1,10 +1,10 @@
 //! Sealed, ordered records for one answer.
 
+use ring::rand::SecureRandom;
+use ring::{aead, hkdf, hmac, rand};
 use std::io::{self, Read, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
-use ring::{aead, hkdf, hmac, rand};
-use ring::rand::SecureRandom;
 
 /// A private key which remains on the recovery volume.
 pub struct RecoveryKey([u8; 32]);
@@ -83,7 +83,9 @@ impl RecordFile {
         let mut file = std::fs::OpenOptions::new().read(true).open(path)?;
         let mut header = [0; 28];
         file.read_exact(&mut header)?;
-        if header.get(..4) != Some(b"JMC2") { return Err(io::ErrorKind::InvalidData.into()); }
+        if header.get(..4) != Some(b"JMC2") {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
         let mut signature = [0; 32];
         file.read_exact(&mut signature)?;
         let signing = hmac::Key::new(hmac::HMAC_SHA256, &key.0);
@@ -94,11 +96,21 @@ impl RecordFile {
         let mut salt = [0; 16];
         salt.copy_from_slice(header.get(12..).ok_or(io::ErrorKind::InvalidData)?);
         let written = file.metadata()?.len();
-        Ok(Self { file, recovery: key.recovery(&salt, order)?, sequence: 0, written, order, writable: false, readable: true })
+        Ok(Self {
+            file,
+            recovery: key.recovery(&salt, order)?,
+            sequence: 0,
+            written,
+            order,
+            writable: false,
+            readable: true,
+        })
     }
 
     /// Returns the segment's recorded global creation order.
-    pub fn order(&self) -> u64 { self.order }
+    pub fn order(&self) -> u64 {
+        self.order
+    }
 
     /// Validates a completed file and creates a fresh file for the next frames.
     pub fn continue_in(path: &Path, next: &Path, key: &RecoveryKey, stream: u64) -> io::Result<(Self, u64)> {
@@ -121,7 +133,12 @@ impl RecordFile {
             match previous.next_frame() {
                 Ok(Some(frame)) if frame.stream == stream && frame.position > position => position = frame.position,
                 Ok(None) => break,
-                Err(error) if position > 0 && matches!(error.kind(), io::ErrorKind::UnexpectedEof | io::ErrorKind::InvalidData) => break,
+                Err(error)
+                    if position > 0
+                        && matches!(error.kind(), io::ErrorKind::UnexpectedEof | io::ErrorKind::InvalidData) =>
+                {
+                    break;
+                }
                 Err(error) => return Err(error),
                 _ => return Err(io::ErrorKind::InvalidData.into()),
             }
@@ -168,7 +185,9 @@ impl RecordFile {
 
     /// Commits the bytes of a fragment that ends at this source position.
     pub(crate) fn append_part(&mut self, position: u64, complete: bool, data: &[u8]) -> io::Result<()> {
-        if data.len() > super::FRAGMENT_BYTES { return Err(io::ErrorKind::InvalidData.into()); }
+        if data.len() > super::FRAGMENT_BYTES {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
         let mut bytes = Vec::with_capacity(data.len() + 9);
         bytes.extend_from_slice(&position.to_be_bytes());
         bytes.push(u8::from(complete));
@@ -177,13 +196,19 @@ impl RecordFile {
     }
 
     /// Cuts off what a failed append left behind the last committed record.
-    pub(crate) fn cut_tail(&self) -> io::Result<()> { self.file.set_len(self.written) }
+    pub(crate) fn cut_tail(&self) -> io::Result<()> {
+        self.file.set_len(self.written)
+    }
 
     /// Whether no record was committed to this file yet.
-    pub(crate) fn is_empty(&self) -> bool { self.sequence == 0 }
+    pub(crate) fn is_empty(&self) -> bool {
+        self.sequence == 0
+    }
 
     /// Whether a complete fragment fits within one reserved segment.
-    pub fn fits_fragment(&self, fragment: &super::Fragment) -> bool { self.fits(fragment.bytes.len()) }
+    pub fn fits_fragment(&self, fragment: &super::Fragment) -> bool {
+        self.fits(fragment.bytes.len())
+    }
 
     /// Whether a fragment of this many bytes fits.
     pub(crate) fn fits(&self, length: usize) -> bool {
@@ -227,7 +252,8 @@ impl RecordFile {
         let mut value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|_| io::ErrorKind::InvalidData)?;
         let stream = value.get("stream").and_then(serde_json::Value::as_u64).ok_or(io::ErrorKind::InvalidData)?;
         let position = value.get("position").and_then(serde_json::Value::as_u64).ok_or(io::ErrorKind::InvalidData)?;
-        let event = value.as_object_mut().and_then(|object| object.remove("event")).ok_or(io::ErrorKind::InvalidData)?;
+        let event =
+            value.as_object_mut().and_then(|object| object.remove("event")).ok_or(io::ErrorKind::InvalidData)?;
         self.readable = true;
         Ok(Some(super::Frame { stream, position, event }))
     }
@@ -236,8 +262,13 @@ impl RecordFile {
     pub fn next_fragment(&mut self) -> io::Result<Option<(u64, bool, Vec<u8>)>> {
         let Some(bytes) = self.next_record_limited(super::FRAGMENT_BYTES + 9)? else { return Ok(None) };
         self.readable = false;
-        let position: [u8; 8] = bytes.get(..8).ok_or(io::ErrorKind::InvalidData)?.try_into().map_err(|_| io::ErrorKind::InvalidData)?;
-        let complete = match bytes.get(8) { Some(0) => false, Some(1) => true, _ => return Err(io::ErrorKind::InvalidData.into()) };
+        let position: [u8; 8] =
+            bytes.get(..8).ok_or(io::ErrorKind::InvalidData)?.try_into().map_err(|_| io::ErrorKind::InvalidData)?;
+        let complete = match bytes.get(8) {
+            Some(0) => false,
+            Some(1) => true,
+            _ => return Err(io::ErrorKind::InvalidData.into()),
+        };
         let data = bytes.get(9..).ok_or(io::ErrorKind::InvalidData)?;
         if data.is_empty() || data.len() > super::FRAGMENT_BYTES || complete != (data.last() == Some(&b'\n')) {
             return Err(io::ErrorKind::InvalidData.into());
@@ -245,7 +276,6 @@ impl RecordFile {
         self.readable = true;
         Ok(Some((u64::from_be_bytes(position), complete, data.to_vec())))
     }
-
 }
 
 impl Recovery {
@@ -263,14 +293,17 @@ impl Recovery {
 
     /// Seals a record at a sequence number that is unique within this file.
     fn seal(&self, sequence: u64, bytes: &mut Vec<u8>) -> io::Result<()> {
-        self.key.seal_in_place_append_tag(nonce(sequence), aead::Aad::from(self.order.to_be_bytes()), bytes)
+        self.key
+            .seal_in_place_append_tag(nonce(sequence), aead::Aad::from(self.order.to_be_bytes()), bytes)
             .map_err(|_| io::ErrorKind::InvalidData.into())
     }
 
     /// Opens a record or refuses damaged data.
     fn open<'a>(&self, sequence: u64, bytes: &'a mut [u8]) -> io::Result<&'a [u8]> {
-        self.key.open_in_place(nonce(sequence), aead::Aad::from(self.order.to_be_bytes()), bytes)
-            .map(|value| &*value).map_err(|_| io::ErrorKind::InvalidData.into())
+        self.key
+            .open_in_place(nonce(sequence), aead::Aad::from(self.order.to_be_bytes()), bytes)
+            .map(|value| &*value)
+            .map_err(|_| io::ErrorKind::InvalidData.into())
     }
 }
 

@@ -7,7 +7,6 @@ namespace Domain\Questions\Tests\Commands;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Enums\QuestionVerdict;

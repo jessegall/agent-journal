@@ -1,5 +1,62 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
+* @see \Domain\Chat\Http\Controllers\OpenChatMessageController::__invoke
+* @route '/chats/{inbox}/messages/{message}'
+*/
+export const show = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+show.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/messages/{message}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenChatMessageController::__invoke
+* @route '/chats/{inbox}/messages/{message}'
+*/
+show.url = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            message: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        message: args.message,
+    }
+
+    return show.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{message}', parsedArgs.message.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenChatMessageController::__invoke
+* @route '/chats/{inbox}/messages/{message}'
+*/
+show.get = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenChatMessageController::__invoke
+* @route '/chats/{inbox}/messages/{message}'
+*/
+show.head = (args: { inbox: string | number, message: string | number } | [inbox: string | number, message: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: show.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Chat\Http\Controllers\WriteChatMessageController::__invoke
 * @route '/chats/{inbox}/messages'
 */
@@ -145,6 +202,7 @@ removeReaction.delete = (args: { inbox: string | number, message: string | numbe
 })
 
 const messages = {
+    show: Object.assign(show, show),
     store: Object.assign(store, store),
     addReaction: Object.assign(addReaction, addReaction),
     removeReaction: Object.assign(removeReaction, removeReaction),

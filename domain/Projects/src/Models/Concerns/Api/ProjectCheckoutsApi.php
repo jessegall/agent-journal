@@ -18,6 +18,7 @@ trait ProjectCheckoutsApi
     /**
      * The checkout with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectCheckout
      */
     public function getCheckout(string $id): ProjectCheckout
@@ -39,6 +40,7 @@ trait ProjectCheckoutsApi
     /**
      * Whether the record has the checkout with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasCheckout(string $id): bool

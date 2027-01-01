@@ -19,6 +19,7 @@ trait DocumentRevisionsApi
     /**
      * The revision with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DocumentRevision
      */
     public function getRevision(string $id): DocumentRevision
@@ -40,6 +41,7 @@ trait DocumentRevisionsApi
     /**
      * Whether the record has the revision with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRevision(string $id): bool

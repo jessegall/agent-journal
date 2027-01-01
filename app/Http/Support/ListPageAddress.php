@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Options\Option;
-use Illuminate\Http\Request;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\Request;
 
 /**
  * The address of a list page: the filter, the chat, the words searched for and the page of the list it names.

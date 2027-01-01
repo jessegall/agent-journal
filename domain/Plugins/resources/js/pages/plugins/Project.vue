@@ -72,7 +72,11 @@ function startRun(reach: RunReach): void {
             <PluginBar :steps="breadcrumbs" :title="title">
                 <SaveMark :status="status" />
                 <template v-if="choice.updateHref">
-                    <Link :href="choice.updateHref" class="text-small text-tone-warn underline" data-plugin-update-needed>
+                    <Link
+                        :href="choice.updateHref"
+                        class="text-small text-tone-warn underline"
+                        data-plugin-update-needed
+                    >
                         {{ translate("plugins.frontend.project.needs_update") }}
                     </Link>
                 </template>

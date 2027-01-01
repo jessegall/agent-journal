@@ -4,10 +4,10 @@ on:
     push:
         branches: [version-6]
         paths:
-            - 'rust/**'
-            - 'resources/machines/**'
-            - 'tests/bin/check-program-version.sh'
-            - '.github/workflows/program.yml'
+            - "rust/**"
+            - "resources/machines/**"
+            - "tests/bin/check-program-version.sh"
+            - ".github/workflows/program.yml"
 
 permissions:
     contents: read
@@ -21,10 +21,10 @@ jobs:
         strategy:
             matrix:
                 include:
-                    - {runner: macos-15, target: aarch64-apple-darwin, system: mac-arm}
-                    - {runner: macos-15-intel, target: x86_64-apple-darwin, system: mac-intel}
-                    - {runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, system: linux-arm}
-                    - {runner: ubuntu-24.04, target: x86_64-unknown-linux-musl, system: linux-intel}
+                    - { runner: macos-15, target: aarch64-apple-darwin, system: mac-arm }
+                    - { runner: macos-15-intel, target: x86_64-apple-darwin, system: mac-intel }
+                    - { runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, system: linux-arm }
+                    - { runner: ubuntu-24.04, target: x86_64-unknown-linux-musl, system: linux-intel }
         runs-on: ${{ matrix.runner }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

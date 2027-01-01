@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Jobs;
 
-use Domain\Core\Agents\Contracts\Notices;
 use App\Engine\Bus\Contracts\Job;
+use Domain\Core\Agents\Contracts\Notices;
 use Domain\Core\Agents\Contracts\NoticeTurns;
 
 /**

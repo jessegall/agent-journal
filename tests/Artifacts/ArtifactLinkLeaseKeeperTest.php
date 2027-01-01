@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Artifacts;
 
-use App\Engine\Sharing\PublicLinks;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Sharing\PublicLinks;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
 use Override;

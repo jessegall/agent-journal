@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Commands;
 
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use Domain\Machines\Resources\MachineResource;
 use Domain\Projects\Jobs\PackProjectBundle;
 use Domain\Terminals\Commands\AdvanceMachineMove\AdvanceMachineMoveCommand;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
@@ -15,7 +16,6 @@ use Domain\Terminals\Data\MoveMachineAgentData;
 use Domain\Terminals\Enums\MachineAgentState;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Machines\Resources\MachineResource;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Domain\Terminals\Tests\Concerns\StoresSnapshots;

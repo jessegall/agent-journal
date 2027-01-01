@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 import UpdateLogDialog from "./UpdateLogDialog.vue";
 
-const props = reactive<{ updateBar: { status: string; stepLabel?: string; detail?: string } | null; shell: { projectFolders: string[] } }>({
+const props = reactive<{
+    updateBar: { status: string; stepLabel?: string; detail?: string } | null;
+    shell: { projectFolders: string[] };
+}>({
     updateBar: null,
     shell: { projectFolders: [] },
 });

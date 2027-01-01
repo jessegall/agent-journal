@@ -1326,7 +1326,7 @@ readonly place: string,
 readonly isWriting: boolean,
 readonly state: ReaderStateData | null,
 readonly review: PageActionData | null,
-readonly startedAt: undefined | null,
+readonly startedAt: string | null,
 readonly badge: BadgeData | null,
 };
 export type WorkspaceMode = 'direct' | 'worktree';

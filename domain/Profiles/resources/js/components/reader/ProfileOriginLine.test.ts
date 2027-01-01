@@ -7,8 +7,15 @@ import ProfileOriginLine from "./ProfileOriginLine.vue";
 
 const origin: ProfileOriginData = { mark: "changed", label: "Built-in, changed" };
 const shipped: ShippedStateData = {
-    isNewVersion: false, mark: "Changed", viewLabel: "View original", mineLabel: "Yours",
-    originalLabel: "Original", staysLabel: "Stays", reset: null, take: null, keep: null,
+    isNewVersion: false,
+    mark: "Changed",
+    viewLabel: "View original",
+    mineLabel: "Yours",
+    originalLabel: "Original",
+    staysLabel: "Stays",
+    reset: null,
+    take: null,
+    keep: null,
 };
 
 describe("ProfileOriginLine", () => {
@@ -30,7 +37,9 @@ describe("ProfileOriginLine", () => {
         const action = { label: "Reset" } as NonNullable<ShippedStateData["reset"]>;
         const view = mount(ProfileOriginLine, {
             props: { origin, shipped: { ...shipped, reset: action } },
-            global: { stubs: { PageActionButton: { props: ["action"], template: "<button>{{ action.label }}</button>" } } },
+            global: {
+                stubs: { PageActionButton: { props: ["action"], template: "<button>{{ action.label }}</button>" } },
+            },
         });
 
         expect(view.text()).toContain("Reset");

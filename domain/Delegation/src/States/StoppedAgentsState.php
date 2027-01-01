@@ -12,7 +12,6 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\HeldLine;
-use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -22,7 +21,7 @@ use Generator;
 use Override;
 
 /**
- * Names the child agents that stopped and still wait for the agent, again after each so many of its tool uses.
+ * Names each stopped agent's retirement blocker once.
  */
 #[State(AgentActorType::class, 'delegation.stopped-agents', uniqueBy: new Some([]))]
 final class StoppedAgentsState extends ActorState
@@ -46,6 +45,13 @@ final class StoppedAgentsState extends ActorState
      * Whether the agent has no child agent left in the lists.
      */
     public bool $hasNoneLeft = false;
+
+    /**
+     * The last reason named for each stopped agent.
+     *
+     * @var array<string, string>
+     */
+    public array $notified = [];
 
     public function __construct(
         private readonly Settings $settings,
@@ -109,17 +115,28 @@ final class StoppedAgentsState extends ActorState
     private function reminder(): Generator
     {
         $filters = AgentFilters::givenWorkBy($this->actorId)->undismissed();
-        $stopped = $this->agents->findMany($filters, $this->stopped)->values()->all();
+        $stopped = $this->agents->findMany($filters, $this->stopped);
 
-        if ($stopped === []) {
+        if ($stopped->isEmpty()) {
             $this->hasNoneLeft = ! $this->agents->exists($filters);
+        }
 
+        $this->notified = array_intersect_key($this->notified, $stopped->all());
+
+        $unmentioned = $stopped->reject(fn (StoppedAgent $agent): bool => isset($this->notified[$agent->agentId])
+            && $this->notified[$agent->agentId] === $agent->reason)->values()->all();
+
+        if ($unmentioned === []) {
             return;
         }
 
-        $source = 'stopped-agents:'.CarbonImmutable::now()->getTimestamp();
+        foreach (array_slice($unmentioned, 0, self::NAMED_LIMIT) as $agent) {
+            $this->notified[$agent->agentId] = $agent->reason;
+        }
 
-        yield new HeldLine($source, self::textOf($stopped));
+        $source = 'stopped-agents:'.$unmentioned[0]->agentId;
+
+        yield new HeldLine($source, self::textOf($unmentioned));
     }
 
     /**

@@ -230,6 +230,19 @@ final class RelationApi extends CodeGenerator implements DomainApi
                 $this->assertStringContainsString('use ShelfRelationApi;', $tree->codeOf($this->path('Shelf.php'))->get());
             }
 
+            public function test_a_membership_check_documents_its_id(): void
+            {
+                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfBooksApi.php'))->get();
+                $doc = <<<'PHP'
+     * @param  string  $id
+     * @return bool
+     */
+    public function hasBook(string $id): bool
+PHP;
+
+                $this->assertStringContainsString($doc, $trait);
+            }
+
             public function test_a_record_the_model_holds_the_id_of_gets_its_reads_and_its_setters(): void
             {
                 $tree = $this->treeAfterRun();

@@ -13,8 +13,8 @@ use App\Engine\Options\Option;
 use Domain\Plugins\Data\ProjectPluginReviewData;
 use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Exceptions\PluginRefused;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the accounts an actor may have a check reviewed on.

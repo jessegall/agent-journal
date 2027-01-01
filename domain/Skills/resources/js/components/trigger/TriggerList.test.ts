@@ -80,5 +80,9 @@ it("offers Undo after a removal, which saves the rows as they were", async () =>
     post.mock.calls[0][2].onSuccess();
     shownToasts.value[0].action?.run();
 
-    expect(post.mock.calls[1][1].triggers).toEqual(mounted().props("triggers").rows.map((shown) => shown.row));
+    expect(post.mock.calls[1][1].triggers).toEqual(
+        mounted()
+            .props("triggers")
+            .rows.map((shown) => shown.row),
+    );
 });

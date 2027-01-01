@@ -147,9 +147,9 @@ function save(number: MetricNumberData): void {
                 >
                     {{ translate("metrics.frontend.record.newer") }}
                 </Link>
-                <span>{{
-                    translate("metrics.frontend.record.page", { page: numbers.page, pages: numbers.pages })
-                }}</span>
+                <span>
+                    {{ translate("metrics.frontend.record.page", { page: numbers.page, pages: numbers.pages }) }}
+                </span>
                 <Link
                     v-if="numbers.page < numbers.pages"
                     :href="show(metric.id, { query: { numbers: numbers.page + 1 } }).url"

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Engine\Docker\Dto\SealPaths;
 use App\Engine\Attributes\KeyedByName;
+use App\Engine\Docker\Dto\SealPaths;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\ProviderFiles;
 use App\Engine\Options\None;

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

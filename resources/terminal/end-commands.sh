@@ -72,7 +72,10 @@ check_chats() {
     if [ "$look_at_copies" = yes ]; then
         if machine_has_room; then
             sweep_copies "$origin"
-            ! command -v sweep_clean_copies > /dev/null || sweep_clean_copies
+            if command -v sweep_clean_copies > /dev/null; then
+                remember_clean_copy_project "${chats%/.journal/*}"
+                sweep_clean_copies
+            fi
             sweep_dated_copies "$chats" "$origin"
             [ "$measure_folders" = no ] || send_folder_sizes "$chats" "$origin"
             : > "$chats/.copies-checked"
@@ -216,6 +219,7 @@ load_sweepers() {
     . "$JOURNAL_BUNDLE/lib/copy-state.sh"
     # Only there where Terminals are part of the journal.
     [ ! -f "$JOURNAL_BUNDLE/lib/clean-copy.sh" ] || . "$JOURNAL_BUNDLE/lib/clean-copy.sh"
+    [ ! -f "$JOURNAL_BUNDLE/lib/journal-updates.sh" ] || . "$JOURNAL_BUNDLE/lib/journal-updates.sh"
     . "$JOURNAL_BUNDLE/lib/sweep-copies.sh"
     . "$JOURNAL_BUNDLE/lib/left-ends.sh"
     . "$JOURNAL_BUNDLE/lib/temporary-folder.sh"

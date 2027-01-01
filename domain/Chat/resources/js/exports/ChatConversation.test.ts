@@ -369,7 +369,7 @@ it("opens at the message the address names", async () => {
     asked.id = "message-m1";
     asked.scrollIntoView = vi.fn();
     document.body.append(asked);
-    window.history.replaceState({}, "", "?message=m1");
+    window.history.replaceState({}, "", "#message-m1");
 
     shallowMount(ChatConversation, { props: { ...chat, entries: list([entry("m1", "message")]) } });
     await nextTick();

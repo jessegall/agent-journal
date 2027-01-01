@@ -20,6 +20,7 @@ trait ToolkitBuildProbesApi
     /**
      * The probe with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ToolkitProbe
      */
     public function getProbe(string $id): ToolkitProbe
@@ -41,6 +42,7 @@ trait ToolkitBuildProbesApi
     /**
      * Whether the record has the probe with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasProbe(string $id): bool

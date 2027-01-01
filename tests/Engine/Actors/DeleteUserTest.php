@@ -15,9 +15,9 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\SeedsSharedLinks;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsSharedLinks;
 
 #[TestSubject(DeleteUserCommand::class)]
 final class DeleteUserTest extends EngineTestCase

@@ -35,7 +35,7 @@ final class AddedProcessSubjects
     }
 
     /**
-     * Reads those of the processs that are not known yet, all at once.
+     * Reads those of the processes that are not known yet, in batches.
      *
      * @param  list<string>  $processIds
      */
@@ -49,9 +49,13 @@ final class AddedProcessSubjects
 
         $this->known += array_fill_keys($unknown, []);
 
-        $rows = ProcessSubject::queryUnder(Process::query())->whereIn('process_id', $unknown)->get();
+        $rows = ProcessSubject::queryUnder(Process::query())
+            ->whereIn('process_id', $unknown)
+            ->orderBy('process_id')
+            ->orderBy('subject')
+            ->inParts();
 
-        foreach ($rows->sortBy('id') as $row) {
+        foreach ($rows->collect()->sortBy('id') as $row) {
             $this->known[$row->process_id][] = $row->subject;
         }
     }

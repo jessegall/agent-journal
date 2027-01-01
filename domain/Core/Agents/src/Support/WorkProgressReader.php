@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\PageMemory;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -108,9 +109,15 @@ final readonly class WorkProgressReader
         }
 
         $waiting = $this->waitingActorIds($selected);
-        $candidates = $agents->clone()->possiblyAtWork($waiting)->get();
+        $candidates = $agents->clone()->possiblyAtWork($waiting)->inPartsById();
+        $progress = [];
 
-        return $this->progressOf($candidates, new Some($waiting));
+        foreach ($candidates->chunk(QueryLimit::RECORD_LIMIT) as $part) {
+            $batch = new Collection($part->all());
+            $progress += $this->progressOf($batch, new Some($waiting));
+        }
+
+        return $progress;
     }
 
     /**
@@ -130,7 +137,7 @@ final readonly class WorkProgressReader
      * @param  list<string>  $actorIds
      * @return list<string>
      */
-    private function waitingActorIds(array $actorIds): array
+    public function waitingActorIds(array $actorIds): array
     {
         $waiting = $this->page->rememberEach('waiting-actors', $actorIds, $this->readWaiting(...));
 
@@ -668,25 +675,31 @@ final readonly class WorkProgressReader
         }
 
         $parentIds = $assignments->pluck('child_id')->values()->all();
+
         $query = Agent::query()->whereIn('parent_id', $parentIds)->whereExists(
             static fn (Query\Builder $work): Query\Builder => $work->from('agent_assignments as parent_work')
                 ->whereIn('parent_work.child_id', $parentIds)
                 ->whereColumn('parent_work.child_id', 'agents.parent_id')
                 ->whereRaw("agents.origin_subject = 'inbox:' || parent_work.inbox_id"),
         );
+
         $actorIds = $query->clone()->textsOf('actor_id');
         $waiting = $this->waitingActorIds($actorIds);
         $recent = CarbonImmutable::now()->subDay();
+
         $query->where(static fn (Builder $agents): Builder => $agents
             ->possiblyAtWork($waiting)->orWhere->wroteSince($recent));
-        $children = new Collection($query->inParts()->all());
 
-        $progress = $this->progressOf($children);
         $working = [];
 
-        foreach ($children as $child) {
-            if (isset($progress[$child->id]) && ! $progress[$child->id]->status->isOver()) {
-                $working[$child->parent_id->get()] ??= $child;
+        foreach ($query->inPartsById()->chunk(QueryLimit::RECORD_LIMIT) as $part) {
+            $children = new Collection($part->all());
+            $progress = $this->progressOf($children);
+
+            foreach ($children as $child) {
+                if (isset($progress[$child->id]) && ! $progress[$child->id]->status->isOver()) {
+                    $working[$child->parent_id->get()] ??= $child;
+                }
             }
         }
 

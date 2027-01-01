@@ -40,8 +40,7 @@ final class GiveUpDroppedAgent implements BusMessage, ShouldQueue
         CommandBus $commands,
         OwnerInboxReader $ownerInboxes,
         ActorResolver $actors,
-    ): void
-    {
+    ): void {
         $left = $work->notTakenOver(
             $this->actorId,
             $this->takeOver($current, ?, ?),

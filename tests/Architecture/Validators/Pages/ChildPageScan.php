@@ -69,7 +69,7 @@ final readonly class ChildPageScan extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Expr\StaticCall::class],
+            [StaticCall::class],
             self::isRouteWithSelectedValue(...),
         ) as $route) {
             $results[] = [
@@ -80,7 +80,7 @@ final readonly class ChildPageScan extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Stmt\Class_::class],
+            [Class_::class],
             self::isMisnamedPageResolver(...),
         ) as $resolver) {
             $results[] = [
@@ -92,7 +92,7 @@ final readonly class ChildPageScan extends CodeValidator
         if (self::isPageFolder($file->path)) {
             foreach (NodeIndex::findOfTypes(
                 $file->statements,
-                [Node\Stmt\Class_::class],
+                [Class_::class],
                 self::isPageReadClass(...),
             ) as $read) {
                 $results[] = [
@@ -132,7 +132,7 @@ final readonly class ChildPageScan extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Expr\MethodCall::class, Node\Stmt\TraitUse::class],
+            [MethodCall::class, TraitUse::class],
             self::readsSelectedTab(...),
         ) as $read) {
             $results[] = [

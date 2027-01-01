@@ -76,10 +76,7 @@ function quote(): void {
 </script>
 
 <template>
-    <ChosenWordsOffer
-        :chosen="words === '' ? null : chosen"
-        :frame="log"
-    >
+    <ChosenWordsOffer :chosen="words === '' ? null : chosen" :frame="log">
         <ChosenWordsButton
             icon="quote"
             :label="translate('chat.frontend.conversation.quote_offer.quote')"

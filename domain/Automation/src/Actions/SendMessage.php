@@ -140,7 +140,7 @@ final readonly class SendMessage implements ActsInHome, AskedInWords, LinksRecei
 
         foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
             if ($this->inboxes->exists(InboxFilters::visibleTo($this->current->actor())->only($message->inboxId))) {
-                $address = route('chats.show', [
+                $address = route('chats.messages.show', [
                     'inbox' => $message->inboxId,
                     'message' => $receipt->id,
                 ]);

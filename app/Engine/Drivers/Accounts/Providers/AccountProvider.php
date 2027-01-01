@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Providers;
 
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
@@ -17,6 +16,7 @@ use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Container;

@@ -18,6 +18,7 @@ trait IntegrationAccountImportsApi
     /**
      * The import with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return RepositoryImport
      */
     public function getImport(string $id): RepositoryImport
@@ -39,6 +40,7 @@ trait IntegrationAccountImportsApi
     /**
      * Whether the record has the import with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasImport(string $id): bool

@@ -7,6 +7,4 @@ namespace Domain\Profiles\Events;
 /**
  * Raised when a user keeps their own values of a shipped profile.
  */
-final readonly class ProfileValuesKept extends ProfileUpdated
-{
-}
+final readonly class ProfileValuesKept extends ProfileUpdated {}

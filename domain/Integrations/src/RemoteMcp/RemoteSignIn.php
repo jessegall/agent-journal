@@ -13,12 +13,12 @@ use Domain\Integrations\Data\SignInCredentialData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\RemoteMcpRefused;
 use Domain\Integrations\Support\InstallationAddress;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\ConnectionException;
 use Laravel\Mcp\Client\OAuth\AuthServerMetadata;
 use Laravel\Mcp\Client\OAuth\OAuthClient;
 use Laravel\Mcp\Client\OAuth\OAuthConfig;
 use Laravel\Mcp\Exceptions\ClientException;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Signs in to a remote MCP server the way the server itself offers: in its own page, after which the journal holds a

@@ -9,10 +9,10 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Models\SettingValue;
-use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Engine\Settings\SettingBounds;
 use App\Engine\Settings\SettingBoundsReader;
 use App\Engine\Settings\SettingDeclaration;
+use App\Engine\Settings\SettingDeclarationRegistry;
 use Generator;
 
 #[Handles(ResetSettingCommand::class)]

@@ -20,7 +20,7 @@ interface ClearableStorageSource extends StorageSource
      * Removes the oldest first until at least the bytes are free, or nothing that can be made again is left.
      *
      * @param  int  $bytes
-     * @return int  the bytes that came back
+     * @return int the bytes that came back
      */
     public function clearOldest(int $bytes): int;
 }

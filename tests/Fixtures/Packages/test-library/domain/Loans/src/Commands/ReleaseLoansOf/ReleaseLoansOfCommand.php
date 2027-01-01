@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Acme\TestLibrary\Loans\Commands\ReleaseLoansOf;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Command;
 
@@ -13,6 +14,7 @@ use App\Engine\Bus\Command;
  * @extends Command<list<string>>
  */
 #[InternalCommand]
+#[Atomic]
 final readonly class ReleaseLoansOfCommand extends Command
 {
     public function __construct(public string $actorId, public bool $isUntouchedOnly = false) {}

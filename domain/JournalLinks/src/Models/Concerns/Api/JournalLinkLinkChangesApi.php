@@ -19,6 +19,7 @@ trait JournalLinkLinkChangesApi
     /**
      * The link change with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return LinkChange
      */
     public function getLinkChange(string $id): LinkChange
@@ -40,6 +41,7 @@ trait JournalLinkLinkChangesApi
     /**
      * Whether the record has the link change with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasLinkChange(string $id): bool

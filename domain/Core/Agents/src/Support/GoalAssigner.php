@@ -10,6 +10,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\States\CurrentWalk;
 use Domain\Core\Agents\Commands\GrantGoal\GrantGoalCommand;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\Contracts\GoalSource;
@@ -18,7 +19,6 @@ use Domain\Core\Agents\Exceptions\RefusedGoalOffer;
 use Domain\Core\Agents\Jobs\HandOutNextGoal;
 use Generator;
 use Illuminate\Contracts\Bus\Dispatcher;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -32,6 +32,7 @@ final readonly class GoalAssigner implements Contracts\GoalAssigner
         private Dispatcher $jobs,
         private GoalAvailability $availability,
         private CurrentActor $current,
+        private CurrentWalk $walk,
     ) {}
 
     /**
@@ -57,11 +58,13 @@ final readonly class GoalAssigner implements Contracts\GoalAssigner
      *
      * @param  string  $actorId
      * @param  bool  $isLastTry
-     * @return Option<GoalOffer>  what was granted
+     * @return Option<GoalOffer>
      */
     public function grantWhenIdle(string $actorId, bool $isLastTry): Option
     {
-        foreach (array_slice($this->offersFor($actorId), 0, 1) as $first) {
+        $offers = $this->walk->alone($this->offersFor($actorId, ...));
+
+        foreach (array_slice($offers, 0, 1) as $first) {
             if ($this->isGranted($first)) {
                 return new Some($first);
             }
@@ -85,7 +88,8 @@ final readonly class GoalAssigner implements Contracts\GoalAssigner
             return new None();
         }
 
-        $others = (new Collection($this->offersFor($lost->actorId)))->reject($lost->isSameAs(...));
+        $offers = $this->walk->alone($this->offersFor($lost->actorId, ...));
+        $others = collect($offers)->reject($lost->isSameAs(...));
 
         foreach ($others->take(1) as $offer) {
             if ($this->isGranted($offer)) {

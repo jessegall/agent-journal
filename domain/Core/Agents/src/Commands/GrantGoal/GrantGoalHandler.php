@@ -29,28 +29,23 @@ final readonly class GrantGoalHandler extends CommandHandler
     {
         $actorId = $command->offer->actorId;
 
-        foreach (Agent::query()->forActorId($actorId)->option() as $agent) {
+        $eligible = Agent::query()->forActorId($actorId)->listed()->undismissed()->takingNewTasks();
+
+        if (! $command->offer->isAssigned) {
+            $eligible->withoutWork();
+        }
+
+        foreach ($eligible->option() as $agent) {
             $agent->beginGrant();
 
-            return $this->mayTake($actorId, $command->isWithinTurn)
-                && $this->availability->mayBeGiven($command->offer)
+            $candidate = $agent->goalCandidate();
+
+            return $this->availability->mayTake($candidate, $command->isWithinTurn)
+                && $this->availability->mayBeGiven($command->offer, $candidate)
                 && $this->isGrantedBySource($command->offer);
         }
 
         return false;
-    }
-
-    /**
-     * Whether the agent may still take a goal, within its turn or with nothing to do.
-     */
-    private function mayTake(string $actorId, bool $isWithinTurn): bool
-    {
-        $isOpen = match ($isWithinTurn) {
-            true => $this->availability->isTakingWorkInTurn($actorId),
-            false => $this->availability->isFreeWithPlace($actorId),
-        };
-
-        return $isOpen && ! $this->availability->isAtWork($actorId);
     }
 
     /**

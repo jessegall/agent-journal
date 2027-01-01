@@ -11,10 +11,10 @@ use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
 use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\NodeVisitorAbstract;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinter\Standard;
-use PhpParser\NodeVisitorAbstract;
 
 /**
  * Reads the classes of PHP files from their syntax trees, with every member that is not private.
@@ -280,7 +280,7 @@ final class PhpSurfaceReader
         foreach (['full', 'short'] as $form) {
             $returns = $returned[$form] === '' ? '' : ": {$returned[$form]}";
 
-            $signatures[$form] = "{$words}{$name}(".implode(', ', $written[$form]).")".$returns;
+            $signatures[$form] = "{$words}{$name}(".implode(', ', $written[$form]).')'.$returns;
         }
 
         $members[] = new Member(

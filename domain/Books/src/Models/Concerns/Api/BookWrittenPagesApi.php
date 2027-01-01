@@ -18,6 +18,7 @@ trait BookWrittenPagesApi
     /**
      * The written page with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return BookPage
      */
     public function getWrittenPage(string $id): BookPage
@@ -39,6 +40,7 @@ trait BookWrittenPagesApi
     /**
      * Whether the record has the written page with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasWrittenPage(string $id): bool

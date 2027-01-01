@@ -26,8 +26,6 @@ describe("sectionsFor", () => {
     it("names the owner of a domain inside a package of several after both", () => {
         const page = "resources/js/pages/Index.vue";
 
-        expect(domainOwnerOf(`../../../vendor/acme/test-library/domain/Shelves/${page}`)).toBe(
-            "TestLibrary/Shelves",
-        );
+        expect(domainOwnerOf(`../../../vendor/acme/test-library/domain/Shelves/${page}`)).toBe("TestLibrary/Shelves");
     });
 });

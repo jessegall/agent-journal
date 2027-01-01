@@ -1,7 +1,13 @@
 import { router } from "@inertiajs/vue3";
 import { hrefToUrl, isUrlMethodPair } from "@inertiajs/core";
 import { isOverlayFrame, opensOverPage, overlayAddress, OWN_PAGE_HEADER, tellAround } from "@shared/overlay";
-import { addressOfCall, shownAddress, type NextVisit, type RouterCall, type RouterMiddleware } from "./routerMiddleware";
+import {
+    addressOfCall,
+    shownAddress,
+    type NextVisit,
+    type RouterCall,
+    type RouterMiddleware,
+} from "./routerMiddleware";
 
 /**
  * Sends a visit of a page that opens over the open page into the frame instead. In the frame, such pages replace each

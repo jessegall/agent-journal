@@ -19,7 +19,7 @@ use Illuminate\Container\Attributes\Scoped;
 final class AgentServiceLimitReader
 {
     /**
-     * @var array<string, ServiceLimit>  by the actor, for this request alone
+     * @var array<string, ServiceLimit> by the actor, for this request alone
      */
     private array $read = [];
 

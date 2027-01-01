@@ -48,7 +48,7 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Stmt\Class_::class],
+            [Class_::class],
             self::isLateCommandHandler(...),
         ) as $class) {
             if ($class instanceof Class_) {

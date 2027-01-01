@@ -26,7 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[SharedTab(StartedAgentsCard::class)]
 #[PanelComponent('components/panel/AgentMessagesPanel')]
-#[ChildAddress('agent-messages/{record}', 'chats.agent-messages.show')]
+#[ChildAddress('agent-messages/{record}/{at?}', 'chats.agent-messages.show')]
 #[PageRequest(ChatAgentMessageShowRequest::class)]
 final class AgentMessagesPage extends ChatPanelPageLayout
 {

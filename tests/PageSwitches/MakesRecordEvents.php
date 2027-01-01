@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
-use App\Engine\Storage\StorageReport;
-use App\Engine\Storage\Sources\DatabaseStorage;
-use App\Engine\Storage\Commands\AnnounceStorageChange\AnnounceStorageChangeCommand;
-use App\Engine\Storage\Enums\StorageKind;
-use App\Engine\Storage\Dto\StorageShare;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Health\Enums\HealthMeasure;
@@ -27,6 +22,11 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\InstallationName;
+use App\Engine\Storage\Commands\AnnounceStorageChange\AnnounceStorageChangeCommand;
+use App\Engine\Storage\Dto\StorageShare;
+use App\Engine\Storage\Enums\StorageKind;
+use App\Engine\Storage\Sources\DatabaseStorage;
+use App\Engine\Storage\StorageReport;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Enums\ArtifactType;

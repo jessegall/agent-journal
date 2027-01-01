@@ -21,6 +21,7 @@ trait ScriptTestRunsApi
     /**
      * The test run with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ScriptTestRun
      */
     public function getTestRun(string $id): ScriptTestRun
@@ -42,6 +43,7 @@ trait ScriptTestRunsApi
     /**
      * Whether the record has the test run with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasTestRun(string $id): bool

@@ -6,8 +6,8 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Engine\States\OutsideWordsReader;
 use App\Engine\Options\Some;
+use App\Engine\States\OutsideWordsReader;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;

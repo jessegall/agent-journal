@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Storage;
 
+use App\Engine\Actors\JournalActor;
+use App\Engine\Actors\Models\Actor;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Storage\DiskWatch;
 use App\Engine\Storage\Gauges\DiskSpaceGauge;
 use App\Engine\Storage\StorageReport;
 use Domain\Notifications\Models\Notification;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(DiskSpaceGauge::class)]
@@ -33,8 +36,17 @@ final class DiskSpaceGaugeTest extends EngineTestCase
         $this->assertSame(1.0, $this->value());
     }
 
+    #[WritesRecords('the journal actor can only be installed by a migration')]
     public function test_a_low_disk_is_told_once_until_it_has_room_again(): void
     {
+        $now = now();
+        Actor::query()->insertOrIgnore([
+            'id' => JournalActor::ID,
+            'name' => 'Journal',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
         $this->actingOwner();
         $this->disk(500, 2);
 

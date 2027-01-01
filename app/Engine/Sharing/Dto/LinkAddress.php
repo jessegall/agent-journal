@@ -7,8 +7,8 @@ namespace App\Engine\Sharing\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Carbon\CarbonInterface;
 use App\Engine\Sharing\Enums\LinkDoor;
+use Carbon\CarbonInterface;
 
 /**
  * The public address a link can be opened at now.

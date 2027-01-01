@@ -13,7 +13,6 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Code\Commands\ChooseCodeChat\ChooseCodeChatCommand;
 use Domain\Code\Commands\CommentOnCode\CommentOnCodeCommand;
 use Domain\Code\Contracts\EditorChats;
-use Domain\Code\Data\CodeChatData;
 use Domain\Code\Data\CodeChatPlaceData;
 use Domain\Code\Models\CodeChatChoice;
 

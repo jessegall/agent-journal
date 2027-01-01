@@ -91,7 +91,7 @@ final class LeftServiceRemoverTest extends EngineTestCase
      *
      * @param  ?Closure(Application): mixed  $atStart
      */
-    private function bootWorker(?Closure $atStart = null): void
+    private function bootWorker(Closure|null $atStart = null): void
     {
         $this->worker->boot();
 

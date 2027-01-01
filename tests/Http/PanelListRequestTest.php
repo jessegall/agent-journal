@@ -17,10 +17,7 @@ final class PanelListRequestTest extends EngineTestCase
     {
         $request = new PanelListRequest();
 
-        $request->headers = new class([
-            PanelListRequest::PAGE_COUNTS => '{"open":3}',
-            PanelListRequest::HELD_VERSIONS => '{"one":"digest-1.","two":"digest-2.1"}',
-        ]) extends HeaderBag
+        $request->headers = new class([PanelListRequest::PAGE_COUNTS => '{"open":3}', PanelListRequest::HELD_VERSIONS => '{"one":"digest-1.","two":"digest-2.1"}']) extends HeaderBag
         {
             public int $reads = 0;
 

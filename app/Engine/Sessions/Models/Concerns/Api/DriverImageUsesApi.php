@@ -19,6 +19,7 @@ trait DriverImageUsesApi
     /**
      * The use with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverImageUse
      */
     public function getUse(string $id): DriverImageUse
@@ -40,6 +41,7 @@ trait DriverImageUsesApi
     /**
      * Whether the record has the use with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasUse(string $id): bool

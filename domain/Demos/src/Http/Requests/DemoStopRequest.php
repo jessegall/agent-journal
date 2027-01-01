@@ -10,7 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
  * A press on Stop.
  */
 #[Scoped]
-final class DemoStopRequest extends DemoLaunchRequest {
+final class DemoStopRequest extends DemoLaunchRequest
+{
     /**
      * Only who manages the project may do this.
      */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Still;
 
 use App\Engine\Options\Some;
+
 /**
  * Reads CSS by the pieces of the standard into a tree of them, closing what is still open at the end.
  */

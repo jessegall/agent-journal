@@ -59,15 +59,21 @@ const warned = useLocalStorage<string[]>("artifacts.play.warned", []);
 
 // ----------[ Watchers ]----------
 
-watch(() => props.finishedAt, () => {
-    updates += 1;
-    if (line.value !== null) start();
-});
+watch(
+    () => props.finishedAt,
+    () => {
+        updates += 1;
+        if (line.value !== null) start();
+    },
+);
 
-watch(() => [props.play.askHref, props.version, props.position], () => {
-    dropAnswers();
-    line.value = null;
-});
+watch(
+    () => [props.play.askHref, props.version, props.position],
+    () => {
+        dropAnswers();
+        line.value = null;
+    },
+);
 
 // ----------[ Lifecycle ]----------
 

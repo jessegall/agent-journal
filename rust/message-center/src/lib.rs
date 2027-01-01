@@ -4,18 +4,20 @@ use std::io;
 use tokio::io::{AsyncBufRead, AsyncBufReadExt};
 use tokio::sync::mpsc;
 
-mod recovery;
 mod control;
-mod fragments;
 mod disk;
+mod fragments;
+mod recovery;
 mod segments;
 mod store;
 mod writer;
 
+pub use control::{
+    Request as ControlRequest, authenticate, bind as bind_control, listen as listen_control, request as control_request,
+};
+pub use disk::{DiskLedger, SEGMENT_BYTES, STREAM_SEGMENTS, SegmentPermit, StreamLedger, TOTAL_SEGMENTS};
+pub use fragments::{BUFFER_LIMIT, BufferBudget, FRAGMENT_BYTES, Fragment, read_fragments};
 pub use recovery::{RecordFile, RecoveryKey};
-pub use control::{Request as ControlRequest, authenticate, bind as bind_control, listen as listen_control, request as control_request};
-pub use fragments::{BufferBudget, Fragment, FRAGMENT_BYTES, BUFFER_LIMIT, read_fragments};
-pub use disk::{DiskLedger, SegmentPermit, StreamLedger, SEGMENT_BYTES, STREAM_SEGMENTS, TOTAL_SEGMENTS};
 pub use segments::SegmentReader;
 
 /// A driver whose events are interpreted by the reader.
@@ -48,21 +50,39 @@ pub fn kind(driver: Driver, event: &serde_json::Value) -> Kind {
         Driver::Codex => match event.get("method").and_then(serde_json::Value::as_str) {
             Some("item/agentMessage/delta" | "item/reasoning/summaryTextDelta") => Kind::Words,
             Some("turn/completed") => Kind::End,
-            Some("error") if event.pointer("/params/willRetry").and_then(serde_json::Value::as_bool) == Some(true) => Kind::Refusal,
-            Some("item/started" | "item/completed") => match event.pointer("/params/item/type")
-                .and_then(serde_json::Value::as_str) {
+            Some("error") if event.pointer("/params/willRetry").and_then(serde_json::Value::as_bool) == Some(true) => {
+                Kind::Refusal
+            }
+            Some("item/started" | "item/completed") => {
+                match event.pointer("/params/item/type").and_then(serde_json::Value::as_str) {
                     Some("agentMessage" | "reasoning" | "userMessage") | None => Kind::Other,
                     Some(_) => Kind::Tool,
-                },
+                }
+            }
             _ => Kind::Other,
         },
         Driver::Claude => match event.get("type").and_then(serde_json::Value::as_str) {
             Some("result") if event.pointer("/origin/kind").is_none() => Kind::End,
-            Some("system") if event.get("subtype").and_then(serde_json::Value::as_str) == Some("api_retry") => Kind::Refusal,
-            Some("stream_event") if event.pointer("/event/delta/text").is_some()
-                || event.pointer("/event/delta/thinking").is_some() => Kind::Words,
-            Some("assistant" | "user") if event.pointer("/message/content").and_then(serde_json::Value::as_array)
-                .is_some_and(|blocks| blocks.iter().any(|block| matches!(block.get("type").and_then(serde_json::Value::as_str), Some("tool_use" | "tool_result")))) => Kind::Tool,
+            Some("system") if event.get("subtype").and_then(serde_json::Value::as_str) == Some("api_retry") => {
+                Kind::Refusal
+            }
+            Some("stream_event")
+                if event.pointer("/event/delta/text").is_some() || event.pointer("/event/delta/thinking").is_some() =>
+            {
+                Kind::Words
+            }
+            Some("assistant" | "user")
+                if event.pointer("/message/content").and_then(serde_json::Value::as_array).is_some_and(|blocks| {
+                    blocks.iter().any(|block| {
+                        matches!(
+                            block.get("type").and_then(serde_json::Value::as_str),
+                            Some("tool_use" | "tool_result")
+                        )
+                    })
+                }) =>
+            {
+                Kind::Tool
+            }
             _ => Kind::Other,
         },
     }
@@ -83,11 +103,7 @@ pub struct Frame {
 }
 
 /// Reads complete JSON lines and sends them to this stream's receiver.
-pub async fn read<R: AsyncBufRead + Unpin>(
-    stream: u64,
-    reader: R,
-    sender: mpsc::Sender<Frame>,
-) -> io::Result<()> {
+pub async fn read<R: AsyncBufRead + Unpin>(stream: u64, reader: R, sender: mpsc::Sender<Frame>) -> io::Result<()> {
     read_from(stream, 0, reader, sender).await
 }
 

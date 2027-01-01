@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;

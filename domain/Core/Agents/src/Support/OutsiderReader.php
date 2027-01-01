@@ -9,8 +9,8 @@ use App\Engine\Domains\ActorIds;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Reads in which inboxes someone of another journal takes part, from the origin of their members.

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Commands;
 
 use Domain\Artifacts\Commands\SwitchVisitorComments\SwitchVisitorCommentsCommand;
-use Domain\Artifacts\Events\ArtifactVisitorCommentsChanged;
 use Domain\Artifacts\Events\ArtifactVisitorCommentEvent;
+use Domain\Artifacts\Events\ArtifactVisitorCommentsChanged;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;

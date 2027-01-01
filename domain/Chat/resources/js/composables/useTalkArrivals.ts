@@ -12,7 +12,10 @@ type NarrationShown = { agentId: string; message?: TalkMessageData };
  * The talk with a child agent with the lines of narration that came since it was read: each broadcast brings its line,
  * so nothing is asked for, but for one too big to send.
  */
-export function useTalkArrivals(agentId: () => string, messages: () => TalkMessageData[]): ComputedRef<TalkMessageData[]> {
+export function useTalkArrivals(
+    agentId: () => string,
+    messages: () => TalkMessageData[],
+): ComputedRef<TalkMessageData[]> {
     const arrived = useArrivals<TalkMessageData>("childMessages", messages);
 
     useViewerEvent<NarrationShown>(NARRATION_SHOWN, (shown) => {

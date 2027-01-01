@@ -19,7 +19,7 @@ trait AssertsArtifactRights
      *
      * @param  string  $artifactId
      * @param  array<string, array{Actor, bool, bool, bool}>  $rows  by what the actor is: the actor, then whether it
-     * reads, changes and deletes
+     *                                                               reads, changes and deletes
      */
     private function assertRights(string $artifactId, array $rows): void
     {

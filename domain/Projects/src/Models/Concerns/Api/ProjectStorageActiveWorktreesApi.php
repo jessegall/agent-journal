@@ -18,6 +18,7 @@ trait ProjectStorageActiveWorktreesApi
     /**
      * The active worktree with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectCheckout
      */
     public function getActiveWorktree(string $id): ProjectCheckout
@@ -39,6 +40,7 @@ trait ProjectStorageActiveWorktreesApi
     /**
      * Whether the record has the active worktree with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasActiveWorktree(string $id): bool

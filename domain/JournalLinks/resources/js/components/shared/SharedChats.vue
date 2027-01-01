@@ -45,10 +45,7 @@ defineOptions({
                 </template>
             </SettingsItem>
         </template>
-        <SettingsSection
-            :title="translate('journal-links.frontend.shared.title')"
-            :count="settingsBlock.chats.length"
-        >
+        <SettingsSection :title="translate('journal-links.frontend.shared.title')" :count="settingsBlock.chats.length">
             <template #actions>
                 <PageActionButton :action="settingsBlock.join" data-join-chat />
                 <template v-if="settingsBlock.isReachable">

@@ -7,10 +7,10 @@ namespace Domain\Demos\Tests\Commands;
 use Domain\Demos\Commands\StopDemo\StopDemoCommand;
 use Domain\Demos\Enums\DemoState;
 use Domain\Demos\Events\DemoRunChanged;
-use Tests\Support\Journal\AssertableJournal;
 use Domain\Demos\Tests\Support\SeedsDemos;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Journal\AssertableJournal;
 
 #[TestSubject(StopDemoCommand::class)]
 final class StopDemoTest extends EngineTestCase

@@ -19,6 +19,7 @@ trait ChatPinOpeningsApi
     /**
      * The opening with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ChatPinOpening
      */
     public function getOpening(string $id): ChatPinOpening
@@ -40,6 +41,7 @@ trait ChatPinOpeningsApi
     /**
      * Whether the record has the opening with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasOpening(string $id): bool

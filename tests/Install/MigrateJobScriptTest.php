@@ -52,6 +52,7 @@ final class MigrateJobScriptTest extends EngineTestCase
         string $error,
     ): void {
         $folder = $this->scriptFolder();
+        $this->addCommand($folder, 'sleep', "echo \"wait \$1\" >> {$folder}/commands");
 
         $this->addCommand($folder, 'php', <<<SH
             if [ "\$1" = -r ]; then
@@ -71,7 +72,7 @@ final class MigrateJobScriptTest extends EngineTestCase
         $this->assertTrue($run->successful(), $run->errorOutput());
 
         $this->assertSame(
-            ['reach', 'reach', 'migrate', 'reach', 'migrate'],
+            ['reach', 'wait 3', 'reach', 'migrate', 'reach', 'migrate'],
             File::lines("{$folder}/commands")->filter()->values()->all(),
         );
     }

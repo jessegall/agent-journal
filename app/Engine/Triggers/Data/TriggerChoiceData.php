@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Triggers\Data;
 
-use App\Engine\Options\Option;
-use App\Engine\Options\None;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**

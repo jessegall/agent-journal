@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Artifacts\Commands\AskToPlay\AskToPlayCommand;
 use Domain\Artifacts\Dto\PlayAsk;
 use Domain\Artifacts\Models\Artifact;
@@ -24,11 +26,12 @@ trait PlaysArtifacts
      * The signed-in user and the id of a design with two screens.
      *
      * @param  string  $title
+     * @param  Option<Actor>  $user  the signed-in user, or none to sign in a new one
      * @return array{Actor, string}
      */
-    private function playableDesign(string $title = 'Payment screens'): array
+    private function playableDesign(string $title = 'Payment screens', Option $user = new None()): array
     {
-        $user = $this->actor();
+        $person = $user->getOrCall($this->actor(...));
         $agent = $this->agentActor();
         $id = $this->artifactOf($agent, $title)->id;
 
@@ -44,7 +47,7 @@ trait PlaysArtifacts
             ],
         ]);
 
-        return [$user, $id];
+        return [$person, $id];
     }
 
     /**

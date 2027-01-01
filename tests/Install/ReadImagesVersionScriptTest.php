@@ -71,6 +71,6 @@ final class ReadImagesVersionScriptTest extends EngineTestCase
 
     private function git(string ...$arguments): void
     {
-        (new Process(['git', ...$arguments], $this->repository))->mustRun();
+        new Process(['git', ...$arguments], $this->repository)->mustRun();
     }
 }

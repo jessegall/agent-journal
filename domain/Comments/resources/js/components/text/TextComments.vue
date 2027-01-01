@@ -188,10 +188,7 @@ function pressKey(event: KeyboardEvent): void {
 </script>
 
 <template>
-    <ChosenWordsOffer
-        :chosen="isOffered ? chosen : null"
-        :frame="text"
-    >
+    <ChosenWordsOffer :chosen="isOffered ? chosen : null" :frame="text">
         <ChosenWordsButton
             icon="speech"
             :label="translate('comments.frontend.panel.comment')"

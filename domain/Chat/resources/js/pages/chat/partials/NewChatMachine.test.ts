@@ -73,7 +73,10 @@ describe("NewChatMachine", () => {
         await page.get("[data-folder=atlas]").trigger("click");
 
         expect(writtenFor(page)).toMatchObject({
-            offline: { text: expect.stringContaining("Studio is offline"), command: "journal claude '/home/ada/atlas'" },
+            offline: {
+                text: expect.stringContaining("Studio is offline"),
+                command: "journal claude '/home/ada/atlas'",
+            },
         });
     });
 

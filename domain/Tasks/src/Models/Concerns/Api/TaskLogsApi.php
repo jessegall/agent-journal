@@ -20,6 +20,7 @@ trait TaskLogsApi
     /**
      * The log with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return TaskLog
      */
     public function getLog(string $id): TaskLog
@@ -41,6 +42,7 @@ trait TaskLogsApi
     /**
      * Whether the record has the log with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasLog(string $id): bool

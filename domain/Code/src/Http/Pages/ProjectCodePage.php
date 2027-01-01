@@ -60,6 +60,7 @@ final class ProjectCodePage extends CodePageLayout
             'address' => route('code.project', $project),
             'backLabel' => __('code.place.back_to_project'),
             'backHref' => route('projects.show', $project),
+            'quoteSource' => 'project='.$this->request->recordId(),
         ]);
     }
 }

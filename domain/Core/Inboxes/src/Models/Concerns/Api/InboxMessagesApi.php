@@ -21,6 +21,7 @@ trait InboxMessagesApi
     /**
      * The message with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return Message
      */
     public function getMessage(string $id): Message
@@ -42,6 +43,7 @@ trait InboxMessagesApi
     /**
      * Whether the record has the message with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasMessage(string $id): bool

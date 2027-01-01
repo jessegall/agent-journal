@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Sharing;
 
-use App\Engine\Sharing\PublicLinks;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Sharing\Models\SharedLinkLease;
+use App\Engine\Sharing\PublicLinks;
 use App\Engine\Sharing\SharedLinkLeaseKeeper;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;

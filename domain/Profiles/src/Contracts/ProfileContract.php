@@ -6,8 +6,8 @@ namespace Domain\Profiles\Contracts;
 
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\Option;
 use App\Engine\Drivers\Dto\AgentChoice;
+use App\Engine\Options\Option;
 use Domain\Profiles\Data\ProfileAccessData;
 
 /**

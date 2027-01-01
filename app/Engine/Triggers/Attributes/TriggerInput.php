@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Triggers\Attributes;
 
-use App\Engine\Options\Option;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Triggers\Contracts\TriggerChoices;
 use App\Engine\Triggers\Enums\TriggerInputType;
 use Attribute;

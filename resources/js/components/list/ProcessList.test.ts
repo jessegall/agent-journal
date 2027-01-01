@@ -72,7 +72,13 @@ describe("ProcessList", () => {
 
     it("counts the time of a process that runs and shows the time of one that ended", () => {
         const runningSince = new Date(Date.now() - 5 * MINUTE).toISOString();
-        const state = { words: "Running · :time", tone: "busy" as const, runningSince, elapsedMs: null, progress: null };
+        const state = {
+            words: "Running · :time",
+            tone: "busy" as const,
+            runningSince,
+            elapsedMs: null,
+            progress: null,
+        };
 
         const list = listOf({ items: [itemOf({ state }), itemOf({ id: "b" }), itemOf({ id: "c", ...ENDED })] });
         const values = list.findAll("[data-record-card-value]").map((value) => value.text());

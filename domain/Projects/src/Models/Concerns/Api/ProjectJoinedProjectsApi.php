@@ -29,6 +29,7 @@ trait ProjectJoinedProjectsApi
     /**
      * Whether the record has the joined project with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasJoinedProject(string $id): bool

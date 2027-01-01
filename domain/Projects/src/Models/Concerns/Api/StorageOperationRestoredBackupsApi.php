@@ -18,6 +18,7 @@ trait StorageOperationRestoredBackupsApi
     /**
      * The restored backup with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectBackup
      */
     public function getRestoredBackup(string $id): ProjectBackup
@@ -39,6 +40,7 @@ trait StorageOperationRestoredBackupsApi
     /**
      * Whether the record has the restored backup with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRestoredBackup(string $id): bool

@@ -1110,7 +1110,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type KeyDetails = {
-readonly endsOn: undefined | null,
+readonly endsOn: string | null,
 readonly scope: KeyScope | null,
 };
 export type KeyEnd = object;
@@ -1603,7 +1603,7 @@ readonly type: ImageType | null,
 readonly content: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly soughtAt: undefined | null,
+readonly soughtAt: string | null,
 };
 export type ServiceReadingData = {
 readonly source: IntegrationSource,

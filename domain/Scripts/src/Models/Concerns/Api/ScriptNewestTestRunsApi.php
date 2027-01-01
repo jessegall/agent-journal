@@ -18,6 +18,7 @@ trait ScriptNewestTestRunsApi
     /**
      * The newest test run with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ScriptTestRun
      */
     public function getNewestTestRun(string $id): ScriptTestRun
@@ -39,6 +40,7 @@ trait ScriptNewestTestRunsApi
     /**
      * Whether the record has the newest test run with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasNewestTestRun(string $id): bool

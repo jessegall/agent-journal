@@ -33,7 +33,8 @@ const others = computed(() => props.open.marks.filter((mark) => !mark.isListed))
 
 <template>
     <aside
-        class="w-68 flex-none overflow-y-auto border-l border-line px-5 py-4.5 text-body leading-[1.55] text-text-2 max-sm:hidden" scroll-region
+        class="w-68 flex-none overflow-y-auto border-l border-line px-5 py-4.5 text-body leading-[1.55] text-text-2 max-sm:hidden"
+        scroll-region
         :aria-label="open.rule.name"
         data-finding-aside
     >

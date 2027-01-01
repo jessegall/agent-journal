@@ -453,7 +453,7 @@ readonly invites: JournalInviteItemData[],
 export type StandingAddress = {
 readonly host: string,
 readonly isTunnel: boolean,
-readonly seenAt: undefined | null,
+readonly seenAt: string | null,
 };
 export type TunlerLogin = {
 readonly server: string,

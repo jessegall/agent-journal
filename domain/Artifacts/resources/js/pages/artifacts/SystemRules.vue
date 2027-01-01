@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import type { ArtifactHeadData, ArtifactLineData, SystemHeadData, SystemRulesData, SystemStandingData } from "@generated/types/artifacts";
+import type {
+    ArtifactHeadData,
+    ArtifactLineData,
+    SystemHeadData,
+    SystemRulesData,
+    SystemStandingData,
+} from "@generated/types/artifacts";
 import ArtifactHeader from "../../components/ArtifactHeader.vue";
 import SystemRules from "../../components/system/SystemRules.vue";
 import SystemShell from "../../components/system/SystemShell.vue";

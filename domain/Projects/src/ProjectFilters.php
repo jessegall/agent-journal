@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects;
 
-use App\Engine\Options\Option;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;

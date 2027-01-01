@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Mcp;
 
-use App\Engine\Records\RecordReference;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\CommentsOverviewExtension;
@@ -13,17 +13,17 @@ use Domain\Comments\Models\Comment;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
-use Tests\Support\EngineTestCase;
 use Tests\Support\CopiesRecords;
 use Tests\Support\CountsDatabaseQueries;
+use Tests\Support\EngineTestCase;
 use Tests\Support\SeedsBookmarks;
 
 #[TestSubject(CommentsOverviewExtension::class)]
 final class CommentsOverviewExtensionTest extends EngineTestCase
 {
-    use SeedsBookmarks;
     use CopiesRecords;
     use CountsDatabaseQueries;
+    use SeedsBookmarks;
 
     #[WritesRecords('more comments than a test has time to create')]
     public function test_a_large_overview_reads_only_the_comments_it_shows_and_their_parents(): void

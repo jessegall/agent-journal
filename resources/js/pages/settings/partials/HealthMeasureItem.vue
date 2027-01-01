@@ -74,10 +74,7 @@ const lineLabel = computed(() =>
         data-health-measure
         :data-state="measure.state"
     >
-        <span
-            class="relative grid items-center gap-x-2.5"
-            :class="nameColumns"
-        >
+        <span class="relative grid items-center gap-x-2.5" :class="nameColumns">
             <template v-if="measure.isLed">
                 <span
                     aria-hidden="true"

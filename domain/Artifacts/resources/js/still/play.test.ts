@@ -13,11 +13,13 @@ function isStopped(event: MouseEvent): boolean {
     return event.defaultPrevented;
 }
 
-const event = (type: string, keys: MouseEventInit = {}) => new MouseEvent(type, { bubbles: true, cancelable: true, ...keys });
+const event = (type: string, keys: MouseEventInit = {}) =>
+    new MouseEvent(type, { bubbles: true, cancelable: true, ...keys });
 
 describe("The playing screen", () => {
     beforeAll(() => {
-        document.body.innerHTML = '<template data-journal-screen="home"><a href="/else">Out</a><button data-screen="done">Pay</button></template>' +
+        document.body.innerHTML =
+            '<template data-journal-screen="home"><a href="/else">Out</a><button data-screen="done">Pay</button></template>' +
             '<template data-journal-screen="done">Paid</template>';
         Object.defineProperty(document, "currentScript", { configurable: true, value: { remove: () => {} } });
         new Function(source)();

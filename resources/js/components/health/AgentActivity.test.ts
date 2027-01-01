@@ -10,7 +10,12 @@ vi.mock("@shared/useViewerEvent", () => ({
 }));
 
 vi.mock("@inertiajs/vue3", () => ({
-    InfiniteScroll: defineComponent({ setup: (_props, { slots }) => () => h("div", slots.default?.()) }),
+    InfiniteScroll: defineComponent({
+        setup:
+            (_props, { slots }) =>
+            () =>
+                h("div", slots.default?.()),
+    }),
 }));
 
 const { default: AgentActivity } = await import("./AgentActivity.vue");
@@ -31,7 +36,11 @@ describe("the table of what agents do", () => {
     it("shows zero when measured and a dash when unknown", () => {
         const view = mount(AgentActivity, { props: { activity, subject: "health" } });
 
-        expect(cells(view)).toEqual([expect.stringMatching(/Ada\s*4/), expect.stringMatching(/Ben\s*0/), expect.stringMatching(/Cy\s*—/)]);
+        expect(cells(view)).toEqual([
+            expect.stringMatching(/Ada\s*4/),
+            expect.stringMatching(/Ben\s*0/),
+            expect.stringMatching(/Cy\s*—/),
+        ]);
     });
 
     it("changes only the rows of its own table that came in a broadcast", async () => {
@@ -41,7 +50,11 @@ describe("the table of what agents do", () => {
         shown({ subject: "health", rows: [{ key: "ben", name: "Ben", starts: 60 }] });
         await nextTick();
 
-        expect(cells(view)).toEqual([expect.stringMatching(/Ben\s*60/), expect.stringMatching(/Ada\s*4/), expect.stringMatching(/Cy/)]);
+        expect(cells(view)).toEqual([
+            expect.stringMatching(/Ben\s*60/),
+            expect.stringMatching(/Ada\s*4/),
+            expect.stringMatching(/Cy/),
+        ]);
     });
 
     it("says there is no activity yet", () => {

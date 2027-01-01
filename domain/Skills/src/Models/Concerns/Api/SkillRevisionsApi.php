@@ -19,6 +19,7 @@ trait SkillRevisionsApi
     /**
      * The revision with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return SkillRevision
      */
     public function getRevision(string $id): SkillRevision
@@ -40,6 +41,7 @@ trait SkillRevisionsApi
     /**
      * Whether the record has the revision with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRevision(string $id): bool

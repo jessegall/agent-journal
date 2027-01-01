@@ -93,7 +93,12 @@ function readAgain(onSuccess?: () => void): void {
                 <TickedList
                     :items="[
                         { name: section.linked.name, line: section.linked.line, icon: 'laptop' },
-                        { name: section.linked.chatName, line: section.linked.chatLine, icon: 'speech', isWaiting: true },
+                        {
+                            name: section.linked.chatName,
+                            line: section.linked.chatLine,
+                            icon: 'speech',
+                            isWaiting: true,
+                        },
                     ]"
                     data-linked-folder
                 />

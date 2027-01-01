@@ -91,6 +91,21 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps one unread message for the selected reader of each inbox.
+     *
+     * @param  array<string, string>  $readerIdsByInboxId
+     * @return self
+     */
+    public static function unreadByInboxReaders(array $readerIdsByInboxId): self
+    {
+        $inboxIds = array_keys($readerIdsByInboxId);
+
+        return self::inInbox($inboxIds)->where(
+            static fn (ModelQuery $query): ModelQuery => $query->unreadByInboxReaders($readerIdsByInboxId),
+        );
+    }
+
+    /**
      * Keeps the messages the actor has to see for itself: what answers one of its own, and what its writer called important.
      */
     public function meantFor(Actor $actor): self

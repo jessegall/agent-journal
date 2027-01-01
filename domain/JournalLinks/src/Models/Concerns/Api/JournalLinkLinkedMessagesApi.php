@@ -19,6 +19,7 @@ trait JournalLinkLinkedMessagesApi
     /**
      * The linked message with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return LinkedMessage
      */
     public function getLinkedMessage(string $id): LinkedMessage
@@ -40,6 +41,7 @@ trait JournalLinkLinkedMessagesApi
     /**
      * Whether the record has the linked message with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasLinkedMessage(string $id): bool

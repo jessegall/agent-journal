@@ -20,6 +20,7 @@ const props = defineProps<{
     path: string;
     answer?: CodeAnswerData;
     address: string;
+    quoteSource: string;
     focusLine: number | null;
     offers: TextWordsOfferData[];
     comments: CodeWordsData[];
@@ -75,6 +76,7 @@ const shown = computed(() => {
                     :name="name"
                     :text="file?.text ?? ''"
                     :address="address"
+                    :quote-source="quoteSource"
                     :focus-line="focusLine"
                     :offers="offers"
                     :comments="comments"

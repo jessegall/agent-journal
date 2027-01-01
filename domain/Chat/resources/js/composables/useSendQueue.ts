@@ -8,14 +8,7 @@ import { store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatMessageEntryData, ChatReplyData } from "@generated/types/chat";
 import { isMessage, isViewerMessage, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
-import {
-    forgetUnsent,
-    keepUnsent,
-    keepUnsentFiles,
-    unsentFiles,
-    type UnsentMessage,
-    unsentMessages,
-} from "../outbox";
+import { forgetUnsent, keepUnsent, keepUnsentFiles, unsentFiles, type UnsentMessage, unsentMessages } from "../outbox";
 import { keepPictures } from "../sentImages";
 import { useLostMessageReport } from "./useLostMessageReport";
 
@@ -77,7 +70,15 @@ const leftBehind = new Set<string>();
 const openQueues = new Map<string, (sent: SentMessage, reason: string | null) => void>();
 
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
-export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afterStop, onSend, seen = () => [] }: SendQueueOptions) {
+export function useSendQueue({
+    chatKey,
+    entries,
+    changeMessage,
+    editingKey,
+    afterStop,
+    onSend,
+    seen = () => [],
+}: SendQueueOptions) {
     const { nameOf } = useConversationHost();
     // Read with a refused message, so what the viewer has not seen yet is on the screen beside it.
     const sentOnly = [nameOf("newestEntries"), nameOf("composerTop")];

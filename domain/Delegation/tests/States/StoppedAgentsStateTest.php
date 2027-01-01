@@ -20,6 +20,7 @@ use App\Engine\States\StateTypeRegistry;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\Jobs\DoneAgentRetirement;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -39,10 +40,12 @@ final class StoppedAgentsStateTest extends EngineTestCase
     use CountsDatabaseQueries;
     use SeedsAssignments;
 
-    public function test_the_parent_reads_one_line_after_each_count_of_tool_uses(): void
+    public function test_the_parent_reads_each_reason_once_when_the_count_is_due(): void
     {
         Queue::fake();
+
         $settings = $this->app->make(Settings::class);
+
         $this->assertSame(200, $settings->numberOf(StoppedAgentsState::TOOL_USES_BEFORE_REMINDING));
 
         // Two hundred hook calls take longer than a test may, so the count is set low.
@@ -50,7 +53,10 @@ final class StoppedAgentsStateTest extends EngineTestCase
         $this->dispatch(new UpdateSettingCommand(StoppedAgentsState::TOOL_USES_BEFORE_REMINDING, 20));
 
         [$parent, $child, $inboxId, $briefId] = $this->dispatchedFamily();
+
         $this->report($child, $inboxId, $briefId);
+
+        $this->app->call([new DoneAgentRetirement(), 'handle']);
 
         $this->assertSame([], $this->linesOverToolUses($parent, 19));
 
@@ -58,70 +64,104 @@ final class StoppedAgentsStateTest extends EngineTestCase
 
         $this->assertCount(1, $first);
         $this->assertStringContainsString($child->name(), $first[0]);
-        $this->assertStringContainsString(__('agents.prompts.stopped_agent.done_without_report'), $first[0]);
+        $this->assertStringContainsString(__('agents.prompts.stopped_agent.unread'), $first[0]);
 
         $this->travel(1)->minutes();
 
         $this->assertCount(1, $this->linesOverToolUses($parent, 19));
-        $this->assertCount(2, $this->linesOverToolUses($parent, 1));
+        $this->assertSame($first, $this->linesOverToolUses($parent, 1));
     }
 
-    public function test_a_dismissed_a_kept_a_working_and_a_waiting_child_are_not_named(): void
+    public function test_only_the_kept_child_is_named(): void
     {
         Queue::fake();
+
         $this->actor();
+
         $this->dispatch(new UpdateSettingCommand(StoppedAgentsState::TOOL_USES_BEFORE_REMINDING, 3));
 
         [$parent, $kept, $inboxId, $briefId] = $this->dispatchedFamily();
+
         $this->report($kept, $inboxId, $briefId);
+
         $this->dispatch(new UpdateAgentCommand($kept->id, UpdateAgentData::new(isKept: true)));
 
         $working = $this->childOf($parent);
         $waiting = $this->childOf($parent);
         $event = new AgentWaitStarted($waiting->actorId(), 'process', 'Tests', new None());
+
         $this->dispatch(new ListenEventCommand($waiting->actorId(), $event));
 
         $dismissed = $this->childOf($parent);
+
         $this->dismissAfterReport($dismissed);
 
-        $this->assertSame([], $this->linesOverToolUses($parent, 7), "Named although {$working->name()} works.");
+        $this->app->call([new DoneAgentRetirement(), 'handle']);
+
+        $lines = $this->linesOverToolUses($parent, 7);
+
+        $this->assertCount(1, $lines);
+        $this->assertStringContainsString($kept->name(), $lines[0]);
+        $this->assertStringNotContainsString($working->name(), $lines[0]);
+        $this->assertStringNotContainsString($waiting->name(), $lines[0]);
+        $this->assertStringNotContainsString($dismissed->name(), $lines[0]);
     }
 
     public function test_one_line_names_ten_of_twelve_and_counts_the_rest(): void
     {
         Queue::fake();
+
         $this->actor();
+
         $this->dispatch(new UpdateSettingCommand(StoppedAgentsState::TOOL_USES_BEFORE_REMINDING, 3));
 
         [$parent, $child, $inboxId, $briefId] = $this->dispatchedFamily();
         $children = [$child];
+
         $this->report($child, $inboxId, $briefId);
 
         for ($more = 1; $more < 12; $more++) {
             $next = $this->childOf($parent);
+
             $this->finish($next);
+
             $children[] = $next;
         }
+
+        $this->app->call([new DoneAgentRetirement(), 'handle']);
+        $this->app->call([new DoneAgentRetirement(), 'handle']);
 
         $lines = $this->linesOverToolUses($parent, 3);
 
         $this->assertCount(1, $lines);
         $this->assertStringContainsString($children[9]->name(), $lines[0]);
         $this->assertStringNotContainsString($children[10]->name(), $lines[0]);
+
         $more = __('delegation.prompts.stopped_agents_more', ['names' => '', 'count' => 2]);
 
         $this->assertStringContainsString($more, $lines[0]);
+
+        $nextLines = $this->linesOverToolUses($parent, 3);
+
+        $this->assertCount(2, $nextLines);
+        $this->assertStringContainsString($children[10]->name(), $nextLines[1]);
+        $this->assertStringNotContainsString($children[9]->name(), $nextLines[1]);
     }
 
     public function test_a_child_with_a_question_is_named_as_waiting_for_an_answer(): void
     {
         Queue::fake();
+
         $this->actor();
+
         $this->dispatch(new UpdateSettingCommand(StoppedAgentsState::TOOL_USES_BEFORE_REMINDING, 1));
 
         [$parent, $child, $inboxId] = $this->dispatchedFamily();
         $data = CreateMessageData::new('Which branch?')->withAnswerRequested(true);
+
         $this->asActor($child, fn (): mixed => $this->dispatch(new CreateMessageCommand($inboxId, $data)));
+
+        $this->app->call([new DoneAgentRetirement(), 'handle']);
 
         $lines = $this->linesOverToolUses($parent, 1);
 
@@ -131,7 +171,9 @@ final class StoppedAgentsStateTest extends EngineTestCase
     public function test_nothing_is_read_before_the_count_is_due_and_nothing_at_all_when_it_is_off(): void
     {
         Queue::fake();
+
         [$parent, $child, $inboxId, $briefId] = $this->dispatchedFamily();
+
         $this->report($child, $inboxId, $briefId);
 
         $reads = $this->queriesOn('agent_assignments', fn (): array => $this->linesOverToolUses($parent, 20));
@@ -146,7 +188,9 @@ final class StoppedAgentsStateTest extends EngineTestCase
     public function test_it_leaves_once_no_child_is_left_and_comes_back_with_new_work(): void
     {
         Queue::fake();
+
         $this->actor();
+
         $this->dispatch(new UpdateSettingCommand(StoppedAgentsState::TOOL_USES_BEFORE_REMINDING, 1));
 
         [$parent, $child] = $this->dispatchedFamily();
@@ -172,6 +216,7 @@ final class StoppedAgentsStateTest extends EngineTestCase
     private function dispatchedFamily(): array
     {
         $family = $this->assignedFamily();
+
         $this->finishDispatch($family[0]);
 
         return $family;
@@ -230,6 +275,8 @@ final class StoppedAgentsStateTest extends EngineTestCase
     /**
      * The lines about stopped child agents the agent holds once it used so many more tools, the oldest first.
      *
+     * @param  Actor  $agent
+     * @param  int  $uses
      * @return list<string>
      */
     private function linesOverToolUses(Actor $agent, int $uses): array

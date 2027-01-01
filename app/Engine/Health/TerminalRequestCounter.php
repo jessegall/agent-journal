@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Health;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Counts the requests of the terminals, per minute and terminal, as their quick empty answers are in no log. It costs a

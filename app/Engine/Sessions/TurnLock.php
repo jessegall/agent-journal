@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Domains\ConnectionLock;
-use Illuminate\Database\ConnectionInterface;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\ConnectionInterface;
 
 /**
  * Lets an agent run one turn at a time, on whichever worker. The database keeps the lock for the worker's connection,

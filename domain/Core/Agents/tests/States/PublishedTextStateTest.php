@@ -103,7 +103,8 @@ final class PublishedTextStateTest extends EngineTestCase
      */
     private static function publishedTexts(): PublishedTextReader
     {
-        return new class () implements PublishedTextReader {
+        return new class implements PublishedTextReader
+        {
             public int $pinnedReads = 0;
 
             private string $text = 'Test before you commit.';

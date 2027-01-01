@@ -411,7 +411,7 @@ final class Comment extends RootModel implements
      */
     public function messageAddress(): Option
     {
-        return $this->message_id->map(fn (string $messageId): string => route('chats.show', [
+        return $this->message_id->map(fn (string $messageId): string => route('chats.messages.show', [
             'inbox' => RecordReference::fromText($this->record)->id,
             'message' => $messageId,
         ]));

@@ -27,4 +27,9 @@ TestStorage::pruneWhenDue(dirname(__DIR__));
 LeftPrograms::mark();
 
 // The first test of a run would otherwise pay for the start of the program within its time limit.
-fprintf(STDERR, "Started the program in %.2f s, before the first test.\n", ProgramWarmUp::run(dirname(__DIR__)));
+$seconds = ProgramWarmUp::run(dirname(__DIR__));
+
+// PHPUnit treats stderr from an isolated child as a test error.
+if (! function_exists('__phpunit_run_isolated_test')) {
+    fprintf(STDERR, "Started the program in %.2f s, before the first test.\n", $seconds);
+}

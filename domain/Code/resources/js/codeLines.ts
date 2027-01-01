@@ -16,20 +16,11 @@ export function linesOf(path: string, text: string, firstLine: number, lastLine:
     return { path, firstLine, lastLine: last, code };
 }
 
-/** The words about the address of an editor that say which files it shows. */
-function filesOf(address: string): string {
-    const { pathname, searchParams } = new URL(address, window.location.origin);
-    const [, type, id] = pathname.split("/");
-    const folder = searchParams.get("folder") === "project" ? " folder=project" : "";
-
-    return `${type === "chats" ? "chat" : "project"}=${id}${folder}`;
-}
-
 /**
  * The lines as they stand in a message: a line in plain words that names them, with the lines quoted under it. What
  * opens the quote says which editor holds them, so a chat can link there.
  */
-export function quotedLines(address: string, lines: ChosenLines, isComment = false): string {
+export function quotedLines(source: string, lines: ChosenLines, isComment = false): string {
     const { path, firstLine, lastLine, code } = lines;
     const isOne = firstLine === lastLine;
     const plain = isOne ? "code.frontend.lead.one" : "code.frontend.lead.range";
@@ -41,7 +32,7 @@ export function quotedLines(address: string, lines: ChosenLines, isComment = fal
     const language = path.includes(".") && LANGUAGE.test(extension) ? extension : "text";
     const runs = code.match(/`{3,}/g) ?? [];
     const fence = "`".repeat(Math.max(2, ...runs.map((run) => run.length)) + 1);
-    const opening = `${fence}${language} lines=${numbers} ${filesOf(address)} file=${encodeURI(path)}`;
+    const opening = `${fence}${language} lines=${numbers} ${source} file=${encodeURI(path)}`;
 
     return `${lead}\n\n${opening}\n${code}\n${fence}`;
 }

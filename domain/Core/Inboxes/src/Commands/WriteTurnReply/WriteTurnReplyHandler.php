@@ -140,4 +140,5 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     private static function isBlank(string $body, array $files): bool
     {
         return $files === [] && Option::fromValue(trim($body))->isEmpty();
-    }}
+    }
+}

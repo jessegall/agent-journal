@@ -26,21 +26,22 @@ import NewChatRepository from "./partials/NewChatRepository.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<
-    Pick<
-        ChatNewPage,
-        | "layout"
-        | "panel"
-        | "form"
-        | "accountOptions"
-        | "machineAccountOptions"
-        | "choiceOptions"
-        | "projectOptions"
-        | "startSection"
-        | "machineOptions"
-        | "folderOptions"
-    >
->();
+const props =
+    defineProps<
+        Pick<
+            ChatNewPage,
+            | "layout"
+            | "panel"
+            | "form"
+            | "accountOptions"
+            | "machineAccountOptions"
+            | "choiceOptions"
+            | "projectOptions"
+            | "startSection"
+            | "machineOptions"
+            | "folderOptions"
+        >
+    >();
 
 defineOptions({
     inheritAttrs: false,
@@ -146,7 +147,8 @@ function addAccount(): void {
 <template>
     <ChatPageLayout :layout="layout" :panel="panel">
         <div
-            class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3 overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end" scroll-region
+            class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3 overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end"
+            scroll-region
             data-new-chat-page
         >
             <template v-if="where === 'asked'">

@@ -21,7 +21,13 @@ export function useFittingTabs(
     const widths = new Map<string, number>();
     const observer = new ResizeObserver(measureBand);
 
-    watch(() => tabs().map(({ key, isKept, rank }) => `${key}:${isKept}:${rank}`).join(), fit);
+    watch(
+        () =>
+            tabs()
+                .map(({ key, isKept, rank }) => `${key}:${isKept}:${rank}`)
+                .join(),
+        fit,
+    );
     watch(bandWidth, fit);
 
     onMounted(() => {

@@ -22,7 +22,7 @@ trait GuardsAgentMessages
     /**
      * Asks the guard from now on, or nobody when none is given.
      */
-    protected function guardMessagesWith(?AgentMessageGuard $guard = null): AgentMessageGate
+    protected function guardMessagesWith(AgentMessageGuard|null $guard = null): AgentMessageGate
     {
         $journal = $this->createStub(Journal::class);
         $classes = [];

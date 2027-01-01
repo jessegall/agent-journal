@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Jobs;
 
-use Domain\Core\Agents\Contracts\Notices;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Records\RecordReference;
+use Domain\Core\Agents\Contracts\Notices;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Support\OutcomeWriter;
 

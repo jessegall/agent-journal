@@ -26,8 +26,8 @@ use Tests\Support\TimeLimits\TimeLimit;
 final class ActionReloadTest extends PageTestCase
 {
     use DocksTasks;
-    use PressesPageActions;
     use MakesPageRecords;
+    use PressesPageActions;
     use ShipsChangedRecords;
 
     /**

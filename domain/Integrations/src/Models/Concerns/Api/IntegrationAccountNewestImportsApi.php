@@ -18,6 +18,7 @@ trait IntegrationAccountNewestImportsApi
     /**
      * The newest import with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return RepositoryImport
      */
     public function getNewestImport(string $id): RepositoryImport
@@ -39,6 +40,7 @@ trait IntegrationAccountNewestImportsApi
     /**
      * Whether the record has the newest import with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasNewestImport(string $id): bool

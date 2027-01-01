@@ -95,7 +95,7 @@ final readonly class CheckoutSnapshot
      */
     public function withConfig(string $config): self
     {
-        return clone($this, ['config' => new Some($config)]);
+        return clone ($this, ['config' => new Some($config)]);
     }
 
     /**

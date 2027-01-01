@@ -8,8 +8,8 @@ use App\Drivers\Contracts\TerminalProcessReports;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Data\MachineCapacityData;
-use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Segments\ShellSegmentCache;
@@ -216,7 +216,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
 
-        $this->assertSame(CheckWaitReason::Files,$this->storedRun($run->id)->waits_for->get());
+        $this->assertSame(CheckWaitReason::Files, $this->storedRun($run->id)->waits_for->get());
         $this->assertCount(1, $this->takenStarts());
 
     }
@@ -229,7 +229,7 @@ final class TerminalFolderShellTest extends EngineTestCase
 
         $run = $this->startRun();
 
-        $this->assertSame(CheckWaitReason::Machine,$run->waits_for->get());
+        $this->assertSame(CheckWaitReason::Machine, $run->waits_for->get());
     }
 
     public function test_no_second_copy_starts_beside_a_running_one_and_one_that_hangs_is_stopped_first(): void

@@ -82,11 +82,11 @@ final readonly class RawSqlScan extends CodeValidator
         $nodes = NodeIndex::findOfTypes(
             $file->statements,
             [
-                Node\Scalar\String_::class,
-                Node\Scalar\InterpolatedString::class,
-                Node\Expr\MethodCall::class,
-                Node\Expr\NullsafeMethodCall::class,
-                Node\Expr\StaticCall::class,
+                Scalar\String_::class,
+                Scalar\InterpolatedString::class,
+                Expr\MethodCall::class,
+                Expr\NullsafeMethodCall::class,
+                Expr\StaticCall::class,
             ],
             self::isRawSql(...),
         );

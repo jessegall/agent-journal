@@ -13,6 +13,7 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Closure;
+use Domain\Core\Agents\Dto\GoalCandidate;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentHoldupReader;
 use Domain\Core\Agents\Support\BusyAgentReader;
@@ -52,14 +53,27 @@ final readonly class FreeAgentActorIds implements ResultFormat
          */
         $agents = $filters->recordsOf($query);
 
-        $agents = $agents->toBase()->reject(static fn (Agent $agent): bool => $agent->isNative());
-        $online = $this->presence->onlineAmong($agents->pluck('actor_id')->values()->all());
+        $candidates = $agents->map(static fn (Agent $agent): GoalCandidate => $agent->goalCandidate());
+
+        return $this->among($candidates);
+    }
+
+    /**
+     * The actors among the selected agents that are free to take work, oldest idle first.
+     *
+     * @param  Collection<covariant array-key, GoalCandidate>  $candidates
+     * @return list<string>
+     */
+    public function among(Collection $candidates): array
+    {
+        $candidates = $candidates->reject(static fn (GoalCandidate $candidate): bool => $candidate->isNative);
+        $online = $this->presence->onlineAmong($candidates->pluck('actorId')->values()->all());
 
         if ($online === []) {
             return [];
         }
 
-        $agents = $agents->whereIn('actor_id', $online)->keyBy('actor_id');
+        $agents = $candidates->whereIn('actorId', $online)->keyBy('actorId');
         $newestRuns = $this->runs->findMany(DriverRunFilters::newestOfActors($online));
         $idleSince = $this->restingSince($online, $newestRuns);
         $ids = array_values(array_diff(array_keys($idleSince), $this->holdups->waitingAmong(array_keys($idleSince))));
@@ -109,17 +123,17 @@ final readonly class FreeAgentActorIds implements ResultFormat
     /**
      * Those of the actors whose account has no usage left.
      *
-     * @param  Collection<string, Agent>  $agents  by their actors
+     * @param  Collection<string, GoalCandidate>  $agents  by their actors
      * @param  list<string>  $actorIds
      * @return list<string>
      */
     private function usedUpAmong(Collection $agents, array $actorIds): array
     {
-        $accountIds = $agents->only($actorIds)->pluck('account_id')->filter()->unique()->values()->all();
+        $accountIds = $agents->only($actorIds)->pluck('accountId')->filter()->unique()->values()->all();
         $usedUp = $this->holdups->usedUpAccountsAmong($accountIds);
 
         return $agents->only($actorIds)
-            ->filter(static fn (Agent $agent): bool => in_array($agent->account_id, $usedUp, true))
+            ->filter(static fn (GoalCandidate $agent): bool => in_array($agent->accountId, $usedUp, true))
             ->keys()
             ->values()
             ->all();

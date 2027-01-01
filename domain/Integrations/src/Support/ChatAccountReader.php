@@ -426,6 +426,7 @@ final readonly class ChatAccountReader
         return $lines->isNotEmpty()
             || self::leastOf(array_column($accesses, $account->id), $account)->is(ChatAccountAccess::All);
     }
+
     /**
      * What the chat opens to the accounts, read once for all of them.
      *
@@ -461,6 +462,25 @@ final readonly class ChatAccountReader
     public function leastIn(array $chatIds, IntegrationAccount $account): ChatAccountAccess
     {
         return self::leastOf(array_map($this->accessIn(?, $account), $chatIds), $account);
+    }
+
+    /**
+     * The least access across the chats for each account, indexed by account id.
+     *
+     * @param  list<string>  $chatIds
+     * @param  Collection<int, IntegrationAccount>  $accounts
+     * @return array<string, ChatAccountAccess>
+     */
+    public function leastAmong(array $chatIds, Collection $accounts): array
+    {
+        $accesses = array_map($this->accessesIn(?, $accounts), $chatIds);
+        $least = [];
+
+        foreach ($accounts as $account) {
+            $least[$account->id] = self::leastOf(array_column($accesses, $account->id), $account);
+        }
+
+        return $least;
     }
 
     /**

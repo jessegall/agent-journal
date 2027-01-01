@@ -19,6 +19,7 @@ trait BookPageReadingsApi
     /**
      * The reading with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return BookPageReading
      */
     public function getReading(string $id): BookPageReading
@@ -40,6 +41,7 @@ trait BookPageReadingsApi
     /**
      * Whether the record has the reading with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasReading(string $id): bool

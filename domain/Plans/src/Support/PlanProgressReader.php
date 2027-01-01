@@ -50,16 +50,37 @@ final readonly class PlanProgressReader
      */
     private static function loadTasksOf(Collection $plans): void
     {
-        $places = PhaseTask::queryUnder(Plan::query())
-            ->havingOneOf('plan_id', array_values($plans->modelKeys()))
+        $planIds = array_values($plans->modelKeys());
+
+        $query = PhaseTask::queryUnder(Plan::query())
+            ->havingOneOf('plan_id', $planIds)
             ->withAggregate('phase', 'position')
-            ->lazyById(QueryLimit::RECORD_LIMIT)
-            ->collect()
-            ->sortBy([['phase_position', 'asc'], ['position', 'asc']])
-            ->groupBy('plan_id');
+            ->orderBy('plan_id')
+            ->orderBy('task_id')
+            ->limit(QueryLimit::RECORD_LIMIT);
+
+        $places = array_fill_keys($planIds, []);
+        $part = $query->get();
+
+        while ($part->isNotEmpty()) {
+            foreach ($part as $place) {
+                $places[$place->plan_id][] = $place;
+            }
+
+            if ($part->count() < QueryLimit::RECORD_LIMIT) {
+                break;
+            }
+
+            $last = $part[QueryLimit::RECORD_LIMIT - 1];
+            $part = $query->clone()->whereRowValues(['plan_id', 'task_id'], '>', [$last->plan_id, $last->task_id])->get();
+        }
+
+        $order = [['phase_position', 'asc'], ['position', 'asc'], ['id', 'asc']];
 
         foreach ($plans as $plan) {
-            $plan->setRelation('phaseTasks', new Collection($places->get($plan->id, [])));
+            $ordered = new Collection($places[$plan->id])->sortBy($order);
+
+            $plan->setRelation('phaseTasks', $ordered->values());
         }
     }
 

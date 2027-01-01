@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Routes;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Chat\ChatDomain;
 use App\Http\Data\DialogReferenceData;
+use Domain\Chat\ChatDomain;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Http\Controllers\CreateNewProjectController;
 use Domain\Projects\Http\Dialogs\NewProjectDialog;

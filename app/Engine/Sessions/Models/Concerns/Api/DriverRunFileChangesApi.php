@@ -19,6 +19,7 @@ trait DriverRunFileChangesApi
     /**
      * The file change with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverRunFileChange
      */
     public function getFileChange(string $id): DriverRunFileChange
@@ -40,6 +41,7 @@ trait DriverRunFileChangesApi
     /**
      * Whether the record has the file change with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasFileChange(string $id): bool

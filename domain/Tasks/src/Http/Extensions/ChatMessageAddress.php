@@ -22,7 +22,7 @@ final readonly class ChatMessageAddress implements MessageAddress
     #[Override]
     public function addressOf(MessageHeader $message): string
     {
-        return route('chats.show', [
+        return route('chats.messages.show', [
             'inbox' => $message->inboxId,
             'message' => $message->id,
         ]);

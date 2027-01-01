@@ -14,8 +14,8 @@ use Domain\Terminals\Tests\Concerns\OffersMachines;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 

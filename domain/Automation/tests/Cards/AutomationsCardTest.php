@@ -496,7 +496,7 @@ final class AutomationsCardTest extends EngineTestCase
         $history = $this->getJson(route('automations.history', $shown['id']))->assertSuccessful();
 
         $history->assertJsonCount(1, 'runs')->assertJsonPath('runs.0.hasFailed', false);
-        $this->assertStringContainsString('message=', $history->json('runs.0.href'));
+        $this->assertStringContainsString("/chats/{$chat->id}/messages/", $history->json('runs.0.href'));
         $this->assertSame(0, $this->badgeIn($chat->id, AutomationsCard::class)['count']);
     }
 

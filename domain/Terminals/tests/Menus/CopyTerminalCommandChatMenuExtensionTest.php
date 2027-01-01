@@ -42,7 +42,7 @@ final class CopyTerminalCommandChatMenuExtensionTest extends EngineTestCase
     /**
      * The item that copies the command in the menu of the chat; null without one.
      */
-    private function copyItemOf(string $inboxId): ?MenuItemData
+    private function copyItemOf(string $inboxId): MenuItemData|null
     {
         $request = new MenuRequest(ChatMenu::KEY, $inboxId, $this->current()->actor());
         $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();

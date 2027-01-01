@@ -18,8 +18,8 @@ use Tests\Support\EngineTestCase;
 #[RequiresOptionalDomain(ArtifactsDomain::class)]
 final class ShownArtifactSourceTest extends EngineTestCase
 {
-    use SeedsAccounts;
     use PublishesArtifacts;
+    use SeedsAccounts;
 
     public function test_an_artifact_is_shown_only_to_who_may_read_it(): void
     {

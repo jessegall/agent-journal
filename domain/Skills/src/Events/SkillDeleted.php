@@ -12,7 +12,7 @@ use Override;
 /**
  * A skill was deleted.
  */
-final readonly class SkillDeleted implements SkillEvent, RecordDeletedEvent
+final readonly class SkillDeleted implements RecordDeletedEvent, SkillEvent
 {
     /**
      * @param  string  $skillId

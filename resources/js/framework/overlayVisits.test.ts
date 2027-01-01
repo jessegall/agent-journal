@@ -57,6 +57,9 @@ describe("A visit of a page that opens over the open page", () => {
         expect(inside.mock.calls[0][0].options).toEqual({ replace: true });
 
         expect(visit("/chats/1")).not.toHaveBeenCalled();
-        expect(said).toHaveBeenCalledWith({ overlay: "go", href: "/chats/1", isOwnPage: false }, window.location.origin);
+        expect(said).toHaveBeenCalledWith(
+            { overlay: "go", href: "/chats/1", isOwnPage: false },
+            window.location.origin,
+        );
     });
 });

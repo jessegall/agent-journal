@@ -19,6 +19,7 @@ final readonly class AgentDeleted implements AgentChangeEvent, AgentDeletionEven
      * @param  list<string>  $childActorIds  the actors of the agents it started
      * @param  Option<string>  $parentActorId  the actor of the agent that started it; none for one no other started
      * @param  Option<string>  $originSubject  what it was started in, such as a chat; none for one no other started
+     * @param  Option<string>  $deletedChatId  the chat that caused the deletion, when there was one
      */
     public function __construct(
         public string $agentId,
@@ -27,5 +28,6 @@ final readonly class AgentDeleted implements AgentChangeEvent, AgentDeletionEven
         public array $childActorIds,
         public Option $parentActorId = new None(),
         public Option $originSubject = new None(),
+        public Option $deletedChatId = new None(),
     ) {}
 }

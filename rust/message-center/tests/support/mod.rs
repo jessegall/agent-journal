@@ -3,12 +3,12 @@
 // Each test file uses its own part of these helpers.
 #![allow(dead_code)]
 
+use serde_json::{Value, json};
 use std::io::{self, BufRead, Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStderr, Command, Stdio};
 use std::thread::JoinHandle;
-use serde_json::{Value, json};
 
 pub type Outcome<T = ()> = Result<T, Box<dyn std::error::Error>>;
 
@@ -97,12 +97,19 @@ impl Service {
     }
 
     /// Follows a new driver and writes these lines to it on a thread of its own.
-    pub fn follow(&self, id: &str, lines: Vec<String>, closes: bool) -> Outcome<JoinHandle<io::Result<Option<UnixStream>>>> {
+    pub fn follow(
+        &self,
+        id: &str,
+        lines: Vec<String>,
+        closes: bool,
+    ) -> Outcome<JoinHandle<io::Result<Option<UnixStream>>>> {
         let listener = UnixListener::bind(self.folder.join("drivers").join(id))?;
         assert_eq!(self.call(json!({"action":"follow","id":id}))?, "ok\n");
         let (mut driver, _) = listener.accept()?;
         Ok(std::thread::spawn(move || {
-            for line in lines { driver.write_all(line.as_bytes())?; }
+            for line in lines {
+                driver.write_all(line.as_bytes())?;
+            }
             Ok((!closes).then_some(driver))
         }))
     }
@@ -118,8 +125,12 @@ impl Service {
             let mut socket = self.request(&json!({"action":"subscribe","id":id}))?;
             let mut answer = [0; 3];
             socket.read_exact(&mut answer)?;
-            if &answer == b"ok\n" { return Ok(Receiver { socket, position: 0, bytes: Vec::new() }); }
-            if &answer != b"ref" { return Err("subscription cut off".into()); }
+            if &answer == b"ok\n" {
+                return Ok(Receiver { socket, position: 0, bytes: Vec::new() });
+            }
+            if &answer != b"ref" {
+                return Err("subscription cut off".into());
+            }
             std::thread::yield_now();
         }
     }
@@ -184,8 +195,12 @@ impl Receiver {
         let kind = head[12];
         let mut bytes = vec![0; length - 9];
         self.socket.read_exact(&mut bytes)?;
-        if kind == 4 { return Ok(Frame::AtRisk); }
-        if kind > 1 { return Ok(Frame::Ended(kind)); }
+        if kind == 4 {
+            return Ok(Frame::AtRisk);
+        }
+        if kind > 1 {
+            return Ok(Frame::Ended(kind));
+        }
         assert_eq!(position, self.position + bytes.len() as u64, "a gap or a repeat");
         self.position = position;
         self.bytes.extend_from_slice(&bytes);
@@ -209,7 +224,8 @@ pub fn answer(name: &str, total: usize) -> Vec<String> {
     let recorded = [
         include_str!("../../../../tests/Recordings/Drivers/claude-stream-json.jsonl"),
         include_str!("../../../../tests/Recordings/Drivers/codex-app-server.jsonl"),
-    ].concat();
+    ]
+    .concat();
     let text: String = recorded.chars().take(8 * 1024).collect();
     let mut lines = Vec::new();
     let mut length = 0;

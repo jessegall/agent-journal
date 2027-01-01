@@ -14,6 +14,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
 use App\Http\Types\HiddenAwareDataTransformer;
 use App\Http\Types\OwnerModuleWriter;
+use Carbon\CarbonInterface;
 use Override;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\LaravelDataTypeScriptTransformerExtension;
 use Spatie\LaravelTypeScriptTransformer\LaravelData\Transformers\DataClassTransformer;
@@ -25,6 +26,7 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNode;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptNull;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptRaw;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptReference;
+use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptString;
 use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptUnion;
 use Spatie\TypeScriptTransformer\TypeScriptTransformerConfigFactory;
 use Spatie\TypeScriptTransformer\Visitor\VisitorOperation;
@@ -111,30 +113,25 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     }
 
     /**
-     * A value's type with an extension's icon in a union written as its name, as the replaced node is not visited again.
+     * The sent types of values whose normal replacement is skipped when the generic is replaced.
      */
     private static function sentTypeOf(TypeScriptNode $type): TypeScriptNode
     {
-        if (! $type instanceof TypeScriptUnion) {
+        if ($type instanceof TypeScriptUnion) {
+            return new TypeScriptUnion(array_map(self::sentTypeOf(...), $type->types));
+        }
+
+        $reference = $type instanceof TypeScriptReference ? $type->reference : null;
+
+        if (! $reference instanceof ClassStringReference) {
             return $type;
         }
 
-        return new TypeScriptUnion(array_map(self::iconNameTypeOf(...), $type->types));
-    }
-
-    /**
-     * The name of an extension's icon for a reference to it; any other type as it is.
-     */
-    private static function iconNameTypeOf(TypeScriptNode $type): TypeScriptNode
-    {
-        $reference = $type instanceof TypeScriptReference ? $type->reference : null;
-        $isIcon = $reference instanceof ClassStringReference && $reference->classString === ExtensionIcon::class;
-
-        if ($isIcon) {
-            return self::iconName();
-        }
-
-        return $type;
+        return match (true) {
+            $reference->classString === ExtensionIcon::class => self::iconName(),
+            is_a($reference->classString, CarbonInterface::class, true) => new TypeScriptString(),
+            default => $type,
+        };
     }
 
     /**

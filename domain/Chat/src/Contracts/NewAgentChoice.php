@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
+use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\NewAgentChoiceData;
-use App\Engine\Drivers\Dto\AgentChoice;
 
 /**
  * A choice another domain adds to the start of a chat, about what its new agent works by or starts on.

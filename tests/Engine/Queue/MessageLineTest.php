@@ -21,9 +21,9 @@ use App\Engine\Sharing\Jobs\SweepSharedCopies;
 use App\Engine\Sharing\Jobs\SweepSharedLinks;
 use ArrayObject;
 use Domain\Artifacts\Jobs\EraseLinkSecret;
+use Domain\Artifacts\Jobs\RemoveKeptArtifactFiles;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
 use Domain\Artifacts\Jobs\ResumeInteractionSearches;
-use Domain\Artifacts\Jobs\RemoveKeptArtifactFiles;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
 use Domain\Artifacts\Jobs\SweepArtifactFolders;
 use Domain\Artifacts\Jobs\SweepArtifactLinks;
@@ -45,9 +45,9 @@ use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Jobs\FindServiceIcons;
 use Domain\Integrations\Jobs\UpdateUseRequester;
 use Domain\JournalLinks\Jobs\CheckPublicAddress;
+use Domain\JournalLinks\Jobs\DropUnclaimedLinkFile;
 use Domain\JournalLinks\Jobs\EndTunnelSignIn;
 use Domain\JournalLinks\Jobs\EraseLinkKey;
-use Domain\JournalLinks\Jobs\DropUnclaimedLinkFile;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
 use Domain\JournalLinks\Jobs\SweepLinkFiles;
 use Domain\Plugins\Jobs\DeleteCheckMemory;
@@ -227,7 +227,7 @@ final class MessageLineTest extends EngineTestCase
         $fake = Queue::fake();
         $factory = $this->mock(Factory::class);
 
-        $factory->shouldReceive('connection')->andReturnUsing(static function (?string $name) use ($asked, $fake) {
+        $factory->shouldReceive('connection')->andReturnUsing(static function (string|null $name) use ($asked, $fake) {
             $asked->append($name);
 
             return $fake;

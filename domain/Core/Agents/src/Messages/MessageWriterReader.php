@@ -60,6 +60,7 @@ final readonly class MessageWriterReader
 
     /**
      * The agents among the writers whose actor IDs belong to neither a user nor the journal.
+     *
      * @param  list<string>  $actorIds
      * @return list<string>
      */

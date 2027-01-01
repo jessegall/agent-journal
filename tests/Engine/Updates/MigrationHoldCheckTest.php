@@ -13,7 +13,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-/** Covers the migration hold decision made by the development updater. */
+/**
+ * Covers the migration hold decision made by the development updater.
+ */
 #[CoversClass(MigrationHoldCheck::class)]
 #[TestSubject(MigrationHoldCheck::class)]
 final class MigrationHoldCheckTest extends EngineTestCase

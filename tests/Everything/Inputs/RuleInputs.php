@@ -118,7 +118,7 @@ final readonly class RuleInputs
 
             // What another value asks for may be left out beside this one.
             $isAsked = array_any($rules[$field], static fn (mixed $rule): bool => $rule instanceof RequiredIf);
-            $mustBeRefused = ! $isInList && ! $mayBeEmpty && ! $isAsked;
+            $mustBeRefused = ! $isInList && ! $mayBeEmpty && ! $isAsked && ! self::excluded($rules[$field], $smallest);
 
             $wrong[] = new CallInput("without {$field}", Arr::except($smallest, $place), false, $mustBeRefused);
         }
@@ -126,12 +126,14 @@ final readonly class RuleInputs
         $ids = array_filter($smallest, $this->isId(...), ARRAY_FILTER_USE_BOTH);
 
         foreach (array_filter($ids, static fn (string $field): bool => ! self::holdsText($rules[$field] ?? []), ARRAY_FILTER_USE_KEY) as $field => $id) {
-            $another = $this->maker->idOfAnotherType($id);
+            $type = $field === 'id' && is_string($smallest['type'] ?? null) ? $smallest['type'] : $field;
+            $another = $this->maker->idOfAnotherType($id, $type);
+            $mustBeRefused = ! self::excluded($rules[$field] ?? [], $smallest);
 
             $wrong[] = new CallInput("{$field} an id of another type", [
                 ...$smallest,
                 $field => $another,
-            ], false, true);
+            ], false, $mustBeRefused);
         }
 
         foreach ($rules as $field => $ofField) {
@@ -145,7 +147,7 @@ final readonly class RuleInputs
                 "{$field} of a wrong type",
                 self::with($filled, $field, $isList ? 'words' : ['a' => ['b']]),
                 false,
-                true,
+                ! self::excluded($ofField, $filled),
             );
 
             if (! $isList) {
@@ -164,6 +166,31 @@ final readonly class RuleInputs
         }
 
         return $wrong;
+    }
+
+    /**
+     * Whether the form excludes this field for the other values in the call.
+     *
+     * @param  list<mixed>  $rules
+     * @param  array<string, mixed>  $values
+     */
+    private static function excluded(array $rules, array $values): bool
+    {
+        foreach ($rules as $rule) {
+            if (! is_string($rule) || ! Str::startsWith($rule, ['exclude_if:', 'exclude_unless:'])) {
+                continue;
+            }
+
+            $parts = explode(',', Str::after($rule, ':'));
+            $field = array_shift($parts);
+            $matches = in_array($values[$field] ?? null, $parts, true);
+
+            if ($matches === str_starts_with($rule, 'exclude_if:')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

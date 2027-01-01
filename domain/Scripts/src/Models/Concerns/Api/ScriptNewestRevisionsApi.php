@@ -18,6 +18,7 @@ trait ScriptNewestRevisionsApi
     /**
      * The newest revision with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ScriptRevision
      */
     public function getNewestRevision(string $id): ScriptRevision
@@ -39,6 +40,7 @@ trait ScriptNewestRevisionsApi
     /**
      * Whether the record has the newest revision with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasNewestRevision(string $id): bool

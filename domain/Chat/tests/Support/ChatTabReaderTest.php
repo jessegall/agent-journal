@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
-use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;

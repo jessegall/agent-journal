@@ -18,8 +18,8 @@ use Tests\Support\Attributes\WritesRecords;
 #[WalkerTest]
 final class SignInPageSwitchTest extends PageSwitchTestCase
 {
-    use PressesPageActions;
     use OpensSecondRecords;
+    use PressesPageActions;
 
     #[Override]
     protected static function opens(string $address): bool

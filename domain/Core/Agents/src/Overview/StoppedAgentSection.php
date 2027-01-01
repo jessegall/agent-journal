@@ -10,6 +10,7 @@ use App\Engine\Overview\ShortList;
 use Domain\Core\Agents\Dto\StoppedAgent;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\StoppedAgentReader;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Override;
 
 /**
@@ -17,7 +18,7 @@ use Override;
  */
 final readonly class StoppedAgentSection implements OverviewSection
 {
-    public function __construct(private StoppedAgentReader $stopped) {}
+    public function __construct(private StoppedAgentReader $stopped, private WalkedAgentReader $agents) {}
 
     /**
      * {@inheritDoc}
@@ -43,7 +44,7 @@ final readonly class StoppedAgentSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        return Agent::query()->forActor($actor)->option()
+        return $this->agents->agentOf($actor->actorId())
             ->map($this->linesOf(...))
             ->getOrElse([]);
     }
@@ -72,7 +73,7 @@ final readonly class StoppedAgentSection implements OverviewSection
             'id' => $child->agentId,
             'role' => $child->role->getOrElse('-'),
             'inbox' => $child->inboxId,
-            'reason' => $child->reason->prompt(),
+            'reason' => $child->reasonPrompt(),
         ]);
     }
 }

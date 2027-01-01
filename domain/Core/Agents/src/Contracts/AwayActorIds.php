@@ -16,5 +16,4 @@ use Illuminate\Container\Attributes\Scoped;
  */
 #[Scoped]
 #[Bind(Agents\AwayActorIds::class)]
-interface AwayActorIds extends ResultFormat
-{}
+interface AwayActorIds extends ResultFormat {}

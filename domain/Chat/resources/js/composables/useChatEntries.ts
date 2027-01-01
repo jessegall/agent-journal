@@ -77,9 +77,7 @@ export function useChatEntries(props: ChatEntryProps): {
     const { isWindow, nameOf } = useConversationHost();
     const newestName = nameOf("newestEntries");
     const entries = shallowRef<SavedEntry[]>([]);
-    const shownEntries = computed(() =>
-        entries.value.filter((entry) => !isRemoved(entry.id)),
-    );
+    const shownEntries = computed(() => entries.value.filter((entry) => !isRemoved(entry.id)));
     const generation = ref(0);
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
     let isOpen = false;

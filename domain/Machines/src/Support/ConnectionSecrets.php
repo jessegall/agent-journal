@@ -48,6 +48,7 @@ final readonly class ConnectionSecrets
     private function read(string $name): Option
     {
         $path = "{$this->folder}/{$name}";
+
         return Option::when($this->files->exists($path), fn (): string => trim($this->files->get($path)))
             ->filter(static fn (string $secret): bool => filled($secret));
     }

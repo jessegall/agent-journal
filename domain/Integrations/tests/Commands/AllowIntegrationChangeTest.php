@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Chat\ChatDomain;
 use App\Mcp\JournalServer;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;

@@ -3,9 +3,11 @@ import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import { reloadProps } from "@shared/partialReloads";
 import { PHONE_WIDTH } from "@shared/useMediaMatch";
 import { show as chatPage } from "@generated/routes/chats";
+import { show as messagePage } from "@generated/routes/chats/messages";
 import { useConversationHost } from "../conversationHost";
 
 const PARAMETER = "message";
+const MESSAGE_ANCHOR = "#message-";
 const LIT_FOR = 1600;
 
 /** Puts the message in the middle of the chat: false when the page does not hold it. */
@@ -20,6 +22,7 @@ type ScrollTo = (id: string) => boolean;
 export function useShownMessage(
     chat: () => string,
     scrollTo: ScrollTo,
+    openedAt: () => string | null = () => null,
 ): {
     litId: Ref<string | null>;
     showMessage: (id: string) => void;
@@ -62,15 +65,32 @@ export function useShownMessage(
 
     /** The message the address names; false when it names none the page holds. */
     function showNamed(): boolean {
-        const id = isWindow ? null : namedId();
+        if (isWindow) return false;
 
-        return id !== null && showLoaded(id);
+        const address = new URL(window.location.href);
+        const id = namedId(address);
+
+        if (id === null) return false;
+
+        showMessage(id);
+
+        return true;
     }
 
     /** Takes the message out of the address, so what is read next is the chat as it goes on. */
     function forgetNamed(then: () => void): void {
-        if (isWindow || namedId() === null) then();
-        else name(null, then);
+        const address = new URL(window.location.href);
+        if (isWindow || namedId(address) === null) {
+            then();
+
+            return;
+        }
+
+        if (routedId(address) !== null) address.pathname = chatPage.url(chat());
+        else if (address.hash.startsWith(MESSAGE_ANCHOR)) address.hash = "";
+        else address.search = "";
+
+        replaceAddress(address, then);
     }
 
     function followLink(event: MouseEvent): void {
@@ -84,12 +104,14 @@ export function useShownMessage(
         if (isWindow) {
             showMessage(id);
         } else if (window.matchMedia(PHONE_WIDTH).matches) {
-            router.visit(chatPage(chat(), { query: { [PARAMETER]: id } }), {
+            router.visit(chatPage.url(chat()) + MESSAGE_ANCHOR + id, {
                 preserveState: true,
                 onSuccess: () => void nextTick(() => showMessage(id)),
             });
         } else {
-            name(id, () => showMessage(id));
+            const address = new URL(window.location.href);
+            address.hash = MESSAGE_ANCHOR + id;
+            replaceAddress(address, () => showMessage(id));
         }
     }
 
@@ -101,26 +123,32 @@ export function useShownMessage(
         if (link === null || opensElsewhere || link.target === "_blank" || !holds(link)) return null;
 
         const address = new URL(link.href, window.location.href);
-        const chatAddress = new URL(chatPage(chat()).url, window.location.href);
+        return routedId(address);
+    }
 
-        if (address.origin !== chatAddress.origin || address.pathname !== chatAddress.pathname) return null;
+    /** The message at this chat's message route. */
+    function routedId(address: URL): string | null {
+        const base = new URL(messagePage.url({ inbox: chat(), message: "" }), window.location.href);
+        const prefix = base.pathname + "/";
 
-        return address.searchParams.get(PARAMETER);
+        if (address.origin !== base.origin || !address.pathname.startsWith(prefix)) return null;
+
+        const id = address.pathname.slice(prefix.length);
+
+        return id === "" || id.includes("/") ? null : id;
+    }
+
+    /** The message on the route, at the scroll anchor, or named by a link with a query. */
+    function namedId(address: URL): string | null {
+        if (address.hash.startsWith(MESSAGE_ANCHOR)) return address.hash.slice(MESSAGE_ANCHOR.length);
+
+        return routedId(address) ?? (address.search === "" ? null : openedAt());
     }
 
     return { litId, showMessage, showNamed, forgetNamed };
 }
 
-function namedId(): string | null {
-    return new URLSearchParams(window.location.search).get(PARAMETER);
-}
-
-function name(id: string | null, then: () => void): void {
-    const address = new URL(window.location.href);
-
-    if (id === null) address.searchParams.delete(PARAMETER);
-    else address.searchParams.set(PARAMETER, id);
-
+function replaceAddress(address: URL, then: () => void): void {
     router.replace({
         url: `${address.pathname}${address.search}${address.hash}`,
         preserveScroll: true,

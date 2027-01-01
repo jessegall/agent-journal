@@ -15,6 +15,9 @@ enum Caller
     // Someone who is not signed in.
     case Visitor;
 
+    // The browser posting the form that opens the Play frame.
+    case PlayFrame;
+
     // The program of an agent, with the token of its run.
     case Run;
 

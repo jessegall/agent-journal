@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Middleware;
 
-use App\Engine\Options\Some;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Requests\OptionalInput;
 use Closure;
 use Domain\Integrations\Dto\ContainerCaller;

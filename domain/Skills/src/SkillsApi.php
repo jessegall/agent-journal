@@ -8,7 +8,6 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
-use Override;
 
 /**
  * The reads of the skills for other domains.

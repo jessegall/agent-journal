@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Http\Controllers;
 
-use App\Engine\Sharing\PublicLinks;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Sharing\PublicLinks;
 use App\Http\Responses\PageActionResponder;
 use App\Http\Support\OwnerCheck;
 use Domain\Artifacts\Exceptions\LinkRefused;

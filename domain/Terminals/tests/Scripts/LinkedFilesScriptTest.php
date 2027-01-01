@@ -113,7 +113,7 @@ final class LinkedFilesScriptTest extends EngineTestCase
     /**
      * Runs the script as a terminal in one folder does, for a linked folder, or for the copy it is in.
      */
-    private function startFor(?string $linked, string $terminalFolder): ProcessResult
+    private function startFor(string|null $linked, string $terminalFolder): ProcessResult
     {
         $values = [
             'READS_COPY' => $linked === null ? 'yes' : 'no',

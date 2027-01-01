@@ -86,7 +86,7 @@ final class KeptDriverLauncherTest extends EngineTestCase
             File::chmod("{$root}/bin/{$name}", 0755);
         }
 
-        $this->docker->detachedRunner = function (ExecStart $start) use ($root): ?int {
+        $this->docker->detachedRunner = function (ExecStart $start) use ($root): int|null {
             $inside = Mount::DRIVER_STDIO_FOLDER.'/';
             $outside = new AgentContainer($this->actorId)->sharedFolderIn($root).'/';
             $command = array_map(str_replace($inside, $outside, ?), $start->command);

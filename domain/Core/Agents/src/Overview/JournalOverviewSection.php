@@ -12,6 +12,7 @@ use Domain\Core\Agents\Enums\OverviewPart;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\JournalTeacherReader;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Override;
 
 /**
@@ -20,7 +21,11 @@ use Override;
  */
 final readonly class JournalOverviewSection implements OverviewSection
 {
-    public function __construct(private PublishedTextReader $publishedText, private JournalTeacherReader $teachers) {}
+    public function __construct(
+        private PublishedTextReader $publishedText,
+        private JournalTeacherReader $teachers,
+        private WalkedAgentReader $agents,
+    ) {}
 
     #[Override]
     public function heading(): string
@@ -41,7 +46,7 @@ final readonly class JournalOverviewSection implements OverviewSection
             return [];
         }
 
-        $worksOnMachine = Agent::query()->forActor($actor)->option()
+        $worksOnMachine = $this->agents->agentOf($actor->actorId())
             ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer());
 
         return $worksOnMachine->flatMap(

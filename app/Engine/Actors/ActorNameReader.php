@@ -8,9 +8,9 @@ use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\PageMemory;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The names of actors, as the actors themselves carry them.

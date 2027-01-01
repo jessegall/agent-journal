@@ -18,6 +18,7 @@ trait ProjectStorageRunningUnlinksApi
     /**
      * The running unlink with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getRunningUnlink(string $id): StorageOperation
@@ -39,6 +40,7 @@ trait ProjectStorageRunningUnlinksApi
     /**
      * Whether the record has the running unlink with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRunningUnlink(string $id): bool

@@ -8,9 +8,9 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\DockerUsageReader;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Storage\Commands\AnnounceStorageChange\AnnounceStorageChangeCommand;
 use App\Engine\Storage\Contracts\StorageSource;
 use App\Engine\Storage\Enums\StorageKind;
-use App\Engine\Storage\Commands\AnnounceStorageChange\AnnounceStorageChangeCommand;
 use App\Engine\Storage\StorageClearer;
 use App\Engine\Storage\StorageReport;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -42,6 +42,7 @@ final class ClearStorageKind implements BusMessage, ShouldQueue
         $sources = $journal->extensions()->implementing(StorageSource::class)->make();
 
         $clearer->clearKind($this->kind, PHP_INT_MAX, $sources);
+        $report->requestClear($this->kind);
 
         $docker->forget();
 

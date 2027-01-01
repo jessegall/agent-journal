@@ -42,7 +42,12 @@ export function foldersAbove(path: string): string[] {
 }
 
 /** The lines of the folder and of every open folder in it, in the order they show. */
-export function treeLines(folder: string, isOpen: (path: string) => boolean, read: FolderReader, depth = 0): TreeLine[] {
+export function treeLines(
+    folder: string,
+    isOpen: (path: string) => boolean,
+    read: FolderReader,
+    depth = 0,
+): TreeLine[] {
     const answer = read(folder);
     const note = { path: folder, depth };
 

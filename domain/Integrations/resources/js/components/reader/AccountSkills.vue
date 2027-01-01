@@ -143,18 +143,32 @@ function offerUndo(skillId: string, rows: Record<string, unknown>[]): void {
                     </div>
                     <Select v-model="chosenAction" :options="actionOptions" />
                     <div class="flex items-center gap-1">
-                        <GhostButton size="small" data-account-skill-remove @click="remove(entry.skill, entry.pairing.position)">
+                        <GhostButton
+                            size="small"
+                            data-account-skill-remove
+                            @click="remove(entry.skill, entry.pairing.position)"
+                        >
                             {{ translate("core.frontend.words.remove") }}
                         </GhostButton>
                         <span class="flex-1" />
-                        <GhostButton size="small" @click="close">{{ translate("core.frontend.words.cancel") }}</GhostButton>
-                        <PrimaryButton size="small" data-account-skill-save @click="save(entry.skill, entry.pairing.position)">
+                        <GhostButton size="small" @click="close">
+                            {{ translate("core.frontend.words.cancel") }}
+                        </GhostButton>
+                        <PrimaryButton
+                            size="small"
+                            data-account-skill-save
+                            @click="save(entry.skill, entry.pairing.position)"
+                        >
                             {{ translate("core.frontend.words.save") }}
                         </PrimaryButton>
                     </div>
                 </div>
             </li>
-            <li v-if="isAdding" class="flex flex-col gap-2 rounded-xl border border-border-2 bg-raised p-2.75" data-account-skill-form>
+            <li
+                v-if="isAdding"
+                class="flex flex-col gap-2 rounded-xl border border-border-2 bg-raised p-2.75"
+                data-account-skill-form
+            >
                 <template v-if="chosenSkill">
                     <div class="flex items-center gap-2.25">
                         <Icon name="book" class="flex-none text-text-3" />
@@ -162,7 +176,9 @@ function offerUndo(skillId: string, rows: Record<string, unknown>[]): void {
                     </div>
                     <Select v-model="chosenAction" :options="actionOptions" />
                     <div class="flex justify-end gap-1">
-                        <GhostButton size="small" @click="close">{{ translate("core.frontend.words.cancel") }}</GhostButton>
+                        <GhostButton size="small" @click="close">
+                            {{ translate("core.frontend.words.cancel") }}
+                        </GhostButton>
                         <PrimaryButton size="small" data-account-skill-save @click="add">
                             {{ translate("core.frontend.words.save") }}
                         </PrimaryButton>
@@ -193,7 +209,7 @@ function offerUndo(skillId: string, rows: Record<string, unknown>[]): void {
                     type="button"
                     class="flex w-full items-center gap-2.25 px-2.75 py-1 max-sm:py-2.25"
                     data-account-skill-add
-                    @click="close(), (isAdding = true)"
+                    @click="(close(), (isAdding = true))"
                 >
                     <Icon name="plus" class="text-text-3" />
                     <span class="text-small text-text-2">{{ translate("integrations.frontend.skills.add") }}</span>

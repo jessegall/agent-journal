@@ -7,7 +7,6 @@ namespace App\Http\Menus\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Data\CreationFormData;
-use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderActionsData;
 use App\Http\Data\ReaderSettingData;

@@ -20,6 +20,7 @@ trait TaskWaitsApi
     /**
      * The wait with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return TaskWait
      */
     public function getWait(string $id): TaskWait
@@ -41,6 +42,7 @@ trait TaskWaitsApi
     /**
      * Whether the record has the wait with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasWait(string $id): bool

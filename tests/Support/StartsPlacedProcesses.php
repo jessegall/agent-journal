@@ -8,8 +8,8 @@ use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCom
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Resources\ProcessResource;
-use Tests\Engine\Fixtures\MadeUpPlaceSource;
 use Tests\Engine\Fixtures\MadeUpPlacesDomain;
+use Tests\Engine\Fixtures\MadeUpPlaceSource;
 
 /**
  * Runs the made-up place and starts processes that go to its machine.

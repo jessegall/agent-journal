@@ -77,11 +77,7 @@ function turnOff(): void {
                 <TunnelFacts :service="service" />
                 <template v-if="offered.use">
                     <div class="flex gap-2">
-                        <ConfirmedActionButton
-                            :action="offered.use"
-                            :question="offered.useQuestion"
-                            data-use-tunnel
-                        />
+                        <ConfirmedActionButton :action="offered.use" :question="offered.useQuestion" data-use-tunnel />
                     </div>
                 </template>
                 <template v-if="offered.opens">

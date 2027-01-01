@@ -20,6 +20,7 @@ trait DriverRunHookCallsApi
     /**
      * The hook call with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverRunHookCall
      */
     public function getHookCall(string $id): DriverRunHookCall
@@ -41,6 +42,7 @@ trait DriverRunHookCallsApi
     /**
      * Whether the record has the hook call with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasHookCall(string $id): bool

@@ -18,16 +18,16 @@ use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsRowsRead;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(GoneRecordCleaner::class)]
 final class GoneRecordCleanerTest extends EngineTestCase
 {
-    use SeedsInbox;
     use CountsRowsRead;
+    use SeedsInbox;
 
     private const string PROJECT = '01kgonerecordproject000000';
 

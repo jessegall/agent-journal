@@ -24,7 +24,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <li class="flex gap-2.25 rounded-lg px-2.75 py-1 max-sm:py-2.25" :class="{ 'hover:bg-hover': !isFixed }" data-trigger-row>
+    <li
+        class="flex gap-2.25 rounded-lg px-2.75 py-1 max-sm:py-2.25"
+        :class="{ 'hover:bg-hover': !isFixed }"
+        data-trigger-row
+    >
         <Icon :name="row.icon" class="mt-1.25 flex-none text-text-3" />
         <div class="flex min-w-0 flex-1 flex-col">
             <component
@@ -59,7 +63,13 @@ const emit = defineEmits<{
                 <span class="min-w-0 flex-1 truncate">
                     {{ translate("skills.frontend.triggers.only", { name: row.onlyFor }) }}
                 </span>
-                <button v-if="!isFixed" type="button" class="px-1.5 text-text-2" data-trigger-share @click="emit('share')">
+                <button
+                    v-if="!isFixed"
+                    type="button"
+                    class="px-1.5 text-text-2"
+                    data-trigger-share
+                    @click="emit('share')"
+                >
                     {{ translate("skills.frontend.triggers.share") }}
                 </button>
             </div>

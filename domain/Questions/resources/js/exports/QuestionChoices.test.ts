@@ -7,7 +7,10 @@ it("lets an extension choose an answer", async () => {
     const choices = mount(QuestionChoices, {
         props: {
             label: "Choose a season",
-            choices: [{ label: "Winter", note: "Cold" }, { label: "Summer", note: "Warm" }],
+            choices: [
+                { label: "Winter", note: "Cold" },
+                { label: "Summer", note: "Warm" },
+            ],
             takesSeveral: false,
             modelValue: [],
         },

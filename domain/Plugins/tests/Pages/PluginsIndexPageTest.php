@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Pages;
 
-use Domain\Plugins\Tests\Support\ListsIncludedPlugins;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
+use Domain\Plugins\Tests\Support\ListsIncludedPlugins;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 
@@ -13,6 +13,7 @@ use Tests\Support\Attributes\TestSubject;
 final class PluginsIndexPageTest extends PluginPageTestCase
 {
     use ListsIncludedPlugins;
+
     public function test_a_journal_without_plugins_offers_what_is_included(): void
     {
         $this->includes();

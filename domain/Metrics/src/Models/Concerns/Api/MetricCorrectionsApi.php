@@ -20,6 +20,7 @@ trait MetricCorrectionsApi
     /**
      * The correction with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return MetricPointChange
      */
     public function getCorrection(string $id): MetricPointChange
@@ -41,6 +42,7 @@ trait MetricCorrectionsApi
     /**
      * Whether the record has the correction with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasCorrection(string $id): bool

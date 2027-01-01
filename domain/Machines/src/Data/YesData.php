@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Machines\Data;
 
 use App\Engine\Data\JournalData;
-use Spatie\LaravelData\Optional;
 use Spatie\LaravelData\Attributes\MapOutputName;
+use Spatie\LaravelData\Optional;
 
 /**
  * The yes of the owner, for one machine, its key and its first meeting. From protocol 2 on it names the owner.

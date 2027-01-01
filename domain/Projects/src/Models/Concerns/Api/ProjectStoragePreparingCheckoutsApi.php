@@ -18,6 +18,7 @@ trait ProjectStoragePreparingCheckoutsApi
     /**
      * The preparing checkout with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectCheckout
      */
     public function getPreparingCheckout(string $id): ProjectCheckout
@@ -39,6 +40,7 @@ trait ProjectStoragePreparingCheckoutsApi
     /**
      * Whether the record has the preparing checkout with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasPreparingCheckout(string $id): bool

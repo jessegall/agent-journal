@@ -122,7 +122,7 @@ final class StateTypeRegistryTest extends EngineTestCase
         $this->expectException(StateRefused::class);
         $this->expectExceptionMessage('is in no states: list of #[Registers]');
 
-        $registry->assertListed(new class() extends ActorState {});
+        $registry->assertListed(new class extends ActorState {});
     }
 
     /**

@@ -20,6 +20,7 @@ trait InboxMembersApi
     /**
      * The member with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return InboxMember
      */
     public function getMember(string $id): InboxMember

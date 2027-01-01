@@ -147,8 +147,7 @@ final readonly class StartAgentHandler extends CommandHandler
         Actor $actor,
         PreparedAgentStart $plan,
         Option $existing = new None(),
-    ): StartedAgent
-    {
+    ): StartedAgent {
         if ($data instanceof NewAgentData) {
             return $this->open($actor, $data, $plan);
         }

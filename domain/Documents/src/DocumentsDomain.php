@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents;
 
-use Domain\Documents\Support\ShownDocumentSource;
-use Domain\Questions\QuestionsDomain;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -47,6 +45,8 @@ use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Support\HandedInReports;
+use Domain\Documents\Support\ShownDocumentSource;
+use Domain\Questions\QuestionsDomain;
 use Domain\Tags\TagsDomain;
 use Override;
 

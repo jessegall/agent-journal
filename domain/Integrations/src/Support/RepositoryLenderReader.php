@@ -70,6 +70,7 @@ final readonly class RepositoryLenderReader
 
         return $lent;
     }
+
     /**
      * The account of somebody else the repository needs; none when it needs none.
      *
@@ -118,6 +119,7 @@ final readonly class RepositoryLenderReader
 
         return $lenders;
     }
+
     /**
      * What its user was asked for the repository in the chat; none when nobody asked yet.
      *

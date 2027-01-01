@@ -9,7 +9,6 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Data\TerminalAgentStartData;
-use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TurnUsageReporter;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Terminals\Tests\Concerns\SignsInOnMachines;

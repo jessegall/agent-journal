@@ -4,18 +4,13 @@
  * TestLibrary/Shelves.
  */
 export function domainOwnerOf(path: string): string {
-    const inPackage = /vendor\/[^/]+\/([^/]+)\/(?:domain\/([^/]+)\/)?resources\//.exec(
-        path,
-    );
+    const inPackage = /vendor\/[^/]+\/([^/]+)\/(?:domain\/([^/]+)\/)?resources\//.exec(path);
 
-    if (inPackage === null)
-        return /domain\/(.+?)\/resources\//.exec(path)?.[1] ?? "";
+    if (inPackage === null) return /domain\/(.+?)\/resources\//.exec(path)?.[1] ?? "";
 
     const packageName = inPackage[1]!.split("-").map(capitalized).join("");
 
-    return inPackage[2] === undefined
-        ? packageName
-        : `${packageName}/${inPackage[2]}`;
+    return inPackage[2] === undefined ? packageName : `${packageName}/${inPackage[2]}`;
 }
 
 function capitalized(word: string): string {

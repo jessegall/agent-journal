@@ -90,6 +90,7 @@ final readonly class UnapprovedLinesReader
             && ! $entry->origin->is(EntryOrigin::Shipped)
             && ! ToolkitImageProposal::query()->approvedWithLines($entry->stepLines())->exists();
     }
+
     /**
      * Whether the actor is a person.
      */

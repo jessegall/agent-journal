@@ -20,6 +20,7 @@ trait ProjectRecentBackupsApi
     /**
      * The recent backup with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectBackup
      */
     public function getRecentBackup(string $id): ProjectBackup
@@ -41,6 +42,7 @@ trait ProjectRecentBackupsApi
     /**
      * Whether the record has the recent backup with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRecentBackup(string $id): bool

@@ -95,7 +95,9 @@ function remove(): void {
             @close="isDeleting = false"
         >
             <template #footer>
-                <SecondaryButton @click="isDeleting = false">{{ translate("demos.frontend.show.cancel") }}</SecondaryButton>
+                <SecondaryButton @click="isDeleting = false">
+                    {{ translate("demos.frontend.show.cancel") }}
+                </SecondaryButton>
                 <DangerButton :disabled="acting.processing" @click="remove">
                     {{ translate("demos.frontend.show.delete") }}
                 </DangerButton>

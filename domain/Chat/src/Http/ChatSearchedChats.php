@@ -102,7 +102,7 @@ final readonly class ChatSearchedChats implements SearchedChatSource
             return new None();
         }
 
-        return new Some(route('chats.show', [
+        return new Some(route('chats.messages.show', [
             'inbox' => $record->id,
             'message' => $messageId,
         ]));
@@ -134,7 +134,7 @@ final readonly class ChatSearchedChats implements SearchedChatSource
      */
     private function openId(): Option
     {
-        if (! $this->request->routeIs('chats.show')) {
+        if (! $this->request->routeIs('chats.show', 'chats.messages.show')) {
             return new None();
         }
 

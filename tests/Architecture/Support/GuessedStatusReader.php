@@ -49,6 +49,10 @@ final class GuessedStatusReader
      */
     private const array JOINS = [BooleanAnd::class, BooleanOr::class, LogicalAnd::class, LogicalOr::class];
 
+    private const array CALLS = [MethodCall::class, NullsafeMethodCall::class, StaticCall::class];
+
+    private const array FETCHES = [PropertyFetch::class, NullsafePropertyFetch::class];
+
     /**
      * The receivers by which a class calls its own static method.
      */
@@ -182,10 +186,20 @@ final class GuessedStatusReader
     private function localStatusOf(ClassMethod $method, Assign $assign): GuessedStatus|null
     {
         $local = $assign->var instanceof Variable && is_string($assign->var->name) ? $assign->var->name : null;
-        $sources = $local !== null && $assign->getAttribute('parent') instanceof Expression ? $this->joinedSourcesOf($assign->expr) : [];
-        $reads = $local === null ? [] : $this->readsOf($method, $local, $assign);
 
-        if ($sources === [] || ! array_any($reads, $this->isChoice(...))) {
+        if ($local === null || ! $assign->getAttribute('parent') instanceof Expression) {
+            return null;
+        }
+
+        $sources = $this->joinedSourcesOf($assign->expr);
+
+        if ($sources === []) {
+            return null;
+        }
+
+        $reads = $this->readsOf($method, $local, $assign);
+
+        if (! array_any($reads, $this->isChoice(...))) {
             return null;
         }
 
@@ -255,11 +269,11 @@ final class GuessedStatusReader
     {
         $sources = [];
 
-        foreach (NodeIndex::find($nodes, $this->isSourceFetch(...)) as $fetch) {
+        foreach (NodeIndex::findOfTypes($nodes, self::FETCHES, $this->isSourceFetch(...)) as $fetch) {
             $sources[] = self::identifierOf($fetch);
         }
 
-        foreach (NodeIndex::find($nodes, $this->isInstanceCall(...)) as $call) {
+        foreach (NodeIndex::findOfTypes($nodes, self::CALLS, $this->isInstanceCall(...)) as $call) {
             array_push($sources, ...$this->sourcesOfMethod(strtolower(self::identifierOf($call))));
         }
 
@@ -342,7 +356,7 @@ final class GuessedStatusReader
         $calls = [];
 
         foreach ($this->methods as $method) {
-            foreach (NodeIndex::find($method->stmts ?? [], $this->isInstanceCall(...)) as $call) {
+            foreach (NodeIndex::findOfTypes($method->stmts ?? [], self::CALLS, $this->isInstanceCall(...)) as $call) {
                 $isCall = $call instanceof MethodCall
                     || $call instanceof NullsafeMethodCall
                     || $call instanceof StaticCall;

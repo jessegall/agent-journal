@@ -18,6 +18,7 @@ trait ScriptStoreValuesApi
     /**
      * The store value with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ScriptStoreValue
      */
     public function getStoreValue(string $id): ScriptStoreValue
@@ -39,6 +40,7 @@ trait ScriptStoreValuesApi
     /**
      * Whether the record has the store value with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasStoreValue(string $id): bool

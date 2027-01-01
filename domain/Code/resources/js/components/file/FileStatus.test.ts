@@ -12,7 +12,9 @@ it("shows the path of the file in front with the one piece that shows a path", (
 });
 
 it("shows no path while no file is open", () => {
-    const status = mount(FileStatus, { props: { branch: null, path: null, text: null, place: { line: 1, column: 1 } } });
+    const status = mount(FileStatus, {
+        props: { branch: null, path: null, text: null, place: { line: 1, column: 1 } },
+    });
 
     expect(status.findComponent(PathText).exists()).toBe(false);
 });

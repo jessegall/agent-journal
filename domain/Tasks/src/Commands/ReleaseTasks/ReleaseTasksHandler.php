@@ -17,7 +17,11 @@ final readonly class ReleaseTasksHandler extends CommandHandler
     public function handle(ReleaseTasksCommand $command): void
     {
         foreach (Task::query()->heldBy($command->actorId)->inPartsById() as $task) {
-            $task->loseHolder();
+            if ($command->reopensWork) {
+                $task->releaseFromDeletedAgent();
+            } else {
+                $task->loseHolder();
+            }
         }
     }
 }

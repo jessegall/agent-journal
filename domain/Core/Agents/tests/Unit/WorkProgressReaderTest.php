@@ -59,8 +59,8 @@ use Illuminate\Support\Str;
 use Mockery;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(WorkProgressReader::class)]
@@ -577,17 +577,18 @@ final class WorkProgressReaderTest extends EngineTestCase
         $nested = $this->childStartedBy($child, $inboxId);
         $work = AgentAssignment::query()->forChildren([$nested->id])->sole();
         $this->asActor($nested, fn (): string => $this->write($work->inbox_id, 'Done.'));
+        $numberBeforeCopies = (int) DB::table('agents')->max('number') + 1000;
         DB::statement('set local session_replication_role = replica');
         DB::statement(<<<'SQL'
             insert into agents
             select (jsonb_populate_record(null::agents, to_jsonb(agents) || jsonb_build_object(
                 'id', lpad(copy::text, 26, '0'),
                 'actor_id', lpad(copy::text, 26, 'a'),
-                'number', 1000 + copy
+                'number', ?::integer + copy
             ))).*
             from agents, generate_series(1, 300) as copy
             where agents.id = ?
-            SQL, [$nested->id]);
+            SQL, [$numberBeforeCopies, $nested->id]);
         DB::statement('set local session_replication_role = default');
 
         $this->travel(2)->days();

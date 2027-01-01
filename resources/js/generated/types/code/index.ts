@@ -107,6 +107,7 @@ export type CodePlaceData = {
 readonly address: string,
 readonly backLabel: string,
 readonly backHref: string,
+readonly quoteSource: string,
 readonly folders: CodeFolderData[],
 };
 export type CodeProjectData = {

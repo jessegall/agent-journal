@@ -343,7 +343,10 @@ it("sends a message with its files again by itself after a reload", async () => 
 
 it("sends what stood above the box at the press, and takes the new one when asked to send again", () => {
     let shown = ["first"];
-    const queue = openQueue((send) => send(), () => shown);
+    const queue = openQueue(
+        (send) => send(),
+        () => shown,
+    );
     queue.body.value = "Hello";
     queue.send(null, (send) => {
         shown = ["first", "second"];
@@ -367,7 +370,9 @@ it("asks after a reload what to do with a message whose files the browser refuse
     queue.sendUnsent();
 
     await vi.waitFor(() => expect(queue.refusedHere.value).toHaveLength(1));
-    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Look", files: [] }, reason: translate("chat.frontend.exports.conversation.files_gone") }]);
+    expect(queue.refusedHere.value).toMatchObject([
+        { sent: { body: "Look", files: [] }, reason: translate("chat.frontend.exports.conversation.files_gone") },
+    ]);
     expect(submissions).toHaveLength(0);
 });
 

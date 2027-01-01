@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Settings;
 
 use App\Engine\Settings\Models\SettingValue;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The one id this installation keeps for good, so what it made outside its database can be found by it.

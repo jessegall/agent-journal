@@ -13,5 +13,5 @@ use Domain\Tasks\Commands\TaskCommand;
  */
 final readonly class ReleaseTasksCommand extends TaskCommand
 {
-    public function __construct(public string $actorId) {}
+    public function __construct(public string $actorId, public bool $reopensWork = false) {}
 }

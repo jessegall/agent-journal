@@ -91,7 +91,7 @@ clone_remote() {
     cd "$TARGET"
     if [ -z "${REMOTE:-}" ]; then
         start_repository
-        return 0
+        return
     fi
     set -- -q --no-recurse-submodules
     if [ -n "${BRANCH:-}" ]; then
@@ -120,6 +120,7 @@ init_repository() {
 }
 
 has_commit() {
+    [ -e .git ] || return 1
     [ -n "$(run_git_over file rev-list -n 1 --all 2> /dev/null)" ]
 }
 

@@ -8,12 +8,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Secrets\Contracts\SecretStorage;
-use Illuminate\Support\Facades\DB;
-use Mockery;
-use PDOException;
-use Illuminate\Foundation\Testing\RefreshDatabaseState;
-use Tests\Support\Attributes\WritesRecords;
-use Tests\Support\HookDatabase;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -29,8 +23,14 @@ use Domain\Integrations\Exceptions\IntegrationProposalRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposedChanges;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
+use Illuminate\Support\Facades\DB;
+use Mockery;
+use PDOException;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
+use Tests\Support\HookDatabase;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[TestSubject(AcceptIntegrationProposalCommand::class)]

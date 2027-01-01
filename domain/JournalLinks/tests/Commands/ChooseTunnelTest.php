@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Commands;
 
-use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use App\Engine\Options\Some;
+use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;

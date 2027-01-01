@@ -439,10 +439,16 @@ return [
     // ----------[ Stopped Agent ]----------
 
     'stopped_agent' => ':name (:reason)',
-    'stopped_agent.done' => 'done',
-    'stopped_agent.done_without_report' => 'done, no report',
+    'stopped_agent.copy' => 'copy needs attention',
+    'stopped_agent.copy_unread' => 'copy needs checking',
+    'stopped_agent.kept' => 'marked Keep',
+    'stopped_agent.loose_files' => 'uncommitted files',
+    'stopped_agent.open_children' => 'has subagents still listed',
+    'stopped_agent.open_work' => 'open work',
     'stopped_agent.question' => 'waits for your answer',
-    'stopped_agent.stopped' => 'stopped without a word',
+    'stopped_agent.stopped' => 'work was interrupted',
+    'stopped_agent.unmerged_commits' => 'unmerged commits',
+    'stopped_agent.unread' => 'unread messages',
 
     // ----------[ Turn Stopped ]----------
 

@@ -1,7 +1,6 @@
 import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from "vue";
 
-const PARAMETER = "at";
 const LIT_FOR = 2000;
 
 /**
@@ -12,11 +11,11 @@ export function useOpenedMessage(
     list: Ref<HTMLElement | null>,
     ids: () => string[],
 ): { openedId: ComputedRef<string | null>; litId: Ref<string | null> } {
-    const page = usePage();
+    const page = usePage<{ openedPanelMessageId?: string | null }>();
     const litId = ref<string | null>(null);
     let timer: number | undefined;
 
-    const openedId = computed(() => new URL(page.url, window.location.origin).searchParams.get(PARAMETER));
+    const openedId = computed(() => page.props?.openedPanelMessageId ?? null);
     const heldId = computed(() => (openedId.value !== null && ids().includes(openedId.value) ? openedId.value : null));
 
     async function show(id: string | null): Promise<void> {

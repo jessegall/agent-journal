@@ -59,7 +59,7 @@ final class ChatActionsData extends RecordActionsData
      * Adding the chat to the viewer's favorites or removing it, inviting others, renaming it, pinning a link at its top
      * and moving it in or out of the archive, and Delete last.
      */
-    public static function fromChat(InboxContract $chat, bool $isFavorite): self
+    public static function fromChat(InboxContract $chat, bool $isFavorite, int $stops): self
     {
         if (! $chat->isListed()) {
             return self::forKept($chat);
@@ -69,7 +69,7 @@ final class ChatActionsData extends RecordActionsData
             ->withForm(__('core.frontend.words.rename'), self::renameFormOf($chat), new Some(Icon::Edit))
             ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat), new Some(Icon::Link))
             ->withAction(self::archivingOf($chat))
-            ->withDeleteAction(self::deleteOf($chat));
+            ->withDeleteAction(self::deleteOf($chat, $stops));
     }
 
     /**
@@ -260,9 +260,15 @@ final class ChatActionsData extends RecordActionsData
     /**
      * Delete, after asking, as the chat and its messages cannot be brought back.
      */
-    private static function deleteOf(InboxContract $chat): PageActionData
+    private static function deleteOf(InboxContract $chat, int $stops): PageActionData
     {
         $notice = ['notice' => __('chat.chat_actions.deleted')];
+        $line = __('chat.chat_actions.delete_line');
+
+        if ($stops > 0) {
+            $stop = trans_choice('chat.chat_actions.delete_stops_agent', $stops);
+            $line = "{$stop} {$line}";
+        }
 
         return PageActionData::ofCommand(
             __('core.frontend.words.delete'),
@@ -272,7 +278,7 @@ final class ChatActionsData extends RecordActionsData
         )
             ->withIcon(Icon::Delete)
             ->withConfirm(__('chat.chat_actions.delete_question', ['name' => $chat->label]))
-            ->withConfirmLine(__('chat.chat_actions.delete_line'))
+            ->withConfirmLine($line)
             ->asDangerous()
             ->removing($chat->id);
     }

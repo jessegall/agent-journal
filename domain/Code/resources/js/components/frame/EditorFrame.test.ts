@@ -20,7 +20,10 @@ function frame() {
             modelValue: firstLayout(PANELS),
             "onUpdate:modelValue": (layout: EditorLayout) => view.setProps({ modelValue: layout }),
         },
-        slots: { default: "<p data-code>code</p>", panel: `<template #panel="{ panel }"><i>{{ panel }}</i></template>` },
+        slots: {
+            default: "<p data-code>code</p>",
+            panel: `<template #panel="{ panel }"><i>{{ panel }}</i></template>`,
+        },
     });
 
     return view;

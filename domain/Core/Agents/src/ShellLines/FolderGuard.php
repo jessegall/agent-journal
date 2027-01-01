@@ -164,7 +164,6 @@ final readonly class FolderGuard
                 return new Some($this->refusalFor($reach, $walked));
             }
 
-
             if ($outside !== [] && ! $this->isReadAllowedOutside($actorId, $line, $outside)) {
                 return new Some($this->refusalFor($reach, $outside));
             }

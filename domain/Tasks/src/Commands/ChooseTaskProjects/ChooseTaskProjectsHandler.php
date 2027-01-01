@@ -10,13 +10,13 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Tasks\Data\ChooseTaskProjectsData;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskProjectFinder;
 use Domain\Tasks\Support\TaskProjectProposals;
-use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 

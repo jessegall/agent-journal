@@ -6,8 +6,8 @@ namespace App\Engine\Machine;
 
 use App\Engine\Machine\Dto\ReportedMemory;
 use App\Engine\Options\Option;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Keeps what terminals report about the memory of the computer they are on, which no container of the journal can see.

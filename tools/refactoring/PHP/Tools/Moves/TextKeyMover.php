@@ -471,6 +471,7 @@ final class TextKeyMover extends RefactorTool implements ArgumentReceiver
             foreach (array_filter(array_keys($this->moves), str_starts_with(?, "{$old}.")) as $key) {
                 $rest = substr($key, strlen($old) + 1);
                 $segments = array_slice(explode('.', $rest), 0, -1);
+
                 for ($length = 0; $length <= count($segments); $length++) {
                     $taken = array_slice($segments, 0, $length);
                     $start = implode(array_map(static fn (string $segment): string => "{$segment}.", $taken));

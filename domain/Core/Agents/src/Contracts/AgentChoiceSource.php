@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
-use App\Engine\Options\Option;
 use App\Engine\Drivers\Dto\AgentChoice;
+use App\Engine\Options\Option;
 
 /**
  * What an agent may run on by what it works by, for a part of the journal that says that.

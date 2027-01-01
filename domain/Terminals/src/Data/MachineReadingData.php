@@ -7,11 +7,11 @@ namespace Domain\Terminals\Data;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Machines\Data\ChangeMachineLimitData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Regex;
-use Domain\Machines\Data\ChangeMachineLimitData;
 
 /**
  * Driver names and available resources read by the machine itself.

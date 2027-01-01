@@ -23,7 +23,9 @@ describe("CheckReview", () => {
         const review = reviewOf({});
 
         expect(review.get("[data-check-explanation]").text()).toContain("the disk is not full");
-        expect(review.get("dl").text()).toBe(`Runs asWout Madison${translate("automation.frontend.check.runs")}Every 60 minSecretsServer key`);
+        expect(review.get("dl").text()).toBe(
+            `Runs asWout Madison${translate("automation.frontend.check.runs")}Every 60 minSecretsServer key`,
+        );
         expect(review.find("[data-saved-check-command]").exists()).toBe(false);
 
         await review.get("[data-check-command-toggle]").trigger("click");

@@ -6,13 +6,13 @@ namespace App\Engine\Triggers\Data;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Triggers\Choices\JournalToolChoices;
-use App\Engine\Triggers\Enums\TriggerInputType;
 use App\Engine\Triggers\Attributes\TriggerInput;
-use App\Engine\Triggers\JournalToolWords;
+use App\Engine\Triggers\Choices\JournalToolChoices;
 use App\Engine\Triggers\Contracts\NamesMoment;
-use Spatie\LaravelData\Attributes\Validation\Regex;
+use App\Engine\Triggers\Enums\TriggerInputType;
+use App\Engine\Triggers\JournalToolWords;
 use Override;
+use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
  * The tool of the journal that is held back.

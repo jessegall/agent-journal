@@ -27,26 +27,26 @@ const CARD =
 
 <template>
     <div class="flex gap-3 max-[760px]:flex-col" data-where-cards>
-            <BaseButton :class="CARD" data-where-terminal @click="emit('terminal')">
-                <span class="mb-3 flex gap-2 max-[760px]:row-span-2 max-[760px]:mb-0 max-[760px]:self-center">
-                    <template v-for="terminal in terminals" :key="terminal.key">
-                        <IconTile><DriverIcon :mark="terminal.mark" :size="18" /></IconTile>
-                    </template>
-                </span>
-                <span class="text-field font-semibold text-text">
-                    {{ translate("core.frontend.where.terminal") }}
-                </span>
-                <span class="text-small text-text-3">{{ translate("core.frontend.where.terminal_line") }}</span>
-            </BaseButton>
-            <BaseButton :class="CARD" data-where-elsewhere @click="emit('elsewhere')">
-                <span class="mb-3 flex gap-2 max-[760px]:row-span-2 max-[760px]:mb-0 max-[760px]:self-center">
-                    <IconTile icon="box" />
-                    <IconTile icon="laptop" />
-                </span>
-                <span class="text-field font-semibold text-text">
-                    {{ card.label }}
-                </span>
-                <span class="text-small text-text-3">{{ card.line }}</span>
-            </BaseButton>
+        <BaseButton :class="CARD" data-where-terminal @click="emit('terminal')">
+            <span class="mb-3 flex gap-2 max-[760px]:row-span-2 max-[760px]:mb-0 max-[760px]:self-center">
+                <template v-for="terminal in terminals" :key="terminal.key">
+                    <IconTile><DriverIcon :mark="terminal.mark" :size="18" /></IconTile>
+                </template>
+            </span>
+            <span class="text-field font-semibold text-text">
+                {{ translate("core.frontend.where.terminal") }}
+            </span>
+            <span class="text-small text-text-3">{{ translate("core.frontend.where.terminal_line") }}</span>
+        </BaseButton>
+        <BaseButton :class="CARD" data-where-elsewhere @click="emit('elsewhere')">
+            <span class="mb-3 flex gap-2 max-[760px]:row-span-2 max-[760px]:mb-0 max-[760px]:self-center">
+                <IconTile icon="box" />
+                <IconTile icon="laptop" />
+            </span>
+            <span class="text-field font-semibold text-text">
+                {{ card.label }}
+            </span>
+            <span class="text-small text-text-3">{{ card.line }}</span>
+        </BaseButton>
     </div>
 </template>

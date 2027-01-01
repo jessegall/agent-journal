@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Tasks\Commands\NoteTaskWake\NoteTaskWakeCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Tests\Support\SeedsOnlineAgents;
-use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

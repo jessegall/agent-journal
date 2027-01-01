@@ -5,7 +5,16 @@ import InstructionPreview from "@components/instructions/InstructionPreview.vue"
 
 const preview = {
     agents: [
-        { value: "01JA", label: "Ada", parentValue: null, note: null, isUnavailable: false, dangerSubmit: null, icon: null, dialog: null },
+        {
+            value: "01JA",
+            label: "Ada",
+            parentValue: null,
+            note: null,
+            isUnavailable: false,
+            dangerSubmit: null,
+            icon: null,
+            dialog: null,
+        },
     ],
     agentId: "01JA",
     access: "Shown with the access of Ada.",

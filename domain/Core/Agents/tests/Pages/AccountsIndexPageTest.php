@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Codex\CodexAccountProvider;
-use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordProviderBusy\RecordProviderBusyCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
@@ -29,8 +29,8 @@ use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -213,7 +213,7 @@ final class AccountsIndexPageTest extends EngineTestCase
     #[TestWith([AccountLoginFailure::WrongCode, 'wrong_code'])]
     #[TestWith([AccountLoginFailure::Expired, 'expired'])]
     #[TestWith([null, 'failed'])]
-    public function test_a_sign_in_that_failed_offers_to_try_again(?AccountLoginFailure $type, string $state): void
+    public function test_a_sign_in_that_failed_offers_to_try_again(AccountLoginFailure|null $type, string $state): void
     {
         $this->actor();
 

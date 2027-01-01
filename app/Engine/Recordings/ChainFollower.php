@@ -73,7 +73,9 @@ final readonly class ChainFollower
      */
     private static function recorder(): RunningRecorder
     {
-        /** @var MessageRecorder $recorder */
+        /**
+         * @var MessageRecorder $recorder
+         */
         $recorder = Container::getInstance()->make(MessageRecorder::class);
 
         assert($recorder instanceof RunningRecorder);

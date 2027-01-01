@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Http\Types;
 
 use App\Http\Types\HiddenAwareDataTransformer;
+use Spatie\TypeScriptTransformer\Actions\ExecuteProvidedClosuresAction;
+use Spatie\TypeScriptTransformer\Collections\TransformedCollection;
 use Spatie\TypeScriptTransformer\Data\TransformationContext;
 use Spatie\TypeScriptTransformer\Data\WritingContext;
 use Spatie\TypeScriptTransformer\PhpNodes\PhpClassNode;
 use Spatie\TypeScriptTransformer\Transformed\Transformed;
+use Spatie\TypeScriptTransformer\TypeScriptTransformerConfig;
 use Tests\Fixtures\PageFamilies\FirstLoadPage;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -45,6 +48,22 @@ final class HiddenAwareDataTransformerTest extends EngineTestCase
         $this->assertStringContainsString("\noptionalList?: string[],", $written);
         $this->assertStringContainsString("\nleftOut?: string,", $written);
         $this->assertStringContainsString("\nmarked?: string,", $written);
+    }
+
+    public function test_an_optional_date_is_sent_as_a_string_or_null(): void
+    {
+        $node = PhpClassNode::fromClassString(FirstLoadPage::class);
+        $context = TransformationContext::createFromPhpClass($node);
+        $transformed = new HiddenAwareDataTransformer()->transform($node, $context);
+        $this->assertInstanceOf(Transformed::class, $transformed);
+
+        $config = $this->app->make(TypeScriptTransformerConfig::class);
+        $types = new TransformedCollection([$transformed]);
+        new ExecuteProvidedClosuresAction($config)->execute($types);
+
+        $written = $transformed->getNode()->write(new WritingContext([]));
+
+        $this->assertStringContainsString("\npublishedAt: string | null,", $written);
     }
 
     /**

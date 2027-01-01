@@ -12,7 +12,9 @@ use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-/** Covers the single Health reading derived from the last installed memory report. */
+/**
+ * Covers the single Health reading derived from the last installed memory report.
+ */
 #[TestSubject(ServiceMemoryGauge::class)]
 final class ServiceMemoryGaugeTest extends EngineTestCase
 {

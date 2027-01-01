@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Commands\DeleteAgent;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageOutcome;
@@ -21,6 +22,7 @@ use Domain\Core\Agents\Models\Agent;
  */
 #[PageCommand(outcome: PageOutcome::List)]
 #[Policy(Agent::class, Authorize::Delete)]
+#[Atomic]
 final readonly class DeleteAgentCommand extends AgentCommand
 {
     public function __construct(

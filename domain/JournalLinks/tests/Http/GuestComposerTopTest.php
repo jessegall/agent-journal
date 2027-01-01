@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Chat\ChatDomain;
 use Domain\JournalLinks\Data\GuestListData;
 use Domain\JournalLinks\Http\Extensions\GuestComposerTop;
-use Domain\Chat\ChatDomain;
 use Domain\JournalLinks\Tests\Support\SeedsGuestChats;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

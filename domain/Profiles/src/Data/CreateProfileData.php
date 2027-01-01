@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
-use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Instructions\Attributes\InstructionText;
 use Domain\Profiles\Attributes\DistinctNames;

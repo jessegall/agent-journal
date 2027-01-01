@@ -128,7 +128,6 @@ final readonly class StartProcess implements Job
             $starts->keepCommandPlace($this->processId, $place);
         }
 
-
         $segments->start($this->processId, CarbonImmutable::now()->getTimestampMs() / 1000);
 
         $workingFolder = $process->replaced_at->isDefined() ? $process->working_folder : new None();

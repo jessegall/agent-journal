@@ -1,10 +1,10 @@
 //! The recovery folder of one stream, changed only by the stream's own writer.
 
+use crate::{DiskLedger, RecordFile, RecoveryKey, SegmentPermit, SegmentReader, StreamLedger};
 use std::collections::VecDeque;
 use std::io;
 use std::os::unix::fs::{FileExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
-use crate::{DiskLedger, RecordFile, RecoveryKey, SegmentPermit, SegmentReader, StreamLedger};
 
 /// What became of one fragment.
 #[derive(Debug, PartialEq, Eq)]
@@ -48,7 +48,9 @@ pub(crate) struct Store {
     cursor: Option<SegmentReader>,
 }
 
-fn name(number: u64) -> String { format!("segment-{number:016x}") }
+fn name(number: u64) -> String {
+    format!("segment-{number:016x}")
+}
 
 impl Store {
     /// Makes the folder, the key and the receipt of a new stream.
@@ -62,7 +64,9 @@ impl Store {
     }
 
     /// The last position the receiver confirmed.
-    pub(crate) fn confirmed(&self) -> u64 { self.confirmed }
+    pub(crate) fn confirmed(&self) -> u64 {
+        self.confirmed
+    }
 
     /// The last position that stands on disk or was confirmed.
     pub(crate) fn durable(&self) -> u64 {
@@ -74,12 +78,16 @@ impl Store {
 
     /// Writes one fragment, turning to a new segment when the current one is full.
     pub(crate) fn write(&mut self, end: u64, complete: bool, bytes: &[u8]) -> Wrote {
-        if self.writing.as_ref().is_some_and(|writing| !writing.file.fits(bytes.len())) { self.seal(); }
+        if self.writing.as_ref().is_some_and(|writing| !writing.file.fits(bytes.len())) {
+            self.seal();
+        }
         if self.writing.is_none() {
             let Some(permit) = self.ledger.try_reserve() else { return Wrote::Limit };
             let path = self.folder.join(name(self.next));
             let order = self.ledger.next_order();
-            match RecoveryKey::load(&self.folder.join("key")).and_then(|key| RecordFile::create_ordered(&path, &key, order)) {
+            match RecoveryKey::load(&self.folder.join("key"))
+                .and_then(|key| RecordFile::create_ordered(&path, &key, order))
+            {
                 Ok(file) => {
                     self.writing = Some(Writing { number: self.next, end: 0, file, permit: Some(permit) });
                     self.next = self.next.saturating_add(1);
@@ -129,7 +137,9 @@ impl Store {
     pub(crate) fn confirm(&mut self, position: u64) -> io::Result<()> {
         write_receipt(&self.folder, position)?;
         self.confirmed = position;
-        if let Some(cursor) = self.cursor.as_mut() { cursor.confirm(position); }
+        if let Some(cursor) = self.cursor.as_mut() {
+            cursor.confirm(position);
+        }
         self.prune();
         Ok(())
     }
@@ -138,7 +148,9 @@ impl Store {
     pub(crate) fn has_line_end(&self, position: u64) -> io::Result<bool> {
         let mut records = SegmentReader::open(&self.folder, self.confirmed)?;
         while let Some((end, complete, _)) = records.next_fragment()? {
-            if end >= position { return Ok(complete && end == position); }
+            if end >= position {
+                return Ok(complete && end == position);
+            }
         }
         Ok(false)
     }
@@ -152,7 +164,10 @@ impl Store {
 
     /// Reads the first fragment on disk that ends after this position.
     pub(crate) fn read_after(&mut self, after: u64) -> io::Result<Option<(u64, bool, Vec<u8>)>> {
-        let first = self.sealed.front().map(|segment| segment.number)
+        let first = self
+            .sealed
+            .front()
+            .map(|segment| segment.number)
             .or_else(|| self.writing.as_ref().map(|writing| writing.number));
         // The segment the reader stood at may have been confirmed and removed.
         if self.cursor.as_ref().is_none_or(|cursor| first.is_some_and(|first| cursor.number() < first)) {
@@ -160,7 +175,9 @@ impl Store {
         }
         let Some(cursor) = self.cursor.as_mut() else { return Ok(None) };
         while let Some((end, complete, bytes)) = cursor.next_fragment()? {
-            if end > after { return Ok(Some((end, complete, bytes))); }
+            if end > after {
+                return Ok(Some((end, complete, bytes)));
+            }
         }
         // A reader that ran past the last segment starts over for what is written later.
         self.cursor = None;
@@ -170,7 +187,11 @@ impl Store {
 
 /// Writes the receipt over itself, which needs no new room on a full disk.
 fn write_receipt(folder: &Path, position: u64) -> io::Result<()> {
-    let file = std::fs::OpenOptions::new().write(true).create(true).truncate(false).mode(0o600)
+    let file = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .mode(0o600)
         .open(folder.join("receipt"))?;
     file.write_all_at(&position.to_be_bytes(), 0)?;
     file.sync_all()
@@ -187,13 +208,17 @@ fn read_receipt(folder: &Path) -> io::Result<u64> {
 
 /// Reads one segment as a start finds it, or none when its header was never finished.
 fn found(path: &Path, number: u64, key: Option<&RecoveryKey>) -> io::Result<Option<Found>> {
-    if std::fs::metadata(path)?.len() < 60 { return Ok(None); }
+    if std::fs::metadata(path)?.len() < 60 {
+        return Ok(None);
+    }
     let Some(Ok(mut records)) = key.map(|key| RecordFile::open(path, key)) else {
         return Ok(Some(Found { number, end: u64::MAX, order: None }));
     };
     let order = Some(records.order());
     let mut end = 0;
-    while let Ok(Some((position, _, _))) = records.next_fragment() { end = position; }
+    while let Ok(Some((position, _, _))) = records.next_fragment() {
+        end = position;
+    }
     Ok(Some(Found { number, end, order }))
 }
 
@@ -216,14 +241,22 @@ pub(crate) fn recover(recovery: &Path, ledger: &DiskLedger) -> io::Result<Vec<(S
     };
     'folders: for folder in folders {
         let folder = folder?;
-        if !folder.file_type()?.is_dir() { continue; }
+        if !folder.file_type()?.is_dir() {
+            continue;
+        }
         let Ok(id) = folder.file_name().into_string() else { continue };
         let folder = folder.path();
         let mut numbers = Vec::new();
         for entry in std::fs::read_dir(&folder)? {
             let entry = entry?;
-            let Some(number) = entry.file_name().to_str().and_then(|name| name.strip_prefix("segment-"))
-                .and_then(|number| u64::from_str_radix(number, 16).ok()) else { continue };
+            let Some(number) = entry
+                .file_name()
+                .to_str()
+                .and_then(|name| name.strip_prefix("segment-"))
+                .and_then(|number| u64::from_str_radix(number, 16).ok())
+            else {
+                continue;
+            };
             if is_old(&entry.path()) {
                 refused = true;
                 continue 'folders;
@@ -245,13 +278,21 @@ pub(crate) fn recover(recovery: &Path, ledger: &DiskLedger) -> io::Result<Vec<(S
         }
         let confirmed = read_receipt(&folder).unwrap_or(0);
         let store = Store {
-            folder, ledger: ledger.stream(), sealed: VecDeque::new(), writing: None, next, confirmed, cursor: None,
+            folder,
+            ledger: ledger.stream(),
+            sealed: VecDeque::new(),
+            writing: None,
+            next,
+            confirmed,
+            cursor: None,
         };
         streams.push((id, store));
     }
     segments.sort_by_key(|(_, segment)| (segment.order.unwrap_or(u64::MAX), segment.number));
     for (stream, segment) in segments {
-        if let Some(order) = segment.order { ledger.passed(order); }
+        if let Some(order) = segment.order {
+            ledger.passed(order);
+        }
         let Some((_, store)) = streams.get_mut(stream) else { continue };
         let permit = store.ledger.try_reserve();
         store.sealed.push_back(Segment { number: segment.number, end: segment.end, permit });
@@ -260,6 +301,8 @@ pub(crate) fn recover(recovery: &Path, ledger: &DiskLedger) -> io::Result<Vec<(S
         store.sealed.make_contiguous().sort_by_key(|segment| segment.number);
         store.prune();
     }
-    if refused { eprintln!("message-center: recovery files in an older format are refused and left alone"); }
+    if refused {
+        eprintln!("message-center: recovery files in an older format are refused and left alone");
+    }
     Ok(streams)
 }

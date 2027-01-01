@@ -7,7 +7,10 @@ namespace Domain\Terminals\Http\Requests;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\LeftCommand;
+use App\Engine\Storage\Dto\StorageShare;
+use App\Engine\Storage\Enums\StorageKind;
 use App\Http\Requests\HookRequest;
+use Carbon\CarbonImmutable;
 use Domain\Terminals\Data\CopyStateData;
 use Domain\Terminals\Dto\ComposeProject;
 use Illuminate\Container\Attributes\Scoped;
@@ -184,6 +187,46 @@ final class TerminalCommandsRequest extends HookRequest
     public function chatFolderBytes(): Option
     {
         return Option::when($this->has('chatProject'), max(0, $this->integer('chatKilobytes')) * 1024);
+    }
+
+    /**
+     * The machine caches measured in this round.
+     *
+     * @return list<StorageShare>
+     */
+    public function cacheShares(): array
+    {
+        $shares = [];
+        $measuredAt = CarbonImmutable::now();
+
+        $kinds = [
+            'cleanCopies' => StorageKind::CleanCopies,
+            'previousVersions' => StorageKind::PreviousVersions,
+        ];
+
+        foreach ($kinds as $field => $kind) {
+            if (! $this->has($field.'Kilobytes')) {
+                continue;
+            }
+
+            $bytes = $this->cacheBytes($field.'Kilobytes');
+            $clearableBytes = min($bytes, $this->cacheBytes($field.'ClearableKilobytes'));
+
+            $shares[] = new StorageShare($kind, $bytes, $measuredAt, clearableBytes: $clearableBytes, isOnServer: false);
+        }
+
+        return $shares;
+    }
+
+    /**
+     * The bytes reported under a cache measurement field.
+     */
+    private function cacheBytes(string $field): int
+    {
+        $kilobytes = $this->integer($field);
+        $maximum = intdiv(PHP_INT_MAX, 1024);
+
+        return min($maximum, max(0, $kilobytes)) * 1024;
     }
 
     /**

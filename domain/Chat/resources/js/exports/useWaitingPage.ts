@@ -50,7 +50,9 @@ export function useWaitingPage(page: () => WaitingPage | null): void {
     function remove(): void {
         if (marked === null) return;
 
-        navigator.sendBeacon(leave().url, new URLSearchParams({ project: marked }));
+        const body = new FormData();
+        body.set("project", marked);
+        navigator.sendBeacon(leave().url, body);
         marked = null;
     }
 }

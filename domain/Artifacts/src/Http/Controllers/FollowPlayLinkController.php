@@ -8,7 +8,6 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Http\Responses\PageActionResponder;
-use Domain\Artifacts\Http\Data\PlayData;
 use Domain\Artifacts\Http\Data\PlayFollowData;
 use Domain\Artifacts\Http\Requests\FollowPlayLinkRequest;
 use Domain\Artifacts\Http\Resolvers\PlayReader;

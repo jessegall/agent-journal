@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Engine\Options\Some;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\Actor;
@@ -12,6 +11,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Commands\ShowProcessEnd\ShowProcessEndCommand;
 use App\Engine\Shell\Contracts\ProcessReader;

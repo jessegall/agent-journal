@@ -33,7 +33,10 @@ function presenceOf(isOnline: boolean): string {
     <div>
         <ul class="@container m-0 list-none rounded-xl border border-line bg-chip p-0" data-guests-above>
             <template v-for="guest in content.guests" :key="guest.id">
-                <li class="flex items-center gap-3 border-line px-3 py-2 text-small not-first:border-t" data-guest-above>
+                <li
+                    class="flex items-center gap-3 border-line px-3 py-2 text-small not-first:border-t"
+                    data-guest-above
+                >
                     <Icon name="eye" :size="14" class="flex-none text-text-3" />
                     <span class="min-w-0 flex-1 truncate font-medium text-text">{{ guest.name }}</span>
                     <StateBadge :label="presenceOf(guest.isOnline)" :tone="guest.isOnline ? 'good' : 'waiting'" />

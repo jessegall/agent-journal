@@ -131,6 +131,10 @@ final readonly class RawRecordAccess extends CodeValidator
      */
     private function namesTable(MethodCall $call): bool
     {
+        if ($call->isPartialFunctionApplication()) {
+            return false;
+        }
+
         $arguments = $call->getArgs();
 
         $table = $arguments === [] ? null : $arguments[0]->value;
@@ -143,6 +147,10 @@ final readonly class RawRecordAccess extends CodeValidator
      */
     private function changesSchema(StaticCall $call): bool
     {
+        if ($call->isPartialFunctionApplication()) {
+            return false;
+        }
+
         $sql = $call->getArgs()[0]->value ?? null;
 
         while ($sql instanceof Concat) {

@@ -30,9 +30,9 @@ use App\Http\Support\ExtensionFrames;
 use App\Http\Support\ExtensionRunReader;
 use App\Http\Support\ExtensionSetupReader;
 use App\Http\Support\ExtensionSwitchReader;
+use App\Http\Support\ExtensionUpdateReader;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Carbon;
-use App\Http\Support\ExtensionUpdateReader;
 use Illuminate\Support\Number;
 use Override;
 

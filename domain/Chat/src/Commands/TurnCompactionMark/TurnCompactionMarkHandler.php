@@ -7,8 +7,8 @@ namespace Domain\Chat\Commands\TurnCompactionMark;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Chat\Jobs\ShowChatStep;
-use Domain\Chat\Support\ToolMarkRegistry;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\ToolMarkRegistry;
 use Generator;
 
 #[Handles(TurnCompactionMarkCommand::class)]

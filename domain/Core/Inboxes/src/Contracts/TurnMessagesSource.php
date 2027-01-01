@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Contracts;
 
 use App\Engine\Options\Option;
+
 /**
  * Says which messages the running turn of an agent took, for what it writes to someone from outside.
  */

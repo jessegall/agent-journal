@@ -41,7 +41,7 @@ final class ChatPinsDataResolverOfDomainsTest extends EngineTestCase
             ->where('pins.0.href', 'https://preview.example.com/booking')
             ->where('pins.0.authorName', __('chat.pin.you'))
             ->where('pins.1.href', "/chats/{$chatId}/tasks/{$taskId}")
-            ->where('pins.2.href', url("/chats/{$chatId}?message={$message->id}")));
+            ->where('pins.2.href', url("/chats/{$chatId}/messages/{$message->id}")));
     }
 
     public function test_a_pin_of_a_record_that_is_deleted_is_not_shown(): void

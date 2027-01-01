@@ -26,7 +26,11 @@ const LIFETIMES = [
 <template>
     <div class="flex flex-wrap items-center gap-2.5" data-link-lifetime>
         <span class="text-small text-text-3">{{ translate("core.frontend.share.link.lifetime") }}</span>
-        <SegmentedControl v-model="lifetime" :label="translate('core.frontend.share.link.lifetime')" :items="LIFETIMES" />
+        <SegmentedControl
+            v-model="lifetime"
+            :label="translate('core.frontend.share.link.lifetime')"
+            :items="LIFETIMES"
+        />
     </div>
     <SwitchLine
         v-model="withPassword"

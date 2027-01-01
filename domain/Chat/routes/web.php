@@ -12,6 +12,7 @@ use Domain\Chat\Http\Controllers\LeaveWaitingChatPageController;
 use Domain\Chat\Http\Controllers\MarkWaitingChatPageController;
 use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Chat\Http\Controllers\OpenChatController;
+use Domain\Chat\Http\Controllers\OpenChatMessageController;
 use Domain\Chat\Http\Controllers\OpenLastChatController;
 use Domain\Chat\Http\Controllers\PlaceChatCardController;
 use Domain\Chat\Http\Controllers\ReadChatMessagesController;
@@ -31,6 +32,7 @@ Route::post('/waiting-chat-page/leave', LeaveWaitingChatPageController::class)->
 Route::post('/chat-cards/{card}/place', PlaceChatCardController::class)->name('chats.cards.place');
 
 Route::middleware(GuardChat::class)->group(static function (): void {
+    Route::get('/chats/{inbox}/messages/{message}', OpenChatMessageController::class)->name('chats.messages.show');
     Route::post('/chats/{inbox}/open', OpenChatController::class)->name('chats.open');
     Route::post('/chats/{inbox}/read', ReadChatMessagesController::class)->name('chats.read');
     Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');

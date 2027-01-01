@@ -6,12 +6,12 @@ namespace Domain\Demos\Tests\Commands;
 
 use Domain\Demos\Commands\CreateDemo\CreateDemoCommand;
 use Domain\Demos\Commands\ReadyDemoRun\ReadyDemoRunCommand;
+use Domain\Demos\Commands\StopDemo\StopDemoCommand;
 use Domain\Demos\Data\DemoRunData;
 use Domain\Demos\Enums\DemoState;
 use Domain\Demos\Enums\DemoStopReason;
 use Domain\Demos\Exceptions\DemoRefused;
 use Domain\Demos\Models\Demo;
-use Domain\Demos\Commands\StopDemo\StopDemoCommand;
 use Domain\Demos\Tests\Support\SeedsDemos;
 use Illuminate\Support\Facades\Gate;
 use Tests\Support\Attributes\TestSubject;
@@ -55,7 +55,7 @@ final class CreateDemoTest extends EngineTestCase
             ));
             $this->fail('The demo was made over the total.');
         } catch (DemoRefused $refusal) {
-            $this->assertStringContainsString("\"Weekend shop\"", $refusal->getMessage());
+            $this->assertStringContainsString('"Weekend shop"', $refusal->getMessage());
             $this->assertStringContainsString("/demos/{$first->slug}", $refusal->getMessage());
         }
 
@@ -67,7 +67,7 @@ final class CreateDemoTest extends EngineTestCase
     {
         $first = $this->demo();
 
-        Gate::before(static fn ($user, string $ability, array $arguments): ?bool => $ability === 'view' ? false : null);
+        Gate::before(static fn ($user, string $ability, array $arguments): bool|null => $ability === 'view' ? false : null);
 
         try {
             $this->dispatch(new CreateDemoCommand(

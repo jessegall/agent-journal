@@ -29,7 +29,7 @@ final class PriorityTest extends EngineTestCase
 
     public function test_a_record_that_keeps_its_priority_as_a_number_gives_that_number(): void
     {
-        $goal = new class() implements Goal
+        $goal = new class implements Goal
         {
             use HasPriority;
 

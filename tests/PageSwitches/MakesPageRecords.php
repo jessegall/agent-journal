@@ -474,7 +474,7 @@ trait MakesPageRecords
             return str_replace('{path?}', self::CODE_FILE, $filled);
         }
 
-        return $filled;
+        return str_replace('/{at?}', '', $filled);
     }
 
     /**

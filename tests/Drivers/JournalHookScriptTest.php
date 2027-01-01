@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Hooks\Counting\ReplayVerdict;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -157,35 +158,24 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertStringContainsString('journal-hook:', $shell->errorOutput());
     }
 
-    #[TestWith(['codex', ''], 'Codex, newer jq')]
-    #[TestWith(['claude', ''], 'Claude, newer jq')]
-    #[TestWith(['codex', self::OLDEST_JQ], 'Codex, jq 1.6')]
-    #[TestWith(['claude', self::OLDEST_JQ], 'Claude, jq 1.6')]
-    public function test_the_recorded_hooks_of_each_driver_are_relayed_with_each_jq(string $provider, string $jq): void
+    #[TestWith([''], 'newer jq')]
+    #[TestWith([self::OLDEST_JQ], 'jq 1.6')]
+    public function test_hook_replay_compares_raw_requests_and_drains_a_file_report(string $jq): void
     {
         $environment = $this->useJq($jq);
-        $received = "{$this->checkout}/received.json";
-        $hooks = self::recordedHooks($provider);
+        $driver = base_path('tests/Hooks/played-driver.mjs');
+        $result = Process::env($environment)->run(['node', $driver, '--replay-hooks', 'untraced', 'sample']);
 
-        $this->assertArrayHasKey('PreToolUse', $hooks);
+        $this->assertTrue($result->successful(), $result->errorOutput().$result->output());
 
-        foreach ($hooks as $moment => $hook) {
-            $code = $moment === 'PreToolUse' ? 2 : 0;
-
-            $reply = [
-                'stderr' => self::REASON,
-                'exitCode' => $code,
-            ];
-
-            $payload = json_encode($hook, JSON_THROW_ON_ERROR);
-
-            File::delete($received);
-
-            $result = $this->relay($reply, $moment, $payload, $received, environment: $environment, provider: $provider);
-
-            $this->assertSame([$code, self::REASON], [$result->exitCode(), $result->errorOutput()], $moment);
-            $this->assertSame($hook['session_id'], File::json($received)['session_id'], $moment);
-        }
+        $report = json_decode($result->output(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame([], ReplayVerdict::hookFailures($report));
+        $this->assertSame(1, $report['recorded']);
+        $this->assertSame(1, $report['facts']['edits']);
+        $this->assertSame(['missing request'], $report['faults']['dropped']);
+        $this->assertSame(['extra request'], $report['faults']['doubled']);
+        $this->assertSame(['broken replay body'], $report['faults']['broken']);
+        $this->assertSame(['different bytes', 'different JSON'], $report['faults']['changed']);
     }
 
     #[TestWith([''], 'newer jq')]
@@ -1380,37 +1370,6 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame('jq-1.6', trim(Process::run([$jq, '--version'])->output()));
 
         return ['PATH' => dirname($jq).':'.getenv('PATH')];
-    }
-
-    /**
-     * The first recorded hook of the driver at each moment its settings send to the journal, by moment.
-     *
-     * @param  string  $provider
-     * @return array<string, array<string, mixed>>
-     */
-    private static function recordedHooks(string $provider): array
-    {
-        $hooks = [];
-
-        $moments = [
-            'SessionStart',
-            'UserPromptSubmit',
-            'PreToolUse',
-            'PostToolUse',
-            'Stop',
-            'SubagentStart',
-            'SubagentStop',
-        ];
-
-        foreach (File::json(base_path("tests/Recordings/Hooks/{$provider}-hooks.json"))['payloads'] as $payload) {
-            $moment = $payload['hook_event_name'] ?? '';
-
-            if (in_array($moment, $moments, true)) {
-                $hooks[$moment] ??= $payload;
-            }
-        }
-
-        return $hooks;
     }
 
     /**

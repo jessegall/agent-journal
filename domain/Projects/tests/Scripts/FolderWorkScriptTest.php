@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -60,7 +61,10 @@ final class FolderWorkScriptTest extends EngineTestCase
         $keys = $this->requestsIn($this->report())->pluck('authorization')->unique()->values()->all();
 
         $this->assertSame("two 'words'", $output['body'] ?? '');
-        $this->assertSame(['exitCode' => 3, 'isGitTamed' => false], json_decode($end['body'], true));
+        $this->assertSame([
+            'exitCode' => 3,
+            'isGitTamed' => false,
+        ], json_decode($end['body'], true));
         $this->assertSame(['Bearer '.self::KEY], $keys);
         $this->assertSame("two 'words'", File::get("{$this->home}/project/new.txt"));
     }
@@ -117,7 +121,10 @@ final class FolderWorkScriptTest extends EngineTestCase
 
         $end = $this->requestsTo($this->report(), '/folder-work/work1/end')->sole();
 
-        $this->assertSame(['exitCode' => 0, 'isGitTamed' => true], json_decode($end['body'], true));
+        $this->assertSame([
+            'exitCode' => 0,
+            'isGitTamed' => true,
+        ], json_decode($end['body'], true));
         $this->assertStringNotContainsString('evil', File::get("{$this->home}/project/new/.git/config"));
         $this->assertSame([], File::glob("{$this->home}/git-notes/*"));
     }
@@ -128,7 +135,10 @@ final class FolderWorkScriptTest extends EngineTestCase
 
         $end = $this->requestsTo($this->report(), '/folder-work/work1/end')->sole();
 
-        $this->assertSame(['exitCode' => 137, 'isGitTamed' => false], json_decode($end['body'], true));
+        $this->assertSame([
+            'exitCode' => 137,
+            'isGitTamed' => false,
+        ], json_decode($end['body'], true));
         $this->assertTrue($this->dockerCalls()->contains('kill journal-work-work1'));
     }
 
@@ -146,8 +156,46 @@ final class FolderWorkScriptTest extends EngineTestCase
         $this->assertSame(0, $this->workOn('exit 1', folder: "{$this->home}/missing"));
         $end = $this->requestsTo($this->report(), '/folder-work/work1/end')->sole();
 
-        $this->assertSame(['exitCode' => 127, 'folderMissing' => true], json_decode($end['body'], true));
+        $this->assertSame([
+            'exitCode' => 127,
+            'folderMissing' => true,
+        ], json_decode($end['body'], true));
         $this->assertFalse($this->dockerCalls()->contains(str_starts_with(?, 'run ')));
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_a_waiting_chat_is_requested_with_either_version_of_the_service(bool $newService): void
+    {
+        $work = File::get(base_path('domain/Projects/resources/terminal/folder-work/work.sh'));
+        File::put("{$this->home}/work.sh", Str::beforeLast($work, 'main "$@"'));
+        File::put("{$this->home}/headers", "Journal-Waiting-Starts: yes\r\n");
+        File::put("{$this->home}/take-starts.sh", <<<'SH'
+            printf '%s\n' "$JOURNAL_STARTS_FOLDERS" > "$CLIENT/allowed"
+            SH);
+        $script = <<<'SH'
+            . "$CLIENT/work.sh"
+            export CLIENT
+            list_agent_folders() { printf '%s\t%s\t%s\t%s\n' "$CLIENT/project" example image test-key; }
+            take_waiting_starts "$CLIENT/headers"
+            wait
+            SH;
+        $request = "{$this->home}/starts-requested";
+        Process::env([
+            'CLIENT' => $this->home,
+            'JOURNAL_STARTS_REQUEST' => $newService ? $request : false,
+        ])
+            ->run(['sh', '-c', $script])
+            ->throw();
+
+        if ($newService) {
+            $this->assertFileExists($request);
+            $this->assertFileDoesNotExist("{$this->home}/allowed");
+
+            return;
+        }
+
+        $this->assertSame("{$this->home}/project\n", File::get("{$this->home}/allowed"));
     }
 
     /**

@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
+use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject('domain/Terminals/resources/terminal/take-starts.sh')]
 final class TakeStartsScriptTest extends EngineTestCase
 {
+    use BundlesWaiter;
+
     private const string ORIGIN = 'http://journal.test';
 
     private const string PREVIOUS = '01previousrun';
@@ -28,6 +32,7 @@ final class TakeStartsScriptTest extends EngineTestCase
         'lib/machine-mark.sh' => 'domain/Terminals/resources/terminal/lib/machine-mark.sh',
         'lib/headless.sh' => 'domain/Terminals/resources/terminal/lib/headless.sh',
         'lib/running-chats.sh' => 'domain/Terminals/resources/terminal/lib/running-chats.sh',
+        'lib/login-path.sh' => 'resources/terminal/lib/login-path.sh',
     ];
 
     private string $root;
@@ -124,7 +129,12 @@ final class TakeStartsScriptTest extends EngineTestCase
         $script = '. "$1"; sysctl() { printf "%s\\n" boot-session; }; print_machine_start "$2"';
 
         $result = Process::run([
-            'sh', '-c', $script, 'sh', base_path(self::FILES['lib/machine-mark.sh']), "{$this->root}/missing",
+            'sh',
+            '-c',
+            $script,
+            'sh',
+            base_path(self::FILES['lib/machine-mark.sh']),
+            "{$this->root}/missing",
         ]);
 
         $this->assertSame('boot-session', trim($result->output()));
@@ -243,8 +253,115 @@ final class TakeStartsScriptTest extends EngineTestCase
     {
         $this->takeStarts();
 
-        $this->assertStringNotContainsString('OF_ANOTHER_TERMINAL', File::get("{$this->root}/environment"));
-        $this->assertStringContainsString('HOME=', File::get("{$this->root}/environment"));
+        $this->assertFileDoesNotExist("{$this->root}/unexpected-variable");
+        $this->assertFileExists("{$this->root}/has-home");
+    }
+
+    public function test_the_login_path_reaches_the_agent_and_its_process_and_is_reused(): void
+    {
+        $programs = "{$this->root}/my programs";
+        $runner = dirname($this->waiterIn($this->root, 'codex')).'/run-process.sh';
+        $project = realpath("{$this->root}/project");
+        File::ensureDirectoryExists($programs);
+        File::ensureDirectoryExists("{$this->root}/data/journal/bin");
+        File::move("{$this->root}/bin/curl", "{$this->root}/data/journal/bin/curl");
+        File::put("{$programs}/login-program", "#!/bin/sh\nprintf '%s\\n' found\n");
+        chmod("{$programs}/login-program", 0755);
+        File::put("{$this->root}/home/.profile", <<<SH
+            printf 'Welcome\\n'
+            export LOGIN_ONLY_KEY=private
+            export PATH='relative::{$programs}:{$programs}:/usr/sbin:/bin'
+            SH);
+        File::put("{$this->root}/launcher-step", <<<SH
+            login-program > '{$this->root}/agent-output'
+            printf 'process-key\\n' | sh '$runner' 'https://journal.test' '$project' \
+                test-process 'login-program' '$project' false true
+            SH);
+
+        $this->assertNotSame('', $this->takeStarts(fromService: true));
+        $this->assertSame("found\n", File::get("{$this->root}/agent-output"));
+        $this->assertSame("found\n", File::get("{$project}/processes/test-process.log"));
+        $this->assertSame("{$programs}:/bin\n", File::get("{$this->root}/data/journal/login-path"));
+        $this->assertSame(0600, fileperms("{$this->root}/data/journal/login-path") & 0777);
+        $path = trim(File::get("{$this->root}/path"));
+        $this->assertStringStartsWith("{$this->root}/data/journal/bin:{$programs}:", $path);
+        $this->assertStringEndsWith(':/usr/sbin:/sbin', $path);
+        $this->assertFileDoesNotExist("{$this->root}/unexpected-variable");
+
+        File::delete("{$this->root}/launcher-step");
+        $this->assertNotSame('', $this->takeStarts(fromService: true));
+        $this->assertSame("probe\n", File::get("{$this->root}/login-reads"));
+
+        File::delete("{$this->root}/data/journal/login-path");
+        $this->assertNotSame('', $this->takeStarts(fromService: true));
+        $this->assertSame("probe\nprobe\n", File::get("{$this->root}/login-reads"));
+    }
+
+    #[TestWith(["printf 'Welcome\\n'; exit 1"])]
+    #[TestWith(['trap "" TERM; sleep 60'])]
+    public function test_a_login_shell_that_fails_or_hangs_leaves_the_fallback_path(string $profile): void
+    {
+        File::put("{$this->root}/home/.profile", $profile);
+
+        $this->assertNotSame('', $this->takeStarts(fromService: true));
+        $this->assertSame("\n", File::get("{$this->root}/data/journal/login-path"));
+        $this->assertStringContainsString("{$this->root}/bin:/usr/bin:/bin", File::get("{$this->root}/path"));
+
+        $this->assertNotSame('', $this->takeStarts(fromService: true));
+        $this->assertSame("probe\n", File::get("{$this->root}/login-reads"));
+    }
+
+    public function test_a_lookup_without_a_start_for_this_machine_never_asks_the_login_shell(): void
+    {
+        File::deleteDirectory($this->chat());
+
+        $this->assertSame('', $this->takeStarts(fromService: true));
+        $this->assertFileDoesNotExist("{$this->root}/login-reads");
+        $this->assertFileDoesNotExist("{$this->root}/data/journal/login-path");
+    }
+
+    #[TestWith(['zsh', '.zshrc', '-lic'])]
+    #[TestWith(['bash', '.bashrc', '-lic'])]
+    #[TestWith(['dash', '.profile', '-ic'])]
+    public function test_the_login_probe_uses_the_shells_startup_file(string $shell, string $config, string $flag): void
+    {
+        $directory = "{$this->root}/user-bin";
+        $configure = $flag === '-lic' ? ". \"\$HOME/{$config}\"" : '';
+        $run = match ($shell) {
+            'bash' => 'exec /bin/bash --noprofile --rcfile "$HOME/.bashrc" -ic "$2"',
+            'dash' => 'ENV=/dev/null exec /bin/dash "$@"',
+            'zsh' => 'ZDOTDIR="$HOME" exec /bin/zsh -d "$@"',
+        };
+        File::ensureDirectoryExists($directory);
+        File::put("{$directory}/login-program", "#!/bin/sh\nprintf '%s\\n' found\n");
+        chmod("{$directory}/login-program", 0755);
+        File::put("{$this->root}/launcher-step", "login-program > '{$this->root}/agent-output'\n");
+        File::put("{$this->root}/home/{$config}", "export PATH='{$directory}':\"\$PATH\"\n");
+        File::put("{$this->root}/{$shell}", <<<SH
+            #!/bin/sh
+            [ "\$1" = '$flag' ] || exit 2
+            [ ! -x '/bin/$shell' ] || $run
+            $configure
+            exec /bin/sh -c "\$2"
+            SH);
+        chmod("{$this->root}/{$shell}", 0755);
+
+        $this->assertNotSame('', $this->takeStarts(fromService: true, shell: $shell));
+        $this->assertSame("found\n", File::get("{$this->root}/agent-output"));
+    }
+
+    public function test_a_start_requested_by_an_older_worker_goes_through_the_new_service(): void
+    {
+        $request = "{$this->root}/starts-requested";
+        Process::env([
+            'JOURNAL_STARTS_REQUEST' => $request,
+            'XDG_DATA_HOME' => "{$this->root}/data",
+        ])->run(['sh', "{$this->root}/client/take-starts.sh"])->throw();
+
+        $this->assertFileExists($request);
+        $this->assertSame(0, $this->asked());
+        $this->assertNotSame('', $this->takeStarts(fromService: true));
+        $this->assertSame("probe\n", File::get("{$this->root}/login-reads"));
     }
 
     public function test_a_start_asked_since_the_last_look_is_taken_at_once_and_the_same_one_is_not_asked_again(): void
@@ -266,7 +383,7 @@ final class TakeStartsScriptTest extends EngineTestCase
     {
         $this->takeStarts();
 
-        $this->assertStringContainsString('JOURNAL_KEEPS_RUN=yes', File::get("{$this->root}/environment"));
+        $this->assertFileExists("{$this->root}/keeps-run");
     }
 
     public function test_a_take_without_an_answer_leaves_one_line_in_the_log_and_no_key(): void
@@ -286,7 +403,10 @@ final class TakeStartsScriptTest extends EngineTestCase
      */
     private function ask(string $noted): void
     {
-        Process::env(['XDG_DATA_HOME' => "{$this->root}/data", 'PATH' => "{$this->root}/bin:/usr/bin:/bin"])
+        Process::env([
+            'XDG_DATA_HOME' => "{$this->root}/data",
+            'PATH' => "{$this->root}/bin:/usr/bin:/bin",
+        ])
             ->run(['sh', "{$this->root}/client/take-starts.sh", $noted])
             ->throw();
     }
@@ -325,8 +445,25 @@ final class TakeStartsScriptTest extends EngineTestCase
             "{$this->root}/project\tlocalhost\t".self::ORIGIN."\n",
         );
 
+        File::ensureDirectoryExists("{$this->root}/home");
+        File::put("{$this->root}/home/.profile", '');
+        File::put("{$this->root}/login-shell", <<<'SH'
+            #!/bin/sh
+            [ "$1" = -lic ] || exit 1
+            printf 'probe\n' >> "$HOME/../login-reads"
+            . "$HOME/.profile"
+            exec /bin/sh -c "$2"
+            SH);
+        chmod("{$this->root}/login-shell", 0755);
+
         File::put("{$this->root}/client/launcher.sh", <<<SH
-            env > '{$this->root}/environment'
+            printf '%s\\n' "\$PATH" > '{$this->root}/path'
+            [ "\$HOME" != '{$this->root}/home' ] || : > '{$this->root}/has-home'
+            [ "\${JOURNAL_KEEPS_RUN:-}" != yes ] || : > '{$this->root}/keeps-run'
+            if [ -n "\${CLOUD_KEY:-}\${LOGIN_ONLY_KEY:-}\${JOURNAL_LOGIN_PATH_FILE:-}" ]; then
+                : > '{$this->root}/unexpected-variable'
+            fi
+            [ ! -f '{$this->root}/launcher-step' ] || . '{$this->root}/launcher-step'
             { printf '%s\\n' "\$JOURNAL_PROJECT_ROOT"; cat; } > '{$this->root}/started.new'
             mv '{$this->root}/started.new' '{$this->root}/started'
             SH);
@@ -343,6 +480,7 @@ final class TakeStartsScriptTest extends EngineTestCase
                 */terminal/starts/*) [ -f '{$this->root}/lost' ] && printf '\\n500' && exit 22
                     printf '{"session":"s","skipFlag":"--skip","token":""}\\n200' ;;
                 */terminal/starts) printf '{"starts":[{"chat":"c1","previousRun":"{$previous}","version":1}]}' ;;
+                */shell-segments/*) printf 204 ;;
             esac
             SH);
 
@@ -352,8 +490,12 @@ final class TakeStartsScriptTest extends EngineTestCase
     /**
      * Runs the script and gives what the launcher got, waiting until it wrote it; nothing when none was started.
      */
-    private function takeStarts(bool $expectsStart = true, string|null $allowed = null): string
-    {
+    private function takeStarts(
+        bool $expectsStart = true,
+        string|null $allowed = null,
+        bool $fromService = false,
+        string $shell = 'login-shell',
+    ): string {
         File::delete(["{$this->root}/started", "{$this->root}/data/journal/starts-asked"]);
         File::put("{$this->root}/requests", '');
 
@@ -361,7 +503,10 @@ final class TakeStartsScriptTest extends EngineTestCase
 
         Process::env([
             ...($allowed === null ? [] : ['JOURNAL_STARTS_FOLDERS' => $allowed]),
+            ...($fromService ? ['JOURNAL_LOGIN_PATH_FILE' => "{$this->root}/data/journal/login-path"] : []),
             'XDG_DATA_HOME' => "{$this->root}/data",
+            'HOME' => "{$this->root}/home",
+            'SHELL' => "{$this->root}/{$shell}",
             'PATH' => "{$this->root}/bin:/usr/bin:/bin",
             'CLOUD_KEY' => 'OF_ANOTHER_TERMINAL',
         ])

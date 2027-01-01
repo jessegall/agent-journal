@@ -264,11 +264,15 @@ final class JournalCommandMachine implements TouredMachine
     }
 
     /**
-     * Puts a file in the project.
+     * Gives the project a repository with one tracked file.
      */
-    public function addProjectFile(string $name, string $text): self
+    public function addProjectHistory(string $name, string $text): self
     {
-        $this->files->put("{$this->projectFolder()}/{$name}", $text);
+        $folder = $this->projectFolder();
+        $this->files->put("{$folder}/{$name}", $text);
+        Process::path($folder)->run(['git', 'init', '--quiet'])->throw();
+        Process::path($folder)->run(['git', 'add', '--', $name])->throw();
+        $this->addCommit($folder);
 
         return $this;
     }

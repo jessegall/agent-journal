@@ -41,7 +41,13 @@ it("draws a diagram of a text that still grows once something follows it", async
 it("draws a chart, and a grey frame while a growing text is still writing it", async () => {
     const chart = {
         html: null,
-        code: { key: "code 1", language: "chart", firstLine: null, code: "lines: T\nA | B\n1 | 2\n2 | 3", menu: null as never },
+        code: {
+            key: "code 1",
+            language: "chart",
+            firstLine: null,
+            code: "lines: T\nA | B\n1 | 2\n2 | 3",
+            menu: null as never,
+        },
     };
     const view = mount(TextBlocks, { props: { blocks: [chart], isGrowing: true } });
 

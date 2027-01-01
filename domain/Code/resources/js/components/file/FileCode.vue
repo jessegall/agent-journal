@@ -31,6 +31,7 @@ const props = defineProps<{
     name: string;
     text: string;
     address: string;
+    quoteSource: string;
     focusLine: number | null;
     offers: TextWordsOfferData[];
     comments: CodeWordsData[];
@@ -99,7 +100,7 @@ function chosenOf(chosen: ChosenCode): Lines {
 }
 
 function blockOf(chosen: ChosenCode): string {
-    return quotedLines(props.address, chosenOf(chosen));
+    return quotedLines(props.quoteSource, chosenOf(chosen));
 }
 
 function quote(chosen: ChosenCode, asks: boolean): void {
@@ -116,7 +117,7 @@ function startComment(chosen: ChosenCode): void {
     place.value = placeBy(chosen.range.getBoundingClientRect());
     writing.value = {
         values: {
-            block: quotedLines(props.address, lines, true),
+            block: quotedLines(props.quoteSource, lines, true),
             path: lines.path,
             firstLine: lines.firstLine,
             code: lines.code,

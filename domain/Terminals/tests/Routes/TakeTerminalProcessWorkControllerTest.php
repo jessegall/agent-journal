@@ -39,6 +39,8 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessStartOptions;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Enums\WaiterAction;
@@ -57,6 +59,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Journal\AssertableJournal;
 use Tests\Support\MovesCommandsToBackground;
 
 #[TestSubject(TakeTerminalProcessWorkController::class)]
@@ -67,6 +70,23 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
     use StartsTerminalChats;
 
     private const string TOKEN = 'a-token-the-waiter-beside-the-driver-has';
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_the_waiter_is_disconnected_when_its_chat_is_deleted(bool $usesClaude): void
+    {
+        $token = $usesClaude ? 'a-terminal-token' : self::TOKEN;
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat(self::TOKEN);
+        $inboxId = InboxSubject::inboxIdOf($run->subject)->get();
+        $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
+
+        $this->journal->dispatched([
+            new DeleteInboxCommand($inboxId),
+        ], function (AssertableJournal $journal) use ($run, $token): void {
+            $this->withToken($token)->post(route('terminals.processes'))->assertUnauthorized();
+            $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'is_ended' => true, 'is_in_turn' => false]);
+        });
+    }
 
     /**
      * {@inheritDoc}

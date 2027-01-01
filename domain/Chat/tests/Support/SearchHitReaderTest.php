@@ -35,7 +35,7 @@ final class SearchHitReaderTest extends EngineTestCase
             ],
         ]);
 
-        $address = route('chats.show', ['inbox' => $chatId, 'message' => 'message-2'], absolute: false);
+        $address = route('chats.messages.show', ['inbox' => $chatId, 'message' => 'message-2'], absolute: false);
         $newest = $hit->messages[0];
 
         $this->assertSame(9, $hit->messageCount);

@@ -36,7 +36,9 @@ function draw(entry: ChatEntry) {
             childStates: [],
             openMark: null,
         },
-        global: { stubs: { TypeCase: false, ChatBoundary: false, Spinner: false, WaitingLine: false, IconText: false } },
+        global: {
+            stubs: { TypeCase: false, ChatBoundary: false, Spinner: false, WaitingLine: false, IconText: false },
+        },
     });
 }
 
@@ -68,7 +70,13 @@ describe("ChatTurn", () => {
     });
 
     it("shows a turning ring on the line of a compaction only while it goes on", () => {
-        const line = { id: "x1", type: "mark" as const, isBoundary: true, icon: "minimize" as const, text: "Compacting…" };
+        const line = {
+            id: "x1",
+            type: "mark" as const,
+            isBoundary: true,
+            icon: "minimize" as const,
+            text: "Compacting…",
+        };
         const running = draw({ ...line, isRunning: true } as ChatEntry);
         const left = draw({ ...line, isRunning: false } as ChatEntry);
 

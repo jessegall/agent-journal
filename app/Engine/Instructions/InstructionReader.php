@@ -8,9 +8,9 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Finder\SplFileInfo;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the Markdown files of a folder as pieces of instructions, each keyed by its path in the folder without .md.

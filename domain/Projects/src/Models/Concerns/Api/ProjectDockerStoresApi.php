@@ -19,6 +19,7 @@ trait ProjectDockerStoresApi
     /**
      * The docker store with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return FolderDocker
      */
     public function getDockerStore(string $id): FolderDocker
@@ -40,6 +41,7 @@ trait ProjectDockerStoresApi
     /**
      * Whether the record has the docker store with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasDockerStore(string $id): bool

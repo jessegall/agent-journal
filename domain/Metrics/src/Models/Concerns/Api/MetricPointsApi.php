@@ -18,6 +18,7 @@ trait MetricPointsApi
     /**
      * The point with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return MetricPoint
      */
     public function getPoint(string $id): MetricPoint
@@ -39,6 +40,7 @@ trait MetricPointsApi
     /**
      * Whether the record has the point with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasPoint(string $id): bool

@@ -18,6 +18,7 @@ trait TaskImportantLogsApi
     /**
      * The important log with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return TaskLog
      */
     public function getImportantLog(string $id): TaskLog
@@ -39,6 +40,7 @@ trait TaskImportantLogsApi
     /**
      * Whether the record has the important log with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasImportantLog(string $id): bool

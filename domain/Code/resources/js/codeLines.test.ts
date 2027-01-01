@@ -24,15 +24,13 @@ describe("lines of code", () => {
 
     it("writes them under plain words, with the editor in the opening of the quote, so backticks end nothing", () => {
         const lines = { path: "web/a b.ts", firstLine: 2, lastLine: 3, code: "```\nx" };
-        const written = quotedLines("http://journal.test/projects/abc/code", lines);
+        const written = quotedLines("project=abc", lines);
 
-        expect(written).toBe(
-            "web/a b.ts 2-3\n\n````ts lines=2-3 project=abc file=web/a%20b.ts\n```\nx\n````",
-        );
-        expect(quotedLines("/chats/c/code?folder=project", { ...lines, lastLine: 2 }, true)).toContain(
+        expect(written).toBe("web/a b.ts 2-3\n\n````ts lines=2-3 project=abc file=web/a%20b.ts\n```\nx\n````");
+        expect(quotedLines("chat=c folder=project", { ...lines, lastLine: 2 }, true)).toContain(
             "web/a b.ts 2\n\n````ts lines=2 chat=c folder=project file=",
         );
-        expect(quotedLines("/c", { ...lines, path: "Makefile", code: "x" })).toContain("```text lines=2-3 ");
+        expect(quotedLines("chat=c", { ...lines, path: "Makefile", code: "x" })).toContain("```text lines=2-3 ");
     });
 
     it("reads the lines an address names", () => {

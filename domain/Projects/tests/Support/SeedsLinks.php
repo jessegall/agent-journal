@@ -97,6 +97,7 @@ trait SeedsLinks
 
     /**
      * A project whose folder on a machine is linked, with a remote when one was reported.
+     *
      * @param  string|Option<string>  $remote
      * @return Project
      */

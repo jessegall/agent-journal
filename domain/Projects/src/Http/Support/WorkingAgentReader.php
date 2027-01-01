@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Support;
 
-use App\Engine\Options\Option;
-use App\Engine\Options\None;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
@@ -229,7 +229,7 @@ final class WorkingAgentReader
      *
      * @param  ProjectCheckout  $checkout
      * @param  bool  $isWriting
-     * @return Option<ReaderStateData>  none for a ready folder nobody writes in
+     * @return Option<ReaderStateData> none for a ready folder nobody writes in
      */
     private static function stateOf(ProjectCheckout $checkout, bool $isWriting): Option
     {

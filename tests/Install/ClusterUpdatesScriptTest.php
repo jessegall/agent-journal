@@ -276,7 +276,7 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
         $change = str_repeat('b', 26);
 
         File::put("{$this->folder}/update.sh", "sleep 1\necho {$change} > \"\$HOME/pod/requests/extension-stop\"\n"
-            ."for look in \$(seq 200); do [ ! -f .update/requests/extension-stop ] || { echo seen > \"\$HOME/seen\"; exit; }; "
+            .'for look in $(seq 200); do [ ! -f .update/requests/extension-stop ] || { echo seen > "$HOME/seen"; exit; }; '
             ."sleep 0.1; done\n");
         File::put("{$this->docker->home}/pod/requests/extension-request", 'install '.str_repeat('a', 26)." {$change}\n");
 
@@ -288,7 +288,7 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
     public function test_a_line_written_while_an_update_runs_reaches_the_journal_before_it_ends(): void
     {
         File::put("{$this->folder}/update.sh", "sleep 2\necho halfway\n"
-            ."for look in \$(seq 200); do ! grep -qx halfway \"\$HOME/pod/reports/last.log\" || "
+            .'for look in $(seq 200); do ! grep -qx halfway "$HOME/pod/reports/last.log" || '
             ."{ echo seen > \"\$HOME/seen\"; exit; }; sleep 0.1; done\n");
         File::put("{$this->docker->home}/pod/requests/request", "yes\n");
 

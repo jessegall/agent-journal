@@ -8,8 +8,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { isAsked } from "@shared/askedActions";
-import { useHostedActions } from "@shared/usePageActions";
-import type { PageActionData } from "@/generated/types/core";
+import { useHostedActions, type PageAction } from "@shared/usePageActions";
 
 /**
  * An action of a page as a button, red when it cannot be undone, with a spinner from the moment it is chosen until what it started is done; a
@@ -21,7 +20,7 @@ import type { PageActionData } from "@/generated/types/core";
 
 const props = withDefaults(
     defineProps<{
-        action: PageActionData;
+        action: PageAction;
         isPrimary?: boolean;
         isOutlined?: boolean;
         isQuiet?: boolean;

@@ -65,8 +65,7 @@ final readonly class DeleteAgentHandler extends CommandHandler
         string $actorId,
         array $childActorIds,
         Option $parentActorId = new None(),
-    ): Generator
-    {
+    ): Generator {
         foreach ($this->journal->extensions()->implementing(DeletedAgentExtension::class)->make() as $extension) {
             yield from $extension->commandsFor($actorId, $childActorIds, $parentActorId);
         }

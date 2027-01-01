@@ -90,7 +90,9 @@ describe("CollapsibleRecordCard", () => {
 
         expect(shown.find(".record-card-wash").exists()).toBe(false);
 
-        await shown.setProps({ card: { ...card, iconStatus: "done", badge: { label: "Succeeded", tone: "good", href: null } } });
+        await shown.setProps({
+            card: { ...card, iconStatus: "done", badge: { label: "Succeeded", tone: "good", href: null } },
+        });
 
         expect(shown.findAll(".record-card-wash")).toHaveLength(1);
     });

@@ -20,6 +20,7 @@ trait InboxUploadsApi
     /**
      * The upload with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return Upload
      */
     public function getUpload(string $id): Upload
@@ -41,6 +42,7 @@ trait InboxUploadsApi
     /**
      * Whether the record has the upload with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasUpload(string $id): bool

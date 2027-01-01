@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
@@ -14,17 +18,56 @@ use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ChatMenu::class)]
 final class ChatMenuTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsInbox;
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_delete_warns_when_the_last_chat_of_a_working_agent_would_be_deleted(bool $hasAnother): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chat = $this->inboxWith($user, $agent);
+
+        if ($hasAnother) {
+            $this->inboxWith($user, $agent);
+        }
+
+        $subject = InboxSubject::of($chat->id);
+        $token = DriverRun::hashOf('chat-turn');
+
+        $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            $subject,
+            $token,
+            AppServerDriver::class,
+            DriverRunType::Turn,
+        ));
+
+        $groups = $this->open($chat->id)->get()->toArray()['groups'];
+        $delete = $groups[array_key_last($groups)]['items'][0]['action']['page'];
+        $line = __('chat.chat_actions.delete_line');
+
+        if (! $hasAnother) {
+            $stop = trans_choice('chat.chat_actions.delete_stops_agent', 1);
+            $line = "{$stop} {$line}";
+        }
+
+        $this->assertSame($line, $delete['confirmLine']);
+    }
 
     public function test_pin_a_link_pins_the_address_at_the_top_and_names_the_field_that_is_wrong(): void
     {

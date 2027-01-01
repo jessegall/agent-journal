@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Console\Kernel;
+use Symfony\Component\Process\ExecutableFinder;
 use Tests\Architecture\Support\ChangedCode;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\TestCase;
@@ -12,6 +13,7 @@ use Tests\Support\AffectedTests\ChangedSuites;
 use Tests\Support\AffectedTests\CodeReading;
 use Tests\Support\AffectedTests\CodeScan;
 use Tests\Support\AffectedTests\ConfigChange;
+use Tests\Support\AffectedTests\FormattingChecks;
 use Tests\Support\AffectedTests\ListedTests;
 use Tests\Support\AffectedTests\MadeDatabase;
 use Tests\Support\AffectedTests\PackageChange;
@@ -149,7 +151,29 @@ if ($files === []) {
     exit(0);
 }
 
+$formatters = FormattingChecks::commandsFor($files, $root);
+$formatExitCode = 0;
+
+foreach ($formatters as $subject => $command) {
+    fwrite(STDOUT, "\nChecking {$subject}:\n");
+
+    if ($command[0] === 'rustfmt' && new ExecutableFinder()->find('rustfmt') === null) {
+        fwrite(STDERR, "rustfmt is missing. Rebuild the development image before checking Rust files.\n");
+        $formatExitCode = max($formatExitCode, 127);
+
+        continue;
+    }
+
+    $formatExitCode = max($formatExitCode, (int) run($command, $environment, $root, false));
+}
+
+if ($formatExitCode !== 0) {
+    exit($formatExitCode);
+}
+
+$formatterCount = count($formatters);
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
+
 // The file keeps the changed lines out of every test process's argument list.
 if (! isset($environment[ChangedCode::LINES]) || str_starts_with($environment[ChangedCode::LINES], '{')) {
     $changedLines = tempnam(sys_get_temp_dir(), 'changed-lines-');
@@ -178,7 +202,7 @@ if ($takesSuites) {
 
     $rulesExitCode = checkChangedFileRules($files, $environment, $root);
 
-    endCheck($reading, max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
+    endCheck($reading, max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)), $formatterCount);
 }
 
 // One PHPUnit runs so few tests: ParaTest, its worker and a database for that worker would take longer than they save.
@@ -193,7 +217,7 @@ if ($selection->files() === []) {
 
     $rulesExitCode = checkChangedFileRules($files, $environment, $root);
 
-    endCheck($reading, max($rulesExitCode, checkTypes($files, $environment, $root)));
+    endCheck($reading, max($rulesExitCode, checkTypes($files, $environment, $root)), $formatterCount);
 }
 
 $configuration = configurationFor($root, $selection->phpFiles());
@@ -227,18 +251,18 @@ foreach ($listed->countsByFilter() as $filter => $count) {
 $exitCode = max($exitCode, runFrontendTests($listed->frontendFiles, $environment, $root));
 $rulesExitCode = checkChangedFileRules($files, $environment, $root);
 
-endCheck($reading, max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
+endCheck($reading, max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)), $formatterCount);
 
 /**
  * Says in one line what the check did and ends it; one that did too much fails with the numbers.
  */
-function endCheck(CodeReading $reading, int $exitCode): never
+function endCheck(CodeReading $reading, int $exitCode, int $formatters): never
 {
     $work = $reading->end(startedPrograms());
 
     fwrite(STDOUT, "\n{$work->line()}\n");
 
-    foreach ($work->faults() as $fault) {
+    foreach ($work->faults($formatters) as $fault) {
         fwrite(STDERR, "The check does too much work: {$fault}. Find what causes it; never raise the limit for it.\n");
 
         $exitCode = max(1, $exitCode);

@@ -67,9 +67,7 @@ const ways = computed(() => {
             key: "section",
             icon: own.icon,
             label: own.label,
-            line: own.activeUntil
-                ? translate("core.frontend.share.active", { date: date(own.activeUntil) })
-                : own.line,
+            line: own.activeUntil ? translate("core.frontend.share.active", { date: date(own.activeUntil) }) : own.line,
         },
     ];
 });

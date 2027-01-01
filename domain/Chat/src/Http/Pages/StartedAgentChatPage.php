@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
 use Domain\Chat\Data\TalkMessageData;
@@ -23,6 +24,7 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 #[PageRequest(StartedAgentChatRequest::class)]
 #[ChildScreen('chat', 'chats.subagents.chat', 'chat.frontend.reader.started_agent_reader.chat', Icon::Speech, 20)]
+#[ChildAddress('chat/{at?}', 'chats.subagents.chat')]
 final class StartedAgentChatPage extends StartedAgentTabPageLayout
 {
     /**

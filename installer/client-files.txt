@@ -75,6 +75,7 @@ lib/left-ends.sh	resources/terminal/lib/left-ends.sh
 lib/link-files.sh	domain/Terminals/resources/terminal/lib/link-files.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
 lib/live-screen.sh	domain/Terminals/resources/terminal/lib/live-screen.sh
+lib/login-path.sh	resources/terminal/lib/login-path.sh
 lib/machine-drivers.sh	domain/Terminals/resources/terminal/lib/machine-drivers.sh
 lib/machine-mark.sh	domain/Terminals/resources/terminal/lib/machine-mark.sh
 lib/machine-memory.sh	domain/Terminals/resources/terminal/lib/machine-memory.sh

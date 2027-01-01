@@ -1,3 +1,4 @@
+import { router } from "@inertiajs/vue3";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, nextTick, type Component } from "vue";
 import { vi } from "vitest";
@@ -28,6 +29,7 @@ export async function mountDialogOnPage(component: PageComponentData, content: o
 
     useDialog().open({ ...OPENED_AS, component } as never, { title: "Dialog" });
     useDialog().take({ openedAs: OPENED_AS, ...content } as unknown as DialogValues);
+    finishDialogRead();
     await vi.dynamicImportSettled();
     await nextTick();
 
@@ -41,8 +43,18 @@ export async function bringDialogContent(view: VueWrapper, content: object): Pro
     const brought = { openedAs: OPENED_AS, ...content } as unknown as DialogValues;
 
     useDialog().take(brought);
+    finishDialogRead();
     await view.setProps({ content: brought });
     await nextTick();
+}
+
+/**
+ * Ends the read of the whole dialog, as Inertia does once its answer is on the page.
+ */
+export function finishDialogRead(): void {
+    const reads = vi.mocked(router.reload).mock?.calls.map(([asked]) => asked) ?? [];
+
+    reads.findLast((asked) => asked?.only?.join() === "dialog")?.onFinish?.(undefined as never);
 }
 
 /**

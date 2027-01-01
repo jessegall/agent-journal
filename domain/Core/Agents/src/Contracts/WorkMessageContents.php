@@ -19,5 +19,4 @@ use Illuminate\Support\Collection;
  */
 #[Scoped]
 #[Bind(Agents\WorkMessageContents::class)]
-interface WorkMessageContents extends ResultFormat
-{}
+interface WorkMessageContents extends ResultFormat {}

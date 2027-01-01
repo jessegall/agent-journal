@@ -17,5 +17,4 @@ use Illuminate\Support\Collection;
  * @extends ResultFormat<Collection<string, WorkProgress>>
  */
 #[Bind(Agents\AgentsAtWork::class)]
-interface AgentsAtWork extends ResultFormat
-{}
+interface AgentsAtWork extends ResultFormat {}

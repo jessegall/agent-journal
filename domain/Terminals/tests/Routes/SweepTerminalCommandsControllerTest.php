@@ -11,7 +11,6 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Models\HealthAlert;
-use App\Engine\Storage\Gauges\DiskSpaceGauge;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -32,6 +31,8 @@ use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use App\Engine\Storage\Gauges\DiskSpaceGauge;
+use App\Engine\Storage\StorageLimit;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
@@ -43,6 +44,7 @@ use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\MachineCacheStorage;
 use Domain\Terminals\Support\MachineSizeCache;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Support\Str;
@@ -491,6 +493,26 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
             '/home/ada/shop' => 2048 * 1024,
             '/home/ada/site' => 1024,
         ], $sizes);
+    }
+
+    public function test_machine_caches_are_measured_and_their_excess_is_cleared_on_the_reporting_machine(): void
+    {
+        $this->startedParent();
+        $this->dispatch(new UpdateSettingCommand(StorageLimit::SETTING, 1));
+
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), [
+            'cleanCopiesKilobytes' => 2097152,
+            'cleanCopiesClearableKilobytes' => 1048576,
+            'previousVersionsKilobytes' => 262144,
+            'previousVersionsClearableKilobytes' => 262144,
+        ])->assertOk()
+            ->assertJsonPath('cacheToClear.clean-copies', 262144)
+            ->assertJsonPath('cacheToClear.previous-versions', 0);
+
+        $shares = $this->app->make(MachineCacheStorage::class)->storageShares();
+
+        $this->assertSame([2 * StorageLimit::GIGABYTE, 268435456], array_column($shares, 'bytes'));
+        $this->assertSame([false, false], array_column($shares, 'isOnServer'));
     }
 
     public function test_a_copy_is_no_longer_needed_once_its_child_was_deleted(): void

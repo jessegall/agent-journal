@@ -18,6 +18,7 @@ trait PluginProjectPluginsApi
     /**
      * The project plugin with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectPlugin
      */
     public function getProjectPlugin(string $id): ProjectPlugin
@@ -39,6 +40,7 @@ trait PluginProjectPluginsApi
     /**
      * Whether the record has the project plugin with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasProjectPlugin(string $id): bool

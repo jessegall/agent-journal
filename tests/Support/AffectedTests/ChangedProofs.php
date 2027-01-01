@@ -73,7 +73,10 @@ final readonly class ChangedProofs
      */
     private static function changedRules(array $files): array
     {
-        return array_values(preg_filter('~^tests/Architecture/Validators/.*/(\w+)\.php$~', '$1', $files));
+        $changed = preg_filter('~^tests/Architecture/Validators/.*/(\w+)\.php$~', '$1', $files);
+        $registered = array_map(class_basename(...), CodeValidatorRegistry::validators());
+
+        return array_values(array_intersect($changed, $registered));
     }
 
     /**

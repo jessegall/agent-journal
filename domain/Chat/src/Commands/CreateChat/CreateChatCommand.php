@@ -6,8 +6,8 @@ namespace Domain\Chat\Commands\CreateChat;
 
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;

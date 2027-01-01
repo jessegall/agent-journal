@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Machines\Exceptions\MachineRefused;
+use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Http\Requests\ReportMachineRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

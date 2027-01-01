@@ -67,7 +67,7 @@ final class ShelfDataBuilding extends ValueBuilding
     /**
      * The builder with the opened at set.
      */
-    public function openedAt(CarbonImmutable | Optional $openedAt): self
+    public function openedAt(CarbonImmutable|Optional $openedAt): self
     {
         return $this->with('openedAt', $openedAt);
     }
@@ -75,7 +75,7 @@ final class ShelfDataBuilding extends ValueBuilding
     /**
      * The builder with the floor set.
      */
-    public function floor(int | null $floor = null): self
+    public function floor(int|null $floor = null): self
     {
         return $this->with('floor', $floor);
     }

@@ -10,23 +10,22 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Extensions\Models\Extension;
+use Domain\Documents\DocumentsDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Notes\NotesDomain;
 use Illuminate\Support\Facades\Bus;
-use Domain\Documents\DocumentsDomain;
 use Illuminate\Support\Str;
 use Override;
-use Tests\Support\SeedsSharedLinks;
 use Tests\Engine\Extensions\SeedsExtensions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsSharedLinks;
 
 #[TestSubject(UpdateExtensionSwitchCommand::class)]
 final class UpdateExtensionSwitchTest extends EngineTestCase
 {
-    use SeedsSharedLinks;
-
     use SeedsExtensions;
+    use SeedsSharedLinks;
 
     /**
      * {@inheritDoc}

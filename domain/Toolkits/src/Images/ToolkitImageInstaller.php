@@ -47,7 +47,6 @@ final readonly class ToolkitImageInstaller
 {
     private const int BUILD_SECONDS = 1800;
 
-
     /**
      * The errors that end an install for good, as they come again at the next try.
      */
@@ -199,6 +198,7 @@ final readonly class ToolkitImageInstaller
      * start builds it again once they are approved.
      *
      * @param  BuildWork  $work
+     *
      * @throws ToolkitRefused
      */
     private function assertLinesApproved(BuildWork $work): void

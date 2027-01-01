@@ -37,7 +37,9 @@ export function useOwnMachine(folders: () => readonly ChatFolderData[], firstPro
         return [...byKey.values()].map((folder) => ({
             key: folder.machineKey,
             name: folder.machine ?? translate("chat.frontend.new_chat.terminal"),
-            path: folders().find((one) => one.machineKey === folder.machineKey && one.project === choice.project)?.path ?? null,
+            path:
+                folders().find((one) => one.machineKey === folder.machineKey && one.project === choice.project)?.path ??
+                null,
             isOnline: folders().some((one) => one.machineKey === folder.machineKey && one.isOnline),
         }));
     });

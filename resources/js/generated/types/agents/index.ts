@@ -481,6 +481,7 @@ readonly role?: string,
 };
 export type DeleteAgentData = {
 readonly isForced: boolean,
+readonly deletedChatId: string | null,
 };
 export type DeleteAgentWorkData = {
 readonly agents: string[],
@@ -512,6 +513,13 @@ readonly whole: string,
 };
 export type GoOnAfterStopData = {
 readonly runningProcessIds: string[],
+};
+export type GoalCandidate = {
+readonly id: string,
+readonly actorId: string,
+readonly accountId: string,
+readonly parentId: string | null,
+readonly isNative: boolean,
 };
 export type GoalCurrent = {
 readonly record: undefined,
@@ -787,14 +795,14 @@ readonly agentId: string,
 readonly name: string,
 readonly role: string | null,
 readonly inboxId: string,
-readonly reason: StoppedReason,
+readonly reason: string,
 };
 export type StoppedAlongData = {
 readonly stopperActorId: string,
 readonly processes: Record<string, string>,
 };
 export type StoppedBecause = 'no_report' | 'parent_stopped' | 'cut_off';
-export type StoppedReason = 'question' | 'done' | 'done_without_report' | 'stopped';
+export type StoppedReason = 'copy' | 'copy_unread' | 'kept' | 'loose_files' | 'open_children' | 'open_work' | 'question' | 'stopped' | 'unmerged_commits' | 'unread';
 export type StoppedReportData = {
 readonly runId: string,
 };

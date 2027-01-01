@@ -59,7 +59,8 @@ function writeNewTool(): void {
 
 <template>
     <aside
-        class="w-full flex-col gap-3 overflow-y-auto border-line px-4 py-5 @3xl:w-80 @3xl:border-l" scroll-region
+        class="w-full flex-col gap-3 overflow-y-auto border-line px-4 py-5 @3xl:w-80 @3xl:border-l"
+        scroll-region
         data-image-catalogue
     >
         <div class="-ml-2 flex items-center gap-1 @3xl:hidden">

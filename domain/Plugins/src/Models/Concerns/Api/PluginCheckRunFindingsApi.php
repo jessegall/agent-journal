@@ -18,6 +18,7 @@ trait PluginCheckRunFindingsApi
     /**
      * The finding with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return PluginFinding
      */
     public function getFinding(string $id): PluginFinding
@@ -39,6 +40,7 @@ trait PluginCheckRunFindingsApi
     /**
      * Whether the record has the finding with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasFinding(string $id): bool

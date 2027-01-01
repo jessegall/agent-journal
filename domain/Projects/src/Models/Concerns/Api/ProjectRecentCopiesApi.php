@@ -18,6 +18,7 @@ trait ProjectRecentCopiesApi
     /**
      * The recent copy with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectCheckout
      */
     public function getRecentCopy(string $id): ProjectCheckout
@@ -39,6 +40,7 @@ trait ProjectRecentCopiesApi
     /**
      * Whether the record has the recent copy with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRecentCopy(string $id): bool

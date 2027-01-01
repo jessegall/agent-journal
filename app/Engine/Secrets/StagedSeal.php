@@ -45,7 +45,7 @@ final class StagedSeal implements StagedData
      * @param  SecretStorage  $secrets
      * @param  Connection  $database
      * @param  Closure(Closure(string, string): string): Option<TMade>  $make  seals with the closure it is given; none
-     *                                                                       when there is nothing to seal
+     *                                                                         when there is nothing to seal
      */
     public function __construct(
         private readonly SecretStorage $secrets,

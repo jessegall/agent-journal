@@ -34,6 +34,6 @@ final class DemoContainersData extends JournalData
      */
     public static function new(int $runNumber, string $appContainerId, Option $relayContainerId = new None()): static
     {
-        return new static($runNumber, $appContainerId, $relayContainerId);
+        return new self($runNumber, $appContainerId, $relayContainerId);
     }
 }

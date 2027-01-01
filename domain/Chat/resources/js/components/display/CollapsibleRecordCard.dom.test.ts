@@ -46,7 +46,13 @@ const RUNNING = {
     standsInChat: true,
 } as unknown as RecordCardData;
 
-const ENDED = { ...RUNNING, status: "ended", iconStatus: "done", badge: { label: "Passed", tone: "good" }, value: VALUE };
+const ENDED = {
+    ...RUNNING,
+    status: "ended",
+    iconStatus: "done",
+    badge: { label: "Passed", tone: "good" },
+    value: VALUE,
+};
 const WAITING = {
     ...RUNNING,
     body: null,
@@ -73,10 +79,7 @@ function outlineOf(element: Element, depth = 0): string {
 
     const line = [element.tagName.toLowerCase(), `[${classes}]`, ...attributes, own].filter(Boolean).join(" ");
 
-    return [
-        "  ".repeat(depth) + line,
-        ...[...element.children].map((child) => outlineOf(child, depth + 1)),
-    ].join("\n");
+    return ["  ".repeat(depth) + line, ...[...element.children].map((child) => outlineOf(child, depth + 1))].join("\n");
 }
 
 function draw(card: unknown, props: Record<string, unknown> = {}): string {

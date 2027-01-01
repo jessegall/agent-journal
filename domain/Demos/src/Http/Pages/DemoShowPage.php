@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Demos\Http\Pages;
 
 use App\Engine\Records\RecordReference;
-use App\Http\Attributes\DataResolver;
 use App\Http\AppContext\BreadcrumbData;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;

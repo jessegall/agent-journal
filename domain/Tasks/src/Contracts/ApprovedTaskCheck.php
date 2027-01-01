@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Contracts;
 
-use Domain\Tasks\Dto\PlannedWait;
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Tasks\Dto\PlannedWait;
 use Domain\Tasks\Resources\TaskResource;
 
 /**

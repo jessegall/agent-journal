@@ -11,6 +11,7 @@ use Acme\TestLibrary\Loans\Tests\Support\SeedsLoans;
 use Acme\TestLibrary\Shelves\ShelvesDomain;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\ProjectsDomain;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -22,6 +23,7 @@ final class PauseLoanTest extends EngineTestCase
 {
     use MigratesFixtures;
     use SeedsAccounts;
+    use SeedsInbox;
     use SeedsLoans;
 
     /**
@@ -55,10 +57,11 @@ final class PauseLoanTest extends EngineTestCase
 
     public function test_releasing_a_free_loan_offers_it_to_an_idle_agent(): void
     {
-        $this->actingOwner();
+        $owner = $this->actingOwner();
         $loanId = $this->requestedLoan();
         $this->dispatch(new PauseLoanCommand($loanId, PauseLoanData::new('Lost')));
         $agent = $this->agentActor();
+        $this->inboxWith($owner, $agent);
         $this->dispatch(new RecordActorPresenceCommand($agent->actorId()));
 
         $this->dispatch(new PauseLoanCommand($loanId, PauseLoanData::new()));

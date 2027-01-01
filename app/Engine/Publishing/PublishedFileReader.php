@@ -10,8 +10,8 @@ use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\States\Contracts\CurrentWalk;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Reads the files of the version an agent has in use, as its driver reads them. The states of one walk read which version

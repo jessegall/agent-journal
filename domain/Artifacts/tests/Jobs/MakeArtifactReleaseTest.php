@@ -12,7 +12,6 @@ use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Jobs\MakeArtifactRelease;
 use Domain\Artifacts\Jobs\MakeStillScreens;
-use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Models\ArtifactReleaseScreen;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Tests\Support\SharesByLink;

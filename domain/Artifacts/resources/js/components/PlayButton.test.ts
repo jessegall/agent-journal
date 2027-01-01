@@ -34,7 +34,10 @@ function mounted() {
         global: {
             stubs: {
                 AlertDialog: { props: ["open"], template: "<div v-if='open'><slot name='footer' /></div>" },
-                PlayScreen: { props: ["door", "ticket"], template: "<div data-screen-of>{{ door }} {{ ticket }}</div>" },
+                PlayScreen: {
+                    props: ["door", "ticket"],
+                    template: "<div data-screen-of>{{ door }} {{ ticket }}</div>",
+                },
             },
         },
     });

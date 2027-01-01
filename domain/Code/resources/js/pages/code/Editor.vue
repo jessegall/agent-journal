@@ -175,7 +175,8 @@ function knownFiles(): string[] {
 }
 
 function lookUp({ line, column, x, y }: CodeLookup): void {
-    if (/\.(php|[cm]?[jt]s|[jt]sx|vue|cs|py|go|java|rs)$/.test(current.value ?? "")) lookedUp.value = { path: current.value!, line, column, x, y };
+    if (/\.(php|[cm]?[jt]s|[jt]sx|vue|cs|py|go|java|rs)$/.test(current.value ?? ""))
+        lookedUp.value = { path: current.value!, line, column, x, y };
 }
 
 function openFound(path: string, line: number | null): void {
@@ -380,6 +381,7 @@ function foldOnPhone(panel: string): void {
                         :path="current"
                         :answer="answer"
                         :address="place.address"
+                        :quote-source="place.quoteSource"
                         :focus-line="focusLine"
                         :offers="wordsOffers"
                         :comments="comments"

@@ -16,9 +16,9 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
 use Domain\Integrations\Events\OutcomeUnwritten;
 use Domain\Integrations\Support\AgentServiceLimitReader;
-use Override;
 use Generator;
 use Illuminate\Contracts\Container\Container;
+use Override;
 
 /**
  * Notifies an agent of a decision that could not be written in its chat, and keeps one with a list of services to

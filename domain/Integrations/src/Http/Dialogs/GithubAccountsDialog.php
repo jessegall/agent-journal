@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Dialogs;
 
-use App\Engine\Options\Option;
-use App\Engine\Options\None;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\DialogReferenceData;

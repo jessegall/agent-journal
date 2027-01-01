@@ -18,6 +18,7 @@ trait ProjectStorageRepositoryPreparationsApi
     /**
      * The repository preparation with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getRepositoryPreparation(string $id): StorageOperation
@@ -39,6 +40,7 @@ trait ProjectStorageRepositoryPreparationsApi
     /**
      * Whether the record has the repository preparation with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRepositoryPreparation(string $id): bool

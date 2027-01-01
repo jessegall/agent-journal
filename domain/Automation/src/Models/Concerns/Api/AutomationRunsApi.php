@@ -18,6 +18,7 @@ trait AutomationRunsApi
     /**
      * The run with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return AutomationRun
      */
     public function getRun(string $id): AutomationRun
@@ -39,6 +40,7 @@ trait AutomationRunsApi
     /**
      * Whether the record has the run with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRun(string $id): bool

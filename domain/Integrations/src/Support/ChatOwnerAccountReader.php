@@ -92,7 +92,14 @@ final readonly class ChatOwnerAccountReader
         $ofActor = IntegrationAccount::query()->forOwners([$actor->actorId()])->loadingDescribedService()->get()
             ->filter(static fn (IntegrationAccount $account): bool => $chats->limit->allows($account->id));
 
-        $shared = $this->accountsIn($chats)->loadingDescribedService()->get()->filter($this->isWholeIn($chats, ?));
+        $accounts = $this->accountsIn($chats)->loadingDescribedService()->get();
+        $accesses = $this->chatAccounts->leastAmong($chats->allIds(), $accounts);
+
+        $shared = $accounts->filter(static function (IntegrationAccount $account) use ($chats, $accesses): bool {
+            $access = $chats->limit->accessOf($account->id, $accesses[$account->id]);
+
+            return $access->isNotOneOf(ChatAccountAccess::Off, ChatAccountAccess::Chosen);
+        });
 
         return $ofActor->concat($shared)->unique('id')->sortByDesc('number')->values()->toBase();
     }
@@ -168,25 +175,40 @@ final readonly class ChatOwnerAccountReader
 
         $readableIds = $this->readableIn($actor, $chats)->pluck('id');
 
-        return $ofActor->concat($shared)->unique('id')->whereNotIn('id', $readableIds)->toBase()->mapWithKeys(
-            fn (IntegrationAccount $account): array => [$account->id => $this->whyClosed($chats, $account)],
+        $closed = $ofActor->concat($shared)->unique('id')->whereNotIn('id', $readableIds)->toBase();
+        $allIds = $chats->allIds();
+        $offered = $this->chatAccounts->leastAmong($chats->offeringIds, $closed);
+
+        $throughout = $allIds === $chats->offeringIds
+            ? $offered
+            : $this->chatAccounts->leastAmong($allIds, $closed);
+
+        return $closed->mapWithKeys(
+            fn (IntegrationAccount $account): array => [
+                $account->id => $this->whyClosed($chats, $account, $offered[$account->id], $throughout[$account->id]),
+            ],
         );
     }
 
     /**
      * Why the lists of an account are closed in a turn that counts for the chats.
      */
-    private function whyClosed(TurnChats $chats, IntegrationAccount $account): IntegrationAccountRefused
-    {
+    private function whyClosed(
+        TurnChats $chats,
+        IntegrationAccount $account,
+        ChatAccountAccess $offered,
+        ChatAccountAccess $throughout,
+    ): IntegrationAccountRefused {
         if (! $chats->limit->allows($account->id)) {
             return IntegrationAccountRefused::notOnList($account->displayName());
         }
 
-        if (! $this->chatAccounts->isOnIn($chats->offeringIds, $account)) {
+        if ($chats->offeringIds !== [] && $offered->is(ChatAccountAccess::Off)) {
             return IntegrationAccountRefused::notChosen($account->service_name);
         }
 
-        if ($this->isHeldBack($chats, $account)) {
+        if (($chats->allIds() !== [] && $throughout->is(ChatAccountAccess::Off))
+            || $offered->isNotOneOf(ChatAccountAccess::Off, ChatAccountAccess::Chosen)) {
             return IntegrationAccountRefused::serviceHeldBack($account->service_name);
         }
 
@@ -202,8 +224,12 @@ final readonly class ChatOwnerAccountReader
      */
     public function usedIn(TurnChats $chats, Option $accountId = new None()): array
     {
-        return $this->connectedIn($chats, $accountId)
-            ->filter(fn (DescribedService $service): bool => $this->isOnIn($chats, $service->account))
+        $connected = $this->connectedIn($chats, $accountId);
+        $accounts = $connected->map(static fn (DescribedService $service): IntegrationAccount => $service->account);
+        $on = $this->chatAccounts->onAmong($chats->allIds(), $accounts)->pluck('id')->all();
+
+        return $connected->filter(static fn (DescribedService $service): bool => $chats->limit->allows($service->account_id)
+            && in_array($service->account_id, $on, true))
             ->values()
             ->all();
     }
@@ -315,28 +341,6 @@ final readonly class ChatOwnerAccountReader
         $chosenIds = ChatAccount::query()->forChats($chats->offeringIds)->turnedOn()->pluck('account_id')->map(strval(...))->values()->all();
 
         return IntegrationAccount::query()->forOwnersOrIds($ownerIds, $chosenIds);
-    }
-
-    /**
-     * Whether the account is on in every chat of the turn, and in none for the repositories of a list alone, as what a
-     * service lists goes over all of them.
-     */
-    private function isWholeIn(TurnChats $chats, IntegrationAccount $account): bool
-    {
-        return $this->leastIn($chats, $account)->isNotOneOf(ChatAccountAccess::Off, ChatAccountAccess::Chosen);
-    }
-
-    /**
-     * Whether the chat the work began in opens the account and another chat of the turn does not.
-     */
-    private function isHeldBack(TurnChats $chats, IntegrationAccount $account): bool
-    {
-        if (! $this->chatAccounts->isOnIn($chats->allIds(), $account)) {
-            return true;
-        }
-
-        return $this->chatAccounts->leastIn($chats->offeringIds, $account)
-            ->isNotOneOf(ChatAccountAccess::Off, ChatAccountAccess::Chosen);
     }
 
     /**

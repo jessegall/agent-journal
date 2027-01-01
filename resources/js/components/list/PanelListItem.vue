@@ -118,7 +118,11 @@ const menuPosition = computed(() => (props.item.mark ? MENU_POSITIONS[props.size
         </component>
         <template v-if="item.facts && showsPriority && !item.mark">
             <div class="absolute z-1 flex" :class="PRIORITY_PLACES[size]">
-                <PanelItemSetting :size="PRIORITY_SIZES[size]" :setting="item.facts.priority" :subject="shown(item.label)" />
+                <PanelItemSetting
+                    :size="PRIORITY_SIZES[size]"
+                    :setting="item.facts.priority"
+                    :subject="shown(item.label)"
+                />
             </div>
         </template>
         <template v-if="item.contextMenu">

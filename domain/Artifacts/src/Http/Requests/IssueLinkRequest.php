@@ -37,7 +37,7 @@ final class IssueLinkRequest extends ArtifactRequest
             'operationId' => ['required', 'uuid'],
             'passwordDigest' => ['sometimes', 'string', self::DIGEST],
             'plays' => ['sometimes', 'boolean'],
-            'secret' => ['sometimes', 'string', 'regex:/^[A-Za-z0-9_-]{43}$/D', $this->matchesDigest(...)],
+            'secret' => ['bail', 'sometimes', 'string', 'regex:/^[A-Za-z0-9_-]{43}$/D', $this->matchesDigest(...)],
         ];
     }
 
@@ -46,7 +46,9 @@ final class IssueLinkRequest extends ArtifactRequest
      */
     private function matchesDigest(string $attribute, #[SensitiveParameter] string $secret, Closure $fail): void
     {
-        if (! hash_equals($this->string('secretDigest')->toString(), hash('sha256', $secret))) {
+        $digest = $this->input('secretDigest');
+
+        if (is_string($digest) && ! hash_equals($digest, hash('sha256', $secret))) {
             $fail(__('artifacts.link.refused.review_again'));
         }
     }

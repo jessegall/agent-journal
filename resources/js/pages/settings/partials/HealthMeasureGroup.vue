@@ -25,7 +25,11 @@ function isFirstLed(index: number): boolean {
 </script>
 
 <template>
-    <SettingsSection :title="hasHeading ? group.label : null" :count="group.count" :data-health-group="hasHeading || null">
+    <SettingsSection
+        :title="hasHeading ? group.label : null"
+        :count="group.count"
+        :data-health-group="hasHeading || null"
+    >
         <template v-if="updated" #actions>
             <time class="text-small text-text-3 tabular-nums">{{ updated }}</time>
         </template>

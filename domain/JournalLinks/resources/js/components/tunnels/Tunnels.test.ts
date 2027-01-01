@@ -47,7 +47,17 @@ const accountForm = {
 };
 
 function service(key: string, changes: Partial<TunnelServiceData>): TunnelServiceData {
-    const states = { isUsed: false, isOpen: false, canSignIn: false, state: null, use: null, useQuestion: null, opens: null, caution: null, form };
+    const states = {
+        isUsed: false,
+        isOpen: false,
+        canSignIn: false,
+        state: null,
+        use: null,
+        useQuestion: null,
+        opens: null,
+        caution: null,
+        form,
+    };
 
     return {
         key,

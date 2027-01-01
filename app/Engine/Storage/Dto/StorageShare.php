@@ -21,6 +21,7 @@ final class StorageShare extends JournalDto
      * @param  CarbonImmutable  $measuredAt
      * @param  Option<string>  $href  the page that shows what the share holds
      * @param  int  $clearableBytes
+     * @param  bool  $isOnServer
      */
     public function __construct(
         public readonly StorageKind $kind,
@@ -28,6 +29,7 @@ final class StorageShare extends JournalDto
         public readonly CarbonImmutable $measuredAt,
         public readonly Option $href = new None(),
         public readonly int $clearableBytes = 0,
+        public readonly bool $isOnServer = true,
     ) {}
 
     /**

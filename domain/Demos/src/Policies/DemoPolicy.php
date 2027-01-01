@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Demos\Policies;
 
-use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Authorization\RecordAuthorizer;
 use App\Engine\Actors\ActorUserReader;
+use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Demos\Models\Demo;
 use Domain\Projects\Contracts\ProjectsApi;

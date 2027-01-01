@@ -97,6 +97,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     {
         return route('notifications.index');
     }
+
     /**
      * {@inheritDoc}
      */
@@ -105,5 +106,4 @@ abstract class NotificationsPageLayout extends ListPageLayout
     {
         return [NotificationEvent::class];
     }
-
 }

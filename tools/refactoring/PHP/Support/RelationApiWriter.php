@@ -495,7 +495,7 @@ final class RelationApiWriter
         return [
             "get{$record}" => $this->method(
                 "The {$one} with this id; refused when the record does not have it.",
-                ["@return {$related}"],
+                ['@param  string  $id', "@return {$related}"],
                 "get{$record}(string \$id): {$related}",
                 "{$query}->findOrFail(\$id)",
             ),
@@ -507,7 +507,7 @@ final class RelationApiWriter
             ),
             "has{$record}" => $this->method(
                 "Whether the record has the {$one} with this id.",
-                ['@return bool'],
+                ['@param  string  $id', '@return bool'],
                 "has{$record}(string \$id): bool",
                 "{$query}->whereKey(\$id)->exists()",
             ),

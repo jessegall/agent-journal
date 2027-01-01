@@ -208,7 +208,9 @@ final readonly class ReleaseNames
         return $names;
     }
 
-    /** Whether the selector piece names a class or id. */
+    /**
+     * Whether the selector piece names a class or id.
+     */
     private function isClassOrId(CssPiece $piece, CssPiece $previous): bool
     {
         return $piece->type === CssType::Hash

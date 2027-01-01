@@ -12,10 +12,10 @@ use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Dto\ServiceRequest;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Sends the journal's requests to a service at the host its checked file names, and refuses every answer it cannot

@@ -11,8 +11,25 @@ function folder(path: string, entries: Entry[], isCut = false): CodeAnswerData {
 }
 
 const FOLDERS = new Map([
-    ["", folder("", [["web", "folder"], [".env", "file", true], ["a.md", "file"]])],
-    ["web", folder("web", [["src", "folder"], ["b.ts", "file"]], true)],
+    [
+        "",
+        folder("", [
+            ["web", "folder"],
+            [".env", "file", true],
+            ["a.md", "file"],
+        ]),
+    ],
+    [
+        "web",
+        folder(
+            "web",
+            [
+                ["src", "folder"],
+                ["b.ts", "file"],
+            ],
+            true,
+        ),
+    ],
 ]);
 
 function lines(...open: string[]) {
@@ -62,14 +79,5 @@ it("finds the folders above a file and names two files of one name apart", () =>
 it("gives a file the icon of what it holds", () => {
     const names = ["a.ts", "a.test.ts", "ATest.php", "a.png", "README.md", "LICENSE", "run.sh", "Makefile"];
 
-    expect(names.map(fileIconOf)).toEqual([
-        "code",
-        "flask",
-        "flask",
-        "image",
-        "document",
-        "document",
-        "term",
-        "file",
-    ]);
+    expect(names.map(fileIconOf)).toEqual(["code", "flask", "flask", "image", "document", "document", "term", "file"]);
 });

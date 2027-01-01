@@ -1,17 +1,17 @@
 //! Authentication of the private control connection.
 
-use std::io;
+use crate::writer::{self, Ask, Handle, Part};
 use ring::hmac;
-use tokio::io::{AsyncRead, AsyncReadExt};
-use tokio::io::AsyncWriteExt;
-use tokio::net::{UnixListener, UnixStream};
+use std::collections::{HashMap, HashSet};
+use std::io;
 use std::os::unix::fs::{FileTypeExt, PermissionsExt};
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::collections::{HashMap, HashSet};
+use tokio::io::AsyncWriteExt;
+use tokio::io::{AsyncRead, AsyncReadExt};
+use tokio::net::{UnixListener, UnixStream};
 use tokio::sync::{mpsc, oneshot};
-use crate::writer::{self, Ask, Handle, Part};
 
 /// A control request naming one stream.
 #[derive(Debug, PartialEq, Eq)]
@@ -31,7 +31,9 @@ pub enum Request {
 /// Reads one bounded control request and rejects names that could address a path.
 pub async fn request<R: AsyncRead + Unpin>(source: &mut R) -> io::Result<Request> {
     let length = source.read_u32().await? as usize;
-    if length == 0 || length > 1024 { return Err(io::ErrorKind::InvalidData.into()); }
+    if length == 0 || length > 1024 {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
     let mut bytes = vec![0; length];
     source.read_exact(&mut bytes).await?;
     let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|_| io::ErrorKind::InvalidData)?;
@@ -44,11 +46,13 @@ pub async fn request<R: AsyncRead + Unpin>(source: &mut R) -> io::Result<Request
         Some("stop") => Ok(Request::Stop(id.to_owned())),
         Some("subscribe") => Ok(Request::Subscribe(id.to_owned())),
         Some("receipt") => {
-            let position = value.get("position").and_then(serde_json::Value::as_u64).ok_or(io::ErrorKind::InvalidData)?;
+            let position =
+                value.get("position").and_then(serde_json::Value::as_u64).ok_or(io::ErrorKind::InvalidData)?;
             Ok(Request::Receipt(id.to_owned(), position))
         }
         Some("wait") => {
-            let position = value.get("position").and_then(serde_json::Value::as_u64).ok_or(io::ErrorKind::InvalidData)?;
+            let position =
+                value.get("position").and_then(serde_json::Value::as_u64).ok_or(io::ErrorKind::InvalidData)?;
             Ok(Request::Wait(id.to_owned(), position))
         }
         _ => Err(io::ErrorKind::InvalidData.into()),
@@ -60,8 +64,7 @@ pub async fn authenticate<R: AsyncRead + Unpin>(source: &mut R, key: &[u8; 32]) 
     let mut proof = [0; 32];
     source.read_exact(&mut proof).await?;
     let key = hmac::Key::new(hmac::HMAC_SHA256, key);
-    hmac::verify(&key, b"journal message center control", &proof)
-        .map_err(|_| io::ErrorKind::PermissionDenied.into())
+    hmac::verify(&key, b"journal message center control", &proof).map_err(|_| io::ErrorKind::PermissionDenied.into())
 }
 
 /// Opens the private socket for callers holding its separate key.
@@ -76,12 +79,19 @@ pub fn bind(path: &Path) -> io::Result<UnixListener> {
 }
 
 /// Accepts bounded authenticated control connections.
-pub async fn listen(listener: UnixListener, key: [u8; 32], drivers: PathBuf, recovery: PathBuf, ledger: crate::DiskLedger) -> io::Result<()> {
+pub async fn listen(
+    listener: UnixListener,
+    key: [u8; 32],
+    drivers: PathBuf,
+    recovery: PathBuf,
+    ledger: crate::DiskLedger,
+) -> io::Result<()> {
     let capacity = Arc::new(tokio::sync::Semaphore::new(120));
     let budget = crate::BufferBudget::default();
     let (commands, receiver) = mpsc::channel(40);
     let (left, counting) = (recovery.clone(), ledger.clone());
-    let stores = tokio::task::spawn_blocking(move || crate::store::recover(&left, &counting)).await
+    let stores = tokio::task::spawn_blocking(move || crate::store::recover(&left, &counting))
+        .await
         .map_err(|_| io::Error::other("recovery stopped"))??;
     let kept = stores.into_iter().map(|(id, store)| (id, writer::keep(store, &ledger, budget.clone()))).collect();
     tokio::spawn(run_commands(receiver, kept, drivers, recovery, ledger, budget.clone()));
@@ -92,22 +102,40 @@ pub async fn listen(listener: UnixListener, key: [u8; 32], drivers: PathBuf, rec
         let budget = budget.clone();
         tokio::spawn(async move {
             let _place = place;
-            if !matches!(tokio::time::timeout(std::time::Duration::from_secs(5), authenticate(&mut socket, &key)).await, Ok(Ok(()))) { return; }
-            if socket.write_all(b"ready\n").await.is_err() { return; }
+            if !matches!(
+                tokio::time::timeout(std::time::Duration::from_secs(5), authenticate(&mut socket, &key)).await,
+                Ok(Ok(()))
+            ) {
+                return;
+            }
+            if socket.write_all(b"ready\n").await.is_err() {
+                return;
+            }
             let Ok(control) = budget.reserve_control().await else { return };
-            let Ok(Ok(request)) = tokio::time::timeout(std::time::Duration::from_secs(5), request(&mut socket)).await else { return };
+            let Ok(Ok(request)) = tokio::time::timeout(std::time::Duration::from_secs(5), request(&mut socket)).await
+            else {
+                return;
+            };
             let (answer, response) = oneshot::channel();
-            if commands.send((request, answer, control)).await.is_err() { return; }
+            if commands.send((request, answer, control)).await.is_err() {
+                return;
+            }
             match response.await {
-                Ok(Reply::Accepted) => { let _ = socket.write_all(b"ok\n").await; }
-                Ok(Reply::CutOff) => { let _ = socket.write_all(b"cut off\n").await; }
+                Ok(Reply::Accepted) => {
+                    let _ = socket.write_all(b"ok\n").await;
+                }
+                Ok(Reply::CutOff) => {
+                    let _ = socket.write_all(b"cut off\n").await;
+                }
                 Ok(Reply::Subscription(id, stream, confirmed, finished)) => {
                     if socket.write_all(b"ok\n").await.is_ok() {
                         let _ = subscribe(socket, stream, confirmed, budget).await;
                     }
                     let _ = finished.send((id, Finished::Subscriber)).await;
                 }
-                _ => { let _ = socket.write_all(b"refused\n").await; }
+                _ => {
+                    let _ = socket.write_all(b"refused\n").await;
+                }
             }
         });
     }
@@ -161,9 +189,18 @@ async fn run_commands(
                     continue;
                 }
                 let (started, starting) = oneshot::channel();
-                let stream = writer::follow(drivers.clone(), recovery.join(&id), id.clone(), ledger.clone(), budget.clone(), started);
+                let stream = writer::follow(
+                    drivers.clone(),
+                    recovery.join(&id),
+                    id.clone(),
+                    ledger.clone(),
+                    budget.clone(),
+                    started,
+                );
                 streams.insert(id, stream);
-                tokio::spawn(async move { let _ = answer.send(reply(starting.await.unwrap_or(false))); });
+                tokio::spawn(async move {
+                    let _ = answer.send(reply(starting.await.unwrap_or(false)));
+                });
             }
             Request::Stop(id) => ask(streams.get(&id), Ask::Stop, answer),
             Request::Receipt(id, position) => ask(streams.get(&id), |done| Ask::Receipt(position, done), answer),
@@ -178,9 +215,15 @@ async fn run_commands(
                 tokio::spawn(async move {
                     let accepted = loop {
                         let progress = *seen.borrow_and_update();
-                        if progress.position >= position { break true; }
-                        if progress.ended.is_some() { break false; }
-                        if seen.changed().await.is_err() { break false; }
+                        if progress.position >= position {
+                            break true;
+                        }
+                        if progress.ended.is_some() {
+                            break false;
+                        }
+                        if seen.changed().await.is_err() {
+                            break false;
+                        }
                     };
                     let _ = finished.send((id, Finished::Wait)).await;
                     let _ = answer.send(reply(accepted));
@@ -204,7 +247,9 @@ async fn run_commands(
                         Err(_) => None,
                     };
                     match confirmed {
-                        Some(confirmed) => { let _ = answer.send(Reply::Subscription(id, stream, confirmed, finished)); }
+                        Some(confirmed) => {
+                            let _ = answer.send(Reply::Subscription(id, stream, confirmed, finished));
+                        }
                         None => {
                             let _ = finished.send((id, Finished::Subscriber)).await;
                             let _ = answer.send(Reply::CutOff);
@@ -235,7 +280,12 @@ fn reply(accepted: bool) -> Reply {
 }
 
 /// Sends the fragments after the receiver's last receipt, in the order of their positions.
-async fn subscribe(mut socket: UnixStream, mut stream: Handle, confirmed: u64, budget: crate::BufferBudget) -> io::Result<()> {
+async fn subscribe(
+    mut socket: UnixStream,
+    mut stream: Handle,
+    confirmed: u64,
+    budget: crate::BufferBudget,
+) -> io::Result<()> {
     let mut position = confirmed;
     loop {
         let progress = *stream.seen.borrow_and_update();

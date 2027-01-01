@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Metrics\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -96,9 +97,9 @@ final readonly class MetricFinder
      * The metrics of the project, or those outside every project.
      *
      * @param  Option<string>  $projectId
-     * @return \App\Engine\Domains\ModelQuery<Metric>
+     * @return ModelQuery<Metric>
      */
-    private function within(Option $projectId = new None()): \App\Engine\Domains\ModelQuery
+    private function within(Option $projectId = new None()): ModelQuery
     {
         foreach ($projectId as $id) {
             return Metric::query()->forProject($id);

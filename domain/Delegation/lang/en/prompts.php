@@ -13,7 +13,7 @@ return [
 
     // ----------[ Stopped Agents ]----------
 
-    'stopped_agents' => '{1} 1 subagent has stopped: :names. Read what it sent, then clean it up with agents_clean_up, or give it work.|[2,*] :count subagents have stopped: :names. Read what each sent, then clean it up with agents_clean_up, or give it work.',
+    'stopped_agents' => '{1} 1 subagent has stopped: :names. Check the reason before running agents_clean_up.|[2,*] :count subagents have stopped: :names. Check each reason before running agents_clean_up.',
 
     // ----------[ Stopped Agents More ]----------
 

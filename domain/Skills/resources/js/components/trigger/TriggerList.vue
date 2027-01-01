@@ -125,20 +125,16 @@ function post(rows: Record<string, unknown>[], version: number, done: () => void
     if (props.triggers.saveHref === null) return;
 
     isSaving.value = true;
-    router.post(
-        props.triggers.saveHref,
-        { triggers: rows, triggerVersion: version } as never,
-        {
-            preserveState: true,
-            preserveScroll: true,
-            onSuccess: () => {
-                close();
-                done();
-            },
-            onError: (refused) => (errors.value = refused),
-            onFinish: () => (isSaving.value = false),
+    router.post(props.triggers.saveHref, { triggers: rows, triggerVersion: version } as never, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => {
+            close();
+            done();
         },
-    );
+        onError: (refused) => (errors.value = refused),
+        onFinish: () => (isSaving.value = false),
+    });
 }
 
 function reload(): void {
@@ -155,7 +151,11 @@ function reload(): void {
 function setAtStart(isAtStart: boolean): void {
     if (props.triggers.saveHref === null) return;
 
-    router.post(props.triggers.saveHref, { required: isAtStart ? "1" : "0" }, { preserveState: true, preserveScroll: true });
+    router.post(
+        props.triggers.saveHref,
+        { required: isAtStart ? "1" : "0" },
+        { preserveState: true, preserveScroll: true },
+    );
 }
 
 function restore(href: string): void {
@@ -232,9 +232,16 @@ function undo(href: string): void {
                 @change="openRow(open.at, null, open.filled)"
             />
             <li v-else-if="!isFixed" class="flex items-center pr-3">
-                <button type="button" class="flex flex-1 items-center gap-2.25 px-2.75 py-1 max-sm:py-2.25" data-trigger-add @click="add">
+                <button
+                    type="button"
+                    class="flex flex-1 items-center gap-2.25 px-2.75 py-1 max-sm:py-2.25"
+                    data-trigger-add
+                    @click="add"
+                >
                     <Icon name="plus" class="text-text-3" />
-                    <span class="text-small leading-6 text-text-2">{{ translate("skills.frontend.triggers.add") }}</span>
+                    <span class="text-small leading-6 text-text-2">
+                        {{ translate("skills.frontend.triggers.add") }}
+                    </span>
                 </button>
                 <button
                     v-if="isRestored && triggers.undoHref"
@@ -259,10 +266,21 @@ function undo(href: string): void {
                 <div class="flex items-center gap-2.25 px-2.75 py-1">
                     <Icon name="clock" class="text-text-3" />
                     <span class="min-w-0 flex-1 text-small">{{ translate("skills.frontend.triggers.original") }}</span>
-                    <IconButton icon="close" size="sm" :label="translate('core.frontend.triggers.close')" @click="showsOriginal = false" />
+                    <IconButton
+                        icon="close"
+                        size="sm"
+                        :label="translate('core.frontend.triggers.close')"
+                        @click="showsOriginal = false"
+                    />
                 </div>
                 <ul class="m-0 list-none p-0">
-                    <TriggerRow v-for="(row, position) in triggers.original" :key="position" :row="row" is-quiet is-fixed />
+                    <TriggerRow
+                        v-for="(row, position) in triggers.original"
+                        :key="position"
+                        :row="row"
+                        is-quiet
+                        is-fixed
+                    />
                 </ul>
                 <div class="flex justify-end border-t border-border p-2">
                     <SecondaryButton size="small" data-trigger-restore @click="restore(triggers.restoreHref)">

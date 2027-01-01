@@ -2,7 +2,12 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, reactive } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { NavigationCountData, NavigationItemData, NavigationPlaceData, NavigationRowData } from "@/generated/types/all";
+import type {
+    NavigationCountData,
+    NavigationItemData,
+    NavigationPlaceData,
+    NavigationRowData,
+} from "@/generated/types/all";
 
 const page = reactive({
     url: "/chats",
@@ -263,9 +268,7 @@ describe("the pages of the sidebar", () => {
         const view = mount(NavigationList, { props: { isMini: false } });
         await view.vm.$nextTick();
 
-        expect(view.findAll('[aria-current="page"]').map((entry) => entry.text())).toEqual([
-            "Lamps2Queued",
-        ]);
+        expect(view.findAll('[aria-current="page"]').map((entry) => entry.text())).toEqual(["Lamps2Queued"]);
     });
 
     it("shows the mark, the number and the words of a row, and no arrow without rows below", () => {

@@ -14,6 +14,8 @@ use Domain\Core\Agents\Contracts\GoalSource;
 use Domain\Core\Agents\Dto\GoalOffer;
 use Domain\Core\Agents\Jobs\HandOutNextGoal;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
@@ -26,8 +28,6 @@ use Illuminate\Database\Connection;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestWith;
-use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Tests\Support\AddsMadeUpGoals;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -44,9 +44,9 @@ final class GrantGoalTest extends EngineTestCase
 
     /**
      * The most queries a hand-out of one task asks while tasks are the only kind of goal, with what follows it:
-     * among that the six that say whether its chat shows a start for the news.
+     * six read whether its chat shows a start, and one checks the last run for a ready project mount at grant time.
      */
-    private const int MOST_QUERIES_ONE_KIND = 111;
+    private const int MOST_QUERIES_ONE_KIND = 112;
 
     public function test_the_row_of_the_agent_is_written_before_the_work_is(): void
     {

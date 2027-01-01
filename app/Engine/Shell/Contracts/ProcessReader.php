@@ -73,6 +73,7 @@ interface ProcessReader
 
     /**
      * Whether each existing process reported its start or ended, by process ID.
+     *
      * @param  list<string>  $processIds
      * @return array<string, bool>
      */

@@ -45,7 +45,7 @@ final readonly class InertiaHeaderScan extends CodeValidator
     {
         $names = NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Scalar\String_::class, Node\Expr\ClassConstFetch::class],
+            [String_::class, ClassConstFetch::class],
             self::namesInertiaHeader(...),
         );
         $lines = array_unique(array_map(fn (Node $name) => $name->getStartLine(), $names));

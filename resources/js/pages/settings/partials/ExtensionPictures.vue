@@ -36,11 +36,7 @@ function step(by: number): void {
 </script>
 
 <template>
-    <div
-        class="flex min-w-0 gap-3"
-        :class="{ 'overflow-x-auto': !isAlone }"
-        data-extension-pictures
-    >
+    <div class="flex min-w-0 gap-3" :class="{ 'overflow-x-auto': !isAlone }" data-extension-pictures>
         <template v-for="(each, position) in look.pictures" :key="each.src">
             <figure class="m-0 min-w-0" :class="isAlone ? 'w-full' : 'w-72 flex-none @2xl/page:w-75'">
                 <BaseButton class="block w-full" :aria-label="each.label" @click="opened = position">

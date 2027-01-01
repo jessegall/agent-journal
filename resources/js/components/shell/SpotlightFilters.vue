@@ -116,7 +116,8 @@ const writerGroups = computed<ChoiceGroup[]>(() => {
     return [
         {
             title: null,
-            choices: writerWords.value === "" ? any.map((choice) => ({ ...choice, isChosen: chosen === choice.key })) : [],
+            choices:
+                writerWords.value === "" ? any.map((choice) => ({ ...choice, isChosen: chosen === choice.key })) : [],
         },
         {
             title: translate("core.frontend.spotlight.people"),
@@ -317,7 +318,9 @@ defineExpose({
                 :open="open === 'match'"
                 :label="translate('core.frontend.spotlight.exact_phrase')"
                 :chosen-text="filters.match === 'phrase' ? null : translate(MATCH_WORDS[filters.match])"
-                :clear-label="translate('core.frontend.spotlight.remove', { name: translate(MATCH_WORDS[filters.match]) })"
+                :clear-label="
+                    translate('core.frontend.spotlight.remove', { name: translate(MATCH_WORDS[filters.match]) })
+                "
                 is-tight
                 raised
                 @update:open="opened('match', $event)"

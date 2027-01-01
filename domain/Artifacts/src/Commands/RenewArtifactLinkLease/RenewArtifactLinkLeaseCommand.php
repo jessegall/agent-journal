@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Commands\RenewArtifactLinkLease;
 
 use App\Engine\Bus\Attributes\InternalCommand;
-use Domain\Artifacts\Commands\ArtifactCommand;
 use App\Engine\Sharing\Dto\LinkAddress;
+use Domain\Artifacts\Commands\ArtifactCommand;
 
 /**
  * Leases the address for links, and ends the links of an address it replaces.

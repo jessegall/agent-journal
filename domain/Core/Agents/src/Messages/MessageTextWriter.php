@@ -16,9 +16,9 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Writes a message as an agent reads it: its text, what it replies to and its files.

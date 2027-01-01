@@ -4,6 +4,7 @@ import CreateChatController from './CreateChatController'
 import MarkWaitingChatPageController from './MarkWaitingChatPageController'
 import LeaveWaitingChatPageController from './LeaveWaitingChatPageController'
 import PlaceChatCardController from './PlaceChatCardController'
+import OpenChatMessageController from './OpenChatMessageController'
 import OpenChatController from './OpenChatController'
 import ReadChatMessagesController from './ReadChatMessagesController'
 import MoveChatTabController from './MoveChatTabController'
@@ -23,6 +24,7 @@ const Controllers = {
     MarkWaitingChatPageController: Object.assign(MarkWaitingChatPageController, MarkWaitingChatPageController),
     LeaveWaitingChatPageController: Object.assign(LeaveWaitingChatPageController, LeaveWaitingChatPageController),
     PlaceChatCardController: Object.assign(PlaceChatCardController, PlaceChatCardController),
+    OpenChatMessageController: Object.assign(OpenChatMessageController, OpenChatMessageController),
     OpenChatController: Object.assign(OpenChatController, OpenChatController),
     ReadChatMessagesController: Object.assign(ReadChatMessagesController, ReadChatMessagesController),
     MoveChatTabController: Object.assign(MoveChatTabController, MoveChatTabController),

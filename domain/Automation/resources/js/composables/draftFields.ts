@@ -8,7 +8,14 @@ import type {
 } from "@generated/types/automation";
 
 /** A time that comes once, and what every other one starts from. */
-export const ONCE: RepeatData = { type: "once", hours: 1, minutes: 15, days: [], missedTimes: "only-last", until: null };
+export const ONCE: RepeatData = {
+    type: "once",
+    hours: 1,
+    minutes: 15,
+    days: [],
+    missedTimes: "only-last",
+    until: null,
+};
 
 /** The fields of a trigger a draft can hold, each left out while it is not known. */
 export type DraftTrigger = {

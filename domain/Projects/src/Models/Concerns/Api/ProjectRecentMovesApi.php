@@ -18,6 +18,7 @@ trait ProjectRecentMovesApi
     /**
      * The recent move with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getRecentMove(string $id): StorageOperation
@@ -39,6 +40,7 @@ trait ProjectRecentMovesApi
     /**
      * Whether the record has the recent move with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRecentMove(string $id): bool

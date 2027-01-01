@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Http;
 
 use GuzzleHttp\Handler\CurlHandler;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Laravel's HTTP client with redirects turned off, so a credential never follows one to another address.

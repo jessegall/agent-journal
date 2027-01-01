@@ -13,10 +13,10 @@ use Domain\Plugins\Dto\PluginUpdate;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Records the staged files of a source as a release, installing its plugin the first time. Nothing of it is on yet.

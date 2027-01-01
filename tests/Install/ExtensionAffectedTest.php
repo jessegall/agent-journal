@@ -25,8 +25,8 @@ final class ExtensionAffectedTest extends EngineTestCase
         $folder = $this->madeUpPackage(sys_get_temp_dir().'/shelf-watch-'.Str::random(8), [
             'src/Support/Shelf.php' => $this->supportClass('Shelf'),
             'src/Support/Label.php' => $this->supportClass('Label'),
-            'tests/ShelfTest.php' => $this->testOf('Shelf'),
-            'tests/LabelTest.php' => $this->testOf('Label'),
+            'tests/ShelfTest.php' => $this->packageTest('Shelf'),
+            'tests/LabelTest.php' => $this->packageTest('Label'),
         ]);
 
         $this->commit($folder);
@@ -199,7 +199,7 @@ final class ExtensionAffectedTest extends EngineTestCase
     /**
      * The test of a class of the package.
      */
-    private function testOf(string $name): string
+    private function packageTest(string $name): string
     {
         return <<<PHP
             <?php

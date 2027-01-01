@@ -45,6 +45,6 @@ final class RenewStaleCardsTest extends EngineTestCase
         $this->app->call([new RenewStaleCards(), 'handle']);
 
         $this->assertCount(1, DB::getQueryLog());
-        $this->assertNotEmpty((new \ReflectionClass(RenewStaleCards::class))->getAttributes(RunEvery::class));
+        $this->assertNotEmpty(new \ReflectionClass(RenewStaleCards::class)->getAttributes(RunEvery::class));
     }
 }

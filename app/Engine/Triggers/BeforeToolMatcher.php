@@ -6,12 +6,12 @@ namespace App\Engine\Triggers;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Shell\Lines\RefusedLineMatcher;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Enums\ToolRuleType;
 use App\Engine\Triggers\Contracts\BeforeTool;
 use App\Engine\Triggers\Data\TriggerConditionData;
-use App\Engine\Drivers\JournalTool;
 
 /**
  * Says whether a tool call is one a condition before a tool is about, without holding it.

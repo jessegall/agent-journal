@@ -7,8 +7,8 @@ namespace Domain\Integrations\Support;
 use App\Engine\Domains\Contracts\Journal;
 use Domain\Integrations\Contracts\KeyDetailsReader;
 use Domain\Integrations\Dto\KeyDetails;
-use SensitiveParameter;
 use Illuminate\Container\Attributes\Scoped;
+use SensitiveParameter;
 
 /**
  * Has the service of a key say what it knows of it.

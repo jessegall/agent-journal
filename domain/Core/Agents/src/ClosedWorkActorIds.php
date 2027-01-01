@@ -14,9 +14,9 @@ use Closure;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Gives the actors of the agents whose work as a child agent is over: its inbox was closed, one of the two left it, or
@@ -69,7 +69,7 @@ final readonly class ClosedWorkActorIds implements ResultFormat
      * Those whose work does not stand any more; an agent that was given none has nothing to end.
      *
      * @param  list<string>  $childIds
-     * @return list<string>  their actors
+     * @return list<string> their actors
      */
     private function closedAmong(array $childIds): array
     {

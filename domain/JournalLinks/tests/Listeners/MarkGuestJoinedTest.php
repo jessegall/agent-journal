@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Listeners;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\JournalLinks\Listeners\MarkGuestJoined;
 use Domain\Chat\ChatDomain;
+use Domain\JournalLinks\Listeners\MarkGuestJoined;
 use Domain\JournalLinks\Tests\Support\SeedsGuestChats;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;

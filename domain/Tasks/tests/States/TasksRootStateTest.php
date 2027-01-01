@@ -147,6 +147,29 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertTrue(Task::query()->findOrFail($task->id)->is_woken);
     }
 
+    public function test_a_woken_turn_that_breaks_off_without_a_stop_counts_at_the_next_wake(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $task = $this->taskOf($agent, 'Write the docs');
+
+        $this->change($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+
+        $news = new NotifyTaskChange($task->id, $agent->actorId(), $agent->actorId(), TaskNews::StillStarted);
+
+        $this->app->call([$news, 'handle']);
+        $this->app->call([$news, 'handle']);
+
+        $beforeItsTurn = Task::query()->findOrFail($task->id)->is_woken;
+
+        $this->callHook($agent, 'UserPromptSubmit', ToolType::Other);
+        $this->app->call([$news, 'handle']);
+
+        $this->assertFalse($beforeItsTurn);
+        $this->assertTrue(Task::query()->findOrFail($task->id)->is_woken);
+    }
+
     public function test_the_task_started_last_is_in_focus_until_it_ends_and_then_the_one_before(): void
     {
         $this->actor();

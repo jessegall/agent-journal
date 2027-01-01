@@ -3,7 +3,7 @@
 use std::io;
 use std::sync::Arc;
 use tokio::io::{AsyncBufRead, AsyncBufReadExt};
-use tokio::sync::{mpsc, OwnedSemaphorePermit, Semaphore};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc};
 
 /// Maximum bytes read in one fragment.
 pub const FRAGMENT_BYTES: usize = 16 * 1024;
@@ -42,7 +42,9 @@ impl Default for BufferBudget {
 
 impl BufferBudget {
     /// Returns the bytes currently reserved by fragments.
-    pub fn used(&self) -> usize { BUFFER_LIMIT - self.total.available_permits() }
+    pub fn used(&self) -> usize {
+        BUFFER_LIMIT - self.total.available_permits()
+    }
 
     pub(crate) async fn reserve(&self) -> io::Result<BufferReservation> {
         self.reserve_payload(CHARGE).await
@@ -54,19 +56,29 @@ impl BufferBudget {
 
     /// Charges a fragment only for its bytes while it waits in memory, or refuses when that room is used up.
     pub(crate) fn keep(&self, fragment: &mut Fragment) -> bool {
-        if fragment.permit.backlog.is_some() { return true; }
+        if fragment.permit.backlog.is_some() {
+            return true;
+        }
         let size = fragment.memory();
         let Ok(backlog) = self.backlog.clone().try_acquire_many_owned(size as u32) else { return false };
         // Dropping the larger permit gives back what reading and writing needed.
-        if let Some(part) = fragment.permit._total.split(size) { fragment.permit._total = part; }
-        if let Some(part) = fragment.permit._payload.split(size) { fragment.permit._payload = part; }
+        if let Some(part) = fragment.permit._total.split(size) {
+            fragment.permit._total = part;
+        }
+        if let Some(part) = fragment.permit._payload.split(size) {
+            fragment.permit._payload = part;
+        }
         fragment.permit.backlog = Some(backlog);
         true
     }
 
     /// Room for one fragment read back for a receiver, which stalled sources never take.
     pub(crate) async fn reserve_delivery(&self) -> io::Result<OwnedSemaphorePermit> {
-        self.total.clone().acquire_many_owned(FRAGMENT_BYTES as u32 + 128).await.map_err(|_| io::ErrorKind::BrokenPipe.into())
+        self.total
+            .clone()
+            .acquire_many_owned(FRAGMENT_BYTES as u32 + 128)
+            .await
+            .map_err(|_| io::ErrorKind::BrokenPipe.into())
     }
 
     async fn reserve_payload(&self, bytes: u32) -> io::Result<BufferReservation> {
@@ -93,7 +105,9 @@ pub struct Fragment {
 
 impl Fragment {
     /// The bytes a fragment is charged while it only waits in memory.
-    pub(crate) fn memory(&self) -> usize { self.bytes.len() + 128 }
+    pub(crate) fn memory(&self) -> usize {
+        self.bytes.len() + 128
+    }
 }
 
 /// Reads a stream in bounded fragments without decoding its contents.
@@ -121,7 +135,10 @@ pub async fn read_fragments<R: AsyncBufRead + Unpin>(
                     let bytes = std::mem::take(&mut carry);
                     position = position.checked_add(bytes.len() as u64).ok_or(io::ErrorKind::InvalidData)?;
                     complete = false;
-                    sender.send(Fragment { bytes, position, complete, permit }).await.map_err(|_| io::ErrorKind::BrokenPipe)?;
+                    sender
+                        .send(Fragment { bytes, position, complete, permit })
+                        .await
+                        .map_err(|_| io::ErrorKind::BrokenPipe)?;
                 }
                 Err(error) if error.error_len().is_none() && carry.len() < 4 => {}
                 Err(_) => return Err(io::ErrorKind::InvalidData.into()),

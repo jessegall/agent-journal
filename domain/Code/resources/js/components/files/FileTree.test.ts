@@ -10,11 +10,24 @@ const { default: FileTree } = await import("./FileTree.vue");
 function folder(path: string, entries: [string, string, boolean?][]): CodeAnswerData {
     const read = entries.map(([name, type, isPrivate = false]) => ({ name, type, isPrivate }));
 
-    return { type: "folder", path, folder: { entries: read, isCut: false }, file: null, refusal: null } as CodeAnswerData;
+    return {
+        type: "folder",
+        path,
+        folder: { entries: read, isCut: false },
+        file: null,
+        refusal: null,
+    } as CodeAnswerData;
 }
 
 const READ = new Map([
-    ["", folder("", [["web", "folder"], [".env", "file", true], ["a.md", "file"]])],
+    [
+        "",
+        folder("", [
+            ["web", "folder"],
+            [".env", "file", true],
+            ["a.md", "file"],
+        ]),
+    ],
     ["web", folder("web", [["b.ts", "file"]])],
 ]);
 

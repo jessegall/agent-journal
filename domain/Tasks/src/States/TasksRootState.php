@@ -91,6 +91,11 @@ final class TasksRootState extends ActorState
      */
     public bool $isWakePending = false;
 
+    /**
+     * Whether a turn began since the agent was woken.
+     */
+    public bool $hasBegunWokenTurn = false;
+
     public function __construct(
         private readonly Settings $settings,
         private readonly StateBuilder $states,
@@ -118,6 +123,19 @@ final class TasksRootState extends ActorState
     }
 
     /**
+     * Notes that a turn began since the agent was woken.
+     *
+     * @return list<never>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    public function onPromptSubmitted(): array
+    {
+        $this->hasBegunWokenTurn = $this->isWakePending;
+
+        return [];
+    }
+
+    /**
      * Starts the next-task state when the agent stops with work left, and notes that a turn it was woken for ran to its
      * stop.
      *
@@ -129,6 +147,7 @@ final class TasksRootState extends ActorState
     {
         if ($this->isWakePending) {
             $this->isWakePending = false;
+            $this->hasBegunWokenTurn = false;
 
             yield new NoteTaskWakeCommand($this->actorId);
         }
@@ -173,16 +192,23 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Starts the notice state for a task assigned, returned or moved for this actor.
+     * Starts the notice state for a task assigned, returned or moved for this actor. Being woken again after a turn that
+     * broke off without a stop counts as the turn it was woken for.
      *
      * @param  TaskNewsReported  $event
-     * @return Generator<mixed, StartWithHook>
+     * @return Generator<mixed, NoteTaskWakeCommand|StartWithHook>
      */
     #[ForActor('holderId')]
     public function onTaskNewsReported(TaskNewsReported $event): Generator
     {
         if ($event->holderId === $this->actorId) {
-            $this->isWakePending = $this->isWakePending || $event->news->is(TaskNews::StillStarted);
+            $isWoken = $event->news->is(TaskNews::StillStarted);
+
+            if ($isWoken && $this->hasBegunWokenTurn) {
+                yield new NoteTaskWakeCommand($this->actorId);
+            }
+
+            $this->isWakePending = $this->isWakePending || $isWoken;
 
             yield from $this->startUnlessFollowed(NextTaskState::class);
         }

@@ -120,8 +120,8 @@ readonly points: MetricPointResource[],
 };
 export type MetricSelection = {
 readonly labels: MetricLabels,
-readonly from: undefined | null,
-readonly until: undefined | null,
+readonly from: string | null,
+readonly until: string | null,
 };
 export type MetricShowPage = {
 metric: MetricData,
@@ -177,7 +177,7 @@ export type PointCorrection = {
 readonly pointId: string,
 readonly version: number,
 readonly value: string,
-readonly at: undefined | null,
+readonly at: string | null,
 readonly labels: MetricLabels | null,
 };
 export type PointDraft = {

@@ -9,8 +9,8 @@ use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Contracts\ToolMark;
-use Illuminate\Support\Str;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 
 /**
  * The words for a tool an agent used, from its source: a journal tool by its own words, such as Created a

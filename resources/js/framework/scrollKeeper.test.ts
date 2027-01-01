@@ -62,7 +62,9 @@ beforeEach(() => {
             disconnect(): void {}
         },
     );
-    vi.spyOn(window.performance, "getEntriesByType").mockReturnValue([{ type: "reload" } as PerformanceNavigationTiming]);
+    vi.spyOn(window.performance, "getEntriesByType").mockReturnValue([
+        { type: "reload" } as PerformanceNavigationTiming,
+    ]);
 });
 
 afterEach(() => {

@@ -18,6 +18,7 @@ trait PluginCheckRunsApi
     /**
      * The check run with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return PluginCheckRun
      */
     public function getCheckRun(string $id): PluginCheckRun
@@ -39,6 +40,7 @@ trait PluginCheckRunsApi
     /**
      * Whether the record has the check run with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasCheckRun(string $id): bool

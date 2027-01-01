@@ -51,7 +51,7 @@ final readonly class ResourceBuildScan extends CodeValidator
             if ($method->name->toString() === 'asResource') {
                 array_push($asResourceBuilds, ...NodeIndex::findOfTypes(
                     $method->stmts ?? [],
-                    [Node\Expr\New_::class, Node\Expr\StaticCall::class],
+                    [New_::class, StaticCall::class],
                     self::isBuild(...),
                 ));
             }
@@ -59,7 +59,7 @@ final readonly class ResourceBuildScan extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Expr\New_::class, Node\Expr\StaticCall::class],
+            [New_::class, StaticCall::class],
             self::isBuild(...),
         ) as $build) {
             $builds[] = [

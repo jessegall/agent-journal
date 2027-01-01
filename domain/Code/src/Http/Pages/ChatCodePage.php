@@ -57,11 +57,17 @@ final class ChatCodePage extends CodePageLayout
         $chat = $this->chatAddress();
         $folders = $this->request->copy()->isDefined() ? $this->folders() : [];
         $shown = array_find($folders, static fn (CodeFolderData $folder): bool => $folder->isShown);
+        $quoteSource = 'chat='.$this->request->recordId();
+
+        if ($folders !== [] && ! $this->request->showsCopy()) {
+            $quoteSource .= ' folder=project';
+        }
 
         return CodePlaceData::from([
             'address' => $shown->address ?? route('code.chat', $chat),
             'backLabel' => __('code.place.back_to_chat'),
             'backHref' => route('chats.show', $this->request->recordId()),
+            'quoteSource' => $quoteSource,
             'folders' => $folders,
         ]);
     }

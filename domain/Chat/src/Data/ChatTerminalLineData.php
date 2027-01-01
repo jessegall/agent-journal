@@ -133,8 +133,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         DriverRunHookCallResource $request,
         string $named,
         DriverRunToolCall $call,
-    ): string
-    {
+    ): string {
         if ($request->toolType->is(ToolType::Journal)) {
             return $named;
         }

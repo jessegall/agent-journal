@@ -48,7 +48,7 @@ final class ScreenReader
      * @param  TerminalSession  $session
      * @param  Closure(string): (WalkedScreen|null)  $screens  the screen whose texts the terminal shows; none when no screen fits
      * @param  Closure(): list<string>|null  $meanwhile  what happens on the machine each time the user looks, and what
-     *                                                it did then
+     *                                                   it did then
      * @param  float  $patience  how many seconds without anything new make the walk stuck
      */
     public function __construct(

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Menus\Attributes\ContextMenu;
@@ -25,9 +28,12 @@ use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatPreferences;
 use Domain\Chat\Support\ChatTabReader;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Illuminate\Http\Request;
 use Override;
 
@@ -52,6 +58,9 @@ final readonly class ChatMenu implements LazyMenu
         private ChildCardRegistry $cards,
         private ChatTabReader $chatTabs,
         private Request $page,
+        private AgentsApi $agents,
+        private UserActorType $users,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -170,9 +179,42 @@ final readonly class ChatMenu implements LazyMenu
     private function actionsFor(InboxContract $chat, bool $isFavorite): ChatActionsData
     {
         if ($this->policy->update($chat->id)) {
-            return ChatActionsData::fromChat($chat, $isFavorite);
+            $stops = $chat->isListed() ? $this->stoppedAgentCount($chat) : 0;
+
+            return ChatActionsData::fromChat($chat, $isFavorite, $stops);
         }
 
         return ChatActionsData::forMember($chat, $isFavorite);
+    }
+
+    /**
+     * Counts the agents in a turn whose last chat with a user would be deleted.
+     */
+    private function stoppedAgentCount(InboxContract $chat): int
+    {
+        $memberIds = $chat->memberActorIds();
+
+        if (! $this->users->includesAnyOf($memberIds)) {
+            return 0;
+        }
+
+        $filters = DriverRunFilters::byActors($memberIds)->open()->inTurn();
+        $working = $this->runs->findMany($filters)->pluck('actorId')->unique()->values()->all();
+
+        if ($working === []) {
+            return 0;
+        }
+
+        $agentsFilters = AgentFilters::forActors($working)->withoutParent();
+        $actorIds = $this->agents->findMany($agentsFilters)->pluck('actorId')->values()->all();
+
+        if ($actorIds === []) {
+            return 0;
+        }
+
+        $otherFilters = InboxMemberFilters::oldestWithUsers($actorIds)->outsideInbox($chat->id);
+        $withAnotherChat = $this->inboxes->findMembers($otherFilters)->pluck('actorId')->all();
+
+        return count(array_diff($actorIds, $withAnotherChat));
     }
 }

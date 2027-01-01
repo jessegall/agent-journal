@@ -79,16 +79,17 @@ final readonly class CheckWork
      *
      * @return list<string>
      */
-    public function faults(): array
+    public function faults(int $formatters = 0): array
     {
         $mostRequests = self::MOST_REQUESTS + self::REQUESTS_FOR_PARSED_FILE * $this->parsed;
+        $mostPrograms = self::MOST_PROGRAMS + $formatters;
         $isCold = $this->coldReason !== '';
 
         return array_keys(array_filter([
             "{$this->parsedAgain} files were parsed that the check before this one had read unchanged" => ! $isCold && $this->parsedAgain > 0,
             "{$this->parsed} of {$this->read} files were parsed, while the store holds {$this->kept} versions of files" => $this->isWholeTree && ! $isCold && $this->parsed * 2 > $this->read,
             "{$this->requests} requests went to the store, where {$mostRequests} are the most" => $this->requests > $mostRequests,
-            "{$this->programs} programs were started, where ".self::MOST_PROGRAMS.' are the most' => $this->programs > self::MOST_PROGRAMS,
+            "{$this->programs} programs were started, where {$mostPrograms} are the most" => $this->programs > $mostPrograms,
         ]));
     }
 }

@@ -19,6 +19,7 @@ trait CommentReceiptsApi
     /**
      * The receipt with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return CommentReceipt
      */
     public function getReceipt(string $id): CommentReceipt
@@ -40,6 +41,7 @@ trait CommentReceiptsApi
     /**
      * Whether the record has the receipt with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasReceipt(string $id): bool

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Demos\Tests\Commands;
 
-use Domain\Demos\Data\DemoRunData;
 use Domain\Demos\Commands\CheckDemoRun\CheckDemoRunCommand;
+use Domain\Demos\Data\DemoRunData;
 use Domain\Demos\Enums\DemoStep;
 use Domain\Demos\Tests\Support\SeedsDemos;
 use Tests\Support\Attributes\TestSubject;

@@ -22,7 +22,7 @@ type OpenCards = {
  * any other tab. A card that the viewer moves in another window of the browser stays open here, at its new place.
  */
 export function useChildCards(cards: () => ChildCardData[], pageHref: () => string): OpenCards {
-    const page = usePage();
+    const page = usePage<{ cards?: ChildCardData[] }>();
     const openKey = ref<string | null>(null);
     const windows = useCardWindows();
     const isPhone = useMediaMatch(PHONE_WIDTH);
@@ -48,7 +48,11 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
         openOverPage(card);
     });
 
-    watch(() => cards().find((card) => isNamed(card) && opensAt(card) !== "tabs"), openNamed, { immediate: true });
+    watch(
+        () => cards().find((card) => card.opensWithPage && opensAt(card) !== "tabs")?.key,
+        (key) => openNamed(cards().find((card) => card.key === key)),
+        { immediate: true },
+    );
 
     watch(openKey, (key) => key === null && leaveCardAddress());
 
@@ -63,14 +67,6 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
     onMounted(openTabAgain);
 
     onUnmounted(stopListening);
-
-    /**
-     * Whether the address names the card. The page keeps saying so after the card left the address, so the address
-     * decides: a card the viewer closed stays closed.
-     */
-    function isNamed(card: ChildCardData): boolean {
-        return card.opensWithPage && new URL(page.url, window.location.origin).searchParams.get("card") === card.key;
-    }
 
     /** The card the page has open as a tab. */
     function openTab(): ChildCardData | undefined {
@@ -156,9 +152,20 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
 
     /** Takes the card out of the address that opened it, so reading the page anew leaves it closed. */
     function leaveCardAddress(): void {
-        if (pathOf(page.url) === page.url || pathOf(page.url) !== pathOf(pageHref())) return;
+        if (!cards().some((card) => card.opensWithPage) || pathOf(page.url) !== pathOf(pageHref())) return;
 
-        router.replace({ url: pathOf(page.url), preserveScroll: true, preserveState: true });
+        const url = pathOf(page.url);
+        if (url === page.url) return;
+
+        router.replace({
+            url,
+            props: (previous) => ({
+                ...previous,
+                cards: cards().map((card) => ({ ...card, opensWithPage: false })),
+            }),
+            preserveScroll: true,
+            preserveState: true,
+        });
     }
 
     return { isOpen, setOpen, opensAt };

@@ -12,9 +12,9 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\SegmentOwnerReader;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use SensitiveParameter;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Checks whether a token may report about a shell segment.

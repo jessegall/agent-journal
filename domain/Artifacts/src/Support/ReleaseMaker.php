@@ -270,8 +270,7 @@ final readonly class ReleaseMaker
         array $frames,
         array $keys,
         Option $playing = new None(),
-    ): ReleaseOutcome
-    {
+    ): ReleaseOutcome {
         $screens = [];
         $bytes = 0;
 

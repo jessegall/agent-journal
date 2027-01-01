@@ -18,6 +18,7 @@ trait ProjectStorageVolumePreparationsApi
     /**
      * The volume preparation with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getVolumePreparation(string $id): StorageOperation
@@ -39,6 +40,7 @@ trait ProjectStorageVolumePreparationsApi
     /**
      * Whether the record has the volume preparation with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasVolumePreparation(string $id): bool

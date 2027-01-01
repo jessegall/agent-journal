@@ -32,8 +32,7 @@ export function restoreFolds(key: string, view: EditorView): boolean {
     if (folds === undefined) return false;
 
     const text = view.state.doc.toString();
-    const changes =
-        text === folds.text ? null : ChangeSet.of(differenceOf(folds.text, text), folds.text.length);
+    const changes = text === folds.text ? null : ChangeSet.of(differenceOf(folds.text, text), folds.text.length);
     const effects = folds.ranges.flatMap(({ from, to }) => {
         const range = changes === null ? { from, to } : { from: changes.mapPos(from, 1), to: changes.mapPos(to, -1) };
 

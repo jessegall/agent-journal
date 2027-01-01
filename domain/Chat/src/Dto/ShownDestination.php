@@ -45,7 +45,7 @@ final class ShownDestination extends JournalDto
      */
     public static function ofMessage(MessageHeader $message): self
     {
-        $href = route('chats.show', [
+        $href = route('chats.messages.show', [
             'inbox' => $message->inboxId,
             'message' => $message->id,
         ]);

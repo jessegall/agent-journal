@@ -20,6 +20,7 @@ trait ProjectOperationsApi
     /**
      * The operation with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getOperation(string $id): StorageOperation
@@ -41,6 +42,7 @@ trait ProjectOperationsApi
     /**
      * Whether the record has the operation with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasOperation(string $id): bool

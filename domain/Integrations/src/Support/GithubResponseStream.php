@@ -10,11 +10,11 @@ use App\Engine\Http\ExecutionLimit;
 use App\Engine\Http\PausedTransfer;
 use Closure;
 use Generator;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Psr\Http\Message\StreamInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Passes a response of GitHub on to a container while it comes in, within a limit on its bytes and its time.

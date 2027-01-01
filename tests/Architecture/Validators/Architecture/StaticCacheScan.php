@@ -65,13 +65,13 @@ final readonly class StaticCacheScan extends CodeValidator
         foreach (NodeIndex::findOfTypes(
             $file->statements,
             [
-                Node\Expr\Assign::class,
-                Node\Expr\AssignOp::class,
-                Node\Expr\AssignRef::class,
-                Node\Expr\PreInc::class,
-                Node\Expr\PreDec::class,
-                Node\Expr\PostInc::class,
-                Node\Expr\PostDec::class,
+                Assign::class,
+                AssignOp::class,
+                AssignRef::class,
+                PreInc::class,
+                PreDec::class,
+                PostInc::class,
+                PostDec::class,
             ],
             self::writesStaticProperty(...),
         ) as $write) {

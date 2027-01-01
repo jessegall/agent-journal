@@ -12,6 +12,7 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\OpenRunReader;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\States\Contracts\CurrentWalk;
 use Closure;
 use Domain\Projects\Contracts;
@@ -19,6 +20,7 @@ use Domain\Projects\Contracts\WorkingProjectSource;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
 
@@ -59,8 +61,11 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
             $found += $this->projectsOfLeft($left, $source);
         }
 
-        $found += $this->projectsOfRunsOf(self::leftOf($actorIds, $found));
+        $open = $this->openRunsOf(self::leftOf($actorIds, $found));
+        $found += self::projectsOfOpenRuns($open);
         $found += self::linkedProjectsOf(self::leftOf($actorIds, $found));
+        $withoutOpenRun = self::leftOf($actorIds, $found + $open->all());
+        $found += $this->projectsOfEndedTurns($withoutOpenRun);
 
         return self::holdingIdsOf($found);
     }
@@ -75,13 +80,22 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     {
         $found = $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOf($actorId));
 
-        // Each next place is looked in only when the one before it knew nothing, as every tool of an agent asks this.
-        if ($found->isEmpty()) {
-            $found = $this->projectOfRunOf($actorId);
+        if ($found->isDefined()) {
+            return $found->flatMap(self::holdingIdOf(...));
         }
+
+        $open = $this->runs->openRunOf($actorId);
+        $found = $open->flatMap(self::readyProjectOf(...));
 
         if ($found->isEmpty()) {
             $found = $this->linkedProjectOf($actorId);
+        }
+
+        if ($found->isEmpty() && $open->isEmpty()) {
+            $filters = DriverRunFilters::newestOfActors([$actorId]);
+
+            $found = $this->store->findFirst($filters)->filter(self::isEndedContainerTurn(...))
+                ->flatMap(self::readyProjectOf(...));
         }
 
         return $found->flatMap(self::holdingIdOf(...));
@@ -123,7 +137,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      * Those of the actors nothing was found for yet.
      *
      * @param  list<string>  $actorIds
-     * @param  array<string, string>  $found
+     * @param  array<string, string|DriverRunContract>  $found
      * @return list<string>
      */
     private static function leftOf(array $actorIds, array $found): array
@@ -132,19 +146,34 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     }
 
     /**
-     * The project of the folder each agent's run has open, by its actor.
+     * The newest open run of each actor that has one.
      *
      * @param  list<string>  $actorIds
-     * @return array<string, string>
+     * @return Collection<string, DriverRunContract>
      */
-    private function projectsOfRunsOf(array $actorIds): array
+    private function openRunsOf(array $actorIds): Collection
     {
         if ($actorIds === []) {
-            return [];
+            return new Collection();
         }
 
         $filters = DriverRunFilters::byActors($actorIds)->open()->withMachineRun();
-        $runs = $this->store->findMany($filters)->unique('actorId');
+
+        return $this->store->findMany($filters)->unique('actorId')->keyBy('actorId');
+    }
+
+    /**
+     * The project of each open run whose mounted checkout is still ready.
+     *
+     * @param  Collection<string, DriverRunContract>  $runs
+     * @return array<string, string>
+     */
+    private static function projectsOfOpenRuns(Collection $runs): array
+    {
+        if ($runs->isEmpty()) {
+            return [];
+        }
+
         $checkouts = ProjectCheckout::query()->forRuns($runs->values()->all())->get()->keyBy('id');
         $projects = [];
 
@@ -155,6 +184,34 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
                 if ($checkout !== null) {
                     $projects[$run->actorId] = $checkout->project_id;
                 }
+            }
+        }
+
+        return $projects;
+    }
+
+    /**
+     * The project of each actor whose last container turn still has its mounted folder.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    private function projectsOfEndedTurns(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $filters = DriverRunFilters::newestOfActors($actorIds);
+        $runs = $this->store->findMany($filters)->filter(self::isEndedContainerTurn(...));
+        $projectsByMount = ProjectCheckout::projectIdsByMountOf($runs->values()->all());
+        $projects = [];
+
+        foreach ($runs as $run) {
+            $project = $run->folderKey->flatMap(Option::fromArraysValue($projectsByMount, ?));
+
+            foreach ($project as $id) {
+                $projects[$run->actorId] = $id;
             }
         }
 
@@ -270,16 +327,26 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     }
 
     /**
-     * The project of the folder the agent's run has open; none for one that is still prepared or failed.
+     * The project of the run's mounted folder while that copy is ready.
      *
-     * @param  string  $actorId
+     * @param  DriverRunContract  $run
      * @return Option<string>
      */
-    private function projectOfRunOf(string $actorId): Option
+    private static function readyProjectOf(DriverRunContract $run): Option
     {
-        return $this->runs->openRunOf($actorId)
-            ->flatMap(ProjectCheckout::findMountedFor(...))
+        return ProjectCheckout::findMountedFor($run)
             ->map(static fn (ProjectCheckout $checkout): string => $checkout->project_id);
+    }
+
+    /**
+     * Whether an ended run was a container turn that mounted a project checkout.
+     */
+    private static function isEndedContainerTurn(DriverRunContract $run): bool
+    {
+        return $run->isEnded
+            && $run->type->is(DriverRunType::Turn)
+            && $run->worksInAgentContainer()
+            && $run->folderKey->filter(str_contains(?, ProjectCheckout::GENERATION_MARK))->isDefined();
     }
 
     /**

@@ -7,7 +7,6 @@ namespace Tests\Mcp;
 use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Options\Some;
 use App\Mcp\Contracts\Confirmable;
 use App\Mcp\IndexTool;
 use App\Mcp\JournalServer;

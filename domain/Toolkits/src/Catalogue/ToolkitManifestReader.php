@@ -6,8 +6,8 @@ namespace Domain\Toolkits\Catalogue;
 
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Resolves chosen toolkits to the frozen manifest of everything they reach, with its digest.

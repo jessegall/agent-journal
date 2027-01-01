@@ -20,7 +20,7 @@ defineProps<{
         <template v-if="check.label">
             <p class="m-0 text-small text-text-3" role="status">
                 {{ check.label }}
-                <template v-if="check.checkedAt"> · {{ dateTime(check.checkedAt) }} </template>
+                <template v-if="check.checkedAt">· {{ dateTime(check.checkedAt) }}</template>
             </p>
         </template>
     </div>

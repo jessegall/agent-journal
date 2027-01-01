@@ -83,7 +83,7 @@ final class SpotlightSearchResolverTest extends EngineTestCase
             $this->assertSame('The cobalt blue is out.', $older['sentence']);
             $this->assertSame(['cobalt'], $older['words']);
             $this->assertStringStartsWith('2026-03-02T10:00:00', $older['writtenAt']);
-            $this->assertSame(route('chats.show', ['inbox' => $chat->id, 'message' => $first]), $older['address']);
+            $this->assertSame(route('chats.messages.show', ['inbox' => $chat->id, 'message' => $first]), $older['address']);
         });
     }
 

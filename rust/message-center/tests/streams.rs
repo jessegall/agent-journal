@@ -1,17 +1,23 @@
 //! Recorded driver streams remain independent.
 
-use std::io;
-use message_center::{BUFFER_LIMIT, BufferBudget, ControlRequest, DiskLedger, Driver, FRAGMENT_BYTES, Frame, Kind, RecordFile, RecoveryKey, SEGMENT_BYTES, STREAM_SEGMENTS, SegmentReader, TOTAL_SEGMENTS, authenticate, control_request, kind, read, read_fragments, read_from};
+use message_center::{
+    BUFFER_LIMIT, BufferBudget, ControlRequest, DiskLedger, Driver, FRAGMENT_BYTES, Frame, Kind, RecordFile,
+    RecoveryKey, SEGMENT_BYTES, STREAM_SEGMENTS, SegmentReader, TOTAL_SEGMENTS, authenticate, control_request, kind,
+    read, read_fragments, read_from,
+};
 use serde_json::Value;
+use std::io;
 use tokio::io::{AsyncWriteExt, BufReader};
 use tokio::sync::mpsc;
 
 fn recording(source: &str) -> Vec<String> {
-    source.lines().filter_map(|line| {
-        let entry: Value = serde_json::from_str(line).ok()?;
-        (entry.get("direction")?.as_str()? == "out")
-            .then(|| entry.get("line")?.as_str().map(str::to_owned))?
-    }).collect()
+    source
+        .lines()
+        .filter_map(|line| {
+            let entry: Value = serde_json::from_str(line).ok()?;
+            (entry.get("direction")?.as_str()? == "out").then(|| entry.get("line")?.as_str().map(str::to_owned))?
+        })
+        .collect()
 }
 
 async fn collect(mut receiver: mpsc::Receiver<Frame>) -> Vec<Frame> {
@@ -118,7 +124,9 @@ async fn forty_blocked_fragment_receivers_share_one_budget() -> Result<(), Box<d
     assert!(budget.used() <= BUFFER_LIMIT);
     drop(held);
     drop(receivers);
-    for reader in readers { let _ = reader.await?; }
+    for reader in readers {
+        let _ = reader.await?;
+    }
     assert_eq!(budget.used(), 0);
     Ok(())
 }
@@ -156,7 +164,10 @@ async fn sealed_segment_refuses_to_fit_an_overflowing_fragment() -> Result<(), B
     let reader = tokio::spawn(read_fragments(source, 0, sender, BufferBudget::default()));
     let mut refused = false;
     while let Some(fragment) = receiver.recv().await {
-        if !records.fits_fragment(&fragment) { refused = true; break; }
+        if !records.fits_fragment(&fragment) {
+            refused = true;
+            break;
+        }
         records.append_fragment(&fragment)?;
     }
     assert!(refused);
@@ -168,7 +179,8 @@ async fn sealed_segment_refuses_to_fit_an_overflowing_fragment() -> Result<(), B
 }
 
 #[tokio::test]
-async fn retained_segments_preserve_order_after_acknowledged_prefix_is_removed() -> Result<(), Box<dyn std::error::Error>> {
+async fn retained_segments_preserve_order_after_acknowledged_prefix_is_removed()
+-> Result<(), Box<dyn std::error::Error>> {
     let folder = std::env::temp_dir().join(format!("message-center-segments-{}", std::process::id()));
     std::fs::create_dir(&folder)?;
     let key = RecoveryKey::create(&folder.join("key"))?;
@@ -253,7 +265,10 @@ async fn control_requires_the_key() -> Result<(), Box<dyn std::error::Error>> {
     authenticate(&mut reader, &key).await?;
     let (mut writer, mut reader) = tokio::net::UnixStream::pair()?;
     writer.write_all(&[0; 32]).await?;
-    assert_eq!(authenticate(&mut reader, &key).await.err().map(|error| error.kind()), Some(std::io::ErrorKind::PermissionDenied));
+    assert_eq!(
+        authenticate(&mut reader, &key).await.err().map(|error| error.kind()),
+        Some(std::io::ErrorKind::PermissionDenied)
+    );
     Ok(())
 }
 
@@ -401,18 +416,25 @@ async fn recorded_frames_continue_at_the_last_sealed_position() -> Result<(), Bo
     let frames = collect(receiver).await;
     reader.await??;
     let mut records = RecordFile::create(&first_path, &key)?;
-    for frame in &frames { records.append_frame(frame)?; }
+    for frame in &frames {
+        records.append_frame(frame)?;
+    }
     drop(records);
     let (mut records, position) = RecordFile::continue_in(&first_path, &second_path, &key, 1)?;
     let (sender, receiver) = mpsc::channel(16);
-    let reader = tokio::spawn(read_from(1, position, BufReader::new(std::io::Cursor::new(second.into_bytes())), sender));
-    for frame in collect(receiver).await { records.append_frame(&frame)?; }
+    let reader =
+        tokio::spawn(read_from(1, position, BufReader::new(std::io::Cursor::new(second.into_bytes())), sender));
+    for frame in collect(receiver).await {
+        records.append_frame(&frame)?;
+    }
     reader.await??;
     drop(records);
     let mut events = Vec::new();
     for path in [first_path, second_path] {
         let mut replay = RecordFile::open(&path, &key)?;
-        while let Some(frame) = replay.next_frame()? { events.push(frame.event); }
+        while let Some(frame) = replay.next_frame()? {
+            events.push(frame.event);
+        }
     }
     let expected: Vec<Value> = lines.iter().map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
     assert_eq!(events, expected);
@@ -442,13 +464,23 @@ fn process_restart(name: &str, recording_source: &str) -> Result<(), Box<dyn std
     let prefix = format!("{a}\n{}", b.get(..split).ok_or("invalid split")?);
     std::fs::write(&source, prefix)?;
     let status = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("record").arg(&key_path).arg(&source).arg("-").arg(&first).status()?;
+        .arg("record")
+        .arg(&key_path)
+        .arg(&source)
+        .arg("-")
+        .arg(&first)
+        .status()?;
     assert!(!status.success());
     use std::io::Write;
     std::fs::OpenOptions::new().append(true).open(&first)?.write_all(&[0, 0])?;
     std::fs::write(&source, format!("{a}\n{b}\n"))?;
     let status = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("record").arg(&key_path).arg(&source).arg(&first).arg(&second).status()?;
+        .arg("record")
+        .arg(&key_path)
+        .arg(&source)
+        .arg(&first)
+        .arg(&second)
+        .status()?;
     assert!(status.success());
     let mut events = Vec::new();
     for (number, path) in [first, second].into_iter().enumerate() {
@@ -493,7 +525,8 @@ fn executable_records_two_streams_in_one_process() -> Result<(), Box<dyn std::er
             assert_eq!(frame.stream, number as u64);
             events.push(frame.event);
         }
-        let expected: Vec<Value> = recording(source).iter().map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
+        let expected: Vec<Value> =
+            recording(source).iter().map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
         assert_eq!(events, expected);
     }
     std::fs::remove_dir_all(folder)?;
@@ -507,47 +540,87 @@ fn killed_program_finds_its_last_segment() -> Result<(), Box<dyn std::error::Err
     let store = folder.join("store");
     let source = folder.join("source");
     let lines = recording(include_str!("../../../tests/Recordings/Drivers/codex-app-server.jsonl"));
-    if lines.is_empty() { return Err("missing recorded events".into()); }
-    let expected: Vec<Value> = lines.iter().cycle().take(200)
-        .map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
+    if lines.is_empty() {
+        return Err("missing recorded events".into());
+    }
+    let expected: Vec<Value> =
+        lines.iter().cycle().take(200).map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
     let contents = lines.iter().cycle().take(200).cloned().collect::<Vec<_>>().join("\n") + "\n";
     std::fs::write(&source, &contents)?;
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("auto").arg(&store).arg(&source).spawn()?;
+        .arg("auto")
+        .arg(&store)
+        .arg(&source)
+        .spawn()?;
     let first = store.join("segment-0000000000000000");
     loop {
-        if std::fs::metadata(&first).map(|metadata| metadata.len() > 4096).unwrap_or(false) { break; }
-        if child.try_wait()?.is_some() { return Err("reader ended before interruption".into()); }
+        if std::fs::metadata(&first).map(|metadata| metadata.len() > 4096).unwrap_or(false) {
+            break;
+        }
+        if child.try_wait()?.is_some() {
+            return Err("reader ended before interruption".into());
+        }
         std::thread::yield_now();
     }
     let key = RecoveryKey::load(&store.join("key"))?;
     loop {
         let mut records = RecordFile::open(&first, &key)?;
         let mut position = 0;
-        while let Ok(Some(frame)) = records.next_frame() { position = frame.position; }
-        if position >= (contents.len() / 2) as u64 { break; }
-        if child.try_wait()?.is_some() { return Err("reader ended before halfway".into()); }
+        while let Ok(Some(frame)) = records.next_frame() {
+            position = frame.position;
+        }
+        if position >= (contents.len() / 2) as u64 {
+            break;
+        }
+        if child.try_wait()?.is_some() {
+            return Err("reader ended before halfway".into());
+        }
         std::thread::yield_now();
     }
     child.kill()?;
     child.wait()?;
     let status = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("auto").arg(&store).arg(&source).status()?;
+        .arg("auto")
+        .arg(&store)
+        .arg(&source)
+        .status()?;
     assert!(status.success());
     let status = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("auto").arg(&store).arg(&source).status()?;
+        .arg("auto")
+        .arg(&store)
+        .arg(&source)
+        .status()?;
     assert!(status.success());
     let status = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("auto").arg(&store).arg(&source).status()?;
+        .arg("auto")
+        .arg(&store)
+        .arg(&source)
+        .status()?;
     assert!(status.success());
     let mut events = Vec::new();
-    for (number, path) in [first, store.join("segment-0000000000000001"), store.join("segment-0000000000000002"), store.join("segment-0000000000000003")].into_iter().enumerate() {
+    for (number, path) in [
+        first,
+        store.join("segment-0000000000000001"),
+        store.join("segment-0000000000000002"),
+        store.join("segment-0000000000000003"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let mut records = RecordFile::open(&path, &key)?;
         loop {
             match records.next_frame() {
                 Ok(Some(frame)) => events.push(frame.event),
                 Ok(None) => break,
-                Err(error) if number == 0 && matches!(error.kind(), std::io::ErrorKind::UnexpectedEof | std::io::ErrorKind::InvalidData) => break,
+                Err(error)
+                    if number == 0
+                        && matches!(
+                            error.kind(),
+                            std::io::ErrorKind::UnexpectedEof | std::io::ErrorKind::InvalidData
+                        ) =>
+                {
+                    break;
+                }
                 Err(error) => return Err(error.into()),
             }
         }
@@ -572,8 +645,14 @@ fn executable_replays_only_unconfirmed_frames() -> Result<(), Box<dyn std::error
     let output = std::fs::read_to_string(first)?;
     let frames: Vec<Value> = output.lines().map(serde_json::from_str).collect::<Result<_, _>>()?;
     let halfway = frames.len() / 2;
-    let position = frames.get(halfway).and_then(|frame| frame.get("position")).and_then(Value::as_u64).ok_or("missing position")?;
-    assert!(std::process::Command::new(program).arg("receipt").arg(&store).arg(position.to_string()).status()?.success());
+    let position = frames
+        .get(halfway)
+        .and_then(|frame| frame.get("position"))
+        .and_then(Value::as_u64)
+        .ok_or("missing position")?;
+    assert!(
+        std::process::Command::new(program).arg("receipt").arg(&store).arg(position.to_string()).status()?.success()
+    );
     let second = folder.join("delivery-2");
     assert!(std::process::Command::new(program).arg("deliver").arg(&store).arg(&second).status()?.success());
     let output = std::fs::read_to_string(second)?;
@@ -607,8 +686,11 @@ fn executable_gives_concurrent_streams_separate_keys_and_segments() -> Result<()
         let key = RecoveryKey::load(&store.join("key"))?;
         let mut records = RecordFile::open(&store.join("segment-0000000000000000"), &key)?;
         let mut events = Vec::new();
-        while let Some(frame) = records.next_frame()? { events.push(frame.event); }
-        let expected: Vec<Value> = recording(source).iter().map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
+        while let Some(frame) = records.next_frame()? {
+            events.push(frame.event);
+        }
+        let expected: Vec<Value> =
+            recording(source).iter().map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
         assert_eq!(events, expected);
     }
     std::fs::remove_dir_all(folder)?;
@@ -637,10 +719,16 @@ fn executable_records_forty_streams() -> Result<(), Box<dyn std::error::Error>> 
         let key = RecoveryKey::load(&store.join("key"))?;
         let mut records = RecordFile::open(&store.join("segment-0000000000000000"), &key)?;
         let mut events = Vec::new();
-        while let Some(frame) = records.next_frame()? { events.push(frame.event); }
+        while let Some(frame) = records.next_frame()? {
+            events.push(frame.event);
+        }
         let lines = sources.get(number % 2).ok_or("missing recording")?;
-        let expected: Vec<Value> = lines.get(..3).ok_or("missing events")?.iter()
-            .map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
+        let expected: Vec<Value> = lines
+            .get(..3)
+            .ok_or("missing events")?
+            .iter()
+            .map(|line| serde_json::from_str(line))
+            .collect::<Result<_, _>>()?;
         assert_eq!(events, expected);
     }
     std::fs::remove_dir_all(folder)?;
@@ -656,7 +744,11 @@ fn slow_socket_receiver_does_not_hold_another_delivery() -> Result<(), Box<dyn s
     let b = folder.join("b");
     std::fs::create_dir(&a)?;
     std::fs::create_dir(&b)?;
-    let event: Value = serde_json::from_str(recording(include_str!("../../../tests/Recordings/Drivers/claude-stream-json.jsonl")).first().ok_or("missing event")?)?;
+    let event: Value = serde_json::from_str(
+        recording(include_str!("../../../tests/Recordings/Drivers/claude-stream-json.jsonl"))
+            .first()
+            .ok_or("missing event")?,
+    )?;
     assert!(event.to_string().len() * 100 > 512 * 1024);
     for (store, count) in [(&a, 100), (&b, 1)] {
         let key = RecoveryKey::create(&store.join("key"))?;
@@ -670,7 +762,12 @@ fn slow_socket_receiver_does_not_hold_another_delivery() -> Result<(), Box<dyn s
     let a_listener = std::os::unix::net::UnixListener::bind(&a_socket)?;
     let b_listener = std::os::unix::net::UnixListener::bind(&b_socket)?;
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("send").arg(&a).arg(&a_socket).arg(&b).arg(&b_socket).spawn()?;
+        .arg("send")
+        .arg(&a)
+        .arg(&a_socket)
+        .arg(&b)
+        .arg(&b_socket)
+        .spawn()?;
     let (slow, _) = a_listener.accept()?;
     let (mut fast, _) = b_listener.accept()?;
     let mut output = String::new();
@@ -711,11 +808,13 @@ fn service_control_socket_refuses_an_unknown_key() -> Result<(), Box<dyn std::er
     std::fs::write(&key_path, key)?;
     let path = folder.join("control.sock");
     let program = env!("CARGO_BIN_EXE_message-center");
-    let mut child = std::process::Command::new(program).arg("serve")
+    let mut child = std::process::Command::new(program)
+        .arg("serve")
         .env("MESSAGE_CENTER_HEALTH_PORT", "54720")
         .env("MESSAGE_CENTER_CONTROL_SOCKET", &path)
         .env("MESSAGE_CENTER_CONTROL_KEY_FILE", &key_path)
-        .stdout(std::process::Stdio::piped()).spawn()?;
+        .stdout(std::process::Stdio::piped())
+        .spawn()?;
     let output = child.stdout.take().ok_or("missing output")?;
     let mut output = std::io::BufReader::new(output);
     let mut ready = String::new();
@@ -765,7 +864,9 @@ fn received_line(socket: &mut std::os::unix::net::UnixStream) -> io::Result<(u64
         let mut length = [0; 4];
         socket.read_exact(&mut length)?;
         let length = u32::from_be_bytes(length) as usize;
-        if length < 10 || length > FRAGMENT_BYTES + 9 { return Err(io::ErrorKind::InvalidData.into()); }
+        if !(10..=FRAGMENT_BYTES + 9).contains(&length) {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
         let mut position = [0; 8];
         socket.read_exact(&mut position)?;
         let mut complete = [0; 1];
@@ -773,25 +874,37 @@ fn received_line(socket: &mut std::os::unix::net::UnixStream) -> io::Result<(u64
         let mut bytes = vec![0; length - 9];
         socket.read_exact(&mut bytes)?;
         line.extend_from_slice(&bytes);
-        if complete == [1] { return Ok((u64::from_be_bytes(position), line)); }
-        if complete != [0] { return Err(io::ErrorKind::InvalidData.into()); }
+        if complete == [1] {
+            return Ok((u64::from_be_bytes(position), line));
+        }
+        if complete != [0] {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
     }
 }
 
-fn subscribe_call(path: &std::path::Path, key: &[u8; 32], id: &str) -> Result<std::os::unix::net::UnixStream, Box<dyn std::error::Error>> {
+fn subscribe_call(
+    path: &std::path::Path,
+    key: &[u8; 32],
+    id: &str,
+) -> Result<std::os::unix::net::UnixStream, Box<dyn std::error::Error>> {
     use std::io::{Read, Write};
     let mut socket = std::os::unix::net::UnixStream::connect(path)?;
     let signing = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, key);
     socket.write_all(ring::hmac::sign(&signing, b"journal message center control").as_ref())?;
     let mut greeting = [0; 6];
     socket.read_exact(&mut greeting)?;
-    if &greeting != b"ready\n" { return Err("control refused".into()); }
+    if &greeting != b"ready\n" {
+        return Err("control refused".into());
+    }
     let body = serde_json::to_vec(&serde_json::json!({"action":"subscribe","id":id}))?;
     socket.write_all(&(body.len() as u32).to_be_bytes())?;
     socket.write_all(&body)?;
     let mut accepted = [0; 3];
     socket.read_exact(&mut accepted)?;
-    if &accepted != b"ok\n" { return Err("subscription refused".into()); }
+    if &accepted != b"ok\n" {
+        return Err("subscription refused".into());
+    }
     Ok(socket)
 }
 
@@ -810,10 +923,14 @@ fn service_follows_stops_and_keeps_a_receipt() -> Result<(), Box<dyn std::error:
     std::fs::write(&key_path, key)?;
     let control = folder.join("control.sock");
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("serve").env("MESSAGE_CENTER_HEALTH_PORT", "54721")
-        .env("MESSAGE_CENTER_CONTROL_SOCKET", &control).env("MESSAGE_CENTER_CONTROL_KEY_FILE", &key_path)
-        .env("MESSAGE_CENTER_DRIVER_FOLDER", &drivers).env("MESSAGE_CENTER_RECOVERY_FOLDER", &recovery)
-        .stdout(std::process::Stdio::piped()).spawn()?;
+        .arg("serve")
+        .env("MESSAGE_CENTER_HEALTH_PORT", "54721")
+        .env("MESSAGE_CENTER_CONTROL_SOCKET", &control)
+        .env("MESSAGE_CENTER_CONTROL_KEY_FILE", &key_path)
+        .env("MESSAGE_CENTER_DRIVER_FOLDER", &drivers)
+        .env("MESSAGE_CENTER_RECOVERY_FOLDER", &recovery)
+        .stdout(std::process::Stdio::piped())
+        .spawn()?;
     let mut output = std::io::BufReader::new(child.stdout.take().ok_or("missing output")?);
     let mut ready = String::new();
     output.read_line(&mut ready)?;
@@ -825,7 +942,10 @@ fn service_follows_stops_and_keeps_a_receipt() -> Result<(), Box<dyn std::error:
     driver.write_all(event.as_bytes())?;
     driver.write_all(b"\n")?;
     let position = (event.len() + 1) as u64;
-    assert_eq!(control_call(&control, &key, serde_json::json!({"action":"wait","id":"run-1","position":position}))?, "ok\n");
+    assert_eq!(
+        control_call(&control, &key, serde_json::json!({"action":"wait","id":"run-1","position":position}))?,
+        "ok\n"
+    );
     let mut subscription = std::os::unix::net::UnixStream::connect(&control)?;
     let signing = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, &key);
     let proof = ring::hmac::sign(&signing, b"journal message center control");
@@ -848,7 +968,8 @@ fn service_follows_stops_and_keeps_a_receipt() -> Result<(), Box<dyn std::error:
             driver.write_all(second.as_bytes())?;
             driver.write_all(b"\n")
         });
-        let response = control_call(&control, &key, serde_json::json!({"action":"receipt","id":"run-1","position":position}))?;
+        let response =
+            control_call(&control, &key, serde_json::json!({"action":"receipt","id":"run-1","position":position}))?;
         sending.join().map_err(|_| "driver stopped")??;
         Ok(response)
     })?;
@@ -864,8 +985,12 @@ fn service_follows_stops_and_keeps_a_receipt() -> Result<(), Box<dyn std::error:
         socket.write_all(&body)?;
         let mut response = [0; 3];
         socket.read_exact(&mut response)?;
-        if &response == b"ok\n" { break socket; }
-        if child.try_wait()?.is_some() { return Err("service stopped".into()); }
+        if &response == b"ok\n" {
+            break socket;
+        }
+        if child.try_wait()?.is_some() {
+            return Err("service stopped".into());
+        }
         std::thread::yield_now();
     };
     let (_, line) = received_line(&mut subscription)?;
@@ -879,7 +1004,9 @@ fn service_follows_stops_and_keeps_a_receipt() -> Result<(), Box<dyn std::error:
     let mut bytes = Vec::new();
     while let Some((_, complete, part)) = records.next_fragment()? {
         bytes.extend_from_slice(&part);
-        if complete { break; }
+        if complete {
+            break;
+        }
     }
     assert_eq!(bytes, format!("{event}\n").as_bytes());
     assert_eq!(std::fs::read(stream.join("receipt"))?, position.to_be_bytes());
@@ -894,25 +1021,35 @@ fn service_follows_stops_and_keeps_a_receipt() -> Result<(), Box<dyn std::error:
         let mut length = [0; 4];
         receiver.read_exact(&mut length)?;
         let length = u32::from_be_bytes(length) as usize;
-        if !(9..=FRAGMENT_BYTES + 9).contains(&length) { return Err("invalid fragment".into()); }
+        if !(9..=FRAGMENT_BYTES + 9).contains(&length) {
+            return Err("invalid fragment".into());
+        }
         let mut position = [0; 8];
         receiver.read_exact(&mut position)?;
         let mut kind = [0; 1];
         receiver.read_exact(&mut kind)?;
         let mut bytes = vec![0; length - 9];
         receiver.read_exact(&mut bytes)?;
-        if kind == [3] { break; }
-        if kind != [0] { return Err("expected interrupted fragment".into()); }
+        if kind == [3] {
+            break;
+        }
+        if kind != [0] {
+            return Err("expected interrupted fragment".into());
+        }
         partial.extend_from_slice(&bytes);
     }
     assert_eq!(partial, b"partial");
     child.kill()?;
     child.wait()?;
     let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("serve").env("MESSAGE_CENTER_HEALTH_PORT", "54721")
-        .env("MESSAGE_CENTER_CONTROL_SOCKET", &control).env("MESSAGE_CENTER_CONTROL_KEY_FILE", &key_path)
-        .env("MESSAGE_CENTER_DRIVER_FOLDER", &drivers).env("MESSAGE_CENTER_RECOVERY_FOLDER", &recovery)
-        .stdout(std::process::Stdio::piped()).spawn()?;
+        .arg("serve")
+        .env("MESSAGE_CENTER_HEALTH_PORT", "54721")
+        .env("MESSAGE_CENTER_CONTROL_SOCKET", &control)
+        .env("MESSAGE_CENTER_CONTROL_KEY_FILE", &key_path)
+        .env("MESSAGE_CENTER_DRIVER_FOLDER", &drivers)
+        .env("MESSAGE_CENTER_RECOVERY_FOLDER", &recovery)
+        .stdout(std::process::Stdio::piped())
+        .spawn()?;
     let mut output = std::io::BufReader::new(child.stdout.take().ok_or("missing output")?);
     let mut ready = String::new();
     output.read_line(&mut ready)?;
@@ -930,8 +1067,12 @@ fn service_follows_stops_and_keeps_a_receipt() -> Result<(), Box<dyn std::error:
     std::fs::remove_file(stream.join("key"))?;
     loop {
         let response = control_call(&control, &key, serde_json::json!({"action":"subscribe","id":"run-1"}))?;
-        if response == "cut off\n" { break; }
-        if response != "refused\n" || child.try_wait()?.is_some() { return Err("missing key was not reported".into()); }
+        if response == "cut off\n" {
+            break;
+        }
+        if response != "refused\n" || child.try_wait()?.is_some() {
+            return Err("missing key was not reported".into());
+        }
         std::thread::yield_now();
     }
     child.kill()?;
@@ -946,7 +1087,8 @@ fn recorded_provider_events_have_their_own_kind() -> Result<(), Box<dyn std::err
         (Driver::Claude, include_str!("../../../tests/Recordings/Drivers/claude-stream-json.jsonl")),
         (Driver::Codex, include_str!("../../../tests/Recordings/Drivers/codex-app-server.jsonl")),
     ] {
-        let events: Vec<Value> = recording(source).iter().map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
+        let events: Vec<Value> =
+            recording(source).iter().map(|line| serde_json::from_str(line)).collect::<Result<_, _>>()?;
         assert!(events.iter().any(|event| kind(driver, event) == Kind::Words));
         assert!(events.iter().any(|event| kind(driver, event) == Kind::End));
     }
@@ -956,9 +1098,17 @@ fn recorded_provider_events_have_their_own_kind() -> Result<(), Box<dyn std::err
 #[test]
 fn provider_tool_and_refusal_events_are_distinct() {
     let cases = [
-        (Driver::Claude, serde_json::json!({"type":"assistant","message":{"content":[{"type":"tool_use"}]}}), Kind::Tool),
+        (
+            Driver::Claude,
+            serde_json::json!({"type":"assistant","message":{"content":[{"type":"tool_use"}]}}),
+            Kind::Tool,
+        ),
         (Driver::Claude, serde_json::json!({"type":"system","subtype":"api_retry"}), Kind::Refusal),
-        (Driver::Codex, serde_json::json!({"method":"item/completed","params":{"item":{"type":"mcpToolCall"}}}), Kind::Tool),
+        (
+            Driver::Codex,
+            serde_json::json!({"method":"item/completed","params":{"item":{"type":"mcpToolCall"}}}),
+            Kind::Tool,
+        ),
         (Driver::Codex, serde_json::json!({"method":"error","params":{"willRetry":true}}), Kind::Refusal),
     ];
     for (driver, event, expected) in cases {
@@ -979,7 +1129,13 @@ fn executable_writes_each_recording_to_its_destination() -> Result<(), Box<dyn s
     std::fs::write(&a, claude.join("\n") + "\n")?;
     std::fs::write(&b, codex.join("\n") + "\n")?;
     let status = std::process::Command::new(env!("CARGO_BIN_EXE_message-center"))
-        .arg("claude").arg(&a).arg(&a_out).arg("codex").arg(&b).arg(&b_out).status()?;
+        .arg("claude")
+        .arg(&a)
+        .arg(&a_out)
+        .arg("codex")
+        .arg(&b)
+        .arg(&b_out)
+        .status()?;
     assert!(status.success());
     for (path, expected) in [(a_out, claude), (b_out, codex)] {
         let output = std::fs::read_to_string(path)?;

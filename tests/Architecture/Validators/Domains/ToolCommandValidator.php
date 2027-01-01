@@ -10,7 +10,6 @@ use App\Engine\Drivers\Attributes\ToolUse;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Mcp\CommandTool;
-use App\Mcp\JournalTool;
 use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use Domain\Integrations\Commands\KeepProjectGithubAccount\KeepProjectGithubAccountCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Commands\KeepProjectGithubAccount\KeepProjectGithubAccountCommand;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Tests\Support\Attributes\TestSubject;

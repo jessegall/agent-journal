@@ -19,5 +19,4 @@ use Illuminate\Support\Collection;
  */
 #[Scoped]
 #[Bind(Agents\WorkProgresses::class)]
-interface WorkProgresses extends ResultFormat
-{}
+interface WorkProgresses extends ResultFormat {}

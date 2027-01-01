@@ -25,7 +25,9 @@ const note = computed(() => {
 
     if (!isLongAgo(reportedAt, now.value)) return "";
 
-    return translate("core.frontend.usage.last_report", { time: spanWords(now.value.getTime() - reportedAt.getTime()) });
+    return translate("core.frontend.usage.last_report", {
+        time: spanWords(now.value.getTime() - reportedAt.getTime()),
+    });
 });
 </script>
 

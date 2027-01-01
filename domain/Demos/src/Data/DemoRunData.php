@@ -23,6 +23,6 @@ final class DemoRunData extends JournalData
      */
     public static function new(int $runNumber): static
     {
-        return new static($runNumber);
+        return new self($runNumber);
     }
 }

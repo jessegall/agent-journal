@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Support;
 
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\JournalLinks\Dto\StandingAddress;
 use Domain\JournalLinks\Exceptions\GuestLinkRefused;

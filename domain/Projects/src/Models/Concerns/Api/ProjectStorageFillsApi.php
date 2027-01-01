@@ -18,6 +18,7 @@ trait ProjectStorageFillsApi
     /**
      * The fill with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getFill(string $id): StorageOperation
@@ -39,6 +40,7 @@ trait ProjectStorageFillsApi
     /**
      * Whether the record has the fill with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasFill(string $id): bool

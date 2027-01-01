@@ -19,6 +19,7 @@ trait ProfileAgentsApi
     /**
      * The agent with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return AgentProfile
      */
     public function getAgent(string $id): AgentProfile
@@ -40,6 +41,7 @@ trait ProfileAgentsApi
     /**
      * Whether the record has the agent with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasAgent(string $id): bool

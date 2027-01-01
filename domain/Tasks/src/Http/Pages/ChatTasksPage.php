@@ -30,5 +30,4 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildScreen('tasks', 'chats.tasks', 'tasks.chat_panel.label', Icon::Todos, 60)]
 #[EmptyNotice('tasks.chat_panel.empty_notice.title', new Some('tasks.chat_panel.empty_notice.text'))]
 #[EndedNotice('tasks.chat_panel.ended_notice.title')]
-final class ChatTasksPage extends ChatRecordsPanelPageLayout
-{}
+final class ChatTasksPage extends ChatRecordsPanelPageLayout {}

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
-use App\Http\Support\ElsewhereCard;
-use Domain\Projects\Http\Dialogs\CodeProjectDialog;
-use App\Engine\Domains\Contracts\Journal;
 use App\Http\Pages\Setups\Data\SetupOptionData;
+use App\Http\Support\ElsewhereCard;
 use Domain\Projects\Contracts\SetupOption;
+use Domain\Projects\Http\Dialogs\CodeProjectDialog;
 use Override;
 
 /**

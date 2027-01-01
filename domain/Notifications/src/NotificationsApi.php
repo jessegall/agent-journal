@@ -9,8 +9,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The writes of the notifications for other domains.

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Support;
 
-use Domain\Artifacts\Models\ArtifactVersion;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Data\ArtifactContentData;
@@ -20,6 +19,7 @@ use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Models\ArtifactVersion;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
 

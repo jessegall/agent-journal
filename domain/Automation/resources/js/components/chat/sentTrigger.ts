@@ -4,7 +4,8 @@ import { viewerZone } from "../../timeZones";
 
 /** What an automation waits for, in the fields it is changed by. */
 export function triggerFieldsOf({ trigger, source }: ChatAutomationData): DraftTrigger {
-    const { type, localTime, timezone, repeat, phrase, actorId, eventKey, subject, command, target, condition } = trigger;
+    const { type, localTime, timezone, repeat, phrase, actorId, eventKey, subject, command, target, condition } =
+        trigger;
     const { everyMinutes, explanation } = trigger;
 
     return {

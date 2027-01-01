@@ -19,8 +19,7 @@ final readonly class AllowTerminalRestartHandler extends CommandHandler
         AllowTerminalRestartCommand $command,
         TerminalChat $terminalChat,
         AllowTerminalRestartData $data,
-    ): TerminalChat
-    {
+    ): TerminalChat {
         $terminalChat->allowRestart($data);
 
         return $terminalChat;

@@ -19,6 +19,7 @@ trait JournalLinkMembersApi
     /**
      * The member with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return RemoteMember
      */
     public function getMember(string $id): RemoteMember
@@ -40,6 +41,7 @@ trait JournalLinkMembersApi
     /**
      * Whether the record has the member with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasMember(string $id): bool

@@ -6,7 +6,13 @@ import ListItemFacts from "./ListItemFacts.vue";
 
 function facts(given: Partial<ListFactsData> = {}): ListFactsData {
     return {
-        priority: { title: "Priority", mark: "priority", label: "Low", level: 10, menu: { mark: "tasks.priority/one" } },
+        priority: {
+            title: "Priority",
+            mark: "priority",
+            label: "Low",
+            level: 10,
+            menu: { mark: "tasks.priority/one" },
+        },
         assignee: "Etta Corbett",
         assigneeLabel: "Etta Corbett",
         badges: [],

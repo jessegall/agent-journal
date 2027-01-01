@@ -19,7 +19,7 @@ final readonly class ReplayBase
     /**
      * The counts for the recording; null when it has none.
      */
-    public function countsOf(string $recording): ?HeldCounts
+    public function countsOf(string $recording): HeldCounts|null
     {
         return isset($this->recordings[$recording]) ? HeldCounts::kept($this->recordings[$recording]) : null;
     }

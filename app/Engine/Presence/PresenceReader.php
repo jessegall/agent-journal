@@ -6,10 +6,10 @@ namespace App\Engine\Presence;
 
 use App\Engine\Domains\PageMemory;
 use App\Engine\Options\Option;
-use Carbon\CarbonImmutable;
 use App\Engine\Presence\Models\ActorPresence;
-use Override;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Reads whether actors count as online, for pages that show it.

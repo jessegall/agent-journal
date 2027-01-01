@@ -180,7 +180,9 @@ describe("ChatMessage", () => {
 
         expect(shown.get("[data-to-viewer]").text()).toBe("Reply to you");
         expect(shown.get("[data-chat-reply-to]").text()).toContain("Run the tests");
-        expect(picture.get("[data-chat-reply-to]").text()).toContain(translate("chat.frontend.conversation.answer.picture"));
+        expect(picture.get("[data-chat-reply-to]").text()).toContain(
+            translate("chat.frontend.conversation.answer.picture"),
+        );
     });
 
     it("shows the message it answers above its text, and asks to reply or quote from its actions", async () => {

@@ -72,10 +72,10 @@ final readonly class NestedCallScan extends CodeValidator
         $found = NodeIndex::findOfTypes(
             $file->statements,
             [
-                Node\Expr\MethodCall::class,
-                Node\Expr\NullsafeMethodCall::class,
-                Node\Expr\StaticCall::class,
-                Node\Expr\New_::class,
+                MethodCall::class,
+                NullsafeMethodCall::class,
+                StaticCall::class,
+                New_::class,
             ],
             fn (Node $node) => self::isCall($node) || $node instanceof New_,
         );

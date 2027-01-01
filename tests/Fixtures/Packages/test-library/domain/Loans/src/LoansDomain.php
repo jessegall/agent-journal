@@ -117,7 +117,7 @@ final readonly class LoansDomain implements Domain
     public function listeners(): array
     {
         return [
-            AgentDeleted::class => [ReleaseLoansOfGoneAgent::class, NoteLoansNobodyCanTake::class],
+            AgentDeleted::class => [NoteLoansNobodyCanTake::class],
             AgentDismissed::class => [ReleaseLoansOfGoneAgent::class, NoteLoansNobodyCanTake::class],
             AgentUpdated::class => [NoteLoansNobodyCanTake::class],
         ];

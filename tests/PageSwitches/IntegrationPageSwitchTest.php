@@ -15,9 +15,9 @@ use Tests\Support\Attributes\WalkerTest;
 #[WalkerTest]
 final class IntegrationPageSwitchTest extends PageSwitchTestCase
 {
-    use PressesPageActions;
     use MakesIntegrationPageRecords;
     use OpensSecondRecords;
+    use PressesPageActions;
 
     /**
      * The made-up change names a connected account that is not there, so deleting it finds none.

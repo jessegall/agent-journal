@@ -80,6 +80,6 @@ final class CreateBackgroundProcessData extends CommandData
      */
     public static function ofUser(string $name, string $command): static
     {
-        return new static($name, $command, ProcessType::Build, isEndQuoted: true);
+        return new self($name, $command, ProcessType::Build, isEndQuoted: true);
     }
 }

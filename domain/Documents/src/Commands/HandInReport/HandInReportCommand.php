@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\HandInReport;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Attributes\Atomic;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Data\HandInReportData;
 

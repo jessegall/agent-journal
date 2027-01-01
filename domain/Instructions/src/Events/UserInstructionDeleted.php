@@ -12,7 +12,7 @@ use Override;
 /**
  * A piece of instructions was deleted.
  */
-final readonly class UserInstructionDeleted implements UserInstructionEvent, RecordDeletedEvent
+final readonly class UserInstructionDeleted implements RecordDeletedEvent, UserInstructionEvent
 {
     public function __construct(public string $userInstructionId) {}
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use App\Engine\Sharing\Dto\LinkAddress;
+use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSystemCommand;
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
@@ -15,9 +17,7 @@ use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseComma
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Data\RenameArtifactData;
-use App\Engine\Sharing\Dto\LinkAddress;
 use Domain\Artifacts\Dto\LinkIssue;
-use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkLifetime;
 use Domain\Artifacts\Jobs\MakeArtifactRelease;
 use Domain\Artifacts\Jobs\MakeStillScreens;
@@ -26,8 +26,8 @@ use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Support\ReleaseRules;
 use Generator;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\WritesRecords;
 
@@ -60,6 +60,7 @@ trait MakesArtifactEvents
 
         yield 'a visitor comment is noticed';
     }
+
     /**
      * A design that gets another title, summary and version, and is restored, and another that is deleted.
      *

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Http;
 
-use App\Engine\Sharing\PublicLinks;
 use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Sharing\PublicLinks;
 use App\Models\User;
 use Domain\Artifacts\Http\Controllers\TurnOnLinksController;
 use Domain\Artifacts\Tests\Support\SharesByLink;

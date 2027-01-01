@@ -18,6 +18,7 @@ trait ProfileWaitingAddressRequestsApi
     /**
      * The waiting address request with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return AddressRequest
      */
     public function getWaitingAddressRequest(string $id): AddressRequest
@@ -39,6 +40,7 @@ trait ProfileWaitingAddressRequestsApi
     /**
      * Whether the record has the waiting address request with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasWaitingAddressRequest(string $id): bool

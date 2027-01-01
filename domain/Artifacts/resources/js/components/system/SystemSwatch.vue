@@ -45,7 +45,9 @@ const drawn = computed(() => {
             :style="drawn"
         >
             <template v-if="colour.look === 'word'">
-                <span class="px-1 text-[34px] font-semibold">{{ translate("artifacts.frontend.system.specimen") }}</span>
+                <span class="px-1 text-[34px] font-semibold">
+                    {{ translate("artifacts.frontend.system.specimen") }}
+                </span>
             </template>
         </span>
         <b class="block truncate font-medium">{{ colour.name }}</b>

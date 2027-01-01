@@ -66,7 +66,11 @@ describe("The page of the door", () => {
         dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
         document.getElementById("stop")!.click();
 
-        expect(said.mock.calls).toEqual([["closed", JOURNAL], ["closed", JOURNAL], ["closed", JOURNAL]]);
+        expect(said.mock.calls).toEqual([
+            ["closed", JOURNAL],
+            ["closed", JOURNAL],
+            ["closed", JOURNAL],
+        ]);
     });
 
     it("passes a link to another artifact on only just after a press inside its own design", () => {

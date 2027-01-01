@@ -7,12 +7,12 @@ namespace Domain\Terminals\Support;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Machines\Contracts\MachineContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Data\MachineAgentRowData;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Machines\Contracts\MachineContract;
 
 /**
  * Lists names and states the worker can display without receiving other information about the agents.

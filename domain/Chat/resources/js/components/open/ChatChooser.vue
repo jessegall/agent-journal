@@ -23,15 +23,18 @@ import ChatChooserNewItem from "./ChatChooserNewItem.vue";
 
 // ----------[ Setup ]----------
 
-const props = withDefaults(defineProps<{
-    label?: string;
-    hasNewChat?: boolean;
-    withheldKeys?: string[];
-}>(), {
-    label: undefined,
-    hasNewChat: true,
-    withheldKeys: () => [],
-});
+const props = withDefaults(
+    defineProps<{
+        label?: string;
+        hasNewChat?: boolean;
+        withheldKeys?: string[];
+    }>(),
+    {
+        label: undefined,
+        hasNewChat: true,
+        withheldKeys: () => [],
+    },
+);
 
 const emit = defineEmits<{
     open: [key: string];

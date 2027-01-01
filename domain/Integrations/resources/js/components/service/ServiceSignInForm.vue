@@ -128,11 +128,7 @@ function openPage(): void {
             </Field>
             <Field v-model="page.client" :label="givenClient.clientLabel" data-given-client />
             <Field v-model="page.secret" :label="givenClient.secretLabel" secret />
-            <Field
-                v-model="page.scopes"
-                :label="givenClient.scopesLabel"
-                :hint="givenClient.scopesHint"
-            />
+            <Field v-model="page.scopes" :label="givenClient.scopesLabel" :hint="givenClient.scopesHint" />
         </template>
         <template v-if="signInForm.pageLabel">
             <SecondaryButton

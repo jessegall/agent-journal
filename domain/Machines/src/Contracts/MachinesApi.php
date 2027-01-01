@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Contracts;
 
+use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Domains\Contracts\ResourceApi;
 use Domain\Machines;
 use Domain\Machines\Dto\MachineReport;
 use Domain\Machines\MachineFilters;

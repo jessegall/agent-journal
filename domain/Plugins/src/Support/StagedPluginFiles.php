@@ -86,8 +86,9 @@ final class StagedPluginFiles implements StagedData
     /**
      * The fetched release, whose files stay once the running transaction commits.
      *
-     * @throws PluginRefused when the source was refused
      * @return StagedRelease
+     *
+     * @throws PluginRefused when the source was refused
      */
     public function take(): StagedRelease
     {

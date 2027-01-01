@@ -5,3 +5,5 @@ e8c253b678f594e13a0150578c12767e2bbfac439c976b6ecb4fcb194e629e81 safe A copy get
 play b70b432afa14ba43bc8aa93ec531160da55404ad209ad02835a557df4c0b2fb2 safe The first writer of playing files for public copies
 db8a7ba06c12e039897836fc50697c13934121fe99ccaadadad6721a1652985d safe An attribute that names another artifact is left out; in an older copy it opens nothing
 play 3c659e1796d602de3b12647d9ec7aa9de183d3355c018dbc38e8a39014fbd41e safe No playing file of an older writer was ever shipped
+aeebdbd424a6b34726d9ee793eaad9bd1d765f616087d798c92a4038d0b0cfdd safe Formatting changes only comments and blank lines
+play c98b2db051760131a570f387babf4fe5febd27bad3cd1bd54529587685890309 safe Formatting changes only comments and blank lines

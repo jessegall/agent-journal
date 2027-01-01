@@ -18,6 +18,7 @@ trait BookPagesApi
     /**
      * The page with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return BookPage
      */
     public function getPage(string $id): BookPage
@@ -39,6 +40,7 @@ trait BookPagesApi
     /**
      * Whether the record has the page with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasPage(string $id): bool

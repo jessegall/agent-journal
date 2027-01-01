@@ -21,6 +21,7 @@ use Domain\Integrations\OpenApi\SpecificationDocument;
 use Domain\Integrations\OpenApi\SpecificationNode;
 use Domain\Integrations\OpenApi\SpecificationSchemaReader;
 use Domain\Integrations\Support\OutsideText;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 use Laravel\Mcp\Client;
 use Laravel\Mcp\Client\Exceptions\AuthorizationRequiredException;
@@ -28,7 +29,6 @@ use Laravel\Mcp\Client\Primitives\Tool;
 use Laravel\Mcp\Exceptions\ClientException;
 use Laravel\Mcp\Exceptions\JsonRpcException;
 use SensitiveParameter;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads the tools of a remote MCP server into the actions of a service, without calling one.

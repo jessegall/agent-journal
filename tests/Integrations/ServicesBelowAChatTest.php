@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integrations;
 
-use Domain\Projects\Events\ProjectGivenToChat;
-use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Integrations\Listeners\ListProjectOfChat;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
@@ -45,6 +41,7 @@ use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\RepositoryAnswer;
+use Domain\Integrations\Listeners\ListProjectOfChat;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
@@ -57,6 +54,9 @@ use Domain\Integrations\Support\TurnChatReader;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Events\ProjectGivenToChat;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -262,8 +262,7 @@ final class ServicesBelowAChatTest extends EngineTestCase
     public function test_a_chat_of_the_user_with_another_of_their_agents_limits_only_once_set(
         string $setting,
         bool $isSet,
-    ): void
-    {
+    ): void {
         $github = $this->githubOpenInChat();
         $inboxes = $this->domain(InboxesApi::class);
         $other = $this->agentOn($this->accountId);
@@ -439,12 +438,13 @@ final class ServicesBelowAChatTest extends EngineTestCase
     {
         [$child, $below] = $this->chatBelow();
         $row = (array) DB::table('agents')->where('id', $child->id)->first();
+        $numberBeforeCopies = (int) DB::table('agents')->max('number') + 1000;
 
         $rows = array_map(static fn (int $number): array => [
             ...$row,
             'id' => strtolower((string) Str::ulid()),
             'actor_id' => strtolower((string) Str::ulid()),
-            'number' => 1000 + $number,
+            'number' => $numberBeforeCopies + $number,
         ], range(1, 505));
 
         DB::table('agents')->insert($rows);

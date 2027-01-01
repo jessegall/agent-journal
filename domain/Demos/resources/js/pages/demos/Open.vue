@@ -43,7 +43,9 @@ const heading = computed(() => {
     return translate("demos.frontend.open.stopped");
 });
 
-const detail = computed(() => (failed.value ? translate(`demos.frontend.open.check.${failed.value}`) : props.launch.reason));
+const detail = computed(() =>
+    failed.value ? translate(`demos.frontend.open.check.${failed.value}`) : props.launch.reason,
+);
 const loading = computed(() => !failed.value && !props.isExpired && (running.value || starting.value));
 
 const button = computed(() => {
@@ -120,14 +122,22 @@ function enter(): void {
         <main class="flex flex-1 flex-col items-center justify-center px-6 pb-16 text-center" aria-live="polite">
             <template v-if="loading">
                 <div class="relative size-14" aria-hidden="true">
-                    <div class="absolute inset-0 animate-spin rounded-full border-2 border-border-2 border-t-text motion-reduce:animate-none" />
-                    <div class="absolute inset-3 flex items-center justify-center rounded-lg bg-brand font-semibold text-on-brand">J</div>
+                    <div
+                        class="absolute inset-0 animate-spin rounded-full border-2 border-border-2 border-t-text motion-reduce:animate-none"
+                    />
+                    <div
+                        class="absolute inset-3 flex items-center justify-center rounded-lg bg-brand font-semibold text-on-brand"
+                    >
+                        J
+                    </div>
                 </div>
                 <h1 class="mt-6 text-title font-semibold text-text">
                     {{ translate("demos.frontend.open.title", { name }) }}
                 </h1>
                 <StartSteps :step="launch.step" />
-                <p class="mt-6 flex items-center gap-2 rounded-lg border border-border-2 px-3 py-3 text-body text-text-3">
+                <p
+                    class="mt-6 flex items-center gap-2 rounded-lg border border-border-2 px-3 py-3 text-body text-text-3"
+                >
                     <Icon name="info" :size="14" class="shrink-0" />
                     {{ translate("demos.frontend.open.warning") }}
                 </p>

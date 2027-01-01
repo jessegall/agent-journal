@@ -15,10 +15,10 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

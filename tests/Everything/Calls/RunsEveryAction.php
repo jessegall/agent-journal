@@ -30,22 +30,27 @@ trait RunsEveryAction
         $this->withExceptionHandling();
 
         $this->withoutMiddleware(ThrottleRequests::class);
+        $name = class_basename($command);
+        $this->prepareWalkedAction($name);
 
-        $make = function (RecordFinder $finder, array $heard) use ($command): array {
+        $make = function (RecordFinder $finder, array $heard) use ($command, $name): array {
             $commands = new CommandInputs(new RuleInputs(new RuleValueMaker($finder)), $finder);
             $target = $commands->targetOf($command)->map(static fn (string $id): string => "/{$id}")->getOrElse('');
-            $address = '/actions/'.class_basename($command).$target;
+            $address = "/actions/{$name}{$target}";
 
             return [
                 $commands->of($command, $heard),
-                function (CallInput $input) use ($address): TestResponse {
+                function (CallInput $input) use ($address, $name): TestResponse {
                     $this->keepFiles();
+                    $this->prepareWalkedActionCall($name);
 
-                    return $this->post($address, $input->values, ['Referer' => url('/tasks')]);
+                    $response = $this->post($address, $input->values, ['Referer' => url('/tasks')]);
+
+                    return $this->answerPasswordQuestion($response);
                 },
             ];
         };
 
-        $this->assertEachRunsOrIsRefused('command', class_basename($command), $make, self::refusalIn(...));
+        $this->assertEachRunsOrIsRefused('command', $name, $make, self::refusalIn(...));
     }
 }

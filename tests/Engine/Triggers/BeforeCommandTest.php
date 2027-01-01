@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Triggers;
 
+use App\Engine\Options\Some;
 use App\Engine\Triggers\BeforeCommand;
 use App\Engine\Triggers\Data\BeforeCommandConditionData;
 use App\Engine\Triggers\Data\BeforeJournalToolConditionData;
-use App\Engine\Options\Some;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

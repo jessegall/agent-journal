@@ -41,8 +41,7 @@ final class DemoFailureData extends JournalData
         DemoFailure $failure,
         Option $detail = new None(),
         Option $output = new None(),
-    ): static
-    {
-        return new static($runNumber, $failure, $detail, $output);
+    ): static {
+        return new self($runNumber, $failure, $detail, $output);
     }
 }

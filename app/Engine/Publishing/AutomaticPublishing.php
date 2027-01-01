@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Publishing;
 
 use App\Engine\Settings\Contracts\Settings;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Whether changes of the agents' files publish by themselves, and whether somebody still writes in one of the texts.

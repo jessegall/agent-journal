@@ -67,13 +67,9 @@ const modes = computed(() => [
     { value: "terminal" as const, label: translate("chat.frontend.new_chat.in_terminal") },
 ]);
 
-const machineInSentence = computed(
-    () => folder.value?.machine ?? translate("chat.frontend.new_chat.your_machine"),
-);
+const machineInSentence = computed(() => folder.value?.machine ?? translate("chat.frontend.new_chat.your_machine"));
 
-const command = computed(() =>
-    ["journal", choice.program, folder.value?.argument].filter((part) => part).join(" "),
-);
+const command = computed(() => ["journal", choice.program, folder.value?.argument].filter((part) => part).join(" "));
 
 const commandLine = computed(() =>
     translate(

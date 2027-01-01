@@ -87,6 +87,7 @@ final class ChatCodePageTest extends EngineTestCase
             ->where('place.folders.0.isShown', true)
             ->where('place.folders.1.label', $project->name)
             ->where('place.folders.1.address', "{$address}?folder=project")
+            ->where('place.quoteSource', "chat={$chat->id}")
             ->etc());
 
         $this->get("/chats/{$chat->id}/code/a.ts?folder=project")->assertInertia(
@@ -94,6 +95,7 @@ final class ChatCodePageTest extends EngineTestCase
                 ->where('project.filesKey', $project->id)
                 ->where('place.address', "{$address}?folder=project")
                 ->where('place.folders.1.isShown', true)
+                ->where('place.quoteSource', "chat={$chat->id} folder=project")
                 ->etc(),
         );
     }

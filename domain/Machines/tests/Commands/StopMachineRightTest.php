@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Tests\Commands;
 
-use Domain\Machines\Commands\OfferMachine\OfferMachineCommand;
 use Domain\Machines\Commands\StopMachineRight\StopMachineRightCommand;
 use Domain\Machines\Enums\MachineRight;
 use Domain\Machines\Exceptions\MachineRefused;

@@ -133,6 +133,7 @@ final readonly class StoredValueScan
 
         foreach ($constructor->params as $parameter) {
             $name = $parameter->var instanceof Variable ? $parameter->var->name : null;
+
             if (! $parameter->isPromoted() || ! $parameter->isPublic() || ! is_string($name)) {
                 continue;
             }

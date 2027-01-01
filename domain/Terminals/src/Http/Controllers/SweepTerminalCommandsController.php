@@ -15,6 +15,7 @@ use Domain\Terminals\Support\ContainerNotices;
 use Domain\Terminals\Support\EndedAgentReader;
 use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Support\IdleAgentReader;
+use Domain\Terminals\Support\MachineCacheStorage;
 use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Support\MachineDiskCache;
 use Domain\Terminals\Support\MachineSizeCache;
@@ -38,6 +39,7 @@ final readonly class SweepTerminalCommandsController
         private MachineCopyRound $copies,
         private FinishedChatReader $chats,
         private MachineSizeCache $machineSizes,
+        private MachineCacheStorage $machineCache,
         private MachineDiskCache $machineDisks,
         private ActorUserReader $users,
         private RestartReport $restart,
@@ -76,6 +78,7 @@ final readonly class SweepTerminalCommandsController
         $this->recordCopies($request, $actorId);
 
         $this->recordSizes($request, $actorId);
+        $cacheToClear = $this->recordCache($request, $actorId);
 
         $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
         // Only the round of every minute names running commands, and it gets the copies somebody waits for.
@@ -98,7 +101,29 @@ final readonly class SweepTerminalCommandsController
             'copyRemovals' => $this->copies->removalsAmong($copies->union($wanted)),
             'copiesToRead' => $this->branchesToRead($isMinuteRound, $wanted, $copies),
             'doneChats' => $this->chats->doneAmong($request->chatRunIds(), $request->copyBranches()),
+            'cacheToClear' => $cacheToClear,
         ]);
+    }
+
+    /**
+     * Records the machine caches measured in this round and gives the machine its clearing amounts.
+     *
+     * @param  TerminalCommandsRequest  $request
+     * @param  string  $actorId
+     * @return array<string, int>
+     */
+    private function recordCache(TerminalCommandsRequest $request, string $actorId): array
+    {
+        $shares = $request->cacheShares();
+
+        if ($shares === []) {
+            return [];
+        }
+
+        $machine = $this->machineOf($request, $actorId);
+        $clearedAt = $request->integer('cacheClearedAt');
+
+        return $this->machineCache->record($machine, $shares, $clearedAt);
     }
 
     /**

@@ -24,8 +24,7 @@ use Override;
  */
 #[PageCommand]
 #[Policy(AutomationDraft::class, Authorize::Update)]
-final readonly class RunAutomationDraftCommand extends AutomationCommand
-    implements AuthenticatedCommand, StartsOutsideDispatch
+final readonly class RunAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand, StartsOutsideDispatch
 {
     use HasAuthenticatedActor;
 

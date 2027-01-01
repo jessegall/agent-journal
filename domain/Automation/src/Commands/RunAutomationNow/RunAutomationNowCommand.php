@@ -25,8 +25,7 @@ use Override;
  */
 #[PageCommand]
 #[Policy(Automation::class, Authorize::Update)]
-final readonly class RunAutomationNowCommand extends AutomationCommand
-    implements ChangesAutomation, StartsOutsideDispatch
+final readonly class RunAutomationNowCommand extends AutomationCommand implements ChangesAutomation, StartsOutsideDispatch
 {
     /**
      * @param  string  $automationId

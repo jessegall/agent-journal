@@ -18,6 +18,7 @@ trait ProjectStorageMakingOperationsApi
     /**
      * The making operation with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getMakingOperation(string $id): StorageOperation
@@ -39,6 +40,7 @@ trait ProjectStorageMakingOperationsApi
     /**
      * Whether the record has the making operation with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasMakingOperation(string $id): bool

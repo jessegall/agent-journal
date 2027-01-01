@@ -31,7 +31,7 @@ interface ShownRecordSource
      * The address of each of the records that is still there, by its id.
      *
      * @param  list<string>  $ids
-     * @return array<string, Option<string>>  none as the address of a file the question sends itself
+     * @return array<string, Option<string>> none as the address of a file the question sends itself
      */
     public function addressesOf(array $ids): array;
 }

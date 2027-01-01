@@ -10,10 +10,10 @@ use App\Engine\Shell\Lines\Data\WrapQuestionData;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Dto\WrappedLine;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Throwable;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The program in Rust that answers the hooks around a tool, and reads and wraps shell commands for the rest of the

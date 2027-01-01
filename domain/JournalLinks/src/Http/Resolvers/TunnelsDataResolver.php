@@ -302,8 +302,7 @@ final readonly class TunnelsDataResolver implements PageResolver
         Collection $tunnels,
         AddressUsage $chats,
         Option $chosen = new None(),
-    ): array
-    {
+    ): array {
         if (! $isTunnelOn) {
             return [];
         }

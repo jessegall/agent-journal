@@ -69,9 +69,7 @@ it("gives the file of a package that is tried without being installed", async ()
     vi.stubEnv("JOURNAL_REPLACEMENTS_FROM", join(root, tried));
     await serve(OWN, `${tried}/replaces/${OWN}`, PAGE);
 
-    expect(
-        await resolved("../../domain/Notes/resources/js/List.vue", PAGE),
-    ).toBe(`${tried}/replaces/${OWN}`);
+    expect(await resolved("../../domain/Notes/resources/js/List.vue", PAGE)).toBe(`${tried}/replaces/${OWN}`);
 });
 
 it("leaves every file as it is without such a package", async () => {

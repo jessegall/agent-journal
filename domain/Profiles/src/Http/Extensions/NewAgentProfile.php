@@ -6,19 +6,18 @@ namespace Domain\Profiles\Http\Extensions;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\NewAgentChoice;
 use Domain\Chat\Data\NewAgentChoiceData;
 use Domain\Chat\Data\NewAgentOptionData;
-use App\Engine\Drivers\Dto\AgentChoice;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Support\ProfileRunsOn;
 use Override;
-use Domain\Profiles\Events\ProfileEvent;
-use App\Engine\Drivers\Accounts\Events\AccountListEvent;
 
 /**
  * The profile the agent of a new chat works by, which brings its driver, model and effort.

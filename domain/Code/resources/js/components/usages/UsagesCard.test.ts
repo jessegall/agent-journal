@@ -77,7 +77,11 @@ describe("UsagesCard", () => {
             ],
         );
 
-        expect(rows().map((row) => row.firstElementChild!.textContent)).toEqual(["Invoice.php", "Order.php", "legacy.php"]);
+        expect(rows().map((row) => row.firstElementChild!.textContent)).toEqual([
+            "Invoice.php",
+            "Order.php",
+            "legacy.php",
+        ]);
 
         rows()[1].click();
 

@@ -16,8 +16,8 @@ use Tests\Support\SeedsSystemLog;
 #[TestSubject(ReadSystemLogTool::class)]
 final class ReadSystemLogToolTest extends EngineTestCase
 {
-    use SeedsSystemLog;
     use SeedsAccounts;
+    use SeedsSystemLog;
 
     public function test_an_agent_of_an_owner_reads_one_entry_with_the_calls_of_its_exception(): void
     {

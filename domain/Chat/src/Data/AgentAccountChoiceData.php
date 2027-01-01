@@ -83,7 +83,7 @@ final class AgentAccountChoiceData extends JournalData
     {
         $choice = self::fromAccount($account);
 
-        return clone($choice, [
+        return clone ($choice, [
             'label' => __('chat.agent_menu.machine_sign_in'),
             'usage' => $account->isLocal ? $choice->usage : new None(),
         ]);
@@ -108,7 +108,7 @@ final class AgentAccountChoiceData extends JournalData
 
         $noteKey = $isKept ? 'chat.agent_menu.earlier_session' : 'chat.agent_menu.new_session';
 
-        return clone(self::fromAccount($account), [
+        return clone (self::fromAccount($account), [
             'label' => $account->isLocal ? __('chat.agent_menu.machine_sign_in') : $account->label,
             'note' => Option::when($isOfOther, __($noteKey)),
         ]);

@@ -120,7 +120,7 @@ final class GuestLinesFunctionTest extends EngineTestCase
      * @param  list<string>  $asked  the address, the door and the program that ask
      * @return list<string>
      */
-    private function read(string $session, ?int $before = null, array $asked = self::ASKED): array
+    private function read(string $session, int|null $before = null, array $asked = self::ASKED): array
     {
         return array_column($this->rows($session, $before, $asked), 'body');
     }
@@ -140,7 +140,7 @@ final class GuestLinesFunctionTest extends EngineTestCase
      *
      * @return list<object>
      */
-    private function rows(string $session, ?int $before = null, array $asked = self::ASKED): array
+    private function rows(string $session, int|null $before = null, array $asked = self::ASKED): array
     {
         $digest = hash('sha256', $session);
         $values = [self::HANDLE, $digest, ...$asked, $before];

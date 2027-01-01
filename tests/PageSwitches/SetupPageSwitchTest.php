@@ -12,8 +12,8 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use LogicException;
 use Override;
-use Tests\PageActions\PressesPageActions;
 use Tests\Drivers\SeenDocker;
+use Tests\PageActions\PressesPageActions;
 use Tests\Support\Attributes\WalkerTest;
 
 /**

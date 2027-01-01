@@ -31,14 +31,15 @@ function dialog(choice: typeof CHOICE | null) {
 
 it("sends where the records go that stay, the first choice until another is chosen", async () => {
     const view = dialog(CHOICE);
-    const href = () => view.getComponent(PageActionButton).props("action").href;
+    const action = () => view.getComponent(PageActionButton).props("action");
 
-    expect(href()).toBe(`${DELETE.href}&destination=none`);
+    expect(action().href).toBe(DELETE.href);
+    expect(action().data).toEqual({ destination: "none" });
 
     view.getComponent(CreationField).vm.$emit("update:modelValue", "01B");
     await view.vm.$nextTick();
 
-    expect(href()).toBe(`${DELETE.href}&destination=01B`);
+    expect(action().data).toEqual({ destination: "01B" });
 });
 
 it("deletes at once when nothing stays", () => {

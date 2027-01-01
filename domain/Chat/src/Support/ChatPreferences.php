@@ -9,9 +9,9 @@ use App\Engine\Options\Option;
 use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads a viewer's custom preferences and their default tab positions.

@@ -42,12 +42,7 @@ defineExpose({
 <template>
     <ScreenStage ref="stage" :is-paged="sheet.total > 1">
         <template #default="{ isFull }">
-            <StagedPicture
-                :screen="screen"
-                :is-full="isFull"
-                :is-playable="isPlayable"
-                @play="emit('play')"
-            />
+            <StagedPicture :screen="screen" :is-full="isFull" :is-playable="isPlayable" @play="emit('play')" />
         </template>
         <template #pager>
             <template v-if="sheet.total > 1">

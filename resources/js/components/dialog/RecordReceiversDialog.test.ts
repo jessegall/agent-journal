@@ -22,6 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: RecordReceiversDialog } = await import("./RecordReceiversDialog.vue");
 const { useDialog } = await import("@shared/useDialog");
+const { finishDialogRead } = await import("@shared/testing/openedDialog");
 const { router } = await import("@inertiajs/vue3");
 
 const REFERENCE = { key: "core.share", recordId: "note:1", component: { path: "components/dialog/Receivers" } };
@@ -62,6 +63,7 @@ async function open(shown: RecordReceiversData): Promise<void> {
     useDialog().open(REFERENCE as never, { title: shown.title });
     view = mount(RecordReceiversDialog, { attachTo: document.body, props: { content: shown } });
     useDialog().take({ openedAs: { key: REFERENCE.key, recordId: REFERENCE.recordId } });
+    finishDialogRead();
     await nextTick();
     await nextTick();
 }

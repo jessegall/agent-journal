@@ -7,7 +7,7 @@ readonly title: string,
 readonly text: string,
 readonly recipient: string,
 readonly occurrence: string | null,
-readonly since: undefined | null,
+readonly since: string | null,
 };
 export type NotificationAction = 'read' | 'unread';
 export type NotificationActionsData = {

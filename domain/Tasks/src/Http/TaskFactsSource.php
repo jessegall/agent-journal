@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http;
 
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\RecordFactsSource;
 use Domain\Tasks\Models\Task;
@@ -24,11 +25,14 @@ final readonly class TaskFactsSource implements RecordFactsSource
             return [];
         }
 
-        $tasks = Task::query()->with('holder')->withDecidedPriorities()->findMany($recordIds);
         $facts = [];
 
-        foreach ($tasks as $task) {
-            $facts[$task->id] = TaskListFacts::of($task);
+        foreach (array_chunk(array_unique($recordIds), QueryLimit::RECORD_LIMIT) as $ids) {
+            $tasks = Task::query()->with('holder')->withDecidedPriorities()->findMany($ids);
+
+            foreach ($tasks as $task) {
+                $facts[$task->id] = TaskListFacts::of($task);
+            }
         }
 
         return $facts;

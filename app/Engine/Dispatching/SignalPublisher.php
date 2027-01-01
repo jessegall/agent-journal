@@ -66,20 +66,20 @@ final readonly class SignalPublisher
             select pg_notify('journal_offer', concat_ws('/', generation, key, revision, outstanding))
               from (select * from sent order by position) as ordered
             SQL, [
-                EngineOwnership::timeOf($now),
-                $engine->installation,
-                $engine->instance,
-                $signals[0]->work->generation,
-                $page->round,
-                EngineMode::Running->value,
-                SqlArray::of($keys),
-                SqlArray::of($revisions),
-                SqlArray::of($offers),
-                EngineOwnership::timeOf($now->addSeconds(self::OFFER_SECONDS)),
-                EngineOwnership::timeOf($now),
-                $pass,
-                $pass,
-            ]);
+            EngineOwnership::timeOf($now),
+            $engine->installation,
+            $engine->instance,
+            $signals[0]->work->generation,
+            $page->round,
+            EngineMode::Running->value,
+            SqlArray::of($keys),
+            SqlArray::of($revisions),
+            SqlArray::of($offers),
+            EngineOwnership::timeOf($now->addSeconds(self::OFFER_SECONDS)),
+            EngineOwnership::timeOf($now),
+            $pass,
+            $pass,
+        ]);
 
         return count($rows);
     }
@@ -100,13 +100,13 @@ final readonly class SignalPublisher
              where o.installation = ? and o.generation = ? and d.installation = o.installation and d.key = ?
                and d.revision = ?
             SQL, [
-                $fault->value,
-                EngineOwnership::timeOf($now),
-                self::BACKOFF_SECOND_LIMIT,
-                $engine->installation,
-                $work->generation,
-                $work->key,
-                $work->revision,
-            ]);
+            $fault->value,
+            EngineOwnership::timeOf($now),
+            self::BACKOFF_SECOND_LIMIT,
+            $engine->installation,
+            $work->generation,
+            $work->key,
+            $work->revision,
+        ]);
     }
 }

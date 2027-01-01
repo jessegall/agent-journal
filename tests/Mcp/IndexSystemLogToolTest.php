@@ -19,9 +19,9 @@ use Tests\Support\SeedsSystemLog;
 #[TestSubject(IndexSystemLogTool::class)]
 final class IndexSystemLogToolTest extends EngineTestCase
 {
-    use SeedsSystemLog;
-    use SeedsAccounts;
     use CountsDatabaseQueries;
+    use SeedsAccounts;
+    use SeedsSystemLog;
 
     #[WritesRecords('more log entries than a test has time to write')]
     public function test_a_late_page_of_the_log_reads_the_pruned_table(): void

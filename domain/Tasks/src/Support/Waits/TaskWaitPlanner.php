@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support\Waits;
 
-use Domain\Tasks\Contracts\ApprovedTaskCheck;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Carbon\CarbonImmutable;
+use Domain\Tasks\Contracts\ApprovedTaskCheck;
 use Domain\Tasks\Contracts\TaskCheck;
 use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Dto\PlannedWait;

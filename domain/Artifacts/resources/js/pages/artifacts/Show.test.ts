@@ -6,7 +6,12 @@ import { nextTick, reactive } from "vue";
 const page = reactive({ url: "/artifacts/1/screens/1", props: {} });
 const visit = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { template: "<a><slot /></a>" }, usePage: () => page, router: { visit }, useForm: () => ({ post: vi.fn() }) }));
+vi.mock("@inertiajs/vue3", () => ({
+    Link: { template: "<a><slot /></a>" },
+    usePage: () => page,
+    router: { visit },
+    useForm: () => ({ post: vi.fn() }),
+}));
 
 const { default: Show } = await import("./Show.vue");
 
@@ -24,7 +29,12 @@ function sheet(position: number) {
     };
 }
 
-const play = { askHref: "/artifacts/1/play", doorAddress: "http://127.0.0.1:54710/play", screens: [], followHref: "/artifacts/1/play/follow" };
+const play = {
+    askHref: "/artifacts/1/play",
+    doorAddress: "http://127.0.0.1:54710/play",
+    screens: [],
+    followHref: "/artifacts/1/play/follow",
+};
 
 function mounted(shownSheet: object, offered: object | null = null, blocked: string | null = null) {
     return mount(Show, {

@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Data;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Contracts\Driver;
 use Domain\Chat\Data\AgentAccountChoiceData;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -21,7 +22,7 @@ final class AgentAccountChoiceDataTest extends EngineTestCase
     use SeedsAccounts;
 
     /**
-     * @param  list<class-string<\App\Engine\Drivers\Contracts\Driver>>  $keptDrivers
+     * @param  list<class-string<Driver>>  $keptDrivers
      */
     #[TestWith([[], 'chat.agent_menu.new_session'])]
     #[TestWith([[AppServerDriver::class], 'chat.agent_menu.earlier_session'])]

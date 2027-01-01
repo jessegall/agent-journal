@@ -10,6 +10,7 @@ use Domain\Core\Agents\Tests\Support\AssertsRecordOwners;
 use Domain\Metrics\Mcp\Tools\DeleteMetricPointTool;
 use Domain\Metrics\Tests\Support\SeedsMetrics;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -19,7 +20,9 @@ final class DeleteMetricPointToolTest extends EngineTestCase
     use AssertsRecordOwners;
     use SeedsMetrics;
 
-    public function test_it_asks_before_it_deletes(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_it_asks_before_it_deletes(bool $usesReference): void
     {
         $this->actor();
         $this->workInProject();
@@ -28,9 +31,10 @@ final class DeleteMetricPointToolTest extends EngineTestCase
         $metric = $this->metric('Visitors');
         $point = $this->pointsOf($metric)->sole();
         $confirmationId = (string) Str::freezeUlids();
+        $name = $usesReference ? "metric:{$metric->id}" : $metric->name;
 
         JournalServer::tool(DeleteMetricPointTool::class, [
-            'metric' => 'Visitors',
+            'metric' => $name,
             'point' => $point->id,
             'version' => 1,
         ])->assertHasNoErrors()->assertSee($confirmationId);

@@ -7,8 +7,8 @@ namespace Tests\Http;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\AgentFileInstaller;
-use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Publishing\Contracts\FilePublisher;
+use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\DialogReferenceData;
@@ -24,9 +24,9 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
-use Tests\Support\TimeLimits\TimeLimit;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[TestSubject(PublicationReviewReader::class)]
 final class PublicationReviewReaderTest extends EngineTestCase
@@ -84,7 +84,7 @@ final class PublicationReviewReaderTest extends EngineTestCase
             $dialog,
             static fn (AssertableInertia $opened) => $opened->where(
                 'dialog.openedFile.lines',
-                "+ Slowly.",
+                '+ Slowly.',
             ),
             values: [
                 'reviewedActorId' => $agent->actor_id,

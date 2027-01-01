@@ -143,14 +143,18 @@ describe("the page of a new profile", () => {
         await create();
 
         expect(posts).toHaveLength(0);
-        expect(view.get('[data-profile-text="name"]').text()).toContain(translate("profiles.frontend.new_profile.name_needed"));
+        expect(view.get('[data-profile-text="name"]').text()).toContain(
+            translate("profiles.frontend.new_profile.name_needed"),
+        );
         expect(nameField().attributes("aria-invalid")).toBe("true");
         expect(document.activeElement).toBe(nameField().element);
 
         await nameField().setValue("Reviewer");
         await flushPromises();
 
-        expect(view.get('[data-profile-text="name"]').text()).not.toContain(translate("profiles.frontend.new_profile.name_needed"));
+        expect(view.get('[data-profile-text="name"]').text()).not.toContain(
+            translate("profiles.frontend.new_profile.name_needed"),
+        );
     });
 
     it("sends everything filled in at once and locks its fields meanwhile", async () => {

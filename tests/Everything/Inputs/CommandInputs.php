@@ -30,6 +30,11 @@ final readonly class CommandInputs
      */
     private const array TAKES_GONE = ['StopExtensionInstallCommand'];
 
+    /**
+     * The commands that do nothing when a visitor comment is absent from the artifact.
+     */
+    private const array TAKES_ABSENT_COMMENT = ['RemoveVisitorCommentCommand', 'SendVisitorCommentCommand'];
+
     public function __construct(private RuleInputs $inputs, private RecordFinder $records) {}
 
     /**
@@ -102,14 +107,24 @@ final readonly class CommandInputs
 
         $inputs = $this->inputs->of($rules, [...$given, ...$noted], $known);
 
-        if (! in_array(class_basename($command), self::TAKES_GONE, true)) {
-            return $inputs;
-        }
+        $name = class_basename($command);
 
         return array_map(
-            static fn (CallInput $input): CallInput => new CallInput($input->name, $input->values, $input->isValid),
+            static fn (CallInput $input): CallInput => self::mayTakeMissing($name, $input)
+                ? new CallInput($input->name, $input->values, $input->isValid)
+                : $input,
             $inputs,
         );
+    }
+
+    /**
+     * Whether the action allows a missing record for this input.
+     */
+    private static function mayTakeMissing(string $name, CallInput $input): bool
+    {
+        return in_array($name, self::TAKES_GONE, true)
+            || ($input->name === 'comment an id of another type'
+                && in_array($name, self::TAKES_ABSENT_COMMENT, true));
     }
 
     /**

@@ -19,7 +19,7 @@ trait RunsOrbStack
     {
         $this->runOnMac($docker, 'OrbStack');
 
-        $lines = ["#!/bin/sh", "echo 'Version: {$version} (1000)'", "echo 'Commit: 0123456789ab (v{$version})'"];
+        $lines = ['#!/bin/sh', "echo 'Version: {$version} (1000)'", "echo 'Commit: 0123456789ab (v{$version})'"];
         $docker->addExecutable('orbctl', implode("\n", $lines)."\n");
     }
 

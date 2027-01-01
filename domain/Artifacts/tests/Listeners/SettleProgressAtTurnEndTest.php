@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Listeners;
 
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Artifacts\Listeners\SettleProgressAtTurnEnd;
 use Domain\Artifacts\Tests\Support\MarksScreens;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

@@ -18,6 +18,7 @@ trait DriverRunAwaitingNativeRequestsApi
     /**
      * The awaiting native request with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverRunHookCall
      */
     public function getAwaitingNativeRequest(string $id): DriverRunHookCall
@@ -39,6 +40,7 @@ trait DriverRunAwaitingNativeRequestsApi
     /**
      * Whether the record has the awaiting native request with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasAwaitingNativeRequest(string $id): bool

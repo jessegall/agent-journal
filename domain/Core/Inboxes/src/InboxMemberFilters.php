@@ -51,6 +51,16 @@ final readonly class InboxMemberFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the memberships outside the given inbox.
+     */
+    public function outsideInbox(string $inboxId): self
+    {
+        return $this->where(
+            static fn (ModelQuery $query): ModelQuery => $query->where('inbox_members.inbox_id', '!=', $inboxId),
+        );
+    }
+
+    /**
      * The oldest inbox with a user for each member of this inbox.
      *
      * @param  string  $inboxId

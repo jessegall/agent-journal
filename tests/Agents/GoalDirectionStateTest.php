@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Agents;
 
-use App\Engine\Options\None;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\States\GoalDirectionState;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
-use Tests\Support\Attributes\TestSubject;
-use App\Engine\Drivers\HookCall;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(GoalDirectionState::class)]

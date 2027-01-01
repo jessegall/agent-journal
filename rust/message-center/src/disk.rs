@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use tokio::sync::{watch, OwnedSemaphorePermit, Semaphore};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore, watch};
 
 /// Maximum bytes in one recovery segment.
 pub const SEGMENT_BYTES: usize = 1024 * 1024;
@@ -34,7 +34,9 @@ pub struct SegmentPermit {
 }
 
 impl Default for DiskLedger {
-    fn default() -> Self { Self::new(TOTAL_SEGMENTS, STREAM_SEGMENTS) }
+    fn default() -> Self {
+        Self::new(TOTAL_SEGMENTS, STREAM_SEGMENTS)
+    }
 }
 
 impl DiskLedger {
@@ -56,10 +58,14 @@ impl DiskLedger {
     }
 
     /// Returns the number of segments reserved in the program.
-    pub fn used(&self) -> usize { self.size - self.total.available_permits() }
+    pub fn used(&self) -> usize {
+        self.size - self.total.available_permits()
+    }
 
     /// Makes every order given out from now on come after this one.
-    pub fn passed(&self, order: u64) { self.order.fetch_max(order.saturating_add(1), Ordering::Relaxed); }
+    pub fn passed(&self, order: u64) {
+        self.order.fetch_max(order.saturating_add(1), Ordering::Relaxed);
+    }
 
     /// Tells every waiting stream that a segment was released.
     pub fn release(&self, permit: Option<SegmentPermit>) {
@@ -68,7 +74,9 @@ impl DiskLedger {
     }
 
     /// Watches for released segments.
-    pub fn freed(&self) -> watch::Receiver<u64> { self.freed.subscribe() }
+    pub fn freed(&self) -> watch::Receiver<u64> {
+        self.freed.subscribe()
+    }
 }
 
 impl StreamLedger {
@@ -80,8 +88,12 @@ impl StreamLedger {
     }
 
     /// Takes the order of the next segment.
-    pub fn next_order(&self) -> u64 { self.shared.order.fetch_add(1, Ordering::Relaxed) }
+    pub fn next_order(&self) -> u64 {
+        self.shared.order.fetch_add(1, Ordering::Relaxed)
+    }
 
     /// Releases the place of a removed segment.
-    pub fn release(&self, permit: Option<SegmentPermit>) { self.shared.release(permit); }
+    pub fn release(&self, permit: Option<SegmentPermit>) {
+        self.shared.release(permit);
+    }
 }

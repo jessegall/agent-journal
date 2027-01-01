@@ -54,7 +54,7 @@ final class SharedPageWriterTest extends EngineTestCase
     {
         $file = $this->write(title: 'Friday  delivery', body: "# friday **Delivery**\n\n## One\n\n## Two");
 
-        $this->assertSame(1, substr_count(mb_strtolower($file->words), "friday delivery"));
+        $this->assertSame(1, substr_count(mb_strtolower($file->words), 'friday delivery'));
         $this->assertStringNotContainsString('<a href="#section-1">friday', $file->html);
         $this->assertStringContainsString('<a href="#section-1">One</a>', $file->html);
     }

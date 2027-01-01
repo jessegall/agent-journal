@@ -6,14 +6,12 @@ namespace Domain\Tasks\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Events\ActorLeft;
-use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentDismissed;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 
 /**
- * Finds others for the tasks of who is gone. A deleted agent or a user who left keeps none; a cleaned up agent keeps what
- * it began, and the rest goes to the agent above it.
+ * Returns unstarted tasks when an agent is dismissed and releases the tasks of a user who left.
  */
 final readonly class ReleaseTasksOfDeletedHolder
 {
@@ -22,7 +20,7 @@ final readonly class ReleaseTasksOfDeletedHolder
     /**
      * Takes them away from who was deleted.
      */
-    public function handle(AgentDeleted|AgentDismissed|ActorLeft $deleted): void
+    public function handle(AgentDismissed|ActorLeft $deleted): void
     {
         if ($deleted instanceof ActorLeft) {
             $this->commands->dispatch(new ReleaseTasksCommand($deleted->actorId));
@@ -31,13 +29,7 @@ final readonly class ReleaseTasksOfDeletedHolder
         }
 
         foreach ($deleted->parentActorId as $parentActorId) {
-            $isUnstartedOnly = $deleted instanceof AgentDismissed;
-
-            $this->commands->dispatch(new ReturnTasksCommand($deleted->actorId, $parentActorId, $isUnstartedOnly));
-        }
-
-        if ($deleted instanceof AgentDeleted) {
-            $this->commands->dispatch(new ReleaseTasksCommand($deleted->actorId));
+            $this->commands->dispatch(new ReturnTasksCommand($deleted->actorId, $parentActorId, isUnstartedOnly: true));
         }
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Settings\Contracts\Settings;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\CleanUp\AgentRetirer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
@@ -37,7 +38,9 @@ final class DoneAgentRetirement implements BusMessage, ShouldQueue
         $minutes = $settings->numberOf(self::QUIET_MINUTES);
 
         if ($minutes > 0) {
-            $children->retireQuietSince(now()->subMinutes($minutes), self::LIMIT);
+            $quietSince = CarbonImmutable::now()->subMinutes($minutes);
+
+            $children->review($quietSince, self::LIMIT);
         }
     }
 }

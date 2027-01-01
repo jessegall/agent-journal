@@ -21,11 +21,20 @@ defineProps<{
 <template>
     <ListPageItem :item="item">
         <template #lead>
-            <Tooltip :text="item.origin?.label ?? item.tooltip ?? ''" :line="item.origin ? item.tooltip ?? undefined : undefined" :disabled="!item.origin && !item.tooltip">
+            <Tooltip
+                :text="item.origin?.label ?? item.tooltip ?? ''"
+                :line="item.origin ? (item.tooltip ?? undefined) : undefined"
+                :disabled="!item.origin && !item.tooltip"
+            >
                 <ListItemIcon :name="item.icon">
                     <DriverIcon v-if="item.driverMark" :mark="item.driverMark" is-monochrome />
                     <Icon v-else :name="item.icon" :size="16" />
-                    <IconCornerMark v-if="item.origin" :mark="item.origin.mark as CornerMark" :label="item.origin.label" hide-title />
+                    <IconCornerMark
+                        v-if="item.origin"
+                        :mark="item.origin.mark as CornerMark"
+                        :label="item.origin.label"
+                        hide-title
+                    />
                 </ListItemIcon>
             </Tooltip>
         </template>

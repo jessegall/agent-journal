@@ -23,6 +23,8 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Dto\GoalOffer;
 use Domain\Core\Agents\Events\NobodyCanTakeGoal;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\ProjectsDomain;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -35,6 +37,7 @@ final class LoanGoalSourceTest extends EngineTestCase
 {
     use MigratesFixtures;
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * {@inheritDoc}
@@ -134,15 +137,22 @@ final class LoanGoalSourceTest extends EngineTestCase
 
     public function test_an_idle_agent_that_is_online_gets_a_requested_loan(): void
     {
-        $this->actingOwner();
+        $owner = $this->actingOwner();
 
         $agent = $this->agentActor();
+        $chat = $this->inboxWith($owner, $agent);
 
         $this->dispatch(new RecordActorPresenceCommand($agent->actorId()));
 
         $loanId = $this->requestedLoan('Odes', 20);
 
         $this->assertTrue(Loan::query()->whereKey($loanId)->sole()->isHeldBy($agent->actorId()));
+
+        $this->journal->dispatched([
+            new DeleteInboxCommand($chat->id),
+        ], function (AssertableJournal $journal) use ($loanId): void {
+            $this->assertTrue(Loan::query()->whereKey($loanId)->sole()->holder_actor_id->isEmpty());
+        });
     }
 
     /**

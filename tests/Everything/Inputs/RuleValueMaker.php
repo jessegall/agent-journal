@@ -80,9 +80,9 @@ final readonly class RuleValueMaker
     /**
      * The id of a record of another type than that of the id.
      */
-    public function idOfAnotherType(string $id): string
+    public function idOfAnotherType(string $id, string $recordType = ''): string
     {
-        foreach (['document', 'note'] as $type) {
+        foreach (array_diff(['document', 'note'], [$recordType]) as $type) {
             $others = $this->records->idFor($type)->filter(static fn (string $other): bool => $other !== $id);
 
             foreach ($others as $other) {

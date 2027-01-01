@@ -19,6 +19,7 @@ trait ProjectVolumeStoragesApi
     /**
      * The volume storage with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectStorage
      */
     public function getVolumeStorage(string $id): ProjectStorage
@@ -40,6 +41,7 @@ trait ProjectVolumeStoragesApi
     /**
      * Whether the record has the volume storage with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasVolumeStorage(string $id): bool

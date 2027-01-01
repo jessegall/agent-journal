@@ -99,7 +99,10 @@ describe("the Spotlight's search", () => {
         const search = mountSearch();
         await type(search, "socket");
 
-        search.filters.value = { ...search.filters.value, date: { type: "custom", start: "2026-03-01", end: "2026-03-02" } };
+        search.filters.value = {
+            ...search.filters.value,
+            date: { type: "custom", start: "2026-03-01", end: "2026-03-02" },
+        };
         await nextTick();
 
         expect(visits.at(-1)?.data.after).toBe(new Date("2026-03-01T00:00:00").toISOString());

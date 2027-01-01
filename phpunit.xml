@@ -82,7 +82,6 @@
             <directory>domain/Books/tests</directory>
         </testsuite>
         <testsuite name="Notes">
-            <directory>domain/Metrics/tests</directory>
             <directory>domain/Notes/tests</directory>
         </testsuite>
         <testsuite name="Secrets">

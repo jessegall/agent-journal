@@ -79,6 +79,7 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\FamilyLink;
+use Domain\Core\Agents\Dto\GoalCandidate;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Enums\AgentStartType;
@@ -955,7 +956,7 @@ final class Agent extends RootModel implements
         $this->assertNoNativeRun();
         $this->assertIdleUnlessForced($data);
 
-        $this->delete();
+        $this->remove($data->deletedChatId);
     }
 
     /**
@@ -994,6 +995,17 @@ final class Agent extends RootModel implements
     #[Override]
     public function delete(): bool
     {
+        return $this->remove();
+    }
+
+    /**
+     * Removes the agent and records the chat whose deletion caused it, when there was one.
+     *
+     * @param  Option<string>  $deletedChatId
+     * @return bool
+     */
+    private function remove(Option $deletedChatId = new None()): bool
+    {
         $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
         $childActorIds = $this->children()->getQuery()->textsOf('actor_id');
 
@@ -1006,6 +1018,7 @@ final class Agent extends RootModel implements
             $childActorIds,
             $parentActorId,
             $this->origin_subject,
+            $deletedChatId,
         ));
 
         return $deleted;
@@ -1237,6 +1250,14 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The agent facts that determine whether it can take a goal.
+     */
+    public function goalCandidate(): GoalCandidate
+    {
+        return new GoalCandidate($this->id, $this->actor_id, $this->account_id, $this->parent_id, $this->isNative());
+    }
 
     /**
      * The agents above it, the nearest first.

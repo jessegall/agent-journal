@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Jobs;
 
 use App\Engine\Domains\OpenConnections;
-use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Domains\RunningWorkReader;
+use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
 use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;

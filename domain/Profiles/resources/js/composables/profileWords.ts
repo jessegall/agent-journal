@@ -21,6 +21,9 @@ export function useProfileWords(): Word {
         const own = words()?.[key];
         if (own === undefined) return translate(`profiles.frontend.${key}` as TextKey, values);
 
-        return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`:${name}`, String(value ?? "")), own);
+        return Object.entries(values).reduce(
+            (text, [name, value]) => text.replaceAll(`:${name}`, String(value ?? "")),
+            own,
+        );
     };
 }

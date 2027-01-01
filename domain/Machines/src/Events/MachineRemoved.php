@@ -7,7 +7,7 @@ namespace Domain\Machines\Events;
 /**
  * A machine was removed.
  */
-final readonly class MachineRemoved implements MachineEvent, MachineListEvent, MachineRightsEvent, MachinePresenceEvent, MachineLineEvent, MachineRoomEvent
+final readonly class MachineRemoved implements MachineEvent, MachineLineEvent, MachineListEvent, MachinePresenceEvent, MachineRightsEvent, MachineRoomEvent
 {
     public function __construct(public string $machineId, public string $actorId) {}
 }

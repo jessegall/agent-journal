@@ -7,6 +7,4 @@ namespace Domain\Skills\Events;
 /**
  * Raised when the parts of a shipped skill got other text.
  */
-final readonly class SkillShippedPartsChanged extends SkillUpdated
-{
-}
+final readonly class SkillShippedPartsChanged extends SkillUpdated {}

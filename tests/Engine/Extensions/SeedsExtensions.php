@@ -63,7 +63,7 @@ trait SeedsExtensions
      * @param  array<string, ExtensionVersionResource>  $installed  by the key
      * @param  list<string>  $leftOut  the keys the build passed over
      * @param  array<string, class-string|list<class-string>>  $domains  the classes of a key's domains, where the test
-     *                                                              needs ones that are here
+     *                                                                   needs ones that are here
      */
     private function installsList(array $installed, array $leftOut = [], array $domains = []): void
     {

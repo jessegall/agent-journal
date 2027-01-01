@@ -85,7 +85,10 @@ async fn serve() -> io::Result<()> {
     let port = std::env::var("MESSAGE_CENTER_HEALTH_PORT").unwrap_or_else(|_| "54719".to_owned());
     let port = port.parse::<u16>().map_err(|_| io::ErrorKind::InvalidInput)?;
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;
-    let control = match (std::env::var_os("MESSAGE_CENTER_CONTROL_SOCKET"), std::env::var_os("MESSAGE_CENTER_CONTROL_KEY_FILE")) {
+    let control = match (
+        std::env::var_os("MESSAGE_CENTER_CONTROL_SOCKET"),
+        std::env::var_os("MESSAGE_CENTER_CONTROL_KEY_FILE"),
+    ) {
         (None, None) => None,
         (Some(path), Some(key_path)) => {
             let key: [u8; 32] = std::fs::read(key_path)?.try_into().map_err(|_| io::ErrorKind::InvalidData)?;
@@ -95,11 +98,14 @@ async fn serve() -> io::Result<()> {
     };
     println!("ready");
     if let Some((socket, key)) = control {
-        let drivers = std::env::var_os("MESSAGE_CENTER_DRIVER_FOLDER").map(std::path::PathBuf::from)
+        let drivers = std::env::var_os("MESSAGE_CENTER_DRIVER_FOLDER")
+            .map(std::path::PathBuf::from)
             .unwrap_or_else(|| std::path::PathBuf::from("/run/message-center/drivers"));
-        let recovery = std::env::var_os("MESSAGE_CENTER_RECOVERY_FOLDER").map(std::path::PathBuf::from)
+        let recovery = std::env::var_os("MESSAGE_CENTER_RECOVERY_FOLDER")
+            .map(std::path::PathBuf::from)
             .unwrap_or_else(|| std::path::PathBuf::from("/data/streams"));
-        let limit = |name: &str, most: usize| std::env::var(name).ok().and_then(|value| value.parse().ok()).unwrap_or(most);
+        let limit =
+            |name: &str, most: usize| std::env::var(name).ok().and_then(|value| value.parse().ok()).unwrap_or(most);
         let ledger = message_center::DiskLedger::new(
             limit("MESSAGE_CENTER_SEGMENTS", message_center::TOTAL_SEGMENTS),
             limit("MESSAGE_CENTER_STREAM_SEGMENTS", message_center::STREAM_SEGMENTS),
@@ -139,22 +145,31 @@ async fn send() -> io::Result<()> {
     let mut pairs = Vec::new();
     while let Some(folder) = args.next() {
         let socket = args.next().ok_or_else(|| io::Error::other("missing socket"))?;
-        if pairs.len() >= 40 { return Err(io::Error::other("too many streams")); }
+        if pairs.len() >= 40 {
+            return Err(io::Error::other("too many streams"));
+        }
         pairs.push((std::path::PathBuf::from(folder), std::path::PathBuf::from(socket)));
     }
-    if pairs.is_empty() { return Err(io::Error::other("missing folder")); }
-    let tasks: Vec<_> = pairs.into_iter().map(|(folder, socket)| tokio::task::spawn_blocking(move || {
-        let position = confirmed(&folder)?;
-        let mut output = std::os::unix::net::UnixStream::connect(socket)?;
-        visit(&folder, |frame| {
-            if frame.position > position {
-                let value = serde_json::json!({"position": frame.position, "event": frame.event});
-                serde_json::to_writer(&mut output, &value).map_err(io::Error::other)?;
-                output.write_all(b"\n")?;
-            }
-            Ok(())
+    if pairs.is_empty() {
+        return Err(io::Error::other("missing folder"));
+    }
+    let tasks: Vec<_> = pairs
+        .into_iter()
+        .map(|(folder, socket)| {
+            tokio::task::spawn_blocking(move || {
+                let position = confirmed(&folder)?;
+                let mut output = std::os::unix::net::UnixStream::connect(socket)?;
+                visit(&folder, |frame| {
+                    if frame.position > position {
+                        let value = serde_json::json!({"position": frame.position, "event": frame.event});
+                        serde_json::to_writer(&mut output, &value).map_err(io::Error::other)?;
+                        output.write_all(b"\n")?;
+                    }
+                    Ok(())
+                })
+            })
         })
-    })).collect();
+        .collect();
     let mut failure = None;
     for task in tasks {
         if task.await.map_err(|_| io::Error::other("receiver stopped"))?.is_err() {
@@ -179,14 +194,15 @@ async fn record_with(mut args: impl Iterator<Item = std::ffi::OsString>) -> io::
         let next = args.next().ok_or_else(|| io::Error::other("missing new segment"))?;
         let stream = streams.len() as u64;
         let next = std::path::Path::new(&next);
-        let (mut records, position) = if let Some(position) = previous.to_str().and_then(|value| value.strip_prefix('@')) {
-            let position = position.parse::<u64>().map_err(|_| io::ErrorKind::InvalidData)?;
-            (message_center::RecordFile::create(next, &key)?, position)
-        } else if previous == "-" {
-            (message_center::RecordFile::create(next, &key)?, 0)
-        } else {
-            message_center::RecordFile::continue_after_cutoff(std::path::Path::new(&previous), next, &key, stream)?
-        };
+        let (mut records, position) =
+            if let Some(position) = previous.to_str().and_then(|value| value.strip_prefix('@')) {
+                let position = position.parse::<u64>().map_err(|_| io::ErrorKind::InvalidData)?;
+                (message_center::RecordFile::create(next, &key)?, position)
+            } else if previous == "-" {
+                (message_center::RecordFile::create(next, &key)?, 0)
+            } else {
+                message_center::RecordFile::continue_after_cutoff(std::path::Path::new(&previous), next, &key, stream)?
+            };
         let mut file = tokio::fs::File::open(source).await?;
         file.seek(std::io::SeekFrom::Start(position)).await?;
         let (sender, mut receiver) = mpsc::channel(1);
@@ -218,12 +234,18 @@ async fn auto() -> io::Result<()> {
     let mut folders = std::collections::HashSet::new();
     while let Some(folder) = args.next() {
         let source = args.next().ok_or_else(|| io::Error::other("missing source"))?;
-        if starts.len() >= 40 { return Err(io::Error::other("too many streams")); }
+        if starts.len() >= 40 {
+            return Err(io::Error::other("too many streams"));
+        }
         let folder = std::path::PathBuf::from(folder);
-        if !folders.insert(folder.clone()) { return Err(io::Error::other("duplicate folder")); }
+        if !folders.insert(folder.clone()) {
+            return Err(io::Error::other("duplicate folder"));
+        }
         starts.push((folder, source));
     }
-    if starts.is_empty() { return Err(io::Error::other("missing folder")); }
+    if starts.is_empty() {
+        return Err(io::Error::other("missing folder"));
+    }
     let streams: Vec<_> = starts.into_iter().map(|(folder, source)| tokio::spawn(auto_one(folder, source))).collect();
     let mut failure = None;
     for stream in streams {
@@ -238,7 +260,9 @@ async fn auto() -> io::Result<()> {
 async fn auto_one(folder: std::path::PathBuf, source: std::ffi::OsString) -> io::Result<()> {
     let key_path = folder.join("key");
     match std::fs::create_dir(&folder) {
-        Ok(()) => { message_center::RecoveryKey::create(&key_path)?; }
+        Ok(()) => {
+            message_center::RecoveryKey::create(&key_path)?;
+        }
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
         Err(error) => return Err(error),
     }
@@ -248,18 +272,29 @@ async fn auto_one(folder: std::path::PathBuf, source: std::ffi::OsString) -> io:
         let entry = entry?;
         let name = entry.file_name();
         let name = name.to_str().ok_or(io::ErrorKind::InvalidData)?;
-        if name == "key" || name == "receipt" { continue; }
+        if name == "key" || name == "receipt" {
+            continue;
+        }
         let number = name.strip_prefix("segment-").ok_or(io::ErrorKind::InvalidData)?;
-        if number.len() != 16 { return Err(io::ErrorKind::InvalidData.into()); }
+        if number.len() != 16 {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
         let number = u64::from_str_radix(number, 16).map_err(|_| io::ErrorKind::InvalidData)?;
         segments.push(number);
-        if segments.len() > 500 { return Err(io::ErrorKind::InvalidData.into()); }
+        if segments.len() > 500 {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
     }
     segments.sort_unstable();
     for (index, number) in segments.iter().enumerate() {
-        if *number != index as u64 { return Err(io::ErrorKind::InvalidData.into()); }
+        if *number != index as u64 {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
     }
-    let next_number = match segments.last() { Some(value) => value.checked_add(1).ok_or(io::ErrorKind::InvalidData)?, None => 0 };
+    let next_number = match segments.last() {
+        Some(value) => value.checked_add(1).ok_or(io::ErrorKind::InvalidData)?,
+        None => 0,
+    };
     let mut position = 0;
     for number in &segments {
         let path = folder.join(format!("segment-{number:016x}"));
@@ -268,7 +303,12 @@ async fn auto_one(folder: std::path::PathBuf, source: std::ffi::OsString) -> io:
             match records.next_frame() {
                 Ok(Some(frame)) if frame.stream == 0 && frame.position > position => position = frame.position,
                 Ok(None) => break,
-                Err(error) if position > 0 && matches!(error.kind(), io::ErrorKind::UnexpectedEof | io::ErrorKind::InvalidData) => break,
+                Err(error)
+                    if position > 0
+                        && matches!(error.kind(), io::ErrorKind::UnexpectedEof | io::ErrorKind::InvalidData) =>
+                {
+                    break;
+                }
                 Err(error) => return Err(error),
                 _ => return Err(io::ErrorKind::InvalidData.into()),
             }
@@ -287,16 +327,24 @@ fn visit(folder: &std::path::Path, mut take: impl FnMut(message_center::Frame) -
         let entry = entry?;
         let name = entry.file_name();
         let name = name.to_str().ok_or(io::ErrorKind::InvalidData)?;
-        if name == "key" || name == "receipt" { continue; }
+        if name == "key" || name == "receipt" {
+            continue;
+        }
         let number = name.strip_prefix("segment-").ok_or(io::ErrorKind::InvalidData)?;
-        if number.len() != 16 { return Err(io::ErrorKind::InvalidData.into()); }
+        if number.len() != 16 {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
         segments.push(u64::from_str_radix(number, 16).map_err(|_| io::ErrorKind::InvalidData)?);
-        if segments.len() > 500 { return Err(io::ErrorKind::InvalidData.into()); }
+        if segments.len() > 500 {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
     }
     segments.sort_unstable();
     let mut position = 0;
     for (index, number) in segments.iter().enumerate() {
-        if *number != index as u64 { return Err(io::ErrorKind::InvalidData.into()); }
+        if *number != index as u64 {
+            return Err(io::ErrorKind::InvalidData.into());
+        }
         let mut records = message_center::RecordFile::open(&folder.join(format!("segment-{number:016x}")), &key)?;
         loop {
             match records.next_frame() {
@@ -305,7 +353,12 @@ fn visit(folder: &std::path::Path, mut take: impl FnMut(message_center::Frame) -
                     take(frame)?;
                 }
                 Ok(None) => break,
-                Err(error) if position > 0 && matches!(error.kind(), io::ErrorKind::UnexpectedEof | io::ErrorKind::InvalidData) => break,
+                Err(error)
+                    if position > 0
+                        && matches!(error.kind(), io::ErrorKind::UnexpectedEof | io::ErrorKind::InvalidData) =>
+                {
+                    break;
+                }
                 Err(error) => return Err(error),
                 _ => return Err(io::ErrorKind::InvalidData.into()),
             }
@@ -331,7 +384,9 @@ fn deliver() -> io::Result<()> {
     let mut args = std::env::args_os().skip(2);
     let folder = std::path::PathBuf::from(args.next().ok_or_else(|| io::Error::other("missing folder"))?);
     let destination = args.next().ok_or_else(|| io::Error::other("missing destination"))?;
-    if args.next().is_some() { return Err(io::Error::other("unexpected argument")); }
+    if args.next().is_some() {
+        return Err(io::Error::other("unexpected argument"));
+    }
     let position = confirmed(&folder)?;
     let mut output = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(destination)?;
     visit(&folder, |frame| {
@@ -349,12 +404,22 @@ fn deliver() -> io::Result<()> {
 fn receipt() -> io::Result<()> {
     let mut args = std::env::args().skip(2);
     let folder = std::path::PathBuf::from(args.next().ok_or_else(|| io::Error::other("missing folder"))?);
-    let position = args.next().ok_or_else(|| io::Error::other("missing position"))?
-        .parse::<u64>().map_err(|_| io::ErrorKind::InvalidData)?;
-    if args.next().is_some() || position < confirmed(&folder)? { return Err(io::ErrorKind::InvalidData.into()); }
+    let position = args
+        .next()
+        .ok_or_else(|| io::Error::other("missing position"))?
+        .parse::<u64>()
+        .map_err(|_| io::ErrorKind::InvalidData)?;
+    if args.next().is_some() || position < confirmed(&folder)? {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
     let mut found = position == 0;
-    visit(&folder, |frame| { found |= frame.position == position; Ok(()) })?;
-    if !found { return Err(io::ErrorKind::InvalidData.into()); }
+    visit(&folder, |frame| {
+        found |= frame.position == position;
+        Ok(())
+    })?;
+    if !found {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
     let temporary = folder.join("receipt.new");
     let mut file = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(&temporary)?;
     file.write_all(&position.to_be_bytes())?;

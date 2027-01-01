@@ -35,8 +35,7 @@ final readonly class CreateCommentHandler extends CommandHandler
         CreateCommentCommand $command,
         Actor $actor,
         Option $parentComment = new None(),
-    ): Generator
-    {
+    ): Generator {
         $comment = Comment::create($actor, $this->access, $parentComment, $command->data);
 
         if ($this->users->includes($actor)) {

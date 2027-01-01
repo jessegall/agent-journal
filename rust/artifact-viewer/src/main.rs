@@ -232,9 +232,13 @@ impl Viewer {
                 }
             }
             Input::Comment { ticket, name, text } => {
-                let Some(binding) =
-                    self.tickets.borrow_mut().consume(Instant::now(), &ticket, &request.origin, &request.door, Kind::Comment)
-                else {
+                let Some(binding) = self.tickets.borrow_mut().consume(
+                    Instant::now(),
+                    &ticket,
+                    &request.origin,
+                    &request.door,
+                    Kind::Comment,
+                ) else {
                     return Answer::Missing;
                 };
                 // Only a ticket that was given out takes a place, so made-up ones leave it to the visitors.

@@ -6,9 +6,7 @@ namespace Domain\JournalLinks\Http\Extensions;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use Domain\JournalLinks\Commands\EndGuestLink\EndGuestLinkCommand;
 use Domain\JournalLinks\Models\GuestLink;

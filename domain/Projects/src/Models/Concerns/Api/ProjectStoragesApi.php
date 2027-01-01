@@ -19,6 +19,7 @@ trait ProjectStoragesApi
     /**
      * The storage with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectStorage
      */
     public function getStorage(string $id): ProjectStorage
@@ -40,6 +41,7 @@ trait ProjectStoragesApi
     /**
      * Whether the record has the storage with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasStorage(string $id): bool

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import cards from './cards'
-import uploads from './uploads'
 import messages from './messages'
+import uploads from './uploads'
 import lostMessages from './lost-messages'
 import agent from './agent'
 import agentMessages from './agent-messages'
@@ -1340,6 +1340,7 @@ const chats = {
     last: Object.assign(last, last),
     store: Object.assign(store, store),
     cards: Object.assign(cards, cards),
+    messages: Object.assign(messages, messages),
     open: Object.assign(open, open),
     read: Object.assign(read, read),
     move: Object.assign(move, move),
@@ -1347,7 +1348,6 @@ const chats = {
     closeTabs: Object.assign(closeTabs, closeTabs),
     uploads: Object.assign(uploads, uploads),
     settings: Object.assign(settings, settings),
-    messages: Object.assign(messages, messages),
     lostMessages: Object.assign(lostMessages, lostMessages),
     agent: Object.assign(agent, agent),
     index: Object.assign(index, index),

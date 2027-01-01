@@ -18,6 +18,7 @@ trait CommentRepliesApi
     /**
      * The reply with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return Comment
      */
     public function getReply(string $id): Comment
@@ -39,6 +40,7 @@ trait CommentRepliesApi
     /**
      * Whether the record has the reply with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasReply(string $id): bool

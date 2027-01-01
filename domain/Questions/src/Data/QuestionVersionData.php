@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Data;
 
-use App\Engine\Data\JournalData;
 use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Questions\Enums\QuestionVerdict;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

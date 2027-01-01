@@ -18,6 +18,7 @@ trait AgentRunsApi
     /**
      * The run with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverRun
      */
     public function getRun(string $id): DriverRun
@@ -39,6 +40,7 @@ trait AgentRunsApi
     /**
      * Whether the record has the run with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRun(string $id): bool

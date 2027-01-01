@@ -198,8 +198,7 @@ final class RunningRecorder implements MessageRecorder
         array $refusals,
         Option $number = new None(),
         Option $own = new None(),
-    ): void
-    {
+    ): void {
         $around = array_last($this->tries);
 
         if ($own->isEmpty() && $around !== null) {

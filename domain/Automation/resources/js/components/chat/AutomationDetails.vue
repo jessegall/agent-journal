@@ -52,12 +52,7 @@ const missed = computed(() => {
         <template v-if="check">
             <CheckOutput :output="check.output" :reason="check.reason" />
             <template v-if="check.run">
-                <PageActionButton
-                    :action="check.run"
-                    size="touch"
-                    class="justify-self-start"
-                    data-run-check
-                />
+                <PageActionButton :action="check.run" size="touch" class="justify-self-start" data-run-check />
             </template>
         </template>
         <template v-if="automation.source">

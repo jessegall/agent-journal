@@ -128,7 +128,9 @@ function endLook(): boolean {
 
     if (hasAnswer) return false;
 
-    navigator.sendBeacon(props.extensionField.stopUrl, new URLSearchParams({ asked }));
+    const body = new FormData();
+    body.set("asked", asked);
+    navigator.sendBeacon(props.extensionField.stopUrl, body);
     stopped.value = asked;
     awaited.value = "";
     form.cancel();

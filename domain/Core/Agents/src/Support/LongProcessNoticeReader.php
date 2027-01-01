@@ -53,8 +53,7 @@ final readonly class LongProcessNoticeReader
         string $inboxId,
         AgentAssignment $work,
         ProcessReviewRequested $event,
-    ): DeliverNotice
-    {
+    ): DeliverNotice {
         return new DeliverNotice(
             $work->parent_actor_id,
             $inboxId,

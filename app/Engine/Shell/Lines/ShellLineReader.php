@@ -10,8 +10,8 @@ use App\Engine\Shell\Lines\Dto\CommandSegment;
 use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Lines\Enums\ShellDialect;
 use App\Engine\Shell\Models\LearnedClassification;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Has Rust read a shell line. A command no rule covers is read once more with the actions agents gave it.

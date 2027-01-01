@@ -48,11 +48,11 @@ function press(href: string, given: MouseEventInit = {}): boolean {
 it("goes to a linked message of its chat in place, with the message in the address, and lights it up", async () => {
     loaded.add("m1");
 
-    expect(press(`/chats/${CHAT}?message=m1`)).toBe(false);
+    expect(press(`/chats/${CHAT}/messages/m1`)).toBe(false);
     expect(visit).not.toHaveBeenCalled();
 
     const [named] = replace.mock.calls[0];
-    expect(named.url).toBe(`/chats/${CHAT}/tasks/7?size=2&message=m1`);
+    expect(named.url).toBe(`/chats/${CHAT}/tasks/7?size=2#message-m1`);
 
     named.onSuccess();
     await nextTick();
@@ -72,14 +72,14 @@ it("reads the part of the chat a message stands in before it goes there", async 
 });
 
 it("leaves every other link and a press for a new tab alone", () => {
-    expect(press("/chats/01JBBBBBBBBBBBBBBBBBBBBBBB?message=m1")).toBe(true);
+    expect(press("/chats/01JBBBBBBBBBBBBBBBBBBBBBBB/messages/m1")).toBe(true);
     expect(press(`/chats/${CHAT}`)).toBe(true);
-    expect(press(`/chats/${CHAT}?message=m1`, { metaKey: true })).toBe(true);
+    expect(press(`/chats/${CHAT}/messages/m1`, { metaKey: true })).toBe(true);
     expect(replace).not.toHaveBeenCalled();
 });
 
 it("takes the message out of the address before the chat goes on", () => {
-    window.history.replaceState({}, "", `/chats/${CHAT}/tasks/7?message=m1`);
+    window.history.replaceState({}, "", `/chats/${CHAT}/tasks/7#message-m1`);
     const goOn = vi.fn();
 
     shown.forgetNamed(goOn);

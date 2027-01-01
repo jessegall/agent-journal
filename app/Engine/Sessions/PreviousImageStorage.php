@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
-use App\Engine\Docker\Dto\ImageListing;
 use App\Engine\Docker\DockerUsageReader;
 use App\Engine\Storage\Contracts\ClearableStorageSource;
 use App\Engine\Storage\Enums\StorageKind;

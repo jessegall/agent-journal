@@ -58,6 +58,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
 
@@ -142,6 +143,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> requestingReplyFrom(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> sentAs(string $actorId, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> unreadByInboxReaders(array<string, string> $readerIdsByInboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> withDelivery(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutNarration()
@@ -1495,5 +1497,27 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     protected function unreadBy(Builder $query, Actor $actor): void
     {
         $query->whereIn('id', new AwaitedReader()->newQuery()->forActor($actor)->select('message_id'));
+    }
+
+    /**
+     * Keeps one unread message for the selected reader of each inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<string, string>  $readerIdsByInboxId
+     */
+    #[Scope]
+    protected function unreadByInboxReaders(Builder $query, array $readerIdsByInboxId): void
+    {
+        $unread = new AwaitedReader()->newQuery()->select('message_id')
+            ->whereRaw('awaited_readers.inbox_id = cast(readers.inbox_id as bpchar)')
+            ->whereColumn('awaited_readers.actor_id', 'readers.actor_id')
+            ->limit(1);
+
+        $pairs = json_encode((object) $readerIdsByInboxId, JSON_THROW_ON_ERROR);
+
+        $matches = DB::query()->fromRaw('jsonb_each_text(?::jsonb) as readers(inbox_id, actor_id)', [$pairs])
+            ->joinLateral($unread->toBase(), 'unread')->select('unread.message_id');
+
+        $query->whereIn('id', $matches);
     }
 }

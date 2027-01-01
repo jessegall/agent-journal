@@ -12,7 +12,9 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-/** Covers which changes require a new version of the machine program. */
+/**
+ * Covers which changes require a new version of the machine program.
+ */
 #[TestSubject('tests/bin/check-program-version.sh')]
 final class ProgramVersionScriptTest extends EngineTestCase
 {
@@ -90,7 +92,9 @@ final class ProgramVersionScriptTest extends EngineTestCase
         $this->assertSame(0, $this->check());
     }
 
-    /** Writes a crate with an optional dependency on a sibling. */
+    /**
+     * Writes a crate with an optional dependency on a sibling.
+     */
     private function crate(string $name, string $uses = ''): void
     {
         $manifest = "[package]\nname = \"{$name}\"\nversion = \"0.1.0\"\n";
@@ -104,13 +108,17 @@ final class ProgramVersionScriptTest extends EngineTestCase
         $this->write("rust/{$name}/build.rs", "fn main() {}\n");
     }
 
-    /** Writes the machine release declared by the checkout. */
+    /**
+     * Writes the machine release declared by the checkout.
+     */
     private function version(string $version): void
     {
         $this->write('resources/machines/program.json', "{\"lowest\":\"1.0.0\",\"protocol\":1,\"version\":\"{$version}\"}");
     }
 
-    /** Writes a file in the test checkout. */
+    /**
+     * Writes a file in the test checkout.
+     */
     private function write(string $path, string $contents): void
     {
         $path = "{$this->folder}/{$path}";
@@ -118,14 +126,18 @@ final class ProgramVersionScriptTest extends EngineTestCase
         File::put($path, $contents);
     }
 
-    /** Records the files that the release check compares. */
+    /**
+     * Records the files that the release check compares.
+     */
     private function commit(): void
     {
         $this->git('add', '.');
         $this->git('commit', '--quiet', '-m', 'Workspace files');
     }
 
-    /** Runs Git in the test checkout. */
+    /**
+     * Runs Git in the test checkout.
+     */
     private function git(string ...$arguments): void
     {
         Process::path($this->folder)->run([
@@ -142,7 +154,9 @@ final class ProgramVersionScriptTest extends EngineTestCase
         ])->throw();
     }
 
-    /** Returns the exit status of the release check. */
+    /**
+     * Returns the exit status of the release check.
+     */
     private function check(): int
     {
         return Process::path($this->folder)

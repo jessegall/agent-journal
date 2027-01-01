@@ -19,8 +19,10 @@ use PHPUnit\Runner\Extension\ParameterCollection;
 use PHPUnit\TextUI\Configuration\Configuration;
 use RuntimeException;
 
-/** Checks the subjects of the final suite before any of its tests runs. */
-final class TestSubjectExtension implements Extension, ExecutionStartedSubscriber
+/**
+ * Checks the subjects of the final suite before any of its tests runs.
+ */
+final class TestSubjectExtension implements ExecutionStartedSubscriber, Extension
 {
     private TestSubjectGuard $guard;
 
@@ -73,7 +75,9 @@ final class TestSubjectExtension implements Extension, ExecutionStartedSubscribe
         );
     }
 
-    /** Keeps the latest selection until PHPUnit has applied every filter. */
+    /**
+     * Keeps the latest selection until PHPUnit has applied every filter.
+     */
     public function select(TestSuite $suite): void
     {
         $this->selection = $suite;
@@ -98,7 +102,9 @@ final class TestSubjectExtension implements Extension, ExecutionStartedSubscribe
         }
     }
 
-    /** Checks the test declarations in the selected suite and its subject folders. */
+    /**
+     * Checks the test declarations in the selected suite and its subject folders.
+     */
     private function verifySelection(TestSuite $suite): void
     {
         $selected = [];

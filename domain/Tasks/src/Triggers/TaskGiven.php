@@ -10,10 +10,10 @@ use App\Engine\Triggers\Contracts\ActorSource;
 use App\Engine\Triggers\Contracts\ActorTrigger;
 use App\Engine\Triggers\Data\TriggerConditionData;
 use App\Engine\Triggers\Dto\TriggerFacts;
+use App\Engine\Triggers\SpokenWords;
 use App\Enums\Icon;
 use Domain\Tasks\Data\TaskGivenConditionData;
 use Domain\Tasks\Events\TaskHandedOut;
-use App\Engine\Triggers\SpokenWords;
 use Domain\Tasks\Models\Task;
 use Override;
 

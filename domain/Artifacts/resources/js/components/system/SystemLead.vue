@@ -20,9 +20,7 @@ defineProps<{
         class="flex min-h-105 flex-col px-5 py-7 @min-[720px]:px-9 @min-[720px]:py-11"
         :style="{ background: look.ground, color: look.ink }"
     >
-        <span
-            class="text-[60px] leading-none font-semibold tracking-tight break-words @min-[720px]:text-[92px]"
-        >
+        <span class="text-[60px] leading-none font-semibold tracking-tight break-words @min-[720px]:text-[92px]">
             {{ name }}
         </span>
         <template v-if="tagline">

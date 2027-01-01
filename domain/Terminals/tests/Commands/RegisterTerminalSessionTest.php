@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Database\UniqueConstraintViolationException;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\CurrentRun;
@@ -32,18 +30,20 @@ use Domain\Profiles\Resources\ProfileResource;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
-use Domain\Terminals\Menus\ProfileMenu;
-use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Exceptions\TerminalRegistrationRefused;
-use Domain\Projects\Resources\ProjectResource;
-use Illuminate\Support\Facades\DB;
-use Tests\Support\Attributes\WritesRecords;
+use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(RegisterTerminalSessionCommand::class)]

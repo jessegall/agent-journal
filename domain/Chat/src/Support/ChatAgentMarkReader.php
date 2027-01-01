@@ -14,8 +14,8 @@ use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the agents of many chats at once, as their tabs and list items show them.

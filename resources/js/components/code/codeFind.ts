@@ -32,7 +32,12 @@ export function codeFind(shown: ShallowRef<OpenFind | null>): Extension {
     return search({
         top: true,
         createPanel(view) {
-            const open: OpenFind = { dom: document.createElement("div"), view, texts: shallowRef(0), moves: shallowRef(0) };
+            const open: OpenFind = {
+                dom: document.createElement("div"),
+                view,
+                texts: shallowRef(0),
+                moves: shallowRef(0),
+            };
 
             open.dom.className = "code-find";
             shown.value = open;
@@ -43,7 +48,9 @@ export function codeFind(shown: ShallowRef<OpenFind | null>): Extension {
                 update: (update) => {
                     if (update.docChanged) open.texts.value++;
 
-                    const isQueried = update.transactions.some((done) => done.effects.some((e) => e.is(setSearchQuery)));
+                    const isQueried = update.transactions.some((done) =>
+                        done.effects.some((e) => e.is(setSearchQuery)),
+                    );
 
                     if (update.selectionSet || isQueried) open.moves.value++;
                 },

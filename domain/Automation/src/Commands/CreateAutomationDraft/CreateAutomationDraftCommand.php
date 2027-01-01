@@ -20,8 +20,7 @@ use Override;
  * @extends AutomationCommand<AutomationDraftResource>
  */
 #[PageCommand(outcome: PageOutcome::NewRecord)]
-final readonly class CreateAutomationDraftCommand extends AutomationCommand
-    implements AuthenticatedCommand, StartsOutsideDispatch
+final readonly class CreateAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand, StartsOutsideDispatch
 {
     use HasAuthenticatedActor;
 

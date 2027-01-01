@@ -70,10 +70,38 @@ describe("the open dialog", () => {
     it("reads one value of it alone, and nothing of the page behind it", () => {
         dialog.open(reference);
         dialog.take(reply);
+        lastRead().onFinish();
         dialog.reload({ only: ["repositories"], data: { words: "api" } });
 
         expect(lastRead()).toMatchObject({ only: ["dialog.repositories"], data: { words: "api" } });
         expect(dialog.status.value).toBe("read");
+    });
+
+    it("reads a part after the whole dialog when both are asked for, the newest of each", () => {
+        dialog.open(reference);
+        const whole = lastRead();
+        dialog.reload({ only: ["repositories"], data: { words: "a" } });
+        dialog.reload({ only: ["repositories"], data: { words: "api" } });
+        dialog.reload({ only: ["section"] });
+
+        expect(reload).toHaveBeenCalledTimes(1);
+
+        dialog.take(reply);
+        whole.onFinish();
+
+        expect(reload.mock.calls.slice(1).map(([asked]) => [asked.only, asked.data])).toEqual([
+            [["dialog.repositories"], { words: "api" }],
+            [["dialog.section"], {}],
+        ]);
+    });
+
+    it("keeps what it shows when a part arrives for a page that came without the dialog", () => {
+        dialog.open(reference);
+        dialog.take(reply);
+
+        dialog.take({ section: { state: "ready" } });
+
+        expect(dialog.content.value).toEqual(reply);
     });
 
     it("is read again when a visit brought the page without it", () => {

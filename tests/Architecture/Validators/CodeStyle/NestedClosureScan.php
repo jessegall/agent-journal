@@ -67,7 +67,7 @@ final readonly class NestedClosureScan extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Expr\Closure::class, Node\Expr\ArrowFunction::class],
+            [Closure::class, ArrowFunction::class],
             self::isClosure(...),
         ) as $closure) {
             $body = match (true) {

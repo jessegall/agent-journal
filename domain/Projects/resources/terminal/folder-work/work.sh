@@ -137,19 +137,17 @@ ask_for_work() {
         printf '000'
 }
 
-# Starts the agents of closed terminals that wait for this machine, when the answer says there are: <headers>
+# Notifies the folder service of waiting starts, or takes them directly with an older service.
 take_waiting_starts() {
+    local JOURNAL_STARTS_FOLDERS
     [ -f "$CLIENT/take-starts.sh" ] && grep -qi '^journal-waiting-starts: yes' "$1" 2> /dev/null || return 0
-    JOURNAL_STARTS_FOLDERS="$(print_allowed_folders)" sh "$CLIENT/take-starts.sh" < /dev/null > /dev/null 2>&1 &
-}
-
-# The folders the user lets agents work in, one to a line.
-print_allowed_folders() {
-    local folder rest tab
-    tab=$(printf '\t')
-    list_agent_folders | while IFS=$tab read -r folder rest; do
-        printf '%s\n' "$folder"
-    done
+    if [ -n "${JOURNAL_STARTS_REQUEST:-}" ]; then
+        : > "$JOURNAL_STARTS_REQUEST"
+        return
+    fi
+    JOURNAL_STARTS_FOLDERS=$(list_agent_folders | cut -f 1)
+    export JOURNAL_STARTS_FOLDERS
+    sh "$CLIENT/take-starts.sh" < /dev/null > /dev/null 2>&1 &
 }
 
 # The line for curl's standard input that names which scripts this service's copy holds, so the journal can say when

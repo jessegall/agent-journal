@@ -10,8 +10,8 @@ use App\Http\Responses\Contracts\PageActionResponder;
 use Closure;
 use Domain\Plugins\Data\PluginRefusalData;
 use Domain\Plugins\Exceptions\PluginRefused;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\RedirectResponse;
 
 /**
  * Runs a change of a plugin for a page and, when it is refused, goes back to the page with why, which the page shows in

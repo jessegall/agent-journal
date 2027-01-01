@@ -11,6 +11,13 @@ final class UncallableRegistry
 {
     private const array NAMES = [
         'The protocol of the tools takes only a POST here, and refuses a GET.' => ['GET agent/mcp/v1', 'GET mcp'],
+        'The Play door refuses GET requests for pages and screens; the browser posts a one-time ticket.' => [
+            'GET play',
+            'GET play/screen',
+        ],
+        'It answers a password question kept in the same browser session; the protected calls start it.' => [
+            'POST confirm-password',
+        ],
         'It passes on what a Git host answers, which is outside the journal.' => [
             'GET git/github/{host}/{path?}',
             'GET git/github/{owner}/{repository}/{operation}',
@@ -29,7 +36,6 @@ final class UncallableRegistry
         'It goes on with a setup the browser keeps in its session: SetupPageSwitchTest opens it.' => [
             'GET setup/github/command',
             'GET setup/github/connecting',
-            'GET setup/local',
             'GET setup/scan',
         ],
         'It ends the setup of an extension, and none here has one: CompleteSetupControllerTest opens it.' => [
@@ -98,6 +104,7 @@ final class UncallableRegistry
             'POST projects/bundles/{project}/{bundle}/finish',
             'POST projects/bundles/{project}/{bundle}/parts/{part}',
             'POST projects/bundles/{project}/{bundle}/published',
+            'POST plugins/{plugin}/copies/{copy}/files',
             'POST shell-segments/line',
             'POST shell-segments/{segment}',
             'POST shell-segments/{segment}/output',
@@ -135,6 +142,9 @@ final class UncallableRegistry
             'integration_changes_read',
             'journal_confirm',
         ],
+        'It takes the one-use key of a folder reader just started on a connected terminal.' => [
+            'POST projects/link/files',
+        ],
         'Only a journal without a user answers it, and this one has users: the tests of the setup send it.' => [
             'POST setup',
             'POST setup/code',
@@ -145,7 +155,6 @@ final class UncallableRegistry
             'POST settings/extensions/versions/{version}/install',
             'POST settings/extensions/{extension}/delete-data',
             'POST settings/extensions/{extension}/uninstall',
-            'POST settings/updates/request',
         ],
         'It answers every address that is no page, with that there is none.' => ['GET {fallbackPlaceholder}'],
     ];

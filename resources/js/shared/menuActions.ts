@@ -263,7 +263,10 @@ function openWithWords({ page, field }: WordsMenuActionData, context: Execution)
     if (words === "" || dialog === null) return context.pageActions.choose(page, context.forms);
 
     if (context.forms.some((form) => form.dialog.key === dialog.key)) {
-        context.pageActions.choose(page, context.forms.map((form) => filledForm(form, field, words)));
+        context.pageActions.choose(
+            page,
+            context.forms.map((form) => filledForm(form, field, words)),
+        );
     } else {
         useDialog().open(dialog, { title: page.label, props: () => ({ filled: { [field]: words } }) });
     }

@@ -6,9 +6,9 @@ namespace Tests\Http;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
-use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Commands\KeepExtensionTables\KeepExtensionTablesCommand;
 use App\Engine\Extensions\Commands\NoteNewestVersion\NoteNewestVersionCommand;
+use App\Engine\Extensions\Commands\UninstallExtension\UninstallExtensionCommand;
 use App\Engine\Extensions\Data\ExtensionFacts;
 use App\Engine\Extensions\Events\ExtensionDataChanged;
 use App\Engine\Extensions\Events\ExtensionFetchChanged;

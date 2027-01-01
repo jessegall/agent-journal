@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
-use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Chat\Broadcasts\ChatTabStandingShown;
 use Domain\Chat\Data\ChatTabData;
@@ -15,6 +12,9 @@ use Domain\Chat\Listeners\ShowChatTabStanding;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;

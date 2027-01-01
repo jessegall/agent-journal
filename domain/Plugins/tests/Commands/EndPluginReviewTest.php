@@ -10,8 +10,8 @@ use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Enums\ReviewStatus;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
-use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
 use Illuminate\Support\Facades\Queue;
@@ -24,8 +24,8 @@ use Tests\Support\CountsDatabaseQueries;
 #[TestSubject(EndPluginReviewCommand::class)]
 final class EndPluginReviewTest extends PluginPageTestCase
 {
-    use SeedsReviews;
     use CountsDatabaseQueries;
+    use SeedsReviews;
 
     /**
      * {@inheritDoc}

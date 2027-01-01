@@ -22,10 +22,10 @@ use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Tests\Support\SeedsSharedLinks;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\SeedsSharedLinks;
 
 #[TestSubject(IssueArtifactLinkCommand::class)]
 final class IssueArtifactLinkTest extends EngineTestCase

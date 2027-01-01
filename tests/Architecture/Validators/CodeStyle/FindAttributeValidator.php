@@ -47,7 +47,7 @@ final readonly class FindAttributeValidator extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Expr\MethodCall::class],
+            [MethodCall::class],
             self::isFirstAttribute(...),
         ) as $call) {
             $faults[] = "{$call->getStartLine()}\tattributes(...)->first()";

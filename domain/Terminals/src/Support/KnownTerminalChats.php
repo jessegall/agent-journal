@@ -6,8 +6,8 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Domains\PageMemory;
 use Domain\Terminals\Models\TerminalChat;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the terminal chats of an agent or of several inboxes, once for all parts of a page that show something of them.

@@ -60,7 +60,16 @@ const layout: ChatLayoutData = {
     recordAddresses: [],
 };
 
-const notice = { text: "", detail: null, command: null, action: null, refusal: null, blocker: null, choice: null, since: null };
+const notice = {
+    text: "",
+    detail: null,
+    command: null,
+    action: null,
+    refusal: null,
+    blocker: null,
+    choice: null,
+    since: null,
+};
 
 const panel: PagePanelData = {
     key: "chat",
@@ -403,7 +412,13 @@ describe("ChatPageLayout with a closed terminal", () => {
         ...notice,
         text: "Terminal offline",
         command: "journal chat a",
-        action: { label: "Continue headless", href: "/go", method: "post", options: [], only: [] } as unknown as PageActionData,
+        action: {
+            label: "Continue headless",
+            href: "/go",
+            method: "post",
+            options: [],
+            only: [],
+        } as unknown as PageActionData,
         choice: { title: "Terminal offline", place: "in the project folder · lamps" },
         isBusy: false,
     };

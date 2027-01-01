@@ -35,13 +35,9 @@ final readonly class RemoteActorReader implements ActorOriginSource
     #[Override]
     public function originsOf(array $actorIds): array
     {
-        if (! $this->isAnyFromElsewhere()) {
-            return [];
-        }
-
         $askedIds = $this->withoutLocal($actorIds);
 
-        if ($askedIds === []) {
+        if ($askedIds === [] || ! $this->isAnyFromElsewhere()) {
             return [];
         }
 

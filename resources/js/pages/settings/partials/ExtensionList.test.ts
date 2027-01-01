@@ -175,7 +175,11 @@ describe("ExtensionList", () => {
 
     function watchBeacons(): string[] {
         const sent: string[] = [];
-        navigator.sendBeacon = (url, body) => sent.push(`${String(url)} ${String(body)}`) > 0;
+        navigator.sendBeacon = (url, body) => {
+            const asked = body instanceof FormData ? body.get("asked") : null;
+
+            return sent.push(`${String(url)} asked=${String(asked)}`) > 0;
+        };
 
         return sent;
     }

@@ -89,6 +89,6 @@ final class SettingData extends JournalData
      */
     public function withDescription(string $description): self
     {
-        return clone($this, ['description' => $description]);
+        return clone ($this, ['description' => $description]);
     }
 }

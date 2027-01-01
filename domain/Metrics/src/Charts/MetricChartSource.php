@@ -16,7 +16,6 @@ use App\Http\Charts\Contracts\ChartSource;
 use Domain\Metrics\Events\MetricEvent;
 use Domain\Metrics\Models\Metric;
 use Domain\Metrics\Models\MetricPoint;
-use Domain\Metrics\Support\MetricMoment;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Collection;
 use Override;

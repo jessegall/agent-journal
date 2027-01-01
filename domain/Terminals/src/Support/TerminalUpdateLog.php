@@ -7,8 +7,8 @@ namespace Domain\Terminals\Support;
 use App\Engine\Options\Option;
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Models\TerminalChat;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Keeps how the terminal of each run stands with the files of the journal, for as long as it gives signs.

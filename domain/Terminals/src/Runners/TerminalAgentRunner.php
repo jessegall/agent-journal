@@ -26,9 +26,9 @@ use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Jobs\EndLostProgramRun;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\KnownTerminalChats;
 use Domain\Terminals\Support\LostPrograms;
+use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Domain\Terminals\Support\WakingWriters;
 use Illuminate\Contracts\Bus;
@@ -277,6 +277,7 @@ final readonly class TerminalAgentRunner implements AgentRunner
             $this->jobs->dispatch(new EndLostProgramRun($chat->id)->delay($seconds));
         }
     }
+
     /**
      * Has the chat wait for its first program again. When that is refused, as when its folder was unlinked, the work
      * stays held.

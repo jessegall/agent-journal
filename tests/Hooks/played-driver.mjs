@@ -277,4 +277,9 @@ async function main() {
     }
 }
 
-await main();
+if (process.argv[2] === "--replay-hooks") {
+    const { replayHookInputs } = await import("./replay-hook-inputs.mjs");
+    await replayHookInputs(process.argv.slice(3));
+} else {
+    await main();
+}

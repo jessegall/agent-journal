@@ -504,13 +504,17 @@ final class TerminalFolderReaderTest extends EngineTestCase
         return $this->reader()->takeKey($this->folder(), $request);
     }
 
-    /** Takes the one process start waiting for this terminal. */
+    /**
+     * Takes the one process start waiting for this terminal.
+     */
     private function takeStart(): TerminalProcessStartData
     {
         return $this->app->make(TerminalProcessQueue::class)->take($this->chat->driver_run_id, [], [])->starts[0];
     }
 
-    /** The key request embedded in the command sent to the terminal. */
+    /**
+     * The key request embedded in the command sent to the terminal.
+     */
     private static function keyRequestOf(TerminalProcessStartData $start): string
     {
         preg_match("/^FOLDER_KEY='([a-zA-Z0-9]{64})'$/m", $start->command, $matches);

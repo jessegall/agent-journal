@@ -23,8 +23,7 @@ use Override;
  */
 #[PageCommand]
 #[Policy(Automation::class, Authorize::Update)]
-final readonly class SwitchAutomationCommand extends AutomationCommand
-    implements ChangesAutomation, StartsOutsideDispatch
+final readonly class SwitchAutomationCommand extends AutomationCommand implements ChangesAutomation, StartsOutsideDispatch
 {
     public function __construct(
         #[Target(Automation::class)]

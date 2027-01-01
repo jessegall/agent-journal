@@ -2,6 +2,8 @@
 # Shows the connected machine's state while its worker runs beside it.
 set -eu
 
+@LOGIN_PATH@
+
 STATUS_REST_AFTER=60
 STATUS_REST_SECONDS=5
 
@@ -234,7 +236,7 @@ main() {
     window_lock="$folder/window"
     JOURNAL_BUNDLE="$folder/menu"
     umask 077
-    PATH="$folder/bin:$PATH:$HOME/.local/bin:$HOME/.claude/local:$HOME/.bun/bin:$HOME/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin"
+    PATH=$(print_terminal_path "$folder/bin")
     export PATH
     mkdir -p "$state"
     claim_window "$window_lock" || return 1

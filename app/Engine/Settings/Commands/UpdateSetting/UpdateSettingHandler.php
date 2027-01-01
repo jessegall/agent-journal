@@ -8,8 +8,8 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
-use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Engine\Settings\SettingBoundsReader;
+use App\Engine\Settings\SettingDeclarationRegistry;
 
 #[Handles(UpdateSettingCommand::class)]
 final readonly class UpdateSettingHandler extends CommandHandler

@@ -263,7 +263,7 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $migration->up();
 
-        $this->assertSame([CheckWaitReason::Machine],[...$waiting->refresh()->waits_for]);
+        $this->assertSame([CheckWaitReason::Machine], [...$waiting->refresh()->waits_for]);
         $this->assertNull($waiting->reason);
         $this->assertTrue($cancelled->refresh()->waits_for->isEmpty());
         $this->assertNull($cancelled->reason);

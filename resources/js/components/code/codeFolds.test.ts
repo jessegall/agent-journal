@@ -71,7 +71,12 @@ describe("a file that opens with its imports folded", () => {
             "2-3",
         ],
         ["Python", "thing.py", '"""Words."""\nimport os\nfrom a import (\n    b,\n)\n\nimport sys\n\nx = 1', "2-7"],
-        ["Go", "thing.go", 'package main\n\nimport (\n\t"fmt"\n\t"os"\n)\n\nfunc main() {\n\tfmt.Println(os.Args)\n}', "3-6"],
+        [
+            "Go",
+            "thing.go",
+            'package main\n\nimport (\n\t"fmt"\n\t"os"\n)\n\nfunc main() {\n\tfmt.Println(os.Args)\n}',
+            "3-6",
+        ],
         ["Go, one line each", "one.go", 'package main\n\nimport "fmt"\nimport "os"\n\nvar x = 1', "3-4"],
         ["Rust", "thing.rs", "use std::fs;\npub use a::{\n    b,\n};\n\nfn main() {}", "1-4"],
         ["Java", "Thing.java", "package a;\n\nimport a.B;\nimport a.C;\n\nclass Thing {}", "3-4"],

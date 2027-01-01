@@ -10,8 +10,8 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use Domain\Instructions\Data\UpdateShippedInstructionData;
 use Domain\Instructions\Commands\ShippedInstructionCommand;
+use Domain\Instructions\Data\UpdateShippedInstructionData;
 use Domain\Instructions\Models\ShippedInstruction;
 use Domain\Instructions\Resources\ShippedInstructionResource;
 

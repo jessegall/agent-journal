@@ -1,9 +1,5 @@
 <script setup lang="ts">
-import type {
-    AgentMenuHeadingData,
-    ChatAgentChoicesData,
-    ChatAgentData,
-} from "@generated/types/chat";
+import type { AgentMenuHeadingData, ChatAgentChoicesData, ChatAgentData } from "@generated/types/chat";
 import type { AgentSwitchesData } from "@generated/types/agents";
 import { useAgentChoices } from "../../composables/useAgentChoices";
 import AgentMenu from "../menu/AgentMenu.vue";

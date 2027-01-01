@@ -132,7 +132,7 @@ final class ReleaseQueueTest extends EngineTestCase
     /**
      * A queued job as the release wrote it now.
      */
-    private function payloadOf(?string $release): string
+    private function payloadOf(string|null $release): string
     {
         return (string) json_encode([
             'job' => 'job',

@@ -20,7 +20,6 @@ use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\DomainSwitchData;
 use App\Http\Data\ExtensionActionsData;
 use App\Http\Data\ExtensionListData;

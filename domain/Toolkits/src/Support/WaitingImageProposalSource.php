@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Support;
 
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
@@ -14,7 +15,6 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
-use App\Engine\Actors\UserActorType;
 use App\Enums\Icon;
 use Domain\Toolkits\Events\ToolkitImageProposalEvent;
 use Domain\Toolkits\Models\ToolkitImageProposal;

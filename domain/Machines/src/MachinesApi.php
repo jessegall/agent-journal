@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Machines;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Machines\Commands\RecordMachineReport\RecordMachineReportCommand;
 use Domain\Machines\Data\MachineStateData;
 use Domain\Machines\Dto\MachineReport;
@@ -42,8 +42,7 @@ final readonly class MachinesApi implements Contracts\MachinesApi
         int $freeMemoryMegabytes,
         int $freeDiskMegabytes,
         Option $agentsAtOnce = new None(),
-    ): MachineReport
-    {
+    ): MachineReport {
         $state = MachineStateData::new(
             $workerId,
             $drivers,

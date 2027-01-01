@@ -41,7 +41,10 @@ describe("The page in the frame", () => {
 
         startOverlayFrame()();
 
-        expect(said).toHaveBeenCalledWith({ overlay: "go", href: "/chats/1", isOwnPage: false }, window.location.origin);
+        expect(said).toHaveBeenCalledWith(
+            { overlay: "go", href: "/chats/1", isOwnPage: false },
+            window.location.origin,
+        );
         window.history.replaceState({}, "", "/");
     });
 

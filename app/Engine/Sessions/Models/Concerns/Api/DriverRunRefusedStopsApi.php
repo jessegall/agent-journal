@@ -18,6 +18,7 @@ trait DriverRunRefusedStopsApi
     /**
      * The refused stop with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverRunHookCall
      */
     public function getRefusedStop(string $id): DriverRunHookCall
@@ -39,6 +40,7 @@ trait DriverRunRefusedStopsApi
     /**
      * Whether the record has the refused stop with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRefusedStop(string $id): bool

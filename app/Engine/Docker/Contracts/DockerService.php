@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Contracts;
 
-use Psr\Http\Message\StreamInterface;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
-use App\Engine\Docker\Dto\DockerUsage;
 use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\DockerUsage;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
@@ -27,6 +26,7 @@ use App\Engine\Docker\ExecOutput;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Closure;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.

@@ -17,6 +17,7 @@ use Domain\Core\Agents\Support\OpenWorkReader;
 use Domain\Core\Agents\Support\WorkProgressReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -36,6 +37,37 @@ final readonly class DoneAgentReader
         private KnownFrameReader $frames,
         private DriverRunStore $runs,
     ) {}
+
+    /**
+     * The next assignments in the indexed order of agents still in the lists.
+     *
+     * @param  int  $after
+     * @param  int  $limit
+     * @return Collection<int, Agent>
+     */
+    public function nextBatch(int $after, int $limit): Collection
+    {
+        return Agent::query()->undismissed()->withWork()
+            ->where('number', '>', $after)->oldest('number')->limit($limit)->get();
+    }
+
+    /**
+     * The assignment inboxes with messages still unread by their selected readers.
+     *
+     * @param  array<string, string>  $readerIdsByInboxId
+     * @return list<string>
+     */
+    public function unreadInboxes(array $readerIdsByInboxId): array
+    {
+        if ($readerIdsByInboxId === []) {
+            return [];
+        }
+
+        $filters = MessageFilters::unreadByInboxReaders($readerIdsByInboxId);
+        $messages = $this->inboxes->findMessages($filters, new MessageHeaders());
+
+        return $messages->pluck('inboxId')->values()->all();
+    }
 
     /**
      * At most so many of the child agents that wrote nothing and got nothing since the time, taken at random, so one
@@ -105,10 +137,8 @@ final readonly class DoneAgentReader
      */
     private function turnsOf(array $actorIds): array
     {
-        return array_values(array_filter(
-            $actorIds,
-            fn (string $actorId): bool => $this->runs->exists(DriverRunFilters::byActors($actorId)->open()->inTurn()),
-        ));
+        return $this->runs->findMany(DriverRunFilters::byActors($actorIds)->open()->inTurn())
+            ->pluck('actorId')->unique()->values()->all();
     }
 
     /**

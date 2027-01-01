@@ -1,11 +1,7 @@
 import { useForm } from "@inertiajs/vue3";
 import type { RequestPayload } from "@inertiajs/core";
 import { computed, type ComputedRef } from "vue";
-import type {
-    NewProfileData,
-    ProfileAccessData,
-    ProfileAgentData,
-} from "@generated/types/profiles";
+import type { NewProfileData, ProfileAccessData, ProfileAgentData } from "@generated/types/profiles";
 import { provideProfileDraft, withoutField, type ProfileRefusals } from "./profileSaves";
 import { useProfileWords } from "./profileWords";
 

@@ -7,7 +7,6 @@ namespace Domain\Artifacts\Support;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
-use Closure;
 use Domain\Artifacts\Dto\HeldFile;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use GuzzleHttp\Psr7\Utils;

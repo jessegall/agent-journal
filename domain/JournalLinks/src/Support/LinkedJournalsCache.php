@@ -46,7 +46,7 @@ final readonly class LinkedJournalsCache
      */
     public function hasMembers(): bool
     {
-        return $this->answer('members', static fn (): bool => RemoteMember::queryUnder(JournalLink::query())->exists());
+        return in_array('member', $this->people(), true);
     }
 
     /**
@@ -54,7 +54,7 @@ final readonly class LinkedJournalsCache
      */
     public function hasGuests(): bool
     {
-        return $this->answer('guests', static fn (): bool => Guest::query()->exists());
+        return in_array('guest', $this->people(), true);
     }
 
     /**
@@ -69,10 +69,13 @@ final readonly class LinkedJournalsCache
      * The answer under the name as it stands since the last one came, asked of the cache once in a request or job.
      *
      * @param  string  $name
-     * @param  Closure(): bool  $ask
-     * @return bool
+     *
+     * @template TValue of bool|list<string>
+     *
+     * @param  Closure(): TValue  $ask
+     * @return TValue
      */
-    private function answer(string $name, Closure $ask): bool
+    private function answer(string $name, Closure $ask): bool|array
     {
         $cache = $this->cache->memo();
         // Incrementing by zero creates the counter only if no writer already did.
@@ -82,5 +85,33 @@ final readonly class LinkedJournalsCache
         );
 
         return $cache->remember("linked-journals:{$name}:{$changes}", self::KEPT_SECONDS_LIMIT, $ask);
+    }
+
+    /**
+     * The kinds of people who joined from elsewhere, one row at most for each kind.
+     *
+     * @return list<string>
+     */
+    private function people(): array
+    {
+        return $this->answer('people', self::readPeople(...));
+    }
+
+    /**
+     * One entry for each kind of outsider that has joined.
+     *
+     * @return list<string>
+     */
+    private static function readPeople(): array
+    {
+        $members = RemoteMember::queryUnder(JournalLink::query())->selectRaw("'member' as kind")->limit(1);
+        $guests = Guest::query()->selectRaw("'guest' as kind")->limit(1);
+
+        /**
+         * @var list<string> $people
+         */
+        $people = $members->toBase()->unionAll($guests->toBase())->pluck('kind')->values()->all();
+
+        return $people;
     }
 }

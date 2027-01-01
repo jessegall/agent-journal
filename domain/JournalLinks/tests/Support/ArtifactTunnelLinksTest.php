@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Support;
 
-use App\Engine\Sharing\PublicLinks;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Sharing\PublicLinks;
 use Domain\Artifacts\ArtifactsDomain;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Enums\LinkEndReason;

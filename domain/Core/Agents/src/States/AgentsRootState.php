@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -13,6 +14,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -52,6 +54,7 @@ use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Commands\ConfirmAccount\ConfirmAccountCommand;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\GoOnAfterStop\GoOnAfterStopCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
@@ -61,12 +64,14 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Contracts\OutsideTurnEndedEvent;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\ChatPrompt;
 use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
 use Domain\Core\Agents\Events\AgentAssigned;
+use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentGivenUp;
 use Domain\Core\Agents\Events\AgentGoesOnAfterStop;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
@@ -75,22 +80,28 @@ use Domain\Core\Agents\Events\AgentRestarted;
 use Domain\Core\Agents\Events\AgentReturned;
 use Domain\Core\Agents\Events\AgentStoppedWithAnother;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
+use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Events\AgentWaitsForRoom;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Events\AgentWorkArrived;
 use Domain\Core\Agents\Events\ChildCopyFellBehind;
 use Domain\Core\Agents\Events\HealthAlertNoticed;
 use Domain\Core\Agents\Events\RecordReplyUnwritten;
+use Domain\Core\Agents\Events\RequiredGoalsChanged;
+use Domain\Core\Agents\Events\RequiredStopRefused;
 use Domain\Core\Agents\Events\RestartStillHeld;
 use Domain\Core\Agents\Events\SlowQueriesSummed;
+use Domain\Core\Agents\Events\UnansweredStopsPassed;
 use Domain\Core\Agents\Events\WorkProgressReported;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
+use Domain\Core\Agents\States\Contracts\RequiredGoal;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\ContextSizeReader;
 use Domain\Core\Agents\Support\CopyLagPrompt;
@@ -103,24 +114,18 @@ use Domain\Core\Agents\Support\SharedRecordLine;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Agents\Support\WordsForReader;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\TagRefusal;
-use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\AgentMessageRefused;
-use Domain\Core\Inboxes\Events\TaggedReplyDropped;
-use Domain\Core\Inboxes\Events\TaggedReplyRefused;
-use App\Engine\Drivers\JournalTool;
-use Domain\Core\Agents\States\Contracts\RequiredGoal;
-use Domain\Core\Agents\Events\RequiredGoalsChanged;
-use Domain\Core\Agents\Events\RequiredStopRefused;
-use Domain\Core\Agents\Events\AgentWaitEnded;
-use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
-use Domain\Core\Inboxes\Events\MessageDeleted;
-use Domain\Core\Inboxes\Events\MessageReactionAdded;
-use Domain\Core\Inboxes\Events\TurnReplyWritten;
-use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
-use Domain\Core\Agents\Events\UnansweredStopsPassed;
+use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageDeleted;
+use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Events\TaggedReplyDropped;
+use Domain\Core\Inboxes\Events\TaggedReplyRefused;
+use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use Domain\Core\Inboxes\InboxFilters;
 use Generator;
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
@@ -164,6 +169,13 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      */
     public bool $hasStoppedWithIt = false;
 
+    /**
+     * The chat that was deleted with the agent above this one.
+     *
+     * @var Option<string>
+     */
+    public Option $chatDeletedWithParent;
+
     public function __construct(
         private readonly StateBuilder $states,
         private readonly CurrentInbox $inbox,
@@ -185,6 +197,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         private readonly RecordTypeRegistry $recordTypes,
         private readonly ActorNameReader $names,
         private readonly AgentRunnerResolver $runners,
+        private readonly InboxesApi $inboxes,
+        private readonly UserActorType $users,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -1040,17 +1054,36 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Has the direction worked out again once a chat of the agent is gone, with the duties in it.
+     * Deletes the agent when its last chat with a user is gone, or refreshes the duties that remain.
      *
      * @param  InboxDeleted  $event
-     * @return Generator<mixed, RequiredGoalsChanged>
+     * @return Generator<mixed, DeleteAgentCommand|RequiredGoalsChanged>
      */
     #[ForActor('memberActorIds')]
     public function onInboxDeleted(InboxDeleted $event): Generator
     {
-        if (in_array($this->actorId, $event->memberActorIds, true)) {
-            yield new RequiredGoalsChanged($this->actorId);
+        if (! in_array($this->actorId, $event->memberActorIds, true)) {
+            return;
         }
+
+        if ($this->chatDeletedWithParent->select($event->inboxId)->isDefined()) {
+            $this->chatDeletedWithParent = new None();
+
+            yield new RequiredGoalsChanged($this->actorId);
+
+            return;
+        }
+
+        foreach ($this->agentOfLastChat($event) as $agent) {
+            $chatId = new Some($event->inboxId);
+            $data = DeleteAgentData::new(isForced: true, deletedChatId: $chatId);
+
+            yield new DeleteAgentCommand($agent->id, $data);
+
+            return;
+        }
+
+        yield new RequiredGoalsChanged($this->actorId);
     }
 
     /**
@@ -1077,6 +1110,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     public function onAgentDeleted(AgentDeleted $event): Generator
     {
         if (in_array($this->actorId, $event->childActorIds, true)) {
+            $this->chatDeletedWithParent = $event->deletedChatId;
+
             yield new RequiredGoalsChanged($this->actorId);
         }
     }
@@ -1104,6 +1139,27 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Gives the agent to delete when it has no other chat with a user and no agent above it.
+     *
+     * @param  InboxDeleted  $event
+     * @return Option<Agent>
+     */
+    private function agentOfLastChat(InboxDeleted $event): Option
+    {
+        if (! $this->users->includesAnyOf($event->memberActorIds)) {
+            return new None();
+        }
+
+        $filters = InboxFilters::forAnyOf([$this->actorId])->withUsers();
+
+        if ($this->inboxes->exists($filters)) {
+            return new None();
+        }
+
+        return Agent::query()->forActorId($this->actorId)->withoutParent()->option();
+    }
 
     /**
      * Whether the agent has a direction on its stack.

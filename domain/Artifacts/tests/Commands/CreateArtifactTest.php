@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Commands;
 
-use Illuminate\Validation\ValidationException;
-use Domain\Artifacts\Enums\ArtifactType;
-use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
+use Domain\Artifacts\Data\CreateArtifactData;
+use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Events\ArtifactCreated;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Tests\Support\SeedsArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 

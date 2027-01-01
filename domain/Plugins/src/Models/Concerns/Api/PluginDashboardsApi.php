@@ -18,6 +18,7 @@ trait PluginDashboardsApi
     /**
      * The dashboard with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return PluginDashboard
      */
     public function getDashboard(string $id): PluginDashboard
@@ -39,6 +40,7 @@ trait PluginDashboardsApi
     /**
      * Whether the record has the dashboard with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasDashboard(string $id): bool

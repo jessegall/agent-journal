@@ -227,10 +227,7 @@ describe("counts at lines and taps on numbers", () => {
         onPhone(true);
 
         const chosen: ChosenCode[] = [];
-        const { view, editor } = await opened(
-            { looks },
-            { chosen: (given) => (chosen.push(given), "") },
-        );
+        const { view, editor } = await opened({ looks }, { chosen: (given) => (chosen.push(given), "") });
 
         expect(view.find(".cm-line [data-line-count]").exists()).toBe(false);
         expect(view.find(".cm-lineNumbers [data-line-count]").exists()).toBe(true);
@@ -248,4 +245,3 @@ describe("counts at lines and taps on numbers", () => {
         vi.unstubAllGlobals();
     });
 });
-

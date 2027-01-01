@@ -46,7 +46,7 @@ final class LoginPageTest extends EngineTestCase
     #[TestWith(['https://journal.local/login', null])]
     public function test_a_journal_in_development_fills_in_its_sign_in_on_its_own_machine_alone(
         string $address,
-        ?string $email,
+        string|null $email,
     ): void {
         $this->newActor();
         $this->app->detectEnvironment(static fn (): string => 'local');

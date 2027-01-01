@@ -26,7 +26,10 @@ const standing = {
 };
 
 function mounted() {
-    return mount(SystemRules, { props: { rules, standing }, global: { stubs: { RichText: { template: "<div data-whole />" } } } });
+    return mount(SystemRules, {
+        props: { rules, standing },
+        global: { stubs: { RichText: { template: "<div data-whole />" } } },
+    });
 }
 
 describe("The rules of a design system", () => {

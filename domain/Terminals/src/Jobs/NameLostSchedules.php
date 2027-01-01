@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Jobs;
 
-use Domain\Core\Agents\Contracts\Notices;
 use App\Engine\Bus\Contracts\Job;
+use Domain\Core\Agents\Contracts\Notices;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;

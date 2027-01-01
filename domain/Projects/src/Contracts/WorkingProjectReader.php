@@ -18,8 +18,8 @@ use Illuminate\Container\Attributes\Scoped;
 interface WorkingProjectReader
 {
     /**
-     * The id of the project the agent works in: that of its terminal, of the folder its run has open, or of the folder
-     * on the user's own machine it is connected to; none while it works in none of them.
+     * The project of the agent's terminal, open run, or linked folder, falling back to its latest run's project
+     * when no run is open and the latest run was a container turn whose copy is still ready.
      *
      * @param  string  $actorId
      * @return Option<string>
@@ -27,7 +27,7 @@ interface WorkingProjectReader
     public function projectOf(string $actorId): Option;
 
     /**
-     * The project each of the agents works in, read together; an agent that works in none is left out.
+     * The same projects as projectOf(), read together, omitting agents with no project.
      *
      * @param  list<string>  $actorIds
      * @return array<string, string> the project's id by the agent's actor id

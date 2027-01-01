@@ -18,6 +18,7 @@ trait ProjectRunningOperationsApi
     /**
      * The running operation with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getRunningOperation(string $id): StorageOperation
@@ -39,6 +40,7 @@ trait ProjectRunningOperationsApi
     /**
      * Whether the record has the running operation with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRunningOperation(string $id): bool

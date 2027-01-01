@@ -18,6 +18,7 @@ trait AgentCutShortRunsApi
     /**
      * The cut short run with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverRun
      */
     public function getCutShortRun(string $id): DriverRun
@@ -39,6 +40,7 @@ trait AgentCutShortRunsApi
     /**
      * Whether the record has the cut short run with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasCutShortRun(string $id): bool

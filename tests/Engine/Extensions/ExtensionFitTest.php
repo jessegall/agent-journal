@@ -6,12 +6,10 @@ namespace Tests\Engine\Extensions;
 
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Fit\ExtensionFit;
-use App\Engine\Extensions\Fit\FitFile;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Contracts\Config\Repository;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\File;
-use Override;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -23,29 +21,28 @@ final class ExtensionFitTest extends EngineTestCase
     private const string BROKEN = 'class BoxLabelsDomain implements \App\Engine\Domains\Contracts\NavigationCountSource'
         .' { public function routes(): array { return []; } }';
 
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function setUp(): void
-    {
-        self::clear();
-
-        parent::setUp();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function tearDown(): void
-    {
-        self::clear();
-
-        parent::tearDown();
-    }
-
     public function test_the_journal_starts_without_the_extension_that_does_not_fit_and_takes_it_back_once_it_does(): void
+    {
+        $root = base_path();
+        $fixture = sys_get_temp_dir().'/extension-fit-'.Str::random(8);
+
+        try {
+            File::ensureDirectoryExists("{$fixture}/vendor");
+            File::link("{$root}/app", "{$fixture}/app");
+            File::link("{$root}/vendor/autoload.php", "{$fixture}/vendor/autoload.php");
+
+            $this->app->setBasePath($fixture);
+            $this->checkExtensionFit();
+        } finally {
+            $this->app->setBasePath($root);
+            File::deleteDirectory($fixture);
+        }
+    }
+
+    /**
+     * Checks that an incompatible extension stays installed and returns when its code is repaired.
+     */
+    private function checkExtensionFit(): void
     {
         $this->install('box-labels', 'one', self::BROKEN);
         $this->install('shelves', 'one', 'class ShelvesDomain {}');
@@ -70,19 +67,6 @@ final class ExtensionFitTest extends EngineTestCase
             ['acme/box-labels', 'acme/shelves'],
             array_column($this->app->make(ExtensionList::class)->active(), 'package'),
         );
-    }
-
-    /**
-     * Takes away what the test put in the journal, also what a run that was killed left, before the journal boots with
-     * it. No app is there then, so it takes no facade.
-     */
-    private static function clear(): void
-    {
-        $files = new Filesystem();
-        $root = dirname(__DIR__, 3);
-
-        $files->deleteDirectory("{$root}/vendor/acme");
-        $files->delete(["{$root}/".ExtensionList::FILE, "{$root}/".FitFile::FILE]);
     }
 
     /**

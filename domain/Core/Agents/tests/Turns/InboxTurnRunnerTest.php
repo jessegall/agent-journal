@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Turns;
 
-use Illuminate\Support\Facades\DB;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\Enums\ToolType;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -29,6 +27,7 @@ use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionSettings;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
@@ -49,6 +48,7 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
@@ -216,8 +216,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
     public function test_only_a_message_a_user_typed_starts_a_turn_without_the_chats_of_the_one_before(
         string $message,
         bool $goesOn,
-    ): void
-    {
+    ): void {
         Queue::fake([ReplyToMessage::class]);
 
         $user = $this->actor();

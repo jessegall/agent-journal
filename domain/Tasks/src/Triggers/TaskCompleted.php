@@ -13,8 +13,8 @@ use App\Engine\Triggers\Data\TriggerConditionData;
 use App\Engine\Triggers\Dto\TriggerFacts;
 use App\Enums\Icon;
 use Domain\Tasks\Data\TaskCompletedConditionData;
-use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskEnded;
 use Override;
 
 /**

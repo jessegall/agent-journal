@@ -69,7 +69,7 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
         $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $projectId));
         $secondId = ProjectGithubAccount::query()->forProject($projectId)->sole()->choice_id->get();
         $this->app->call([new ChooseAccountForProject($second->id, $projectId, $actorId, $secondId), 'handle']);
-        (new ChooseAccountForProject($first->id, $projectId, $actorId, $firstId))->failed();
+        new ChooseAccountForProject($first->id, $projectId, $actorId, $firstId)->failed();
 
         $this->assertDatabaseHas('project_github_accounts', [
             'project_id' => $projectId,

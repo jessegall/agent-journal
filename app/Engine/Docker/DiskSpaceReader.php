@@ -15,10 +15,10 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Measures the disk a folder or a volume lies on, from the Docker that runs the agents.

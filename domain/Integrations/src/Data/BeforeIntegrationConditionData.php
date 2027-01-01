@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
-use App\Engine\Options\Some;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Texts\OneLine;
 use App\Engine\Triggers\Attributes\TriggerInput;
 use App\Engine\Triggers\Data\TriggerConditionData;

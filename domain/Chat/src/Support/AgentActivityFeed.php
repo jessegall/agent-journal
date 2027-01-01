@@ -9,8 +9,8 @@ use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Cache\CacheManager;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * What an agent did in one run, the newest last, kept per run for the chat the run works in, and announced to the

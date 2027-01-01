@@ -7,7 +7,6 @@ namespace Domain\Profiles\Tests\Listeners;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Domains\Exceptions\ShippedRefused;
 use App\Engine\Domains\ShippedText;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Events\UserCreated;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;

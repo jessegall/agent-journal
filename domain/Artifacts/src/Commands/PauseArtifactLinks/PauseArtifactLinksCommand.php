@@ -7,8 +7,8 @@ namespace Domain\Artifacts\Commands\PauseArtifactLinks;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Artifacts\Commands\ArtifactCommand;
 use App\Engine\Sharing\Enums\LinkDoor;
+use Domain\Artifacts\Commands\ArtifactCommand;
 
 /**
  * Has no link open until the lease is renewed: all of them, or those through one door.

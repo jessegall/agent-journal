@@ -115,7 +115,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
 
         $judging = NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Expr\FuncCall::class, Node\Expr\StaticCall::class, Node\Expr\New_::class],
+            [FuncCall::class, StaticCall::class, New_::class],
             self::isJudging(...),
         );
 

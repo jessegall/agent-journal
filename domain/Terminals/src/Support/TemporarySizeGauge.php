@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use Domain\Machines\Contracts\MachinesApi;
-use Domain\Machines\Contracts\MachineContract;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Health\Contracts\HealthGauge;
 use App\Engine\Health\Data\HealthCauseData;
@@ -15,6 +13,8 @@ use App\Engine\Health\Enums\HealthUnit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Machines\Contracts\MachineContract;
+use Domain\Machines\Contracts\MachinesApi;
 use Override;
 
 /**

@@ -20,9 +20,12 @@ use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
 use Domain\Core\Agents\Events\AgentAccountChosen;
 use Domain\Core\Agents\Events\AgentCompactWindowTaken;
 use Domain\Core\Agents\Events\AgentInheritedSizeChanged;
+use Domain\Core\Agents\Events\AgentRestarted;
 use Domain\Core\Agents\Events\AgentStopRequested;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
+use Domain\Core\Inboxes\Events\InboxArchived;
+use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Machines\MachinesDomain;
 use Domain\Notifications\NotificationsDomain;
@@ -42,11 +45,14 @@ use Domain\Terminals\Commands\ContinueTerminalChatHeadless\ContinueTerminalChatH
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\EndFirstStart\EndFirstStartCommand;
 use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Commands\EndTerminalQuestion\EndTerminalQuestionCommand;
 use Domain\Terminals\Commands\FinishTerminalMenu\FinishTerminalMenuCommand;
+use Domain\Terminals\Commands\ForgetStartFailure\ForgetStartFailureCommand;
 use Domain\Terminals\Commands\ForgetTerminalMenu\ForgetTerminalMenuCommand;
 use Domain\Terminals\Commands\ForgetTerminalStart\ForgetTerminalStartCommand;
+use Domain\Terminals\Commands\HoldBackTerminalStart\HoldBackTerminalStartCommand;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
 use Domain\Terminals\Commands\NoteOwnFlags\NoteOwnFlagsCommand;
 use Domain\Terminals\Commands\NoteTerminalNeeded\NoteTerminalNeededCommand;
@@ -54,7 +60,6 @@ use Domain\Terminals\Commands\OpenTerminalQuestion\OpenTerminalQuestionCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordAccountChangeWait\RecordAccountChangeWaitCommand;
 use Domain\Terminals\Commands\RecordRemadeCopy\RecordRemadeCopyCommand;
-use Domain\Terminals\Commands\ForgetStartFailure\ForgetStartFailureCommand;
 use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
 use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
 use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
@@ -69,11 +74,9 @@ use Domain\Terminals\Commands\ReportCutOffTurn\ReportCutOffTurnCommand;
 use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
-use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
-use Domain\Terminals\Commands\EndFirstStart\EndFirstStartCommand;
 use Domain\Terminals\Commands\RetryFirstStart\RetryFirstStartCommand;
+use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
 use Domain\Terminals\Commands\StopTerminalStart\StopTerminalStartCommand;
-use Domain\Terminals\Commands\HoldBackTerminalStart\HoldBackTerminalStartCommand;
 use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Commands\WithdrawTerminalChatContinuation\WithdrawTerminalChatContinuationCommand;
 use Domain\Terminals\Files\ClientFilesFile;
@@ -92,18 +95,15 @@ use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\Extensions\TypedChoice;
 use Domain\Terminals\Http\Menus\CopyTerminalCommandChatMenuExtension;
 use Domain\Terminals\Http\Menus\MoveMachineChatMenuExtension;
+use Domain\Terminals\Jobs\EndOverdueFirstStarts;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Jobs\ResumeMachineMoves;
-use Domain\Core\Agents\Events\AgentRestarted;
 use Domain\Terminals\Listeners\AskRestartedStart;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
+use Domain\Terminals\Listeners\EndFirstStartsOfClosedChat;
 use Domain\Terminals\Listeners\EndProgramOfOtherProvider;
 use Domain\Terminals\Listeners\FollowChosenAccount;
 use Domain\Terminals\Listeners\FollowTerminalQuestion;
-use Domain\Core\Inboxes\Events\InboxArchived;
-use Domain\Core\Inboxes\Events\InboxDeleted;
-use Domain\Terminals\Jobs\EndOverdueFirstStarts;
-use Domain\Terminals\Listeners\EndFirstStartsOfClosedChat;
 use Domain\Terminals\Listeners\ForgetStartsOfUnlinkedProject;
 use Domain\Terminals\Listeners\NoteRefusedTool;
 use Domain\Terminals\Listeners\SignalSettingsChange;
@@ -141,8 +141,9 @@ use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Support\AgentPriorityGauge;
 use Domain\Terminals\Support\ChatFolderSizeGauge;
 use Domain\Terminals\Support\ChatFolderStorage;
-use Domain\Terminals\Support\MachineDisks;
+use Domain\Terminals\Support\MachineCacheStorage;
 use Domain\Terminals\Support\MachineCopySource;
+use Domain\Terminals\Support\MachineDisks;
 use Domain\Terminals\Support\MachineKeptCopies;
 use Domain\Terminals\Support\TemporarySizeGauge;
 use Domain\Terminals\Support\TerminalAccountWait;
@@ -267,6 +268,7 @@ use Override;
         AgentPriorityGauge::class,
         ChatFolderSizeGauge::class,
         ChatFolderStorage::class,
+        MachineCacheStorage::class,
         MachineDisks::class,
         PressedMenuMark::class,
         TerminalMenu::class,

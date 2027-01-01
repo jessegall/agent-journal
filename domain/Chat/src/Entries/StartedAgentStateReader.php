@@ -17,8 +17,8 @@ use Domain\Core\Agents\Contracts\WorkProgresses;
 use Domain\Core\Agents\Dto\WorkProgress;
 use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
 use Domain\Core\Agents\InboxSubject;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads how the child agents of an agent are doing now, in the words the chat shows them with.

@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Events;
 /**
  * Where a design system is chosen, the version in use there or the yes to its rules changed.
  */
-final readonly class DesignSystemChoiceChanged implements ArtifactHeaderEvent, ArtifactChoiceEvent
+final readonly class DesignSystemChoiceChanged implements ArtifactChoiceEvent, ArtifactHeaderEvent
 {
     /**
      * @param  string  $artifactId

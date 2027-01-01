@@ -28,7 +28,10 @@ vi.mock("@inertiajs/vue3", async (original) => ({
 
 vi.mock("@components/dialog/OpenedDialog.vue", () => ({
     default: defineComponent({
-        setup: (_props, { slots }) => () => h("div", [slots.default?.({}), slots.secondary?.(), slots.actions?.()]),
+        setup:
+            (_props, { slots }) =>
+            () =>
+                h("div", [slots.default?.({}), slots.secondary?.(), slots.actions?.()]),
     }),
 }));
 

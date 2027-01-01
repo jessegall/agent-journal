@@ -98,6 +98,7 @@ if ($body === false || (json_decode($body, true)['method'] ?? '') !== 'tools/cal
 $headers = ['Content-Type: application/json', 'Accept: application/json, text/event-stream'];
 $token = getenv('JOURNAL_PROBE_TOKEN');
 $tokenFile = getenv('JOURNAL_PROBE_TOKEN_FILE');
+
 if (is_string($tokenFile) && $tokenFile !== '') {
     $token = file_get_contents($tokenFile);
 }

@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\Paginated;
+use App\Engine\Domains\Counted;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Overview\OverviewReader;
@@ -22,6 +22,7 @@ use Domain\Core\Agents\Enums\OverviewPart;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -110,12 +111,17 @@ final class ReadOverviewTool extends JournalTool
      */
     private function waitingMessagesOf(Actor $actor): array
     {
-        $filters = MessageFilters::all()->forActor($actor)->unreadBy($actor)->first(self::MESSAGE_LIMIT);
-        $waiting = $this->inboxes->findMessages($filters, new Paginated(self::MESSAGE_LIMIT));
-        $lines = array_map(self::lineOf(...), $waiting->items());
-        $leftOut = $waiting->total() - count($lines);
+        $filters = MessageFilters::all()->forActor($actor)->unreadBy($actor);
+        $firstFilters = $filters->first(self::MESSAGE_LIMIT);
+        $waiting = $this->inboxes->findMessages($firstFilters, new MessageHeaders());
+        $lines = $waiting->map(self::lineOf(...))->values()->all();
 
-        array_push($lines, ...ShortList::othersLine($leftOut, 'agents.overview.messages_left_out'));
+        if ($waiting->count() === self::MESSAGE_LIMIT) {
+            $total = $this->inboxes->findMessages($filters, new Counted())->get('total', 0);
+            $leftOut = $total - self::MESSAGE_LIMIT;
+
+            array_push($lines, ...ShortList::othersLine($leftOut, 'agents.overview.messages_left_out'));
+        }
 
         if ($lines === []) {
             return [];

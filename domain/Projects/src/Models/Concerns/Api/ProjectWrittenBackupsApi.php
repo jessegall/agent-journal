@@ -20,6 +20,7 @@ trait ProjectWrittenBackupsApi
     /**
      * The written backup with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectBackup
      */
     public function getWrittenBackup(string $id): ProjectBackup
@@ -41,6 +42,7 @@ trait ProjectWrittenBackupsApi
     /**
      * Whether the record has the written backup with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasWrittenBackup(string $id): bool

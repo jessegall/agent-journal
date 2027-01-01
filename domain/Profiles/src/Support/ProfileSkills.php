@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
-use App\Engine\Options\None;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Profiles\Contracts\ProfileSkillReader;
 use Domain\Profiles\Data\ProfileSkillData;

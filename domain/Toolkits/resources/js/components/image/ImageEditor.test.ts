@@ -32,7 +32,9 @@ function toolkit(key: string, name: string, isCustom = false): ImageToolkitData 
     return { key, name, commands: key, tools: [], isCustom };
 }
 
-function pageWith(change: Partial<ImagePageData> = {}): Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks" | "imageProposals"> {
+function pageWith(
+    change: Partial<ImagePageData> = {},
+): Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks" | "imageProposals"> {
     const image: ImagePageData = {
         name: "Data tools",
         state: { label: "Failed", tone: "danger", href: null },

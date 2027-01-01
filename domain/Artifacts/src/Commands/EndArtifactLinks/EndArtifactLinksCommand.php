@@ -7,8 +7,8 @@ namespace Domain\Artifacts\Commands\EndArtifactLinks;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Artifacts\Commands\ArtifactCommand;
 use App\Engine\Sharing\Enums\LinkDoor;
+use Domain\Artifacts\Commands\ArtifactCommand;
 use Domain\Artifacts\Enums\LinkEndReason;
 
 /**

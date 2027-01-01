@@ -40,7 +40,9 @@ const notes = computed(() => {
 
     return [
         { icon: "eye" as const, text: see },
-        ...(props.isTunnel ? [{ icon: "server" as const, text: translate("journal-links.frontend.guest.tunnel") }] : []),
+        ...(props.isTunnel
+            ? [{ icon: "server" as const, text: translate("journal-links.frontend.guest.tunnel") }]
+            : []),
         { icon: "reply" as const, text: repeat },
     ];
 });

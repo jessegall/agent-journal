@@ -70,6 +70,6 @@ final class SettingGroupData extends JournalData
             return $this;
         }
 
-        return clone($this, ['settingsLabel' => new Some(__('core.pages.settings.domain.settings_label'))]);
+        return clone ($this, ['settingsLabel' => new Some(__('core.pages.settings.domain.settings_label'))]);
     }
 }

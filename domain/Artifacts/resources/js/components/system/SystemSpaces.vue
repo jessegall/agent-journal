@@ -21,10 +21,7 @@ defineProps<{
         <div class="flex flex-wrap items-end gap-5">
             <template v-for="space in spaces" :key="space.name">
                 <p class="m-0 text-small text-text-3">
-                    <i
-                        class="mb-2 block h-14 rounded-badge bg-text-3"
-                        :style="{ width: space.value ?? undefined }"
-                    />
+                    <i class="mb-2 block h-14 rounded-badge bg-text-3" :style="{ width: space.value ?? undefined }" />
                     {{ space.value }}
                 </p>
             </template>

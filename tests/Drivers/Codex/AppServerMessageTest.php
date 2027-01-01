@@ -76,7 +76,7 @@ final class AppServerMessageTest extends EngineTestCase
     public function test_a_limit_codex_names_after_a_model_counts_that_model_alone(): void
     {
         $limit = ['usedPercent' => 7, 'windowDurationMins' => 10080, 'resetsAt' => 4102444800];
-        $modelsOf = static function (?string $name) use ($limit): array {
+        $modelsOf = static function (string|null $name) use ($limit): array {
             $message = AppServerMessage::of(JsonLine::fromArray([
                 'method' => 'account/rateLimits/updated',
                 'params' => ['rateLimits' => ['limitName' => $name, 'primary' => $limit]],

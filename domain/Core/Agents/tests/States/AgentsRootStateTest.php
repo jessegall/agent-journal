@@ -4,20 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
-use Illuminate\Support\Str;
-use Domain\Core\Agents\Data\SwitchAgentAccountData;
-use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
-use App\Engine\Sessions\Resources\DriverRunResource;
-use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
-use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Actors\Contracts\Actor;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -29,9 +25,12 @@ use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Events\RecordShared;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
@@ -43,8 +42,8 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Enums\StopReason;
-use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\ProcessEndKey;
+use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\States\ActorState;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -55,11 +54,14 @@ use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
+use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\HealthAlertNoticed;
 use Domain\Core\Agents\Events\RestartStillHeld;
@@ -73,22 +75,25 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\GuardsAgentMessages;
 use Domain\Core\Inboxes\Tests\Support\RefusingGuard;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Journal\AssertableJournal;
 use Tests\Support\MovesCommandsToBackground;
 use Tests\Support\RecordedDelegation;
+use Tests\Support\RecordedDriver;
 use Tests\Support\ReplacesTestTranslations;
 
 #[TestSubject(AgentsRootState::class)]
@@ -99,9 +104,93 @@ final class AgentsRootStateTest extends EngineTestCase
     use MovesCommandsToBackground;
     use RecordsNativeChildren;
     use ReplacesTestTranslations;
-    use SeedsAccounts;
-    use SeedsInbox;
+    use SeedsAssignments;
     use StartsBackgroundProcesses;
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_deleting_a_chat_ends_the_turn_only_when_it_is_the_last_chat_with_a_user(bool $hasAnother): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chat = $this->inboxWith($user, $agent);
+
+        $this->inboxWith($agent, $this->agentActor());
+
+        if ($hasAnother) {
+            $this->inboxWith($user, $agent);
+        }
+
+        $actorId = $agent->actorId();
+        $stops = $hasAnother ? 0 : 1;
+        $launcher = new RecordedDriver([]);
+
+        $this->instance(DriverLauncher::class, $launcher);
+
+        $subject = InboxSubject::of($chat->id);
+        $token = DriverRun::hashOf('chat-turn');
+
+        $run = $this->dispatch(new CreateDriverRunCommand(
+            $actorId,
+            $subject,
+            $token,
+            Codex\AppServerDriver::class,
+            DriverRunType::Turn,
+        ));
+
+        $this->journal->always(function () use ($run, $hasAnother): void {
+            $this->assertSame($hasAnother, DriverRun::query()->findOrFail($run->id)->is_in_turn);
+        })->dispatched([
+            new DeleteInboxCommand($chat->id),
+            new HealthAlertNoticed([$actorId], 'alert', 'An alert arrived.'),
+        ], function (AssertableJournal $journal) use ($stops): void {
+            $journal->assertRaised(AgentDeleted::class, times: $stops);
+            $journal->assertRaised(DriverRunEnded::class, times: $stops);
+
+            if ($stops > 0) {
+                $journal->assertRaised(AgentNoticeHeld::class, times: 0);
+            }
+        });
+
+        $expected = $hasAnother ? [] : [$actorId];
+
+        $this->assertSame($expected, $launcher->stoppedContainers);
+    }
+
+    public function test_deleting_a_chat_keeps_an_agent_that_still_has_a_parent(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $user = $this->actor();
+        [, $child] = $this->assignedFamily();
+        $chat = $this->inboxWith($user, $child);
+
+        $this->openRun($child, InboxSubject::of($chat->id), DriverRunType::Turn);
+
+        $this->journal->dispatched([
+            new DeleteInboxCommand($chat->id),
+        ], function (AssertableJournal $journal) use ($child): void {
+            $journal->assertRaised(AgentDeleted::class, times: 0);
+            $journal->assertRaised(DriverRunEnded::class, times: 0);
+            $this->assertDatabaseHas('driver_runs', ['actor_id' => $child->actorId, 'is_in_turn' => true]);
+        });
+    }
+
+    public function test_deleting_the_last_chat_of_a_parent_keeps_its_child(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $user = $this->actor();
+        [$parent, $child] = $this->assignedFamily();
+        $chat = $this->inboxWith($user, $parent, $child);
+
+        $this->journal->dispatched([
+            new DeleteInboxCommand($chat->id),
+        ], function (AssertableJournal $journal) use ($child): void {
+            $journal->assertRaised(AgentDeleted::class, times: 1);
+            $this->assertDatabaseHas('agents', ['id' => $child->id, 'parent_id' => null]);
+        });
+    }
 
     public function test_a_new_agent_gets_all_its_states_in_two_inserts(): void
     {

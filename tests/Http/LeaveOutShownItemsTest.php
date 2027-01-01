@@ -124,7 +124,7 @@ final class LeaveOutShownItemsTest extends EngineTestCase
 
         $this->note($this->project('Stock')->id, 'A staging database');
 
-        $page = $this->get('/notes', [Header::INERTIA => 'true'])->json();
+        $page = $this->openWhole('/notes');
         $items = $page['props']['results']['items'];
         $digests = implode(',', array_map(self::digest(...), $items));
         $held = array_combine(array_map(self::digest(...), $items), $items);

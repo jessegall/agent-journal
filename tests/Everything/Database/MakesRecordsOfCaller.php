@@ -7,6 +7,8 @@ namespace Tests\Everything\Database;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
+use App\Engine\Records\RecordReference;
+use App\Mcp\JournalServer;
 use Closure;
 use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
 use Domain\Artifacts\Data\CreateArtifactData;
@@ -29,6 +31,8 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
+use Domain\Metrics\Mcp\Tools\StoreMetricTool;
+use Domain\Metrics\Models\Metric;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Data\CreatePhaseData;
@@ -67,7 +71,33 @@ trait MakesRecordsOfCaller
             'a link between two of its records' => $this->linkAsCaller(...),
             'a plan with a task' => $this->planAsCaller(...),
             'what it reads' => $this->readAsCaller(...),
+            'a number it records' => $this->noteMetricCalls(...),
+            'a question it can answer' => fn () => $this->noteInput('questions_answer', [
+                'question' => $this->question(),
+                'answer' => 'Postgres.',
+            ]),
         ];
+    }
+
+    /**
+     * Keeps a metric of the caller and the version of a point it can delete.
+     */
+    private function noteMetricCalls(): void
+    {
+        $name = 'Successful builds';
+        JournalServer::tool(StoreMetricTool::class, ['metric' => $name, 'value' => 12])->assertHasNoErrors();
+        $metric = Metric::query()->where('name', $name)->sole();
+        $point = $metric->points()->sole();
+        $reference = RecordReference::to(Metric::class, $metric->id)->toText();
+
+        $this->noteInput('metrics_store', ['metric' => 'Checks completed', 'value' => 42]);
+        $this->noteInput('metrics_read', ['metric' => $reference]);
+        $this->noteInput('metrics_delete', [
+            'metric' => $reference,
+            'point' => $point->id,
+            'version' => $point->version,
+        ]);
+        $this->noteInput('screenshots_create', ['html' => '<h1>Orders</h1>']);
     }
 
     /**
@@ -215,7 +245,9 @@ trait MakesRecordsOfCaller
         $model = $provider->models()->everyday();
 
         $this->noteInput('agents_clean_up', ['agent' => $child->id]);
+        $this->noteInput('agents_delete', ['agent' => $child->id]);
         $this->noteInput('agents_delete_work', ['agents' => [$child->id]]);
+        $this->noteInput('agents_update', ['agent' => $child->id, 'name' => 'Renamed child']);
 
         $this->noteInput('agents_create', [
             'name' => 'Another agent',

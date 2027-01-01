@@ -10,8 +10,8 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\ProcessProgress;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
-use Illuminate\Support\Collection;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Collection;
 
 /**
  * Reads how far several processes are at once, for the bars of a page.

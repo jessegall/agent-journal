@@ -28,7 +28,12 @@ function change(): { body: ReturnType<typeof ref<string>>; edits: ReturnType<typ
             changeMessage: vi.fn(),
             body,
             focus: vi.fn(),
-            queue: { sendingEntry: () => undefined, lastUnsent: () => undefined, changeUnsent: vi.fn(), resume: vi.fn() },
+            queue: {
+                sendingEntry: () => undefined,
+                lastUnsent: () => undefined,
+                changeUnsent: vi.fn(),
+                resume: vi.fn(),
+            },
         }),
     )!;
 

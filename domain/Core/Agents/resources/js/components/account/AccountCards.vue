@@ -22,7 +22,12 @@ const emit = defineEmits<{
 <template>
     <nav class="flex gap-3 max-[760px]:flex-col" :aria-label="dialog.providerLabel" data-program-cards>
         <template v-for="choice in dialog.providers" :key="choice.value">
-            <ActionCard stacked :title="choice.mark.label" :line="translate('agents.frontend.account_cards.sign_in_with', { company: choice.company })" @click="emit('choose', choice.value)">
+            <ActionCard
+                stacked
+                :title="choice.mark.label"
+                :line="translate('agents.frontend.account_cards.sign_in_with', { company: choice.company })"
+                @click="emit('choose', choice.value)"
+            >
                 <template #mark><DriverIcon :mark="choice.mark" :size="18" /></template>
             </ActionCard>
         </template>

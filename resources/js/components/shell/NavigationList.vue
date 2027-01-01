@@ -108,7 +108,9 @@ function startsSection(index: number): boolean {
 
 <template>
     <nav
-        class="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-px overflow-y-auto px-2 pt-1 pb-2 max-[760px]:gap-0 max-[760px]:px-1.5 max-[760px]:pb-5 max-[760px]:mask-t-from-[calc(100%-36px)]" scroll-region scroll-stays
+        class="flex min-h-0 flex-1 [scrollbar-width:none] flex-col gap-px overflow-y-auto px-2 pt-1 pb-2 max-[760px]:gap-0 max-[760px]:px-1.5 max-[760px]:pb-5 max-[760px]:mask-t-from-[calc(100%-36px)]"
+        scroll-region
+        scroll-stays
         :aria-label="translate('core.frontend.shell.navigation_list.pages')"
         @click.capture="onPress"
         @pointerleave="folds.release"

@@ -55,7 +55,7 @@ trait FakesDemoMachine
     private string $demoFolder = '';
 
     /**
-     * @var array<string, int>  the status Docker answers for a container, by its id
+     * @var array<string, int> the status Docker answers for a container, by its id
      */
     private array $containerFaults = [];
 

@@ -11,8 +11,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Filesystem\Filesystem;
 
 /**
  * Reads the machine the journal's containers run on: the server itself, or on a Mac the machine Docker made there. A

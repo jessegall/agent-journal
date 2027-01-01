@@ -9,12 +9,12 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Tasks\Data\MoveTaskData;
 use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskProjectFinder;
-use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
 #[Handles(MoveTaskCommand::class)]

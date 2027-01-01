@@ -9,8 +9,8 @@ use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\RuleBook;
 use Domain\Plugins\Models\PluginRelease;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Filesystem\Filesystem;
 
 /**
  * Reads how a release describes the rules of its checker, from its exact copy as it was kept when staged.

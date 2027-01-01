@@ -25,7 +25,9 @@ use Generator;
 #[Handles(UpdateIntegrationAccountCommand::class)]
 final readonly class UpdateIntegrationAccountHandler extends CommandHandler implements StagesData
 {
-    /** @use SealsForAccount<UpdateIntegrationAccountCommand> */
+    /**
+     * @use SealsForAccount<UpdateIntegrationAccountCommand>
+     */
     use SealsForAccount;
 
     public function __construct(

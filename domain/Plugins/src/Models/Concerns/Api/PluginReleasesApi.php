@@ -18,6 +18,7 @@ trait PluginReleasesApi
     /**
      * The release with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return PluginRelease
      */
     public function getRelease(string $id): PluginRelease
@@ -39,6 +40,7 @@ trait PluginReleasesApi
     /**
      * Whether the record has the release with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRelease(string $id): bool

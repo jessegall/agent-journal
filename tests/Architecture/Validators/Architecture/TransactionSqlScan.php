@@ -54,7 +54,7 @@ final readonly class TransactionSqlScan extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Scalar\String_::class, Node\InterpolatedStringPart::class],
+            [String_::class, InterpolatedStringPart::class],
             self::isText(...),
         ) as $text) {
             if (self::regexMatchAll(self::WORDS, self::textOf($text), $words) > 0) {

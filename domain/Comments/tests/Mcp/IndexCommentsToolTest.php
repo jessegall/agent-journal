@@ -21,10 +21,10 @@ use Tests\Support\SeedsBookmarks;
 #[TestSubject(IndexCommentsTool::class)]
 final class IndexCommentsToolTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsBookmarks;
     use SeedsInbox;
-    use CountsDatabaseQueries;
 
     public function test_the_comments_come_a_page_at_a_time_and_the_replies_filter_narrows_them(): void
     {

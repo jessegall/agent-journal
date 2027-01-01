@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\PageFamilies;
 
+use App\Engine\Options\Option;
 use App\Http\Pages\PageObject;
+use Carbon\CarbonImmutable;
 use Inertia\AlwaysProp;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
@@ -59,6 +61,9 @@ final class FirstLoadPage extends PageObject
 
     #[Optional]
     public ClosureLazy|string $marked;
+
+    /** @var Option<CarbonImmutable> */
+    public Option $publishedAt;
 
     #[Override]
     public function component(): string

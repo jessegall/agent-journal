@@ -172,6 +172,6 @@ final class PinImagesScriptTest extends EngineTestCase
 
     private function git(string ...$arguments): void
     {
-        (new Process(['git', ...$arguments], $this->checkout))->mustRun();
+        new Process(['git', ...$arguments], $this->checkout)->mustRun();
     }
 }

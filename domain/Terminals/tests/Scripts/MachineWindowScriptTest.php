@@ -92,7 +92,12 @@ final class MachineWindowScriptTest extends EngineTestCase
 
         $window = File::get(base_path('domain/Terminals/resources/terminal/connect-window.sh'));
 
-        File::put($folder.'/window.sh', str_replace('@STOP@', "'Stop · Ctrl+C'", $window));
+        $loginPath = File::get(base_path('resources/terminal/lib/login-path.sh'));
+
+        File::put($folder.'/window.sh', strtr($window, [
+            '@STOP@' => "'Stop · Ctrl+C'",
+            '@LOGIN_PATH@' => $loginPath,
+        ]));
         File::put($folder.'/machine.json', '{}');
 
         $worker = <<<'SH'

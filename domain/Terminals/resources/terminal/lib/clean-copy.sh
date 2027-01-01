@@ -32,14 +32,29 @@ add_project_copy() {
 # The folder with the files of the commit as Git writes them, made when it is not there; fails where files cannot be cloned.
 prepare_clean_copy() {
     local commit=$2 place clean
-    place="$CLEAN_COPIES/$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
+    place=$(clean_copy_place "$1")
     clean="$place/$commit"
     mkdir -p "$place" && can_clone "$place" || return 1
+    [ -f "$place/.project" ] || printf '%s\n' "$1" > "$place/.project"
     if [ ! -f "$clean.ready" ]; then
         make_clean_copy "$1" "$commit" "$clean" || return 1
     fi
     touch "$clean.ready"
     printf '%s\n' "$clean"
+}
+
+# The cache folder belonging to a project on this machine.
+clean_copy_place() {
+    printf '%s/%s\n' "$CLEAN_COPIES" "$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
+}
+
+# Associates an existing cache with the project whose terminal is reporting it.
+remember_clean_copy_project() {
+    local place
+    [ -e "$1/.git" ] && [ -d "$CLEAN_COPIES" ] || return 0
+    place=$(clean_copy_place "$1")
+    [ -d "$place" ] && [ ! -f "$place/.project" ] || return 0
+    printf '%s\n' "$1" > "$place/.project"
 }
 
 # Whether a folder is cloned here without writing its files anew.
@@ -92,23 +107,81 @@ sweep_clean_copies() {
     done
 }
 
-# Keeps the clean copies used last, and any used in the last ten minutes, as an agent may be cloning it. One without too
+# Keeps the clean copies used last, and any used in the last hour, as an agent may be cloning it. One without too
 # many starts no program:  trim_clean_copies <folder of the clean copies of a project>
 trim_clean_copies() {
-    local ready count=0
+    local ready worktrees count=0
     set -- "$1"/*.ready
     [ "$#" -gt "$CLEAN_COPIES_KEPT" ] || return 0
+    worktrees=$(print_clean_copy_worktrees "${1%/*}") || return 0
     # The names are commits, so none holds a space or a line break; the folder before them may hold spaces.
     ls -t "$@" | {
         set --
         while IFS= read -r ready; do
             count=$((count + 1))
-            [ "$count" -le "$CLEAN_COPIES_KEPT" ] || set -- "$@" "$ready"
+            [ "$count" -gt "$CLEAN_COPIES_KEPT" ] || continue
+            can_remove_clean_copy "${ready%.ready}" "$worktrees" && set -- "$@" "$ready"
         done
-        [ "$#" -eq 0 ] || find "$@" -prune -mmin +10
+        [ "$#" -eq 0 ] || find "$@" -prune -mmin +60
     } | while IFS= read -r ready; do
-        rm -rf -- "${ready%.ready}" "${ready%.ready}.index" "$ready"
+        delete_clean_cache_copy "${ready%.ready}"
     done
+}
+
+# The worktrees of a project with their commits: none when its folder is gone, and a failure when Git cannot list them.
+print_worktrees() {
+    [ -d "$1" ] || return 0
+    git -C "$1" worktree list --porcelain
+}
+
+# The old clean copies whose projects have no worktree at the cached commit.
+print_clearable_clean_copies() {
+    local place project worktrees ready commit newline='
+'
+    for place in "$CLEAN_COPIES"/*; do
+        [ -f "$place/.project" ] || continue
+        IFS= read -r project < "$place/.project" || continue
+        worktrees=$(print_worktrees "$project") || continue
+        set -- "$place"/*.ready
+        [ -f "$1" ] || continue
+        find "$@" -prune -mmin +60 -print | while IFS= read -r ready; do
+            commit=${ready##*/}
+            commit=${commit%.ready}
+            case "$worktrees" in *"${newline}HEAD $commit$newline"*) continue ;; esac
+            [ -d "${ready%.ready}" ] && [ ! -e "${ready%.ready}.lock" ] && printf '%s\n' "${ready%.ready}"
+        done
+    done
+}
+
+# Removes a clean copy only while its ready marker is old and no writer is using it.
+remove_clean_cache_copy() {
+    local worktrees
+    [ -n "$(find "$1.ready" -prune -mmin +60 2> /dev/null)" ] || return 0
+    worktrees=$(print_clean_copy_worktrees "${1%/*}") || return 0
+    can_remove_clean_copy "$1" "$worktrees" || return 0
+    delete_clean_cache_copy "$1"
+}
+
+# Lists the worktrees of the project that owns the cache folder.
+print_clean_copy_worktrees() {
+    local project
+    [ -f "$1/.project" ] || return 0
+    IFS= read -r project < "$1/.project" || return 1
+    print_worktrees "$project"
+}
+
+# Whether the copy has no writer or worktree that uses its commit.
+can_remove_clean_copy() {
+    local commit=${1##*/} newline='
+'
+    [ ! -e "$1.lock" ] || return 1
+    case "$2$newline" in *"${newline}HEAD $commit$newline"*) return 1 ;; esac
+}
+
+# Removes the copy and its metadata when no writer has started since the checks.
+delete_clean_cache_copy() {
+    [ ! -e "$1.lock" ] || return 0
+    rm -rf -- "$1" "$1.index" "$1.ready"
 }
 
 # Puts a clone of the clean copy in the place of the new one, which holds only its link to the project. Git reads every file

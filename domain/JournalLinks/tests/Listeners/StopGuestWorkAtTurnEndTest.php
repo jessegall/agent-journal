@@ -10,7 +10,6 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\InboxSubject;
 use Domain\JournalLinks\Listeners\StopGuestWorkAtTurnEnd;
 use Domain\JournalLinks\Tests\Support\SeedsGuestChats;
-use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;

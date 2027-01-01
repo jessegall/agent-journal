@@ -41,7 +41,9 @@ final class WakeEndedWaits implements BusMessage, ShouldQueue
             return;
         }
 
-        /** @var array<string, list<WaitingState>> $states */
+        /**
+         * @var array<string, list<WaitingState>> $states
+         */
         $states = $frames->statesLikeEach($waiting, WaitingState::class);
         $processIds = [];
 

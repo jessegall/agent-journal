@@ -2086,12 +2086,20 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     #[Scope]
     protected function newestOfActors(Builder $query, array $actorIds): void
     {
-        $query->whereIn('id', static fn (Query\Builder $newest): Query\Builder => $newest->from('driver_runs')
-            ->selectRaw('distinct on (actor_id) id')
-            ->whereIn('actor_id', $actorIds)
-            ->orderBy('actor_id')
-            ->orderByDesc('created_at')
-            ->orderByDesc('id'));
+        $arguments = [json_encode($actorIds, JSON_THROW_ON_ERROR)];
+
+        $actors = $query->getQuery()->newQuery()
+            ->selectRaw('distinct value::bpchar as id')
+            ->fromRaw('json_array_elements_text(?::json)', $arguments);
+
+        $latest = self::query()->whereColumn('actor_id', 'actors.id')->newestFirst()->limit(1)->select('id');
+
+        $runs = $query->getQuery()->newQuery()
+            ->fromSub($actors, 'actors')
+            ->joinLateral($latest->toBase(), 'latest_runs')
+            ->select('latest_runs.id');
+
+        $query->whereIn('id', $runs);
     }
 
     /**

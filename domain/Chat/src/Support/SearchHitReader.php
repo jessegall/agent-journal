@@ -110,7 +110,7 @@ final readonly class SearchHitReader
             'writer' => $match->from->get(),
             'at' => $match->at->get(),
             'line' => $line,
-            'href' => route('chats.show', $address, absolute: false),
+            'href' => route('chats.messages.show', $address, absolute: false),
         ]);
     }
 

@@ -51,7 +51,7 @@ final readonly class ContainerTagScan extends CodeValidator
 
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Expr\MethodCall::class],
+            [MethodCall::class],
             self::isTagCall(...),
         ) as $call) {
             $results[] = self::resultOf($call);

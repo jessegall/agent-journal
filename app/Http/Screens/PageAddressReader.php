@@ -9,11 +9,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Screens\Dto\PageAddress;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which page an address of the journal opens.

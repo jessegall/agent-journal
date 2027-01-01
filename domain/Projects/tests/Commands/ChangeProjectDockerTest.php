@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Options\Some;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Data\ChangeProjectDockerData;
 use Domain\Projects\Enums\DockerAction;
@@ -48,8 +49,7 @@ final class ChangeProjectDockerTest extends EngineTestCase
 
         $this->assertFalse(Project::query()->findOrFail($checkout->project_id)->is_docker_allowed);
         $this->assertTrue($docker->inspectNamed($daemonName)->isEmpty());
-        $refusals = array_filter($docker->execs, static fn (array $exec): bool =>
-            $exec['start']->environment->valueOf('JOURNAL_DOCKER_REFUSAL')->isSameAs(new \App\Engine\Options\Some('off'))
+        $refusals = array_filter($docker->execs, static fn (array $exec): bool => $exec['start']->environment->valueOf('JOURNAL_DOCKER_REFUSAL')->isSameAs(new Some('off'))
         );
         $this->assertNotEmpty($refusals);
         $this->assertSame(1, $this->dockerStores()->count());

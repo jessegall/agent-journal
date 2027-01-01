@@ -8,11 +8,11 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Texts\Exceptions\TextDiskInvalid;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the pictures and files of written texts, each text in a folder of its own. The address of a file is the same in

@@ -21,6 +21,7 @@ trait ProjectStorageLocksApi
     /**
      * The storage lock with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageLock
      */
     public function getStorageLock(string $id): StorageLock
@@ -42,6 +43,7 @@ trait ProjectStorageLocksApi
     /**
      * Whether the record has the storage lock with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasStorageLock(string $id): bool

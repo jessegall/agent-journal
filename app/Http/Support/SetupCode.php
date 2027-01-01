@@ -7,10 +7,10 @@ namespace App\Http\Support;
 use App\Engine\Attributes\ConfigOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Cookie\Factory;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Cookie;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The code in the address the installer prints on a server, which the browser that makes the first account keeps in a

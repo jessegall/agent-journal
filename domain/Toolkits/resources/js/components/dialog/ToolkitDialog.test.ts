@@ -4,7 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bringDialogContent, closeOpenedDialog, mountOpenedDialog } from "@shared/testing/openedDialog";
 import type { ToolEditorData, ToolkitEditorData, ToolkitEditorReviewData } from "@generated/types/toolkits";
 
-type ReloadOptions = { only: string[]; data: Record<string, unknown>; onSuccess?: () => void };
+type ReloadOptions = {
+    only: string[];
+    data: Record<string, unknown>;
+    onSuccess?: () => void;
+    onFinish?: () => void;
+};
 
 type PostOptions = { onSuccess?: (page: { flash: Record<string, unknown> }) => void };
 
@@ -16,6 +21,7 @@ vi.mock("@inertiajs/vue3", () => ({
         reload: (options: ReloadOptions) => {
             reload(options);
             options.onSuccess?.();
+            options.onFinish?.();
         },
         replaceProp: () => undefined,
     },

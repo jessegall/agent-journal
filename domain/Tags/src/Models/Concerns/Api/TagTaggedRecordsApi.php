@@ -18,6 +18,7 @@ trait TagTaggedRecordsApi
     /**
      * The tagged record with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return TaggedRecord
      */
     public function getTaggedRecord(string $id): TaggedRecord
@@ -39,6 +40,7 @@ trait TagTaggedRecordsApi
     /**
      * Whether the record has the tagged record with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasTaggedRecord(string $id): bool

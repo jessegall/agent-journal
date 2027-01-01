@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\EndFirstStart;
 
-use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Terminals\Data\TerminalStartFailureData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;

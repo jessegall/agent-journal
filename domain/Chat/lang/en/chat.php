@@ -119,6 +119,7 @@ return [
     'chat_actions.close_right_tabs' => 'Close to the right',
     'chat_actions.close_tab' => 'Close',
     'chat_actions.delete_line' => 'Deletes all its messages. This can’t be undone.',
+    'chat_actions.delete_stops_agent' => 'Stops the agent.|Stops the agents.',
     'chat_actions.delete_question' => 'Delete “:name”?',
     'chat_actions.deleted' => 'Chat deleted',
     'chat_actions.pin_tab' => 'Pin tab',

@@ -141,7 +141,7 @@ final class SharedTextTest extends EngineTestCase
         $html = $text->htmlOf("Ask @Ben Smith and @carol.\n\n```\n@media print {} @Ben Smith\n```\n\nUse `@media`.");
 
         $this->assertStringContainsString('Ask [person] and [person].', $html);
-        $this->assertStringContainsString("@media print {} [person]", $html);
+        $this->assertStringContainsString('@media print {} [person]', $html);
         $this->assertStringContainsString('<code>@media</code>', $html);
         $this->assertStringNotContainsString('Smith', $html);
     }

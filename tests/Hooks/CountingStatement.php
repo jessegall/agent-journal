@@ -24,7 +24,7 @@ final class CountingStatement extends PDOStatement
      * @param  array<array-key, mixed>|null  $params
      */
     #[Override]
-    public function execute(?array $params = null): bool
+    public function execute(array|null $params = null): bool
     {
         $done = parent::execute($params);
 

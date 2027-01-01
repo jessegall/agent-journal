@@ -114,7 +114,12 @@ function headsGroup(position: number): boolean {
                 class="min-w-0 flex-1 text-small max-sm:text-[16px]"
                 data-trigger-search
             />
-            <IconButton icon="close" size="sm" :label="translate('core.frontend.triggers.close')" @click="emit('close')" />
+            <IconButton
+                icon="close"
+                size="sm"
+                :label="translate('core.frontend.triggers.close')"
+                @click="emit('close')"
+            />
         </div>
         <div class="max-h-168 overflow-y-auto border-t border-border px-1 pb-1.25">
             <template v-for="(offer, position) in offers" :key="`${offer.form.key}-${offer.label}`">

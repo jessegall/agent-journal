@@ -85,7 +85,9 @@ describe("ExtensionLook", () => {
         expect(page.text()).toContain("MIT");
         expect(page.text()).not.toContain("Weigh in grams");
 
-        const text = page.findAll("[data-extension-details] button").find((button) => button.text() === "Cooking units");
+        const text = page
+            .findAll("[data-extension-details] button")
+            .find((button) => button.text() === "Cooking units");
 
         await text?.trigger("click");
 
@@ -102,7 +104,10 @@ describe("ExtensionLook", () => {
             caption: name,
         });
         const pictures = [picture("Cookbook"), picture("Week")];
-        const page = mount(ExtensionLook, { props: { ...props, look: { ...look, pictures } }, attachTo: document.body });
+        const page = mount(ExtensionLook, {
+            props: { ...props, look: { ...look, pictures } },
+            attachTo: document.body,
+        });
 
         expect(page.findAll("[data-extension-pictures] img")).toHaveLength(2);
         expect(document.querySelector("[data-extension-viewer]")).toBeNull();

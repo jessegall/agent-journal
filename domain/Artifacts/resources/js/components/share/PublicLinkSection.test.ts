@@ -246,7 +246,9 @@ describe("The public link of an artifact in Share", () => {
     });
 
     it("turns comments of visitors on from the open link", async () => {
-        const section = mounted({ sharing: sharing({ link: { version: 3, canBeShown: false, takesComments: false } }) });
+        const section = mounted({
+            sharing: sharing({ link: { version: 3, canBeShown: false, takesComments: false } }),
+        });
 
         await section.find("[data-link-comments]").trigger("click");
 

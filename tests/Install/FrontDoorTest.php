@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
-use Illuminate\Support\Facades\File;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;

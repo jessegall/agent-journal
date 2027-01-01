@@ -60,7 +60,9 @@ function use(): void {
             <span class="min-w-0 truncate text-field text-text-3">{{ translate("core.frontend.example.line") }}</span>
             <span class="flex-1" />
             <template v-if="example.useDialog">
-                <PrimaryButton data-example-use @click="use">{{ translate("core.frontend.example.use") }}</PrimaryButton>
+                <PrimaryButton data-example-use @click="use">
+                    {{ translate("core.frontend.example.use") }}
+                </PrimaryButton>
             </template>
             <SecondaryButton :href="example.closeHref" data-example-close>
                 <span class="max-sm:hidden">{{ translate("core.frontend.example.close") }}</span>

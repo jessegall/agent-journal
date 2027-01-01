@@ -20,10 +20,10 @@ use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Http\Resolvers\AutomationDraftReader;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\AutomationTriggers;
 use Domain\Automation\Support\DraftAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
-use Domain\Automation\Support\AutomationTriggers;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

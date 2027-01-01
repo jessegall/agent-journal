@@ -9,9 +9,9 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\ProviderFiles;
 use App\Engine\Machine\Contracts\MachineFileSource;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The files the journal command runs on a machine: the terminal launcher with the drivers' hook relay and readers.

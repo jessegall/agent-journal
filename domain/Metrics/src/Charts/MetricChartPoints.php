@@ -20,7 +20,7 @@ final readonly class MetricChartPoints
      *
      * @param  list<MetricChartLine>  $lines
      * @param  Collection<string, Metric>  $metrics  by their id, one for each line
-     * @return Collection<string, Collection<int, MetricPoint>>  by the line
+     * @return Collection<string, Collection<int, MetricPoint>> by the line
      */
     public function of(array $lines, Collection $metrics): Collection
     {
@@ -43,7 +43,9 @@ final readonly class MetricChartPoints
             return $this->of($halves[0], $metrics)->union($this->of($halves[1], $metrics));
         }
 
-        /** @var Collection<string, Collection<int, MetricPoint>> $byLine */
+        /**
+         * @var Collection<string, Collection<int, MetricPoint>> $byLine
+         */
         $byLine = $points->toBase()->groupBy(static fn (MetricPoint $point): string => $lines[(int) $point->getAttribute('line')]->line)
             ->map(static fn (Collection $group): Collection => $group->sortByDesc(
                 static fn (MetricPoint $point): string => $point->at->format('Y-m-d H:i:s.v').$point->id,

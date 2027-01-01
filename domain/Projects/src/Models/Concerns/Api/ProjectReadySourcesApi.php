@@ -19,6 +19,7 @@ trait ProjectReadySourcesApi
     /**
      * The ready source with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectStorage
      */
     public function getReadySource(string $id): ProjectStorage
@@ -40,6 +41,7 @@ trait ProjectReadySourcesApi
     /**
      * Whether the record has the ready source with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasReadySource(string $id): bool

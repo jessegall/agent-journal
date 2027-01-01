@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace Tests\Support\ExtensionChanges;
 
 use Illuminate\Filesystem\Filesystem;
-use PhpParser\Node\Identifier;
-use PhpParser\Node\Name;
 use PhpParser\Node;
-use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
-use PhpParser\NodeVisitorAbstract;
 use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\NodeVisitorAbstract;
 use PhpParser\ParserFactory;
 
 /**
@@ -93,13 +93,19 @@ final class ChangedDoorNotes
 
         $visitor = new class extends NodeVisitorAbstract
         {
-            /** @var list<array<string, string>> */
+            /**
+             * @var list<array<string, string>>
+             */
             private array $properties = [];
 
-            /** @var list<array<string, string>> */
+            /**
+             * @var list<array<string, string>>
+             */
             private array $parameters = [];
 
-            /** @var list<array{method: string, type: string, line: int}> */
+            /**
+             * @var list<array{method: string, type: string, line: int}>
+             */
             public array $calls = [];
 
             public function enterNode(Node $node): null

@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -28,6 +29,7 @@ use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Contracts\RequiredGoals;
 use Domain\Core\Agents\Dto\RequiredGoalItem;
 use Domain\Core\Agents\Enums\RequiredAction;
+use Domain\Core\Agents\Events\RequiredGoalsChanged;
 use Domain\Core\Agents\Messages\MessageRoom;
 use Domain\Core\Agents\Messages\RequiredGoalWriter;
 use Domain\Core\Agents\Messages\ShownWordsReader;
@@ -41,8 +43,6 @@ use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
-use App\Engine\Drivers\JournalTool;
-use Domain\Core\Agents\Events\RequiredGoalsChanged;
 use Generator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -53,11 +53,11 @@ use Override;
  * a turn about the subject it started them in, at most 25 a hook, marking each read as it is quoted.
  */
 #[State(Actor::class, 'agents.work_reports', uniqueBy: new Some(['subject']))]
-final class WorkReportsState extends ActorState implements ToolTextSource, RequiredGoal
+final class WorkReportsState extends ActorState implements RequiredGoal, ToolTextSource
 {
-    use RefusesStopForRequiredGoal;
     use ForgetsLeftInboxes;
     use ForgetsReadMessages;
+    use RefusesStopForRequiredGoal;
 
     /**
      * How many messages one hook brings at most.

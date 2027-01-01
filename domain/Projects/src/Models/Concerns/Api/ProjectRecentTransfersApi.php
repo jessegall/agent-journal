@@ -19,6 +19,7 @@ trait ProjectRecentTransfersApi
     /**
      * The recent transfer with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectTransfer
      */
     public function getRecentTransfer(string $id): ProjectTransfer
@@ -40,6 +41,7 @@ trait ProjectRecentTransfersApi
     /**
      * Whether the record has the recent transfer with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRecentTransfer(string $id): bool

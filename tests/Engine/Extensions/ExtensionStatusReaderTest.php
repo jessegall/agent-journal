@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Extensions;
 
-use App\Engine\Extensions\Enums\ExtensionStatus;
 use App\Engine\Extensions\Dto\ExtensionStanding;
+use App\Engine\Extensions\Enums\ExtensionStatus;
 use App\Engine\Extensions\ExtensionStatusReader;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Updates\Contracts\UpdateFolder;

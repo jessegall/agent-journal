@@ -10,6 +10,7 @@ use App\Http\Controllers\RenderPageController;
 use App\Models\User;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Instructions\Shipping\ShippedInstructionWriter;
+use Domain\Profiles\Shipping\ShippedProfileWriter;
 use Domain\Skills\Shipping\ShippedSkillWriter;
 use Generator;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -49,6 +50,8 @@ trait MakesWholeJournal
         'inbox_members' => 58,
         'messages' => 3000,
         'projects' => 0,
+        // A waiting request already holds every repository for its account, chat and audience.
+        'repository_requests' => 0,
     ];
 
     /**
@@ -122,12 +125,20 @@ trait MakesWholeJournal
         ]);
 
         $this->noteScript(json_decode($this->recordIds['input:ApproveScriptCommand'], true)['target']);
+        $this->notePublicShares();
+
+        $github = $this->waitingAccount($this->viewer());
+        $this->recordIds['github/{code}'] = $this->codeOf($github->id);
+
+        $this->prepareServiceChange();
+        $this->notePlayTickets();
 
         event(new MigrationsEnded('up'));
 
         // Without them the first save of a setting that renews them would write them all.
         $this->app->make(ShippedSkillWriter::class)->write();
         $this->app->make(ShippedInstructionWriter::class)->write();
+        $this->app->make(ShippedProfileWriter::class)->write();
     }
 
     /**

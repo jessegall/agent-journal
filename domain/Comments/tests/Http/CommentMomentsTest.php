@@ -204,7 +204,7 @@ final class CommentMomentsTest extends EngineTestCase
         $this->assertInstanceOf(CommentMomentData::class, $moment);
 
         $this->assertSame(
-            route('chats.show', [
+            route('chats.messages.show', [
                 'inbox' => $chat->id,
                 'message' => $message->id,
             ]),

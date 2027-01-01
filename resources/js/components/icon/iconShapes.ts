@@ -2,9 +2,12 @@ import type { IconStatus } from "@/generated/types/core";
 
 /** The icons drawn by hand, each in a box of 16 px with lines of 1.4 px. */
 export const SHAPES = {
-    "journal-filled": '<path d="M4 1.2h.5v13.6H4a1.9 1.9 0 0 1-1.9-1.9V3.1A1.9 1.9 0 0 1 4 1.2ZM5.9 1.2h6.4a1.6 1.6 0 0 1 1.6 1.6v10.4a1.6 1.6 0 0 1-1.6 1.6H5.9ZM8 4.2v2.2h3.9V4.2Z" fill-rule="evenodd" fill="currentColor" stroke="none"/>',
-    "pencil-filled": '<path d="M10.9 1.9a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L12.9 6.3 9.7 3.1ZM8.7 4.1l3.2 3.2-6.7 6.7-3.9.7.7-3.9Z" fill="currentColor" stroke="none"/>',
-    "plug-filled": '<path d="M4.5 1.2h2v3.3h-2zM9.5 1.2h2v3.3h-2zM2.8 5.5h10.4v2.2a5.2 5.2 0 0 1-4.2 5.1v2.2H7v-2.2a5.2 5.2 0 0 1-4.2-5.1Z" fill="currentColor" stroke="none"/>',
+    "journal-filled":
+        '<path d="M4 1.2h.5v13.6H4a1.9 1.9 0 0 1-1.9-1.9V3.1A1.9 1.9 0 0 1 4 1.2ZM5.9 1.2h6.4a1.6 1.6 0 0 1 1.6 1.6v10.4a1.6 1.6 0 0 1-1.6 1.6H5.9ZM8 4.2v2.2h3.9V4.2Z" fill-rule="evenodd" fill="currentColor" stroke="none"/>',
+    "pencil-filled":
+        '<path d="M10.9 1.9a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L12.9 6.3 9.7 3.1ZM8.7 4.1l3.2 3.2-6.7 6.7-3.9.7.7-3.9Z" fill="currentColor" stroke="none"/>',
+    "plug-filled":
+        '<path d="M4.5 1.2h2v3.3h-2zM9.5 1.2h2v3.3h-2zM2.8 5.5h10.4v2.2a5.2 5.2 0 0 1-4.2 5.1v2.2H7v-2.2a5.2 5.2 0 0 1-4.2-5.1Z" fill="currentColor" stroke="none"/>',
     command:
         '<path d="M6 6h4v4H6zM6 6V4.5A1.5 1.5 0 1 0 4.5 6H6M10 6V4.5A1.5 1.5 0 1 1 11.5 6H10M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10"/>',
     plug: '<path d="M6 2v3M10 2v3M4.5 5h7v2.5a3.5 3.5 0 0 1-7 0zM8 11v3"/>',
@@ -155,8 +158,7 @@ export const SHAPES = {
     records: '<path d="M2.5 2.5h4.5v4.5h-4.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5h-4.5zM9 9h4.5v4.5H9z"/>',
     flask: '<path d="M6.2 2.5h3.6M6.8 2.5v3.6L3.4 12.1a1.2 1.2 0 0 0 1.1 1.8h7a1.2 1.2 0 0 0 1.1-1.8L9.2 6.1V2.5M5 10.5h6"/>',
     hammer: '<path d="M2.5 3h7.5v3.2H2.5zM10 4.2h3.5M6.2 6.2v7.3"/>',
-    server:
-        '<rect x="2.5" y="2.5" width="11" height="4.3" rx="1"/><rect x="2.5" y="9.2" width="11" height="4.3" rx="1"/><path d="M4.8 4.65h.1M4.8 11.35h.1"/>',
+    server: '<rect x="2.5" y="2.5" width="11" height="4.3" rx="1"/><rect x="2.5" y="9.2" width="11" height="4.3" rx="1"/><path d="M4.8 4.65h.1M4.8 11.35h.1"/>',
     eye: '<path d="M1.8 8s2.2-4 6.2-4 6.2 4 6.2 4-2.2 4-6.2 4-6.2-4-6.2-4Z"/><circle cx="8" cy="8" r="1.9"/>',
 } as const;
 

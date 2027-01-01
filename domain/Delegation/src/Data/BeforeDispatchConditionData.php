@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Data;
 
-use App\Engine\Options\Some;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Triggers\Attributes\TriggerInput;
 use App\Engine\Triggers\Contracts\NamesMoment;
 use App\Engine\Triggers\Data\TriggerChipData;

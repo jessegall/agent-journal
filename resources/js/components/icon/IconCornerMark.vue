@@ -33,7 +33,12 @@ const COLOURS: Record<CornerMark, string> = {
 <template>
     <span
         class="grid aspect-square place-items-center rounded-full leading-none font-bold [container-type:size]"
-        :class="[COLOURS[mark], isInline ? 'size-4' : 'absolute -right-[max(18%,4px)] -bottom-[max(18%,4px)] w-1/2 min-w-[9px] ring-2 ring-(--icon-ground,var(--bg))']"
+        :class="[
+            COLOURS[mark],
+            isInline
+                ? 'size-4'
+                : 'absolute -right-[max(18%,4px)] -bottom-[max(18%,4px)] w-1/2 min-w-[9px] ring-2 ring-(--icon-ground,var(--bg))',
+        ]"
         role="img"
         :aria-label="label"
         :title="hideTitle ? undefined : label"

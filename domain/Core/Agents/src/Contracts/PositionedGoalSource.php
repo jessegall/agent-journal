@@ -20,7 +20,7 @@ interface PositionedGoalSource extends GoalItemSource
      * @param  Actor  $viewer
      * @param  list<GoalItem>  $targets
      * @param  list<string>  $covered  records, as text, that a message the agent owes already stands for
-     * @return array<string, GoalStanding>  by the record of the target as text
+     * @return array<string, GoalStanding> by the record of the target as text
      */
     public function standingsOf(Actor $viewer, array $targets, array $covered): array;
 }

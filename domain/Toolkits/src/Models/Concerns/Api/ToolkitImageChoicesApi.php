@@ -19,6 +19,7 @@ trait ToolkitImageChoicesApi
     /**
      * The choice with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ToolkitImageChoice
      */
     public function getChoice(string $id): ToolkitImageChoice
@@ -40,6 +41,7 @@ trait ToolkitImageChoicesApi
     /**
      * Whether the record has the choice with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasChoice(string $id): bool

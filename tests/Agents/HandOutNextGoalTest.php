@@ -20,6 +20,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Contracts\GoalSource;
 use Domain\Core\Agents\Exceptions\RefusedGoalOffer;
 use Domain\Core\Agents\Jobs\HandOutNextGoal;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
@@ -50,6 +51,7 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Journal\AssertableJournal;
 use Tests\Support\MadeUpGoals;
 
 #[TestSubject(HandOutNextGoal::class)]
@@ -59,6 +61,50 @@ final class HandOutNextGoalTest extends EngineTestCase
     use AllowsFolderAgents;
     use CountsDatabaseQueries;
     use SeedsOnlineAgents;
+
+    public function test_an_agent_without_a_chat_is_not_given_an_unassigned_goal(): void
+    {
+        $this->holdHandOuts();
+
+        $this->actor();
+        $agent = $this->agentOnModel('gpt-6.1-terra');
+        $this->dispatch(new RecordActorPresenceCommand($agent->actorId()));
+        $task = $this->taskAt(30, TaskReceivers::ANYONE);
+
+        $this->journal->dispatched([
+            fn () => $this->handOutNextTo($agent),
+        ], function (AssertableJournal $journal) use ($task): void {
+            $this->assertSame(TaskStatus::Open, $this->taskNow($task)->status);
+            $this->assertTrue($this->taskNow($task)->holder_actor_id->isEmpty());
+        });
+    }
+
+    #[TestWith([false, TaskHolding::Anyone])]
+    #[TestWith([true, TaskHolding::Lost])]
+    public function test_deleting_the_last_chat_reopens_the_task(bool $isAssigned, TaskHolding $holding): void
+    {
+        $this->holdHandOuts();
+        $user = $this->actor();
+        $agent = $this->agentOnModel('gpt-6.1-terra');
+        $chat = $this->inboxWith($user, $agent);
+        $this->dispatch(new RecordActorPresenceCommand($agent->actorId()));
+        $holder = $isAssigned ? $agent->actorId() : TaskReceivers::ANYONE;
+        $task = $this->taskAt(30, $holder);
+
+        $this->handOutNextTo($agent);
+
+        $this->assertStarted($task);
+
+        $this->journal->dispatched([
+            new DeleteInboxCommand($chat->id),
+            fn () => $this->handOutNextTo($agent),
+        ], function (AssertableJournal $journal) use ($task, $holding): void {
+            $released = $this->taskNow($task);
+            $this->assertSame(TaskStatus::Open, $released->status);
+            $this->assertSame($holding, $released->holding);
+            $this->assertTrue($released->holder_actor_id->isEmpty());
+        });
+    }
 
     #[TestWith([30, 30, 'own'])]
     #[TestWith([20, 30, 'free'])]

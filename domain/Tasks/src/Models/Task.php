@@ -671,7 +671,23 @@ final class Task extends RootModel implements
     }
 
     /**
-     * Leaves the task without anyone, as who had it is gone; only a user can then give it to somebody.
+     * Reopens a deleted agent's work and returns it to anyone if it was offered to anyone before.
+     */
+    public function releaseFromDeletedAgent(): void
+    {
+        $this->stopWork();
+
+        if ($this->left_to_anyone && $this->status->is(TaskStatus::Open)) {
+            $this->handTo(new None());
+
+            return;
+        }
+
+        $this->loseHolder();
+    }
+
+    /**
+     * Leaves the task without a holder until a user gives it to somebody.
      */
     public function loseHolder(): void
     {

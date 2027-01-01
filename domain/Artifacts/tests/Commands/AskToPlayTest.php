@@ -11,9 +11,10 @@ use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Jobs\MakePlayingFile;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
 use Domain\Artifacts\Models\Artifact;
-use Domain\Artifacts\Models\ArtifactPlaying;
 use Domain\Artifacts\Models\ArtifactFile;
+use Domain\Artifacts\Models\ArtifactPlaying;
 use Domain\Artifacts\Models\ArtifactPlayTicket;
+use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Tests\Support\PlaysArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
@@ -125,6 +126,6 @@ final class AskToPlayTest extends EngineTestCase
         $this->app->call([new SweepArtifactFiles(), 'handle']);
 
         $this->assertDatabaseHas('artifact_files', ['version_id' => $other->id, 'digest' => $digest]);
-        $this->assertNotSame('', $this->app->make(\Domain\Artifacts\Support\ArtifactDisk::class)->read($digest));
+        $this->assertNotSame('', $this->app->make(ArtifactDisk::class)->read($digest));
     }
 }

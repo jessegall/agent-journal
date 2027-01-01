@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Tests\Everything\Calls;
 
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use Domain\Terminals\Http\Controllers\ShowClientFilesController;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\URL;
 use Inertia\DeferProp;
 use Inertia\OptionalProp;
@@ -33,6 +37,15 @@ trait OpensEveryPage
         $this->withExceptionHandling();
 
         $endpoint = Endpoint::named($name);
+
+        if ($name === 'GET terminal/files-program/{system}') {
+            $this->sealProgram();
+        }
+
+        if ($name === 'GET setup/local') {
+            $this->post('/setup/local', ['next' => '/setup/local'])->assertRedirect('/setup/local');
+        }
+
         $faults = $this->faultsOf($endpoint);
 
         if (UncallableRegistry::includes($name)) {
@@ -99,9 +112,20 @@ trait OpensEveryPage
 
         $this->callAs(CallerReader::of($route));
 
-        if (CallerReader::isSigned($route) && ! str_contains($address, 'signature=')) {
+        if ($route->getName() === 'terminals.files_program') {
+            $address = URL::temporarySignedRoute($route->getName(), now()->addMinutes(10), $route->parameters(), false);
+        } elseif (CallerReader::isSigned($route) && ! str_contains($address, 'signature=')) {
             $address = URL::signedRoute($route->getName(), $route->parameters(), absolute: false);
         }
+
+        $query = $records->notedFor("GET {$endpoint->address}");
+
+        if ($query !== []) {
+            $address .= '?'.http_build_query($query);
+        }
+
+        [$origin] = $this->requestContext("GET {$endpoint->address}");
+        $address = $origin.$address;
 
         $response = $guard->during(fn () => $this->get($address));
         $faults = $guard->takeFaults();
@@ -117,8 +141,16 @@ trait OpensEveryPage
             return ["answers {$response->baseResponse->getStatusCode()} {$words}"];
         }
 
-        if ($bytes > self::MOST_BYTES) {
-            $faults[] = "answers with {$bytes} bytes, most in ".self::largestOf($response->inertiaProps());
+        if ($bytes > self::bytesAllowedBy($route)) {
+            $values = match (true) {
+                $response->baseResponse instanceof JsonResponse => (array) $response->baseResponse->getData(true),
+                $recorder->types !== [] => $response->inertiaProps(),
+                default => [],
+            };
+            $largest = self::largestOf($values);
+            $faults[] = $largest === ''
+                ? "answers with {$bytes} bytes"
+                : "answers with {$bytes} bytes, most in {$largest}";
         }
 
         $later = array_keys(array_filter(
@@ -148,5 +180,20 @@ trait OpensEveryPage
         }
 
         return array_values(array_unique($faults));
+    }
+
+    /**
+     * The terminal download uses the byte budget enforced by its client.
+     */
+    private static function bytesAllowedBy(Route $route): int
+    {
+        if ($route->getControllerClass() !== ShowClientFilesController::class) {
+            return self::MOST_BYTES;
+        }
+
+        $client = File::get(base_path('domain/Terminals/resources/terminal/lib/journal-updates.sh'));
+        preg_match('/^UPDATE_BYTES_LIMIT=(\d+)$/m', $client, $limit);
+
+        return (int) $limit[1];
     }
 }

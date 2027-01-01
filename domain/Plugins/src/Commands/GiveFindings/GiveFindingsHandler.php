@@ -6,8 +6,8 @@ namespace Domain\Plugins\Commands\GiveFindings;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Dto\FindingTaskDraft;
 use Domain\Plugins\Data\GiveFindingsData;
+use Domain\Plugins\Dto\FindingTaskDraft;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\FindingTask;
 use Domain\Plugins\Models\PluginCheckRun;

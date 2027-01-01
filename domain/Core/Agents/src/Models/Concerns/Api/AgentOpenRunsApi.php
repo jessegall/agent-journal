@@ -18,6 +18,7 @@ trait AgentOpenRunsApi
     /**
      * The open run with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverRun
      */
     public function getOpenRun(string $id): DriverRun
@@ -39,6 +40,7 @@ trait AgentOpenRunsApi
     /**
      * Whether the record has the open run with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasOpenRun(string $id): bool

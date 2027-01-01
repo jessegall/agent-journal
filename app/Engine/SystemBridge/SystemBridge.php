@@ -8,9 +8,9 @@ use App\Engine\Options\Option;
 use App\Engine\SystemBridge\Exceptions\FolderRefused;
 use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Shows the folders of the user's machine that the installer shared with the journal: the folders in one folder, and

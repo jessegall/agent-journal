@@ -17,12 +17,12 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\ApprovalAccess;
+use Domain\Automation\Support\AutomationTriggers;
 use Domain\Automation\Support\HistoryLimit;
 use Domain\Automation\Support\ReachAccess;
 use Domain\Automation\Support\RunWaiterReader;
 use Domain\Automation\Support\RunWorker;
 use Domain\Automation\Support\ServiceRegistry;
-use Domain\Automation\Support\AutomationTriggers;
 use Domain\Automation\Support\WorkAccess;
 use Generator;
 

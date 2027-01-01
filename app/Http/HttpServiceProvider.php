@@ -17,6 +17,7 @@ use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandRunner;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Console\GenerateRoutes;
 use App\Http\Console\UpdateLogReporter;
 use App\Http\Examples\Contracts\PageExample;
 use App\Http\Live\AgentActivityBroadcaster;
@@ -54,6 +55,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
 use Laravel\Octane\FrankenPhp\ServerProcessInspector;
+use Laravel\Wayfinder\GenerateCommand;
 use Override;
 
 /**
@@ -158,6 +160,8 @@ final class HttpServiceProvider extends ServiceProvider
     private function registerConsoleCommands(): void
     {
         if ($this->app->runningInConsole()) {
+            $this->app->bind(GenerateCommand::class, GenerateRoutes::class);
+
             $this->commands([
                 ExtensionBootCheck::class,
                 ExtensionPageOpener::class,

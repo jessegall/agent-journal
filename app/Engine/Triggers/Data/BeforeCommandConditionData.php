@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Triggers\Data;
 
-use App\Engine\Options\Some;
-use Spatie\LaravelData\Attributes\Validation\Regex;
-use App\Engine\Texts\OneLine;
-use App\Engine\Triggers\Enums\TriggerInputType;
-use App\Engine\Triggers\Attributes\TriggerInput;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Texts\OneLine;
+use App\Engine\Triggers\Attributes\TriggerInput;
 use App\Engine\Triggers\Contracts\NamesMoment;
-use Spatie\LaravelData\Attributes\Validation\Max;
+use App\Engine\Triggers\Enums\TriggerInputType;
 use Override;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
  * The command that is held back: a program, its first operands and a flag with its value.

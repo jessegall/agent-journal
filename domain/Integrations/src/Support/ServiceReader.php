@@ -18,9 +18,9 @@ use Domain\Integrations\Exceptions\SpecificationRefused;
 use Domain\Integrations\OpenApi\OpenApiReader;
 use Domain\Integrations\RemoteMcp\RemoteSignIn;
 use Domain\Integrations\RemoteMcp\RemoteToolReader;
+use Illuminate\Container\Attributes\Scoped;
 use Laravel\Mcp\Client\OAuth\AuthServerMetadata;
 use SensitiveParameter;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads what a service offers from what its owner gave: the text or the address of a spec, or the address of an MCP

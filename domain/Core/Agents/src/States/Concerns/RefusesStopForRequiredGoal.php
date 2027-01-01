@@ -9,9 +9,9 @@ use App\Engine\Options\Some;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Contracts\RequiredGoals;
+use Domain\Core\Agents\Enums\RequiredAction;
 use Domain\Core\Agents\Events\RequiredStopRefused;
 use Domain\Core\Agents\Messages\RequiredGoalWriter;
-use Domain\Core\Agents\Enums\RequiredAction;
 use Domain\Core\Agents\States\GivenWorkState;
 use Generator;
 

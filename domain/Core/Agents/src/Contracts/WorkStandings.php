@@ -17,5 +17,4 @@ use Illuminate\Support\Collection;
  * @extends ResultFormat<Collection<string, WorkStanding>>
  */
 #[Bind(Agents\WorkStandings::class)]
-interface WorkStandings extends ResultFormat
-{}
+interface WorkStandings extends ResultFormat {}

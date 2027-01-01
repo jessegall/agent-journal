@@ -10,7 +10,8 @@ use Illuminate\Container\Attributes\Scoped;
  * A confirmed Delete.
  */
 #[Scoped]
-final class DemoDeleteRequest extends DemoLaunchRequest {
+final class DemoDeleteRequest extends DemoLaunchRequest
+{
     /**
      * Only who manages the project may do this.
      */

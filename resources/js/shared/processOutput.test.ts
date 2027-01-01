@@ -70,7 +70,9 @@ describe("useProcessOutput", () => {
         const row = mount(Row, { props: { hasEnded: false, isOpen: true } });
 
         await vi.advanceTimersByTimeAsync(TOGETHER_MILLISECONDS);
-        request.mockResolvedValue({ data: JSON.stringify({ progress: {}, memory: {}, lines: { one: "first\nlast\n" } }) });
+        request.mockResolvedValue({
+            data: JSON.stringify({ progress: {}, memory: {}, lines: { one: "first\nlast\n" } }),
+        });
         await row.setProps({ hasEnded: true });
         await vi.advanceTimersByTimeAsync(FOLLOW_AGAIN_MILLISECONDS * 2);
 

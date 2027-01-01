@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, reactive, shallowRef } from "vue";
 import type { CreationFormData, DialogDraftData, PageActionData } from "@/generated/types/core";
+import { translate } from "@shared/translate";
 
 type DraftOptions = { onSuccess: (page: { props: Record<string, unknown> }) => void };
 
@@ -40,6 +41,7 @@ const { default: PageActionHost } = await import("./PageActionHost.vue");
 const { default: PageActionButton } = await import("@components/button/PageActionButton.vue");
 const { default: FormDialog } = await import("./FormDialog.vue");
 const { useDialog } = await import("@shared/useDialog");
+const { finishDialogRead } = await import("@shared/testing/openedDialog");
 
 drawn.component = FormDialog;
 
@@ -63,7 +65,16 @@ const action = {
     key: null,
 } as unknown as PageActionData;
 
-const field = { placeholder: null, value: "", options: [], chosen: [], hint: null, parentName: null, component: null, enabledWhile: null };
+const field = {
+    placeholder: null,
+    value: "",
+    options: [],
+    chosen: [],
+    hint: null,
+    parentName: null,
+    component: null,
+    enabledWhile: null,
+};
 const me = {
     value: "me",
     label: "Me",
@@ -104,6 +115,7 @@ const waiting = { id: "d1", dialog: form.dialog, status: "waiting", values: {}, 
 async function answer(fields = form.fields): Promise<void> {
     page.props = { dialog: { ...form, fields, openedAs } };
     await flushPromises();
+    finishDialogRead();
 }
 
 async function press(label: string): Promise<void> {
@@ -147,7 +159,7 @@ describe("a form that comes with its dialog", () => {
         sentence.value = "Ada fixes the socket";
         sentence.dispatchEvent(new Event("input"));
         await flushPromises();
-        await press("Draft");
+        await press(translate("core.frontend.dialog.creation.draft"));
 
         expect(draftPosts[0]?.data.dialog).toBe("tasks.create");
 

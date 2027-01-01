@@ -27,8 +27,8 @@ final class ReadFolderAccessTest extends EngineTestCase
 {
     private const string REFUSAL = 'it is a link to another place';
 
-    use SeedsStorage;
     use CountsDatabaseQueries;
+    use SeedsStorage;
 
     public function test_a_given_folder_is_ready_and_a_refused_one_says_why(): void
     {

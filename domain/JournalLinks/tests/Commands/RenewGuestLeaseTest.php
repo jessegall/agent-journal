@@ -20,7 +20,6 @@ final class RenewGuestLeaseTest extends EngineTestCase
 
         $leases = DB::table('journal_guest_lease')->get(['host', 'door']);
 
-        $this->assertSame([['host' => 'two.example', 'door' => 'tunnel']], $leases->map(static fn (object $lease): array
-            => (array) $lease)->all());
+        $this->assertSame([['host' => 'two.example', 'door' => 'tunnel']], $leases->map(static fn (object $lease): array => (array) $lease)->all());
     }
 }

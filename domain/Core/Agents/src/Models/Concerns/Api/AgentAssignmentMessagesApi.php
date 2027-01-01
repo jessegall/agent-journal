@@ -29,6 +29,7 @@ trait AgentAssignmentMessagesApi
     /**
      * Whether the record has the message with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasMessage(string $id): bool

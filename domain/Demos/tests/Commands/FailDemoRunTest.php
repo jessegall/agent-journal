@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Demos\Tests\Commands;
 
-use Domain\Demos\Data\DemoFailureData;
 use Domain\Demos\Commands\FailDemoRun\FailDemoRunCommand;
+use Domain\Demos\Data\DemoFailureData;
 use Domain\Demos\Enums\DemoFailure;
 use Domain\Demos\Enums\DemoState;
 use Domain\Demos\Tests\Support\SeedsDemos;

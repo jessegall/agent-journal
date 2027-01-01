@@ -18,6 +18,7 @@ trait PluginFindingTasksApi
     /**
      * The finding task with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return FindingTask
      */
     public function getFindingTask(string $id): FindingTask
@@ -39,6 +40,7 @@ trait PluginFindingTasksApi
     /**
      * Whether the record has the finding task with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasFindingTask(string $id): bool

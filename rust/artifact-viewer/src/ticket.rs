@@ -47,8 +47,7 @@ impl Tickets {
 
     pub fn consume(&mut self, now: Instant, ticket: &str, origin: &str, door: &str, kind: Kind) -> Option<Binding> {
         let (expires, binding) = self.entries.remove(&digest(ticket.as_bytes()))?;
-        (expires > now && binding.origin == origin && binding.door == door && binding.kind == kind)
-            .then_some(binding)
+        (expires > now && binding.origin == origin && binding.door == door && binding.kind == kind).then_some(binding)
     }
 }
 

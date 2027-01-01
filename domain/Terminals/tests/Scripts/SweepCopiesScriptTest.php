@@ -42,6 +42,78 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->assertCount(3, File::glob("{$place}/*.ready"));
     }
 
+    public function test_the_machine_reports_and_clears_its_old_cache_while_preserving_the_active_commit(): void
+    {
+        $clean = 'domain/Terminals/resources/terminal/lib/clean-copy.sh';
+        $place = "{$this->folder}/.local/share/journal/clean-copies/project";
+        $project = $this->project();
+        $active = $this->git($project, 'rev-parse', 'HEAD');
+        $old = str_repeat('a', 40);
+
+        File::copy(base_path($clean), "{$this->folder}/bundle/lib/clean-copy.sh");
+        File::ensureDirectoryExists($place);
+        File::put("{$place}/.project", "{$project}\n");
+
+        foreach ([$active, $old] as $commit) {
+            File::ensureDirectoryExists("{$place}/{$commit}");
+            File::put("{$place}/{$commit}/files", 'kept on the machine');
+            File::put("{$place}/{$commit}.ready", '');
+            touch("{$place}/{$commit}.ready", time() - 7200);
+        }
+
+        $this->look(['cacheToClear' => ['clean-copies' => 1024]]);
+
+        $this->assertDirectoryExists("{$place}/{$active}");
+        $this->assertDirectoryDoesNotExist("{$place}/{$old}");
+        $this->assertCount(1, preg_grep('/&cleanCopiesKilobytes=[1-9]\d*&cleanCopiesClearableKilobytes=[1-9]\d*/', $this->requests()));
+    }
+
+    public function test_the_machine_clears_the_cache_of_a_project_whose_folder_is_gone(): void
+    {
+        $clean = 'domain/Terminals/resources/terminal/lib/clean-copy.sh';
+        $copy = "{$this->folder}/.local/share/journal/clean-copies/project/".str_repeat('a', 40);
+
+        File::copy(base_path($clean), "{$this->folder}/bundle/lib/clean-copy.sh");
+        File::ensureDirectoryExists($copy);
+        File::put(dirname($copy).'/.project', "{$this->folder}/gone\n");
+        File::put("{$copy}/files", 'kept on the machine');
+        File::put("{$copy}.ready", '');
+        touch("{$copy}.ready", time() - 7200);
+
+        $this->look(['cacheToClear' => ['clean-copies' => 1024]]);
+
+        $this->assertDirectoryDoesNotExist($copy);
+    }
+
+    public function test_the_machine_clears_an_older_client_and_keeps_the_current_and_rollback_versions(): void
+    {
+        $clients = "{$this->folder}/.local/share/journal";
+        $this->environment['XDG_DATA_HOME'] = dirname($clients);
+        $current = str_repeat('c', 40);
+        $rollback = str_repeat('b', 40);
+        $old = str_repeat('a', 40);
+
+        foreach ([$current, $rollback, $old] as $version) {
+            $folder = "{$clients}/{$version}";
+            File::ensureDirectoryExists($folder);
+            File::put("{$folder}/launcher.sh", '#!/bin/sh');
+            touch($folder, time() - 7200);
+        }
+
+        File::put("{$clients}/current", "{$current}\n");
+        File::put("{$clients}/before", "{$rollback}\n");
+
+        $this->look(['cacheToClear' => ['previous-versions' => 1024]]);
+
+        $this->assertMatchesRegularExpression(
+            '/&previousVersionsKilobytes=[1-9]\d*&previousVersionsClearableKilobytes=[1-9]\d*/',
+            implode("\n", $this->requests()),
+        );
+        $this->assertDirectoryExists("{$clients}/{$current}");
+        $this->assertDirectoryExists("{$clients}/{$rollback}");
+        $this->assertDirectoryDoesNotExist("{$clients}/{$old}");
+    }
+
     public function test_the_journal_reads_what_a_copy_holds_that_is_in_no_other_place(): void
     {
         $this->copyOf('ada-1');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Machine\MachineShares;
@@ -21,22 +22,29 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Jobs\HandOutNextGoal;
 use Domain\Core\Agents\Jobs\StartWithNotice;
-use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
+use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\HandOutTasks\HandOutTasksCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\HandOutTasks;
+use Domain\Tasks\Jobs\ReturnUnbegunTask;
+use Domain\Tasks\Jobs\SettleFreeAgent;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\TasksRootState;
+use Domain\Tasks\Support\TaskReceivers;
 use Domain\Tasks\Tests\Support\SeedsOnlineAgents;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -53,7 +61,7 @@ final class HandOutTasksTest extends EngineTestCase
 {
     use AllowsFolderAgents;
     use CountsDatabaseQueries;
-    use RecordsNativeChildren;
+    use SeedsNativeHosts;
     use SeedsOnlineAgents;
 
     public function test_the_command_puts_the_hand_out_of_the_project_on_the_queue(): void
@@ -341,6 +349,69 @@ final class HandOutTasksTest extends EngineTestCase
         $this->assertTrue($this->taskNow($hard->id)->isHeldBy($strong));
     }
 
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_a_free_project_task_reaches_an_idle_container_agent_of_that_project(bool $madeEasier): void
+    {
+        Queue::fake([HandOutTasks::class, ReturnUnbegunTask::class, SettleFreeAgent::class, StartWithNotice::class]);
+        $user = $this->actor();
+        $project = $this->readyProject('/projects/atlas');
+        $other = $this->readyProject('/projects/borealis');
+        $docker = $this->agentsDocker();
+        [$outsider, $otherCopy] = $this->hostWithCopy($other, $docker, FolderMode::SeparateCopy);
+        [$worker, $copy] = $this->hostWithCopy($project, $docker, FolderMode::SeparateCopy);
+
+        foreach ([[$outsider, $otherCopy], [$worker, $copy]] as [$agent, $checkout]) {
+            $inbox = $this->openInbox('Work', [$user, $agent]);
+            $token = DriverRun::hashOf($agent->actorId);
+            $command = new CreateDriverRunCommand(
+                $agent->actorId,
+                $inbox->id,
+                $token,
+                AppServerDriver::class,
+                DriverRunType::Turn,
+                workingFolder: new Some(ProjectFolderSource::FOLDER),
+                folderKey: new Some($checkout->mountKey()),
+            );
+            $run = $this->dispatch($command);
+            $this->dispatch(new EndDriverRunCommand($run->id));
+        }
+
+        $this->dispatch(new MarkActorOfflineCommand($worker->actorId));
+        $this->dispatch(new RecordActorPresenceCommand($outsider->actorId));
+        $complexity = $madeEasier ? 5 : 1;
+        $data = CreateTaskData::new(
+            title: 'Write the docs',
+            holder: TaskReceivers::ANYONE,
+            project: $project->id,
+            complexity: $complexity,
+        );
+        $task = $this->dispatch(new CreateTaskCommand($data));
+
+        if ($madeEasier) {
+            $this->dispatch(new RecordActorPresenceCommand($worker->actorId));
+            $this->runLatestHandOutFor($project->id);
+            $this->assertSame(TaskStatus::Open, $this->taskNow($task->id)->status);
+            $this->dispatch(new MarkActorOfflineCommand($worker->actorId));
+            $easier = UpdateTaskData::new(complexity: 1);
+            $this->dispatch(new UpdateTaskCommand($task->id, $easier));
+        }
+
+        $this->runLatestHandOutFor($project->id);
+        $this->assertSame(TaskStatus::Open, $this->taskNow($task->id)->status);
+
+        $this->dispatch(new RecordActorPresenceCommand($worker->actorId));
+        $this->runLatestHandOutFor($project->id);
+
+        $started = $this->taskNow($task->id);
+        $this->assertTrue($started->isHeldBy($worker));
+        $this->assertSame(TaskStatus::Started, $started->status);
+        Queue::assertPushed(
+            StartWithNotice::class,
+            static fn (StartWithNotice $job): bool => $job->actorId === $worker->actorId,
+        );
+    }
+
     #[TestWith([1, 'gpt-6-luna'])]
     #[TestWith([null, 'gpt-6.1-terra'])]
     #[TestWith([5, 'gpt-6.3-astra'])]
@@ -439,6 +510,20 @@ final class HandOutTasksTest extends EngineTestCase
     private function handOut(Option $projectId = new None()): void
     {
         $this->app->call([new HandOutTasks($projectId), 'handle']);
+    }
+
+    /**
+     * Runs the last queued hand-out for the project.
+     */
+    private function runLatestHandOutFor(string $projectId): void
+    {
+        $job = Queue::pushed(
+            HandOutTasks::class,
+            static fn (HandOutTasks $job): bool => $job->projectId->select($projectId)->isDefined(),
+        )->last();
+
+        $this->assertInstanceOf(HandOutTasks::class, $job);
+        $this->app->call($job->handle(...));
     }
 
     /**

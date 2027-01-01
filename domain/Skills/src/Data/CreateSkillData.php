@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Data;
 
-use Spatie\LaravelData\Attributes\Validation\Regex;
-use App\Engine\Texts\OneLine;
-use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Attributes\RawData;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Domains\Attributes\ChildValue;
+use App\Engine\Texts\OneLine;
 use Laravel\Mcp\Request;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
  * What a new skill is made with.

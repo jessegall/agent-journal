@@ -27,7 +27,9 @@ export function useOpenChatReads(options: {
 
     const chats = computed(() => page.props.openChats ?? {});
     const held = computed(() => page.props.openConversations ?? {});
-    const conversations = computed(() => Object.fromEntries(Object.entries(held.value).filter(([, conversation]) => isWholeConversation(conversation))));
+    const conversations = computed(() =>
+        Object.fromEntries(Object.entries(held.value).filter(([, conversation]) => isWholeConversation(conversation))),
+    );
     const gone = computed(() => options.chatKeys().filter((key) => chats.value[key] === null));
 
     useTabReads([

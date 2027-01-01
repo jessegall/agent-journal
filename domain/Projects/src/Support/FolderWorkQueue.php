@@ -14,8 +14,8 @@ use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Dto\FolderWorkCollection;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Cache\CacheManager;
-use Illuminate\Support\Str;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Support\Str;
 
 /**
  * The commands of agents for the folders on machines of users, kept a day in the cache under the hash of the key the

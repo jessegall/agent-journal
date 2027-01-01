@@ -202,10 +202,20 @@ RUN mkdir -p /out/lib \
     && ldd /usr/local/bin/bash | sed -n 's/.*=> \(\/[^ ]*\).*/\1/p' \
         | while read -r library; do cp -L "$library" /out/lib/; done
 
+FROM rust:1.99.1-bookworm AS rust-formatter
+RUN rustup component add rustfmt \
+    && binary=$(rustup which rustfmt) \
+    && libraries="${binary%/bin/rustfmt}/lib" \
+    && mkdir -p /out/bin /out/lib \
+    && cp "$binary" /out/bin/ \
+    && cp "$libraries"/librustc_driver-*.so "$libraries"/libLLVM*.so* /out/lib/
+
 # Local development on the Mac: the runtime with Node and the npm packages, for the Vite dev server and the frontend
 # commands run in the app container. The source is mounted over /app; the code copied last keeps the image whole.
 FROM runtime AS development
 
+COPY --from=rust-formatter /out /opt/rustfmt
+ENV PATH="/opt/rustfmt/bin:${PATH}"
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \

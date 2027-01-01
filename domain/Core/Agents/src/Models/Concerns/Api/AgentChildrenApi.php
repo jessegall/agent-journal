@@ -18,6 +18,7 @@ trait AgentChildrenApi
     /**
      * The child with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return Agent
      */
     public function getChild(string $id): Agent
@@ -39,6 +40,7 @@ trait AgentChildrenApi
     /**
      * Whether the record has the child with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasChild(string $id): bool

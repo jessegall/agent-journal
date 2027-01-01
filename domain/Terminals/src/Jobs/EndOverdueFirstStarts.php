@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Jobs;
 
-use Throwable;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
@@ -12,6 +11,7 @@ use App\Engine\Options\Some;
 use Domain\Terminals\Commands\EndFirstStart\EndFirstStartCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Throwable;
 
 /**
  * Ends each wait for a first start that no program took within a day.

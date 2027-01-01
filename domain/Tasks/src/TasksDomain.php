@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
-use Domain\Tasks\Support\TaskWords;
-use Domain\Tasks\Triggers\TaskMade;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -46,7 +44,6 @@ use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tags\TagsDomain;
-use Domain\Tasks\Triggers\LinkedTaskCompleted;
 use Domain\Tasks\Automation\MakeTask;
 use Domain\Tasks\Automation\OpenTaskOnCheck;
 use Domain\Tasks\Automation\PackageExample;
@@ -79,8 +76,8 @@ use Domain\Tasks\Commands\SettleStartedTasks\SettleStartedTasksCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Http\ChatTaskSource;
 use Domain\Tasks\Examples\TasksExample;
+use Domain\Tasks\Http\ChatTaskSource;
 use Domain\Tasks\Http\Extensions\ChatMessageAddress;
 use Domain\Tasks\Http\Extensions\MessageTaskOffer;
 use Domain\Tasks\Http\Extensions\NewTaskSpotlight;
@@ -146,6 +143,7 @@ use Domain\Tasks\Support\ProjectTasks;
 use Domain\Tasks\Support\TaskBriefSource;
 use Domain\Tasks\Support\TaskEndedSource;
 use Domain\Tasks\Support\TaskGoals;
+use Domain\Tasks\Support\TaskWords;
 use Domain\Tasks\Support\TaskWorkers;
 use Domain\Tasks\Support\Waits\AgentWaitSource;
 use Domain\Tasks\Support\Waits\ApprovedTaskChecks;
@@ -153,8 +151,10 @@ use Domain\Tasks\Support\Waits\MessageWaitSource;
 use Domain\Tasks\Support\Waits\ProcessWaitSource;
 use Domain\Tasks\Support\Waits\TaskChecks;
 use Domain\Tasks\Support\Waits\TaskEndWaitSource;
-use Domain\Tasks\Triggers\TaskGiven;
+use Domain\Tasks\Triggers\LinkedTaskCompleted;
 use Domain\Tasks\Triggers\TaskCompleted;
+use Domain\Tasks\Triggers\TaskGiven;
+use Domain\Tasks\Triggers\TaskMade;
 use Override;
 
 /**
@@ -318,7 +318,7 @@ final readonly class TasksDomain implements Domain
             AutomationUpdated::class => [FollowTaskCheck::class],
             AutomationCheckFinished::class => [FollowTaskCheck::class],
             AutomationDeleted::class => [FollowTaskCheck::class],
-            AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class, OpenTasksWaitingForAgent::class],
+            AgentDeleted::class => [OpenTasksWaitingForAgent::class],
             AgentDismissed::class => [ReleaseTasksOfDeletedHolder::class],
             DriverRunEnded::class => [
                 ReturnTasksOfEndedAgent::class,

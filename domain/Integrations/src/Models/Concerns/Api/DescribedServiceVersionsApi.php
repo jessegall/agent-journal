@@ -20,6 +20,7 @@ trait DescribedServiceVersionsApi
     /**
      * The version with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return IntegrationVersion
      */
     public function getVersion(string $id): IntegrationVersion
@@ -41,6 +42,7 @@ trait DescribedServiceVersionsApi
     /**
      * Whether the record has the version with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasVersion(string $id): bool

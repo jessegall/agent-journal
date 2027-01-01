@@ -26,7 +26,8 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
 
 const { useTabChanges } = await import("./useTabChanges");
 
-const tab = (key: string, count = 0) => ({ key, count, isWaiting: false, displayStatus: "idle", agent: null }) as ChatTabData;
+const tab = (key: string, count = 0) =>
+    ({ key, count, isWaiting: false, displayStatus: "idle", agent: null }) as ChatTabData;
 
 describe("useTabChanges", () => {
     const state = reactive({ layout: { currentKey: "open", tabs: [] } as unknown as ChatLayoutData });

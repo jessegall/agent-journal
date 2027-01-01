@@ -19,6 +19,7 @@ trait MessageReadersApi
     /**
      * The reader with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return MessageReader
      */
     public function getReader(string $id): MessageReader
@@ -40,6 +41,7 @@ trait MessageReadersApi
     /**
      * Whether the record has the reader with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasReader(string $id): bool

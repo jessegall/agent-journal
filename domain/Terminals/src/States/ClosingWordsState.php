@@ -13,11 +13,15 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\RunDeliveries;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Concerns\HasNoToolRules;
+use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
@@ -38,14 +42,11 @@ use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Domain\Core\Inboxes\Contracts\TurnMessagesReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\RepeatedWords;
-use App\Engine\States\Attributes\ForActor;
-use App\Engine\States\Concerns\HasNoToolRules;
-use App\Engine\States\Contracts\ToolRuleSource;
-use Domain\Core\Inboxes\Events\MessageCreated;
 use Generator;
 use Illuminate\Support\Str;
 
@@ -527,7 +528,7 @@ final class ClosingWordsState extends ActorState implements ToolRuleSource
      *
      * @param  string  $words
      * @param  string  $subject
-     * @param  Option<\App\Engine\Sessions\Dto\RunOrigin>  $origin
+     * @param  Option<RunOrigin>  $origin
      * @return bool
      */
     private function onlyCloses(string $words, string $subject, Option $origin = new None()): bool
@@ -553,8 +554,7 @@ final class ClosingWordsState extends ActorState implements ToolRuleSource
         bool $hasJustAnswered,
         bool $isReportOnly,
         Option $closingWords = new None(),
-    ): array
-    {
+    ): array {
         if (! $this->outsiders->isIn($inboxId)) {
             // What an agent says on its way to a report is of its own work, not a second answer to who gave it.
             if ($closingWords->isEmpty() && $this->hasHandedInWork($inboxId)) {

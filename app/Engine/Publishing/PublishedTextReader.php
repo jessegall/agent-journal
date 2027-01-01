@@ -9,8 +9,8 @@ use App\Engine\Instructions\InstructionFileSource;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Dto\PublicationRequest;
-use Override;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Reads the journal's text an agent is given: from the version it has in use, or as it would be composed now when it

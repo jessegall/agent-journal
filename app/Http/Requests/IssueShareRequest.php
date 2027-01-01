@@ -33,7 +33,7 @@ final class IssueShareRequest extends RecordShareRequest
             'copyId' => ['required', 'ulid'],
             'manifestHash' => ['required', 'string', self::DIGEST],
             'secretDigest' => ['required', 'string', self::DIGEST],
-            'secret' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{43}$/D', $this->matchesDigest(...)],
+            'secret' => ['bail', 'required', 'string', 'regex:/^[A-Za-z0-9_-]{43}$/D', $this->matchesDigest(...)],
             'lifetime' => ['required', 'integer', Rule::enum(ShareLifetime::class)],
             'generation' => ['required', 'integer', 'min:0'],
             'operationId' => ['required', 'uuid'],
@@ -63,7 +63,9 @@ final class IssueShareRequest extends RecordShareRequest
      */
     private function matchesDigest(string $attribute, #[SensitiveParameter] string $secret, Closure $fail): void
     {
-        if (! hash_equals($this->string('secretDigest')->toString(), hash('sha256', $secret))) {
+        $digest = $this->input('secretDigest');
+
+        if (is_string($digest) && ! hash_equals($digest, hash('sha256', $secret))) {
             $fail(__('core.share.refused.changed'));
         }
     }

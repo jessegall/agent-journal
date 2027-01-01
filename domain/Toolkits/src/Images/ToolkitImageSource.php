@@ -100,6 +100,7 @@ final readonly class ToolkitImageSource implements AgentImageSource
      *
      * @param  ToolkitImage  $image
      * @param  Option<DriverImageData>  $pin
+     *
      * @throws ToolkitRefused
      * @throws ImageAwaitsApproval
      */

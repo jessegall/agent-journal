@@ -6,8 +6,8 @@ namespace App\Http\Responses;
 
 use App\Engine\SignIns\Dto\MachineLogin;
 use App\Engine\SignIns\MachineLoginWriter;
-use Illuminate\Http\Response;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\Response;
 
 /**
  * Answers the terminal of someone who takes a sign-in over from their machine.

@@ -11,12 +11,12 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Override;
 use SensitiveParameter;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The app's side of the credentials container: each operation is one post on the container's Unix socket, and the

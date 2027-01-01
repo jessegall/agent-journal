@@ -41,7 +41,7 @@ final readonly class ReplayVerdict
      */
     public function __construct(
         private array $report,
-        private ?HeldCounts $base,
+        private HeldCounts|null $base,
         private array $earlier = [],
         private array $failures = [],
     ) {}
@@ -49,6 +49,27 @@ final readonly class ReplayVerdict
     public function passed(): bool
     {
         return $this->judged()['failures'] === [];
+    }
+
+    /**
+     * Gives the failures of an isolated before-and-after hook replay.
+     *
+     * @param  array<string, mixed>  $report
+     * @return list<string>
+     */
+    public static function hookFailures(array $report): array
+    {
+        $failures = $report['failures'];
+
+        if ($report['baseline'] !== $report['replay']) {
+            $failures[] = 'requests, skips or launches changed by hook kind';
+        }
+
+        if (($report['facts'] ?? []) !== ($report['replayedFacts'] ?? [])) {
+            $failures[] = 'facts or edits changed';
+        }
+
+        return $failures;
     }
 
     /**

@@ -20,6 +20,7 @@ trait MessageReactionsApi
     /**
      * The reaction with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return MessageReaction
      */
     public function getReaction(string $id): MessageReaction
@@ -41,6 +42,7 @@ trait MessageReactionsApi
     /**
      * Whether the record has the reaction with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasReaction(string $id): bool

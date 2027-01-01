@@ -12,9 +12,22 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
 use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
+use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Shell\Models\Process;
 use App\Mcp\JournalServer;
 use App\Models\User;
 use Closure;
+use Domain\Artifacts\Commands\AskToPlay\AskToPlayCommand;
+use Domain\Artifacts\Commands\SendVisitorComment\SendVisitorCommentCommand;
+use Domain\Artifacts\Commands\TakePlayTicket\TakePlayTicketCommand;
+use Domain\Artifacts\Enums\PlayTicketType;
+use Domain\Artifacts\Jobs\MakeArtifactRelease;
+use Domain\Artifacts\Jobs\MakePlayingFile;
+use Domain\Artifacts\Jobs\MakeStillScreens;
+use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactRelease;
+use Domain\Artifacts\Models\ArtifactVisitorComment;
+use Domain\Artifacts\Tests\Support\PlaysArtifacts;
 use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Chat\Data\StartedChatData;
 use Domain\Chat\Dto\ChatStartRequest;
@@ -70,6 +83,9 @@ use Domain\Plugins\Tests\Support\SeedsPluginPages;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Projects\Tests\Support\SeedsTransfers;
+use Domain\Questions\Tests\Support\SeedsShownQuestions;
+use Domain\Screenshots\Commands\RequestBrowser\RequestBrowserCommand;
+use Domain\Screenshots\Models\BrowserInstall;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
@@ -80,6 +96,10 @@ use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Models\Task;
 use Domain\Terminals\Dto\TerminalScreen;
 use Domain\Terminals\Models\TerminalMenu;
+use Domain\Toolkits\Tests\Support\ProposesImageTools;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Tests\PageSwitches\PageEvent;
 use Tests\Support\Attributes\WritesRecords;
 
 /**
@@ -87,10 +107,13 @@ use Tests\Support\Attributes\WritesRecords;
  */
 trait MakesRarerRecords
 {
+    use PlaysArtifacts;
+    use ProposesImageTools;
     use SeedsAssignments;
     use SeedsJournalLinks;
     use SeedsPluginPages;
     use SeedsServices;
+    use SeedsShownQuestions;
     use SeedsTransfers;
 
     /**
@@ -129,7 +152,143 @@ trait MakesRarerRecords
             'a test run of a script' => $this->runScriptTests(...),
             'a project chosen for tasks' => $this->chooseProjects(...),
             'a chat at a terminal' => fn () => $this->terminalChat(),
+            'a run and a process that count for another chat' => $this->addSubjects(...),
+            'a visitor whose comment was sent' => $this->sendVisitorWords(...),
+            'an open comment on code' => $this->noteOpenCodeComment(...),
+            'a question that shows a file' => $this->noteShownFile(...),
+            'a browser installation and an image proposal' => $this->noteInstallActions(...),
         ];
+    }
+
+    /**
+     * Keeps a browser installation request and an image proposal that await a decision.
+     */
+    private function noteInstallActions(): void
+    {
+        $agent = $this->chatAgent();
+        $inbox = $this->recordIds['chats/{inbox}'];
+        $this->asActor($agent, fn () => $this->dispatch(new RequestBrowserCommand($inbox)));
+
+        $this->noteInput('InstallBrowserCommand', ['target' => BrowserInstall::query()->sole()->id]);
+
+        $image = $this->createImage('Proposed image');
+        $proposal = $this->propose($agent, $image);
+        $this->noteInput('ApproveImageProposalCommand', ['target' => $proposal->id]);
+        $this->noteInput('DeclineImageProposalCommand', ['target' => $proposal->id]);
+    }
+
+    /**
+     * Adds the subject of another chat to both the run and its process.
+     */
+    private function addSubjects(): void
+    {
+        $agent = $this->chatAgent();
+        $inbox = $this->recordIds['chats/{inbox}'];
+        $id = $this->backgroundProcessOf($agent, $inbox, 'List files', 'ls');
+        $process = Process::query()->findOrFail($id);
+        $subject = 'inbox:'.$this->openInbox('Another chat', [$this->viewer(), $agent])->id;
+
+        $this->dispatch(new AddRunSubjectCommand($process->run_id->get(), $subject));
+        $this->seedAsCommand(static fn () => $process->addSubject($subject));
+    }
+
+    /**
+     * Sends an outside visitor's words to the agent that made the design.
+     */
+    private function sendVisitorWords(): void
+    {
+        $viewer = new Some($this->viewer());
+        [$user, $artifact] = $this->playableDesign(user: $viewer);
+        $event = new PageEvent('', 'artifacts/{artifact}', ['artifacts/{artifact}' => $artifact]);
+        iterator_to_array($this->visitorCommentEvents($event), false);
+        $comment = ArtifactVisitorComment::query()->forArtifact($artifact)->sole();
+
+        $this->dispatch(new SendVisitorCommentCommand($artifact, $comment->id));
+        $this->noteInput('RemoveVisitorCommentCommand', ['target' => $artifact, 'comment' => $comment->id]);
+
+        iterator_to_array($this->visitorCommentEvents($event), false);
+        $pending = ArtifactVisitorComment::query()->forArtifact($artifact)->whereKeyNot($comment->id)->sole();
+        $this->noteInput('SendVisitorCommentCommand', ['target' => $artifact, 'comment' => $pending->id]);
+
+        $this->recordIds['artifacts/{artifact}/play#{artifact}'] = $artifact;
+        $this->recordIds['artifacts/{artifact}/play/follow#{artifact}'] = $artifact;
+
+        $this->fakeStillContainer();
+        $this->askToPlay($user, $artifact);
+
+        foreach (Queue::pushed(MakePlayingFile::class) as $job) {
+            $this->app->call([$job, 'handle']);
+        }
+
+        $this->noteReleasePreview($artifact);
+    }
+
+    /**
+     * Keeps a playable copy awaiting review by the person who prepared it.
+     */
+    private function noteReleasePreview(string $artifact): void
+    {
+        Storage::fake('artifact-releases');
+        $this->prepareCopy($artifact);
+
+        $release = ArtifactRelease::query()->forArtifact($artifact)->pending()->sole();
+        $version = Artifact::query()->findOrFail($artifact)->versionNumbered(1)->get();
+        $screens = new MakeStillScreens($version->actor_id);
+        $copy = new MakeArtifactRelease($release->id);
+        $this->app->call([$screens, 'handle']);
+        $this->app->call([$copy, 'handle']);
+
+        $address = 'artifacts/{artifact}/releases/preview';
+        $this->recordIds["{$address}#{artifact}"] = $artifact;
+        $this->noteInput("POST {$address}", [
+            'releaseId' => $release->id,
+            'previewDigest' => str_repeat('b', 64),
+        ]);
+    }
+
+    /**
+     * Keeps an unresolved code comment for the resolve action.
+     */
+    private function noteOpenCodeComment(): void
+    {
+        $project = $this->recordIds['projects/{project}'];
+        $chat = $this->recordIds['chats/{inbox}'];
+        $comment = $this->commentOn($project, $chat, self::CODE_FILE, 1, 'Check this line.');
+        $this->noteInput('ResolveCodeCommentCommand', ['target' => $comment->id]);
+    }
+
+    /**
+     * Keeps the address of the picture shown in a question.
+     */
+    private function noteShownFile(): void
+    {
+        $picture = $this->pictureIn($this->recordIds['chats/{inbox}']);
+        $question = $this->shownQuestion($picture);
+        $address = 'questions/{question}/shown/{version}/{position}';
+        $this->recordIds["{$address}#{question}"] = $question->id;
+        $this->recordIds["{$address}#{version}"] = '1';
+        $this->recordIds["{$address}#{position}"] = '0';
+    }
+
+    /**
+     * Makes fresh Play form inputs for the completed snapshot.
+     */
+    private function notePlayTickets(): void
+    {
+        $artifact = $this->recordIds['artifacts/{artifact}/play#{artifact}'];
+        $ask = new AskToPlayCommand($artifact, 1, self::JOURNAL, self::DOOR);
+        $page = $this->dispatch($ask)->ticket->get();
+        $take = new TakePlayTicketCommand($page, PlayTicketType::Page, self::JOURNAL, self::DOOR);
+        $frame = $this->dispatch($take)->get()->frameTicket->get();
+
+        $second = $this->dispatch($ask)->ticket->get();
+
+        $this->recordIds['play/probe/{probe}'] = 'walled';
+        $this->noteInput('GET play/probe/{probe}', ['of' => hash('sha256', $frame)]);
+        $this->noteInput('POST play/screen', ['ticket' => $frame]);
+        $this->noteInput('POST play', ['ticket' => $second]);
+        $this->noteInput('POST artifacts/{artifact}/play', ['version' => 1]);
+        $this->noteInput('POST artifacts/{artifact}/play/follow', ['target' => $artifact]);
     }
 
     /**
@@ -314,6 +473,13 @@ trait MakesRarerRecords
         $point = $metric->points()->firstOrFail();
 
         $this->dispatch(new CorrectMetricPointCommand($metric->id, new PointCorrection($point->id, $point->version, '1')));
+
+        $this->noteInput('CorrectMetricValueCommand', [
+            'target' => $metric->id,
+            'point' => $point->id,
+            'version' => $point->refresh()->version,
+            'value' => '42',
+        ]);
     }
 
     /**

@@ -18,6 +18,7 @@ trait DescribedServiceProposalsApi
     /**
      * The proposal with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return IntegrationProposal
      */
     public function getProposal(string $id): IntegrationProposal
@@ -39,6 +40,7 @@ trait DescribedServiceProposalsApi
     /**
      * Whether the record has the proposal with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasProposal(string $id): bool

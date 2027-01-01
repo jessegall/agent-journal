@@ -18,6 +18,7 @@ trait ProjectWorkingCheckoutsApi
     /**
      * The working checkout with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ProjectCheckout
      */
     public function getWorkingCheckout(string $id): ProjectCheckout
@@ -39,6 +40,7 @@ trait ProjectWorkingCheckoutsApi
     /**
      * Whether the record has the working checkout with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasWorkingCheckout(string $id): bool

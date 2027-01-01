@@ -18,6 +18,7 @@ trait ProjectStorageRunningFillsApi
     /**
      * The running fill with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return StorageOperation
      */
     public function getRunningFill(string $id): StorageOperation
@@ -39,6 +40,7 @@ trait ProjectStorageRunningFillsApi
     /**
      * Whether the record has the running fill with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasRunningFill(string $id): bool

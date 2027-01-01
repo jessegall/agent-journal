@@ -18,6 +18,7 @@ trait MessageAwaitedReadersApi
     /**
      * The awaited reader with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return AwaitedReader
      */
     public function getAwaitedReader(string $id): AwaitedReader
@@ -39,6 +40,7 @@ trait MessageAwaitedReadersApi
     /**
      * Whether the record has the awaited reader with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasAwaitedReader(string $id): bool

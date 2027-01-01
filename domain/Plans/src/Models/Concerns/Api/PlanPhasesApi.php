@@ -19,6 +19,7 @@ trait PlanPhasesApi
     /**
      * The phase with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return Phase
      */
     public function getPhase(string $id): Phase
@@ -40,6 +41,7 @@ trait PlanPhasesApi
     /**
      * Whether the record has the phase with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasPhase(string $id): bool

@@ -6,7 +6,6 @@ namespace Domain\Tasks\Http\Dialogs;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
-use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;

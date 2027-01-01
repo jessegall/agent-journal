@@ -44,11 +44,6 @@ const copyLabel = computed(() =>
         <CaptionBar :caption="heading" edge="top">
             <SecondaryButton size="small" data-code-copy @click="copy(text)">{{ copyLabel }}</SecondaryButton>
         </CaptionBar>
-        <CodeLines
-            is-whole
-            :label="fileName ?? heading"
-            :code="text"
-            :file-name="fileName"
-        />
+        <CodeLines is-whole :label="fileName ?? heading" :code="text" :file-name="fileName" />
     </div>
 </template>

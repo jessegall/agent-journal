@@ -118,6 +118,7 @@ final class ImageShowPage extends ImagesPageLayout
 
         return $this->proposals->approvableOn($this->request->record(), $pages);
     }
+
     /**
      * What the page shows of the image.
      */

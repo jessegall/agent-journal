@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Dialogs;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Chat\ChatDomain;
 use App\Http\Data\DialogReferenceData;
+use Domain\Chat\ChatDomain;
 use Domain\Projects\Http\Dialogs\AddProjectDialog;
-use Domain\Projects\Http\Dialogs\TerminalProjectDialog;
 use Domain\Projects\Http\Dialogs\CodeProjectDialog;
+use Domain\Projects\Http\Dialogs\TerminalProjectDialog;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;

@@ -100,7 +100,11 @@ describe("RecordCard", () => {
             { left: 0, top: 0 },
             null,
         );
-        shown.value = { ...card, status: "ended" as const, badge: { label: "Done", tone: "busy" as const, href: null } };
+        shown.value = {
+            ...card,
+            status: "ended" as const,
+            badge: { label: "Done", tone: "busy" as const, href: null },
+        };
         await nextTick();
 
         expect(host!.opened.value).toBeNull();

@@ -31,7 +31,7 @@ final class ChatOfTaskMessageTest extends EngineTestCase
             CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.', messages: [$message->id]),
         ));
 
-        $address = route('chats.show', [
+        $address = route('chats.messages.show', [
             'inbox' => $chat->id,
             'message' => $message->id,
         ]);

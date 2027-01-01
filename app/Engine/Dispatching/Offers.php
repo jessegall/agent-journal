@@ -50,13 +50,13 @@ final readonly class Offers
              where o.installation = d.installation and o.generation = ? and d.installation = ? and d.key = ?
                and d.offer_generation = o.generation and d.revision = ? and d.outstanding = ?
             SQL, [
-                EngineOwnership::timeOf(CarbonImmutable::now()),
-                $work->generation,
-                $this->installation->value(),
-                $work->key,
-                $work->revision,
-                $work->offer,
-            ]);
+            EngineOwnership::timeOf(CarbonImmutable::now()),
+            $work->generation,
+            $this->installation->value(),
+            $work->key,
+            $work->revision,
+            $work->offer,
+        ]);
 
         return $taken === 1;
     }

@@ -11,8 +11,19 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {}, url: "/" }),
 }));
 
-const header = { title: "Set up Box Labels", stage: 2, stageCount: 3, skip: { label: "Skip", href: "/skip", dialog: null } };
-const frame = { pathLabel: "Extensions", pathHref: "/list", here: "Set up", stepWord: "Step 2 of 3", laterLabel: "Later" };
+const header = {
+    title: "Set up Box Labels",
+    stage: 2,
+    stageCount: 3,
+    skip: { label: "Skip", href: "/skip", dialog: null },
+};
+const frame = {
+    pathLabel: "Extensions",
+    pathHref: "/list",
+    here: "Set up",
+    stepWord: "Step 2 of 3",
+    laterLabel: "Later",
+};
 const layout = {
     title: "Your first box",
     line: "A box holds things.",

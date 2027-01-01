@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Demos\Tests\Commands;
 
-use Domain\Demos\Data\DemoRunData;
 use Domain\Demos\Commands\ReadyDemoRun\ReadyDemoRunCommand;
 use Domain\Demos\Commands\StopDemo\StopDemoCommand;
+use Domain\Demos\Data\DemoRunData;
 use Domain\Demos\Enums\DemoState;
 use Domain\Demos\Tests\Support\SeedsDemos;
 use Tests\Support\Attributes\TestSubject;

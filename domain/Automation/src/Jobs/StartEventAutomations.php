@@ -69,8 +69,7 @@ final readonly class StartEventAutomations implements RecoverableJob, ShouldQueu
         string $key,
         AutomationTriggers $triggers,
         CommandBus $bus,
-    ): void
-    {
+    ): void {
         $waiting = Automation::query()->waitingForEvent($route->place, $key)
             ->where('created_at', '<=', $route->happenedAt);
 

@@ -19,6 +19,7 @@ trait BookChaptersApi
     /**
      * The chapter with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return BookChapter
      */
     public function getChapter(string $id): BookChapter
@@ -40,6 +41,7 @@ trait BookChaptersApi
     /**
      * Whether the record has the chapter with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasChapter(string $id): bool

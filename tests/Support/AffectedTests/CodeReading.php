@@ -6,7 +6,6 @@ namespace Tests\Support\AffectedTests;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-
 use Tests\Support\ScanCache\CountedRedisConnection;
 use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\ScanCache;

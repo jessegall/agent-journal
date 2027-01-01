@@ -31,11 +31,11 @@ use App\Engine\Sessions\Resources\DriverImageResource;
 use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The built images agents run on, reused by their logical key: an image already published and still holding its bytes

@@ -4,7 +4,13 @@ import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { hosted } from "@shared/testing/pageActionHost";
-import type { CreationFormData, ListLandingData, ListPageItemData, PageActionData, WayData } from "@/generated/types/core";
+import type {
+    CreationFormData,
+    ListLandingData,
+    ListPageItemData,
+    PageActionData,
+    WayData,
+} from "@/generated/types/core";
 import { listPageLayout } from "@shared/testing/listPage";
 import { listRow, pageAction } from "@shared/testing/made";
 import { rememberAsked } from "@shared/askedActions";

@@ -6,6 +6,7 @@ namespace Acme\TestLibrary\Loans\Support;
 
 use Acme\TestLibrary\Loans\Commands\GrantLoan\GrantLoanCommand;
 use Acme\TestLibrary\Loans\Commands\PullBackLoan\PullBackLoanCommand;
+use Acme\TestLibrary\Loans\Commands\ReleaseLoansOf\ReleaseLoansOfCommand;
 use Acme\TestLibrary\Loans\Commands\ReleaseLoanStart\ReleaseLoanStartCommand;
 use Acme\TestLibrary\Loans\Commands\SettleLoan\SettleLoanCommand;
 use Acme\TestLibrary\Loans\Dto\LoanGoal;
@@ -21,6 +22,7 @@ use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\DeletedAgentExtension;
 use Domain\Core\Agents\Contracts\GoalSource;
 use Domain\Core\Agents\Contracts\NobodyCanTakeSource;
 use Domain\Core\Agents\Contracts\PositionedGoalSource;
@@ -37,6 +39,7 @@ use Override;
  * Loans as the goals of agents: the ones an agent has to see returned, and the one it can be given.
  */
 final readonly class LoanGoalSource implements
+    DeletedAgentExtension,
     GoalSource,
     NobodyCanTakeSource,
     PositionedGoalSource,
@@ -54,6 +57,15 @@ final readonly class LoanGoalSource implements
         private CommandBus $commands,
         private AgentsApi $agents,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function commandsFor(string $actorId, array $childActorIds, Option $parentActorId = new None()): array
+    {
+        return [new ReleaseLoansOfCommand($actorId)];
+    }
 
     /**
      * {@inheritDoc}

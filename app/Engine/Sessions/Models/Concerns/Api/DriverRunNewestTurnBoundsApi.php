@@ -18,6 +18,7 @@ trait DriverRunNewestTurnBoundsApi
     /**
      * The newest turn bound with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return DriverRunHookCall
      */
     public function getNewestTurnBound(string $id): DriverRunHookCall
@@ -39,6 +40,7 @@ trait DriverRunNewestTurnBoundsApi
     /**
      * Whether the record has the newest turn bound with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasNewestTurnBound(string $id): bool

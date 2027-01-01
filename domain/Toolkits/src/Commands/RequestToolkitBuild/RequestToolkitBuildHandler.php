@@ -91,6 +91,7 @@ final readonly class RequestToolkitBuildHandler extends CommandHandler
         $request = new BuildRequest($manifest, $manifest->digest, $target, $targetDigest);
 
         $build = ToolkitBuild::create($request);
+
         if ($isImageBuild) {
             $build->takeImageWaits();
         }

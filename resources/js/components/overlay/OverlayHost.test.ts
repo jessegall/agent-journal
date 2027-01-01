@@ -54,8 +54,7 @@ describe("The frame over a page", () => {
     beforeEach(() => {
         history.replaceState({ page: "the chat" }, "");
         vi.spyOn(history, "back").mockImplementation(arriveBelow);
-        document.body.innerHTML =
-            `<div id="app"><div data-chat></div><textarea></textarea><a href="${ARTIFACT}">Design</a></div>`;
+        document.body.innerHTML = `<div id="app"><div data-chat></div><textarea></textarea><a href="${ARTIFACT}">Design</a></div>`;
         draft().value = "half a sentence";
         chat().scrollTop = 420;
         host = mount(OverlayHost, { attachTo: document.body.appendChild(document.createElement("div")) });

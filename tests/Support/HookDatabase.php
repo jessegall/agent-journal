@@ -123,7 +123,9 @@ final class HookDatabase
         return hash('sha256', implode("\n", ['journal-test-migrations-v3', ...$entries]));
     }
 
-    /** Whether the last completed migration used these files. */
+    /**
+     * Whether the last completed migration used these files.
+     */
     public static function hasMigrationDigest(Connection $connection, string $digest): bool
     {
         $stored = $connection->scalar(
@@ -133,7 +135,9 @@ final class HookDatabase
         return $stored === $digest;
     }
 
-    /** Records the schema fingerprint after a migration completes successfully. */
+    /**
+     * Records the schema fingerprint after a migration completes successfully.
+     */
     public static function stampMigrationDigest(Connection $connection, string $digest): void
     {
         $database = str_replace('"', '""', $connection->getDatabaseName());
@@ -142,7 +146,9 @@ final class HookDatabase
         $connection->statement("comment on database \"{$database}\" is {$stamp}");
     }
 
-    /** Invalidates the fingerprint before a change that can leave the database incomplete. */
+    /**
+     * Invalidates the fingerprint before a change that can leave the database incomplete.
+     */
     public static function invalidateMigrationDigest(Connection $connection): void
     {
         $database = str_replace('"', '""', $connection->getDatabaseName());

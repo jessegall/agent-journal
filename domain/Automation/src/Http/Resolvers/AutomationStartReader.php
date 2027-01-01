@@ -16,8 +16,8 @@ use Domain\Automation\Data\ExampleTabData;
 use Domain\Automation\Dto\AutomationExample;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\ExampleRegistry;
 use Domain\Automation\Support\AutomationTriggers;
+use Domain\Automation\Support\ExampleRegistry;
 
 /**
  * Reads what a new automation can start from.

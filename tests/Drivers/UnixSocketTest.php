@@ -20,7 +20,7 @@ final class UnixSocketTest extends EngineTestCase
         $socketPath = storage_path('framework/testing/missing-driver-'.uniqid().'.sock');
 
         try {
-            (new UnixSocket($socketPath))->stream();
+            new UnixSocket($socketPath)->stream();
             $this->fail('A missing socket should be refused.');
         } catch (DriverUnreachable $exception) {
             $this->assertSame(DriverUnreachable::at($socketPath)->getMessage(), $exception->getMessage());

@@ -10,8 +10,8 @@ use App\Engine\Updates\Dto\DockerResize;
 use App\Engine\Updates\Dto\PendingRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Filesystem\Filesystem;
 
 /**
  * What the journal and the script that divides the memory of the machine, scripts/lib/docker-memory.sh, tell each other

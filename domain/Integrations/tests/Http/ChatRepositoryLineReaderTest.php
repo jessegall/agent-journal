@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Data\AddChatRepositoryData;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Http\Support\ChatRepositoryLineReader;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
@@ -49,7 +49,8 @@ final class ChatRepositoryLineReaderTest extends EngineTestCase
         $this->assertSame($one, $ten);
     }
 
-    public function test_the_lender_of_a_line_is_looked_up_once(): void    {
+    public function test_the_lender_of_a_line_is_looked_up_once(): void
+    {
         $this->connectProject('acme/shop');
 
         $chatId = $this->chatOf($this->bob);

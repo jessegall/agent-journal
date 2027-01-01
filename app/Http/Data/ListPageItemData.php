@@ -19,7 +19,6 @@ use BackedEnum;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
-use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -77,7 +76,6 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly Option $openAction = new None(),
         public readonly bool|Optional $isNaming = new Optional(),
         public readonly Option $facts = new None(),
-        #[LiteralTypeScriptType('string | null')]
         public readonly Option $lineSince = new None(),
     ) {}
 

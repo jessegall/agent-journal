@@ -152,7 +152,11 @@ function press(event: KeyboardEvent): void {
                 @click="change({ regexp: !query.regexp })"
             />
         </div>
-        <span class="min-w-15 flex-none text-center text-[11px] whitespace-nowrap tabular-nums" aria-live="polite" data-find-count>
+        <span
+            class="min-w-15 flex-none text-center text-[11px] whitespace-nowrap tabular-nums"
+            aria-live="polite"
+            data-find-count
+        >
             {{ count }}
         </span>
         <IconButton
@@ -169,6 +173,10 @@ function press(event: KeyboardEvent): void {
             :disabled="matches.length === 0"
             @click="findNext(open.view)"
         />
-        <CloseButton size="xs" :label="translate('core.frontend.code.find.close')" @click="closeSearchPanel(open.view)" />
+        <CloseButton
+            size="xs"
+            :label="translate('core.frontend.code.find.close')"
+            @click="closeSearchPanel(open.view)"
+        />
     </div>
 </template>

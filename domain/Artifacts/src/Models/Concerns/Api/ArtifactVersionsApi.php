@@ -19,6 +19,7 @@ trait ArtifactVersionsApi
     /**
      * The version with this id; refused when the record does not have it.
      *
+     * @param  string  $id
      * @return ArtifactVersion
      */
     public function getVersion(string $id): ArtifactVersion
@@ -40,6 +41,7 @@ trait ArtifactVersionsApi
     /**
      * Whether the record has the version with this id.
      *
+     * @param  string  $id
      * @return bool
      */
     public function hasVersion(string $id): bool

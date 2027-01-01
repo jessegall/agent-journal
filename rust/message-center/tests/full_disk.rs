@@ -14,7 +14,9 @@ use support::{Frame, Outcome, Receiver, Service, answer};
 struct Filler(PathBuf);
 
 impl Drop for Filler {
-    fn drop(&mut self) { let _ = std::fs::remove_file(&self.0); }
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
 }
 
 impl Filler {
@@ -26,11 +28,15 @@ impl Filler {
         for size in [zeros.len(), 4096, 1] {
             while let Some(chunk) = zeros.get(..size) {
                 if let Err(error) = file.write_all(chunk) {
-                    if error.kind() != io::ErrorKind::StorageFull { return Err(error.into()); }
+                    if error.kind() != io::ErrorKind::StorageFull {
+                        return Err(error.into());
+                    }
                     break;
                 }
                 written += size;
-                if written > 128 * 1024 * 1024 { return Err("/dev is too large to fill".into()); }
+                if written > 128 * 1024 * 1024 {
+                    return Err("/dev is too large to fill".into());
+                }
             }
         }
         Ok(filler)
@@ -90,9 +96,13 @@ fn an_answer_goes_on_in_memory_until_the_disk_has_room_again() -> Outcome {
 
     // A receipt for what only stands in memory is accepted on the full disk.
     let confirmed = receiver.position;
-    let confirmed = if receiver.bytes.ends_with(b"\n") { confirmed } else {
+    let confirmed = if receiver.bytes.ends_with(b"\n") {
+        confirmed
+    } else {
         loop {
-            if receiver.frame()? == Frame::Bytes(true) { break receiver.position; }
+            if receiver.frame()? == Frame::Bytes(true) {
+                break receiver.position;
+            }
         }
     };
     service.receipt("a", confirmed)?;

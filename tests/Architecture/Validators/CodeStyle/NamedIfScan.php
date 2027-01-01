@@ -65,7 +65,7 @@ final readonly class NamedIfScan extends CodeValidator
     {
         foreach (NodeIndex::findOfTypes(
             $file->statements,
-            [Node\Stmt\If_::class, Node\Stmt\ElseIf_::class],
+            [Stmt\If_::class, Stmt\ElseIf_::class],
             self::isConditional(...),
         ) as $statement) {
             if (($statement instanceof Stmt\If_ || $statement instanceof Stmt\ElseIf_)

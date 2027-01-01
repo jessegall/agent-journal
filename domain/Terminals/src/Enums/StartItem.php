@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Enums;
 
-use App\Engine\Options\Some;
-use App\Engine\Options\Option;
-use App\Engine\Options\None;
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * What a new chat starts with and is chosen from a list.

@@ -79,11 +79,7 @@ function save(): void {
     <li class="rounded-xl border border-border-2 bg-raised" data-trigger-editor @keydown.esc="emit('cancel')">
         <div class="flex items-center gap-2.25 px-2.75 py-1">
             <Icon :name="form.icon" class="flex-none text-text-3" />
-            <BaseButton
-                class="flex min-h-6 items-center gap-1 text-small"
-                data-trigger-switch
-                @click="emit('change')"
-            >
+            <BaseButton class="flex min-h-6 items-center gap-1 text-small" data-trigger-switch @click="emit('change')">
                 {{ form.label }}
                 <Icon name="caret" :size="12" class="text-text-3" />
             </BaseButton>

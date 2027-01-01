@@ -78,7 +78,10 @@ function followedValue<Value>(
 /**
  * What a running process printed whose output is open: what the page came with, and what the server sends behind it.
  */
-export function useProcessLines(processId: () => string | null, given: () => string | null): ComputedRef<string | null> {
+export function useProcessLines(
+    processId: () => string | null,
+    given: () => string | null,
+): ComputedRef<string | null> {
     useFollowed(processId, places);
     useFollowed(processId, openPlaces);
 

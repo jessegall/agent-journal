@@ -11,7 +11,9 @@ use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
-/** Covers the per-service memory report for an installed update or recorded trial. */
+/**
+ * Covers the per-service memory report for an installed update or recorded trial.
+ */
 #[TestSubject('scripts/lib/service-memory.jq')]
 final class ServiceMemoryReportTest extends EngineTestCase
 {
