@@ -59,6 +59,9 @@
                 },
                 "answeredByType": {
                     "type": "string"
+                },
+                "version": {
+                    "type": "integer"
                 }
             },
             "required": [
@@ -71,7 +74,8 @@
                 "takesSeveral",
                 "answerer",
                 "answeredAt",
-                "answeredByType"
+                "answeredByType",
+                "version"
             ]
         },
         "questions_create": {
@@ -109,6 +113,9 @@
                         "anyone",
                         "user"
                     ]
+                },
+                "version": {
+                    "type": "integer"
                 }
             },
             "required": [
@@ -116,7 +123,8 @@
                 "actorId",
                 "number",
                 "status",
-                "answerer"
+                "answerer",
+                "version"
             ]
         },
         "questions_delete": {
@@ -214,6 +222,9 @@
                         "anyone",
                         "user"
                     ]
+                },
+                "version": {
+                    "type": "integer"
                 }
             },
             "required": [
@@ -222,7 +233,8 @@
                 "number",
                 "status",
                 "takesSeveral",
-                "answerer"
+                "answerer",
+                "version"
             ]
         }
     }

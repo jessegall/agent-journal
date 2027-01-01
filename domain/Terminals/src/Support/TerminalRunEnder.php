@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
+use App\Engine\Drivers\Accounts\Contracts\AccountContract;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Contracts\DriverRunContract;
@@ -13,6 +18,7 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Enums\DriverRunType;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Terminals\Commands\RecordStartFailure\RecordStartFailureCommand;
@@ -37,6 +43,7 @@ final readonly class TerminalRunEnder
         private LostProcesses $lost,
         private TurnUsageReporter $usage,
         private StoppedAlongNoter $stoppedAlong,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -45,13 +52,28 @@ final readonly class TerminalRunEnder
      * @param  string  $token
      * @param  string  $failure
      * @param  list<string>  $stoppedProcessIds
-     * @param  string  $usageReport
+     * @param  Option<string>  $usageReport
+     * @param  Option<string>  $refusedAccountId  the account whose sign-in the provider refused
      * @return bool
      */
-    public function end(string $token, string $failure, array $stoppedProcessIds = [], string $usageReport = ''): bool
-    {
+    public function end(
+        string $token,
+        string $failure,
+        array $stoppedProcessIds = [],
+        Option $usageReport = new None(),
+        Option $refusedAccountId = new None(),
+    ): bool {
         foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
-            $this->usage->report($run, $usageReport);
+            foreach ($usageReport as $report) {
+                $this->usage->report($run, $report);
+            }
+
+            // Recorded while the run is open, so its agent is moved to another account before it ends.
+            foreach ($refusedAccountId as $accountId) {
+                foreach ($this->recordRefusedSignIn($run, $accountId) as $refusal) {
+                    $failure = $refusal;
+                }
+            }
 
             $this->endRun($run, $failure);
 
@@ -72,6 +94,31 @@ final readonly class TerminalRunEnder
         }
 
         return false;
+    }
+
+    /**
+     * Records that the provider refused the sign-in of the account of the run's agent, and gives the words for it; none
+     * for another account than its own.
+     *
+     * @param  DriverRunContract  $run
+     * @param  string  $accountId
+     * @return Option<string>
+     */
+    private function recordRefusedSignIn(DriverRunContract $run, string $accountId): Option
+    {
+        $isOfAgent = $this->agents->findFirst(AgentFilters::forActors($run->actorId))
+            ->filter(static fn (AgentContract $agent): bool => $agent->accountId === $accountId)
+            ->isDefined();
+
+        if (! $isOfAgent) {
+            return new None();
+        }
+
+        return $this->accounts->findById($accountId)->map(function (AccountContract $account): string {
+            $this->commands->dispatch(new RecordRefusedSignInCommand($account->id));
+
+            return AccountRefused::signInRefused($account->provider->label(), $account->label)->getMessage();
+        });
     }
 
     /**

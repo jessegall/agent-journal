@@ -7,6 +7,7 @@ namespace Domain\Terminals\Support;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\WebAccessReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -15,6 +16,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Terminals\Commands\HoldBackTerminalStart\HoldBackTerminalStartCommand;
 use Domain\Terminals\Commands\RefuseTerminalStart\RefuseTerminalStartCommand;
 use Domain\Terminals\Data\TerminalAgentStartData;
 use Domain\Terminals\Dto\AtPreviousHost;
@@ -43,19 +45,29 @@ final readonly class WaitingStarts
         private DriverRunStore $runs,
         private WebAccessReader $webAccess,
         private CommandBus $commands,
+        private StartLevelLog $levels,
     ) {}
 
     /**
      * The chats of the owner in the project that may start on the machine now, each by the run whose session it goes
-     * on with.
+     * on with. A chat the program's Journal CLI is too old for is left out and held back.
      *
      * @param  string  $ownerId
      * @param  string  $machineMark
      * @param  string  $projectId
+     * @param  int  $startLevel  the start level of the program's Journal CLI
+     * @param  Option<string>  $folder  the linked folder of the program that asks
      * @return list<array{chat: string, previousRun: string, version: int}>
      */
-    public function of(string $ownerId, string $machineMark, string $projectId): array
-    {
+    public function of(
+        string $ownerId,
+        string $machineMark,
+        string $projectId,
+        int $startLevel,
+        Option $folder = new None(),
+    ): array {
+        $this->levels->note($machineMark, $startLevel);
+
         if (! $this->wanted->waitOn($machineMark)) {
             return [];
         }
@@ -64,17 +76,22 @@ final readonly class WaitingStarts
             return [];
         }
 
-        return TerminalChat::query()
+        [$startable, $heldBack] = TerminalChat::query()
             ->wantingStartOn($machineMark)
             ->forOwner($ownerId)
             ->forProject($projectId)
             ->oldest('start_wanted_since')
             ->limit(self::LIST_LIMIT)
             ->get()
-            ->filter(static fn (TerminalChat $chat): bool => $chat->canStartAgain())
+            ->filter(static fn (TerminalChat $chat): bool => $chat->canStartAgain() && $chat->mayStartIn($folder))
+            ->partition(static fn (TerminalChat $chat): bool => $chat->neededStartLevel() <= $startLevel);
+
+        $heldBack->each($this->holdBack(...));
+
+        return $startable
             ->map(static fn (TerminalChat $chat): array => [
                 'chat' => strtolower($chat->id),
-                'previousRun' => strtolower($chat->sessionRunId()),
+                'previousRun' => self::previousRunOf($chat),
                 'version' => $chat->version,
             ])
             ->values()
@@ -92,6 +109,7 @@ final readonly class WaitingStarts
      * @param  int  $version
      * @param  string  $tokenHash
      * @param  string  $projectId
+     * @param  Option<string>  $folder  the linked folder of the program that asks
      * @return Option<TerminalAgentStartData>
      */
     public function take(
@@ -102,6 +120,7 @@ final readonly class WaitingStarts
         int $version,
         string $tokenHash,
         string $projectId,
+        Option $folder = new None(),
     ): Option {
         return TerminalChat::query()
             ->whereKey(strtolower($chatId))
@@ -110,9 +129,20 @@ final readonly class WaitingStarts
             ->forProject($projectId)
             ->option()
             ->filter(static fn (TerminalChat $chat): bool => $chat->version === $version
-                && strtolower($chat->sessionRunId()) === strtolower($previousRunId)
-                && $chat->canStartAgain())
+                && self::previousRunOf($chat) === strtolower($previousRunId)
+                && $chat->canStartAgain()
+                && $chat->mayStartIn($folder))
             ->flatMap(fn (TerminalChat $chat): Option => $this->start($chat, $tokenHash));
+    }
+
+    /**
+     * Has the chat say that its start is held back, unless it did a moment ago.
+     */
+    private function holdBack(TerminalChat $chat): void
+    {
+        if ($this->levels->isNewlyHeldBack($chat->id)) {
+            $this->commands->dispatch(new HoldBackTerminalStartCommand($chat->id));
+        }
     }
 
     /**
@@ -141,7 +171,8 @@ final readonly class WaitingStarts
             return $this->refuse($chat, __('terminals.terminal_texts.launcher.needs_terminal'));
         }
 
-        $previousRunId = $chat->sessionRunId();
+        // Asked before the start binds the chat to its new run.
+        $previousRunId = Option::when(! $chat->awaits_first_start, $chat->sessionRunId());
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $place = new AtPreviousHost($chat->id, $chat->driver_run_id, $chat->version, new Some($tokenHash));
 
@@ -164,6 +195,18 @@ final readonly class WaitingStarts
     }
 
     /**
+     * The run whose session a start goes on with, as a program names it; a dash for an agent that never had one.
+     */
+    private static function previousRunOf(TerminalChat $chat): string
+    {
+        if ($chat->awaits_first_start) {
+            return '-';
+        }
+
+        return strtolower($chat->sessionRunId());
+    }
+
+    /**
      * Keeps why the chat is not started, and gives no start.
      *
      * @param  TerminalChat  $chat
@@ -174,15 +217,39 @@ final readonly class WaitingStarts
     {
         $this->commands->dispatch(new RefuseTerminalStartCommand($chat->id, $reason));
 
+        $this->failFirstStart($chat, $reason);
+
         $this->forgetWhenNoneWaits($chat->machine_mark->get());
 
         return new None();
     }
 
     /**
-     * What the program starts: what the terminal ran with, never more, and no token, as the program made its own.
+     * Marks the first start of the chat's agent as failed with the reason; nothing for a chat that ran before, or that
+     * another program took meanwhile.
      */
-    private function startData(TerminalChat $chat, string $previousRunId): TerminalAgentStartData
+    private function failFirstStart(TerminalChat $chat, string $reason): void
+    {
+        if (! TerminalChat::query()->findOrFail($chat->id)->awaits_first_start) {
+            return;
+        }
+
+        $this->agents->reportFailedStart(
+            $chat->agent_actor_id,
+            $chat->inbox_id,
+            $reason,
+            new Some(StartStep::StartDriver),
+        );
+    }
+
+    /**
+     * What the program starts: what the terminal ran with, never more, and no token, as the program made its own.
+     *
+     * @param  TerminalChat  $chat
+     * @param  Option<string>  $previousRunId  the run whose session it goes on with
+     * @return TerminalAgentStartData
+     */
+    private function startData(TerminalChat $chat, Option $previousRunId = new None()): TerminalAgentStartData
     {
         $resource = $chat->asResource();
         $provider = $this->chatAgents->providerOf($resource);
@@ -190,7 +257,7 @@ final readonly class WaitingStarts
         $opened = new OpenedLocalRun($run);
         $opensWeb = $this->webAccess->allowsWeb($chat->agent_actor_id);
 
-        return $this->launcher->startData($resource, $opened, $provider, new Some($previousRunId))
+        return $this->launcher->startData($resource, $opened, $provider, $previousRunId)
             ->withExtraFiles($this->projects->findOrFailById($chat->project_id)->alsoSend)
             ->withWebFlag($provider->webFlagWhen($opensWeb));
     }

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Ids;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Git\RepositoryAddress;
@@ -14,6 +15,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Integrations\Dto\ServiceLimit;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatAccount;
@@ -36,6 +38,7 @@ final readonly class ChatAccountReader
         private ActorUserReader $users,
         private ActorResolver $actors,
         private ActorOriginReader $origins,
+        private ChatMemberMemory $members,
         private ServiceLimit $limit = new ServiceLimit(),
     ) {}
 
@@ -71,9 +74,15 @@ final readonly class ChatAccountReader
         $accountIds = $accounts->map(static fn (IntegrationAccount $account): string => $account->id);
         $sets = ChatAccount::query()->forChat($chatId)->forAccounts($accountIds->values()->all())->get()->keyBy('account_id');
         $accesses = [];
+        $chosenIds = $sets->where('is_chosen', true)->keys()->all();
+        $isChosen = static fn (IntegrationAccount $account): bool => in_array($account->id, $chosenIds, true);
+        $writerIds = $this->writersAmong($chatId, $accounts->filter($isChosen));
+        $memberIds = $this->membersFor($chatId, $accounts->reject($isChosen));
 
         foreach ($accounts->groupBy('owner_actor_id') as $ownerId => $owned) {
-            $accesses += $this->accessesOfOwner($chatId, $ownerId, $owned, $sets);
+            $isWriter = in_array($ownerId, $writerIds, true);
+
+            $accesses += $this->accessesOfOwner($chatId, $ownerId, $owned, $sets, $isWriter, $memberIds);
         }
 
         return $accesses;
@@ -86,22 +95,29 @@ final readonly class ChatAccountReader
      * @param  string  $ownerId
      * @param  Collection<int, IntegrationAccount>  $accounts
      * @param  Collection<string, ChatAccount>  $sets  what is kept for the accounts in the chat
+     * @param  bool  $isWriter  whether the user may write in the chat
+     * @param  list<string>  $memberIds  who takes part in the chat
      * @return array<string, ChatAccountAccess>
      */
-    private function accessesOfOwner(string $chatId, string $ownerId, Collection $accounts, Collection $sets): array
-    {
+    private function accessesOfOwner(
+        string $chatId,
+        string $ownerId,
+        Collection $accounts,
+        Collection $sets,
+        bool $isWriter,
+        array $memberIds,
+    ): array {
         [$chosen, $others] = $accounts->partition(
             static fn (IntegrationAccount $account): bool => $sets->get($account->id)->is_chosen ?? false,
         );
 
-        $isWriter = $chosen->isNotEmpty() && $this->isWriter($chatId, $ownerId);
         $accesses = [];
 
         foreach ($chosen as $account) {
             $accesses[$account->id] = $isWriter ? $sets[$account->id]->access : ChatAccountAccess::Off;
         }
 
-        foreach ($this->onByThemselves($chatId, $ownerId, $others) as $account) {
+        foreach ($this->onByThemselves($chatId, $ownerId, $others, $memberIds) as $account) {
             $kept = Option::fromArraysValue($sets, $account->id);
 
             $accesses[$account->id] = $kept->map(static fn (ChatAccount $set): ChatAccountAccess => $set->access)
@@ -122,11 +138,12 @@ final readonly class ChatAccountReader
      * @param  string  $chatId
      * @param  string  $ownerId
      * @param  Collection<int, IntegrationAccount>  $accounts
+     * @param  list<string>  $memberIds  who takes part in the chat
      * @return Collection<int, IntegrationAccount>
      */
-    private function onByThemselves(string $chatId, string $ownerId, Collection $accounts): Collection
+    private function onByThemselves(string $chatId, string $ownerId, Collection $accounts, array $memberIds): Collection
     {
-        if ($accounts->isEmpty() || $this->isAlone($chatId, $ownerId)) {
+        if ($accounts->isEmpty() || $this->isAlone($chatId, $ownerId, $memberIds)) {
             return $accounts;
         }
 
@@ -336,18 +353,28 @@ final readonly class ChatAccountReader
             ->map(static fn (ChatRepository $line): RepositoryAddress => $line->address()
                 ->getOrElse(RepositoryAddress::anyOf($line->host, $line->owner)));
 
-        $lent = [];
-
         $grants = RepositoryGrant::query()->holdingIn($chatIds[0])->get()->load('account');
 
-        foreach ($grants->groupBy('account_id') as $given) {
+        if ($grants->isEmpty()) {
+            return [];
+        }
+
+        $byAccount = $grants->groupBy('account_id');
+
+        $accounts = $byAccount->map(static fn (Collection $given): IntegrationAccount => $given->firstOrFail()->account)
+            ->values();
+
+        $open = array_map($this->openIn(?, $accounts), $chatIds);
+        $accesses = $this->accessesWithoutList($chatIds, $accounts, $lines);
+        $lent = [];
+
+        foreach ($byAccount as $given) {
             $account = $given->firstOrFail()->account;
             $granted = $given->map(static fn (RepositoryGrant $grant): RepositoryAddress => $grant->address());
             $addresses = $lines->concat($granted);
+            $isOpen = $this->isOpenInAll($open, $account, ?);
 
-            $isOpen = $this->opensIn($chatIds, $account, ?);
-
-            if ($this->canOpenAny($chatIds, $account, $lines) && $addresses->contains($isOpen)) {
+            if ($this->canOpenAny($account, $lines, $accesses) && $addresses->contains($isOpen)) {
                 $lent[] = $account;
             }
         }
@@ -356,18 +383,49 @@ final readonly class ChatAccountReader
     }
 
     /**
-     * Whether the chats can open anything to the account: with nothing on the list, only one that opens all there.
+     * Whether every one of the chats opens the repository to the account.
      *
-     * @param  non-empty-list<string>  $chatIds
+     * @param  list<OpenRepositories>  $open  what each of the chats opens
      * @param  IntegrationAccount  $account
-     * @param  Collection<int, RepositoryAddress>  $lines
+     * @param  RepositoryAddress  $address
      * @return bool
      */
-    private function canOpenAny(array $chatIds, IntegrationAccount $account, Collection $lines): bool
+    private function isOpenInAll(array $open, IntegrationAccount $account, RepositoryAddress $address): bool
     {
-        return $lines->isNotEmpty() || $this->leastIn($chatIds, $account)->is(ChatAccountAccess::All);
+        return $this->limit->allows($account->id)
+            && array_all($open, static fn (OpenRepositories $chat): bool => $chat->includes($account, $address));
     }
 
+    /**
+     * What each of the chats lets its agents do with the accounts, read only when nothing is on the list.
+     *
+     * @param  list<string>  $chatIds
+     * @param  Collection<int, IntegrationAccount>  $accounts
+     * @param  Collection<int, RepositoryAddress>  $lines
+     * @return list<array<string, ChatAccountAccess>>
+     */
+    private function accessesWithoutList(array $chatIds, Collection $accounts, Collection $lines): array
+    {
+        if ($lines->isNotEmpty()) {
+            return [];
+        }
+
+        return array_map($this->accessesIn(?, $accounts), $chatIds);
+    }
+
+    /**
+     * Whether the chats can open anything to the account: with nothing on the list, only one that opens all there.
+     *
+     * @param  IntegrationAccount  $account
+     * @param  Collection<int, RepositoryAddress>  $lines
+     * @param  list<array<string, ChatAccountAccess>>  $accesses
+     * @return bool
+     */
+    private function canOpenAny(IntegrationAccount $account, Collection $lines, array $accesses): bool
+    {
+        return $lines->isNotEmpty()
+            || self::leastOf(array_column($accesses, $account->id), $account)->is(ChatAccountAccess::All);
+    }
     /**
      * What the chat opens to the accounts, read once for all of them.
      *
@@ -402,8 +460,18 @@ final readonly class ChatAccountReader
      */
     public function leastIn(array $chatIds, IntegrationAccount $account): ChatAccountAccess
     {
-        $found = array_map($this->accessIn(?, $account), $chatIds);
+        return self::leastOf(array_map($this->accessIn(?, $account), $chatIds), $account);
+    }
 
+    /**
+     * The least of what was found for the account, and nothing when nothing was.
+     *
+     * @param  list<ChatAccountAccess>  $found
+     * @param  IntegrationAccount  $account
+     * @return ChatAccountAccess
+     */
+    private static function leastOf(array $found, IntegrationAccount $account): ChatAccountAccess
+    {
         $isFound = in_array(?, $found, true);
 
         return array_find($account->chatAccesses(), $isFound) ?? ChatAccountAccess::Off;
@@ -411,21 +479,54 @@ final readonly class ChatAccountReader
 
     /**
      * Whether only the user and the agents that work for them take part in the chat.
+     *
+     * @param  string  $chatId
+     * @param  string  $ownerId
+     * @param  list<string>  $memberIds
+     * @return bool
      */
-    private function isAlone(string $chatId, string $ownerId): bool
+    private function isAlone(string $chatId, string $ownerId, array $memberIds): bool
     {
-        $teamIds = $this->users->idsUnder($ownerId);
+        if ($memberIds === []) {
+            return $this->inboxes->exists(InboxFilters::all()->only($chatId));
+        }
 
-        return $this->inboxes->exists(InboxFilters::all()->only($chatId)->withNobodyBut($teamIds));
+        return $this->users->allUnder($ownerId, $memberIds);
     }
 
     /**
-     * Whether the user may write in the chat.
+     * Who takes part in the chat, read only when one of the accounts has no choice of its user there.
+     *
+     * @param  string  $chatId
+     * @param  Collection<int, IntegrationAccount>  $unchosen
+     * @return list<string>
      */
-    private function isWriter(string $chatId, string $ownerId): bool
+    private function membersFor(string $chatId, Collection $unchosen): array
     {
-        $user = $this->actors->actorOf($ownerId);
+        if ($unchosen->isEmpty()) {
+            return [];
+        }
 
-        return $this->inboxes->exists(InboxFilters::writableBy($user)->only($chatId));
+        return $this->members->idsOf($chatId);
+    }
+
+    /**
+     * Those of the users of the accounts who may write in the chat, asked for all of them at once.
+     *
+     * @param  string  $chatId
+     * @param  Collection<int, IntegrationAccount>  $chosen
+     * @return list<string>
+     */
+    private function writersAmong(string $chatId, Collection $chosen): array
+    {
+        if ($chosen->isEmpty()) {
+            return [];
+        }
+
+        $ownerIds = $chosen->pluck('owner_actor_id')->unique()->values()->all();
+
+        $filters = InboxMemberFilters::inInbox($chatId)->writersAmong($ownerIds);
+
+        return $this->inboxes->findMembers($filters, new ActorIds());
     }
 }

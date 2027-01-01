@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Layouts;
 
+use App\Engine\Options\None;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
@@ -226,13 +227,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $connected = $this->visibleAccounts()->withStatus(IntegrationAccountStatus::Connected)->count();
-        $waiting = $this->visibleAccounts()->withStatus(IntegrationAccountStatus::Waiting)->count();
-
-        return new Some(__('integrations.landing.line', [
-            'connected' => $connected,
-            'waiting' => $waiting,
-        ]));
+        return new None();
     }
 
     /**

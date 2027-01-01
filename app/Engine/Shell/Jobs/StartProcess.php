@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Health\CommandStartCounter;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -53,8 +54,9 @@ final readonly class StartProcess implements Job
         CommandBus $commands,
         Encrypter $encrypter,
         Queue $queue,
+        CommandStartCounter $starts,
     ): void {
-        $reason = self::failureOf(fn (): bool => $this->start($segments, $machines, $encrypter));
+        $reason = self::failureOf(fn (): bool => $this->start($segments, $machines, $encrypter, $starts));
 
         if ($reason->isEmpty()) {
             return;
@@ -99,6 +101,7 @@ final readonly class StartProcess implements Job
         ShellSegmentCache $segments,
         ProcessMachineResolver $machines,
         Encrypter $encrypter,
+        CommandStartCounter $starts,
     ): bool {
         $process = Process::query()->findOrFail($this->processId);
 
@@ -119,7 +122,12 @@ final readonly class StartProcess implements Job
 
         $token = $this->tokenFor($encrypter);
 
-        $segments->registerProcess($process->actor_id, $this->processId, $process->command, $token);
+        $segments->registerAgentProcess($process->actor_id, $this->processId, $process->command, $token);
+
+        foreach ($process->commandPlace() as $place) {
+            $starts->keepCommandPlace($this->processId, $place);
+        }
+
 
         $segments->start($this->processId, CarbonImmutable::now()->getTimestampMs() / 1000);
 

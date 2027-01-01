@@ -756,7 +756,7 @@ final class HeadlessStartDriverTest extends EngineTestCase
 
         $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
 
-        $this->assertStringContainsString('choose Update', $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
+        $this->assertStringContainsString(__('terminals.started_agent.terminal_too_old'), $this->bodiesWrittenBy($receipt->inboxId, $child)[0]);
     }
 
     public function test_a_parent_in_many_inboxes_with_its_children_still_runs_them_on_its_users_login(): void

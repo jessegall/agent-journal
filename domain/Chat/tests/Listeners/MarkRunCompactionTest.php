@@ -54,7 +54,7 @@ final class MarkRunCompactionTest extends EngineTestCase
 
         $this->end(CompactionEnd::Stopped);
 
-        $this->assertSame(['compaction_left'], array_column($this->lines(), 1));
+        $this->assertSame([[$this->lines()[0][0], 'compaction_left', 'Compaction stopped', 'minimize']], $this->lines());
     }
 
     /**

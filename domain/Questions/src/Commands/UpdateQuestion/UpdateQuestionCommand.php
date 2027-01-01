@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\UpdateQuestion;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -17,6 +18,7 @@ use Domain\Questions\Resources\QuestionResource;
  *
  * @extends QuestionCommand<QuestionResource>
  */
+#[Atomic]
 final readonly class UpdateQuestionCommand extends QuestionCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

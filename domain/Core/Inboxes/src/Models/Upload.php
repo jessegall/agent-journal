@@ -12,6 +12,8 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Search\Attributes\WrittenBy;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadAttached;
 use Domain\Core\Inboxes\Events\UploadCreated;
@@ -45,13 +47,16 @@ use Override;
  * @property int $size
  * @property string $stored_path
  * @property Carbon $created_at
+ * @property Carbon|null $expires_at
  * @property-read Message|null $message
  * @property-read Inbox $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> expired(\Carbon\CarbonInterface $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string|list<string> $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
@@ -67,6 +72,7 @@ use Override;
  */
 #[Table('uploads')]
 #[ReadsWholeTable('only when a file is deleted, to see that no other upload keeps it', ['uploads'])]
+#[WrittenBy]
 final class Upload extends ChildModel implements ApiRecordProvider
 {
     use BelongsToInbox;
@@ -77,6 +83,13 @@ final class Upload extends ChildModel implements ApiRecordProvider
     }
 
     protected const string WORDS_COLUMN = 'name';
+
+    /**
+     * What is for the journal alone and never sent out.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['expires_at'];
 
     /**
      * The start of the MIME type of every image.
@@ -106,7 +119,10 @@ final class Upload extends ChildModel implements ApiRecordProvider
     #[Override]
     protected function casts(): array
     {
-        return ['message_id' => ClearableOption::class];
+        return [
+            'message_id' => ClearableOption::class,
+            'expires_at' => 'datetime',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -175,6 +191,8 @@ final class Upload extends ChildModel implements ApiRecordProvider
      */
     public function assignMessage(Message $message): void
     {
+        $this->expires_at = null;
+
         $this->__assignMessage($message);
 
         $this->raise(new UploadAttached($this->inbox_id, $this->id, $message->id));
@@ -211,6 +229,38 @@ final class Upload extends ChildModel implements ApiRecordProvider
         $this->delete();
 
         $this->raise(new UploadDeleted($this->inbox_id, $this->id));
+    }
+
+    /**
+     * Lets the file go at the moment given, unless a message or another record names it first.
+     */
+    public function expireAt(Carbon $moment): void
+    {
+        $this->expires_at = $moment;
+
+        $this->save();
+    }
+
+    /**
+     * Keeps the files for good.
+     *
+     * @param  list<string>  $uploadIds
+     */
+    public static function keep(array $uploadIds): void
+    {
+        self::queryUnder(Inbox::query())->whereKey($uploadIds)->whereNotNull('expires_at')->update([
+            'expires_at' => null,
+        ]);
+    }
+
+    /**
+     * Keeps for good the files the text names as upload:id.
+     */
+    public static function keepNamedIn(string $text): void
+    {
+        if (preg_match_all('/\bupload:([0-9a-z]{26})\b/i', $text, $named) > 0) {
+            self::keep(array_values(array_unique($named[1])));
+        }
     }
 
     // ----------[ Relations ]----------
@@ -302,6 +352,18 @@ final class Upload extends ChildModel implements ApiRecordProvider
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the files whose moment to go has come.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $moment
+     */
+    #[Scope]
+    protected function expired(Builder $query, CarbonInterface $moment): void
+    {
+        $query->where('expires_at', '<=', $moment);
+    }
 
     /**
      * Limits the query to the files whose MIME type starts with the text, such as image/.

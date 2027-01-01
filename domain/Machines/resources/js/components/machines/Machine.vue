@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
+import AgentActivity from "@components/health/AgentActivity.vue";
 import Icon from "@components/icon/Icon.vue";
 import SettingsContent from "@components/settings/SettingsContent.vue";
 import SettingsHeading from "@components/settings/SettingsHeading.vue";
@@ -16,9 +17,13 @@ import MachineRight from "./MachineRight.vue";
  * One machine of the user: its name, the command that waits for it, what it may do with whether that is up, and removing it.
  */
 
+// ----------[ Types ]----------
+
+type MachineValues = Pick<MachinePage, "name" | "rights" | "presence" | "lines" | "room" | "allowed" | "agentActivity">;
+
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<MachinePage, "name" | "rights" | "presence" | "lines" | "room" | "allowed">>();
+const props = defineProps<MachineValues>();
 
 defineOptions({
     inheritAttrs: false,
@@ -56,9 +61,6 @@ const connects = computed(() =>
                 <template v-if="allowed.allow">
                     <PageActionButton class="self-start" :action="allowed.allow" is-outlined />
                 </template>
-                <template v-if="allowed.walls">
-                    <p class="m-0">{{ allowed.walls }}</p>
-                </template>
                 <p class="m-0">{{ translate("machines.frontend.who") }}</p>
             </template>
         </MachineRight>
@@ -74,6 +76,7 @@ const connects = computed(() =>
         <template v-if="rights.hostsAgents.isOn">
             <MachineLimit :room="room" />
         </template>
+        <AgentActivity :activity="agentActivity" :subject="room.id" />
         <SettingsContent>
             <PageActionButton :action="rights.remove" is-outlined />
         </SettingsContent>

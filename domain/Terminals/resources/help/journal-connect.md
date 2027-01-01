@@ -3,7 +3,7 @@ position: 1260
 ---
 # Journal Connect
 
-Open [Machines](page:settings.machines) and set **Allow connections from** to **My network** when the other machine is on the same network. Choose **Connect machine**, and run the command on the machine you want to use. It works once, expires after 5 minutes, and installs anything the machine is missing. Name the machine and confirm there. A Mac then asks for your password, so its browser opens `https://journal.local` without a warning. Agents working there can access the same files and run the same commands as the person who connected the machine.
+Open [Machines](page:settings.machines) and set **Allow connections from** to **Local network** when the other machine is on the same network. Choose **Connect machine**, and run the command on the machine you want to use. It works once, expires after 5 minutes, and installs anything the machine is missing. Name the machine and confirm there. A Mac then asks for your password, so its browser opens `https://journal.local` without a warning. Agents working there can access the same files and run the same commands as the person who connected the machine.
 
 ## Start work
 

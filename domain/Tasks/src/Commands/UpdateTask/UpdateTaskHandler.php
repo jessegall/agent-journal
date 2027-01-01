@@ -67,7 +67,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
         if ($task->isTakenWith($data)) {
             $this->access->assertMayTake($actor, $task);
 
-            yield from $this->handOver($task, new Some($actor));
+            yield from $this->handOver($task, $actor);
         }
 
         $this->access->assertMayWork($actor, $task);

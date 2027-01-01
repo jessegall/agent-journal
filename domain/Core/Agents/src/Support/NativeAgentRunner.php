@@ -84,6 +84,17 @@ final readonly class NativeAgentRunner implements AgentRunner, AgentStartDriver
 
     /**
      * {@inheritDoc}
+     *
+     * News comes with its next tool, so no start of it is shown.
+     */
+    #[Override]
+    public function takesUp(string $actorId): bool
+    {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function accepts(AgentPlace $place): bool

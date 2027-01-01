@@ -14,6 +14,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class PublishAccountLogin implements BusMessage, ShouldQueue
 {
+    /**
+     * A sign-in somebody waits for goes to the sign-in worker.
+     */
+    public string $connection = 'signins';
+
     public int $tries = 5;
 
     public function __construct(

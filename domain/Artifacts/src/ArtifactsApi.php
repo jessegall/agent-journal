@@ -8,10 +8,12 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Options\Some;
+use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Commands\EndArtifactLinks\EndArtifactLinksCommand;
 use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
-use Domain\Artifacts\Enums\LinkDoor;
+use Domain\Artifacts\Contracts\ArtifactContract;
 use Domain\Artifacts\Enums\LinkEndReason;
+use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLink;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -23,6 +25,23 @@ use Override;
 final readonly class ArtifactsApi implements Contracts\ArtifactsApi
 {
     public function __construct(private CommandBus $commands) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function findArtifacts(
+        ArtifactFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        $filters->assertBounded();
+
+        return $format->read(
+            $filters,
+            Artifact::query(),
+            static fn (Artifact $artifact): ArtifactContract => $artifact->asResource(),
+        );
+    }
 
     /**
      * {@inheritDoc}

@@ -139,6 +139,22 @@ final class SafeMarkdown
     }
 
     /**
+     * The parsed text of a shared copy, with no setup that leads anywhere: no link marks, ids or images of other sites.
+     */
+    public static function sharedDocumentOf(string $markdown): Document
+    {
+        return new MarkdownParser(self::sharedEnvironment())->parse($markdown);
+    }
+
+    /**
+     * The HTML of a parsed text of a shared copy, without the raw HTML in it.
+     */
+    public static function sharedHtmlOf(Document $document): string
+    {
+        return (string) new HtmlRenderer(self::sharedEnvironment())->renderDocument($document);
+    }
+
+    /**
      * The safe HTML of pieces of a parsed text.
      *
      * @param  iterable<Node>  $nodes
@@ -284,6 +300,31 @@ final class SafeMarkdown
         $environment->addExtension(new HeadingPermalinkExtension());
         $environment->addExtension(new ExternalLinkExtension());
         $environment->addExtension(new OutsideImageExtension(self::journalHost()));
+        $environment->addExtension(new ScrollingTableExtension());
+
+        return $environment;
+    }
+
+    /**
+     * The parsing setup of a shared copy, made once.
+     */
+    private static function sharedEnvironment(): Environment
+    {
+        return self::$environments['shared'] ??= self::newSharedEnvironment();
+    }
+
+    /**
+     * A parsing setup that keeps plain elements alone and drops raw HTML.
+     */
+    private static function newSharedEnvironment(): Environment
+    {
+        $environment = new Environment([
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+        ]);
+
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new GithubFlavoredMarkdownExtension());
         $environment->addExtension(new ScrollingTableExtension());
 
         return $environment;

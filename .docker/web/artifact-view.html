@@ -66,7 +66,7 @@ h1:empty::before { content: "Shared artifact"; }
 #scale { min-width: 36px; color: var(--text-2); text-align: center; font-variant-numeric: tabular-nums; }
 #position { padding: 0 2px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-#about { position: fixed; z-index: 2; top: 50px; right: 8px; width: min(320px, calc(100vw - 16px)); padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); box-shadow: var(--shadow-pop); }
+#about, #note { position: fixed; z-index: 2; top: 50px; right: 8px; width: min(320px, calc(100vw - 16px)); padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); box-shadow: var(--shadow-pop); }
 #about h2 { margin-bottom: 10px; font-size: 13.5px; font-weight: 500; overflow-wrap: anywhere; unicode-bidi: isolate; }
 #about dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 16px; }
 #about dt { color: var(--text-3); }
@@ -92,6 +92,8 @@ h1:empty::before { content: "Shared artifact"; }
 iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; }
 .box iframe { pointer-events: none; }
 .box.scrolls iframe { pointer-events: auto; }
+.is-reader .box { width: 100%; height: 100%; margin: 0; background: var(--bg); box-shadow: none; }
+.is-reader .box iframe { background: var(--bg); transform: none; pointer-events: auto; }
 .is-loading { background: var(--raised); }
 .is-loading iframe { opacity: 0; }
 .box.is-loading::after { position: absolute; top: calc(50% - 7px); left: calc(50% - 7px); width: 14px; height: 14px; border: 2px solid var(--border-3); border-top-color: var(--text-3); border-radius: 50%; content: ""; animation: turn 0.9s linear infinite; }
@@ -107,7 +109,10 @@ iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; trans
 #password[aria-invalid="true"] { border-color: var(--danger); }
 
 .is-full { display: block; }
-.is-full :is(header, #line, #strip, #about, #strip-switch, #actual) { display: none; }
+#note { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+#name-field, #words { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--border-3); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+#words { resize: vertical; }
+.is-full :is(header, #line, #strip, #about, #note, #strip-switch, #actual) { display: none; }
 .is-full #stage { height: 100%; }
 .is-full .box { margin: auto; box-shadow: none; }
 .is-full #tools { position: fixed; z-index: 1; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); gap: 8px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); opacity: 0.4; transition: opacity 120ms; }
@@ -134,7 +139,8 @@ iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; trans
     .ghost::before { position: absolute; inset: -5px 0; content: ""; }
     .framed { height: 44px; padding: 0 16px; font-size: 14px; }
     #password, .primary { height: 44px; font-size: 16px; }
-    #about { top: 52px; }
+    #about, #note { top: 52px; }
+    #name-field, #words { font-size: 16px; }
     .is-full #tools { padding: 0 6px; opacity: 0.85; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -156,17 +162,19 @@ iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; trans
 <symbol id="icon-next" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></symbol>
 <symbol id="icon-minus" viewBox="0 0 16 16"><path d="M3.5 8h9"/></symbol>
 <symbol id="icon-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
+<symbol id="icon-comment" viewBox="0 0 16 16"><path d="M3 3.5h10v7H8L5 13v-2.5H3Z"/></symbol>
 </svg>
 <header>
 <h1 id="title" dir="auto"></h1>
 <span class="quiet" id="version"></span>
 <span class="space"></span>
 <button type="button" class="icon-button" id="about-switch" aria-label="Details" title="Details" aria-expanded="false" aria-controls="about" hidden><svg class="icon"><use href="#icon-info"/></svg></button>
+<button type="button" class="icon-button" id="comment-switch" aria-label="Comment" title="Comment" aria-expanded="false" aria-controls="note" hidden><svg class="icon"><use href="#icon-comment"/></svg></button>
 <button type="button" class="icon-button" id="theme" aria-label="Dark mode" title="Dark mode"><svg class="icon"><use href="#icon-moon"/></svg></button>
 <button type="button" class="icon-button" id="full" aria-label="Full screen" title="Full screen (F)" hidden><svg class="icon"><use href="#icon-wide"/></svg></button>
 </header>
 <div id="line" class="quiet" hidden>
-<p>Created by an agent · Never enter passwords</p>
+<p id="warning">Created by an agent · Never enter passwords</p>
 <p id="expires"></p>
 </div>
 <nav id="tools" aria-label="View" hidden>
@@ -202,10 +210,16 @@ iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; trans
 <h2 id="name" dir="auto"></h2>
 <dl>
 <dt>Type</dt><dd id="type"></dd>
-<dt>Version</dt><dd id="number"></dd>
+<dt id="number-name">Version</dt><dd id="number"></dd>
 <dt>Expires</dt><dd id="ends"></dd>
 </dl>
-<p>Created by an agent · Never enter passwords</p>
+<p id="about-warning">Created by an agent · Never enter passwords</p>
+</section>
+<section id="note" aria-label="Comment" hidden>
+<input type="text" id="name-field" aria-label="Name" placeholder="Name" maxlength="40" autocomplete="off">
+<textarea id="words" aria-label="Comment" placeholder="Comment" maxlength="1000" rows="4"></textarea>
+<button type="button" class="primary" id="send">Send</button>
+<p id="sent" role="status"></p>
 </section>
 <script>
 const CHECK_AFTER = 5 * 60 * 1000;
@@ -225,6 +239,8 @@ let key = "";
 let pages = [];
 let at = 0;
 let isReport = false;
+/** Whether a page to read is open, which fills the stage and lays itself out. */
+let isReader = false;
 let shown = null;
 let endsAt = null;
 let scale = null;
@@ -240,9 +256,12 @@ function arrive() {
     secret = /^[A-Za-z0-9_-]{43}$/.test(given) ? given : "";
     key = "";
     byId("password").value = "";
+    byId("name-field").value = "";
+    byId("words").value = "";
     pages = [];
     at = 0;
     isReport = false;
+    setReader(false);
     endsAt = null;
     scale = null;
     if (secret) load();
@@ -260,6 +279,7 @@ function clear() {
     for (const id of ["title", "version", "expires", "name", "type", "number", "ends"]) byId(id).textContent = "";
     clearPictures();
     toggleAbout(false);
+    offerComments(false);
     leaveFull();
     showBars(false);
     say("");
@@ -351,6 +371,7 @@ async function load() {
     const display = await ask(position);
     if (!display) return;
     isReport = display.kind === "report";
+    setReader(display.kind === "reader");
     const files = display.screens;
     pages = isReport
         ? files.filter((_, index) => index % 2 === 0).map((file, index) => files.slice(index * 2, index * 2 + 2))
@@ -365,6 +386,7 @@ function show(display, file) {
     endsAt = display.expiresAt === null ? null : new Date(display.expiresAt);
     describe(display);
     showBars(true);
+    offerComments(display.comments === true);
     stage.hidden = false;
     say("");
     frame(display.ticket, file);
@@ -377,7 +399,7 @@ function show(display, file) {
 function frame(ticket, file) {
     const box = document.createElement("div");
     box.className = "box";
-    box.classList.toggle("scrolls", scrollsItself(file));
+    box.classList.toggle("scrolls", !isReader && scrollsItself(file));
     stage.replaceChildren(box);
     fill(box, ticket, file, drawNext);
 }
@@ -387,8 +409,9 @@ function fill(box, ticket, file, whenDrawn) {
     const view = document.createElement("iframe");
     view.name = "preview-" + ++sequence;
     view.setAttribute("aria-label", file.caption);
-    view.width = file.width;
-    view.height = file.height;
+    // A page to read has no size of its own: it takes the whole stage.
+    view.width = file.width ?? "100%";
+    view.height = file.height ?? "100%";
     view.setAttribute("sandbox", "");
     view.referrerPolicy = "no-referrer";
     box.classList.add("is-loading");
@@ -432,7 +455,7 @@ function list() {
 /** The frame keeps the size that was approved, so its screen lays out as reviewed; only the outside is scaled. */
 function size() {
     const box = stage.firstElementChild;
-    if (!shown || !box) return;
+    if (!shown || !box || isReader) return;
     stage.style.padding = edge() + "px";
     const by = scale ?? fitting();
     box.style.width = shown.width * by + "px";
@@ -490,7 +513,12 @@ function describe(display) {
     byId("title").textContent = display.title;
     byId("name").textContent = display.title;
     byId("version").textContent = named;
-    byId("type").textContent = isReport ? "Report" : "Design";
+    byId("type").textContent = isReader ? "Document" : isReport ? "Report" : "Design";
+    const warning = (isReader ? "" : "Created by an agent · ") + "Never enter passwords";
+    byId("warning").textContent = warning;
+    byId("about-warning").textContent = warning;
+    byId("number-name").hidden = isReader;
+    byId("number").hidden = isReader;
     byId("number").textContent = display.version ?? "–";
     byId("expires").textContent = endsAt === null ? "" : "Expires " + dayOf(endsAt);
     byId("ends").textContent = endsAt === null ? "Never" : endsAt.toLocaleString("en-GB", {
@@ -506,9 +534,17 @@ function dayOf(date) {
     });
 }
 
+/** A page to read has no zoom, pages or full screen; its frame takes the whole stage. */
+function setReader(isOn) {
+    isReader = isOn;
+    document.body.classList.toggle("is-reader", isOn);
+    if (isOn) stage.style.padding = "0";
+}
+
 /** Shows what belongs to an open screen, or leaves only the bar with the name. */
 function showBars(isOpen) {
-    for (const id of ["line", "tools", "about-switch", "full"]) byId(id).hidden = !isOpen;
+    for (const id of ["line", "about-switch"]) byId(id).hidden = !isOpen;
+    for (const id of ["tools", "full"]) byId(id).hidden = !isOpen || isReader;
     showStrip(byId("strip-switch").getAttribute("aria-pressed") === "true", isOpen);
 }
 
@@ -528,6 +564,54 @@ function toggleAbout(isOpen) {
 function sayEnded() {
     if (endsAt !== null && endsAt.getTime() <= Date.now()) say("Link expired");
     else say("Link unavailable", "retry", "It may have expired or been revoked.");
+}
+
+// ----------[ Comments ]----------
+
+/** Shows the switch for a comment when the link takes them; what was typed stays in the fields. */
+function offerComments(isOffered) {
+    byId("comment-switch").hidden = !isOffered;
+    if (!isOffered) toggleNote(false);
+}
+
+function toggleNote(isOpen) {
+    byId("note").hidden = !isOpen;
+    byId("comment-switch").setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) toggleAbout(false);
+    else byId("sent").textContent = "";
+}
+
+/** A post of this page that gives what came back, and throws the status of a refusal. */
+async function post(path, body) {
+    const answer = await fetch(path, {
+        method: "POST",
+        mode: "same-origin",
+        credentials: "omit",
+        headers: { "Content-Type": "application/json", "Journal-View-Open": "1" },
+        body: JSON.stringify(body),
+    });
+    if (!answer.ok) throw answer.status;
+    return answer.json();
+}
+
+/** Sends what the visitor wrote, with a ticket of its own. */
+async function send() {
+    const name = byId("name-field").value.trim();
+    const text = byId("words").value.trim();
+    if (!secret || !name || !text) return;
+    byId("send").disabled = true;
+    byId("sent").textContent = "";
+    try {
+        const asked = { secret, position: 1, password: key || undefined, comment: true };
+        const opened = await post("/view/open", asked);
+        const answer = opened.ticket ? await post("/view/comment", { ticket: opened.ticket, name, text }) : {};
+        if (answer.sent) byId("words").value = "";
+        byId("sent").textContent = answer.sent ? "Sent" : "Comments are closed";
+    } catch (status) {
+        byId("sent").textContent = status === 429 ? "Try again later" : "Couldn’t send";
+    } finally {
+        byId("send").disabled = false;
+    }
 }
 
 // ----------[ Light and dark ]----------
@@ -560,7 +644,7 @@ function isFull() {
 
 /** Gives the screen everything there is, or the whole window where a browser has no full screen or refuses it. */
 async function enterFull() {
-    if (!shown) return;
+    if (!shown || isReader) return;
     toggleAbout(false);
     setFull(true);
     try {
@@ -605,7 +689,7 @@ function smallest() {
 /** Zooms and keeps the point of the screen under the fingers or the pointer where it is. */
 function zoomAt(to, x, y) {
     const box = stage.firstElementChild;
-    if (!shown || !box) return;
+    if (!shown || !box || isReader) return;
     const before = current();
     const from = box.getBoundingClientRect();
     zoom(Math.min(LARGEST, Math.max(smallest(), to)));
@@ -627,7 +711,7 @@ function scrollsItself(file) {
 }
 
 function onWheel(event) {
-    if (!event.ctrlKey && !event.metaKey) return;
+    if (isReader || (!event.ctrlKey && !event.metaKey)) return;
     event.preventDefault();
     zoomAt(current() * Math.exp(-Math.max(-25, Math.min(25, event.deltaY)) * 0.01), event.clientX, event.clientY);
 }
@@ -788,7 +872,12 @@ byId("continue").addEventListener("click", load);
 byId("full").addEventListener("click", enterFull);
 byId("leave").addEventListener("click", leaveFull);
 byId("theme").addEventListener("click", switchPaint);
-byId("about-switch").addEventListener("click", () => toggleAbout(byId("about").hidden));
+byId("about-switch").addEventListener("click", () => {
+    toggleNote(false);
+    toggleAbout(byId("about").hidden);
+});
+byId("comment-switch").addEventListener("click", () => toggleNote(byId("note").hidden));
+byId("send").addEventListener("click", send);
 byId("strip-switch").addEventListener("click", () => {
     showStrip(byId("strip").hidden);
     size();
@@ -805,7 +894,11 @@ const KEYS = {
     ArrowLeft: () => turnTo(at - 1),
     ArrowRight: () => turnTo(at + 1),
     f: () => (isFull() ? leaveFull() : enterFull()),
-    Escape: () => (byId("about").hidden ? leaveFull() : toggleAbout(false)),
+    Escape: () => {
+        if (!byId("note").hidden) toggleNote(false);
+        else if (byId("about").hidden) leaveFull();
+        else toggleAbout(false);
+    },
     "+": () => zoomBy(ZOOM_STEP),
     "=": () => zoomBy(ZOOM_STEP),
     "-": () => zoomBy(1 / ZOOM_STEP),
@@ -814,11 +907,12 @@ const KEYS = {
 };
 
 addEventListener("keydown", (event) => {
-    if (event.target.tagName === "INPUT" || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (["INPUT", "TEXTAREA"].includes(event.target.tagName) || event.altKey || event.ctrlKey || event.metaKey) return;
     KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key]?.();
 });
 document.addEventListener("pointerdown", (event) => {
     if (!event.target.closest("#about, #about-switch")) toggleAbout(false);
+    if (!event.target.closest("#note, #comment-switch")) toggleNote(false);
 });
 document.addEventListener("fullscreenchange", () => {
     if (!document.fullscreenElement) leaveFull();

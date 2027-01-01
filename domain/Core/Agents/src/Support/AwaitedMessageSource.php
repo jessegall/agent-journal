@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Paginated;
 use Domain\Core\Agents\Contracts\AwaitedAnswerSource;
 use Domain\Core\Agents\Dto\AwaitedAnswer;
 use Domain\Core\Agents\Dto\AwaitedAnswers;
+use Domain\Core\Agents\Dto\MessageWriter;
+use Domain\Core\Agents\Messages\MessageWriterReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\InboxMemberContract;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -28,7 +29,7 @@ final readonly class AwaitedMessageSource implements AwaitedAnswerSource
      */
     private const int CHARACTER_LIMIT = 200;
 
-    public function __construct(private InboxesApi $inboxes, private ActorNameReader $names) {}
+    public function __construct(private InboxesApi $inboxes, private MessageWriterReader $writers) {}
 
     /**
      * {@inheritDoc}
@@ -55,7 +56,7 @@ final readonly class AwaitedMessageSource implements AwaitedAnswerSource
     }
 
     /**
-     * Who else is in each of the inboxes, by the inbox's id.
+     * Who else is in each of the inboxes, by the inbox's id; one from outside this journal is named as that.
      *
      * @param  Actor  $actor
      * @param  list<string>  $inboxIds
@@ -66,13 +67,26 @@ final readonly class AwaitedMessageSource implements AwaitedAnswerSource
         $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox(array_values(array_unique($inboxIds))))
             ->reject(static fn (InboxMemberContract $member): bool => $member->actorId === $actor->actorId());
 
-        $names = $this->names->namesOf($members->pluck('actorId')->unique()->values()->all());
+        $writers = $this->writers->writersOf($members->pluck('actorId')->unique()->values()->all());
+        $names = array_map(self::nameOf(...), $writers);
 
         return $members->groupBy('inboxId')
             ->map(static fn ($inOne): string => $inOne->map(
                 static fn (InboxMemberContract $member): string => $names[$member->actorId],
             )->implode(', '))
             ->all();
+    }
+
+    /**
+     * The name of the member, or what says it is from outside this journal.
+     */
+    private static function nameOf(MessageWriter $writer): string
+    {
+        if ($writer->isOutside()) {
+            return $writer->label;
+        }
+
+        return $writer->name;
     }
 
     /**

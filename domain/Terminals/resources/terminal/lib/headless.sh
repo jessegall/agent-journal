@@ -105,6 +105,8 @@ start_subagent() {
     branch=$START_BRANCH
     has_start_commit ||
         refuse_subagent "$values" "$(print_text launcher.commit_missing commit "$START_START_COMMIT")"
+    # A user's chat taken from the journal says so before the slow work, and stops when the journal gave it up.
+    [ -z "${JOURNAL_KEEPS_RUN:-}" ] || sign_taken_start "$1" "$START_TOKEN" || exit 0
     if folder=$(prepare_subagent_folder "$branch" "$START_START_BRANCH" 2>&1); then
         JOURNAL_PROJECT_ROOT=$folder
     else
@@ -113,6 +115,13 @@ start_subagent() {
         refuse_subagent "$values" "$(print_text launcher.copy_failed) $folder"
     fi
     start_driver "$1" "$values" "$START_TOKEN"
+}
+
+# Gives the journal the first sign of a taken start; fails only when the journal no longer knows its token:
+# sign_taken_start <origin> <token>
+sign_taken_start() {
+    [ "$(send_signed "$2" --max-time 10 --request POST --output /dev/null --write-out '%{http_code}' \
+        "$1/terminal/sessions/sign" 2> /dev/null)" != 401 ]
 }
 
 # Starts a headless driver in the project copy the connected machine already prepared for this run.
@@ -214,6 +223,7 @@ refuse_subagent() {
 # run_headless <driver> <chat folder> <model> <effort> [the driver's flags...]
 run_headless() {
     local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure=''
+    HEADLESS_REFUSED_ACCOUNT=
     shift 4
     # A driver that takes a message while it runs says in its wake file how its stream shows that a turn is over.
     ! takes_messages || . "$JOURNAL_BUNDLE/lib/wake/$driver.sh"
@@ -248,6 +258,7 @@ run_headless() {
                 # What the program that starts now runs on, which a later message is held against.
                 HEADLESS_MODEL=$model HEADLESS_EFFORT=$effort
                 run_patient_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
+                [ -z "$failure" ] || keep_refused_account "$config"
                 session=$HEADLESS_SESSION
                 printf '%s\n' "$session" > "$config/session"
                 if [ -n "${JOURNAL_MACHINE_RUN:-}" ]; then
@@ -373,6 +384,12 @@ CHOICE
 # One value of the login of this turn, or nothing: print_login_value <token|refusal>
 print_login_value() {
     printf '%s' "${AGENT_LOGIN:-}" | jq -r --arg name "$1" '.[$name] // ""' 2> /dev/null
+}
+
+# The account whose login the provider refused in the turn, in HEADLESS_REFUSED_ACCOUNT: keep_refused_account <chat folder>
+keep_refused_account() {
+    [ -n "${AGENT_LOGIN:-}" ] && is_login_refused "$1" || return 0
+    HEADLESS_REFUSED_ACCOUNT=$(print_login_value account)
 }
 
 # Why the child has no login to work with, in the words of the journal.

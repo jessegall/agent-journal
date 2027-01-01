@@ -406,7 +406,8 @@ impl Sending<'_> {
             return Ok(earlier.unwrap_or(Err(LeftToPhp::ReusedKey)));
         }
 
-        let reply = Reply::to(hook, &response, line.and_then(|line| line.source.as_deref()));
+        let source = line.and_then(|line| line.source.as_deref());
+        let reply = Reply::to(hook, &response, source).marked_held(hook, card.is_held);
         let reply = if card.shows_lines { reply.shown_to_user(hook, &response) } else { reply };
 
         Ok(Ok(reply.following(line.map(|line| line.follows.clone()).unwrap_or_default())))
@@ -453,7 +454,9 @@ impl Sending<'_> {
         let guard = RefusalGuard { card: prepared.to_string(), foreign_runs };
         let response = without_given(&run.id, response);
 
-        Ok(self.is_new(run, &response, None, Some(&guard)).await?.then(|| Reply::to(hook, &response, None)))
+        let is_new = self.is_new(run, &response, None, Some(&guard)).await?;
+
+        Ok(is_new.then(|| Reply::to(hook, &response, None).marked_held(hook, card.is_held)))
     }
 
     /// The paths outside the folder of the agent for which the tool is refused, empty for one that may run.
@@ -517,7 +520,7 @@ impl Sending<'_> {
             lines: stored.context.into_iter().collect(),
             ..Response::default()
         };
-        let reply = Reply::to(hook, &response, stored.shell_command.as_deref());
+        let reply = Reply::to(hook, &response, stored.shell_command.as_deref()).marked_held(hook, card.is_held);
         let reply = if card.shows_lines { reply.shown_to_user(hook, &response) } else { reply };
 
         Ok(Some(Ok(reply.following(stored.follows))))
@@ -639,15 +642,19 @@ async fn newest_card_of(run: &Run) -> laravel::Result<Prepared> {
 }
 
 /// The card that judges a tool while the run has none that holds: the old one without what its triggers refused, or one
-/// without rules; true when the tool waits for the new card unless that card stops the turn.
+/// without rules; true when the tool waits for the new card unless that card stops the turn, as every tool does for
+/// an agent the old card holds to talking.
 fn stand_in(prepared: Option<&Value>, run: &Run, tool: &ToolUse, only_reads: bool) -> (Card, bool) {
     let old = prepared.and_then(|prepared| Card::deserialize(prepared).ok());
     // The card of another run opens nothing, and still holds back what it refused of a tool that goes on.
     let is_own = old.as_ref().is_some_and(|card| card.run_id == run.id);
-    let is_free = is_free(is_own, run.working_folder.as_deref(), tool, only_reads);
+    let is_held = old.as_ref().is_some_and(|card| card.is_held);
+    let is_free = !is_held && is_free(is_own, run.working_folder.as_deref(), tool, only_reads);
     let old = old.filter(|_| is_free || is_own);
+    let mut card = old.map_or_else(Card::default, Card::without_triggers);
+    card.is_held = is_held;
 
-    (old.map_or_else(Card::default, Card::without_triggers), !is_free)
+    (card, !is_free)
 }
 
 /// Whether the tool only reads or answers, so it goes on without a card that holds; a line has to be proven to only read.
@@ -738,7 +745,11 @@ mod tests {
     use laravel::{Application, db};
     use serde_json::json;
 
-    use crate::hook::PARSES;
+    use std::collections::HashMap;
+
+    use crate::card::{Decision, Response};
+    use crate::hook::{Hook, PARSES, Program};
+    use crate::reply::Reply;
     use crate::test_support;
     use crate::test_support::agent::{Agent, php_answers, rule};
 
@@ -810,6 +821,34 @@ mod tests {
 
         assert!(super::card_in(&json!({ "runId": "run-1", "frames": [] }), &run).is_none());
         assert!(super::card_in(&json!({ "runId": "run-2", "frames": [] }), &run).is_some());
+    }
+
+    #[test]
+    fn nothing_is_free_on_the_card_of_an_agent_held_to_talking() {
+        let run = super::Run {
+            id: "run-2".to_owned(),
+            actor_id: "agent".to_owned(),
+            working_folder: None,
+            is_guarded: true,
+            card: None,
+            is_stale: true,
+        };
+        let tool = serde_json::from_value(json!({ "name": "Skill", "type": "skill" })).unwrap();
+        let waits = |card| super::stand_in(Some(&card), &run, &tool, false).1;
+
+        assert!(!waits(json!({ "runId": "run-2", "frames": [] })));
+        assert!(waits(json!({ "runId": "run-1", "frames": [], "isHeld": true })));
+    }
+
+    #[test]
+    fn the_refusal_of_a_held_agent_is_marked_so_a_panic_keeps_it() {
+        let body = br#"{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"ls"}}"#;
+        let hook = Hook::read(Program::Claude, body, None, &HashMap::new()).unwrap();
+        let response = Response { decision: Decision::Deny, reason: Some("No.".to_owned()), ..Response::default() };
+        let reply_of = |is_held| json!(Reply::to(&hook, &response, None).marked_held(&hook, is_held));
+
+        assert_eq!(reply_of(false), json!({ "stderr": "No.", "exitCode": 2 }));
+        assert_eq!(reply_of(true), json!({ "stderr": "No.", "exitCode": 2, "held": true }));
     }
 
     #[ignore = "needs a Postgres"]

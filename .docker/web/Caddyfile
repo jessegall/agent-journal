@@ -47,12 +47,20 @@
 	}
 }
 
+import GuestChatCaddyfile
 import ArtifactViewCaddyfile
 
 # The script PHP runs as is no address of the journal: behind its name, a path would pass for another one.
 (no_worker) {
 	@script path /frankenphp-worker.php*
 	error @script 404
+}
+
+# A name under .localhost is that of a demo (domain/Demos). No address of the journal answers it, so an app a demo shows
+# never reaches the journal, and no session starts there.
+(no_demo_names) {
+	@demo header_regexp Host (?i)\.localhost\.?(:[0-9]*)?$
+	error @demo 404
 }
 
 # How the program for the hooks is reached. One that starts again is not waited for: whoever sent the request tries again.
@@ -132,7 +140,7 @@ import ArtifactViewCaddyfile
 	}
 
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
-	@secret path /uploads/fetch/* /login /login/code /setup/code /setup/open/* /join/* /confirm-password /settings/factory-reset /settings/machines/line /machines/connect /machines/next /machines/service/state /machines/service/reports /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /line-tokens/* /terminal/starts /terminal/starts/* /terminal/sessions/login /plugins/*/checks/*/files /plugins/*/copies/*/files /journal-invites /journal-invites/* /artifacts/*/releases /artifacts/*/releases/*/labels /artifacts/*/releases/*/screens/*/file /artifacts/*/play /artifacts/*/play/follow /artifacts/*/links /artifacts/*/links/turn-on /artifacts/*/links/show /terminal/files-program/* /artifacts/*/versions/*/share /journal-links /journal-links/* /journal-tunnels/* /artifact-screens /artifact-screens/* /play /play/*
+	@secret path /uploads/fetch/* /uploads/send/* /login /login/code /setup/code /setup/open/* /join/* /confirm-password /settings/factory-reset /settings/machines/line /machines/connect /machines/next /machines/service/state /machines/service/reports /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /line-tokens/* /terminal/starts /terminal/starts/* /terminal/sessions/login /plugins/*/checks/*/files /plugins/*/copies/*/files /journal-invites /journal-invites/* /artifacts/*/releases /artifacts/*/releases/*/labels /artifacts/*/releases/*/screens/*/file /artifacts/*/play /artifacts/*/play/follow /artifacts/*/links /artifacts/*/links/turn-on /artifacts/*/links/show /terminal/files-program/* /artifacts/*/versions/*/share /journal-links /journal-links/* /journal-tunnels/* /artifact-screens /artifact-screens/* /play /play/* /demo-door/open /demo-door/check /demos/*/ticket /chats/*/guest-links /share /share/*
 	log_skip @secret
 	@private_release path /artifacts/*/releases/* /artifacts/*/links/end
 	log_skip @private_release
@@ -150,7 +158,7 @@ import ArtifactViewCaddyfile
 	log_skip @read_files
 
 	# Only a push of Git, the files of a message, ten of 20 MB at most, and those of a plugin check are larger than this.
-	@small not path /git/github/* /git/server/* /chats /chats/*/messages /plugins/*/checks/*/files /plugins/*/copies/*/files /file-edits /artifacts/design-systems /artifacts/design-systems/check
+	@small not path /git/github/* /git/server/* /chats /chats/*/messages /plugins/*/checks/*/files /plugins/*/copies/*/files /file-edits /artifacts/design-systems /artifacts/design-systems/check /uploads/send/*
 	request_body @small {
 		max_size 8MiB
 	}
@@ -161,11 +169,19 @@ import ArtifactViewCaddyfile
 	request_body /file-edits {
 		max_size 16MiB
 	}
+	# A file an agent sends from its folder, 10 MB at most, with its form around it.
+	request_body /uploads/send/* {
+		max_size 11MiB
+	}
 	# The zip of a design system, 20 MB at most, with its form around it.
 	@zips path /artifacts/design-systems /artifacts/design-systems/check
 	request_body @zips {
 		max_size 22MiB
 	}
+
+	# A browser may hold the cookies of guests of this address too, which are none of the journal's business.
+	@not_guest not path /guest*
+	request_header @not_guest Cookie "__Host-Guest-[^;]*" ""
 
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705 {
@@ -226,7 +242,7 @@ import ArtifactViewCaddyfile
 		method POST PUT PATCH DELETE
 		not header Content-Length *
 		not path /plugins/*/checks/*/files /plugins/*/copies/*/files /file-edits
-		not path /view*
+		not path /view* /guest*
 	}
 	request_body @unsized {
 		max_size 1MiB
@@ -237,7 +253,7 @@ import ArtifactViewCaddyfile
 			not path /plugins/*/checks/*/files /plugins/*/copies/*/files
 		}
 		not path /file-edits /connect
-		not path /view*
+		not path /view* /guest*
 	}
 	forward_auth @large {
 		dynamic a {$JOURNAL_APP_HOST:app} 54706 {
@@ -255,6 +271,7 @@ import ArtifactViewCaddyfile
 (play_door) {
 	log_skip
 	import no_worker
+	import no_demo_names
 	request_header -Cookie
 	request_header -Authorization
 	header -Set-Cookie
@@ -286,14 +303,18 @@ import ArtifactViewCaddyfile
 	}
 	route @artifact_proxy {
 		import artifact_view direct {client_ip}
+		import guest_view direct {client_ip}
 	}
 	import artifact_plain
+	import guest_plain
 	import artifact_errors
 	import no_worker
+	import no_demo_names
 	import connect
 	import connect_away
 	respond /git/* 404
 	respond /machines/service/* 404
+	respond /demo-door/* 404
 	import journal
 	import visitors
 }
@@ -302,7 +323,8 @@ import ArtifactViewCaddyfile
 # port (.docker/agent/dockerd.sh).
 :54701 {
 	import no_worker
-	@other not path /hooks/* /shell-segments/* /run-texts /projects/docker /line-tokens/* /file-edits /agent/mcp/v1 /uploads/fetch/* /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
+	import no_demo_names
+	@other not path /hooks/* /shell-segments/* /run-texts /projects/docker /line-tokens/* /file-edits /agent/mcp/v1 /uploads/fetch/* /uploads/send/* /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	@git path /git/github/* /git/server/*
 	request_body @git {
@@ -314,6 +336,7 @@ import ArtifactViewCaddyfile
 # Rust forwards PHP callbacks on its internal network, through the same app selection as pages and MCP.
 :54716 {
 	import no_worker
+	import no_demo_names
 	bind {$JOURNAL_APP_RELAY_BIND:127.0.0.1}
 	@other not path /hooks/claude /hooks/codex /shell-segments/line /file-changes
 	respond @other 404
@@ -323,8 +346,19 @@ import ArtifactViewCaddyfile
 # What the connection service asks PHP, over a port that is for it alone.
 :54717 {
 	import no_worker
+	import no_demo_names
 	bind {$JOURNAL_CONNECTIONS_RELAY_BIND:127.0.0.1}
 	@other not path /machines/service/*
+	respond @other 404
+	import app
+}
+
+# What the proxy of the demos asks PHP, over a port that is for it alone.
+:54722 {
+	import no_worker
+	import no_demo_names
+	bind {$JOURNAL_DEMOS_RELAY_BIND:127.0.0.1}
+	@other not path /demo-door/*
 	respond @other 404
 	import app
 }
@@ -334,6 +368,7 @@ import ArtifactViewCaddyfile
 # release: Caddy decides on both before it rewrites an address.
 http://api.github.com:54701, http://uploads.github.com:54701 {
 	import no_worker
+	import no_demo_names
 	log_skip
 	request_body {
 		max_size 1GiB
@@ -361,37 +396,46 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 
 # The tunnel carries journal exchanges and, when enabled, signed requests from connected machines.
 :54707 {
-	# A handle of its own: Caddy would answer with the last handle below before any route.
-	handle /view* {
-		import artifact_view tunnel {client_ip}
-	}
 	import artifact_errors
 	import no_worker
+	import no_demo_names
 	log_skip
-	request_header -Cookie
-	header -Set-Cookie
-	import visitors
+	# Only a guest's own requests carry a cookie through the tunnel.
+	@no_guest not path /guest/prepare /guest/join /guest/leave /guest/watch /guest/older
+	header @no_guest -Set-Cookie
+	# Caddy takes these in the order written: the cookie goes before anything asks the app, also the check of a large
+	# body.
+	route {
+		request_header @no_guest -Cookie
+		import visitors
 
-	@shared path /journal-invites/* /journal-links/*
-	handle @shared {
-		reverse_proxy 127.0.0.1:54700
-	}
-	@machine_read {
-		method GET
-		path /up /install/* /uploads/fetch/* /hooks/journal/client-files /hooks/journal/terminal-work/* /projects/bundles/work /projects/bundles/*/*/parts/*
-	}
-	@machine_write {
-		method POST
-		path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/processes /hooks/journal/terminal-commands /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /file-edits /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
-	}
-	handle @machine_read {
-		import machine_tunnel
-	}
-	handle @machine_write {
-		import machine_tunnel
-	}
-	handle {
-		respond 404
+		handle /view* {
+			import artifact_view tunnel {client_ip}
+		}
+		handle /guest* {
+			import guest_view tunnel {client_ip}
+		}
+		@shared path /journal-invites/* /journal-links/*
+		handle @shared {
+			reverse_proxy 127.0.0.1:54700
+		}
+		@machine_read {
+			method GET
+			path /up /install/* /uploads/fetch/* /hooks/journal/client-files /hooks/journal/terminal-work/* /projects/bundles/work /projects/bundles/*/*/parts/*
+		}
+		@machine_write {
+			method POST
+			path /machines/connect /machines/next /machines/snapshots /hooks/claude /hooks/codex /hooks/journal/processes /hooks/journal/terminal-commands /hooks/journal/terminal-subagents /terminal/sessions/sign /terminal/sessions/login /terminal/sessions/context-window /terminal/sessions/end /agent/mcp/v1 /file-edits /uploads/send/* /run-texts /shell-segments/line /shell-segments/* /shell-segments/*/output /projects/bundles/*/*/parts/* /projects/bundles/*/*/finish /projects/bundles/*/*/published
+		}
+		handle @machine_read {
+			import machine_tunnel
+		}
+		handle @machine_write {
+			import machine_tunnel
+		}
+		handle {
+			respond 404
+		}
 	}
 }
 
@@ -401,14 +445,18 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 	@artifact_https protocol https
 	route @artifact_https {
 		import artifact_view direct {client_ip}
+		import guest_view direct {client_ip}
 	}
 	import artifact_plain
+	import guest_plain
 	import artifact_errors
 	import no_worker
+	import no_demo_names
 	import connect
 	import connect_away
 	respond /git/* 404
 	respond /machines/service/* 404
+	respond /demo-door/* 404
 	import journal
 	import visitors
 }

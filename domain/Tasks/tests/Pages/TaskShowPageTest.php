@@ -177,7 +177,7 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('reader.hasFoldedBody', true)
             ->has('recordSettings.0.choices', 4)
             ->where('recordSettings.0.mark', 'priority')
-            ->where('recordSettings.0.choices.0.label', __('tasks.priority.label.critical'))
+            ->where('recordSettings.0.choices.0.label', __('core.priority.label.critical'))
             ->where('recordSettings.0.choices.2.isCurrent', true)
             ->where('recordSettings.1.choices.4.line', __('tasks.complexity.line.5'))
             ->where('reader.fields.0.label', __('tasks.reader.added'))

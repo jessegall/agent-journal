@@ -9,4 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 /**
  * Something happened to a shelf.
  */
-interface ShelfEvent extends BusMessage {}
+interface ShelfEvent extends BusMessage
+{
+    public string $shelfId { get; }
+}

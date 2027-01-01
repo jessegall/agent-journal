@@ -20,6 +20,12 @@ An install from a link runs your migrations on a copy of the database and refuse
 - **a foreign key to a table of the journal.** Keep the id in a column, without a foreign key. A foreign key between
   two tables of your own is fine.
 
+[`extension:check`](testing.md#check-one-extension) says the same right away, with the migration file and the line:
+
+```text
+refused	index public.labels_by_name in database/migrations/2027_02_01_100000_create_box_labels_table.php:15
+```
+
 A name that a table of the journal already begins with is refused, and so are two extensions of which one name begins
 the other, such as `box` and `box-labels`.
 

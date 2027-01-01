@@ -67,7 +67,6 @@ const WORDS: Record<ProjectReadRefusal, RefusalWords> = {
     },
     unreadable: {
         title: translate("code.frontend.file.unreadable"),
-        text: translate("code.frontend.file.unreadable_text"),
         icon: "warn",
     },
     not_able: {
@@ -77,7 +76,6 @@ const WORDS: Record<ProjectReadRefusal, RefusalWords> = {
     },
     malformed: {
         title: translate("code.frontend.file.unreadable"),
-        text: translate("code.frontend.file.unreadable_text"),
         icon: "warn",
     },
 };
@@ -86,10 +84,6 @@ const WORDS: Record<ProjectReadRefusal, RefusalWords> = {
 export function refusalWords(refusal: ProjectReadRefusal, type: ProjectQuestionType): RefusalWords {
     if (type === "folder" && refusal === "missing") {
         return { ...WORDS.missing, title: translate("code.frontend.files.missing"), icon: "folder" };
-    }
-
-    if (type === "folder" && (refusal === "unreadable" || refusal === "malformed")) {
-        return { ...WORDS.unreadable, text: translate("code.frontend.files.unreadable_text") };
     }
 
     return WORDS[refusal];

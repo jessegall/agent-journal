@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Artifacts\Commands\FailArtifactRelease\FailArtifactReleaseCommand;
 use Domain\Artifacts\Commands\FinishArtifactRelease\FinishArtifactReleaseCommand;
-use Domain\Artifacts\Commands\RemakeStillScreen\RemakeStillScreenCommand;
+use Domain\Artifacts\Commands\RemakeStillScreens\RemakeStillScreensCommand;
 use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Models\Artifact;
@@ -19,24 +19,19 @@ use Domain\Artifacts\Support\ArtifactLimits;
 use Domain\Artifacts\Support\ReleaseMaker;
 use Domain\Artifacts\Support\StillRules;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Throwable;
 
 /**
  * Makes the frozen copy a person waits to review, on the worker for long jobs. While screens of the version are still
- * being made it comes back for them.
+ * being made it ends, and the write of the last one starts it again.
  */
 final class MakeArtifactRelease implements BusMessage, ShouldQueue
 {
-    use InteractsWithQueue;
-
-    private const int WAIT_SECONDS = 5;
-
     public string $connection = 'long';
 
     public string $queue = 'screens';
 
-    public int $tries = 60;
+    public int $tries = 3;
 
     public function __construct(public string $releaseId) {}
 
@@ -54,13 +49,17 @@ final class MakeArtifactRelease implements BusMessage, ShouldQueue
             $number = $rules->number();
             $stale = array_filter($screens, static fn (ArtifactScreen $screen): bool => $screen->isStale($number));
 
-            foreach ($stale as $screen) {
-                $commands->dispatch(new RemakeStillScreenCommand($screen->id));
+            if ($stale !== []) {
+                $screenIds = array_map(static fn (ArtifactScreen $screen): string => $screen->id, array_values($stale));
+
+                if ($commands->dispatch(new RemakeStillScreensCommand($screenIds))) {
+                    return;
+                }
+
+                $screens = $this->screensOf($release);
             }
 
-            if ($stale !== [] || self::isAnyWaiting($screens)) {
-                $this->release(self::WAIT_SECONDS);
-
+            if (self::isAnyWaiting($screens)) {
                 return;
             }
 

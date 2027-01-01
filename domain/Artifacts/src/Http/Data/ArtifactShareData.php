@@ -9,6 +9,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\ShareTunnelData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,7 +22,7 @@ final class ArtifactShareData extends JournalData
 {
     /**
      * @param  Option<string>  $address  none while there is no public address
-     * @param  list<ArtifactTunnelData>  $tunnels  the services that could give one; empty once there is an address
+     * @param  list<ShareTunnelData>  $tunnels  the services that could give one; empty once there is an address
      * @param  Option<string>  $restriction  who can set one up, for someone who cannot
      * @param  Option<string>  $setUpHref  where one is set up; none for someone who cannot
      * @param  int  $newest  the number of the newest version; 0 without one
@@ -37,7 +38,7 @@ final class ArtifactShareData extends JournalData
      */
     public function __construct(
         public readonly Option $address,
-        #[DataCollectionOf(ArtifactTunnelData::class)]
+        #[DataCollectionOf(ShareTunnelData::class)]
         public readonly array $tunnels,
         public readonly Option $restriction,
         public readonly Option $setUpHref = new None(),

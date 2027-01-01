@@ -139,6 +139,9 @@ readonly childActorId: string,
 readonly inboxId: string,
 readonly messageId: string,
 readonly receivedMessageId: string | null,
+readonly originId: string | null,
+readonly resultId: string | null,
+readonly stoppedRunId: string | null,
 readonly subject: string,
 readonly requestDigest: string,
 readonly inputDigest: string,
@@ -151,6 +154,9 @@ readonly model: string | null,
 readonly effort: string | null,
 readonly workspaceMode: string | null,
 readonly placement: string | null,
+readonly originType: string | null,
+readonly originHolderRevision: number | null,
+readonly resultType: string | null,
 readonly child: AgentResource | null,
 readonly parent: AgentResource | null,
 };
@@ -386,7 +392,7 @@ readonly reason: AgentWaitReason,
 readonly next: WaitNext,
 readonly line: string,
 };
-export type AgentWaitReason = 'to_begin' | 'place' | 'folder' | 'provider_busy' | 'provider_unreachable' | 'provider_silent' | 'all_busy';
+export type AgentWaitReason = 'to_begin' | 'place' | 'folder' | 'machine' | 'provider_busy' | 'provider_unreachable' | 'provider_silent' | 'all_busy';
 export type AgentWorkOutcome = {
 readonly records: Record<string, number>,
 readonly kept: Record<string, string>,
@@ -426,6 +432,9 @@ readonly model?: string,
 readonly effort?: string,
 readonly workspaceMode?: string,
 readonly placement?: string,
+readonly originType?: string,
+readonly originId?: string,
+readonly originHolderRevision?: number,
 };
 export type AwaitedAnswer = {
 readonly askedAt: string,
@@ -439,6 +448,10 @@ export type BesideRun = {
 readonly origin: undefined,
 readonly isInCopy: boolean,
 readonly commit: string | null,
+};
+export type BriefOrigin = {
+readonly record: undefined,
+readonly holderRevision: number,
 };
 export type BulkMessageOutcome = {
 readonly sent: SentMessage[],
@@ -454,6 +467,12 @@ readonly renameUrl: string,
 export type ContextSize = {
 readonly tokens: number,
 readonly asked: number,
+};
+export type CoveredBrief = {
+readonly messageId: string,
+readonly record: undefined,
+readonly isPaused: boolean,
+readonly label: string | null,
 };
 export type CreateAgentData = {
 readonly name?: string,
@@ -496,6 +515,42 @@ readonly whole: string,
 export type GoOnAfterStopData = {
 readonly runningProcessIds: string[],
 };
+export type GoalItem = {
+readonly actorId: string,
+readonly record: undefined,
+readonly goal: undefined,
+readonly holderRevision: number,
+readonly sentence: string,
+readonly name: string,
+readonly priority: number,
+readonly isActive: boolean,
+readonly isInTesting: boolean,
+readonly label: string | null,
+readonly brief: string | null,
+readonly isInOverview: boolean,
+readonly readBrief: string | null,
+readonly readingTool: string | null,
+readonly waitReason: string | null,
+readonly restartWords: string | null,
+readonly ownerActorId: string | null,
+readonly rule: RestartRule,
+};
+export type GoalOffer = {
+readonly source: string,
+readonly record: undefined,
+readonly actorId: string,
+readonly giverActorId: string,
+readonly holderRevision: number,
+readonly priority: number,
+readonly isAssigned: boolean,
+readonly isOrdered: boolean,
+};
+export type GoalStop = {
+readonly heldKeys: string[],
+readonly isQuiet: boolean,
+readonly lead: GoalItem | null,
+readonly source: string | null,
+};
 export type HeldNoticeData = {
 readonly text: string,
 readonly inboxId: string | null,
@@ -511,6 +566,11 @@ readonly text: string,
 readonly inboxId: string | null,
 readonly version: number | null,
 readonly writerId: string | null,
+};
+export type InLinkedFolder = {
+readonly project: string,
+readonly machine: string,
+readonly folder: string,
 };
 export type InboxMessageNotice = {
 readonly agentActorId: string,
@@ -539,6 +599,7 @@ export type MessageWriter = {
 readonly name: string,
 readonly label: string,
 readonly sender: MessageSender,
+readonly warnings: string[],
 };
 export type MoveBusyTurnData = {
 readonly inboxId: string,
@@ -597,6 +658,8 @@ readonly words: string,
 readonly isQuietFine: boolean,
 readonly ownerActorId: string | null,
 readonly rule: RestartRule,
+readonly isGoal: boolean,
+readonly coveredBy: string | null,
 };
 export type OverviewPart = 'overview' | 'journal';
 export type PreparedAgentStart = {
@@ -612,6 +675,29 @@ readonly line: string,
 };
 export type RenameAccountMenuActionData = {
 type: string,
+};
+export type RequiredAction = 'answer' | 'report' | 'read' | 'read_and_answer';
+export type RequiredGoalItem = {
+readonly inboxId: string,
+readonly messageId: string,
+readonly action: RequiredAction,
+readonly usedToolUses: number,
+readonly isCounted: boolean,
+readonly howToRead: string | null,
+readonly on: string | null,
+readonly isPaused: boolean,
+};
+export type RequiredStop = {
+readonly items: RequiredGoalItem[],
+readonly refusedStops: number,
+readonly isQuiet: boolean,
+readonly dutyRefusals: number,
+};
+export type RequiredSubject = {
+readonly item: RequiredGoalItem,
+readonly writerId: string,
+readonly writer: string,
+readonly chat: string,
 };
 export type RestartRule = {
 readonly pauses: number[],
@@ -686,6 +772,9 @@ readonly processes: Record<string, string>,
 };
 export type StoppedBecause = 'no_report' | 'parent_stopped' | 'cut_off';
 export type StoppedReason = 'question' | 'done' | 'done_without_report' | 'stopped';
+export type StoppedReportData = {
+readonly runId: string,
+};
 export type SwitchAgentAbilitiesData = {
 readonly startsAgents?: boolean,
 readonly answersChildQuestions?: boolean,

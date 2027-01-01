@@ -3,7 +3,7 @@ use std::fs::File;
 use std::io::{self, Read};
 use std::path::Path;
 
-use crate::ticket::digest;
+use artifact_viewer::token::digest;
 
 const LONGEST_SCREEN: u64 = 5 * 1024 * 1024;
 const RELEASE_ALPHABET: &[u8] = b"0123456789abcdefghjkmnpqrstvwxyz";
@@ -45,7 +45,7 @@ mod tests {
 
     #[test]
     fn reads_only_the_regular_file_with_the_expected_contents() -> io::Result<()> {
-        let directory = std::env::temp_dir().join(crate::ticket::random()?);
+        let directory = std::env::temp_dir().join(artifact_viewer::token::random()?);
         fs::create_dir_all(directory.join(RELEASE))?;
         let result = (|| {
             let screen = directory.join(RELEASE).join("1");

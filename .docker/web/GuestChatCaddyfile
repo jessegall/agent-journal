@@ -1,0 +1,95 @@
+# The page of the guest of one chat (rust/artifact-viewer, its program guest-chat): the fixed page and the five requests
+# it sends. It stands at the same doors as a shared artifact, with the same checks, and answers nowhere else.
+
+(guest_proxy) {
+	reverse_proxy {$JOURNAL_GUEST_SOCKET:unix//run/guest-chat/guest.sock} {
+		header_up -Authorization
+		header_up -Forwarded
+		# Each server a request passed adds a line of its own, and the program takes no header twice.
+		header_up -Via
+		header_up -X-Forwarded-For
+		header_up -X-Forwarded-Host
+		header_up -X-Forwarded-Proto
+		header_up Journal-View-Host {host}
+		header_up Journal-View-Door {args[0]}
+		header_up Journal-View-Client {args[1]}
+		header_down -Server
+		# The program gets a request once all of it came in: the whole of the largest one it takes.
+		request_buffers 1KiB
+		# A chat streams for as long as its page is open, and says every fifteen seconds that it still stands.
+		flush_interval -1
+		transport http {
+			compression off
+			keepalive off
+			dial_timeout 1s
+			response_header_timeout 15s
+			read_timeout 45s
+		}
+	}
+}
+
+(guest_view) {
+	@guest_path path /guest*
+	route @guest_path {
+		log_skip
+		import artifact_response
+		# Of all cookies only those of a guest go on to the program: never the journal's own.
+		request_header Cookie "(?:^|;)\s*(?:(__Host-Guest-[A-Za-z0-9_-]+=[A-Za-z0-9_-]*)|[^;]*)" "$1;"
+		request_header -Authorization
+
+		import public_link_guard
+		request_body {
+			max_size 1024
+		}
+		timeouts {
+			read_timeout 5s
+		}
+
+		@page expression `method('GET') && {http.request.orig_uri} == '/guest'`
+		handle @page {
+			route {
+				header {
+					Content-Type "text/html; charset=utf-8"
+					Cross-Origin-Opener-Policy same-origin
+					Content-Security-Policy "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'sha256-17gpTct4lhT0dzXxSV70/Qg4Qx6RDadJmasSrd1K52Q='; style-src 'sha256-43zjYrKsOryIdiUMcpg9/Qz292fOrpD+y1BHxVY+nQE='; connect-src https://{host}/guest/prepare https://{host}/guest/join https://{host}/guest/leave https://{host}/guest/watch https://{host}/guest/older"
+				}
+				request_header -Cookie
+				request_header -If-Modified-Since
+				request_header -If-None-Match
+				request_header -If-Match
+				request_header -If-Unmodified-Since
+				rewrite * /guest-chat.html?
+				root * {$JOURNAL_ARTIFACT_VIEWER_PAGE:/srv/artifact-view}
+				file_server {
+					disable_canonical_uris
+				}
+			}
+		}
+		@ask expression `method('POST') && {http.request.orig_uri}.matches('^/guest/(prepare|join|leave|watch|older)$') && header({'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'same-origin', 'Sec-Fetch-Dest': 'empty', 'Journal-Guest': '1', 'Content-Type': 'application/json'}) && ({header.Origin} == 'null' || {header.Origin} == 'https://' + {host})`
+		handle @ask {
+			route {
+				import guest_proxy {args[0]} {args[1]}
+			}
+		}
+		respond 404
+	}
+}
+
+(guest_plain) {
+	@guest_plain path /guest*
+	route @guest_plain {
+		log_skip
+		import artifact_response
+		respond 404
+	}
+}
+
+(guest_errors) {
+	@guest_error path /guest*
+	handle @guest_error {
+		route {
+			import artifact_response
+			respond {err.status_code}
+		}
+	}
+}

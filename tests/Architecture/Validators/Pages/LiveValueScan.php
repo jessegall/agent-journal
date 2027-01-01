@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Pages;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
+use App\Http\Pages\Contracts\PageReader;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\SignalledResolver;
 use App\Http\Pages\PageObject;
@@ -44,6 +45,8 @@ final readonly class LiveValueScan extends CodeValidator
 
     private const array TOKEN_FUNCTIONS = ['hrtime', 'microtime', 'time', 'now', 'md5', 'sha1', 'hash', 'crc32'];
 
+    private const array SIGNALLING_TYPES = [SignalledResolver::class, PageReader::class];
+
     private const array SIBLING_TYPES = [PageResolver::class, DataResolver::class];
 
     // ----------[ Rule ]----------
@@ -54,7 +57,7 @@ final readonly class LiveValueScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'live-values-8';
+        return 'live-values-9';
     }
 
     /**
@@ -270,9 +273,13 @@ final readonly class LiveValueScan extends CodeValidator
 
         $value = $argument->value;
 
-        return $value instanceof ClassConstFetch
-            && $value->class instanceof Node\Name
-            && ParsedFile::matchesType($value->class->toString(), SignalledResolver::class);
+        if (! $value instanceof ClassConstFetch || ! $value->class instanceof Node\Name) {
+            return false;
+        }
+
+        $resolver = $value->class->toString();
+
+        return array_any(self::SIGNALLING_TYPES, fn (string $type): bool => ParsedFile::matchesType($resolver, $type));
     }
 
     /**
@@ -323,6 +330,7 @@ final readonly class LiveValueScan extends CodeValidator
                         'tests/Fixtures/LivePageProps/HandBuiltPage.php',
                         'tests/Fixtures/LivePageProps/ListedPage.php',
                         'tests/Fixtures/LivePageProps/NoteWindowPage.php',
+                        'tests/Fixtures/LivePageProps/ReaderEventsPage.php',
                         'tests/Fixtures/LivePageProps/UnnamedEventsPage.php',
                     ], [
                         [

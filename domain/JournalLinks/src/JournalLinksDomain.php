@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks;
 
+use App\Engine\Sessions\Events\HookCalled;
+use App\Events\ActorLeft;
 use App\Engine\Domains\Attributes\HelpIcon;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
@@ -23,11 +25,14 @@ use Domain\JournalLinks\Commands\CancelTunnelLine\CancelTunnelLineCommand;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
+use Domain\JournalLinks\Commands\CreateGuestLink\CreateGuestLinkCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\CreateTunnelLine\CreateTunnelLineCommand;
 use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
+use Domain\JournalLinks\Commands\EndGuestLink\EndGuestLinkCommand;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
+use Domain\JournalLinks\Commands\KeepGuestLine\KeepGuestLineCommand;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
@@ -37,12 +42,19 @@ use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Commands\RecordTunnelReach\RecordTunnelReachCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
+use Domain\JournalLinks\Commands\RenewGuestLease\RenewGuestLeaseCommand;
 use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
 use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
+use Domain\JournalLinks\Commands\TakeGuestRequest\TakeGuestRequestCommand;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
+use Domain\JournalLinks\Events\GuestJoined;
+use Domain\JournalLinks\Http\Extensions\GuestComposerTop;
+use Domain\JournalLinks\Http\Extensions\GuestNotificationAction;
+use Domain\JournalLinks\Http\Extensions\GuestMoments;
+use Domain\JournalLinks\Http\Extensions\GuestShareSection;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
 use Domain\JournalLinks\Http\Extensions\SharedEditorChats;
@@ -56,24 +68,36 @@ use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
 use Domain\JournalLinks\Jobs\NotifyOwnersOfClosedTunnel;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
+use Domain\JournalLinks\Listeners\EndGuestLinksOfDepartedUser;
+use Domain\JournalLinks\Listeners\MarkGuestJoined;
+use Domain\JournalLinks\Listeners\NotifyInviterOfGuest;
+use Domain\JournalLinks\Listeners\StopGuestWorkAtTurnEnd;
 use Domain\JournalLinks\Listeners\WriteMachineTunnel;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
 use Domain\JournalLinks\Mcp\Tools\JoinJournalTool;
 use Domain\JournalLinks\Mcp\Tools\LeaveJournalTool;
 use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
+use Domain\JournalLinks\Models\GuestLink;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Overview\OutsideWordsSection;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Support\PublicAddressGauge;
 use Domain\JournalLinks\Support\ArtifactTunnelLinks;
+use Domain\JournalLinks\Support\GuestLeaseKeeper;
+use Domain\JournalLinks\Support\GuestLineListener;
+use Domain\JournalLinks\Support\GuestLinkListener;
+use Domain\JournalLinks\Support\GuestRequestDispatcher;
+use Domain\JournalLinks\Support\HeldReplyLimit;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\LinkedJournalSender;
 use Domain\JournalLinks\Support\LinkedMessageListener;
 use Domain\JournalLinks\Support\MachineTunnel;
 use Domain\JournalLinks\Support\RemoteActorReader;
+use Domain\JournalLinks\Support\SharedPageTunnelLinks;
 use Domain\JournalLinks\Support\TunnelMachineAddress;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
@@ -89,6 +113,7 @@ use Override;
 #[SettingsAddress('shared-chats')]
 #[Registers(
     models: [
+        'journal-guest-link' => GuestLink::class,
         'journal-invite' => JournalInvite::class,
         'journal-link' => JournalLink::class,
         'journal-tunnel' => JournalTunnel::class,
@@ -118,6 +143,11 @@ use Override;
         RecordTunnelStateCommand::class,
         NoteOwnersNotifiedCommand::class,
         NoteTunnelSeenCommand::class,
+        KeepGuestLineCommand::class,
+        RenewGuestLeaseCommand::class,
+        TakeGuestRequestCommand::class,
+        EndGuestLinkCommand::class,
+        CreateGuestLinkCommand::class,
         RecordTunnelReachCommand::class,
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
@@ -125,6 +155,8 @@ use Override;
     extensions: [
         RemoteActorReader::class,
         LinkedMessageListener::class,
+        GuestLineListener::class,
+        GuestLinkListener::class,
         ExchangeStarter::class,
         QuietLinkSweeper::class,
         NotifyOwnersOfClosedTunnel::class,
@@ -136,14 +168,23 @@ use Override;
         TunnelServiceSource::class,
         TunnelProviderSites::class,
         ArtifactAddressSource::class,
+        GuestShareSection::class,
+        GuestComposerTop::class,
+        GuestMoments::class,
+        GuestNotificationAction::class,
         ArtifactTunnelLinks::class,
+        SharedPageTunnelLinks::class,
         SharedChatsBlock::class,
         TunnelKeeper::class,
+        GuestLeaseKeeper::class,
+        GuestRequestDispatcher::class,
         PublicAddressGauge::class,
         TunnelMachineAddress::class,
         LinkedJournalSender::class,
         Tunler::class,
         Ngrok::class,
+        OutsideWordsSection::class,
+        HeldReplyLimit::class,
     ],
     tools: [
         CreateJournalInviteTool::class,
@@ -185,7 +226,12 @@ final readonly class JournalLinksDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [SettingUpdated::class => [WriteMachineTunnel::class]];
+        return [
+            SettingUpdated::class => [WriteMachineTunnel::class],
+            GuestJoined::class => [NotifyInviterOfGuest::class, MarkGuestJoined::class],
+            ActorLeft::class => [EndGuestLinksOfDepartedUser::class],
+            HookCalled::class => [StopGuestWorkAtTurnEnd::class],
+        ];
     }
 
     #[Override]

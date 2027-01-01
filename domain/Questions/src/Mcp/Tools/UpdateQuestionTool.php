@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('questions_update')]
-#[Description('questions.mcp.tools.update.description')]
 #[Policy(Question::class, Authorize::Update)]
+#[Description('questions.mcp.tools.update.description')]
 final class UpdateQuestionTool extends CommandTool
 {
     protected string $command = UpdateQuestionCommand::class;
@@ -34,6 +34,7 @@ final class UpdateQuestionTool extends CommandTool
                 ->required(),
             'title' => $schema->string()->description(__('questions.mcp.tools.update.title.description')),
             'context' => $schema->string()->description(__('questions.mcp.tools.update.context.description')),
+            'shows' => ShownSchema::of($schema)->description(__('questions.mcp.tools.update.shows.description')),
             'status' => $schema->string()
                 ->enum([QuestionStatus::Open->value, QuestionStatus::Withdrawn->value])
                 ->description(__('questions.mcp.tools.update.status.description')),

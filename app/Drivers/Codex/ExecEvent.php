@@ -241,6 +241,14 @@ final readonly class ExecEvent
     }
 
     /**
+     * Whether the failed turn's error says that Codex refused the sign-in.
+     */
+    public function isSignInRefused(): bool
+    {
+        return $this->failureMessage()->filter(CodexSignIn::isRefusalIn(...))->isDefined();
+    }
+
+    /**
      * The message of a failed turn's error; none when the error has none.
      *
      * @return Option<string>

@@ -5,13 +5,8 @@ use serde::Serialize;
 use crate::names::Names;
 use crate::place::Place;
 use crate::search::Lists;
-use crate::{FileRead, Project, Refusal};
-
-/// The most files one question reads.
-pub const TEXT_FILES_SLICE: usize = 500;
-
-/// The most bytes of text one question reads.
-pub const TEXT_BYTES_SLICE: usize = 8 * 1024 * 1024;
+use crate::slice::{FILES_SLICE, Slice, Step};
+use crate::{Project, Refusal};
 
 /// The most matching lines of one answer.
 pub const TEXT_ROWS_MOST: usize = 50;
@@ -43,6 +38,8 @@ pub struct SoughtText {
     pub cursor: Option<String>,
     /// Whether dependencies and what is built are searched too.
     pub with_built: bool,
+    /// How the names of the files end, such as `.php`; empty for every file.
+    pub ending: String,
 }
 
 /// One line that holds the text.
@@ -115,54 +112,32 @@ impl Project {
             return found;
         }
 
-        let (mut line, start) =
-            sought.cursor.as_deref().and_then(|cursor| cursor.split_once(':')).map_or((0, ""), |(line, path)| {
-                (line.parse().unwrap_or(0), path)
-            });
-        let folder = format!("{}/", sought.folder);
-        let is_in = |path: &str| sought.folder.is_empty() || path.starts_with(&folder);
         let needle = Needle::of(sought);
-        let (mut files, mut bytes, mut size) = (0, 0, 0);
+        let endings: Vec<&str> = Some(sought.ending.as_str()).filter(|ending| !ending.is_empty()).into_iter().collect();
+        let slice =
+            Slice { folder: &sought.folder, cursor: sought.cursor.as_deref(), endings: &endings, heavy_most: FILES_SLICE };
+        let mut size = 0;
 
-        found.total = names.files.iter().filter(|path| is_in(path)).count();
-        found.searched = names.files.iter().filter(|path| is_in(path) && ***path < *start).count();
+        let reached = self.each_file(names, &slice, |path, text, after| {
+            for (number, row) in text.lines().enumerate().skip(after) {
+                let Some(matched) = needle.matched(path, number + 1, row) else { continue };
 
-        for path in names.files.range(Box::<str>::from(start)..).filter(|path| is_in(path)) {
-            if files == TEXT_FILES_SLICE || bytes >= TEXT_BYTES_SLICE {
-                found.next = Some(format!("0:{path}"));
+                size += matched.text.len() + matched.path.len() + matched.marks.len() * 6;
 
-                break;
-            }
-
-            files += 1;
-
-            match self.read(path) {
-                Ok(FileRead::Text { text, .. }) => {
-                    bytes += text.len();
-
-                    let after = if &**path == start { line } else { 0 };
-
-                    for (number, row) in text.lines().enumerate().skip(after) {
-                        let Some(matched) = needle.matched(path, number + 1, row) else { continue };
-
-                        size += matched.text.len() + matched.path.len() + matched.marks.len() * 6;
-
-                        if found.matches.len() == TEXT_ROWS_MOST || size > ROWS_BYTES_MOST {
-                            found.next = Some(format!("{number}:{path}"));
-
-                            return found;
-                        }
-
-                        found.matches.push(matched);
-                    }
+                if found.matches.len() == TEXT_ROWS_MOST || size > ROWS_BYTES_MOST {
+                    return Step::Full(number);
                 }
-                Err(Refusal::TooLarge | Refusal::Binary) | Ok(FileRead::Picture { .. }) => found.skipped += 1,
-                Err(_) => {}
+
+                found.matches.push(matched);
             }
 
-            line = 0;
-            found.searched += 1;
-        }
+            Step::Done { is_heavy: false }
+        });
+
+        found.next = reached.next;
+        found.searched = reached.searched;
+        found.total = reached.total;
+        found.skipped = reached.skipped;
 
         found
     }
@@ -218,7 +193,7 @@ fn ends_word(signs: &[char], at: Option<usize>) -> bool {
 }
 
 /// The part of the line around the first match, without the space it begins with.
-fn preview(path: &str, line: usize, signs: &[char], first: usize, places: &[(usize, usize)]) -> TextMatch {
+pub(crate) fn preview(path: &str, line: usize, signs: &[char], first: usize, places: &[(usize, usize)]) -> TextMatch {
     let indent = signs.iter().take_while(|sign| sign.is_whitespace()).count();
     let from = if first > indent + PREVIEW_LEAD { first - PREVIEW_LEAD } else { indent.min(first) };
     let mut text = String::new();

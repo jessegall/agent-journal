@@ -86,7 +86,7 @@ final class ChatMenuOfDomainsTest extends EngineTestCase
             ]),
             $page['href'],
         );
-        $this->assertSame(__('chat.chat_actions.delete_question'), $page['confirm']);
+        $this->assertSame(__('chat.chat_actions.delete_question', ['name' => $chat->label]), $page['confirm']);
         $this->assertSame(__('chat.chat_actions.delete_line'), $page['confirmLine']);
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\DisconnectChatOfEndedRun;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -14,6 +15,7 @@ use Domain\Terminals\Resources\TerminalChatResource;
  *
  * @extends TerminalCommand<TerminalChatResource>
  */
+#[Atomic]
 final readonly class DisconnectChatOfEndedRunCommand extends TerminalCommand
 {
     public function __construct(

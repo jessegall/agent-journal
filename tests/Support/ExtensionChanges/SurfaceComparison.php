@@ -26,11 +26,14 @@ final class SurfaceComparison
      */
     private array $moves = [];
 
+    private readonly TypeCoverage $types;
+
     public function __construct(private readonly Surface $old, private readonly Surface $new)
     {
         $this->before = $old->offered($new);
         $this->after = $new->offered($old);
         $this->moves = $this->movesBetween();
+        $this->types = new TypeCoverage($new);
     }
 
     /**
@@ -161,9 +164,9 @@ final class SurfaceComparison
                 continue;
             }
 
-            if ($this->movedText($member->full) !== $now->full) {
+            if ($this->movedText($member->full) !== $now->full && ! $this->breaksNobody($member, $now, $after)) {
                 $isSameShort = $member->short === $now->short;
-                $isOption = $this->onlyTakesMore($member, $now) && ! ($now->isDemanded && $this->new->isFilledElsewhere($after));
+                $isOption = $this->onlyTakesMore($member, $now, $after) && ! ($now->isDemanded && $this->new->isFilledElsewhere($after));
                 $changes[] = new Change(
                     $this->doorOf($name, $member),
                     $isSameShort ? $member->full : $member->short,
@@ -184,24 +187,121 @@ final class SurfaceComparison
     }
 
     /**
-     * Whether every call of the method as it was still works: its parameters stand first and each new one has a default.
+     * Whether everything an extension did with the member as it was still works, so the change needs no line.
      */
-    private function onlyTakesMore(Member $before, Member $after): bool
+    private function breaksNobody(Member $before, Member $after, Declaration $owner): bool
     {
-        if ($before->head === '' || $this->movedText($before->head) !== $after->head) {
+        if ($before->union !== []) {
+            return $this->propTakesMore($before, $after);
+        }
+
+        if ($this->isWrittenAgain($after, $owner) || $this->movedText($before->words) !== $after->words) {
             return false;
         }
 
+        if ($before->isMethod) {
+            return count($before->parameters) === count($after->parameters)
+                && $this->types->covers($this->movedText($before->type), $after->type)
+                && $this->takesEveryCall($before, $after)
+                && $this->keepsDefaults($before, $after);
+        }
+
+        return $before->isReadonly && $this->types->covers($this->movedText($before->type), $after->type);
+    }
+
+    /**
+     * Whether another domain or package writes the member itself, so its types have to stay as they are.
+     */
+    private function isWrittenAgain(Member $member, Declaration $owner): bool
+    {
+        $isFree = $member->name === '__construct' || $owner->isFinal;
+
+        return ($member->isDemanded || ! $isFree) && $this->new->isFilledElsewhere($owner);
+    }
+
+    /**
+     * Whether every call of the method as it was still works: its parameters stand first and each new one has a default.
+     */
+    private function onlyTakesMore(Member $before, Member $after, Declaration $owner): bool
+    {
+        if (! $before->isMethod || $this->movedText($before->words) !== $after->words) {
+            return false;
+        }
+
+        $isSameResult = $this->movedText($before->type) === $after->type;
+
+        if (! $isSameResult && ($this->isWrittenAgain($after, $owner) || ! $this->types->covers($this->movedText($before->type), $after->type))) {
+            return false;
+        }
+
+        return $this->takesEveryCall($before, $after);
+    }
+
+    private function takesEveryCall(Member $before, Member $after): bool
+    {
         foreach ($after->parameters as $at => $parameter) {
             $old = $before->parameters[$at] ?? null;
             $isNeeded = $parameter['default'] === '';
 
-            if ($old === null ? $isNeeded : $this->movedText($old['named']) !== $parameter['named'] || ($isNeeded && $old['default'] !== '')) {
+            if ($old === null) {
+                if ($isNeeded) {
+                    return false;
+                }
+
+                continue;
+            }
+
+            $type = $this->movedText($old['type']);
+            $isTaken = str_starts_with($parameter['name'], '&')
+                ? $type === $parameter['type']
+                : $this->types->covers($parameter['type'], $type);
+
+            if ($old['name'] !== $parameter['name'] || ! $isTaken || ($isNeeded && $old['default'] !== '')) {
                 return false;
             }
         }
 
         return count($after->parameters) >= count($before->parameters);
+    }
+
+    private function keepsDefaults(Member $before, Member $after): bool
+    {
+        return array_all(
+            $before->parameters,
+            fn (array $old, int $at): bool => $old['default'] === ''
+                || $this->movedText($old['default']) === $after->parameters[$at]['default'],
+        );
+    }
+
+    /**
+     * Whether a component takes every value of the prop it took, and may still be left out where it could be.
+     */
+    private function propTakesMore(Member $before, Member $after): bool
+    {
+        if (($after->isDemanded && ! $before->isDemanded) || ($before->isOptional && ! $after->isOptional)) {
+            return false;
+        }
+
+        // Vue reads an attribute that is absent or empty otherwise once a prop takes a boolean.
+        if (array_intersect(array_diff($after->union, $before->union), ['boolean', 'true', 'false']) !== []) {
+            return false;
+        }
+
+        return array_all($before->union, static fn (string $type): bool => self::isAmong($type, $after->union));
+    }
+
+    /**
+     * @param  list<string>  $union
+     */
+    private static function isAmong(string $type, array $union): bool
+    {
+        if (array_intersect($union, [$type, 'any', 'unknown']) !== []) {
+            return true;
+        }
+
+        $isText = str_starts_with($type, '"') || str_starts_with($type, "'") || str_starts_with($type, '`');
+
+        return ($isText && in_array('string', $union, true)) || (is_numeric($type) && in_array('number', $union, true));
     }
 
     /**

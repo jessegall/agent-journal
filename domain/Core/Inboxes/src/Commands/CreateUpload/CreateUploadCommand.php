@@ -25,5 +25,6 @@ final readonly class CreateUploadCommand extends MessageCommand implements Authe
         #[Target(Inbox::class)]
         public string $inboxId,
         public CreateUploadData $data,
+        public bool $expiresUnlessNamed = false,
     ) {}
 }

@@ -78,11 +78,9 @@ return [
     'frontend.flow.no' => 'no',
     'frontend.flow.yes' => 'yes',
     'frontend.reader.changed_elsewhere' => 'Changed elsewhere',
-    'frontend.reader.check_hint' => 'Checks as you type',
     'frontend.reader.colours' => 'Code colors',
-    'frontend.reader.compilation_panel.check' => 'Check',
+    'frontend.reader.compilation_panel.check' => 'Problems',
     'frontend.reader.compilation_panel.no_problems_found' => 'No problems found',
-    'frontend.reader.compilation_panel.problem_hint' => 'Select a problem to view its line',
     'frontend.reader.compilation_panel.saved_runs' => 'Running the saved version',
     'frontend.reader.ctrl_space_completes' => 'Ctrl+Space to autocomplete',
     'frontend.reader.editor' => 'Editor',
@@ -264,7 +262,7 @@ return [
     // ----------[ Pages ]----------
 
     'pages.chat.label' => 'Chat',
-    'pages.compilation.label' => 'Check',
+    'pages.compilation.label' => 'Problems',
     'pages.flow.label' => 'Flow',
     'pages.store.label' => 'Stored values',
     'pages.store.settings_label' => 'Stored values',
@@ -306,7 +304,7 @@ return [
     'refused.changed_since' => 'Someone else changed this script. Both versions are shown side by side: choose what to keep and save again.',
     'refused.only_users_approve' => 'Only a user approves a script. Ask your user to press Approve on its page.',
     'refused.shared_store_type' => 'The store :store holds a different type in :script. Start it with a value of that type.',
-    'refused.unknown_binding' => 'The record this script belongs to was deleted. Choose another one.',
+    'refused.unknown_binding' => 'The record this script belongs to was deleted. Select another one.',
 
     // ----------[ Resource ]----------
 
@@ -321,7 +319,7 @@ return [
     // ----------[ Settings ]----------
 
     'settings.test_runs_kept.description' => 'Across all scripts. Older runs are deleted, except the last one of each script.',
-    'settings.test_runs_kept.label' => 'Test runs kept',
+    'settings.test_runs_kept.label' => 'Test run retention',
     'settings.test_runs_kept.unit' => 'runs',
 
     // ----------[ Store Panel ]----------

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Cards;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Live\LateOptionalValue;
-use Spatie\LaravelData\Attributes\Computed;
 use App\Http\Screens\Attributes\ChildCard;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
@@ -26,6 +26,7 @@ use Domain\Integrations\Http\Resolvers\ChatIntegrationsResolver;
 use Domain\Integrations\Http\Resolvers\ChatRepositoryPickerResolver;
 use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -38,7 +39,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PageRequest(ChatIntegrationsRequest::class)]
 #[PanelComponent('components/panel/ChatIntegrationsPanel')]
-#[EmptyNotice('integrations.frontend.chat_panel.empty.title', 'integrations.frontend.chat_panel.empty.text')]
+#[EmptyNotice('integrations.frontend.chat_panel.empty.title', new Some('integrations.frontend.chat_panel.empty.text'))]
 #[ChildCard(
     'integrations',
     'chats.integrations',

@@ -43,6 +43,7 @@ priorityClassName: {{ . | quote }}
 {{- define "journal.connections" -}}
 {{- $connections := list
   (dict "name" "web-viewer" "from" "web" "to" "artifact-viewer" "port" 54718)
+  (dict "name" "web-guest" "from" "web" "to" "artifact-viewer" "port" 54719)
   (dict "name" "viewer-postgres" "from" "artifact-viewer" "to" "postgres" "port" 5432)
   (dict "name" "web-journal" "from" "web" "to" "journal" "port" 54706)
   (dict "name" "web-app" "from" "web" "to" "app" "port" 54706)
@@ -104,7 +105,7 @@ priorityClassName: {{ . | quote }}
 {{- range $name := .Files.Get "workers.json" | fromJsonArray -}}
 {{- $queue := first (splitList "-" $name) -}}
 {{- $args := list "php" "-d" "opcache.enable_cli=0" ".docker/app/watch-line.php" $queue -}}
-{{- if eq $queue "long" }}{{ $args = append $args "files" }}{{ end -}}
+{{- if eq $queue "long" }}{{ $args = concat $args (list "files" "demos") }}{{ end -}}
 {{- $workers = append $workers (dict "name" $name "args" $args) -}}
 {{- end -}}
 {{- $workers | toJson -}}
@@ -169,6 +170,7 @@ priorityClassName: {{ . | quote }}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
     - {name: work-data, subPath: artifacts, mountPath: /srv/journal/artifacts}
     - {name: work-data, subPath: artifact-releases, mountPath: /srv/journal/artifact-releases}
+    - {name: work-data, subPath: shared-copies, mountPath: /srv/journal/shared-copies}
     {{- include "journal.sharedFolders" . | nindent 4 }}
 {{- end }}
 
@@ -210,7 +212,7 @@ priorityClassName: {{ . | quote }}
     - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
     - {name: work-data, subPath: exports, mountPath: /app/project-exports}
     - {name: work-data, subPath: driver-stdio, mountPath: /srv/journal/driver-stdio, readOnly: true}
-    {{- range $path := list "accounts" "session-skills" "uploads" "artifacts" "artifact-releases" }}
+    {{- range $path := list "accounts" "session-skills" "uploads" "artifacts" "artifact-releases" "shared-copies" }}
     - {name: work-data, subPath: {{ $path }}, mountPath: /srv/journal/{{ $path }}}
     {{- end }}
     # When a link reaches a limit of the viewer, which the app shows.

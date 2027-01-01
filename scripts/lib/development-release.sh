@@ -33,11 +33,31 @@ renew_built_services() {
         # shellcheck disable=SC2086
         JOURNAL_GITHUB_KEY=$key candidate_compose "$checkout" build $UNBUILT || return 1
     fi
+    check_development_programs "$checkout" "$@" || return 1
     [ -n "$started" ] || return 0
     note_wait "$(print_text update.waits_services services "${started# }")"
     # The names of the services are words of their own.
     # shellcheck disable=SC2086
     candidate_compose "$checkout" up -d --no-deps --no-build $started
+}
+
+# Fails, with the reason, when an image built or taken for a service holds a program made from other files than the
+# checkout's, so the running ones stay: check_development_programs <checkout> <service>...
+check_development_programs() {
+    local checkout=$1 definitions service image status
+    shift
+    [ -f "$checkout/rust/sources.sh" ] || return 0
+    definitions=$(print_image_definitions "$checkout" "$@") || return 1
+    for service; do
+        image=$(printf '%s\n' "$definitions" | find_image "$service")
+        status=0
+        check_program_sources "$checkout" "$service" "$image" run_in_docker_image || status=$?
+        case $status in
+            0) ;;
+            1) print_text update.program_other_sources program "$OTHER_PROGRAM" >&2 && return 1 ;;
+            *) print_text update.programs_not_checked >&2 && return 1 ;;
+        esac
+    done
 }
 
 # Compares service names and starts the additions on their candidate definitions, leaving running containers alone. One
@@ -149,6 +169,7 @@ stage_development_release() {
         touch "$work/prepared" || return 1
     fi
     release_step build prepare_development_viewer "$target" || return 1
+    release_step build prepare_demo_sockets candidate_compose "$target" || return 1
     release_step build start_development_app || return 1
     release_step install migrate_development_release || return 1
     printf '%s\n' "$commit" > "$work/commit.new" && mv -f "$work/commit.new" "$work/commit"
@@ -156,7 +177,7 @@ stage_development_release() {
 
 # Gives the viewer its password and settings before the new app starts, which reads the viewer's number.
 prepare_development_viewer() {
-    write_viewer_password && switch_viewer_service_on && write_viewer_build "$1"
+    write_viewer_password && switch_viewer_service_on && switch_demos_on && write_viewer_build "$1"
 }
 
 # Starts an additional app with the candidate's checkout and waits for that container's health check.
@@ -270,7 +291,15 @@ start_development_workers() {
     candidate_compose "$target" up -d --no-deps --no-recreate --no-build agent-docker || :
     # The new server answers already, so an image that does not build leaves the update standing.
     renew_built_services "$target" "$source" || :
+    connect_development_services "$target" || print_text update.services_not_started >&2
 }
+
+# Gives the running containers what the release's definitions ask for and they lack, such as a network of the front door.
+connect_development_services() (
+    tools=$(provide_jq "$PWD/.update")
+    PATH=${tools:+$tools:}$PATH
+    connect_running_services "$1" candidate_compose "$1"
+)
 
 # Removes each retired turn dispatcher once its turns ended. A release an earlier script made leaves a request instead,
 # whose dispatcher is made anew once it drained.

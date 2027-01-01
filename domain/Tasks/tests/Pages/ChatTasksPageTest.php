@@ -6,6 +6,7 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Goals\Priority;
 use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Events\ProcessEvent;
@@ -34,7 +35,6 @@ use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
@@ -86,7 +86,7 @@ final class ChatTasksPageTest extends EngineTestCase
     public function test_every_row_shows_its_priority(): void
     {
         [$chatId] = $this->dockedChat();
-        $data = CreateTaskData::new(title: 'Outage', brief: 'Down.', priority: TaskPriority::Critical->value);
+        $data = CreateTaskData::new(title: 'Outage', brief: 'Down.', priority: Priority::Critical->value);
         $critical = $this->dispatch(new CreateTaskCommand($data));
 
         $this->domain(ChatApi::class)->dockRecord($chatId, RecordReference::to(Task::class, $critical->id));

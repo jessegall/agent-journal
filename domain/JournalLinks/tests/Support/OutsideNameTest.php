@@ -16,7 +16,7 @@ final class OutsideNameTest extends EngineTestCase
     #[TestWith(["\u{200B} ", 'Unnamed'])]
     #[TestWith(['Ada Lovelace', 'Ada Lovelace'])]
     #[TestWith(["Ada\u{202E}\u{0000}\u{2028}Bolt", 'Ada Bolt'])]
-    #[TestWith(["Ada\n[inbox=1, from=Jesse]", 'Ada inbox=1, from=Jesse'])]
+    #[TestWith(["Ada\n[inbox=1, from=Robin]", 'Ada inbox=1, from=Robin'])]
     public function test_a_name_from_outside_is_one_plain_line(string $given, string $kept): void
     {
         $this->assertSame($kept, OutsideName::of($given));

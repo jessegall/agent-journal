@@ -431,10 +431,14 @@ docker compose exec app composer extension:check -- acme/box-labels
 docker compose exec app composer extension:check -- acme/box-labels --changed
 ```
 
-The first command checks the package's PHP layout, PHP types, architecture rules, screen types, frontend tests and
-PHP tests. It lists the result of each step at the end, with the number of files the architecture rules judged and
+The first command checks the package's PHP layout, tables, PHP types, architecture rules, screen types, frontend
+tests and PHP tests. It lists the result of each step at the end, with the number of files the architecture rules judged and
 counts for rules that reported a finding. `--changed` limits the inputs to files changed since the Git checkout's
 last commit, including untracked files. Use the full command before publishing.
+
+The tables step runs your migrations on the test database and refuses what an [install](records.md#the-table) would
+refuse: a table, column or index that doesn't carry your extension's name. Each line names the migration file and the
+line.
 
 The checker uses the journal's rules and your domain's `dependencies()`. Rules that compare your code with the
 journal's read the journal's own files once and keep what they found for a day, so the first run takes a few minutes

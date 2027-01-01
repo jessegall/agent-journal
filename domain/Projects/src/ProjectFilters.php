@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects;
 
+use App\Engine\Options\Option;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Sessions\Contracts\DriverRunContract;
@@ -78,6 +79,17 @@ final readonly class ProjectFilters extends ResourceFilters
     public function withConnection(): self
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with(Project::CONNECTION));
+    }
+
+    /**
+     * Gives each project with every link it has to a folder.
+     */
+    public function withFolderLinks(): self
+    {
+        return $this->loading(
+            static fn (ModelQuery $query): ModelQuery => $query->with(['links', 'joinedProjects.links'])
+                ->afterQuery(self::giveJoinedLinks(...)),
+        );
     }
 
     /**
@@ -205,7 +217,66 @@ final readonly class ProjectFilters extends ResourceFilters
      */
     private static function withLinkOf(ModelQuery $query, string $digest): ModelQuery
     {
-        return $query->with(Project::CONNECTION)->with(['link' => self::ofDigest(?, $digest)]);
+        return $query->with(Project::CONNECTION)
+            ->with(['link' => self::ofDigest(?, $digest)])
+            ->afterQuery(self::giveJoinedKeyLink(?, $digest));
+    }
+
+    /**
+     * Gives each of the projects also the links of the projects that joined it.
+     *
+     * @param  Collection<int, Project>  $projects
+     */
+    private static function giveJoinedLinks(Collection $projects): void
+    {
+        foreach ($projects as $project) {
+            $project->setRelation('links', $project->links->concat(self::joinedLinksOf($project)));
+
+            $project->unsetRelation('joinedProjects');
+        }
+    }
+
+    /**
+     * Gives a project that holds the key's link through a project that joined it that link; the joined projects are
+     * read only for a project without a link of its own.
+     *
+     * @param  Collection<int, Project>  $projects
+     * @param  string  $digest
+     */
+    private static function giveJoinedKeyLink(Collection $projects, string $digest): void
+    {
+        $unlinked = $projects->filter(self::lacksLink(...));
+
+        $unlinked->load(['joinedProjects.links' => self::ofDigest(?, $digest)]);
+
+        foreach ($unlinked as $project) {
+            foreach (self::joinedLinksOf($project)->take(1) as $joined) {
+                $project->setRelation('link', $joined);
+            }
+
+            $project->unsetRelation('joinedProjects');
+        }
+    }
+
+    /**
+     * Whether the project has no link of its own loaded.
+     */
+    private static function lacksLink(Project $project): bool
+    {
+        return Option::fromValue($project->link)->isEmpty();
+    }
+
+    /**
+     * The loaded links of the projects that joined the project.
+     *
+     * @param  Project  $project
+     * @return Collection<int, ProjectLink>
+     */
+    private static function joinedLinksOf(Project $project): Collection
+    {
+        $links = $project->joinedProjects->flatMap(static fn (Project $joined): Collection => $joined->links);
+
+        return new Collection($links->all());
     }
 
     /**

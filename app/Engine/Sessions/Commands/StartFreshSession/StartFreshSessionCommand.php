@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\ConcernsActor;
 use App\Engine\Sessions\Data\SessionVersionData;
+use Override;
 
 /**
  * Forgets an agent's saved session on one driver, so its next turn begins a new one; its conversations, files and its sessions
@@ -17,7 +19,7 @@ use App\Engine\Sessions\Data\SessionVersionData;
  * @extends Command<null>
  */
 #[PageCommand]
-final readonly class StartFreshSessionCommand extends Command
+final readonly class StartFreshSessionCommand extends Command implements ConcernsActor
 {
     public function __construct(
         #[Target(Actor::class)]
@@ -25,4 +27,13 @@ final readonly class StartFreshSessionCommand extends Command
         public string $sessionId,
         public SessionVersionData $data,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function concernedActorId(): string
+    {
+        return $this->agentId;
+    }
 }

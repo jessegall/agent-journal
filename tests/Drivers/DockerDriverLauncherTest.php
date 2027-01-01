@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerDriverLauncher;
 use App\Engine\Docker\Contracts\DockerImage;
@@ -12,6 +13,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverProcessOptions;
@@ -39,6 +41,7 @@ use Illuminate\Support\Facades\Queue;
 use LogicException;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Finder\SplFileInfo;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -53,6 +56,11 @@ final class DockerDriverLauncherTest extends EngineTestCase
     private string $actorId;
 
     /**
+     * The folder the programs of these tests talk through.
+     */
+    private string $stdioRoot;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -61,6 +69,11 @@ final class DockerDriverLauncherTest extends EngineTestCase
         parent::setUp();
 
         $this->actorId = $this->newActor()->actorId();
+
+        // A folder of this test's own: other tests, running at the same time, fill and empty theirs.
+        $this->stdioRoot = storage_path('framework/testing/driver-stdio-'.uniqid());
+
+        $this->beforeApplicationDestroyed($this->removeStdioRoot(...));
     }
 
     public function test_an_agents_turns_run_in_one_container_of_its_provider_that_outlives_each_turn(): void
@@ -273,11 +286,11 @@ final class DockerDriverLauncherTest extends EngineTestCase
     public function test_a_turn_on_another_account_replaces_the_agent_container_of_the_same_image_and_folder(): void
     {
         $docker = $this->dockerMock();
-        $launcher = $this->app->make(DockerDriverLauncher::class);
 
         $this->actor();
 
         $accountIds = [$this->codexAccount('First'), $this->codexAccount('Second')];
+        $launcher = $this->app->make(DockerDriverLauncher::class);
 
         foreach ([$accountIds[0], ...$accountIds] as $accountId) {
             $launcher->start(
@@ -331,6 +344,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
 
         $processes->shouldReceive('refusalFor')->andReturn(None::create());
         $processes->shouldReceive('start')->andReturnTrue();
+
         $isStarted = $processes->shouldReceive('isHandedOver')->andReturnTrue();
 
         $data = CreateBackgroundProcessData::new('server', 'npm start');
@@ -354,6 +368,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $this->assertSame([], $docker->removedContainers);
 
         $isStarted->andReturnFalse();
+
         $launcher->start($siteStart);
 
         $this->assertCount(2, $docker->startedContainers);
@@ -496,6 +511,154 @@ final class DockerDriverLauncherTest extends EngineTestCase
     }
 
     /**
+     * @param  list<string>  $arguments
+     */
+    #[TestWith([['app-server', '--stdio'], true], 'codex app-server, kept open')]
+    #[TestWith([['exec', '--json'], false], 'codex exec')]
+    public function test_codex_in_an_agents_container_gets_a_copy_of_its_sign_in_without_the_renewal_key(
+        array $arguments,
+        bool $isKept,
+    ): void {
+        $docker = $this->dockerMock();
+        $accountId = $this->codexAccount('Main');
+        $login = $this->madeUpCodexLogin($accountId);
+        $folder = $this->sharedFolder();
+        $start = $this->codexStart($accountId, $arguments);
+
+        $this->app->make(DockerDriverLauncher::class)->start($isKept ? $start->stayingOpen($arguments) : $start);
+
+        $this->assertSignInIsLent($docker->startedContainers[0], $folder, $login, $accountId);
+    }
+
+    public function test_codex_in_a_terminal_container_gets_a_copy_of_its_sign_in_without_the_renewal_key(): void
+    {
+        $docker = $this->dockerMock();
+        $accountId = $this->codexAccount('Main');
+        $login = $this->madeUpCodexLogin($accountId);
+
+        $this->app->make(DockerDriverLauncher::class)->startTerminal($this->codexStart($accountId, []));
+
+        $container = $docker->startedContainers[0];
+        $folder = $this->mountAt(Mount::DRIVER_STDIO_FOLDER, $container)->source->get();
+
+        $this->assertSignInIsLent($container, $folder, $login, $accountId);
+    }
+
+    public function test_a_terminal_that_docker_refuses_leaves_no_copy_of_the_sign_in(): void
+    {
+        $response = new Response(new Psr7\Response(500));
+
+        $this->dockerMock(new Some(static fn (): never => throw new RequestException($response)));
+
+        $accountId = $this->codexAccount('Main');
+
+        $this->madeUpCodexLogin($accountId);
+
+        $launcher = $this->app->make(DockerDriverLauncher::class);
+        $start = $this->codexStart($accountId, []);
+
+        File::deleteDirectory(config()->string('journal.accounts.driver_stdio_root'));
+
+        $this->assertThrows(fn () => $launcher->startTerminal($start), RequestException::class);
+        $this->assertSame([], File::allFiles(config()->string('journal.accounts.driver_stdio_root')));
+        $this->assertSame([], File::directories(config()->string('journal.accounts.driver_stdio_root')));
+    }
+
+    public function test_a_closed_terminal_takes_its_folder_with_it(): void
+    {
+        $docker = $this->dockerMock();
+        $accountId = $this->codexAccount('Main');
+
+        $this->madeUpCodexLogin($accountId);
+
+        $terminal = $this->app->make(DockerDriverLauncher::class)->startTerminal($this->codexStart($accountId, []));
+        $folder = $this->mountAt(Mount::DRIVER_STDIO_FOLDER, $docker->startedContainers[0])->source->get();
+
+        $this->assertDirectoryExists($folder);
+
+        $terminal->close();
+
+        $this->assertDirectoryDoesNotExist($folder);
+    }
+
+    /**
+     * Removes the folder the programs of the test talked through.
+     */
+    private function removeStdioRoot(): void
+    {
+        File::deleteDirectory($this->stdioRoot);
+    }
+
+    /**
+     * A start of Codex on the account with the arguments.
+     *
+     * @param  string  $accountId
+     * @param  list<string>  $arguments
+     * @return DriverProcessOptions
+     */
+    private function codexStart(string $accountId, array $arguments): DriverProcessOptions
+    {
+        return new DriverProcessOptions(
+            $this->actorId,
+            'codex',
+            $arguments,
+            '/projects/scratch',
+            accountId: new Some($accountId),
+        );
+    }
+
+    /**
+     * Saves a made-up sign-in of Codex for the account and gives it.
+     */
+    private function madeUpCodexLogin(string $accountId): string
+    {
+        $login = '{"tokens":{"access_token":"made-up-access","refresh_token":"made-up-renewal"}}';
+
+        $this->app->make(LoginFileWriter::class)->write($accountId, new CodexAccountProvider(), $login);
+
+        return $login;
+    }
+
+    /**
+     * Asserts that the container sees no saved sign-in, that the program's folder holds a copy without the renewal key
+     * and that the saved one is as it was.
+     */
+    private function assertSignInIsLent(ContainerStart $container, string $folder, string $login, string $accountId): void
+    {
+        $saved = $this->app->make(LoginFileWriter::class)->loginPathOf($accountId, new CodexAccountProvider());
+        $sources = array_map(static fn (Mount $mount): string => $mount->source->getOrElse(''), $container->mounts);
+
+        $copies = array_values(array_filter(
+            File::allFiles($folder),
+            static fn (SplFileInfo $file): bool => $file->getFilename() === 'sign-in.json',
+        ));
+
+        $holding = array_filter(
+            $sources,
+            static fn (string $source): bool => $source === $saved || str_starts_with($saved, "{$source}/"),
+        );
+
+        $this->assertSame([], $holding);
+        $this->assertArrayHasKey('/run/journal-sign-in', $container->scratchFolders);
+        $this->assertCount(1, $copies);
+
+        $tokens = json_decode($copies[0]->getContents(), true)['tokens'];
+
+        $this->assertSame('', $tokens['refresh_token']);
+        $this->assertSame('made-up-access', $tokens['access_token']);
+        $this->assertSame('/home/agent/.codex/auth.json', File::get($copies[0]->getPath().'/sign-in-at'));
+
+        $words = json_decode(File::get($copies[0]->getPath().'/argv.json'), true);
+
+        $this->assertSame('sh', $words[0]);
+        $this->assertStringEndsWith('/journal-provider-sign-in.sh', $words[1]);
+        $this->assertSame(dirname($words[1]), $words[2]);
+        $this->assertSame('codex', $words[3]);
+        $this->assertFileExists($copies[0]->getPath().'/journal-provider-sign-in.sh');
+        $this->assertSame($login, File::get($saved));
+    }
+
+    /**
      * The mount of the container at the path.
      */
     private function mountAt(string $target, ContainerStart $container): Mount
@@ -511,7 +674,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
      */
     private function sharedFolder(): string
     {
-        $folder = new AgentContainer($this->actorId)->sharedFolderIn(storage_path('framework/testing/driver-stdio'));
+        $folder = new AgentContainer($this->actorId)->sharedFolderIn($this->stdioRoot);
 
         File::deleteDirectory($folder);
 
@@ -591,7 +754,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $this->app->instance(DockerService::class, $docker);
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
-        config(['journal.accounts.driver_stdio_root' => storage_path('framework/testing/driver-stdio')]);
+        config(['journal.accounts.driver_stdio_root' => $this->stdioRoot]);
 
         $this->sharedFolder();
 

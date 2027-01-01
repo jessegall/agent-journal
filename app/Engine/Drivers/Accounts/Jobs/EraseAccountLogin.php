@@ -8,10 +8,13 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Erases the login file of an account, once its deletion is saved.
  */
+#[Queue('long'), Connection('long')]
 final class EraseAccountLogin implements BusMessage, ShouldQueue
 {
     public int $tries = 5;

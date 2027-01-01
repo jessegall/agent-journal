@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Http;
 
+use App\Engine\Sharing\PublicLinks;
 use App\Engine\Settings\Contracts\Settings;
 use App\Models\User;
 use Domain\Artifacts\Http\Controllers\TurnOnLinksController;
-use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
 use Override;
@@ -49,11 +49,11 @@ final class TurnOnLinksControllerTest extends EngineTestCase
         $this->signIn($this->newActor());
         $this->post($address, [], ['Sec-Fetch-Site' => 'same-origin'])->assertSessionHasErrors();
 
-        $this->assertFalse($settings->switchOf(ArtifactLink::ON_SETTING));
+        $this->assertFalse($settings->switchOf(PublicLinks::ON_SETTING));
 
         $this->signIn($this->owner);
         $this->post($address, [], ['Sec-Fetch-Site' => 'same-origin'])->assertRedirect()->assertSessionHasNoErrors();
 
-        $this->assertTrue($settings->switchOf(ArtifactLink::ON_SETTING));
+        $this->assertTrue($settings->switchOf(PublicLinks::ON_SETTING));
     }
 }

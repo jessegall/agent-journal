@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
@@ -114,6 +115,21 @@ final class CommentShowPageTest extends EngineTestCase
                         fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict('Open bookmark'),
                     )
             )));
+    }
+
+    public function test_deleting_the_comment_asks_with_its_first_words(): void
+    {
+        $record = $this->bookmarkOf($this->actor());
+        $text = str_repeat('word ', 20);
+        $comment = $this->dispatch(new CreateCommentCommand(CreateCommentData::new($text, $record)));
+
+        $menu = $this->menuOn($this->get("/comments/{$comment->id}"));
+        $delete = array_last($menu['groups'])['items'][0]['action']['page'];
+
+        $words = Str::limit(Str::squish($text), 37);
+
+        $this->assertSame(__('comments.actions.delete_question', ['name' => $words]), $delete['confirm']);
+        $this->assertLessThanOrEqual(40, Str::length($words));
     }
 
     public function test_an_unknown_comment_is_not_found(): void

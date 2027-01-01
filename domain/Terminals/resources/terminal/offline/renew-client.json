@@ -11,8 +11,7 @@
         {
             "type": "text",
             "lines": [
-                "Update the journal command on this machine?",
-                "Update available · This version works until you update"
+                "Update Journal CLI on this machine?"
             ],
             "look": "lead"
         },

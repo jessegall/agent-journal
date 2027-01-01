@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\Option;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Http\Menus\TaskPriorityMenu;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Str;
@@ -24,7 +24,7 @@ final class TaskPriorityMenuTest extends EngineTestCase
     public function test_a_task_offers_every_priority_each_giving_it_that_one(): void
     {
         $actor = $this->actor();
-        $data = CreateTaskData::new(title: 'Outage', priority: TaskPriority::High->value);
+        $data = CreateTaskData::new(title: 'Outage', priority: Priority::High->value);
         $task = $this->dispatch(new CreateTaskCommand($data));
 
         $choices = $this->open($task->id, $actor)->get()->toArray()['setting']['choices'];
@@ -34,7 +34,7 @@ final class TaskPriorityMenuTest extends EngineTestCase
 
         $this->post($choices[0]['action']['href']);
 
-        $this->assertSame(TaskPriority::Critical->value, Task::query()->findOrFail($task->id)->priority);
+        $this->assertSame(Priority::Critical->value, Task::query()->findOrFail($task->id)->priority);
     }
 
     public function test_a_task_that_is_gone_has_no_menu(): void

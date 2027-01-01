@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Enums\CheckRefusal;
 use Domain\Integrations\Jobs\CheckRepositoryImport;
@@ -16,6 +17,7 @@ use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
@@ -26,6 +28,13 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsIntegrations;
+
+    /**
+     * Whether each message written was written for a user.
+     *
+     * @var list<bool>
+     */
+    private array $standIns = [];
 
     public function test_an_agent_imports_with_the_account_of_the_user_its_chat_is_for(): void
     {
@@ -104,7 +113,10 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
 
         $import = RepositoryImport::query()->firstOrFail();
 
+        Event::listen(MessageCreated::class, $this->noteStandIn(...));
         $this->app->call([new CheckRepositoryImport($import->id), 'handle']);
+
+        $this->assertSame([true], $this->standIns);
 
         $reason = CheckRefusal::BranchGone->words(self::READABLE_REPOSITORY, new Some('gone'));
 
@@ -143,5 +155,13 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         ]);
 
         Bus::assertDispatched(PrepareProjectVolume::class);
+    }
+
+    /**
+     * Notes whether a message was written in the name of a user who did not write it.
+     */
+    private function noteStandIn(MessageCreated $event): void
+    {
+        $this->standIns[] = $event->isStandIn;
     }
 }

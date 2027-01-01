@@ -6,9 +6,11 @@ namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Yaml\Yaml;
+use Tests\Architecture\Support\HeldServiceList;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -72,6 +74,54 @@ final class RollingReleaseScriptTest extends EngineTestCase
         $this->assertArrayHasKey('old-1', $containers);
     }
 
+    public function test_what_only_a_held_request_can_replace_is_as_the_version_sent_out_had_it(): void
+    {
+        $sent = HeldServiceList::fromText(File::get(base_path(HeldServiceList::PATH)));
+        $now = HeldServiceList::digestsOf(
+            File::get(base_path('compose.yaml')),
+            static fn (string $path): string => File::get(base_path($path)),
+        );
+
+        $this->assertSame([], $sent->faultsOf($now), sprintf(
+            'An update to this holds every page. Undo the change, or add "holds: <reason>" to its line in %s.',
+            HeldServiceList::PATH,
+        ));
+    }
+
+    public function test_a_held_service_may_differ_only_with_a_reason_and_the_order_of_its_keys_is_no_change(): void
+    {
+        $compose = File::get(base_path('tests/Fixtures/RefactorTools/HeldServiceLister/compose.yaml'));
+        $read = static fn (): string => "held\n";
+        $sent = HeldServiceList::textOf(HeldServiceList::digestsOf($compose, $read));
+        $reordered = str_replace("        volumes: [b, a]\n        image: docker", "        image: docker\n        volumes: [b, a]", $compose);
+        $mounted = str_replace('volumes: [b, a]', 'volumes: [b, a, c]', $compose);
+        $changed = HeldServiceList::digestsOf($mounted, $read);
+        $excused = preg_replace('~ agent-docker$~m', ' agent-docker holds: a new mount', $sent);
+
+        $this->assertSame([], HeldServiceList::fromText($sent)->faultsOf(HeldServiceList::digestsOf($reordered, $read)));
+        $this->assertSame(['agent-docker'], HeldServiceList::fromText($sent)->faultsOf($changed));
+        $this->assertSame([], HeldServiceList::fromText($excused)->faultsOf($changed));
+    }
+
+    public function test_the_guard_compares_what_the_script_compares(): void
+    {
+        $compared = array_map(
+            static fn (string $line): string => Str::after($line, 'compared '),
+            explode("\n", trim($this->printHeld(''))),
+        );
+
+        $this->assertEqualsCanonicalizing([...HeldServiceList::FILES, ...HeldServiceList::SERVICES], $compared);
+    }
+
+    #[TestWith(['agent-docker', 'update.held_service service agent-docker'])]
+    #[TestWith(['.docker/agent/subuid', 'update.held_file file .docker/agent/subuid'])]
+    public function test_an_update_that_cannot_roll_says_which_service_or_file_holds_it(
+        string $changed,
+        string $said,
+    ): void {
+        $this->assertStringEndsWith("compared {$changed}\n{$said}\n", $this->printHeld($changed));
+    }
+
     public function test_every_service_rolls_or_is_listed_with_the_reason_it_cannot(): void
     {
         $docker = RecordedDocker::missing();
@@ -101,6 +151,26 @@ final class RollingReleaseScriptTest extends EngineTestCase
         $services = array_keys(Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS)['services']);
 
         $this->assertSame([], array_values(array_diff($services, $rolled, array_keys($reasons))));
+    }
+
+    /**
+     * The version that is installed asks the running front door for the last word of each line, so a folder there would
+     * make the door anew at every look.
+     */
+    public function test_the_image_of_the_front_door_names_each_page_by_its_file(): void
+    {
+        $lines = explode("\n", File::get(base_path('.docker/web/Dockerfile')));
+        $copies = array_filter($lines, static fn (string $line): bool => Str::is('COPY * /srv/*', $line));
+
+        $this->assertNotEmpty($copies);
+
+        foreach ($copies as $copy) {
+            [, $file, $target] = explode(' ', $copy);
+
+            $this->assertCount(3, explode(' ', $copy), $copy);
+            $this->assertSame(basename($file), basename($target), $copy);
+            $this->assertStringEndsNotWith('/', $target, $copy);
+        }
     }
 
     public function test_services_a_release_no_longer_has_stop_together_and_go(): void
@@ -204,5 +274,24 @@ final class RollingReleaseScriptTest extends EngineTestCase
         $this->assertTrue($run->successful(), $run->errorOutput());
 
         return array_values(array_filter(explode("\n", $run->errorOutput())));
+    }
+
+    /**
+     * What the look at the held services prints when the service or file of the name changed.
+     */
+    private function printHeld(string $changed): string
+    {
+        $docker = RecordedDocker::missing();
+
+        $run = $docker->run(base_path('tests/Fixtures/Development/print-held.sh'), [
+            'JOURNAL_TEST_SOURCE' => base_path(),
+            'JOURNAL_TEST_CHANGED' => $changed,
+        ]);
+
+        $docker->stop();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        return $run->output;
     }
 }

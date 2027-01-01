@@ -57,6 +57,17 @@ final readonly class HookEvent
     }
 
     /**
+     * Whether its response gave the agent words, which may hold a message.
+     */
+    public function hasGivenWords(): bool
+    {
+        return $this->textKeys !== []
+            || $this->refusalKeys !== []
+            || $this->response->context->isDefined()
+            || $this->response->reason->isDefined();
+    }
+
+    /**
      * A tool's refusal, which waits behind the hook of the call it refused.
      */
     public static function ofToolRefusal(string $hookId, string $runId, ToolRefusalData $refusal): self

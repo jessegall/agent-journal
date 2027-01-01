@@ -22,19 +22,11 @@ final class ArtifactLinkTablesTest extends EngineTestCase
 
     public function test_an_upgrade_keeps_the_artifacts_and_the_database_refuses_crossed_and_repeated_rows(): void
     {
-        foreach (['artifact_links', 'artifact_release_screens', 'artifact_releases', 'artifact_link_lease'] as $table) {
-            Schema::drop($table);
-        }
-
         $this->actor();
 
         $agent = $this->agentActor();
         $first = $this->artifactOf($agent);
         $second = $this->artifactOf($agent);
-
-        (require base_path('domain/Artifacts/database/migrations/2027_02_28_100000_create_artifact_link_tables.php'))->up();
-
-        $this->assertDatabaseCount('artifacts', 2);
 
         $this->publish($agent, $first->id, 0, [
             $this->index('home'),
@@ -43,6 +35,14 @@ final class ArtifactLinkTablesTest extends EngineTestCase
                 'text' => '<h1>Orders</h1>',
             ],
         ]);
+
+        foreach (['artifact_links', 'artifact_release_screens', 'artifact_releases', 'artifact_link_lease'] as $table) {
+            Schema::drop($table);
+        }
+
+        (require base_path('domain/Artifacts/database/migrations/2027_02_28_100000_create_artifact_link_tables.php'))->up();
+
+        $this->assertDatabaseCount('artifacts', 2);
 
         $releaseId = $this->releaseOf($first->id);
 

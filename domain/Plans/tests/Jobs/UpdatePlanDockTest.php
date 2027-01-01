@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Jobs;
 
+use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemPinData;
+use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -69,6 +71,33 @@ final class UpdatePlanDockTest extends EngineTestCase
         $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::new(status: PlanStatus::Cancelled)));
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+    }
+
+    public function test_a_plan_that_awaits_approval_again_comes_back_after_its_card_was_closed(): void
+    {
+        $chatId = $this->workingChat();
+        $planId = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')))->id;
+
+        $this->moveTo($planId, PlanStatus::AwaitingApproval);
+
+        $item = DockItem::query()->openIn($chatId)->option()->get();
+
+        $this->dispatch(new UndockItemCommand($chatId, $item->id, UndockItemData::new($item->version)));
+        $this->moveTo($planId, PlanStatus::Draft);
+
+        $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+
+        $this->moveTo($planId, PlanStatus::AwaitingApproval);
+
+        $this->assertTrue(DockItem::query()->openIn($chatId)->option()->get()->is_waiting);
+    }
+
+    /**
+     * Gives the plan another status.
+     */
+    private function moveTo(string $planId, PlanStatus $status): void
+    {
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::fromPlanStatus($status)));
     }
 
     /**

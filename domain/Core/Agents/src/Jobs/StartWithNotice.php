@@ -115,6 +115,15 @@ final readonly class StartWithNotice implements AgentTurn, BusMessage, InboxTurn
             return;
         }
 
+        // A start of one that takes the work up ends once its program reports; a try of the round keeps why it failed.
+        if ($runner->takesUp($this->actorId)) {
+            if (! $this->isRetriedByRound) {
+                $starts->clearFailure($this->actorId, $this->inboxId);
+            }
+
+            return;
+        }
+
         $starts->clearFailure($this->actorId, $this->inboxId);
 
         $starts->finish($this->actorId, $this->inboxId);

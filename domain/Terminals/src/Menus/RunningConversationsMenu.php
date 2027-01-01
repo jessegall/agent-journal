@@ -46,7 +46,6 @@ final class RunningConversationsMenu extends TerminalMenu
         return [
             Menu::header($this->title(), '{state.project}'),
             Menu::repeatedList('running', 'running', $this->conversationItem()),
-            Menu::note([$this->text('hint')]),
             Menu::choiceKeys(),
         ];
     }

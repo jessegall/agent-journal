@@ -11,9 +11,16 @@ use App\Engine\Bus\Contracts\BusMessage;
  */
 final readonly class MessageReopened implements BusMessage
 {
+    /**
+     * @param  string  $inboxId
+     * @param  string  $messageId
+     * @param  string  $readerId
+     * @param  list<string>  $outsideWordsReaderIds  the reader when someone from outside wrote the message, else empty
+     */
     public function __construct(
         public string $inboxId,
         public string $messageId,
         public string $readerId,
+        public array $outsideWordsReaderIds = [],
     ) {}
 }

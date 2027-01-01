@@ -58,15 +58,10 @@ final class IntegrationsIndexPageTest extends EngineTestCase
 
         $this->waitingAccount($other);
 
-        $landingLine = __('integrations.landing.line', [
-            'connected' => 0,
-            'waiting' => 1,
-        ]);
-
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $viewerAccount->id)
-            ->where('landing.line', $landingLine));
+            ->missing('landing.line'));
     }
 
     public function test_the_list_says_when_there_are_no_accounts(): void

@@ -12,11 +12,17 @@ use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\UnusedVolume;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\Tries;
 
 /**
  * Deletes the volumes that can be made again once an inspection found them unused again after the waiting days; nothing
  * when the journal holds no project, as its records may be missing.
  */
+#[Tries(3), Backoff(5)]
+#[Queue('long'), Connection('long')]
 final class RemakeableVolumeCleanup implements BusMessage, ShouldQueue
 {
     public const string WAITING_DAYS = 'projects.remakeable_volume_days';

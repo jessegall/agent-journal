@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Reflection\Reflector;
 use App\Engine\States\StateStackHandler;
 use Generator;
 
@@ -24,14 +23,16 @@ final readonly class ListenEventHandler extends StateStackHandler
      */
     public function handle(ListenEventCommand $command, Actor $actor): Generator
     {
+        $queue = $this->queueFor($actor, [$command->event::class]);
+
         if ($command->restoresRoots) {
-            yield from $this->restoreRoots($actor);
+            yield from $this->queued($queue, $this->restoreRoots($actor));
         }
 
-        $method = 'on'.Reflector::of($command->event)->shortName();
+        $walk = $this->walkStack($actor, self::eventMethodOf($command->event), $command->event);
 
-        $result = yield from $this->walkStack($actor, $method, $command->event);
+        $result = yield from $this->queued($queue, $walk);
 
-        $this->keepCardAfter($actor, $result);
+        yield from $this->finishWalk($actor, $queue, $result);
     }
 }

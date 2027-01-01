@@ -29,10 +29,9 @@ final readonly class AgentWorkReader
             $works = [...$works, ...$source->openWorkOf([$actorId])];
         }
 
-        return collect($works)
-            ->reject(static fn (OpenWork $work): bool => $work->isQuietFine)
-            ->values()
-            ->all();
+        $loud = collect($works)->reject(static fn (OpenWork $work): bool => $work->isQuietFine)->values()->all();
+
+        return self::countedOnce($loud);
     }
 
     /**
@@ -54,7 +53,30 @@ final readonly class AgentWorkReader
             }
         }
 
-        return $left;
+        return self::countedOnce($left);
+    }
+
+    /**
+     * The work without the goals whose brief is in it, as the two are one piece of work.
+     *
+     * @param  list<OpenWork>  $works
+     * @return list<OpenWork>
+     */
+    private static function countedOnce(array $works): array
+    {
+        $messageIds = [];
+
+        foreach ($works as $work) {
+            if ($work->record->type === 'message') {
+                $messageIds[] = $work->record->id;
+            }
+        }
+
+        $isAskedFor = static fn (OpenWork $work): bool => $work->coveredBy
+            ->filter(static fn (string $id): bool => in_array($id, $messageIds, true))
+            ->isDefined();
+
+        return collect($works)->reject($isAskedFor)->values()->all();
     }
 
     /**

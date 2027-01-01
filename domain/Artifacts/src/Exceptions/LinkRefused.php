@@ -28,6 +28,22 @@ final class LinkRefused extends DomainRefusal
     }
 
     /**
+     * The refusal to send to an agent the person may not write to.
+     */
+    public static function agentClosed(string $name): self
+    {
+        return new self('artifact_link.agent_closed', __('artifacts.link.refused.agent_closed', ['name' => $name]));
+    }
+
+    /**
+     * The refusal to delete the comments of somebody else's artifact at once.
+     */
+    public static function commentsKept(): self
+    {
+        return new self('artifact_link.comments_kept', __('artifacts.link.refused.comments_kept'));
+    }
+
+    /**
      * The refusal while there is no public address to share at.
      */
     public static function noAddress(): self

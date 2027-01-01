@@ -16,8 +16,13 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
+use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Enums\QuestionVerdict;
 use Domain\Questions\Jobs\DockCreatedQuestion;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
+use Domain\Questions\Tests\Support\SeedsShownQuestions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
@@ -30,6 +35,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     use RecordsNativeChildren;
     use SeedsChatQuestions;
     use SeedsInbox;
+    use SeedsShownQuestions;
 
     public function test_the_chat_and_dock_name_the_child_who_asked_with_one_batch_per_read(): void
     {
@@ -130,6 +136,24 @@ final class DockCreatedQuestionTest extends EngineTestCase
                 ->where('newestEntries.items.0.card.title', $question->title)
                 ->where('newestEntries.items.0.card.status', RecordCardStatus::Waiting->value),
         ));
+    }
+
+    public function test_a_new_version_of_what_was_denied_comes_back_in_the_dock(): void
+    {
+        $picture = $this->picture();
+        $chat = $this->chatOf($this->current()->actor());
+        $question = $this->shownQuestion($picture);
+        $denial = AnswerQuestionData::new('Too dark.', QuestionVerdict::Denied, 1);
+
+        $this->assertSame(1, DockItem::query()->openIn($chat->id)->count());
+        $this->dispatch(new AnswerQuestionCommand($question->id, $denial));
+        $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
+
+        $lighter = ['record' => "upload:{$picture->id}", 'name' => 'Lighter'];
+
+        $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::new(shows: [$lighter])));
+
+        $this->assertTrue(DockItem::query()->openIn($chat->id)->option()->get()->is_waiting);
     }
 
     public function test_a_question_that_is_deleted_leaves_a_plain_line(): void

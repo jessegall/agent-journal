@@ -11,8 +11,8 @@ describe("AgentChanges", () => {
                     actorId: "01JA",
                     name: "Ada",
                     files: [
-                        { path: "AGENTS.md", change: "Changed", size: "2 KB", lines: "- old\n+ new" },
-                        { path: "skills/deploy/SKILL.md", change: "New", size: "1 KB", lines: "+ # Deploy" },
+                        { key: "home/AGENTS.md", path: "AGENTS.md", change: "Changed", size: "2 KB" },
+                        { key: "home/SKILL.md", path: "skills/deploy/SKILL.md", change: "New", size: "1 KB" },
                     ],
                     note: null,
                     failure: null,
@@ -26,6 +26,29 @@ describe("AgentChanges", () => {
         expect(view.text()).toContain("Changed");
         expect(view.find("[data-agent-note]").exists()).toBe(false);
         expect(view.find("[data-delivery-failure]").exists()).toBe(false);
+    });
+
+    it("shows the lines of the file that is open, and asks for the file that is pressed", async () => {
+        const view = mount(AgentChanges, {
+            props: {
+                agent: {
+                    actorId: "01JA",
+                    name: "Ada",
+                    files: [{ key: "home/AGENTS.md", path: "AGENTS.md", change: "Changed", size: "2 KB" }],
+                    note: null,
+                    failure: null,
+                    retry: null,
+                },
+                openedKey: "home/AGENTS.md",
+                openedFile: { actorId: "01JA", key: "home/AGENTS.md", lines: "- old\n+ new" },
+            },
+        });
+
+        expect(view.text()).toContain("+ new");
+
+        await view.get("[data-text-piece-label]").trigger("click");
+
+        expect(view.emitted("toggle")).toEqual([["home/AGENTS.md"]]);
     });
 
     it("says that the journal uses the agent itself and why its last delivery failed", () => {

@@ -14,6 +14,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -70,6 +71,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> heaviestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> held()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -91,6 +93,7 @@ use Override;
 #[ReloadSignal(MemoryEvent::class)]
 #[FoundAs(Icon::Bulb, 'memory.search.memory')]
 #[Mentionable(['memory'], ['number' => ColumnMatch::Number])]
+#[WrittenBy]
 final class Memory extends RootModel implements
     ActionableRecord,
     ListedRecord,

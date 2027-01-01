@@ -27,6 +27,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -119,6 +120,7 @@ use Symfony\Component\Yaml\Yaml;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inFolders(list<string> $folderNames)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -154,6 +156,7 @@ use Symfony\Component\Yaml\Yaml;
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
 ])]
+#[WrittenBy]
 final class Skill extends RootModel implements
     ActionableRecord,
     ApiRecordProvider,

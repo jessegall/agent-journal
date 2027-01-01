@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Fixtures;
 
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 /**
  * A panel another domain adds beside a chat, as its domain class registers it.
  */
-#[EmptyNotice('No notes yet', 'Each note shows here.')]
+#[EmptyNotice('No notes yet', new Some('Each note shows here.'))]
 #[PanelComponent('components/display/ChatActivityPanel')]
 #[ChildScreen('test-notes', 'chats.test-notes', 'Test notes', Icon::Lines, 15)]
 final class NotesPanelPage extends ChatPanelPageLayout

@@ -33,7 +33,7 @@ final class IndexPluginsTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        $plugins = Plugin::query()->inKeyOrder();
+        $plugins = Plugin::query()->inKeyOrder()->with(['releases', 'projectPlugins']);
 
         if (! $this->owners->standBehind($this->current->actor())) {
             $plugins->whereKey([]);
@@ -46,9 +46,23 @@ final class IndexPluginsTool extends IndexTool
     protected function itemOf(Model $record): array
     {
         return [
+            'id' => $record->id,
+            'name' => self::nameOf($record),
             'key' => $record->key,
             'source' => $record->source,
         ];
+    }
+
+    /**
+     * The name the release that counts gives the plugin, and its key while it has no release.
+     */
+    private static function nameOf(Plugin $plugin): string
+    {
+        if ($plugin->releases->isEmpty()) {
+            return $plugin->key;
+        }
+
+        return $plugin->displayName();
     }
 
     #[Override]

@@ -60,6 +60,7 @@ final class ArtifactViewerScriptTest extends EngineTestCase
         $this->prepare();
 
         $this->assertSame($password, File::get("{$this->folder}/storage/installation/artifact-viewer-password"));
+        $this->assertNotSame($password, File::get("{$this->folder}/storage/installation/guest-chat-password"));
     }
 
     public function test_the_viewer_is_switched_on_once_beside_the_profiles_already_there(): void
@@ -86,6 +87,12 @@ final class ArtifactViewerScriptTest extends EngineTestCase
         File::put("{$this->folder}/rust/artifact-viewer/src/main.rs", "fn main() { run() }\n");
 
         $this->assertNotSame($first, $this->buildNumber());
+
+        $second = $this->buildNumber();
+        File::ensureDirectoryExists("{$this->folder}/rust/artifact-viewer/src/guest");
+        File::put("{$this->folder}/rust/artifact-viewer/src/guest/main.rs", "fn main() {}\n");
+
+        $this->assertNotSame($second, $this->buildNumber());
     }
 
     #[TestWith(['', true])]

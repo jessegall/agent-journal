@@ -22,9 +22,34 @@ http:// {
 	log_skip
 	reverse_proxy {$VIEWER_DOOR:https://artifact-viewer:54718} {
 		header_up Host artifact-viewer
+		# Each server a request passed adds a line of its own, and the program takes no header twice.
+		header_up -Via
 		header_up -X-Forwarded-For
 		header_up -X-Forwarded-Host
 		header_up -X-Forwarded-Proto
+		transport http {
+			tls_client_auth {$VIEWER_KEYS:/run/viewer-tls}/link.crt {$VIEWER_KEYS:/run/viewer-tls}/link.key
+			tls_trust_pool file {$VIEWER_KEYS:/run/viewer-tls}/door.crt
+			tls_server_name artifact-viewer
+			compression off
+			keepalive off
+			dial_timeout 1s
+		}
+	}
+}
+
+# The same for the guests of chats.
+http:// {
+	bind {$GUEST_SOCKET:unix//run/guest-chat/guest.sock|0666}
+	log_skip
+	reverse_proxy {$GUEST_DOOR:https://artifact-viewer:54719} {
+		header_up Host artifact-viewer
+		# Each server a request passed adds a line of its own, and the program takes no header twice.
+		header_up -Via
+		header_up -X-Forwarded-For
+		header_up -X-Forwarded-Host
+		header_up -X-Forwarded-Proto
+		flush_interval -1
 		transport http {
 			tls_client_auth {$VIEWER_KEYS:/run/viewer-tls}/link.crt {$VIEWER_KEYS:/run/viewer-tls}/link.key
 			tls_trust_pool file {$VIEWER_KEYS:/run/viewer-tls}/door.crt

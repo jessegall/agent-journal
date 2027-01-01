@@ -38,6 +38,15 @@ final readonly class StreamJsonEvent
 
     private const string RESULT = 'result';
 
+    private const string API_ERROR_STATUS = 'api_error_status';
+
+    private const int UNAUTHORIZED_STATUS = 401;
+
+    /**
+     * How the result of a turn starts when the sign-in is refused.
+     */
+    private const string REFUSED = 'Failed to authenticate';
+
     private const string ORIGIN = 'origin';
 
     private const string USAGE = 'usage';
@@ -434,6 +443,20 @@ final readonly class StreamJsonEvent
     public function isError(): bool
     {
         return $this->line->isTrue(self::IS_ERROR);
+    }
+
+    /**
+     * Whether the turn's result says that Anthropic refused the sign-in.
+     */
+    public function isSignInRefused(): bool
+    {
+        if (! $this->isError()) {
+            return false;
+        }
+
+        return $this->line->number(self::API_ERROR_STATUS) === self::UNAUTHORIZED_STATUS
+            || $this->resultText()->filter(Str::startsWith(?, self::REFUSED))
+                ->isDefined();
     }
 
     /**

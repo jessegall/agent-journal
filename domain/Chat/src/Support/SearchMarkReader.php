@@ -14,11 +14,13 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Mcp\Dto\SearchToolHit;
 use Domain\Chat\Data\ChatSearchData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 
 /**
  * The words, scope and hits of a journal search as they appear on its mark.
  */
+#[Scoped]
 final readonly class SearchMarkReader
 {
     /**

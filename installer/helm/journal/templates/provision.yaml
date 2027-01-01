@@ -50,6 +50,7 @@ spec:
               psql -X -v ON_ERROR_STOP=1 -h postgres -U postgres -d postgres
               -v migrate_password="$MIGRATE_PASSWORD" -v runtime_password="$RUNTIME_PASSWORD"
               -v app_key="$APP_KEY" -v viewer_password="$VIEWER_PASSWORD"
+              -v guest_password="$GUEST_PASSWORD"
               -f /opt/provision/provision.sql
           env:
             - name: PGPASSWORD
@@ -62,6 +63,8 @@ spec:
               valueFrom: {secretKeyRef: {name: journal-app, key: APP_KEY}}
             - name: VIEWER_PASSWORD
               valueFrom: {secretKeyRef: {name: journal-viewer, key: password}}
+            - name: GUEST_PASSWORD
+              valueFrom: {secretKeyRef: {name: journal-guest, key: password}}
           volumeMounts:
             - {name: provision, mountPath: /opt/provision, readOnly: true}
 {{- end }}

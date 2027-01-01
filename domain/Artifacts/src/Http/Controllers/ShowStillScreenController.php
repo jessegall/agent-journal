@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Artifacts\Commands\RemakeStillScreen\RemakeStillScreenCommand;
+use Domain\Artifacts\Commands\RemakeStillScreens\RemakeStillScreensCommand;
 use Domain\Artifacts\Http\Requests\ShowStillScreenRequest;
 use Domain\Artifacts\Http\ScreenAnswer;
 use Domain\Artifacts\Http\ScreenLine;
@@ -98,7 +98,7 @@ final readonly class ShowStillScreenController
         $rules = $this->rules->number();
 
         if ($screen->isStale($rules)) {
-            $this->commands->dispatch(new RemakeStillScreenCommand($screen->id));
+            $this->commands->dispatch(new RemakeStillScreensCommand([$screen->id]));
 
             return ScreenLine::GettingReady->answer();
         }

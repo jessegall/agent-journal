@@ -24,6 +24,13 @@ use Illuminate\Container\Attributes\Scoped;
 interface RecordTypeRegistry
 {
     /**
+     * The types whose records can be shared by a public link: those that are Shareable and have a policy.
+     *
+     * @return list<string>
+     */
+    public function shareableTypes(): array;
+
+    /**
      * The class of the records of a type, refusing a type no domain offers.
      *
      * @param  string  $type

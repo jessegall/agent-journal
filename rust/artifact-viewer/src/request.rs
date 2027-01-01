@@ -1,57 +1,62 @@
+//! The head of a request as the front door passes it on, and what it says of the visitor.
+
 use std::collections::BTreeMap;
 use std::io;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv6Addr};
 
-use serde::Deserialize;
-use tokio::io::{AsyncReadExt, BufReader};
-use tokio::net::UnixStream;
+use tokio::io::{AsyncRead, AsyncReadExt};
 
-use crate::ticket::valid_token;
+const LONGEST_HEAD: usize = 8192;
 
-pub enum Input {
-    Open { secret: String, position: i32, password: Option<String> },
-    InvalidOpen,
-    Screen(String),
+/// The first line and the headers of a request.
+pub struct Head {
+    text: String,
 }
 
-pub struct Request {
+/// The address a request came to, the door it came through and the visitor behind it.
+pub struct Visitor {
+    /// The address with its scheme, such as `https://journal.example`.
     pub origin: String,
+    /// The door: `direct` or `tunnel`.
     pub door: String,
+    /// The address of the visitor, when the door knows it.
     pub client: Option<IpAddr>,
-    pub input: Input,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct OpenInput {
-    secret: String,
-    position: i32,
-    #[serde(default)]
-    password: Option<String>,
-}
-
-impl Request {
-    pub async fn read(socket: &mut UnixStream) -> io::Result<Self> {
-        let mut reader = BufReader::new(socket);
+impl Head {
+    /// Reads up to the empty line that ends the head, and no further.
+    pub async fn read(reader: &mut (impl AsyncRead + Unpin)) -> io::Result<Self> {
         let mut head = Vec::new();
         while !head.ends_with(b"\r\n\r\n") {
-            if head.len() >= 8192 {
+            if head.len() >= LONGEST_HEAD {
                 return Err(invalid());
             }
             head.push(reader.read_u8().await?);
         }
+        Ok(Self { text: String::from_utf8(head).map_err(|_| invalid())? })
+    }
 
-        let text = std::str::from_utf8(&head).map_err(|_| invalid())?;
-        let mut lines = text.split("\r\n");
-        let path = lines.next().ok_or_else(invalid)?;
+    /// The first line, such as `POST /view/open HTTP/1.1`.
+    pub fn line(&self) -> &str {
+        self.text.split("\r\n").next().unwrap_or_default()
+    }
+
+    /// The headers by their name in lower case; a header given twice is refused.
+    pub fn headers(&self) -> io::Result<BTreeMap<String, &str>> {
         let mut headers = BTreeMap::new();
-        for line in lines.take_while(|line| !line.is_empty()) {
+        for line in self.text.split("\r\n").skip(1).take_while(|line| !line.is_empty()) {
             let (name, value) = line.split_once(':').ok_or_else(invalid)?;
-            let name = name.to_ascii_lowercase();
-            if headers.insert(name, value.trim()).is_some() {
+            if headers.insert(name.to_ascii_lowercase(), value.trim()).is_some() {
                 return Err(invalid());
             }
         }
+        Ok(headers)
+    }
+}
+
+impl Visitor {
+    /// The visitor of a request to a named address over HTTPS, sent by a page of that address, its body not in parts.
+    pub fn of(headers: &BTreeMap<String, &str>) -> io::Result<Self> {
         let header = |name| headers.get(name).copied().unwrap_or_default();
         let host = header("journal-view-host");
         let door = header("journal-view-door");
@@ -59,49 +64,37 @@ impl Request {
             return Err(invalid());
         }
         let origin = format!("https://{host}");
-        let supplied_origin = header("origin");
+        let supplied = header("origin");
         if header("sec-fetch-site") != "same-origin"
-            || (supplied_origin != origin && supplied_origin != "null")
+            || (supplied != origin && supplied != "null")
             || headers.contains_key("transfer-encoding")
         {
             return Err(invalid());
         }
-        let length = header("content-length").parse::<usize>().map_err(|_| invalid())?;
-        if !(1..=1024).contains(&length) {
-            return Err(invalid());
-        }
-
-        let mut bytes = vec![0; length];
-        reader.read_exact(&mut bytes).await?;
-        let input = match (path, header("sec-fetch-mode"), header("sec-fetch-dest"), header("content-type")) {
-            ("POST /view/open HTTP/1.1", "same-origin", "empty", "application/json")
-                if header("journal-view-open") == "1" =>
-            {
-                match serde_json::from_slice::<OpenInput>(&bytes) {
-                    Ok(OpenInput { secret, position, password })
-                        if valid_token(&secret)
-                            && (1..=60).contains(&position)
-                            && password.as_deref().is_none_or(valid_key) =>
-                    {
-                        Input::Open { secret, position, password }
-                    }
-                    _ => Input::InvalidOpen,
-                }
-            }
-            ("POST /view/screen HTTP/1.1", "navigate", "iframe", "application/x-www-form-urlencoded") => {
-                let form = std::str::from_utf8(&bytes).map_err(|_| invalid())?;
-                let ticket = form.strip_prefix("ticket=").filter(|ticket| valid_token(ticket)).ok_or_else(invalid)?;
-                Input::Screen(ticket.to_owned())
-            }
-            _ => return Err(invalid()),
-        };
-        Ok(Self { origin, door: door.to_owned(), client: header("journal-view-client").parse().ok(), input })
+        Ok(Self { origin, door: door.to_owned(), client: header("journal-view-client").parse().ok().map(network_of) })
     }
 }
 
-/// Whether the words are the key a password gives: 64 hexadecimal digits.
-fn valid_key(key: &str) -> bool {
-    key.len() == 64 && key.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+/// The address a visitor is counted by: an IPv6 line holds a great many, so all under its first 64 bits count as one.
+fn network_of(address: IpAddr) -> IpAddr {
+    match address.to_canonical() {
+        IpAddr::V6(line) => IpAddr::V6(Ipv6Addr::from_bits(line.to_bits() & (u128::MAX << 64))),
+        v4 => v4,
+    }
+}
+
+/// The length the headers give for the body, when it is between one byte and the most.
+pub fn body_length(headers: &BTreeMap<String, &str>, most: usize) -> io::Result<usize> {
+    let length = headers.get("content-length").copied().unwrap_or_default().parse::<usize>().map_err(|_| invalid())?;
+    if !(1..=most).contains(&length) {
+        return Err(invalid());
+    }
+    Ok(length)
+}
+
+/// The fault of a request that is not written as it has to be.
+pub fn invalid() -> io::Error {
+    io::ErrorKind::InvalidData.into()
 }
 
 fn valid_host(host: &str) -> bool {
@@ -117,48 +110,19 @@ fn valid_host(host: &str) -> bool {
         })
 }
 
-fn invalid() -> io::Error {
-    io::ErrorKind::InvalidData.into()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tokio::io::AsyncWriteExt;
 
-    #[tokio::test]
-    async fn both_posts_require_same_origin_fetch_metadata_and_their_own_input() -> io::Result<()> {
-        let token = crate::ticket::random()?;
-        let json = format!(r#"{{"secret":"{token}","position":1}}"#);
-        let form = format!("ticket={token}");
-        for (path, mode, destination, kind, body) in [
-            ("open", "same-origin", "empty", "application/json", json),
-            ("screen", "navigate", "iframe", "application/x-www-form-urlencoded", form),
-        ] {
-            for site in [Some("same-origin"), Some("same-site"), Some("cross-site"), None] {
-                for origin in [Some("https://journal.example"), Some("null"), Some("https://other.example"), None] {
-                    let (mut client, mut viewer) = UnixStream::pair()?;
-                    let mut request = format!(
-                        "POST /view/{path} HTTP/1.1\r\nJournal-View-Host: journal.example\r\nJournal-View-Door: direct\r\n\
-                         Journal-View-Open: 1\r\nSec-Fetch-Mode: {mode}\r\nSec-Fetch-Dest: {destination}\r\n\
-                         Content-Type: {kind}\r\nContent-Length: {}\r\n",
-                        body.len(),
-                    );
-                    if let Some(site) = site {
-                        request.push_str(&format!("Sec-Fetch-Site: {site}\r\n"));
-                    }
-                    if let Some(origin) = origin {
-                        request.push_str(&format!("Origin: {origin}\r\n"));
-                    }
-                    request.push_str("\r\n");
-                    request.push_str(&body);
-                    client.write_all(request.as_bytes()).await?;
-                    let expected =
-                        site == Some("same-origin") && matches!(origin, Some("https://journal.example" | "null"));
-                    assert_eq!(Request::read(&mut viewer).await.is_ok(), expected);
-                }
-            }
-        }
+    #[test]
+    fn the_addresses_of_one_line_count_as_one_visitor() -> Result<(), std::net::AddrParseError> {
+        let of = |address: &str| address.parse::<IpAddr>().map(network_of);
+
+        assert_eq!(of("2001:db8:1:2:aaaa::1")?, of("2001:db8:1:2::ffff")?);
+        assert_ne!(of("2001:db8:1:2::1")?, of("2001:db8:1:3::1")?);
+        assert_ne!(of("192.0.2.1")?, of("192.0.2.2")?);
+        assert_eq!(of("::ffff:192.0.2.1")?, of("192.0.2.1")?);
+
         Ok(())
     }
 }

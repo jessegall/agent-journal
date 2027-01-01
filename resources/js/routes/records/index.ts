@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import share8fb4b4 from './share'
 /**
 * @see \App\Http\Controllers\Records\DownloadRecordController::__invoke
 * @route '/records/{type}/{id}/download'
@@ -113,9 +114,41 @@ shareReturn.head = (args: { type: string | number, id: string | number } | [type
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\Records\OpenShareRecordController::__invoke
+* @route '/share'
+*/
+export const share = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: share.url(options),
+    method: 'post',
+})
+
+share.definition = {
+    methods: ["post"],
+    url: '/share',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Records\OpenShareRecordController::__invoke
+* @route '/share'
+*/
+share.url = (options?: RouteQueryOptions) => {
+    return share.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Records\OpenShareRecordController::__invoke
+* @route '/share'
+*/
+share.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: share.url(options),
+    method: 'post',
+})
+
 const records = {
     download: Object.assign(download, download),
     shareReturn: Object.assign(shareReturn, shareReturn),
+    share: Object.assign(share, share8fb4b4),
 }
 
 export default records

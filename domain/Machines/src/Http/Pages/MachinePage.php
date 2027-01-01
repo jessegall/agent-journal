@@ -10,6 +10,7 @@ use App\Engine\Data\PageComponentData;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\Health\AgentActivityData;
 use App\Http\Data\PageLinkData;
 use App\Http\Layouts\Settings\SettingsPageLayout;
 use App\Http\Pages\Settings\SettingGroupData;
@@ -28,6 +29,7 @@ use Domain\Machines\Events\MachineRightsEvent;
 use Domain\Machines\Events\MachineRoomEvent;
 use Domain\Machines\Events\MachineServiceEvent;
 use Domain\Machines\Http\Requests\MachineShowRequest;
+use Domain\Machines\Http\Resolvers\MachineActivityResolver;
 use Domain\Machines\Http\Resolvers\MachineAllowedResolver;
 use Domain\Machines\Http\Resolvers\MachineLinesResolver;
 use Domain\Machines\Http\Resolvers\MachineNameResolver;
@@ -37,6 +39,7 @@ use Domain\Machines\Http\Resolvers\MachineRoomResolver;
 use Domain\Machines\Http\Settings\MachinesSection;
 use Domain\Machines\Models\Machine;
 use Inertia\LiveProp;
+use Inertia\ScrollProp;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -69,6 +72,14 @@ final class MachinePage extends SettingsPageLayout
 
     #[DataResolver(MachineAllowedResolver::class, reloadSignals: [MachineRoomEvent::class])]
     public LiveProp|MachineAllowedData $allowed;
+
+    /**
+     * What each agent does on this machine.
+     *
+     * @phpstan-var ScrollProp<AgentActivityData>|AgentActivityData
+     */
+    #[DataResolver(MachineActivityResolver::class)]
+    public ScrollProp|AgentActivityData $agentActivity;
 
     /**
      * The section without a title, as the machine shows its own, with the way back to the list.

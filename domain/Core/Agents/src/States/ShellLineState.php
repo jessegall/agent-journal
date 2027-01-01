@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -72,6 +73,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         private readonly ShellLineRewriter $rewriter,
         private readonly HookTimer $timer,
         private readonly ToolIndex $tools,
+        private readonly ActorOriginReader $origins,
     ) {}
 
     /**
@@ -157,7 +159,8 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     // ----------[ Events ]----------
 
     /**
-     * Keeps what a message names to the agent while it works.
+     * Keeps what a message names to the agent while it works, unless its writer is the agent or from outside this
+     * journal.
      *
      * @param  MessageCreated  $event
      * @return list<never>
@@ -165,7 +168,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     #[ForActor('readerActorIds')]
     public function onMessageCreated(MessageCreated $event): array
     {
-        if ($event->writerId !== $this->actorId) {
+        if ($event->writerId !== $this->actorId && $this->origins->originsOf([$event->writerId]) === []) {
             $named = $this->folderGuard->foldersNamedIn($this->actorId, $event->originalBody);
 
             $this->namedFolders = array_values(array_unique([...$this->namedFolders, ...$named]));

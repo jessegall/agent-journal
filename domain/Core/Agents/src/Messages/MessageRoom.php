@@ -59,6 +59,14 @@ final readonly class MessageRoom
     }
 
     /**
+     * Whether an agent is shown all the words of the message.
+     */
+    public function isShownWhole(MessageContract $message): bool
+    {
+        return Str::length($message->body) <= self::WORDS_CHARACTER_LIMIT;
+    }
+
+    /**
      * The part of the message's words the agent is shown.
      */
     public function shownPartOf(MessageContract $message): string

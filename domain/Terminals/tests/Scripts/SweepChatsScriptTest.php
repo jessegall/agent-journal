@@ -230,6 +230,128 @@ final class SweepChatsScriptTest extends EngineTestCase
     /**
      * Has the copy stand for more than a day without a change, and lets the next look go at once.
      */
+    public function test_a_kept_copy_is_read_again_only_once_git_shows_a_change(): void
+    {
+        $loose = $this->datedCopyOf('20261221-111500');
+        $committed = $this->datedCopyOf('20261221-121500');
+
+        File::put("{$loose}/new.txt", '');
+        $this->commit($committed, 'Merged nowhere');
+
+        foreach ([$loose, $committed] as $copy) {
+            $this->leaveForADay($copy);
+        }
+
+        $this->countGit();
+        $this->look([]);
+
+        $this->assertSame(2, $this->treeReads());
+
+        $this->look([]);
+        $this->look([]);
+
+        $this->assertSame(2, $this->treeReads());
+
+        $this->git("{$this->folder}/project", 'cherry-pick', $this->git($committed, 'rev-parse', 'HEAD'));
+        $this->look([]);
+
+        $this->assertSame(3, $this->treeReads());
+        $this->assertDirectoryDoesNotExist($committed);
+        $this->assertFileExists("{$loose}/new.txt");
+    }
+
+    public function test_work_done_in_a_kept_copy_is_read_and_a_week_old_result_is_checked_again(): void
+    {
+        $copy = $this->datedCopyOf('20261221-111500');
+
+        File::put("{$copy}/new.txt", '');
+        $this->leaveForADay($copy);
+
+        $this->countGit();
+        $this->look([]);
+        $note = $this->git($copy, 'rev-parse', '--absolute-git-dir').'/journal-kept';
+        touch($note, time() - 3 * 24 * 60 * 60);
+        $this->git($copy, 'add', 'new.txt');
+        $this->leaveForADay($copy);
+        $this->look([]);
+
+        $this->assertSame(2, $this->treeReads());
+        $this->assertFileExists("{$copy}/new.txt");
+
+        touch($note, time() - 3 * 24 * 60 * 60);
+        $this->git($copy, 'rm', '--quiet', '--force', 'new.txt');
+        $this->leaveForADay($copy);
+        $this->look([]);
+
+        $this->assertDirectoryDoesNotExist($copy);
+    }
+
+    public function test_a_week_old_result_is_checked_again_for_work_git_does_not_show(): void
+    {
+        $copy = $this->datedCopyOf('20261221-111500');
+
+        File::put("{$copy}/new.txt", '');
+        $this->leaveForADay($copy);
+        $this->look([]);
+
+        File::delete("{$copy}/new.txt");
+        $this->look([]);
+
+        $this->assertDirectoryExists($copy);
+
+        $note = $this->git($copy, 'rev-parse', '--absolute-git-dir').'/journal-kept';
+        touch($note, time() - 8 * 24 * 60 * 60);
+        touch(dirname($note).'/index', time() - 9 * 24 * 60 * 60);
+        File::delete("{$this->chats}/.chats-checked");
+        $this->look([]);
+
+        $this->assertDirectoryDoesNotExist($copy);
+    }
+
+    public function test_one_look_reads_only_a_few_copies_and_the_next_reads_the_rest(): void
+    {
+        foreach (range(1, 7) as $number) {
+            $copy = $this->datedCopyOf("20261221-11000{$number}");
+            File::put("{$copy}/new.txt", '');
+            $this->leaveForADay($copy);
+        }
+
+        $this->countGit();
+        $this->look([]);
+
+        $this->assertSame(5, $this->treeReads());
+
+        $this->look([]);
+
+        $this->assertSame(7, $this->treeReads());
+    }
+
+    /**
+     * Has every git command of the terminals written down.
+     */
+    private function countGit(): void
+    {
+        $git = trim(Process::run(['sh', '-c', 'command -v git'])->throw()->output());
+
+        File::put("{$this->folder}/machine/git", <<<SH
+            #!/bin/sh
+            printf '%s\n' "\$*" >> {$this->folder}/git-calls
+            exec {$git} "\$@"
+            SH);
+
+        File::chmod("{$this->folder}/machine/git", 0755);
+    }
+
+    /**
+     * How often git read all the files of a copy.
+     */
+    private function treeReads(): int
+    {
+        return File::lines("{$this->folder}/git-calls")->filter(
+            static fn (string $call): bool => str_contains($call, ' status '),
+        )->count();
+    }
+
     private function leaveForADay(string $copy): void
     {
         touch($this->git($copy, 'rev-parse', '--absolute-git-dir').'/index', time() - 25 * 60 * 60);

@@ -13,6 +13,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\AddressedRecord;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\RootModel;
@@ -28,6 +29,7 @@ use App\Engine\Records\Models\RecordShare;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
@@ -73,6 +75,8 @@ use Override;
 /**
  * A design or a report an agent made, private until it is shared. The root of the Artifacts domain.
  *
+ * @implements ApiRecordProvider<ArtifactResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property string $user_id
@@ -95,6 +99,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Artifacts\Enums\ArtifactType $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -114,9 +119,11 @@ use Override;
 #[ReloadSignal(ArtifactEvent::class)]
 #[FoundAs(Icon::Layers, 'artifacts.search.artifact')]
 #[TakesTags('artifacts.index', 'artifacts.navigation.label', 'artifacts.landing.count')]
+#[WrittenBy]
 final class Artifact extends RootModel implements
     ActionableRecord,
     AddressedRecord,
+    ApiRecordProvider,
     ListedRecord,
     SearchableRecord,
     ViewerOnlyRecord

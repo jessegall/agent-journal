@@ -10,10 +10,14 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Data\StoppedReportData;
 use Domain\Core\Agents\Events\AgentAssigned;
+use Domain\Core\Agents\Events\BriefCompleted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentAssignmentRelationApi;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
@@ -56,6 +60,12 @@ use Override;
  * @property ClearableOption<string> $effort
  * @property ClearableOption<string> $workspace_mode
  * @property ClearableOption<string> $placement
+ * @property ClearableOption<string> $origin_type
+ * @property ClearableOption<string> $origin_id
+ * @property ClearableOption<int> $origin_holder_revision
+ * @property ClearableOption<string> $result_type
+ * @property ClearableOption<string> $result_id
+ * @property ClearableOption<string> $stopped_run_id
  * @property-read Agent $child
  * @property-read Actor $childActor
  * @property-read Inbox $inbox
@@ -66,6 +76,9 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> about(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> aboutARecord()
+ * @method static \App\Engine\Domains\ModelQuery<static> answeredWithRecord()
  * @method static \App\Engine\Domains\ModelQuery<static> askingForAnswer()
  * @method static \App\Engine\Domains\ModelQuery<static> betweenActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> childIds()
@@ -78,6 +91,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forParentActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRequest(string $requestDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> forUndismissedChildren()
+ * @method static \App\Engine\Domains\ModelQuery<static> heldAt(\App\Engine\Records\RecordReference $record, int $holderRevision)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -87,6 +101,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> sampled(int $size)
  * @method static \App\Engine\Domains\ModelQuery<static> withJobStart()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutKeptChildren()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutRecordAnswer()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutReport()
  *
  * @mixin \Eloquent
@@ -111,6 +126,12 @@ final class AgentAssignment extends RootModel
             'effort' => ClearableOption::class,
             'workspace_mode' => ClearableOption::class,
             'placement' => ClearableOption::class,
+            'origin_type' => ClearableOption::class,
+            'origin_id' => ClearableOption::class,
+            'origin_holder_revision' => ClearableOption::class,
+            'result_type' => ClearableOption::class,
+            'result_id' => ClearableOption::class,
+            'stopped_run_id' => ClearableOption::class,
         ];
     }
 
@@ -172,6 +193,51 @@ final class AgentAssignment extends RootModel
         $this->received_message_id = new Some($message->id);
         $this->received_message_number = new Some($message->number);
         $this->received_message_version = new Some($message->version);
+
+        $this->save();
+    }
+
+    /**
+     * Keeps the record as what the child answered the brief with, which is its whole report unless the stop of that run
+     * was reported already; the same one again changes nothing.
+     *
+     * @param  RecordReference  $record
+     * @param  Option<DriverRunContract>  $run  the newest run of the child
+     */
+    public function answerWith(RecordReference $record, Option $run = new None()): void
+    {
+        if ($this->result_type->isDefined()) {
+            return;
+        }
+
+        $this->result_type = new Some($record->type);
+        $this->result_id = new Some($record->id);
+
+        $this->save();
+
+        $isStopReported = $run
+            ->filter(fn (DriverRunContract $filing): bool => $this->stopped_run_id->isSameAs(new Some($filing->id)))
+            ->isDefined();
+
+        if ($isStopReported) {
+            return;
+        }
+
+        $this->raise(new BriefCompleted(
+            $this->child_actor_id,
+            $this->parent_actor_id,
+            $this->inbox_id,
+            $this->message_id,
+            $record,
+        ));
+    }
+
+    /**
+     * Notes the run whose stop is reported, so of that report and a record filed at once only one is published.
+     */
+    public function noteStopReport(StoppedReportData $report): void
+    {
+        $this->stopped_run_id = new Some($report->runId);
 
         $this->save();
     }
@@ -269,6 +335,14 @@ final class AgentAssignment extends RootModel
     }
 
     /**
+     * Whether a record answered the instruction the child has now, which is the brief.
+     */
+    public function isAnsweredWithRecord(): bool
+    {
+        return $this->result_type->isDefined() && $this->instructionId() === $this->message_id;
+    }
+
+    /**
      * Whether the work is what the two actors, whichever of them gave it, have in the inbox.
      */
     public function isBetween(string $inboxId, string $firstActorId, string $secondActorId): bool
@@ -347,6 +421,12 @@ final class AgentAssignment extends RootModel
      */
     public function result(): Option
     {
+        if ($this->isAnsweredWithRecord()) {
+            $record = new RecordReference($this->result_type->get(), $this->result_id->get());
+
+            return new Some(__('agents.assignments.reported_record', ['record' => $record->toText()]));
+        }
+
         return Option::fromValue($this->newestMessage)
             ->flatMap($this->reportIn(...))
             ->map(static fn (Message $report): string => $report->body);
@@ -450,6 +530,66 @@ final class AgentAssignment extends RootModel
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps those about the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     */
+    #[Scope]
+    protected function about(Builder $query, RecordReference $record): void
+    {
+        $query->where('origin_type', $record->type)->where('origin_id', $record->id);
+    }
+
+    /**
+     * Keeps those about a record.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function aboutARecord(Builder $query): void
+    {
+        $query->whereNotNull('origin_type');
+    }
+
+    /**
+     * Keeps those of work on the record as long as its holder is the one of then.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     * @param  int  $holderRevision
+     */
+    #[Scope]
+    protected function heldAt(Builder $query, RecordReference $record, int $holderRevision): void
+    {
+        $query->about($record)->where('origin_holder_revision', $holderRevision);
+    }
+
+    /**
+     * Keeps those no record answered.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutRecordAnswer(Builder $query): void
+    {
+        $query->whereNull('result_type');
+    }
+
+    /**
+     * Keeps those whose brief a record answered and which got no later instruction.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function answeredWithRecord(Builder $query): void
+    {
+        $query->whereNotNull('result_type')->where(static fn (Builder $instruction): Builder => $instruction
+            ->whereNull('received_message_id')
+            ->orWhereColumn('received_message_id', 'message_id'));
+    }
+
+    /**
      * Limits the query to the receipt of the request.
      *
      * @param  Builder<self>  $query
@@ -532,7 +672,9 @@ final class AgentAssignment extends RootModel
     #[Scope]
     protected function withoutReport(Builder $query): void
     {
-        $query->whereDoesntHave('messages', self::newestReport(...));
+        $query
+            ->whereDoesntHave('messages', self::newestReport(...))
+            ->whereNot(static fn (Builder $work): Builder => $work->answeredWithRecord());
     }
 
     /**
@@ -559,6 +701,8 @@ final class AgentAssignment extends RootModel
     {
         $query
             ->whereNot(static fn (Builder $work): Builder => $work->withoutReport())
+            ->whereNot(static fn (Builder $work): Builder => $work->answeredWithRecord()
+                ->where('updated_at', '>=', $time))
             ->whereDoesntHave('messages', static fn (Builder $messages): Builder => $messages->writtenSince($time));
     }
 

@@ -66,6 +66,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> forSelections(list<string> $selectionDigests)
  * @method static \App\Engine\Domains\ModelQuery<static> forTarget(string $targetDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> forTargets(list<string> $targetDigests)
  * @method static \App\Engine\Domains\ModelQuery<static> inWork()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -77,6 +78,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> publishedFor(string $provider, \App\Engine\Drivers\Data\DriverImageData $previous)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> retakeable()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
@@ -91,6 +93,16 @@ final class ToolkitBuild extends RootModel
      * How often a build is queued again by itself after its worker stopped halfway.
      */
     private const int AUTOMATIC_RECOVERY_LIMIT = 1;
+
+    /**
+     * How often a build may have been queued again when an image in use still takes it up once more.
+     */
+    private const int RETAKE_LIMIT = 2;
+
+    /**
+     * For how many days after it was queued an interrupted build is still taken up.
+     */
+    private const int RETAKE_DAYS = 14;
 
     /**
      * The most of its output an attempt keeps.
@@ -254,6 +266,23 @@ final class ToolkitBuild extends RootModel
         }
 
         return $this->status->is(BuildStatus::Queued);
+    }
+
+    /**
+     * Queues an interrupted build once more, unless it was taken up so before. Gives whether it queued the build.
+     */
+    public function retake(): bool
+    {
+        if (! $this->status->is(BuildStatus::Interrupted) || $this->recoveries >= self::RETAKE_LIMIT) {
+            return false;
+        }
+
+        $this->recoveries = $this->recoveries + 1;
+        $this->queued_at = now();
+
+        $this->changeStatus(BuildStatus::Queued);
+
+        return true;
     }
 
     /**
@@ -858,6 +887,18 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
+     * Limits the builds to those for the targets with the digests.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $targetDigests
+     */
+    #[Scope]
+    protected function forTargets(Builder $query, array $targetDigests): void
+    {
+        $query->whereIn('target_digest', $targetDigests);
+    }
+
+    /**
      * Limits the builds to those not ended: queued, building or checking.
      *
      * @param  Builder<self>  $query
@@ -970,6 +1011,20 @@ final class ToolkitBuild extends RootModel
         });
 
         $query->orderBy('queued_at')->orderBy('id');
+    }
+
+    /**
+     * Limits the builds to the interrupted ones without an image that may still be taken up once more, queued lately.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function retakeable(Builder $query): void
+    {
+        $query->where('status', BuildStatus::Interrupted)
+            ->whereNull('published_attempt')
+            ->where('recoveries', '<', self::RETAKE_LIMIT)
+            ->where('queued_at', '>=', now()->subDays(self::RETAKE_DAYS));
     }
 
     /**

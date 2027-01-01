@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
@@ -17,6 +18,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverImageData;
@@ -25,6 +27,7 @@ use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Drivers\Exceptions\ProviderBusy;
 use App\Engine\Drivers\Exceptions\SessionNotResumed;
+use App\Engine\Drivers\Exceptions\SignInRefusedByDriver;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Drivers\WebAccessReader;
 use App\Engine\Options\None;
@@ -51,6 +54,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Support\Str;
 use Override;
+use Psr\Log\LoggerInterface;
 use Spatie\LaravelData\Optional;
 use Throwable;
 
@@ -92,6 +96,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private WebAccessReader $webAccess,
         private SessionFetcher $sessions,
         private Settings $journalSettings,
+        private LoginFileWriter $logins,
+        private LoggerInterface $log,
     ) {}
 
     /**
@@ -137,7 +143,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
     /**
      * Collects the requested turn in the agent's conversation, which is brought to the account of the turn first. When the
-     * driver refuses it all the same it is looked for once more, and the turn begins a new one when it is nowhere.
+     * driver refuses it all the same, every driver still open is ended, it is looked for once more, and the turn begins a
+     * new one when it is nowhere.
      */
     private function collectTurn(RequestedTurn $turn): TurnCollector
     {
@@ -155,6 +162,10 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             return $this->collectTurnIn($turn, $session);
         } catch (SessionNotResumed $refusal) {
             $refused = $session->getOrThrow($refusal);
+
+            // A driver that is still open may hold the conversation, which refuses every other one.
+            $this->launcher->endOpenDrivers($turn->agent->actorId());
+
             $isFound = $this->sessions->fetch($refused->asResource(), $accountId);
             $found = $session->filter(static fn (): bool => $isFound);
 
@@ -389,7 +400,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             new Some($models),
         );
 
-        $played = new PlayedTurn($turn, $tokenedStart, $origin, $collector);
+        $signInDigest = $tokenedStart->accountId->flatMap($this->logins->lentDigestOf(...));
+        $played = new PlayedTurn($turn, $tokenedStart, $origin, $collector, $signInDigest);
 
         try {
             $ending = $this->playTurn($played, $driver);
@@ -399,6 +411,13 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             );
 
             throw $broken;
+        } catch (SignInRefusedByDriver $refused) {
+            // Recorded while the run is open, so its agent is moved to another account before it ends.
+            $this->recordRefusedSignIn($tokenedStart->accountId, $signInDigest);
+
+            $this->endRun($played, hasFailed: true);
+
+            throw new TurnFailed($origin, words: new Some($refused->words), refusedAccountId: $tokenedStart->accountId);
         } catch (Throwable $failure) {
             $this->endRun($played, hasFailed: true);
 
@@ -418,6 +437,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * @return TurnEnding
      *
      * @throws TurnBrokenOff when the driver was gone before its turn ended
+     * @throws SignInRefusedByDriver when the provider refused the sign-in before the turn began
      */
     private function playTurn(PlayedTurn $turn, LaunchableDriver $driver): TurnEnding
     {
@@ -457,7 +477,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         try {
             return new Some($this->startDriver($turn, $driver));
         } catch (Throwable $failure) {
-            if (! $turn->start->isMovingSession) {
+            if (! $turn->start->isMovingSession || $failure instanceof SignInRefusedByDriver) {
                 throw $failure;
             }
 
@@ -487,7 +507,16 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         }
 
         if ($endedRun->isActive() && $collector->hasFailed()) {
-            throw new TurnFailed($turn->origin, $collector->patience()->hasWorked(), $collector->finalWords());
+            $refusedAccountId = $turn->start->accountId->filter(static fn (): bool => $collector->isSignInRefused());
+
+            $this->recordRefusedSignIn($refusedAccountId, $turn->signInDigest);
+
+            throw new TurnFailed(
+                $turn->origin,
+                $collector->patience()->hasWorked(),
+                $collector->finalWords(),
+                $refusedAccountId,
+            );
         }
 
         $ended = new EndedTurn(
@@ -500,6 +529,22 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         if ($collector->endedWithoutReply()) {
             $this->texts->withdraw($turn->origin);
+        }
+    }
+
+    /**
+     * Records that the provider refused the sign-in of the account; nothing for none.
+     *
+     * @param  Option<string>  $refusedAccountId
+     * @param  Option<string>  $signInDigest
+     * @return void
+     */
+    private function recordRefusedSignIn(
+        Option $refusedAccountId = new None(),
+        Option $signInDigest = new None(),
+    ): void {
+        foreach ($refusedAccountId as $accountId) {
+            $this->commands->dispatch(new RecordRefusedSignInCommand($accountId, $signInDigest));
         }
     }
 
@@ -526,17 +571,35 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      */
     private function startDriver(PlayedTurn $turn, LaunchableDriver $driver): RunningDriver
     {
-        $running = $driver->start($turn->start, $turn->collector);
+        try {
+            $running = $driver->start($turn->start, $turn->collector);
 
-        foreach ($turn->start->resumedSessionId as $resumedId) {
-            if ($running->sessionId() !== $resumedId) {
-                $running->stop();
+            foreach ($turn->start->resumedSessionId as $resumedId) {
+                if ($running->sessionId() !== $resumedId) {
+                    $running->stop();
 
-                throw SessionNotResumed::byDriver();
+                    throw SessionNotResumed::byDriver();
+                }
             }
+        } catch (SessionNotResumed $refusal) {
+            $this->logRefusedResume($turn, $refusal);
+
+            throw $refusal;
         }
 
         return $running;
+    }
+
+    /**
+     * Writes to the log why the driver did not take up the conversation, as a refusal is reported nowhere else.
+     */
+    private function logRefusedResume(PlayedTurn $turn, SessionNotResumed $refusal): void
+    {
+        $this->log->warning('A driver did not take up the earlier conversation.', [
+            'actor' => $turn->request->actorId(),
+            'driver' => $turn->request->settings->driver,
+            'reason' => $refusal->driverWords()->getOrElse('The driver gave no reason.'),
+        ]);
     }
 
     /**
@@ -548,6 +611,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * @return Option<string>
      *
      * @throws TurnBrokenOff when an error ends the turn after the driver took the prompt
+     * @throws SignInRefusedByDriver when the provider refused the sign-in before the turn began
      */
     private function runDriver(PlayedTurn $turn, RunningDriver $run): Option
     {

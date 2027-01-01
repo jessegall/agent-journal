@@ -1,0 +1,15 @@
+# The door of the guests of chats alone, with a socket a test stands in for.
+{
+	admin off
+	auto_https off
+}
+
+import ../../../.docker/web/GuestChatCaddyfile
+import ../../../.docker/web/ArtifactViewCaddyfile
+
+http://:{$GUEST_TEST_PORT} {
+	bind 127.0.0.1
+	import guest_view tunnel {remote_host}
+	import artifact_errors
+	respond "journal" 200
+}

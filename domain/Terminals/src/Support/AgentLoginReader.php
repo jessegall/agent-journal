@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\AccountFilters;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
@@ -86,6 +87,12 @@ final readonly class AgentLoginReader
 
         if (! $isAllowed) {
             return AgentLoginData::withoutToken(__('terminals.started_agent.account_not_allowed', $label));
+        }
+
+        if ($account->signInRefusedAt->isDefined()) {
+            $refusal = AccountRefused::signInRefused($account->provider->label(), $account->label);
+
+            return AgentLoginData::withoutToken($refusal->getMessage());
         }
 
         return AgentLoginData::from([

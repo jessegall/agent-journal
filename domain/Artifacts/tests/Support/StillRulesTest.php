@@ -39,6 +39,19 @@ final class StillRulesTest extends EngineTestCase
         $this->assertNotSame($before, $after);
     }
 
+    public function test_a_change_of_how_a_design_is_played_or_shared_leaves_the_number(): void
+    {
+        $root = $this->writer();
+        $number = static fn (): string => new StillRules(new Filesystem(), $root, $root.'/record')->number();
+        $before = $number();
+
+        foreach (['src/Still/PlayWriter.php', 'resources/still/play.js', 'resources/still/release.php'] as $file) {
+            File::put($root.'/'.$file, 'something new');
+        }
+
+        $this->assertSame($before, $number());
+    }
+
     public function test_a_recorded_number_is_read_without_walking_the_files_until_the_build_records_again(): void
     {
         $root = $this->writer();

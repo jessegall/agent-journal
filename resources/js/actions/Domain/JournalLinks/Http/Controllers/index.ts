@@ -1,4 +1,5 @@
 import CreateJournalInviteController from './CreateJournalInviteController'
+import CreateGuestLinkController from './CreateGuestLinkController'
 import JoinJournalController from './JoinJournalController'
 import PreviewJournalController from './PreviewJournalController'
 import SignInToTunnelController from './SignInToTunnelController'
@@ -14,6 +15,7 @@ import GiveLinkFileController from './GiveLinkFileController'
 
 const Controllers = {
     CreateJournalInviteController: Object.assign(CreateJournalInviteController, CreateJournalInviteController),
+    CreateGuestLinkController: Object.assign(CreateGuestLinkController, CreateGuestLinkController),
     JoinJournalController: Object.assign(JoinJournalController, JoinJournalController),
     PreviewJournalController: Object.assign(PreviewJournalController, PreviewJournalController),
     SignInToTunnelController: Object.assign(SignInToTunnelController, SignInToTunnelController),

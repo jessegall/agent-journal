@@ -3,7 +3,7 @@ import { inject, provide, shallowRef, type InjectionKey } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
 import type { MenuPageActions } from "@shared/menuActions";
 import { rememberAsked } from "@shared/askedActions";
-import { isExampleOpen, isWayOut, showHint, wordsOf } from "@shared/examplePage";
+import { isExampleOpen, isWayOut, showUnavailable } from "@shared/examplePage";
 import { OWN_PAGE_HEADER } from "@shared/overlay";
 import { useDialog } from "@shared/useDialog";
 
@@ -107,7 +107,7 @@ export function usePageActions(draftProps: () => Record<string, unknown> = () =>
         const chosen = { action, form: scope.formOf(action), scope };
 
         if (isExampleOpen() && !isWayOut(action)) {
-            showHint(wordsOf(action, chosen.form, setting));
+            showUnavailable();
 
             return onDone();
         }

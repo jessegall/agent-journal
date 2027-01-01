@@ -14,13 +14,13 @@ final readonly class TurnChats
      * @param  list<string>  $offeringIds
      * @param  list<string>  $limitingIds
      * @param  ServiceLimit  $limit
-     * @param  list<string>  $belowIds  chats with agents below, which count for approvals alone
+     * @param  list<string>  $approvalOnlyIds  chats that count for approvals alone
      */
     public function __construct(
         public array $offeringIds,
         public array $limitingIds = [],
         public ServiceLimit $limit = new ServiceLimit(),
-        public array $belowIds = [],
+        public array $approvalOnlyIds = [],
     ) {}
 
     /**
@@ -28,7 +28,7 @@ final readonly class TurnChats
      */
     public function narrowedTo(ServiceLimit $limit): self
     {
-        return new self($this->offeringIds, $this->limitingIds, $limit, $this->belowIds);
+        return new self($this->offeringIds, $this->limitingIds, $limit, $this->approvalOnlyIds);
     }
 
     /**
@@ -49,15 +49,15 @@ final readonly class TurnChats
     {
         $limitingIds = array_values(array_unique([...$this->limitingIds, ...$chatIds]));
 
-        return new self($this->offeringIds, $limitingIds, $this->limit, $this->belowIds);
+        return new self($this->offeringIds, $limitingIds, $this->limit, $this->approvalOnlyIds);
     }
 
     /**
-     * The chats as they count for whether something needs approval: those with agents below limit it as well.
+     * The chats as they count for whether something needs approval: those that count for approvals alone limit it too.
      */
     public function forApproval(): self
     {
-        return $this->limitedAlsoBy($this->belowIds);
+        return $this->limitedAlsoBy($this->approvalOnlyIds);
     }
 
     /**

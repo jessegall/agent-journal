@@ -6,6 +6,7 @@ namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -38,6 +39,38 @@ final class LockScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertDirectoryDoesNotExist($folder.'/lock.after-999999999');
+        File::deleteDirectory($folder);
+    }
+
+    #[TestWith(['', '', true])]
+    #[TestWith(['', 'its own', true])]
+    #[TestWith(['', 'another', false])]
+    #[TestWith(['ps() { echo "Mon Jan  1 10:00:00 2027"; }', 'Mon Jan  1 10:00:00 2027', true])]
+    #[TestWith(['ps() { echo "Mon Jan  1 10:00:00 2027"; }', 'Sun Dec 31 09:00:00 2026', false])]
+    #[TestWith(['ps() { echo "ps: unrecognized option: p" >&2; return 1; }', 'another', true])]
+    public function test_a_lock_of_a_running_process_holds_only_for_its_start(
+        string $ps,
+        string $started,
+        bool $isHeld,
+    ): void {
+        $folder = sys_get_temp_dir().'/journal-lock-'.bin2hex(random_bytes(4));
+        File::ensureDirectoryExists($folder.'/lock');
+
+        // A stand-in ps is asked only where there is no process folder, as on macOS.
+        $environment = $ps === '' ? [] : ['LOCK_PROCESS_FOLDER' => $folder.'/none'];
+        $script = '. "$1/scripts/lib/lock.sh"; '.$ps.'
+            echo "$$" > "$2/lock/pid"
+            case $3 in
+                "") ;;
+                "its own") print_process_start "$$" > "$2/lock/started" ;;
+                *) echo "$3" > "$2/lock/started" ;;
+            esac
+            lock_is_held "$2/lock"';
+
+        $command = ['/bin/sh', '-c', $script, 'lock', base_path(), $folder, $started];
+        $result = Process::env($environment)->run($command);
+
+        $this->assertSame($isHeld, $result->successful(), $result->errorOutput());
         File::deleteDirectory($folder);
     }
 

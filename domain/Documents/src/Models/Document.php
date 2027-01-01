@@ -17,13 +17,18 @@ use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Concerns\TransfersToActor;
+use App\Engine\Records\Contracts\Shareable;
 use App\Engine\Records\Contracts\TransferableRecord;
+use App\Engine\Records\SharedPage;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Texts\MarkdownFileName;
@@ -38,6 +43,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Data\DocumentActionsData;
@@ -82,6 +88,7 @@ use Override;
  * @property ClearableOption<string> $drafter_id
  * @property int $text_version
  * @property DocumentType $type
+ * @property ClearableOption<string> $report_message_id
  * @property-read Collection<int, DocumentRevision> $revisions
  * @property-read int|null $revisions_count
  *
@@ -93,6 +100,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOtherDomains()
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Documents\Enums\DocumentType $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -128,6 +136,7 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
+#[WrittenBy]
 final class Document extends RootModel implements
     ActionableRecord,
     AddressedRecord,
@@ -136,6 +145,7 @@ final class Document extends RootModel implements
     ListedRecord,
     ReadableRecord,
     SearchableRecord,
+    Shareable,
     TransferableRecord,
     WrittenText
 {
@@ -181,6 +191,7 @@ final class Document extends RootModel implements
             'abstract' => ClearableOption::class,
             'body' => ClearableOption::class,
             'drafter_id' => ClearableOption::class,
+            'report_message_id' => ClearableOption::class,
         ];
     }
 
@@ -257,6 +268,16 @@ final class Document extends RootModel implements
     }
 
     /**
+     * Keeps the message that names the document as a report that was handed in.
+     */
+    public function nameInMessage(MessageHeader $message): void
+    {
+        $this->report_message_id = $message->id;
+
+        $this->save();
+    }
+
+    /**
      * Gives the document the text of the revision again, as a revision of its own, so the text it had stays in the history.
      */
     public function restore(Actor $actor, DocumentRevision $revision): void
@@ -291,7 +312,25 @@ final class Document extends RootModel implements
         return $this->hasMany(DocumentRevision::class);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether a message names the document as a report that was handed in.
+     */
+    public function isNamedInMessage(): bool
+    {
+        return $this->report_message_id->isDefined();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * How many lines the text has; none without a text.
+     */
+    public function lineCount(): int
+    {
+        return $this->body->map(static fn (string $body): int => substr_count($body, "\n") + 1)->getOrElse(0);
+    }
 
     /**
      * The document with the text it had in the revision, without saving it; refused when it has no such revision.
@@ -368,6 +407,28 @@ final class Document extends RootModel implements
     public function downloadBody(): Option
     {
         return $this->body;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function awaitsPublishing(): bool
+    {
+        return $this->isDraft() && $this->type->is(DocumentType::Document);
+    }
+
+    /**
+     * A published document with its title, abstract and text; a draft and a report are not shared.
+     */
+    #[Override]
+    public function sharedPage(): Option
+    {
+        if ($this->isDraft() || ! $this->type->is(DocumentType::Document)) {
+            return new None();
+        }
+
+        return new Some(SharedPage::reader($this->title, $this->abstract, $this->body));
     }
 
     /**

@@ -24,6 +24,13 @@ run_cluster_update() {
     key=$(read_github_key) || key=
     run_in_disk_room "$context" build_cluster_images "$release" "$registry" "$commit" "$context" "$key" ||
         fail "$(print_unbuilt update.no_space update.image_not_built)"
+    local checked=0
+    check_cluster_programs "$release" "$registry" "$commit" "$context" || checked=$?
+    [ "$checked" -ne 1 ] ||
+        abort_cluster_update "$(print_text update.program_other_sources program "$OTHER_PROGRAM")" \
+            "$commit" "$registry" "$context"
+    [ "$checked" -eq 0 ] ||
+        abort_cluster_update "$(print_text update.programs_not_checked)" "$commit" "$registry" "$context"
     # The names are words of their own.
     # shellcheck disable=SC2046
     run_in_disk_room "$context" deliver_cluster_images "$context" $(list_cluster_images "$release" "$registry" "$commit") ||
@@ -150,13 +157,21 @@ remove_images_pod() {
         --ignore-not-found > /dev/null 2>&1 || :
 }
 
+# The start of what a pod runs: a cluster opens the network of a new pod a moment after it starts, and refuses it until
+# then. It goes on once the database takes a connection, and after half a minute without one: print_network_wait
+print_network_wait() {
+    printf '%s ' 'tries=0; until [ "$tries" -ge 60 ] ||' \
+        "php -r 'exit(@fsockopen(getenv(\"DB_HOST\"), (int) getenv(\"DB_PORT\"), \$code, \$text, 2) ? 0 : 1);'; do" \
+        'tries=$((tries + 1)); sleep 0.5; done;'
+}
+
 # That pod, on the node of the journal with its agents' daemon, with the settings of the app and no label a Service sends
 # requests to, and the rule that lets it fetch over public HTTPS: print_images_pod <name> <image> <file with the values>
 print_images_pod() {
     local policy=IfNotPresent
     # An image with no registry named was loaded into the node, and whoever holds its name elsewhere is never asked.
     case $2 in docker.io/journal/*) policy=Never ;; esac
-    jq --arg name "$1" --arg image "$2" --arg policy "$policy" '
+    jq --arg name "$1" --arg image "$2" --arg policy "$policy" --arg wait "$(print_network_wait)" '
         {"10.0.0.0/8": 1, "172.16.0.0/12": 1, "192.168.0.0/16": 1, "169.254.0.0/16": 1, "100.64.0.0/10": 1,
             "127.0.0.0/8": 1} as $private
         | (($private | keys) + (.network.blockedRanges // [])) as $closed
@@ -174,7 +189,7 @@ print_images_pod() {
                     volumes: [{name: "installation-data", persistentVolumeClaim: {claimName: "installation-data-journal-0"}},
                         {name: "work-data", persistentVolumeClaim: {claimName: "work-data-journal-0"}}],
                     containers: [{name: "journal", image: $image, imagePullPolicy: $policy,
-                        command: ["sh", "-c", "php artisan agent-images:ready; echo agent-images-exit=$?"],
+                        command: ["sh", "-c", ($wait + "php artisan agent-images:ready; echo agent-images-exit=$?")],
                         envFrom: [{configMapRef: {name: "journal-environment"}}, {secretRef: {name: "journal-app"}},
                             {secretRef: {name: "journal-runtime"}}],
                         env: [{name: "REDIS_PASSWORD",
@@ -215,7 +230,7 @@ print_migrator_pod() {
     # An image with no registry named was loaded into the node, and whoever holds its name elsewhere is never asked.
     case $2 in docker.io/journal/*) policy=Never ;; esac
     jq --arg name "$1" --arg image "$2" --arg policy "$policy" \
-        --arg code "$4" '
+        --arg code "$(print_network_wait)$4" '
         def secret($variable; $secret; $key): {name: $variable, valueFrom: {secretKeyRef: {name: $secret, key: $key}}};
         {apiVersion: "v1", kind: "Pod", metadata: {name: $name, labels: {"journal-role": "migrate"}},
             spec: ({restartPolicy: "Never", automountServiceAccountToken: false, enableServiceLinks: false,
@@ -303,6 +318,7 @@ print_empty_schema() {
 SET lock_timeout = '60s';
 SET client_min_messages = warning;
 DROP SCHEMA IF EXISTS artifact_viewer CASCADE;
+DROP SCHEMA IF EXISTS guest_chat CASCADE;
 DROP SCHEMA public CASCADE;
 CREATE SCHEMA public AUTHORIZATION pg_database_owner;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -332,7 +348,8 @@ keep_cluster_service_images() {
     printf '%s\n' "$keep" > "$4"
 
     if cluster_files_match "$1" .docker/web/Dockerfile .docker/web/Caddyfile .docker/web/ArtifactViewCaddyfile \
-        .docker/web/artifact-view.html installer/helm/journal/files/Caddyfile && cluster_door_has_pages "$1" "$2"; then
+        .docker/web/GuestChatCaddyfile .docker/web/artifact-view.html .docker/web/guest-chat.html \
+        installer/helm/journal/files/Caddyfile && cluster_door_has_pages "$1" "$2"; then
         web=$(printf '%s\n' "$keep" | jq -r '.web // empty')
     fi
     if cluster_files_match "$1" .docker/app/Dockerfile composer.lock config/reverb.php routes/channels.php; then

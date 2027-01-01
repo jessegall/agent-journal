@@ -16,6 +16,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Commands\ChangeInboxListing\ChangeInboxListingCommand;
 use Domain\Core\Inboxes\Data\InboxListingData;
 use Domain\Core\Inboxes\Enums\InboxListing;
@@ -28,6 +29,7 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
+use Domain\Core\Inboxes\Commands\KeepUploads\KeepUploadsCommand;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -245,6 +247,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi
                 $inboxId,
                 $run->runId,
                 $data,
+                $sent->turnIds,
                 $repliesToMessageId,
                 $sent->writtenAt,
             ))
@@ -254,13 +257,16 @@ final readonly class InboxesApi implements Contracts\InboxesApi
                 $sent->revision,
                 $sent->isGrowing,
                 $guarding->getOrElse(MessageGuarding::Noticed),
-                $repliesToMessageId,
-                $sent->writtenAt,
-                $sent->key,
+                repliesToMessageId: $repliesToMessageId,
+                writtenAt: $sent->writtenAt,
+                sendKey: $sent->key,
                 bulkId: $sent->bulkId,
                 writtenForActorId: $sent->writtenForActorId,
                 isNarration: $sent->isNarration,
                 workSubjects: $sent->workSubjects,
+                isFromPage: $sent->isFromPage,
+                seenIds: $sent->seenIds,
+                turnIds: $sent->turnIds,
             ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
@@ -274,12 +280,13 @@ final readonly class InboxesApi implements Contracts\InboxesApi
         string $inboxId,
         string $words,
         string $runId,
+        array $turnIds = [],
         Option $writtenAt = new None(),
         Option $key = new None(),
         Option $writtenForActorId = new None(),
     ): void {
         $data = CreateMessageData::new($words);
-        $command = new WriteTaggedWordsCommand($inboxId, $runId, $data, $writtenAt, $key, $writtenForActorId);
+        $command = new WriteTaggedWordsCommand($inboxId, $runId, $data, $turnIds, $writtenAt, $key, $writtenForActorId);
 
         $this->commands->dispatch($command);
     }
@@ -299,9 +306,9 @@ final readonly class InboxesApi implements Contracts\InboxesApi
      * {@inheritDoc}
      */
     #[Override]
-    public function addMember(string $inboxId, string $memberId): void
+    public function addMember(string $inboxId, string $memberId, InboxAccess $access = InboxAccess::Full): void
     {
-        $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $memberId));
+        $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $memberId, $access));
     }
 
     /**
@@ -358,6 +365,15 @@ final readonly class InboxesApi implements Contracts\InboxesApi
     }
 
     // ----------[ Files ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keepUploads(array $uploadIds): void
+    {
+        $this->commands->dispatch(new KeepUploadsCommand($uploadIds));
+    }
 
     /**
      * {@inheritDoc}

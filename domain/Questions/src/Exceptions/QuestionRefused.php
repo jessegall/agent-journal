@@ -74,4 +74,108 @@ final class QuestionRefused extends DomainRefusal
     {
         return new self('question.without_answer', __('questions.refused.without_answer', ['number' => $number]));
     }
+
+    /**
+     * The refusal for showing something that is no record, such as a path on disk.
+     */
+    public static function notARecord(string $record): self
+    {
+        return new self('question.not_a_record', __('questions.refused.not_a_record', ['record' => $record]));
+    }
+
+    /**
+     * The refusal for showing a record of a type no question shows.
+     */
+    public static function notShowable(string $record): self
+    {
+        return new self('question.not_showable', __('questions.refused.not_showable', ['record' => $record]));
+    }
+
+    /**
+     * The refusal for showing a record that is not there or that the actor may not read.
+     */
+    public static function unreadable(string $record): self
+    {
+        return new self('question.unreadable', __('questions.refused.unreadable', ['record' => $record]));
+    }
+
+    /**
+     * The refusal for a picture that is too large to show.
+     */
+    public static function pictureTooLarge(string $name): self
+    {
+        return new self('question.picture_too_large', __('questions.refused.picture_too_large', ['name' => $name]));
+    }
+
+    /**
+     * The refusal for an answer that neither accepts nor refuses what is shown.
+     */
+    public static function withoutVerdict(int $number): self
+    {
+        return new self('question.without_verdict', __('questions.refused.without_verdict', ['number' => $number]));
+    }
+
+    /**
+     * The refusal for a refusal without a reason.
+     */
+    public static function withoutReason(int $number): self
+    {
+        return new self('question.without_reason', __('questions.refused.without_reason', ['number' => $number]));
+    }
+
+    /**
+     * The refusal for an answer to a version that was replaced.
+     */
+    public static function newerVersion(int $version): self
+    {
+        return new self('question.newer_version', __('questions.refused.newer_version', ['version' => $version]));
+    }
+
+    /**
+     * An artifact that has no version to show yet.
+     */
+    public static function notPublished(string $record): self
+    {
+        return new self('question.not_published', __('questions.refused.not_published', ['record' => $record]));
+    }
+
+    /**
+     * A version more than a question can have.
+     */
+    public static function tooManyVersions(int $number, int $limit): self
+    {
+        return new self('question.too_many_versions', __('questions.refused.too_many_versions', [
+            'number' => $number,
+            'limit' => $limit,
+        ]));
+    }
+
+    /**
+     * An answer to what is shown that names no version.
+     */
+    public static function withoutVersion(int $number, int $version): self
+    {
+        return new self('question.without_version', __('questions.refused.without_version', [
+            'number' => $number,
+            'version' => $version,
+        ]));
+    }
+
+    /**
+     * A new title or context for what is shown, without a new version of it.
+     */
+    public static function wordsWithoutVersion(int $number): self
+    {
+        return new self('question.words_without_version', __('questions.refused.words_without_version', [
+            'number' => $number,
+        ]));
+    }
+
+    /**
+     * The refusal for a new version of a question that was not refused.
+     */
+    public static function notDenied(int $number): self
+    {
+        return new self('question.not_denied', __('questions.refused.not_denied', ['number' => $number]));
+    }
 }

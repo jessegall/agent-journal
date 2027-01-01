@@ -15,6 +15,7 @@ use Domain\Core\Agents\Contracts\InboxTurn;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Events\AgentWorkArrived;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\OutsideHoldReader;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Agents\Turns\NoticeHandover;
 use Domain\Core\Agents\Turns\StartRecorder;
@@ -53,6 +54,7 @@ final readonly class ReplyToNotice implements AgentTurn, BusMessage, InboxTurn, 
         Dispatcher $events,
         NoticeHandover $handover,
         StartRecorder $starts,
+        OutsideHoldReader $holds,
     ): void {
         $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice, $this->writerIds);
 
@@ -62,7 +64,7 @@ final readonly class ReplyToNotice implements AgentTurn, BusMessage, InboxTurn, 
             return;
         }
 
-        $turns->run($this->actorId, $this, fn () => $this->reply($runner, $events, $starts, $notice));
+        $turns->run($this->actorId, $this, fn () => $this->reply($runner, $events, $starts, $holds, $notice));
     }
 
     /**
@@ -74,9 +76,19 @@ final readonly class ReplyToNotice implements AgentTurn, BusMessage, InboxTurn, 
         InboxTurnRunner $runner,
         Dispatcher $events,
         StartRecorder $starts,
+        OutsideHoldReader $holds,
         TextNotice $notice,
     ): void {
         if (Agent::query()->forActorId($this->actorId)->doesntExist()) {
+            return;
+        }
+
+        // Unattended work waits while words from outside hold the agent; the notice comes with a later turn.
+        if ($holds->keepsNews($this->actorId)) {
+            $starts->finish($this->actorId, $this->inboxId);
+
+            $events->dispatch(AgentWorkArrived::ofNotice($notice));
+
             return;
         }
 

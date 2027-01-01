@@ -113,6 +113,24 @@ final readonly class HookEventLog
     }
 
     /**
+     * Whether a hook of the actor waits that gave it words; also true when more wait than are looked at.
+     *
+     * @param  string  $actorId
+     * @param  int  $most
+     * @return bool
+     */
+    public function hasWaitingWordsFor(string $actorId, int $most): bool
+    {
+        $waiting = $this->waiting()->where('actor_id', $actorId)->limit($most + 1)->get();
+
+        if ($waiting->count() > $most) {
+            return true;
+        }
+
+        return $waiting->map($this->eventIn(...))->contains(static fn (HookEvent $event): bool => $event->hasGivenWords());
+    }
+
+    /**
      * The actors of the share whose hooks wait, the one that waits longest first, among those that wait longest of all.
      *
      * @param  WorkerShare  $share

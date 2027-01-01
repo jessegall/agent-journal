@@ -102,6 +102,7 @@ use App\Engine\Sessions\TurnOrder;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Setups\Listeners\CompleteWelcomeSetupInTerminal;
+use App\Engine\Sharing\Listeners\CloseSharedPagesWhenLinksGoOff;
 use App\Engine\Shell\Console\SignalListenerRunner;
 use App\Engine\Shell\Events\JournalWorkEnded;
 use App\Engine\Shell\Listeners\EndJournalProcess;
@@ -227,7 +228,12 @@ final class EngineServiceProvider extends ServiceProvider
         ActorPresenceWentOffline::class => [StopProcessesOfStoppedAgent::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [SendEditedInstructions::class],
-        SettingUpdated::class => [WriteUpdateSwitch::class, DivideMemory::class, FillRaisedProcessLine::class],
+        SettingUpdated::class => [
+            WriteUpdateSwitch::class,
+            DivideMemory::class,
+            FillRaisedProcessLine::class,
+            CloseSharedPagesWhenLinksGoOff::class,
+        ],
         ResourcesApplied::class => [DivideMemory::class],
         ActorLeft::class => [GiveAccountsOfDeletedUser::class],
         ActorRetired::class => [DeleteRecordsOfRetiredActor::class],

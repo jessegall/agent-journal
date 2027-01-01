@@ -136,4 +136,33 @@ final class ProviderAttachScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
     }
+    public function test_a_turn_that_is_stopped_takes_the_provider_and_its_reader_along(): void
+    {
+        $folder = $this->scriptFolder();
+        $attach = base_path(self::SCRIPTS.'/journal-provider-attach.sh');
+        $script = <<<'SH'
+            set -eu
+            mkdir -p "$1/turn"
+            mkfifo "$1/turn/in" "$1/turn/out" "$1/input" "$1/opened"
+            exec 3<> "$1/turn/in" 4<> "$1/turn/out" 5<> "$1/input"
+            setsid sh -c 'cat "$1/in" > /dev/null' sh "$1/turn" 3>&- 4>&- 5>&- &
+            provider=$!
+            trap 'kill -s TERM -- "-$provider" 2>/dev/null || :' EXIT
+            printf '%s\n' "$provider" > "$1/turn/provider.group"
+            sh "$2" "$1/turn" <&5 3>&- 4>&- 5>&- > "$1/opened" &
+            turn=$!
+            exec 6< "$1/opened"
+            IFS= read -r opened <&6
+            printf 'ready\n' >&4
+            IFS= read -r ready <&6
+            kill -s TERM "$turn"
+            wait "$turn"
+            if wait "$provider"; then exit 1; fi
+            if grep -lz "^$1/turn/out\$" /proc/[0-9]*/cmdline 2> /dev/null; then exit 2; fi
+            SH;
+
+        $result = Process::timeout(10)->run(['sh', '-c', $script, 'test', $folder, $attach]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput().$result->output());
+    }
 }

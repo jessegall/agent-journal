@@ -47,20 +47,14 @@ trait EndsWhenReplied
 
     /**
      * Ends the state once the agent answered the owed message.
-     *
-     * @param  MessageCreated  $event
-     * @return list<never>
      */
-    #[ForActor('writerId')]
-    public function onMessageCreated(MessageCreated $event): array
+    private function endWhenAnswered(MessageCreated $event): void
     {
         $isOwedReply = $event->repliesToMessageId->filter($this->isAnsweredWith(...))->isDefined();
 
         if ($this->isWrittenByAgent($event) && $isOwedReply && $this->endsWithAnswer()) {
             $this->isDone = true;
         }
-
-        return [];
     }
 
     /**

@@ -43,7 +43,6 @@ function send(): void {
     <form class="flex flex-col gap-4 p-4" data-integration-token-form @submit.prevent="send">
         <p class="m-0 text-field text-text-2">{{ tokenForm.line }}</p>
         <ReaderLines :lines="tokenForm.reads" />
-        <p class="m-0 text-small text-text-2">{{ tokenForm.note }}</p>
         <Field
             v-model="submission.token"
             :label="tokenForm.tokenLabel"

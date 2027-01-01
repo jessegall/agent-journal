@@ -28,6 +28,7 @@ use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AssignmentWait;
+use Domain\Core\Agents\Contracts\RequiredGoals;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -109,13 +110,10 @@ final class GivenWorkStateTest extends EngineTestCase
 
         $stop = $this->stopOf($child, '');
 
-        $report = __('agents.prompts.report_before_stop', [
-            'inbox' => $inboxId,
-            'message' => $briefId,
-        ]);
+        $report = "before stopping (inbox:{$inboxId}, message:{$briefId}).";
 
         $this->assertSame(HookDecision::Deny, $stop->decision);
-        $this->assertSame($report, $stop->reason->getOrElse(''));
+        $this->assertStringContainsString($report, $stop->reason->getOrElse(''));
     }
 
     public function test_a_child_whose_closing_words_are_its_report_may_stop(): void
@@ -126,12 +124,9 @@ final class GivenWorkStateTest extends EngineTestCase
 
         $this->readBrief($child, $inboxId, $briefId);
 
-        $report = __('agents.prompts.report_before_stop', [
-            'inbox' => $inboxId,
-            'message' => $briefId,
-        ]);
+        $report = "before stopping (inbox:{$inboxId}, message:{$briefId}).";
 
-        $this->assertNotSame($report, $this->stopOf($child, 'The routes are read.')->reason->getOrElse(''));
+        $this->assertStringNotContainsString($report, $this->stopOf($child, 'The routes are read.')->reason->getOrElse(''));
     }
 
     /**
@@ -449,10 +444,7 @@ final class GivenWorkStateTest extends EngineTestCase
 
         $this->readBrief($child, $inboxId, $briefId);
 
-        $report = __('agents.prompts.report_before_stop', [
-            'inbox' => $inboxId,
-            'message' => $briefId,
-        ]);
+        $report = "before stopping (inbox:{$inboxId}, message:{$briefId}).";
 
         $reason = $this->stopOf($child, '')->reason->getOrElse('');
 
@@ -505,12 +497,147 @@ final class GivenWorkStateTest extends EngineTestCase
             origin: new Some($origin),
         ));
 
-        $report = __('agents.prompts.report_before_stop', [
-            'inbox' => $inboxId,
-            'message' => $laterId,
-        ]);
+        $report = "before stopping (inbox:{$inboxId}, message:{$laterId}).";
 
         $this->assertStringContainsString($report, $this->stopOf($child, '')->reason->getOrElse(''));
+    }
+
+    public function test_a_message_followed_by_more_work_ends_no_duty_to_report(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($child, $inboxId);
+        $this->readBrief($child, $inboxId, $briefId);
+        $this->asActor($child, fn (): string => $this->replyTo($inboxId, 'Still busy.', $briefId));
+        $this->toolRequestOf($child);
+
+        $stop = $this->stopOf($child, '');
+
+        $this->assertSame(HookDecision::Deny, $stop->decision);
+        $this->assertStringContainsString("message:{$briefId}", $stop->reason->getOrElse(''));
+    }
+
+    public function test_done_after_a_report_and_one_more_command_leaves_nothing_owed(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $this->openRun($child, $inboxId);
+        $this->readBrief($child, $inboxId, $briefId);
+        $this->asActor($child, fn (): string => $this->replyTo($inboxId, 'All pass.', $briefId));
+        $this->toolRequestOf($child);
+
+        $stop = $this->stopOf($child, 'Done.');
+        $owed = $this->app->make(RequiredGoals::class)->of($child->actorId());
+
+        $this->assertNotSame(HookDecision::Deny, $stop->decision);
+        $this->assertSame([], $owed);
+    }
+
+    /**
+     * @param  bool  $isAfterCommand  whether the parent writes after the command that follows the report, or before it
+     */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_done_closes_no_message_of_the_parent_that_came_after_the_report(bool $isAfterCommand): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $this->openRun($child, $inboxId);
+        $this->readBrief($child, $inboxId, $briefId);
+        $this->asActor($child, fn (): string => $this->replyTo($inboxId, 'All pass.', $briefId));
+
+        if ($isAfterCommand) {
+            $this->toolRequestOf($child);
+        }
+
+        $more = $this->asActor($parent, fn (): string => $this->domain(InboxesApi::class)->send($inboxId, 'Also.')->id);
+
+        if (! $isAfterCommand) {
+            $this->toolRequestOf($child);
+        }
+
+        $this->stopOf($child, 'Done.');
+        $owed = $this->app->make(RequiredGoals::class)->of($child->actorId());
+
+        $this->assertSame([$more], array_column($owed, 'messageId'));
+    }
+
+    #[WritesRecords('only a whole batch of hooks of a driver opens or closes a turn')]
+    public function test_done_closes_nothing_while_the_childs_own_child_is_busy(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $grandchild = $this->childOf($child);
+        $shared = $this->domain(InboxesApi::class)->findFirst(InboxFilters::forActor($grandchild))->get();
+        $this->openRun($child, $inboxId);
+        $this->readBrief($child, $inboxId, $briefId);
+        $this->asActor($child, fn (): string => $this->replyTo($inboxId, 'Halfway.', $briefId));
+        $this->toolRequestOf($child);
+        $this->asActor($grandchild, fn (): string => $this->write($shared->id, 'The tests are read.'));
+        $this->openRunOn($grandchild, $shared->id, Codex\TerminalDriver::class, DriverRunType::Terminal);
+        DriverRun::query()->forActors([$grandchild->actorId()])->update(['is_in_turn' => true]);
+
+        $stop = $this->stopOf($child, 'Done.');
+        $owed = $this->app->make(RequiredGoals::class)->of($child->actorId());
+
+        $this->assertNotSame(HookDecision::Deny, $stop->decision);
+        $this->assertCount(1, $owed);
+    }
+
+    public function test_a_second_message_in_a_turn_locks_the_tools_once_at_most(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $this->openRunOn($child, $inboxId, StreamJsonDriver::class, DriverRunType::Turn);
+        $this->readBrief($child, $inboxId, $briefId);
+        $more = $this->asActor($parent, fn (): string => $this->domain(InboxesApi::class)->send($inboxId, 'Also.')->id);
+        $this->readBrief($child, $inboxId, $more);
+
+        foreach (range(1, 12) as $time) {
+            $this->toolRequestOf($child);
+        }
+
+        $this->asActor($child, fn (): string => $this->replyTo($inboxId, 'Still busy.', $more));
+        $decisions = array_map(
+            fn (): HookDecision => $this->toolRequestOf($child)->decision,
+            range(1, 15),
+        );
+
+        $this->assertNotContains(HookDecision::Deny, $decisions);
+    }
+
+    public function test_a_brief_locks_no_tool_however_long_the_work_takes(): void
+    {
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->openRun($child, $inboxId);
+        $this->readBrief($child, $inboxId, $briefId);
+
+        $decisions = array_map(
+            fn (): HookDecision => $this->toolRequestOf($child)->decision,
+            range(1, 14),
+        );
+
+        $this->assertNotContains(HookDecision::Deny, $decisions);
+    }
+
+    public function test_a_wait_gives_a_child_none_of_its_spent_tools_back(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $this->openRunOn($child, $inboxId, StreamJsonDriver::class, DriverRunType::Turn);
+        $this->readBrief($child, $inboxId, $briefId);
+        $more = $this->asActor($parent, fn (): string => $this->domain(InboxesApi::class)->send($inboxId, 'And the tests.')->id);
+        $this->readBrief($child, $inboxId, $more);
+
+        foreach (range(1, 8) as $time) {
+            $this->toolRequestOf($child);
+        }
+
+        $processId = $this->awaitedProcessOf($child, $inboxId);
+        $this->finishProcess($processId, 0);
+
+        $decisions = array_map(
+            fn (): HookDecision => $this->toolRequestOf($child)->decision,
+            range(1, 8),
+        );
+
+        $this->assertContains(HookDecision::Deny, $decisions);
     }
 
     /**

@@ -1,17 +1,32 @@
 <script setup lang="ts">
 import TextPiece from "@components/display/TextPiece.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import type { AgentChangesData } from "@/generated/types/core";
+import type { AgentChangesData, OpenedFileChangeData } from "@/generated/types/core";
 
 /**
- * One agent whose files would change after publishing, with each file's path, change, size and the lines that change.
+ * One agent whose files would change after publishing, with each file's path, change and size. A file opens to show the
+ * lines that change.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     agent: AgentChangesData;
+    openedKey?: string;
+    openedFile?: OpenedFileChangeData;
 }>();
+
+const emit = defineEmits<{
+    toggle: [key: string];
+}>();
+
+// ----------[ Methods ]----------
+
+function linesOf(key: string): string | undefined {
+    const { openedFile, agent } = props;
+
+    return openedFile?.actorId === agent.actorId && openedFile.key === key ? openedFile.lines : undefined;
+}
 </script>
 
 <template>
@@ -31,13 +46,16 @@ defineProps<{
             </p>
         </template>
         <ul class="space-y-2">
-            <template v-for="file in agent.files" :key="file.path">
+            <template v-for="file in agent.files" :key="file.key">
                 <TextPiece
                     :label="file.path"
                     :notes="[file.change, file.size]"
-                    :text="file.lines"
+                    :text="linesOf(file.key)"
+                    :is-open="openedKey === file.key"
+                    is-folding
                     is-mono
                     data-file-change
+                    @toggle="emit('toggle', file.key)"
                 />
             </template>
         </ul>

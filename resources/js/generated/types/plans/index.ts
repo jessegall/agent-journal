@@ -1,5 +1,5 @@
 import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, PanelListData, ReaderLineData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListFactsData, ListItemGroupData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatComposerTopData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { TaskStatus } from '../tasks';
 export type AheadApprovalResource = {
 readonly id: string,
@@ -43,6 +43,7 @@ dockOverflow?: DockItemData[],
 agentMenu: ChatAgentMenuData | null,
 agentUsage: ChatAgentUsageData | null,
 connection: ChatConnectionData | null,
+composerTop: ChatComposerTopData[],
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -75,6 +76,7 @@ dockOverflow?: DockItemData[],
 agentMenu: ChatAgentMenuData | null,
 agentUsage: ChatAgentUsageData | null,
 connection: ChatConnectionData | null,
+composerTop: ChatComposerTopData[],
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,

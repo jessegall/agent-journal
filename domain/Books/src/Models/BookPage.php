@@ -82,6 +82,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> deletedWithChapter()
  * @method static \App\Engine\Domains\ModelQuery<static> finished()
  * @method static \App\Engine\Domains\ModelQuery<static> forBook(Book $book)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()

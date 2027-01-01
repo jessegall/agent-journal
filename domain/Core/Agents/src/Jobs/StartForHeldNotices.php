@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Sessions\TurnLock;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
+use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Support\OwnerInboxReader;
+use Domain\Core\Agents\Turns\ExpectedStartReader;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -28,6 +31,8 @@ final class StartForHeldNotices implements BusMessage, ShouldQueue
         OwnerInboxReader $ownerInboxes,
         TurnLock $lock,
         Dispatcher $jobs,
+        ExpectedStartReader $starts,
+        CommandBus $commands,
     ): void {
         foreach ($frames->batchesOf(HeldNoticesState::class) as $batch) {
             $ready = [];
@@ -45,6 +50,10 @@ final class StartForHeldNotices implements BusMessage, ShouldQueue
             $inboxes = $ownerInboxes->inboxesAwaiting(array_keys($ready));
 
             foreach ($inboxes as $actorId => $inboxId) {
+                foreach ($starts->newsStartOf($actorId, $inboxId) as $start) {
+                    $commands->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $start));
+                }
+
                 $jobs->dispatch(new StartWithNotice($actorId, $inboxId, $ready[$actorId], isRetriedByRound: true));
             }
         }

@@ -388,13 +388,15 @@ final class JournalCommandMachine implements TouredMachine
      * {@inheritDoc}
      */
     #[Override]
-    public function attend(): void
+    public function attend(): array
     {
-        $this->server->respond();
+        $answered = $this->server->respond();
 
         if ($this->meanwhile !== null) {
             ($this->meanwhile)($this);
         }
+
+        return $answered;
     }
 
     /**

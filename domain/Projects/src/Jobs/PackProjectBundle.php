@@ -20,11 +20,17 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\BundleGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\Tries;
 use Throwable;
 
 /**
  * Prepares a bundle from the checkout mounted in the run of an agent on the server.
  */
+#[Tries(3), Backoff(5)]
+#[Queue('copies'), Connection('copies')]
 final readonly class PackProjectBundle implements BusMessage, ShouldQueue
 {
     public string $connection;

@@ -8,25 +8,47 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
+use Domain\Toolkits\Commands\RetakeToolkitBuild\RetakeToolkitBuildCommand;
+use Domain\Toolkits\Images\UsedToolkitImages;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
- * Picks up, once a minute, the builds nobody works on any more, such as after a worker crashed or the queue lost its
- * job; the oldest first, a page at a time.
+ * Picks up, once a minute, the builds nobody works on any more and the interrupted ones an image in use still needs;
+ * the oldest first, a page at a time.
  */
 #[RunEvery(1)]
+#[Queue('long'), Connection('long')]
 final class ToolkitBuildRecovery implements BusMessage, ShouldQueue
 {
     private const int PAGE_SIZE = 50;
 
     /**
-     * Resumes each build that waits too long for a worker, or whose worker is gone or had its time.
+     * The most interrupted builds looked at in one round.
      */
-    public function handle(CommandBus $commands): void
+    private const int INTERRUPTED_PAGE_SIZE = 10;
+
+    /**
+     * Resumes each build that waits too long for a worker, or whose worker is gone or had its time, and takes up
+     * the interrupted ones that are needed.
+     */
+    public function handle(CommandBus $commands, UsedToolkitImages $used): void
     {
         foreach (ToolkitBuild::query()->withoutWorkerAt(now())->limit(self::PAGE_SIZE)->get() as $build) {
             $commands->dispatch(new ResumeToolkitBuildCommand($build->id));
+        }
+
+        $interrupted = ToolkitBuild::query()->retakeable()->newestFirst()->limit(self::INTERRUPTED_PAGE_SIZE);
+        $interruptedIds = $interrupted->pluck('id')->values()->all();
+
+        if ($interruptedIds === []) {
+            return;
+        }
+
+        foreach ($used->neededOf($interruptedIds) as $buildId) {
+            $commands->dispatch(new RetakeToolkitBuildCommand($buildId));
         }
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Health\CommandStartCounter;
+use App\Engine\Health\Dto\CommandStartCount;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
@@ -42,8 +44,14 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
         $this->actorId = $this->actor()->actorId();
 
         $this->dispatch(new RecordShellSegmentsCommand($this->actorId, 'toolu_1', [
-            WrappedSegmentData::from(['id' => self::FIRST_ID, 'text' => 'make']),
-            WrappedSegmentData::from(['id' => self::SECOND_ID, 'text' => 'ls']),
+            WrappedSegmentData::from([
+                'id' => self::FIRST_ID,
+                'text' => 'make',
+            ]),
+            WrappedSegmentData::from([
+                'id' => self::SECOND_ID,
+                'text' => 'ls',
+            ]),
         ]));
 
         $this->recordEvents();
@@ -58,10 +66,14 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
 
         $this->assertTrue($this->runningSegmentOf($this->actorId, 'make')->isEmpty());
         $this->assertNotRaised(ShellSegmentStarted::class);
+
         $this->assertRaised(
             LineSegmentsStopped::class,
             fn (LineSegmentsStopped $event): bool => $event->actorId === $this->actorId
-                && $event->exitCodes === [self::FIRST_ID => 0, self::SECOND_ID => 3]
+                && $event->exitCodes === [
+                    self::FIRST_ID => 0,
+                    self::SECOND_ID => 3,
+                ]
                 && $event->endingCallIds === [],
         );
     }
@@ -91,6 +103,7 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
         $this->record(new ShellSegmentRunData(self::FIRST_ID, 100.001, new Some(104.5), 143));
 
         $this->assertTrue($this->runningSegmentOf($this->actorId, 'make')->isEmpty());
+
         $this->assertRaised(
             LineSegmentsStopped::class,
             static fn (LineSegmentsStopped $event): bool => $event->exitCodes === [self::FIRST_ID => 143],
@@ -111,6 +124,39 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
         $this->assertTrue($this->runningSegmentOf($this->actorId, 'make')->isEmpty());
     }
 
+    public function test_a_loop_counts_each_start_and_a_long_command_one_also_when_reported_again(): void
+    {
+        $this->travelTo('2026-12-31 12:00:01');
+
+        $at = now()->getTimestamp();
+
+        $loop = array_map(
+            static fn (int $round): ShellSegmentRunData => new ShellSegmentRunData(
+                self::FIRST_ID,
+                $at + $round / 100,
+                new Some($at + $round / 100 + 0.001),
+                0,
+            ),
+            range(1, 60),
+        );
+
+        $long = new ShellSegmentRunData(self::SECOND_ID, $at, new None());
+
+        $this->record(...$loop);
+        $this->record($long);
+        $this->record(...$loop);
+        $this->record($long);
+
+        $this->travel(10)->seconds();
+
+        $counts = $this->app->make(CommandStartCounter::class)->collect()->counts;
+
+        $this->assertSame([61], array_map(static fn (CommandStartCount $count): int => $count->starts, $counts));
+    }
+
+    /**
+     * @return void
+     */
     private function record(ShellSegmentRunData ...$runs): void
     {
         $this->dispatch(new RecordShellSegmentRunsCommand(RecordShellSegmentRunsData::new(array_values($runs))));

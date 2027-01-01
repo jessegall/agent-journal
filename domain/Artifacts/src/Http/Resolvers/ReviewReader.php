@@ -10,12 +10,15 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Sharing\Dto\LinkAddress;
+use App\Engine\Sharing\Enums\LinkDoor;
+use App\Engine\Sharing\PublicLinks;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Dto\ReportedContainer;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Support\OwnerCheck;
-use Domain\Artifacts\Dto\LinkAddress;
-use Domain\Artifacts\Enums\LinkDoor;
+use Domain\Artifacts\Commands\SwitchVisitorComments\SwitchVisitorCommentsCommand;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Http\Data\ArtifactLinkStateData;
 use Domain\Artifacts\Http\Data\ArtifactShareActionsData;
@@ -61,6 +64,7 @@ final readonly class ReviewReader
             'issueHref' => $this->urls->route('artifacts.links.issue', $artifact->id),
             'endHref' => $this->urls->route('artifacts.links.end', $artifact->id),
             'showHref' => $this->urls->route('artifacts.links.show', $artifact->id),
+            'comments' => $this->commentsAction($artifact),
         ]);
     }
 
@@ -77,7 +81,7 @@ final readonly class ReviewReader
             static fn (LinkAddress $running): string => $running->origin,
         );
 
-        $isOff = ! $this->settings->switchOf(ArtifactLink::ON_SETTING);
+        $isOff = ! $this->settings->switchOf(PublicLinks::ON_SETTING);
         $offReason = $isOff ? $this->whyNotTurnedOnHere() : new None();
 
         return ArtifactSharingData::from([
@@ -138,6 +142,26 @@ final readonly class ReviewReader
     }
 
     /**
+     * The press that switches comments of visitors to the other side.
+     */
+    private function commentsAction(Artifact $artifact): PageActionData
+    {
+        $isOpen = ArtifactLink::findById($artifact->id)
+            ->filter(static fn (ArtifactLink $link): bool => $link->comments_open)
+            ->isDefined();
+
+        return PageActionData::ofCommand(
+            __('artifacts.frontend.review.comments'),
+            SwitchVisitorCommentsCommand::class,
+            $artifact->id,
+            [
+                'isOpen' => $isOpen ? 0 : 1,
+                ...ReaderActionAddress::STAYING,
+            ],
+        );
+    }
+
+    /**
      * The press that turns links on.
      */
     private function turnOnAction(Artifact $artifact): PageActionData
@@ -183,7 +207,8 @@ final readonly class ReviewReader
                     ->map(static fn (Carbon $end): string => $end->utc()->toIso8601String()),
                 'isTemporary' => $release->door->is(LinkDoor::Tunnel),
                 'asksPassword' => $link->password_digest->isDefined(),
-            'canBeShown' => $link->secret_reference->isDefined(),
+                'canBeShown' => $link->secret_reference->isDefined(),
+                'takesComments' => $link->comments_open,
                 'isPaused' => ! $running->isSameAs(new Some($release->origin)),
             ]));
     }
@@ -221,7 +246,10 @@ final readonly class ReviewReader
             'version' => $release->version,
             'origin' => $release->origin,
             'isMine' => $isMine,
-            'discard' => $this->prepareAction($artifact, ['version' => $version, 'replaces' => $release->id]),
+            'discard' => $this->prepareAction($artifact, [
+                'version' => $version,
+                'replaces' => $release->id,
+            ]),
             'state' => $release->state,
             'fault' => $release->fault->map(static fn ($fault): string => $fault->label()),
             'manifest' => $release->manifest_hash->map(static fn (string $hash): string => $hash),

@@ -38,6 +38,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Generator;
 use Illuminate\Support\Collection;
@@ -93,7 +94,9 @@ final readonly class StartChatHandler extends CommandHandler
 
         $this->starting->add($inboxId);
 
-        $this->inboxes->send($inboxId, $data->message);
+        $typed = new Some(MessageCopy::typedOnPage());
+
+        $this->inboxes->send($inboxId, $data->message, copy: $typed);
 
         $this->receipts->keep($actor, $chat, $request);
 

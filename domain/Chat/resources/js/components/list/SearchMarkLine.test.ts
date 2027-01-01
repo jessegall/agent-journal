@@ -68,7 +68,7 @@ describe("SearchMarkLine", () => {
         expect(view.get("[data-search-toggle]").text()).toContain("2 results");
         expect(places[0].text()).toContain("Talk");
         expect(places[1].text()).toContain("Fix the page");
-        expect(places[1].get("[data-search-line]").text()).toBe("Nothing is in focus.");
+        expect(places[1].get("[data-found-sentence]").text()).toBe("Nothing is in focus.");
         expect(places[1].attributes("href")).toBe("/tasks/1");
     });
 });

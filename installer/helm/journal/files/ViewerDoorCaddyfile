@@ -27,9 +27,34 @@ https://artifact-viewer:{$VIEWER_DOOR_PORT:54718} {
 		}
 	}
 	reverse_proxy {$VIEWER_SOCKET:unix//run/artifact-viewer/viewer.sock} {
+		# Each server a request passed adds a line of its own, and the program takes no header twice.
+		header_up -Via
 		header_up -X-Forwarded-For
 		header_up -X-Forwarded-Host
 		header_up -X-Forwarded-Proto
+		transport http {
+			compression off
+			keepalive off
+		}
+	}
+}
+
+# The guests of chats, at a port of their own.
+https://artifact-viewer:{$GUEST_DOOR_PORT:54719} {
+	log_skip
+	tls {$VIEWER_KEYS:/run/viewer-tls}/door.crt {$VIEWER_KEYS:/run/viewer-tls}/door.key {
+		client_auth {
+			mode require_and_verify
+			trust_pool file {$VIEWER_KEYS:/run/viewer-tls}/link.crt
+		}
+	}
+	reverse_proxy {$GUEST_SOCKET:unix//run/guest-chat/guest.sock} {
+		# Each server a request passed adds a line of its own, and the program takes no header twice.
+		header_up -Via
+		header_up -X-Forwarded-For
+		header_up -X-Forwarded-Host
+		header_up -X-Forwarded-Proto
+		flush_interval -1
 		transport http {
 			compression off
 			keepalive off

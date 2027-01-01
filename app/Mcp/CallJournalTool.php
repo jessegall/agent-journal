@@ -146,6 +146,11 @@ final class CallJournalTool extends CallTool
             return $this->confirmedResponseOf($tool, $request, $context);
         }
 
+        // A call no hook named, such as one with the run's own key, is judged here while the agent is held.
+        foreach ($this->stack->heldRefusalOf($tool->name(), $arguments) as $reason) {
+            return $this->refusalOf($request, $tool, $reason);
+        }
+
         foreach ($this->questions->responseBefore($tool, $arguments) as $response) {
             return $this->resultOf($request, $tool, $response);
         }

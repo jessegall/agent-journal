@@ -20,16 +20,20 @@ use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Drivers\RenewedBaseDescriber;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(UsedToolkitImages::class)]
 final class UsedToolkitImagesTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RequestsToolkitBuilds;
     use SeedsToolkitImages;
     use UsesTestCatalogues;
@@ -64,6 +68,21 @@ final class UsedToolkitImagesTest extends EngineTestCase
         $this->renewTheBase();
 
         $this->assertSame([], $this->app->make(UsedToolkitImages::class)->missingImages());
+    }
+
+    public function test_the_builds_of_a_hundred_used_images_that_share_them_are_read_as_often_as_those_of_one(): void
+    {
+        $image = $this->useImage('Search');
+
+        $used = $this->app->make(UsedToolkitImages::class);
+        $one = count($this->queriesOn('toolkit_builds', $used->missingImages(...)));
+
+        $this->seedPickedCopiesOf($image, 99);
+
+        $many = count($this->queriesOn('toolkit_builds', $used->missingImages(...)));
+
+        $this->assertSame([], $used->missingImages());
+        $this->assertSame($one, $many);
     }
 
     public function test_a_build_that_fails_keeps_the_present_image_when_it_still_fits(): void
@@ -107,6 +126,36 @@ final class UsedToolkitImagesTest extends EngineTestCase
         Queue::fake([RequestLiveImageBuilds::class]);
 
         return $image;
+    }
+
+    /**
+     * Builds an image with the name and has an agent start on it.
+     */
+    private function useImage(string $name): ToolkitImageResource
+    {
+        $image = $this->createImage($name, ['demo-kit']);
+
+        $this->buildImage($image);
+        $this->dispatch(new ChooseAgentImageCommand($image->id, $this->newActor()->actorId()));
+
+        return $image;
+    }
+
+    /**
+     * Copies the built image and has an agent start on each copy.
+     */
+    #[WritesRecords('more started images than a test has time to make through commands')]
+    private function seedPickedCopiesOf(ToolkitImageResource $image, int $count): void
+    {
+        $choice = $this->storedImage($image)->choices()->sole();
+
+        foreach ($this->seedCopiesOf($image, $count) as $copy) {
+            $picked = $choice->replicate();
+            $picked->toolkit_image_id = $copy->id;
+            $picked->actor_id = (string) Str::ulid();
+
+            $picked->save();
+        }
     }
 
     /**

@@ -45,6 +45,7 @@ final readonly class ChatEntryFactoryReader
         private ToolMarkReader $marks,
         private ShownSearchReader $searches,
         private WrittenPlaceReader $writtenPlaces,
+        private ReportedRecordReader $reported,
     ) {}
 
     /**
@@ -101,6 +102,7 @@ final readonly class ChatEntryFactoryReader
         $records = $this->records->recordsOf($inbox, $shownRecords, array_keys($messages->all()));
         $memberIds = $inbox->memberActorIds();
         $moments = $this->moments->momentsOf($shownRecords);
+        $reported = $this->reported->namedFor($page->reportedRecords(), $viewerIds);
         $factories = [];
 
         foreach ($viewerIds as $viewerId) {
@@ -119,7 +121,7 @@ final readonly class ChatEntryFactoryReader
                 new AgentMessageEntryFactory($authors[$viewerId], $marked, $shownTexts),
                 new WorkMessageEntryFactory($authors[$viewerId], $talks, $shownTexts),
                 new BulkMessageEntryFactory($authors[$viewerId], $receivers, $shownTexts),
-                new AgentChangeEntryFactory($authors[$viewerId]),
+                new AgentChangeEntryFactory($authors[$viewerId], $reported[$viewerId]),
                 new MomentEntryFactory($authors[$viewerId], $records, $moments),
                 new CardEntryFactory($authors[$viewerId], $records),
                 new LineEntryFactory($authors[$viewerId], $records, $this->summaries, $this->marks, $searches),

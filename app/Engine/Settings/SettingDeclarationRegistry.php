@@ -28,6 +28,7 @@ use App\Engine\Settings\Enums\CodeTheme;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\Models\SettingValue;
+use App\Engine\Sharing\PublicLinks;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
@@ -246,6 +247,12 @@ final class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.journal_name_description'),
                 SettingGroup::System,
                 $this->installedName,
+            ),
+            SettingDeclaration::switch(
+                PublicLinks::ON_SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.public_links'),
+                __('core.engine.settings.declaration_registry.engine_settings.public_links_description'),
+                SettingGroup::System,
             ),
             new SettingDeclaration(
                 CodeTheme::SETTING,

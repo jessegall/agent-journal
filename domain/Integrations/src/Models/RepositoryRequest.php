@@ -49,6 +49,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -405,6 +406,18 @@ final class RepositoryRequest extends RootModel
     protected function forAccount(Builder $query, string $accountId): void
     {
         $query->where('account_id', $accountId);
+    }
+
+    /**
+     * Keeps what is asked of one of the accounts.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $accountIds
+     */
+    #[Scope]
+    protected function forAccounts(Builder $query, array $accountIds): void
+    {
+        $query->whereIn('account_id', $accountIds);
     }
 
     /**

@@ -105,7 +105,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::of(Icon::Agents, __('agents.empty_notice.title'), __('agents.empty_notice.text'));
+        return PageNoticeData::titled(Icon::Agents, __('agents.empty_notice.title'));
     }
 
     /**

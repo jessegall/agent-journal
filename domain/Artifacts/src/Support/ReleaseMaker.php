@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Support;
 
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Artifacts\Dto\ReleaseFrame;
@@ -51,10 +53,12 @@ final readonly class ReleaseMaker
         private ReleaseDisk $releases,
         private ScreenBytesCheck $check,
         private LoggerInterface $log,
+        private ReleaseRules $rules,
     ) {}
 
     /**
-     * The files of the copy, made of the finished screens; the folder of the run goes afterwards, always.
+     * The files of the copy, made of the finished screens; only those not kept from an earlier copy are written, and the
+     * folder of that run goes afterwards, always.
      *
      * @param  ArtifactRelease  $release
      * @param  list<ArtifactScreen>  $screens  each of them shown
@@ -68,25 +72,90 @@ final readonly class ReleaseMaker
             return $this->failed(ReleaseFault::TooLarge);
         }
 
+        // Taken before the container starts, so a writer that changes meanwhile keeps nothing under the new number.
+        $number = $this->rules->number();
+        $keys = array_map(self::keyOf(?, $number), $frames);
+
+        try {
+            foreach ($this->write($release->artifact_id, $this->missing($release->artifact_id, $frames, $keys)) as $fault) {
+                return $this->given($release->id, $fault);
+            }
+
+            $outcome = $this->assemble($release, $frames, $keys);
+
+            if ($outcome->fault->isEmpty()) {
+                $this->releases->keepOnly($release->artifact_id, $keys);
+            }
+
+            return $outcome;
+        } catch (ErrorException $failure) {
+            $this->log->warning($failure->getMessage(), [RecordSystemLogEntryData::COULD_NOT_WORK => true]);
+
+            return $this->given($release->id, ReleaseFault::NoRoom);
+        }
+    }
+
+    /**
+     * The key a public file is kept under: all that it is written from.
+     */
+    private static function keyOf(ReleaseFrame $frame, string $number): string
+    {
+        return hash('sha256', $number.':'.$frame->screen->file_digest->get().':'.$frame->width);
+    }
+
+    /**
+     * The frames that have no kept file, each key once.
+     *
+     * @param  string  $artifactId
+     * @param  list<ReleaseFrame>  $frames
+     * @param  list<string>  $keys
+     * @return array<string, ReleaseFrame>
+     */
+    private function missing(string $artifactId, array $frames, array $keys): array
+    {
+        $missing = [];
+
+        foreach ($frames as $at => $frame) {
+            if ($this->releases->keptPage($artifactId, $keys[$at])->isEmpty()) {
+                $missing[$keys[$at]] = $frame;
+            }
+        }
+
+        return $missing;
+    }
+
+    /**
+     * Writes the frames in the container and keeps each file that passes; the fault of the first that does not.
+     *
+     * @param  string  $artifactId
+     * @param  array<string, ReleaseFrame>  $frames  by their keys
+     * @return Option<ReleaseFault>
+     */
+    private function write(string $artifactId, array $frames): Option
+    {
+        if ($frames === []) {
+            return new None();
+        }
+
         $run = (string) Str::ulid();
         $folder = $this->container->root().'/'.$run;
 
         try {
-            $this->prepare($folder, $frames);
+            $this->prepare($folder, array_values($frames));
 
             $environment = new EnvironmentVariableBag()->with('PROGRAM', 'release');
 
-            if (! $this->container->runs($run, $frames, $environment)) {
-                return $this->failed(ReleaseFault::NotMade);
+            if (! $this->container->runs($run, array_values($frames), $environment)) {
+                return new Some(ReleaseFault::NotMade);
             }
 
-            return $this->kept($release->id, $folder, $frames);
-        } catch (ErrorException $failure) {
-            $this->log->warning($failure->getMessage(), [RecordSystemLogEntryData::COULD_NOT_WORK => true]);
+            foreach (array_keys($frames) as $at => $key) {
+                foreach ($this->keepWritten($artifactId, $key, "{$folder}/out/".($at + 1)) as $fault) {
+                    return new Some($fault);
+                }
+            }
 
-            $this->releases->remove($release->id);
-
-            return $this->failed(ReleaseFault::NoRoom);
+            return new None();
         } finally {
             $this->files->deleteDirectory($folder);
         }
@@ -148,52 +217,73 @@ final readonly class ReleaseMaker
     }
 
     /**
-     * Checks each file that came back and moves the copy to its place when every one of them passes.
+     * Checks what the writer left of one file and keeps it; the fault when it does not pass.
      *
-     * @param  string  $releaseId
-     * @param  string  $folder
+     * @param  string  $artifactId
+     * @param  string  $key
+     * @param  string  $path  the path of the files of the writer, without their endings
+     * @return Option<ReleaseFault>
+     */
+    private function keepWritten(string $artifactId, string $key, string $path): Option
+    {
+        $result = $this->resultOf($path.'.json');
+        $reason = NotShownReason::tryFrom((string) data_get($result, 'reason'));
+
+        if ($reason !== null) {
+            $fault = $reason === NotShownReason::FileTooLarge ? ReleaseFault::TooLarge : ReleaseFault::NotCertain;
+
+            return new Some($fault);
+        }
+
+        if (! $this->container->isPlainFile($path.'.html', self::FILE_LIMIT)
+            || ! $this->container->isPlainFile($path.'.words', self::WORDS_LIMIT)) {
+            return new Some(ReleaseFault::NotCertain);
+        }
+
+        $html = $this->files->get($path.'.html');
+
+        if (data_get($result, 'length') !== strlen($html) || data_get($result, 'digest') !== hash('sha256', $html)
+            || ! $this->check->passes($html)) {
+            return new Some(ReleaseFault::NotCertain);
+        }
+
+        $this->releases->keep($artifactId, $key, $html, $this->files->get($path.'.words'));
+
+        return new None();
+    }
+
+    /**
+     * Puts the kept files of the frames in the folder of the copy, in one step, when they all pass and fit.
+     *
+     * @param  ArtifactRelease  $release
      * @param  list<ReleaseFrame>  $frames
+     * @param  list<string>  $keys
      * @return ReleaseOutcome
      */
-    private function kept(string $releaseId, string $folder, array $frames): ReleaseOutcome
+    private function assemble(ArtifactRelease $release, array $frames, array $keys): ReleaseOutcome
     {
         $screens = [];
         $bytes = 0;
 
         foreach ($frames as $at => $frame) {
             $position = $at + 1;
-            $result = $this->resultOf("{$folder}/out/{$position}.json");
-            $reason = NotShownReason::tryFrom((string) data_get($result, 'reason'));
+            $html = $this->releases->keptPage($release->artifact_id, $keys[$at]);
+            $words = $this->releases->keptWords($release->artifact_id, $keys[$at]);
 
-            if ($reason !== null) {
-                $fault = $reason === NotShownReason::FileTooLarge ? ReleaseFault::TooLarge : ReleaseFault::NotCertain;
-
-                return $this->given($releaseId, $fault);
+            // The check may be stricter than when the file was kept.
+            if ($html->isEmpty() || $words->isEmpty() || ! $this->check->passes($html->get())) {
+                return $this->given($release->id, ReleaseFault::NotCertain);
             }
 
-            $path = "{$folder}/out/{$position}";
-
-            if (! $this->container->isPlainFile($path.'.html', self::FILE_LIMIT)
-                || ! $this->container->isPlainFile($path.'.words', self::WORDS_LIMIT)) {
-                return $this->given($releaseId, ReleaseFault::NotCertain);
-            }
-
-            $html = $this->files->get($path.'.html');
-            $digest = hash('sha256', $html);
-
-            if (($result['length'] ?? 0) !== strlen($html) || data_get($result, 'digest') !== $digest
-                || ! $this->check->passes($html)) {
-                return $this->given($releaseId, ReleaseFault::NotCertain);
-            }
-
-            $bytes += strlen($html);
+            $length = strlen($html->get());
+            $bytes += $length;
 
             if ($bytes > ArtifactRelease::BYTE_LIMIT) {
-                return $this->given($releaseId, ReleaseFault::TooLarge);
+                return $this->given($release->id, ReleaseFault::TooLarge);
             }
 
-            if (! $this->isStaged($releaseId, $position, $html, $path)) {
-                return $this->given($releaseId, ReleaseFault::NoRoom);
+            if (! $this->isStaged($release->id, $position, $html->get(), $words->get())) {
+                return $this->given($release->id, ReleaseFault::NoRoom);
             }
 
             $screens[] = new ReleaseScreen(
@@ -201,13 +291,13 @@ final readonly class ReleaseMaker
                 $frame->caption,
                 $frame->width,
                 $frame->height,
-                strlen($html),
-                $digest,
+                $length,
+                hash('sha256', $html->get()),
             );
         }
 
-        if (! $this->releases->publish($releaseId)) {
-            return $this->given($releaseId, ReleaseFault::NoRoom);
+        if (! $this->releases->publish($release->id)) {
+            return $this->given($release->id, ReleaseFault::NoRoom);
         }
 
         return new ReleaseOutcome($screens);
@@ -219,13 +309,13 @@ final readonly class ReleaseMaker
      * @param  string  $releaseId
      * @param  int  $position
      * @param  string  $html
-     * @param  string  $path
+     * @param  string  $words
      * @return bool
      */
-    private function isStaged(string $releaseId, int $position, string $html, string $path): bool
+    private function isStaged(string $releaseId, int $position, string $html, string $words): bool
     {
         return $this->releases->stage($releaseId, (string) $position, $html)
-            && $this->releases->stage($releaseId, "{$position}.words", $this->files->get($path.'.words'));
+            && $this->releases->stage($releaseId, "{$position}.words", $words);
     }
 
     /**

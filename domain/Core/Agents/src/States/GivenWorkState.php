@@ -16,15 +16,27 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Concerns\HasNoToolRules;
+use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Contracts\AssignmentWait;
+use Domain\Core\Agents\Contracts\RequiredGoals;
+use Domain\Core\Agents\Dto\RequiredGoalItem;
+use Domain\Core\Agents\Enums\RequiredAction;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentWaitEnded;
+use Domain\Core\Agents\Events\BriefCompleted;
+use Domain\Core\Agents\Events\RequiredGoalsChanged;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Messages\RequiredGoalWriter;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
+use Domain\Core\Agents\States\Concerns\RefusesStopForRequiredGoal;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
+use Domain\Core\Agents\States\Contracts\RequiredGoal;
 use Domain\Core\Agents\Support\WalkedAgentReader;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Generator;
 use Override;
@@ -34,9 +46,11 @@ use Override;
  * report before it stops: again for a new message of the parent, or once it goes on after a wait.
  */
 #[State(Actor::class, 'agents.given_work', uniqueBy: new Some(['inboxId']))]
-final class GivenWorkState extends ActorState implements ReplyOwingState
+final class GivenWorkState extends ActorState implements ReplyOwingState, RequiredGoal, ToolRuleSource
 {
     use EndsWhenReplied;
+    use HasNoToolRules;
+    use RefusesStopForRequiredGoal;
 
     /**
      * The inbox of the assignment.
@@ -78,11 +92,62 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
      */
     public bool $hasWaited = false;
 
+    /**
+     * Whether the newest message of the giver came while the agent was in a turn.
+     */
+    public bool $isCounted = false;
+
+    /**
+     * Whether a message the agent sent in this turn ended the work, which more work shows was sent on the way.
+     */
+    public bool $isDoneByMessage = false;
+
+    /**
+     * Whether more work in this turn made the report due again, which words with nothing to add then close.
+     */
+    public bool $isReopened = false;
+
+    /**
+     * The message a record answered, on which no words are owed, also after a wait.
+     *
+     * @var Option<string>
+     */
+    public Option $answeredMessageId;
+
     public function __construct(
         private readonly DriverRunStore $runs,
         private readonly WalkedAgentReader $walked,
         private readonly AssignmentWait $waits,
-    ) {}
+        private readonly RequiredGoals $required,
+        private readonly RequiredGoalWriter $writer,
+    ) {
+        $this->answeredMessageId = new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function requiredGoals(Option $stop = new None()): array
+    {
+        if ($this->isDone || $this->isWithdrawn || ! $this->isTaken) {
+            return [];
+        }
+
+        // Only a stop passes while the child waits: the duty stays, and with it the tools spent on it.
+        foreach ($stop as $call) {
+            if ($this->isWaiting() || ! $this->owesReport(trim((string) $call->closingWords()), $this->openRunInInbox())) {
+                return [];
+            }
+        }
+
+        return [new RequiredGoalItem(
+            $this->inboxId,
+            $this->owedMessageId,
+            RequiredAction::Report,
+            isCounted: $this->isCounted,
+        )];
+    }
 
     /**
      * {@inheritDoc}
@@ -94,6 +159,10 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
             $this->owedMessageId = $incoming->owedMessageId;
             $this->owedMessageNumber = $incoming->owedMessageNumber;
             $this->isDone = false;
+            $this->isCounted = $incoming->isCounted;
+            // What was sent before this message is no report on it.
+            $this->isDoneByMessage = false;
+            $this->isReopened = false;
         }
     }
 
@@ -113,7 +182,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
      * report, or as a pause while it waits.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse>
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -121,17 +190,75 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
         $run = $this->openRunInInbox();
         $words = trim((string) $call->closingWords());
 
+        if ($this->isClosedByNothingNew($words)) {
+            yield new OnDelivery($this->endAsReported(...));
+
+            return;
+        }
+
         if (! $this->owesReport($words, $run)) {
             return;
         }
 
-        yield StateResponse::deny(__('agents.prompts.report_before_stop', [
-            'inbox' => $this->inboxId,
-            'message' => $this->owedMessageId,
-        ]));
+        yield from $this->refuseStopFor($this->required, $this->writer, $this->inboxId, $this->owedMessageId, $call);
+    }
+
+    /**
+     * Forgets what ended the work in an earlier turn.
+     *
+     * @return list<never>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    public function onPromptSubmitted(): array
+    {
+        $this->isDoneByMessage = false;
+        $this->isReopened = false;
+
+        return [];
+    }
+
+    /**
+     * Has the agent report again when it goes on working after a message that ended its work: that one was sent on the
+     * way.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[Hook(HookType::ToolRequested)]
+    public function onToolRequested(HookCall $call): Generator
+    {
+        if ($this->isDoneByMessage && $call->isWork()) {
+            $this->isDone = false;
+            $this->isDoneByMessage = false;
+            $this->isReopened = true;
+            // What follows the report is more of the same work, so it counts no tools again.
+            $this->isCounted = false;
+
+            yield new RequiredGoalsChanged($this->actorId);
+        }
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Ends the work once the agent answered the newest message.
+     *
+     * @param  MessageCreated  $event
+     * @return list<never>
+     */
+    #[ForActor('writerId')]
+    public function onMessageCreated(MessageCreated $event): array
+    {
+        $wasDone = $this->isDone;
+
+        $this->endWhenAnswered($event);
+
+        if ($this->isDone && ! $wasDone) {
+            $this->isDoneByMessage = true;
+        }
+
+        return [];
+    }
 
     /**
      * Has the child agent report again once it goes on after a wait.
@@ -142,12 +269,38 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     #[ForActor('actorId')]
     public function onAgentWaitEnded(AgentWaitEnded $event): array
     {
-        if ($event->actorId === $this->actorId) {
+        $isAnswered = $this->answeredMessageId->isSameAs(new Some($this->owedMessageId));
+
+        if ($event->actorId === $this->actorId && ! $isAnswered) {
             $this->isDone = false;
             $this->hasWaited = true;
+            // What was sent before the wait is no report on what came of it.
+            $this->isDoneByMessage = false;
+            $this->isReopened = false;
         }
 
         return [];
+    }
+
+    /**
+     * Ends the duty once a record answered the message the work is done for.
+     *
+     * @param  BriefCompleted  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('childActorId')]
+    public function onBriefCompleted(BriefCompleted $event): Generator
+    {
+        if ($event->childActorId !== $this->actorId || ! $this->isOwedBrief($event)) {
+            return;
+        }
+
+        $this->answeredMessageId = new Some($event->messageId);
+        $this->isDone = true;
+        $this->isDoneByMessage = false;
+        $this->isReopened = false;
+
+        yield new RequiredGoalsChanged($this->actorId);
     }
 
     /**
@@ -185,6 +338,14 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the record answered the message the work is done for.
+     */
+    private function isOwedBrief(BriefCompleted $event): bool
+    {
+        return $event->messageId === $this->owedMessageId && $event->inboxId === $this->inboxId;
+    }
 
     /**
      * Whether the child agent closed with words, at this stop or at one the journal refused before.
@@ -229,7 +390,35 @@ final class GivenWorkState extends ActorState implements ReplyOwingState
      */
     private function owesReport(string $words, Option $run = new None()): bool
     {
-        return $this->isAtWork($run) && ! $this->hasClosingWords($words, $run) && ! $this->isWaiting();
+        return $this->isAtWork($run)
+            && ! $this->isClosedByNothingNew($words)
+            && ! $this->hasClosingWords($words, $run)
+            && ! $this->isWaiting();
+    }
+
+    /**
+     * Whether the words only say there is nothing to add to the report sent earlier in the turn.
+     */
+    private function isClosedByNothingNew(string $words): bool
+    {
+        return $this->isReopened
+            && ! $this->isDone
+            && TurnReply::saysNothingNew($words)
+            && ! $this->isWaiting();
+    }
+
+    /**
+     * Ends the work, as the report sent earlier in the turn stands.
+     *
+     * @return list<RequiredGoalsChanged>
+     */
+    private function endAsReported(): array
+    {
+        $this->isDone = true;
+        $this->isDoneByMessage = true;
+        $this->isReopened = false;
+
+        return [new RequiredGoalsChanged($this->actorId)];
     }
 
     /**

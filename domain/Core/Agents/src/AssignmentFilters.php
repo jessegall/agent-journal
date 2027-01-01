@@ -6,6 +6,7 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
+use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Override;
 
@@ -38,6 +39,14 @@ final readonly class AssignmentFilters extends ResourceFilters
     public static function handedTo(string $actorId): self
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->forChildActor($actorId));
+    }
+
+    /**
+     * Keeps the work on the record as long as its holder is the one of then.
+     */
+    public function about(RecordReference $record, int $holderRevision): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->heldAt($record, $holderRevision));
     }
 
     /**

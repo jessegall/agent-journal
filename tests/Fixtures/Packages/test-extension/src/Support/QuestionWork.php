@@ -38,6 +38,24 @@ final readonly class QuestionWork
     }
 
     /**
+     * Asks the user to accept or deny a picture or document made for a note, and gives the question's id.
+     */
+    public function review(string $title, string $record, string $name): string
+    {
+        $shows = [['record' => $record, 'name' => $name]];
+
+        return $this->questions->askAbout($title, __('test_extension.review_context'), $shows)->id;
+    }
+
+    /**
+     * Shows a new version of it after a denial.
+     */
+    public function reviewAgain(string $questionId, string $record, string $name): void
+    {
+        $this->questions->showAgain($questionId, [['record' => $record, 'name' => $name]]);
+    }
+
+    /**
      * Withdraws the question, as the note it was about is done.
      */
     public function close(string $questionId): void

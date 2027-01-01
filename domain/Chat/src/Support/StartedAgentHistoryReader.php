@@ -118,27 +118,17 @@ final readonly class StartedAgentHistoryReader
     }
 
     /**
-     * The messages between the child agent and its parent that stand in the chat, as far as the viewer may read them.
+     * The messages between the child agent and its parent that stand in the chats, as far as the viewer may read them,
+     * with what the child wrote on the way in the inboxes of the two, the oldest first.
      *
-     * @param  InboxContract  $chat
-     * @param  string  $agentId
+     * @param  AgentContract  $agent
+     * @param  list<InboxContract>  $chats
+     * @param  list<InboxContract>  $parentInboxes
      * @return list<TalkMessageData>
      */
-    public function talkIn(InboxContract $chat, string $agentId): array
+    public function talkIn(AgentContract $agent, array $chats, array $parentInboxes): array
     {
-        $filters = WorkMessageFilters::withChild($agentId)->last(self::MOST_MESSAGES);
-        $ids = $this->agents->findWorkMessages($filters, $this->contents)->keys()->values()->all();
-
-        if ($ids === []) {
-            return $this->narrationOf($agentId);
-        }
-
-        $records = ChatMark::query()->readableBy($this->current->actor(), $chat)->workMessages($ids)->get();
-        $page = new ChatEntryPage($records, new None(), false);
-
-        $entries = new Collection($this->entries->listOf($chat, $page)->items);
-        $written = $entries->whereInstanceOf(TalkEntryData::class);
-        $talk = [...array_values(TalkMessageData::collect($written->all())), ...$this->narrationOf($agentId)];
+        $talk = [...$this->writtenIn($agent, $chats), ...$this->narrationOf($agent, $parentInboxes)];
 
         usort($talk, static fn (TalkMessageData $one, TalkMessageData $other): int => $one->at <=> $other->at);
 
@@ -146,22 +136,58 @@ final readonly class StartedAgentHistoryReader
     }
 
     /**
-     * What the child agent wrote on the way in the inboxes it shares with its parent, which stands in no chat.
+     * The messages between the child agent and its parent that are marked in the chats.
      *
-     * @param  string  $agentId
+     * @param  AgentContract  $agent
+     * @param  list<InboxContract>  $chats
      * @return list<TalkMessageData>
      */
-    private function narrationOf(string $agentId): array
+    private function writtenIn(AgentContract $agent, array $chats): array
+    {
+        if ($chats === []) {
+            return [];
+        }
+
+        $filters = WorkMessageFilters::withChild($agent->id)->last(self::MOST_MESSAGES);
+        $ids = $this->agents->findWorkMessages($filters, $this->contents)->keys()->values()->all();
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $viewer = $this->current->actor();
+        $marks = ChatMark::query()->readableInAny($viewer, $chats)->workMessages($ids)->get()->groupBy('inbox_id');
+        $entries = [];
+
+        foreach ($chats as $chat) {
+            foreach (Option::fromValue($marks->get($chat->id)) as $records) {
+                $page = new ChatEntryPage($records, new None(), false);
+
+                array_push($entries, ...$this->entries->listOf($chat, $page)->items);
+            }
+        }
+
+        $written = new Collection($entries)->whereInstanceOf(TalkEntryData::class);
+
+        return array_values(TalkMessageData::collect($written->all()));
+    }
+
+    /**
+     * What the child agent wrote on the way in the inboxes it shares with its parent, which stands in no chat.
+     *
+     * @param  AgentContract  $agent
+     * @param  list<InboxContract>  $inboxes
+     * @return list<TalkMessageData>
+     */
+    private function narrationOf(AgentContract $agent, array $inboxes): array
     {
         $talk = [];
 
-        foreach ($this->agents->findById($agentId) as $agent) {
-            foreach ($this->inboxesWithParentOf($agent) as $inbox) {
-                foreach ($this->entries->newestNarrationIn($inbox, self::MOST_MESSAGES) as $message) {
-                    $isByAssignee = $message->actorId === $agent->actorId;
+        foreach ($inboxes as $inbox) {
+            foreach ($this->entries->newestNarrationIn($inbox, self::MOST_MESSAGES) as $message) {
+                $isByAssignee = $message->actorId === $agent->actorId;
 
-                    $talk[] = TalkMessageData::ofMessage($message, ! $isByAssignee, $isByAssignee);
-                }
+                $talk[] = TalkMessageData::ofMessage($message, ! $isByAssignee, $isByAssignee);
             }
         }
 
@@ -191,13 +217,14 @@ final readonly class StartedAgentHistoryReader
      * The newest messages in the inboxes the agent shares with its parent, the oldest first.
      *
      * @param  AgentContract  $agent
+     * @param  list<InboxContract>  $inboxes
      * @return list<TalkMessageData>
      */
-    public function talkWithParentOf(AgentContract $agent): array
+    public function talkWithParentOf(AgentContract $agent, array $inboxes): array
     {
         $talk = [];
 
-        foreach ($this->inboxesWithParentOf($agent) as $inbox) {
+        foreach ($inboxes as $inbox) {
             foreach ($this->entries->newestMessagesIn($inbox, self::MOST_MESSAGES) as $message) {
                 $isByAssignee = $message->actorId === $agent->actorId;
 
@@ -215,18 +242,19 @@ final readonly class StartedAgentHistoryReader
      * the two share does.
      *
      * @param  AgentContract  $agent
+     * @param  list<InboxContract>  $inboxes
      * @return list<string>
      */
-    public function talkEventsWithParentOf(AgentContract $agent): array
+    public function talkEventsWithParentOf(AgentContract $agent, array $inboxes): array
     {
-        $inboxes = array_map(
+        $places = array_map(
             static fn (InboxContract $inbox): RecordReference => RecordReference::to(Inbox::class, $inbox->id),
-            $this->inboxesWithParentOf($agent),
+            $inboxes,
         );
 
         return [
             DataResolver::broadcastNameAt(AgentEvent::class, RecordReference::toActor($agent->actorId)),
-            ...DataResolver::broadcastNamesAt([MessageEvent::class, MessageReactionEvent::class], $inboxes),
+            ...DataResolver::broadcastNamesAt([MessageEvent::class, MessageReactionEvent::class], $places),
         ];
     }
 

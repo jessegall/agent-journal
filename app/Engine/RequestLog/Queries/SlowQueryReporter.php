@@ -52,7 +52,7 @@ final readonly class SlowQueryReporter
     }
 
     /**
-     * Reports the query when it was slow and its kind is new. Nearly every query leaves at the first line.
+     * Reports the query when it was slow. Nearly every query leaves at the first line.
      */
     private function note(QueryExecuted $query): void
     {
@@ -60,6 +60,15 @@ final readonly class SlowQueryReporter
             return;
         }
 
+        // A report never stops what the query is for, as in the copy an extension is tried on, which has no Redis.
+        rescue(fn () => $this->report($query), report: false);
+    }
+
+    /**
+     * Sends the report when the kind of the query is new.
+     */
+    private function report(QueryExecuted $query): void
+    {
         $container = Container::getInstance();
         $sql = self::shapeOf($query->sql);
         $type = hash('xxh128', $sql);

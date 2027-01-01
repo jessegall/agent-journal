@@ -33,7 +33,7 @@ final class InstallDockerMenu extends ChoiceListMenu
     #[Override]
     protected function lead(): MenuSection
     {
-        return Menu::lead([$this->text('needed'), $this->text('asked')]);
+        return Menu::lead([$this->text('needed')]);
     }
 
     /**

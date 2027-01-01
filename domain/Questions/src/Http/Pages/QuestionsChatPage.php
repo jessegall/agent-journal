@@ -23,6 +23,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ListsRecords(Question::class, 'questions.show')]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildScreen('questions', 'chats.questions', 'questions.panel.label', Icon::Speech, 80)]
-#[EmptyNotice('questions.panel.empty_notice.title', 'questions.panel.empty_notice.text')]
+#[EmptyNotice('questions.panel.empty_notice.title')]
 #[PageRequest(ChatQuestionsRequest::class)]
 final class QuestionsChatPage extends ChatRecordsPanelPageLayout {}

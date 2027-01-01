@@ -8,11 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Sharing\Dto\LinkAddress;
+use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Data\ReleaseManifestData;
-use Domain\Artifacts\Dto\LinkAddress;
 use Domain\Artifacts\Dto\LinkIssue;
 use Domain\Artifacts\Enums\ArtifactType;
-use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Events\ArtifactLinkEnded;
@@ -184,6 +184,17 @@ final class ArtifactRelease extends RootModel
         return self::query()->forArtifact($artifact->id)->reviewOpen()
             ->where('state', ReleaseState::Failed)->where('reviewer_actor_id', $reviewer->actorId())
             ->orderByDesc('id')->option();
+    }
+
+    /**
+     * The copy of the artifact that is still being made.
+     *
+     * @param  string  $artifactId
+     * @return Option<self>
+     */
+    public static function preparingOf(string $artifactId): Option
+    {
+        return self::query()->forArtifact($artifactId)->pending()->where('state', ReleaseState::Preparing)->option();
     }
 
     // ----------[ Mutations ]----------

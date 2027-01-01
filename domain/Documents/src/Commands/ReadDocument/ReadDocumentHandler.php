@@ -9,12 +9,13 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Documents\Data\DocumentReadingData;
 use Domain\Documents\Data\ReadDocumentData;
 use Domain\Documents\Enums\DocumentScope;
+use Domain\Documents\Events\ReportRead;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Support\DocumentScopeReader;
+use Generator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 
@@ -29,7 +30,7 @@ final readonly class ReadDocumentHandler extends CommandHandler
     /**
      * Reads the requested part of a published document and links it to the agent.
      */
-    public function handle(ReadDocumentCommand $command, Document $document, Actor $actor): DocumentReadingData
+    public function handle(ReadDocumentCommand $command, Document $document, Actor $actor): Generator
     {
         if ($document->isDraft()) {
             throw new ModelNotFoundException()->setModel(Document::class, [$command->documentId]);
@@ -46,6 +47,12 @@ final readonly class ReadDocumentHandler extends CommandHandler
         $record = RecordReference::of($document);
 
         $this->agents->linkRecord($record, $actor->actorId());
+
+        if ($document->isNamedInMessage() && $number === $document->newestRevisionNumber()) {
+            foreach ($reading->fromLine as $fromLine) {
+                yield new ReportRead($document->id, $actor->actorId(), $fromLine, $reading->toLine->get());
+            }
+        }
 
         return $reading;
     }

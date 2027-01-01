@@ -6,20 +6,30 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Projects\Commands\ReserveScratchVolume\ReserveScratchVolumeCommand;
 use App\Engine\Projects\ScratchVolumeResolver;
+use Carbon\CarbonInterface;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Jobs\EmptyAgentFolderCleanup;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Cache\Events\CacheHit;
+use Illuminate\Cache\Events\CacheMissed;
+use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(EmptyAgentFolderCleanup::class)]
 final class EmptyAgentFolderCleanupTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsStorage;
 
     /**
@@ -89,6 +99,89 @@ final class EmptyAgentFolderCleanupTest extends EngineTestCase
 
         $this->assertSame([], $docker->removedVolumes);
         $this->assertDatabaseCount('scratch_volumes', 1);
+    }
+
+    public function test_a_folder_is_looked_in_once_a_day_and_again_the_day_after(): void
+    {
+        $docker = $this->agentsDocker();
+
+        $this->folderLeftIn($docker, self::WITH_NOTES);
+        $this->travel(8)->days();
+        $this->runJob();
+
+        $looked = count($docker->startedContainers);
+
+        $this->runJob();
+
+        $this->assertCount($looked, $docker->startedContainers);
+
+        $this->travel(25)->hours();
+        $this->runJob();
+
+        $this->assertGreaterThan($looked, count($docker->startedContainers));
+    }
+
+    #[WritesRecords('more unused volumes than a test has time to make')]
+    public function test_a_round_costs_the_same_with_a_thousand_folders_looked_in_as_with_none(): void
+    {
+        $docker = $this->agentsDocker();
+
+        $this->folderLeftIn($docker, self::WITH_NOTES);
+        $this->travel(8)->days();
+        $this->runJob();
+
+        $this->copiesOfTheFolder(5, now());
+        $alone = $this->costOfARound($docker);
+
+        $this->copiesOfTheFolder(1000, now()->addDay());
+        $this->copiesOfTheFolder(5, now());
+        $crowded = $this->costOfARound($docker);
+
+        $this->assertSame($alone, $crowded);
+    }
+
+    /**
+     * What one round costs: its queries on the volumes, its calls to the cache and the containers it starts.
+     *
+     * @return array{queries: int, 'cache calls': int, containers: int}
+     */
+    private function costOfARound(SeenDocker $docker): array
+    {
+        $cacheCalls = 0;
+        $started = count($docker->startedContainers);
+
+        Event::listen([CacheHit::class, CacheMissed::class, KeyWritten::class], static function () use (&$cacheCalls): void {
+            $cacheCalls++;
+        });
+
+        $queries = $this->queriesOn('unused_volumes', $this->runJob(...));
+
+        Event::forget(CacheHit::class);
+        Event::forget(CacheMissed::class);
+        Event::forget(KeyWritten::class);
+
+        return [
+            'queries' => count($queries),
+            'cache calls' => $cacheCalls,
+            'containers' => count($docker->startedContainers) - $started,
+        ];
+    }
+
+    /**
+     * Writes that many copies of the one unused folder, each under a name of its own and due at the time.
+     */
+    #[WritesRecords('more unused volumes than a test has time to make')]
+    private function copiesOfTheFolder(int $count, CarbonInterface $dueAt): void
+    {
+        $row = (array) DB::table('unused_volumes')->oldest('id')->first();
+        $rows = [];
+
+        foreach (range(1, $count) as $ignored) {
+            $id = strtolower((string) Str::ulid());
+            $rows[] = [...$row, 'id' => $id, 'name' => "copy-{$id}", 'look_due_at' => $dueAt];
+        }
+
+        DB::table('unused_volumes')->insert($rows);
     }
 
     /**

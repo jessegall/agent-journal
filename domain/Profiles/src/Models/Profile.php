@@ -34,6 +34,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Contracts\DriverRunContract;
@@ -140,6 +141,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> forMainAgent()
  * @method static \App\Engine\Domains\ModelQuery<static> hidden()
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenAs(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> mainAgentFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
@@ -149,7 +151,6 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByName()
- * @method static \App\Engine\Domains\ModelQuery<static> pickingImage(string $imageId)
  * @method static \App\Engine\Domains\ModelQuery<static> pickingImages(list<string> $imageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> removed()
@@ -176,6 +177,7 @@ use Spatie\LaravelData\Optional;
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
 ])]
+#[WrittenBy]
 final class Profile extends RootModel implements
     ActionableRecord,
     ApiRecordProvider,
@@ -1259,18 +1261,6 @@ final class Profile extends RootModel implements
     protected function offered(Builder $query): void
     {
         $query->whereNull('key');
-    }
-
-    /**
-     * Limits the profiles to those whose agents start on the image.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $imageId
-     */
-    #[Scope]
-    protected function pickingImage(Builder $query, string $imageId): void
-    {
-        $query->where('toolkit_image_id', $imageId);
     }
 
     /**

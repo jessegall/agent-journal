@@ -41,6 +41,28 @@ final readonly class ActorUserReader
     }
 
     /**
+     * The actor id of the user behind each of the actors, by its id, read at once; its own for one that works for nobody.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    public function userIdsOf(array $actorIds): array
+    {
+        $userIds = array_combine($actorIds, $actorIds);
+        $asked = array_values(array_diff($actorIds, $this->users->ids()));
+
+        if ($asked === []) {
+            return $userIds;
+        }
+
+        foreach ($this->sources() as $source) {
+            $userIds = array_replace($userIds, $source->userIdsOf($asked));
+        }
+
+        return $userIds;
+    }
+
+    /**
      * Whether the actor may manage what belongs to the other one: it works for the same user, or owns the journal.
      */
     public function manages(Actor $actor, string $holderId): bool

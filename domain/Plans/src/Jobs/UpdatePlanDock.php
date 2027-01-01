@@ -53,12 +53,19 @@ final readonly class UpdatePlanDock implements Job
     }
 
     /**
-     * Docks the plan in the chat of its agent's user; nothing for a change made outside a chat.
+     * Docks the plan in the chat of its agent's user, one that awaits approval also when its card was closed before;
+     * nothing for a change made outside a chat.
      */
     private function dockIn(ChatApi $chat, CurrentInbox $currentInbox): void
     {
+        $record = RecordReference::to(Plan::class, $this->planId);
+
         foreach ($currentInbox->shownId() as $inboxId) {
-            $chat->dockRecord($inboxId, RecordReference::to(Plan::class, $this->planId));
+            if ($this->status->is(PlanStatus::AwaitingApproval)) {
+                $chat->createDockItem($inboxId, $record);
+            } else {
+                $chat->dockRecord($inboxId, $record);
+            }
         }
     }
 }

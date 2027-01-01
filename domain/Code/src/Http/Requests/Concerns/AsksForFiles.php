@@ -36,6 +36,8 @@ trait AsksForFiles
 
     private const int MOST_RECENT = 10;
 
+    private const int MOST_CHOICES = 20;
+
     /**
      * {@inheritDoc}
      */
@@ -80,6 +82,11 @@ trait AsksForFiles
             inText: $this->boolean('search.text'),
             matchCase: $this->boolean('search.matchCase'),
             wholeWords: $this->boolean('search.wholeWords'),
+            usagesOf: $this->optionalString('search.usagesOf'),
+            line: $this->integer('search.line'),
+            column: $this->integer('search.column'),
+            choice: $this->integer('search.choice'),
+            ending: $this->optionalString('search.ending'),
         ));
     }
 
@@ -131,6 +138,11 @@ trait AsksForFiles
             'search.text' => ['boolean'],
             'search.matchCase' => ['boolean'],
             'search.wholeWords' => ['boolean'],
+            'search.usagesOf' => $path,
+            'search.line' => ['required_with:search.usagesOf', 'integer', 'min:1'],
+            'search.column' => ['required_with:search.usagesOf', 'integer', 'min:0'],
+            'search.choice' => ['integer', 'min:0', 'max:'.self::MOST_CHOICES],
+            'search.ending' => ['nullable', 'string', 'regex:/^\.[a-z0-9]{1,8}$/'],
         ];
     }
 

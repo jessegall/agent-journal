@@ -39,7 +39,7 @@ const message = computed(() => props.entry.message);
                 {{ message.name }}
             </b>
             <template v-if="message.badge">
-                <Chip class="ml-auto flex-none" variant="inverse" :title="message.badge.hint" data-item-badge>
+                <Chip class="ml-auto flex-none" variant="inverse" data-item-badge>
                     {{ message.badge.label }}
                 </Chip>
             </template>

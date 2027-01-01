@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
@@ -43,10 +44,40 @@ final class AccountSignInData extends JournalData
      */
     public static function ofSignedOut(string $accountId, Option $latest, bool $isOwn): self
     {
+        return self::ofSignIn($accountId, $latest, $isOwn)->getOrCall(
+            static fn (): self => self::showing('signed_out', StateTone::Warn, 'sign_in', $accountId, $isOwn),
+        );
+    }
+
+    /**
+     * The state of an account whose sign-in the provider refused, from its latest sign-in.
+     *
+     * @param  string  $accountId
+     * @param  Option<AccountLogin>  $latest
+     * @param  bool  $isOwn
+     * @return self
+     */
+    public static function ofRefused(string $accountId, Option $latest, bool $isOwn): self
+    {
+        return self::ofSignIn($accountId, $latest, $isOwn)->getOrCall(
+            static fn (): self => self::showing('refused', StateTone::Danger, 'sign_in_again', $accountId, $isOwn),
+        );
+    }
+
+    /**
+     * The state of a sign-in that runs or failed; none for any other.
+     *
+     * @param  string  $accountId
+     * @param  Option<AccountLogin>  $latest
+     * @param  bool  $isOwn
+     * @return Option<self>
+     */
+    private static function ofSignIn(string $accountId, Option $latest, bool $isOwn): Option
+    {
         $live = $latest->filter(static fn (AccountLogin $login): bool => $login->status->isLive());
 
         if ($live->isDefined()) {
-            return self::showing('signing_in', StateTone::Busy, 'continue', $accountId, $isOwn);
+            return new Some(self::showing('signing_in', StateTone::Busy, 'continue', $accountId, $isOwn));
         }
 
         $failed = $latest->filter(
@@ -60,10 +91,10 @@ final class AccountSignInData extends JournalData
                 default => 'failed',
             };
 
-            return self::showing($label, StateTone::Danger, 'try_again', $accountId, $isOwn);
+            return new Some(self::showing($label, StateTone::Danger, 'try_again', $accountId, $isOwn));
         }
 
-        return self::showing('signed_out', StateTone::Warn, 'sign_in', $accountId, $isOwn);
+        return new None();
     }
 
     /**

@@ -120,6 +120,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> opening(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
+ * @method static \App\Engine\Domains\ModelQuery<static> readableInAny(\App\Engine\Actors\Contracts\Actor $viewer, non-empty-list<\Domain\Core\Inboxes\Contracts\InboxContract> $inboxes)
  * @method static \App\Engine\Domains\ModelQuery<static> standingInChat()
  * @method static \App\Engine\Domains\ModelQuery<static> steps()
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
@@ -630,6 +631,18 @@ final class ChatMark extends RootModel implements Prunable
     public function openedRecord(): Option
     {
         return $this->opened_record->map(RecordReference::fromText(...));
+    }
+
+    /**
+     * The record the line says a child agent filed as its report; none for any other line.
+     *
+     * @return Option<RecordReference>
+     */
+    public function reportedRecord(): Option
+    {
+        return $this->agent_change
+            ->flatMap(static fn (AgentChangeData $change): Option => $change->reportedRecord)
+            ->map(RecordReference::fromText(...));
     }
 
     /**
@@ -1186,6 +1199,25 @@ final class ChatMark extends RootModel implements Prunable
     protected function inInboxes(Builder $query, array $inboxIds): void
     {
         $query->whereIn('inbox_id', $inboxIds);
+    }
+
+    /**
+     * Keeps the marks of the chats the viewer may read, each chat by its own rule.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $viewer
+     * @param  non-empty-list<InboxContract>  $inboxes
+     */
+    #[Scope]
+    protected function readableInAny(Builder $query, Actor $viewer, array $inboxes): void
+    {
+        $query->where(static function (Builder $any) use ($viewer, $inboxes): void {
+            foreach ($inboxes as $inbox) {
+                $any->orWhere(static function (Builder $one) use ($viewer, $inbox): void {
+                    $one->scopes(['readableBy' => [$viewer, $inbox]]);
+                });
+            }
+        });
     }
 
     /**

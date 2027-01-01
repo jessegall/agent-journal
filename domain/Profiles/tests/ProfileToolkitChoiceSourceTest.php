@@ -10,12 +10,14 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\DriverImageStatus;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\ReplacedImageCleaner;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Profiles\Tests\Support\PicksImages;
@@ -30,6 +32,7 @@ use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Images\ToolkitImageSource;
+use Domain\Toolkits\Images\UsedToolkitImages;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
@@ -45,11 +48,13 @@ use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ProfileToolkitChoiceSource::class)]
 final class ProfileToolkitChoiceSourceTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use PicksImages;
     use SeedsProfiles;
     use SeedsToolkitEntries;
@@ -308,7 +313,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $source = $this->app->make(ProfileToolkitChoiceSource::class);
 
         $this->assertSame(['Another', $this->profile->name], $source->usersOfImages([$image->id])[$image->id]);
-        $this->assertSame(['claude'], $source->driversOfImage($image->id));
+        $this->assertSame([$image->id => ['claude']], $source->driversOfImages([$image->id]));
         $this->assertSame($image->id, $source->imageOfActor($this->agent->actorId())->get());
     }
 
@@ -325,6 +330,38 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
             [$picked->id => [$this->profile->name], $unpicked->id => []],
             $source->usersOfImages([$picked->id, $unpicked->id]),
         );
+    }
+
+    public function test_the_source_names_the_drivers_of_many_images_at_once_each_driver_once(): void
+    {
+        $shared = $this->createImage('Shared');
+        $unpicked = $this->createImage('Unpicked');
+
+        $this->pick($this->profile, $shared);
+        $this->pick($this->profile(['name' => 'Another']), $shared);
+        $this->pick($this->profile(['name' => 'Third', 'driver' => 'codex', 'model' => 'gpt-6-luna']), $shared);
+
+        $drivers = $this->app->make(ProfileToolkitChoiceSource::class)->driversOfImages([$shared->id, $unpicked->id]);
+
+        $this->assertEqualsCanonicalizing(['claude', 'codex'], $drivers[$shared->id]);
+        $this->assertSame([], $drivers[$unpicked->id]);
+    }
+
+    public function test_a_hundred_picked_images_ask_for_the_profiles_and_builds_as_often_as_one(): void
+    {
+        $image = $this->pickBuiltImage($this->profile, ['demo-kit']);
+
+        $used = $this->app->make(UsedToolkitImages::class);
+        $lookups = fn (): array => [
+            'profiles' => count($this->queriesOn('profiles', $used->missingImages(...))),
+            'toolkit_builds' => count($this->queriesOn('toolkit_builds', $used->missingImages(...))),
+        ];
+        $one = $lookups();
+
+        $this->seedPickingProfiles($this->seedCopiesOf($image, 99));
+
+        $this->assertSame($one, $lookups());
+        $this->assertSame([], $used->missingImages());
     }
 
     public function test_the_applied_toolkits_of_a_profile_become_a_ready_image_named_after_it_which_it_picks(): void
@@ -353,6 +390,26 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->assertSame($digest, $image->live_digest->get());
         $this->assertFalse($image->isChanged());
         $this->assertFalse(Schema::hasTable('toolkit_selections'));
+    }
+
+    /**
+     * Has a copy of the profile pick each of the images.
+     *
+     * @param  list<ToolkitImage>  $images
+     */
+    #[WritesRecords('more profiles than a test has time to make through commands')]
+    private function seedPickingProfiles(array $images): void
+    {
+        $profile = Profile::query()->findOrFail($this->profile->id);
+
+        foreach ($images as $number => $image) {
+            $copy = $profile->replicate();
+            $copy->name = "Worker {$number}";
+            $copy->number = $profile->number + $number + 1;
+            $copy->toolkit_image_id = new Some($image->id);
+
+            $copy->save();
+        }
     }
 
     /**

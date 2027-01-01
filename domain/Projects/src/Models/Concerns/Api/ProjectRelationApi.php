@@ -13,6 +13,7 @@ use App\Engine\Attributes\Generated;
 trait ProjectRelationApi
 {
     use ProjectJoinedProjectApi;
+    use ProjectJoinedProjectsApi;
     use ProjectLinkApi;
     use ProjectLinksApi;
     use ProjectStoragesApi;

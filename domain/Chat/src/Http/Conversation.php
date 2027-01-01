@@ -50,6 +50,7 @@ use Domain\Chat\Http\Resolvers\StartedAgentStatesResolver;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatAgentTurnReader;
 use Domain\Chat\Support\ChatAgentUsageReader;
+use Domain\Chat\Support\ChatComposerTops;
 use Domain\Chat\Support\ChatConnections;
 use Domain\Chat\Support\ChatNoticeReader;
 use Domain\Chat\Support\PendingChangeReader;
@@ -100,6 +101,7 @@ final class Conversation
         private readonly ChatAgentUsageReader $agentUsages,
         private readonly ChatAgentTurnReader $turns,
         private readonly ChatConnections $connections,
+        private readonly ChatComposerTops $composerTops,
         private readonly ChatNoticeReader $notices,
         private readonly PendingChangeReader $changes,
         private readonly UserReader $users,
@@ -252,6 +254,17 @@ final class Conversation
                 $this->connections->eventsOf($this->chat->recordId()),
                 [$this->chat->place()],
             ),
+        );
+    }
+
+    /**
+     * What stands above the message box, such as who may read along.
+     */
+    public function composerTop(): LiveProp
+    {
+        return DataResolver::liveReadWithLateEvents(
+            fn (): array => $this->composerTops->of($this->chat->recordId()),
+            fn (): array => DataResolver::broadcastNamesAt($this->composerTops->events(), [$this->chat->place()]),
         );
     }
 

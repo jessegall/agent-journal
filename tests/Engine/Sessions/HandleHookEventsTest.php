@@ -69,9 +69,10 @@ final class HandleHookEventsTest extends EngineTestCase
     private const int MOST_WRITTEN = 2;
 
     /**
-     * The most objects the container makes for a hook a worker handles by itself.
+     * The most objects the container makes for a hook a worker handles by itself: one of each root state and listener
+     * of a hook, and of what gives a turn's start, its holds and the agent's goals.
      */
-    private const int MOST_OBJECTS_ALONE = 387;
+    private const int MOST_OBJECTS_ALONE = 394;
 
     /**
      * The most objects the container makes for each hook of those a worker handles in one go.

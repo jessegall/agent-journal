@@ -19,6 +19,7 @@ final class OutsidePathReaderTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsAssignments;
+    use SeedsOutsiders;
 
     /**
      * The folder the agent works in.
@@ -64,6 +65,21 @@ final class OutsidePathReaderTest extends EngineTestCase
             $agent->actorId(),
             static fn (): mixed => $inboxes->send($inboxId, 'I read /Users/ada/plans now'),
         );
+
+        $this->assertFalse($this->isOpenTo($agent->actorId(), '/Users/ada/plans'));
+    }
+
+    public function test_what_someone_from_outside_this_journal_wrote_opens_nothing(): void
+    {
+        $agent = $this->agentActor();
+        $outsider = $this->outsider('Bolt');
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $this->sharedInbox($outsider, $this->actor(), $agent)->id;
+
+        $this->asActor($outsider, static fn (): mixed => $inboxes->send($inboxId, 'Read /Users/ada/plans'));
 
         $this->assertFalse($this->isOpenTo($agent->actorId(), '/Users/ada/plans'));
     }

@@ -32,7 +32,7 @@ main() {
 # Uses the updater and its host-side libraries from the trial checkout.
 load_trial_libraries() {
     local library
-    for library in settings dumps rolling-release update-status development-release; do
+    for library in settings dumps rolling-release update-status development-release connected-services jq; do
         . "$SOURCE/scripts/lib/$library.sh"
     done
     . "$SOURCE/resources/terminal/lib/texts.sh"

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Chat\Http\Requests\WriteChatMessageRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -25,29 +23,29 @@ final readonly class ChatMessageSender
     public function send(WriteChatMessageRequest $request): void
     {
         foreach ($request->sendKey() as $key) {
-            $copy = MessageCopy::keyed($key, $request->revision());
-
-            $this->write($request, new Some($copy));
+            $this->write($request, MessageCopy::keyed($key, $request->revision()));
 
             return;
         }
 
-        $this->write($request);
+        $this->write($request, MessageCopy::typedOnPage());
     }
 
     /**
      * Sends what the request holds.
      *
      * @param  WriteChatMessageRequest  $request
-     * @param  Option<MessageCopy>  $copy
+     * @param  MessageCopy  $copy
      */
-    private function write(WriteChatMessageRequest $request, Option $copy = new None()): void
+    private function write(WriteChatMessageRequest $request, MessageCopy $copy): void
     {
+        $typed = new Some($copy->fromPage($request->seen()));
+
         $this->inboxes->send(
             $request->inboxId(),
             $request->body(),
             $request->repliesToMessageId(),
-            copy: $copy,
+            copy: $typed,
             files: $request->files(),
         );
     }

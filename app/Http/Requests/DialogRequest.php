@@ -89,6 +89,22 @@ final class DialogRequest extends FormRequest
     }
 
     /**
+     * The agent whose file is opened in a review; not found when the read names none.
+     */
+    public function reviewedActorId(): string
+    {
+        return $this->optionalString('reviewedActorId')->getOrCall(static fn (): never => abort(404));
+    }
+
+    /**
+     * Where the file that is opened in a review goes; not found when the read names none.
+     */
+    public function reviewedFile(): string
+    {
+        return $this->optionalString('reviewedFile')->getOrCall(static fn (): never => abort(404));
+    }
+
+    /**
      * Whether the read before this one asked for the dialog and was refused.
      */
     private function isRefused(string $key): bool

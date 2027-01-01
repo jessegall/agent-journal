@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http;
 
+use App\Engine\Goals\Priority;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -17,7 +18,6 @@ use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Dto\DecidedPriority;
 use Domain\Tasks\Enums\TaskComplexity;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Http\Menus\TaskPriorityMenu;
 use Domain\Tasks\Models\Task;
 
@@ -43,10 +43,10 @@ final class TaskSettings
      */
     public static function prioritiesOf(string $taskId, int $chosen): ReaderSettingData
     {
-        $current = TaskPriority::nearestTo($chosen);
+        $current = Priority::nearestTo($chosen);
         $choices = [];
 
-        foreach (array_reverse(TaskPriority::cases()) as $priority) {
+        foreach (array_reverse(Priority::cases()) as $priority) {
             $choices[] = self::choiceOf(
                 $taskId,
                 'priority',
@@ -67,7 +67,7 @@ final class TaskSettings
         return ReaderPillData::from([
             'title' => __('tasks.reader.priority'),
             'actions' => [PageActionData::visit($decided->line, $decided->address)],
-            'value' => TaskPriority::nearestTo($decided->priority)->label(),
+            'value' => Priority::nearestTo($decided->priority)->label(),
             'detail' => $decided->decider,
             'icon' => Icon::Lock,
         ]);
@@ -78,7 +78,7 @@ final class TaskSettings
      */
     public static function priorityOnLineOf(Task $task): PanelItemSettingData
     {
-        $current = TaskPriority::nearestTo($task->priorityThatCounts());
+        $current = Priority::nearestTo($task->priorityThatCounts());
         $menu = MenuReferenceData::to(TaskPriorityMenu::class, $task->id);
 
         return PanelItemSettingData::from([
@@ -95,7 +95,7 @@ final class TaskSettings
      */
     private static function lockedPriorityOf(DecidedPriority $decided): ReaderSettingData
     {
-        $priority = TaskPriority::nearestTo($decided->priority);
+        $priority = Priority::nearestTo($decided->priority);
         $action = PageActionData::visit($priority->label(), $decided->address);
         $choice = ReaderChoiceData::ofAction($action, true)->atLevel($priority->value, new Some($decided->line));
 

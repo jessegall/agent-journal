@@ -54,6 +54,7 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
             $command->proof,
             $registration,
             $command->machineMark,
+            $command->linkedFolder,
         );
 
         return $this->agents->resume($place, $agent->id, $chat->inbox_id)->runId

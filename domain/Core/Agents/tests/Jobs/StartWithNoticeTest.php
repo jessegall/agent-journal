@@ -30,6 +30,8 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
@@ -113,6 +115,29 @@ final class StartWithNoticeTest extends EngineTestCase
         $this->assertCount(1, $this->messagesIn($inboxId));
     }
 
+    public function test_the_start_shown_for_news_is_written_once_and_ended_once(): void
+    {
+        $this->replayNewsTurn();
+
+        [$agent, $inboxId] = $this->agentInChat();
+        $writes = [];
+
+        DB::listen(static function (QueryExecuted $query) use (&$writes): void {
+            if (preg_match('/^(insert into|update|delete from) "agent_starts"/', $query->sql, $write) === 1) {
+                $writes[] = $write[1];
+            }
+        });
+
+        $job = $this->jobFor($agent, $inboxId);
+
+        $this->assertSame(AgentStartStatus::Running, AgentStart::query()->forActor($agent)->sole()->status);
+
+        $this->app->call([$job, 'handle']);
+
+        $this->assertSame(AgentStartStatus::Finished, AgentStart::query()->forActor($agent)->sole()->status);
+        $this->assertSame(['insert into', 'update', 'update'], $writes);
+    }
+
     public function test_work_the_agent_was_shown_in_the_meantime_starts_nothing(): void
     {
         $this->mock(DriverLauncher::class)->shouldIgnoreMissing()->shouldNotReceive('launch');
@@ -125,6 +150,7 @@ final class StartWithNoticeTest extends EngineTestCase
         $this->app->call([$job, 'handle']);
 
         $this->assertSame([], $this->messagesIn($inboxId));
+        $this->assertSame(AgentStartStatus::Finished, AgentStart::query()->forActor($agent)->sole()->status);
     }
 
     public function test_a_notice_is_tried_again_when_its_folder_is_being_prepared(): void
@@ -150,6 +176,11 @@ final class StartWithNoticeTest extends EngineTestCase
         $this->app->call([$job, 'handle']);
 
         $log->shouldHaveReceived('warning')->once();
+
+        $this->assertSame(
+            AgentRefused::startChanged()->getMessage(),
+            AgentStart::query()->forActor($agent)->sole()->failure->get()->reason,
+        );
 
         $this->assertSame(1, AgentStart::query()->forActorId($agent->actorId())
             ->withStatus(AgentStartStatus::Failed)->count());

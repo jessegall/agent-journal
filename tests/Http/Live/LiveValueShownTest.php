@@ -57,6 +57,8 @@ final class LiveValueShownTest extends EngineTestCase
             // A new account is rare, and only the page knows which the viewer may use.
             'agentMenu' => ['InboxMembershipEvent', 'AccountListEvent'],
             'agentUsage' => ['InboxEvent'],
+            // What stands above the message box differs per viewer, such as who may end a guest's visit.
+            'composerTop' => ['SharedChatEvent'],
             // Another name of the chat and its archiving are rare.
             'conversation' => ['InboxArchiveEvent', 'InboxRenameEvent'],
         ],

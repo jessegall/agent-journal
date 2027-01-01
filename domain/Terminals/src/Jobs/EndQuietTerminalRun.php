@@ -7,6 +7,7 @@ namespace Domain\Terminals\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\Ids;
 use App\Engine\Options\Option;
 use Domain\Machines\Contracts\MachinesApi;
@@ -23,7 +24,7 @@ use stdClass;
 /**
  * Ends the run of each connected terminal chat whose driver gave no sign for so long that its terminal is gone, as a
  * crash leaves no hook to end it. A chat that is quiet for less, as during a sleep or without a network, goes on when
- * it is back.
+ * it is back. A start a program took and never made is wanted again.
  */
 #[RunEvery(1)]
 final class EndQuietTerminalRun implements BusMessage, ShouldQueue
@@ -49,24 +50,32 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
     ): void {
         $clock->tick();
 
-        if (! $clock->mayExpire(false)) {
+        // A program that was just taken on could not call a journal that was away.
+        if (! $clock->hasWatchedFor(TerminalChat::FIRST_SIGN_SECONDS)) {
             return;
         }
 
-        $checkMachines = $clock->mayExpire(true);
         $time = now();
+        $mayExpire = $clock->mayExpire(false);
+        $finds = [TerminalChat::query()->silentSinceTakenAt($time)->select('id')->toBase()];
 
-        $chatIds = TerminalChat::query()
-            ->goneAt($time, $checkMachines)
-            ->oldest('connected_until')
-            ->limit(self::ROUND_LIMIT)
-            ->pluck('id');
+        if ($mayExpire) {
+            $finds[] = TerminalChat::query()->goneAt($time, $clock->mayExpire(true))->select('id')->toBase();
+        }
+
+        $quiet = TerminalChat::query();
+
+        FoundByAny::keep($quiet, $finds);
+
+        $chatIds = $quiet->oldest('connected_until')->limit(self::ROUND_LIMIT)->pluck('id');
 
         foreach ($chatIds as $chatId) {
             $commands->dispatch(new EndQuietTerminalRunCommand($chatId));
         }
 
-        $this->reportWaiting($commands, $machines, $cache);
+        if ($mayExpire) {
+            $this->reportWaiting($commands, $machines, $cache);
+        }
     }
 
     /**

@@ -26,6 +26,7 @@ use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
+use Domain\Core\Agents\Support\OutsideHoldReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\MessageFilters;
@@ -58,6 +59,7 @@ abstract class NewMessagesState extends ActorState
         private readonly MessageTextWriter $writer,
         private readonly ActorResolver $actors,
         private readonly ShownWordsReader $shownWords,
+        private readonly OutsideHoldReader $holds,
     ) {}
 
     /**
@@ -182,7 +184,8 @@ abstract class NewMessagesState extends ActorState
      */
     protected function written(HookRoom $room): Option
     {
-        $messageIds = $this->pendingIds();
+        // Nothing else enters a turn on words from outside: it waits for the next one.
+        $messageIds = $this->holds->isInOutsideTurn($this->actorId) ? [] : $this->pendingIds();
 
         if ($messageIds === []) {
             return new None();

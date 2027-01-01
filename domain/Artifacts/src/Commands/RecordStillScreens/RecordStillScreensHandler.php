@@ -9,11 +9,13 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Enums\ScreenFault;
+use Domain\Artifacts\Jobs\MakeArtifactRelease;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
+use Domain\Artifacts\Support\WaitingReleases;
 use Generator;
 
 #[Handles(RecordStillScreensCommand::class)]
@@ -24,12 +26,14 @@ final readonly class RecordStillScreensHandler extends CommandHandler
      */
     private const int PUBLISH_MILLISECOND_LIMIT = 100_000;
 
+    public function __construct(private WaitingReleases $releases) {}
+
     /**
-     * Records each, gives up a version that took too long, says when a version is done or screens were remade and asks
-     * for the next ones of the actor.
+     * Records each, gives up a version that took too long, says when a version is done or screens were remade, starts the
+     * copy that waited for them and asks for the next ones of the actor.
      *
      * @param  RecordStillScreensCommand  $command
-     * @return Generator<int, MakeStillScreens>
+     * @return Generator<int, MakeStillScreens|MakeArtifactRelease>
      */
     public function handle(RecordStillScreensCommand $command): Generator
     {
@@ -56,7 +60,7 @@ final readonly class RecordStillScreensHandler extends CommandHandler
             }
         }
 
-        $this->finish($isRemake, $version);
+        yield from $this->finish($isRemake, $version);
 
         if (ArtifactScreen::query()->waitingFor($command->actorId)->exists()) {
             yield new MakeStillScreens($command->actorId);
@@ -66,14 +70,16 @@ final readonly class RecordStillScreensHandler extends CommandHandler
     /**
      * @param  bool  $isRemake
      * @param  Option<ArtifactVersion>  $version
-     * @return void
+     * @return Generator<int, MakeArtifactRelease>
      */
-    private function finish(bool $isRemake, Option $version = new None()): void
+    private function finish(bool $isRemake, Option $version = new None()): Generator
     {
         foreach ($version as $made) {
             if ((int) ArtifactScreen::query()->forVersion($made->id)->sum('took_ms') > self::PUBLISH_MILLISECOND_LIMIT) {
                 ArtifactScreen::giveUp($made->id, ScreenFault::TookTooLong->value);
             }
+
+            yield from $this->releases->ofDrawn($made->asResource());
 
             if ($isRemake) {
                 $made->root->announceRemade($made);

@@ -21,6 +21,12 @@ spec:
       port: 54714
       targetPort: 54714
     {{- end }}
+    {{- if eq $name "artifact-viewer" }}
+    # The guests of chats have a port of their own.
+    - name: guests
+      port: 54719
+      targetPort: 54719
+    {{- end }}
     {{- if eq $name "web" }}
     # The signals Redis stands beside the front door, so agents reach it at the one address they know.
     - name: signals

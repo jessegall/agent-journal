@@ -13,13 +13,19 @@ use Illuminate\Filesystem\FilesystemAdapter;
 
 /**
  * The folders of the frozen copies, one for each, on a disk of their own. A copy is filled in a folder beside them and
- * moved to its place as a whole.
+ * moved to its place as a whole. Beside them each artifact keeps the public files of its last copy.
  */
 final readonly class ReleaseDisk
 {
     private const string DISK = 'artifact-releases';
 
     private const string STAGING = 'staging';
+
+    private const string KEPT = 'kept';
+
+    private const string PAGE = '.html';
+
+    private const string WORDS = '.words';
 
     public function __construct(private Factory $disks, private JournalFilesystem $files) {}
 
@@ -83,9 +89,86 @@ final readonly class ReleaseDisk
     public function releaseIds(): array
     {
         $staged = array_map(basename(...), $this->disk()->directories(self::STAGING));
-        $placed = array_diff($this->disk()->directories(), [self::STAGING]);
+        $placed = array_diff($this->disk()->directories(), [self::STAGING, self::KEPT]);
 
         return array_values(array_unique([...$placed, ...$staged]));
+    }
+
+    /**
+     * Keeps a public file and its words for the next copy of the artifact, each in one step.
+     */
+    public function keep(string $artifactId, string $key, string $page, string $words): void
+    {
+        $folder = $this->disk()->path(self::KEPT.'/'.$artifactId);
+
+        $this->files->ensureDirectoryExists($folder);
+
+        $this->files->replace($folder.'/'.$key.self::WORDS, $words);
+        $this->files->replace($folder.'/'.$key.self::PAGE, $page);
+    }
+
+    /**
+     * The kept public file of the key; none when there is none.
+     *
+     * @param  string  $artifactId
+     * @param  string  $key
+     * @return Option<string>
+     */
+    public function keptPage(string $artifactId, string $key): Option
+    {
+        return $this->fileOf(self::KEPT.'/'.$artifactId, $key.self::PAGE);
+    }
+
+    /**
+     * The words of the kept public file of the key; none when there are none.
+     *
+     * @param  string  $artifactId
+     * @param  string  $key
+     * @return Option<string>
+     */
+    public function keptWords(string $artifactId, string $key): Option
+    {
+        return $this->fileOf(self::KEPT.'/'.$artifactId, $key.self::WORDS);
+    }
+
+    /**
+     * Removes the kept files of the artifact whose keys are not named.
+     *
+     * @param  string  $artifactId
+     * @param  list<string>  $keys
+     * @return void
+     */
+    public function keepOnly(string $artifactId, array $keys): void
+    {
+        $named = array_flip($keys);
+
+        foreach ($this->disk()->files(self::KEPT.'/'.$artifactId) as $path) {
+            if (! isset($named[pathinfo($path, PATHINFO_FILENAME)])) {
+                $this->disk()->delete($path);
+            }
+        }
+    }
+
+    /**
+     * The artifacts that have kept files.
+     *
+     * @return list<string>
+     */
+    public function keptArtifactIds(): array
+    {
+        return array_map(basename(...), $this->disk()->directories(self::KEPT));
+    }
+
+    /**
+     * Removes the kept files of the artifact.
+     */
+    public function removeKept(string $artifactId): void
+    {
+        $folder = $this->disk()->path(self::KEPT.'/'.$artifactId);
+
+        if ($this->files->isDirectory($folder)) {
+            $this->files->deleteDirectory($folder);
+        }
     }
 
     /**

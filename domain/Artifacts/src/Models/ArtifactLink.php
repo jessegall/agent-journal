@@ -9,10 +9,13 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sharing\Enums\LinkDoor;
+use App\Engine\Sharing\SharedLinkUse;
 use Domain\Artifacts\Dto\LinkIssue;
-use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Enums\LinkLifetime;
+use Domain\Artifacts\Events\ArtifactVisitorCommentsChanged;
+use Domain\Artifacts\Events\ArtifactVisitorsCommented;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Resources\ArtifactLinkResource;
 use Domain\Artifacts\Support\ReleaseIntegrity;
@@ -45,6 +48,7 @@ use Override;
  * @property bool $never_ends
  * @property ClearableOption<string> $password_digest
  * @property ClearableOption<string> $secret_reference
+ * @property bool $comments_open
  *
  * @method static \App\Engine\Domains\ModelQuery<static> awayFrom(string $origin)
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithSecret()
@@ -55,7 +59,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> showingUnsafe(int $oldestSafe)
- * @method static \App\Engine\Domains\ModelQuery<static> throughDoor(\Domain\Artifacts\Enums\LinkDoor $door)
+ * @method static \App\Engine\Domains\ModelQuery<static> throughDoor(\App\Engine\Sharing\Enums\LinkDoor $door)
  *
  * @mixin \Eloquent
  */
@@ -66,11 +70,6 @@ final class ArtifactLink extends RootModel
      * The most links the journal has open at once.
      */
     public const int LINK_LIMIT = 100;
-
-    /**
-     * The setting that has links open for anyone.
-     */
-    public const string ON_SETTING = 'artifacts.public_links';
 
     protected $primaryKey = 'artifact_id';
 
@@ -89,6 +88,7 @@ final class ArtifactLink extends RootModel
             'issued_at' => 'datetime',
             'expires_at' => 'datetime',
             'never_ends' => 'boolean',
+            'comments_open' => 'boolean',
             'ended_at' => 'datetime',
             'end_reason' => ClearableOption::asCast(LinkEndReason::class),
         ];
@@ -135,6 +135,46 @@ final class ArtifactLink extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Has the link take comments of visitors; only a link that is there does.
+     */
+    public function openComments(Artifact $artifact): void
+    {
+        if ($this->secret_digest->isEmpty()) {
+            return;
+        }
+
+        $this->comments_open = true;
+
+        $this->save();
+
+        $this->raise(new ArtifactVisitorCommentsChanged($artifact->id, $artifact->actor_id));
+    }
+
+    /**
+     * Has the link take no more comments of visitors.
+     */
+    public function closeComments(Artifact $artifact): void
+    {
+        if ($this->secret_digest->isEmpty()) {
+            return;
+        }
+
+        $this->comments_open = false;
+
+        $this->save();
+
+        $this->raise(new ArtifactVisitorCommentsChanged($artifact->id, $artifact->actor_id));
+    }
+
+    /**
+     * Says that visitors commented, so the person who made the link can be told.
+     */
+    public function noticeVisitors(Artifact $artifact): void
+    {
+        $this->raise(new ArtifactVisitorsCommented($artifact->id, $this->issuer_actor_id));
+    }
+
+    /**
      * Writes the link only while it is at the generation the person saw; false when it is at another one.
      *
      * @param  Artifact  $artifact
@@ -154,6 +194,7 @@ final class ArtifactLink extends RootModel
             'secret_digest' => $issue->secretDigest,
             'secret_reference' => $reference->getOrElse(null),
             'password_digest' => $issue->passwordDigest->getOrElse(null),
+            'comments_open' => false,
             'generation' => $issue->generation + 1,
             'issuer_actor_id' => $issuer->actorId(),
             'operation_id' => $issue->operationId,
@@ -239,8 +280,9 @@ final class ArtifactLink extends RootModel
     public static function assertRoomFor(string $artifactId): void
     {
         $isNew = ! self::query()->whereKey($artifactId)->open()->exists();
+        $shared = Container::getInstance()->make(SharedLinkUse::class)->openShared();
 
-        if ($isNew && self::query()->open()->count() >= self::LINK_LIMIT) {
+        if ($isNew && self::query()->open()->count() + $shared >= self::LINK_LIMIT) {
             throw LinkRefused::tooMany();
         }
     }
@@ -260,7 +302,9 @@ final class ArtifactLink extends RootModel
      */
     private static function assertSecretUnused(LinkIssue $issue): void
     {
-        if (self::query()->where('secret_digest', $issue->secretDigest)->exists()) {
+        $isShared = Container::getInstance()->make(SharedLinkUse::class)->sharedHoldsKey($issue->secretDigest);
+
+        if ($isShared || self::query()->where('secret_digest', $issue->secretDigest)->exists()) {
             throw LinkRefused::reviewAgain();
         }
     }
@@ -393,6 +437,7 @@ final class ArtifactLink extends RootModel
             'release_id' => null,
             'secret_digest' => null,
             'password_digest' => null,
+            'comments_open' => false,
             'generation' => DB::raw('generation + 1'),
             'ended_at' => DB::raw('now()'),
             'end_reason' => $reason->value,

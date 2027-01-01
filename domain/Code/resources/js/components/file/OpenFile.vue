@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { CodePlace } from "@components/code/codePlace";
+import type { CodeLookup, CodePlace } from "@components/code/codePlace";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { CodeAnswerData, CodeChatData, CodeWordsData } from "@generated/types/code";
@@ -31,6 +31,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     place: [place: CodePlace];
+    lookup: [asked: CodeLookup];
     retry: [];
 }>();
 
@@ -82,6 +83,7 @@ const shown = computed(() => {
                     :with-chat="(work) => withChat(work)"
                     :say="(words, asks) => say(words, asks)"
                     @place="(place) => emit('place', place)"
+                    @lookup="(asked) => emit('lookup', asked)"
                 />
             </template>
         </SwitchCase>

@@ -53,6 +53,7 @@ final readonly class WriteTaggedWordsHandler extends CommandHandler
             chain: $this->causes->causeInRun($actor, $command->runId, $chains),
             sendKey: $command->key,
             writtenAt: $command->writtenAt,
+            turnIds: $command->turnIds,
         );
 
         $held = new HeldBackReplies();

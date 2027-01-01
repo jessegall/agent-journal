@@ -14,6 +14,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
@@ -83,6 +84,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
  * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Toolkits\Enums\EntryType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> forTypes(list<\Domain\Toolkits\Enums\EntryType> $types)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> loadingRevisions(list<int> $numbers)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -107,6 +109,7 @@ use Override;
 #[FoundAs(Icon::Toolbox, 'toolkits.search.toolkit')]
 #[Dialog(CopyToolkitDialog::class, EditToolkitDialog::class)]
 #[Mentionable(['toolkit'], ['name' => ColumnMatch::ExactText])]
+#[WrittenBy]
 final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;

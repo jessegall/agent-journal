@@ -12,6 +12,7 @@ use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -58,6 +59,7 @@ use Domain\Core\Agents\Commands\RecordUsedCompactWindow\RecordUsedCompactWindowC
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Contracts\OutsiderReader;
+use Domain\Core\Agents\Contracts\OutsideTurnEndedEvent;
 use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
@@ -101,9 +103,23 @@ use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Agents\Support\WordsForReader;
 use Domain\Core\Inboxes\Enums\TagRefusal;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\AgentMessageRefused;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Domain\Core\Inboxes\Events\TaggedReplyRefused;
+use App\Engine\Drivers\JournalTool;
+use Domain\Core\Agents\States\Contracts\RequiredGoal;
+use Domain\Core\Agents\Events\RequiredGoalsChanged;
+use Domain\Core\Agents\Events\RequiredStopRefused;
+use Domain\Core\Agents\Events\AgentWaitEnded;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Core\Inboxes\Events\MessageDeleted;
+use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Core\Agents\Events\UnansweredStopsPassed;
 use Generator;
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
@@ -129,6 +145,13 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * @var Option<array{actorId: string, since: string}>
      */
     public Option $asked;
+
+    /**
+     * When the running turn began, for one that began with a message; none for any other turn.
+     *
+     * @var Option<string>
+     */
+    public Option $messageTurnBeganAt;
 
     /**
      * Whether the agent stopped with another and has not gone on.
@@ -263,6 +286,13 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         $this->asked = $this->askedBy($call);
 
         $messageIds = MessageTextWriter::messageIdsIn((string) $call->promptText());
+        // A turn that goes on after a cut-off also answers what came before it, which no list of this turn holds.
+        $isCutOff = str_starts_with($call->promptWords(), __('agents.prompts.cut_off'));
+
+        $isForMessage = ! $isCutOff && ($messageIds !== []
+            || $call->promptText() === JournalPrompt::of(__('agents.prompts.message_waiting')));
+
+        $this->messageTurnBeganAt = Option::when($isForMessage, CarbonImmutable::now()->toIso8601String());
 
         return [
             ...$this->goingOn(),
@@ -298,7 +328,12 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     {
         $this->shownTexts->dropReplaced($call);
 
-        return [...$this->branchChangeOf($call), ...$this->loadedToolsOf($call), ...$this->confirmedAccount()];
+        return [
+            ...$this->branchChangeOf($call),
+            ...$this->loadedToolsOf($call),
+            ...$this->confirmedAccount(),
+            ...$this->overviewMarkOf($call),
+        ];
     }
 
     // ----------[ Events ]----------
@@ -471,7 +506,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     public function onAgentWorkArrived(AgentWorkArrived $event): Generator
     {
         if ($event->actorId === $this->actorId) {
-            yield new HeldLine($event->source, $event->text, $event->inboxId, $event->version);
+            yield new HeldLine($event->source, $event->text, $event->inboxId, $event->version, $event->writerId);
         }
     }
 
@@ -531,13 +566,14 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     public function onAgentNoticeHeld(AgentNoticeHeld $event): Generator
     {
         if ($event->actorId === $this->actorId) {
-            $needsTurn = $event->inboxId->filter($this->outsiders->isIn(...))->isDefined();
+            $isInSharedChat = $event->inboxId->filter($this->outsiders->isIn(...))->isDefined();
+            $isFromOutside = $event->writerId->filter($this->outsiders->isOutsider(...))->isDefined();
 
             $notice = HeldNoticeData::from([
                 'text' => $event->text,
                 'inboxId' => $event->inboxId,
                 'version' => $event->version,
-                'needsOwnTurn' => $needsTurn,
+                'needsOwnTurn' => $isInSharedChat || $isFromOutside,
                 'startsAgent' => $event->startsAgent,
                 'writerId' => $event->writerId,
             ]);
@@ -614,7 +650,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * next turn is told of that.
      *
      * @param  DriverRunStopRequested  $event
-     * @return Generator<mixed, ActorState>
+     * @return Generator<mixed, ActorState|RequiredGoalsChanged>
      */
     #[ForActor('actorId')]
     public function onDriverRunStopRequested(DriverRunStopRequested $event): Generator
@@ -631,6 +667,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         if ($this->runs->exists(DriverRunFilters::all()->only($event->runId)->open())) {
             yield $this->states->build(StopTurnState::class, ['runId' => $event->runId], $this->actorId);
         }
+
+        yield new RequiredGoalsChanged($this->actorId);
     }
 
     /**
@@ -744,7 +782,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * Puts a waiting state on the stack when the actor says it waits for one of its background processes.
      *
      * @param  AgentWaitStarted  $event
-     * @return Generator<mixed, ActorState>
+     * @return Generator<mixed, ActorState|RequiredGoalsChanged>
      */
     #[ForActor('actorId')]
     public function onAgentWaitStarted(AgentWaitStarted $event): Generator
@@ -760,6 +798,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
             'title' => $event->title,
             'inboxId' => $event->inboxId,
         ], $this->actorId);
+
+        yield new RequiredGoalsChanged($this->actorId);
     }
 
     /**
@@ -875,7 +915,229 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         }
     }
 
+    /**
+     * Has what the agent owes worked out again once it wrote a message to somebody, which may have answered what its
+     * direction names.
+     *
+     * @param  MessageCreated  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('writerId')]
+    public function onMessageCreated(MessageCreated $event): Generator
+    {
+        if ($event->writerId === $this->actorId && ! $event->isNarration && $this->hasDirection()) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Has what the agent has to do first worked out again, once a turn on words from outside is over.
+     *
+     * @param  OutsideTurnEndedEvent  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('actorId')]
+    public function onOutsideTurnEnded(OutsideTurnEndedEvent $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Has the direction worked out, once something may have changed what the agent has to do first.
+     *
+     * @param  RequiredGoalsChanged  $event
+     * @return Generator<mixed, ActorState>
+     */
+    #[ForActor('actorId')]
+    public function onRequiredGoalsChanged(RequiredGoalsChanged $event): Generator
+    {
+        if ($event->actorId !== $this->actorId || $this->hasDirection() || ! $this->owesRequiredGoal()) {
+            return;
+        }
+
+        yield $this->states->build(GoalDirectionState::class, [], $this->actorId);
+    }
+
+    /**
+     * Keeps the first refused stop for a required goal, when no direction counts it yet.
+     *
+     * @param  RequiredStopRefused  $event
+     * @return Generator<mixed, ActorState>
+     */
+    #[ForActor('actorId')]
+    public function onRequiredStopRefused(RequiredStopRefused $event): Generator
+    {
+        if ($event->actorId === $this->actorId && ! $this->hasDirection()) {
+            yield $this->states->build(GoalDirectionState::class, ['refusedStops' => 1], $this->actorId);
+        }
+    }
+
+    /**
+     * Has the direction worked out again once the agent reacted, which answers a message.
+     *
+     * @param  MessageReactionAdded  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('actorId')]
+    public function onMessageReactionAdded(MessageReactionAdded $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Has the direction worked out again once a message is gone.
+     *
+     * @param  MessageDeleted  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('memberActorIds')]
+    public function onMessageDeleted(MessageDeleted $event): Generator
+    {
+        if (in_array($this->actorId, $event->memberActorIds, true)) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Has the direction worked out again once a turn of the agent wrote its reply.
+     *
+     * @param  TurnReplyWritten  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('writerId')]
+    public function onTurnReplyWritten(TurnReplyWritten $event): Generator
+    {
+        if ($event->origin->actorId === $this->actorId) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Has the direction worked out again once the agent stopped waiting.
+     *
+     * @param  AgentWaitEnded  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('actorId')]
+    public function onAgentWaitEnded(AgentWaitEnded $event): Generator
+    {
+        if ($event->actorId === $this->actorId) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Has the direction worked out again once a chat of the agent is gone, with the duties in it.
+     *
+     * @param  InboxDeleted  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('memberActorIds')]
+    public function onInboxDeleted(InboxDeleted $event): Generator
+    {
+        if (in_array($this->actorId, $event->memberActorIds, true)) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Has the direction worked out again once the agent left a chat.
+     *
+     * @param  InboxMemberRemoved  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('memberId')]
+    public function onInboxMemberRemoved(InboxMemberRemoved $event): Generator
+    {
+        if ($event->memberId === $this->actorId) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Has the direction worked out again once the agent that gave this one work is gone.
+     *
+     * @param  AgentDeleted  $event
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[ForActor('childActorIds')]
+    public function onAgentDeleted(AgentDeleted $event): Generator
+    {
+        if (in_array($this->actorId, $event->childActorIds, true)) {
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Gives the agent a line, and starts it, when one it asked ended its turn without an answer.
+     *
+     * @param  UnansweredStopsPassed  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('recipientId')]
+    public function onUnansweredStopsPassed(UnansweredStopsPassed $event): Generator
+    {
+        if ($event->recipientId !== $this->actorId) {
+            return;
+        }
+
+        $values = [
+            'name' => $this->names->nameOf($event->actorId),
+            'chat' => $event->chat,
+            'message' => $event->messageId,
+        ];
+
+        yield new WakeLine($event->occurrence, __('agents.prompts.no_answer', $values));
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent has a direction on its stack.
+     */
+    private function hasDirection(): bool
+    {
+        return $this->frames->holdersOf(GoalDirectionState::class, [$this->actorId]) !== [];
+    }
+
+    /**
+     * Whether a state on the agent's stack holds it to a required goal now.
+     */
+    private function owesRequiredGoal(): bool
+    {
+        foreach ($this->frames->statesLikeEach([$this->actorId], RequiredGoal::class) as $states) {
+            foreach ($states as $state) {
+                if ($state instanceof RequiredGoal && $state->requiredGoals() !== []) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The direction to start for an overview the agent read, so it notes the brief that was in it.
+     *
+     * @param  HookCall  $call
+     * @return list<StartWithHook>
+     */
+    private function overviewMarkOf(HookCall $call): array
+    {
+        $isOverview = $call->toolName->filter(JournalTool::isNamed(...))
+            ->map(JournalTool::nameOf(...))
+            ->isSameAs(new Some(ReadOverviewTool::NAME));
+
+        if (! $isOverview || $call->isFailedTool || $this->hasDirection()) {
+            return [];
+        }
+
+        return [new StartWithHook($this->states->build(GoalDirectionState::class, [], $this->actorId))];
+    }
 
     /**
      * The command that has the agent, and those that stopped with it, go on; none when no stop is noted.

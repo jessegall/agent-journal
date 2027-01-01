@@ -11,11 +11,14 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBundle;
 use Domain\Projects\Support\BundleFiles;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Deletes the files of each branch transfer nobody still has to read, and everything of a project that is deleted.
  */
 #[RunEvery(10)]
+#[Queue('long'), Connection('long')]
 final class ProjectBundleFilesCleanup implements BusMessage, ShouldQueue
 {
     /**

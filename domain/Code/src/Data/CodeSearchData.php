@@ -11,7 +11,7 @@ use App\Engine\Options\Some;
 use Domain\Projects\Dto\ProjectQuestion;
 
 /**
- * What a person looks for in the names or the text of the files.
+ * What a person looks for in the names or the text of the files, or whose usages they ask.
  */
 final class CodeSearchData extends JournalData
 {
@@ -27,7 +27,12 @@ final class CodeSearchData extends JournalData
      * @param  bool  $inText  whether the text of the files is searched, not their names
      * @param  bool  $matchCase  whether capitals have to be the same
      * @param  bool  $wholeWords  whether the text stands as whole words
-     * @param  int  $found  how many matching lines were sent so far
+     * @param  int  $found  how many matching lines or places were sent so far
+     * @param  Option<string>  $usagesOf  the file of the name whose usages are asked
+     * @param  int  $line  the line of that name, counted from one
+     * @param  int  $column  its place in the line, counted as a browser counts
+     * @param  int  $choice  which of its meanings is asked
+     * @param  Option<string>  $ending  how the names of the files a search for text reads end
      */
     public function __construct(
         public readonly string $handle,
@@ -42,6 +47,11 @@ final class CodeSearchData extends JournalData
         public readonly bool $matchCase = false,
         public readonly bool $wholeWords = false,
         public readonly int $found = 0,
+        public readonly Option $usagesOf = new None(),
+        public readonly int $line = 0,
+        public readonly int $column = 0,
+        public readonly int $choice = 0,
+        public readonly Option $ending = new None(),
     ) {}
 
     /**
@@ -53,7 +63,7 @@ final class CodeSearchData extends JournalData
     }
 
     /**
-     * The search for text going on where a slice ended, with what it found so far.
+     * The search of the files going on where a slice ended, with what it found so far.
      */
     public function goingOnAt(string $cursor, int $found): self
     {
@@ -68,6 +78,17 @@ final class CodeSearchData extends JournalData
      */
     public function question(): ProjectQuestion
     {
+        foreach ($this->usagesOf as $file) {
+            return ProjectQuestion::usagesAt(
+                $this->handle,
+                $file,
+                $this->line,
+                $this->column,
+                $this->choice,
+                $this->cursor,
+            );
+        }
+
         if ($this->inText) {
             return ProjectQuestion::textIn(
                 $this->handle,
@@ -77,6 +98,7 @@ final class CodeSearchData extends JournalData
                 $this->matchCase,
                 $this->wholeWords,
                 $this->withBuilt,
+                $this->ending,
             );
         }
 

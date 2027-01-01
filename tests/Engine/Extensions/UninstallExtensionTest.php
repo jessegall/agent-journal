@@ -17,7 +17,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Domain\Documents\DocumentsDomain;
 use Illuminate\Support\Str;
+use Tests\Support\SeedsSharedLinks;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -27,6 +29,7 @@ use Tests\Support\WritesUpdaterReports;
 final class UninstallExtensionTest extends EngineTestCase
 {
     use SeedsExtensions;
+    use SeedsSharedLinks;
     use WritesUpdaterReports;
 
     private const string MIGRATION = '2030_01_01_000000_create_boxlabels_labels';
@@ -50,6 +53,20 @@ final class UninstallExtensionTest extends EngineTestCase
             "uninstall-keep {$extension->id} ".PendingExtensionChange::query()->sole()->id,
             trim(File::get(config('journal.updates.folder').'/requests/extension-request')),
         );
+    }
+
+    public function test_the_public_links_to_records_of_the_extension_end_with_it(): void
+    {
+        $this->reportFolder();
+        $this->actingOwner();
+        $this->installsList(['box-labels' => $this->keptVersion('box-labels')], domains: [
+            'box-labels' => [DocumentsDomain::class],
+        ]);
+        $seeded = $this->seededLink((string) Str::ulid());
+
+        $this->dispatch(new UninstallExtensionCommand(Extension::query()->sole()->id, false, true));
+
+        $this->assertLinkEnded($seeded['link'], 'switched_off');
     }
 
     #[WritesRecords('rows the extension wrote, which no command makes without its code')]

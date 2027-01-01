@@ -72,7 +72,7 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $stopCall = new HookCall('Stop', [], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+        $stopCall = new HookCall('Stop', ['last_assistant_message' => 'I went on.'], ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ReceiveHookCallCommand($run->id, $promptCall));
 

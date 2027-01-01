@@ -271,7 +271,7 @@ final class ChatActionsData extends RecordActionsData
             $notice,
         )
             ->withIcon(Icon::Delete)
-            ->withConfirm(__('chat.chat_actions.delete_question'))
+            ->withConfirm(__('chat.chat_actions.delete_question', ['name' => $chat->label]))
             ->withConfirmLine(__('chat.chat_actions.delete_line'))
             ->asDangerous()
             ->removing($chat->id);

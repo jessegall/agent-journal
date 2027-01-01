@@ -140,17 +140,7 @@ final class LinkChange extends ChildModel
     #[Scope]
     protected function withSubjectOf(Builder $query, NewLinkChange $new): void
     {
-        $query->whereIn('type', $new->type->rivals())
-            ->where('message_id', $new->messageId)
-            ->where('revision', $new->revision);
-
-        foreach ($new->actorId as $actorId) {
-            $query->where('actor_id', $actorId);
-        }
-
-        foreach ($new->reaction as $reaction) {
-            $query->where('reaction', $reaction);
-        }
+        $new->narrowToSubject($query);
     }
 
     /**

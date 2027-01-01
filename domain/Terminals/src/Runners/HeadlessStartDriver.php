@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Runners;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\StartStep;
@@ -20,26 +21,32 @@ use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Data\ResumeAgentData;
 use Domain\Core\Agents\Dto\AgentStartRequest;
 use Domain\Core\Agents\Dto\BesideRun;
+use Domain\Core\Agents\Dto\InLinkedFolder;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Dto\StartedAgent;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\ProjectFilters;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Dto\AtPreviousHost;
+use Domain\Terminals\Dto\FolderStart;
 use Domain\Terminals\Dto\HeadlessStart;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Exceptions\UnsupportedStart;
 use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\FolderPermissionReader;
 use Domain\Terminals\Support\LocalAgentAccountChooser;
 use Domain\Terminals\Support\LocalAgentLauncher;
 use Domain\Terminals\Support\RefusedTools;
+use Domain\Terminals\Support\WantedStarts;
 use Generator;
 use Illuminate\Support\Str;
 use Override;
 
 /**
- * Starts agents without a window beside a terminal on the user's machine: a new one beside the agent there, and one whose
- * program ended.
+ * Starts agents without a window on the user's machine: a new one beside the agent of a terminal there or in a linked
+ * folder, and one whose program ended.
  */
 final readonly class HeadlessStartDriver implements HostStartDriver
 {
@@ -53,6 +60,8 @@ final readonly class HeadlessStartDriver implements HostStartDriver
         private ChatAgentReader $chatAgents,
         private RefusedTools $refused,
         private AgentsApi $agents,
+        private WantedStarts $wanted,
+        private FolderPermissionReader $permissions,
     ) {}
 
     /**
@@ -61,7 +70,7 @@ final readonly class HeadlessStartDriver implements HostStartDriver
     #[Override]
     public function accepts(AgentPlace $place): bool
     {
-        return $place instanceof BesideRun || $place instanceof AtPreviousHost;
+        return $place instanceof BesideRun || $place instanceof AtPreviousHost || $place instanceof InLinkedFolder;
     }
 
     /**
@@ -110,6 +119,10 @@ final readonly class HeadlessStartDriver implements HostStartDriver
             return $this->prepareNew($place, $request->data);
         }
 
+        if ($place instanceof InLinkedFolder && $request->data instanceof NewAgentData) {
+            return $this->prepareInFolder($request, $place, $request->data);
+        }
+
         if ($place instanceof AtPreviousHost && $request->data instanceof ResumeAgentData) {
             return self::prepareAgain($request, $place);
         }
@@ -126,7 +139,11 @@ final readonly class HeadlessStartDriver implements HostStartDriver
         $runId = $this->runId($subject, $plan);
         $chat = TerminalChat::query()->forRun($runId)->firstOrFail();
 
-        $this->agents->recordStartStep($subject->agent->actorId, $chat->inbox_id, StartStep::StartDriver);
+        if ($chat->awaits_first_start) {
+            $this->agents->awaitMachineStart($subject->agent->actorId, $chat->inbox_id, $chat->machine_name);
+        } else {
+            $this->agents->recordStartStep($subject->agent->actorId, $chat->inbox_id, StartStep::StartDriver);
+        }
 
         yield new PublishAgentFilesCommand([$subject->agent->actorId]);
 
@@ -157,6 +174,51 @@ final readonly class HeadlessStartDriver implements HostStartDriver
             $place->isInCopy,
             $this->runs->findOrFailById($host->driver_run_id)->executionHost,
             $place->commit,
+        );
+
+        return new PreparedAgentStart($provider->relayDriver(), $accountId, new Some($details));
+    }
+
+    /**
+     * The program for a folder on a machine the user ran a chat of this project on; refused for any other machine.
+     */
+    private function prepareInFolder(
+        AgentStartRequest $request,
+        InLinkedFolder $place,
+        NewAgentData $data,
+    ): PreparedAgentStart {
+        $ownerId = $request->actor->actorId();
+
+        $known = TerminalChat::query()
+            ->forOwner($ownerId)
+            ->forProject($place->project)
+            ->where('machine_mark', $place->machine)
+            ->where('linked_folder', $place->folder)
+            ->latest('id')
+            ->option()
+            ->getOrThrow(TerminalChatRefused::notConnected());
+
+        $provider = $this->providers->of($data->provider);
+        $accountId = $data->accountId->getOrCall(fn (): string => $this->accounts->idFor($ownerId, $provider));
+
+        $project = $this->projects->findFirst(ProjectFilters::all()->withFolderLinks()->only($place->project))
+            ->filter(static fn (ProjectContract $linked): bool => $linked->isLinkedTo(
+                $place->folder,
+                $ownerId,
+                $known->machine_name,
+            ))
+            ->getOrThrow(TerminalChatRefused::notConnected());
+
+        $skipping = $this->permissions->skippingOf($ownerId)->only($known->placeKey())->collapse()->all();
+
+        $details = new FolderStart(
+            $ownerId,
+            $this->projects->findOrFailById($project->id),
+            $provider,
+            $place->machine,
+            $known->machine_name,
+            $place->folder,
+            in_array($provider->key(), $skipping, true),
         );
 
         return new PreparedAgentStart($provider->relayDriver(), $accountId, new Some($details));
@@ -199,6 +261,44 @@ final readonly class HeadlessStartDriver implements HostStartDriver
         $chat = $this->createChat($start, $subject, $opened->run);
 
         $this->launcher->launch($chat, $opened, $start->provider, $start->project, startCommit: $start->commit);
+
+        return $opened->run->id;
+    }
+
+    /**
+     * Opens a run that no program has yet, in a chat that waits for one on the machine, and gives the id of that run.
+     */
+    private function startInFolder(FolderStart $start, StartedAgent $subject): string
+    {
+        $conversation = $subject->conversation();
+
+        $opened = $this->launcher->openRun(
+            $subject->agent->actorId,
+            $conversation->inbox->id,
+            $start->project,
+            $start->provider,
+            isInCopy: false,
+        );
+
+        $chat = TerminalChat::create(
+            $this->actors->actorOf($start->ownerId),
+            $start->project,
+            $subject->agent,
+            $conversation->inbox,
+            $opened->run,
+            CreateTerminalChatData::new(
+                strtolower((string) Str::ulid()),
+                skipsPermissions: $start->skipsPermissions,
+                hasTerminalWindow: false,
+            ),
+            machineMark: new Some($start->machine),
+            machineName: $start->machineName,
+            linkedFolder: new Some($start->folder),
+        );
+
+        $chat->awaitFirstStart();
+
+        $this->wanted->note($start->machine, $chat->startableFrom());
 
         return $opened->run->id;
     }
@@ -257,6 +357,11 @@ final readonly class HeadlessStartDriver implements HostStartDriver
 
         $chat->startAgain($opened->run);
 
+        // Only a program that takes the start brings a token, and its answer can get lost.
+        if ($place->tokenHash->isDefined()) {
+            $chat->awaitFirstSign();
+        }
+
         if ($chat->runs_without_terminal && ! $chat->skips_permissions) {
             $this->refused->watch($opened->run->id, $chat->id, $provider->toolsRefusedWithoutTerminal());
         }
@@ -271,6 +376,10 @@ final readonly class HeadlessStartDriver implements HostStartDriver
      */
     private function runId(StartedAgent $subject, PreparedAgentStart $plan): string
     {
+        if ($plan->details->filter(static fn (JournalDto $details): bool => $details instanceof FolderStart)->isDefined()) {
+            return $this->startInFolder($plan->detailsFor(FolderStart::class), $subject);
+        }
+
         if ($subject->opened->isDefined()) {
             return $this->startNew($plan->detailsFor(HeadlessStart::class), $subject);
         }

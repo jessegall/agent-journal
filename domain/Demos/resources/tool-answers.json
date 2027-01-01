@@ -1,0 +1,30 @@
+{
+    "answers": {
+        "demos_create": {
+            "type": "object",
+            "properties": {
+                "demo": {
+                    "type": "string",
+                    "examples": [
+                        "01J…"
+                    ]
+                },
+                "state": {
+                    "type": "string"
+                },
+                "open": {
+                    "type": "string"
+                },
+                "manage": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "demo",
+                "state",
+                "open",
+                "manage"
+            ]
+        }
+    }
+}

@@ -4,23 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Commands;
 
-use Domain\Artifacts\Models\Artifact;
-use Domain\Artifacts\Jobs\MakeArtifactRelease;
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Models\User;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Data\ArtifactLinkReceiptData;
 use Domain\Artifacts\Dto\LinkIssue;
-use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkLifetime;
 use Domain\Artifacts\Exceptions\LinkRefused;
+use Domain\Artifacts\Jobs\MakeArtifactRelease;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
+use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Tests\Support\SeedsSharedLinks;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -28,6 +30,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(IssueArtifactLinkCommand::class)]
 final class IssueArtifactLinkTest extends EngineTestCase
 {
+    use SeedsSharedLinks;
     use SharesByLink;
 
     private string $artifactId;
@@ -46,6 +49,7 @@ final class IssueArtifactLinkTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         $this->person = $this->actor();
+
         [, $this->artifactId] = $this->publishedScreen();
 
         $this->signIn($this->person);
@@ -95,6 +99,15 @@ final class IssueArtifactLinkTest extends EngineTestCase
         $this->assertSame($second->actorId(), $link->issuer_actor_id);
     }
 
+    public function test_a_secret_a_shared_record_opens_with_is_refused(): void
+    {
+        $this->lease();
+        $this->seededLink((string) Str::ulid(), ['key_digest' => hash('sha256', 'first secret')]);
+        $release = $this->readyRelease($this->artifactId);
+
+        $this->assertThrows(fn () => $this->issue($this->approval($release)), LinkRefused::class);
+    }
+
     public function test_a_replacement_needs_another_secret_and_removes_the_copy_it_replaces(): void
     {
         $this->sharedLink($this->artifactId);
@@ -124,13 +137,16 @@ final class IssueArtifactLinkTest extends EngineTestCase
         $this->assertThrows(fn () => $this->issue($this->approval($ready)), LinkRefused::class);
 
         $this->signIn($this->person);
+
         ArtifactLinkLease::pause();
+
         $this->assertThrows(fn () => $this->issue($this->approval($ready)), LinkRefused::class);
 
         $this->lease('https://other.example', LinkDoor::Direct);
         $this->assertThrows(fn () => $this->issue($this->approval($ready)), LinkRefused::class);
 
         $this->lease();
+
         Queue::fake([MakeArtifactRelease::class]);
 
         $prepared = $this->preparedRelease($this->artifactId);
@@ -153,6 +169,7 @@ final class IssueArtifactLinkTest extends EngineTestCase
         $this->assertThrows(fn () => $this->issue($seen), LinkRefused::class);
 
         Storage::disk('artifact-releases')->put($file, (string) $kept);
+
         $this->publish($this->agentOf($this->artifactId), $this->artifactId, 1, [
             [
                 'path' => 'screens/home.html',
@@ -171,6 +188,7 @@ final class IssueArtifactLinkTest extends EngineTestCase
         $agent = $this->agentActor();
 
         $this->asActor($agent, fn () => $this->assertThrows(fn () => $this->issue($issue), LinkRefused::class));
+
         $this->assertDatabaseCount('artifact_links', 0);
     }
 

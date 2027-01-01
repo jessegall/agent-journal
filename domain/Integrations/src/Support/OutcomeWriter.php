@@ -42,7 +42,7 @@ final readonly class OutcomeWriter
             return;
         }
 
-        $this->current->actingAs($userId, fn () => $this->inboxes->send($inboxId, $line));
+        $this->current->standingInFor($userId, fn () => $this->inboxes->send($inboxId, $line));
     }
 
     /**
@@ -71,6 +71,6 @@ final readonly class OutcomeWriter
             return;
         }
 
-        $this->current->actingAs($userId, fn () => $this->replies->sendTogether($inboxId, $notices));
+        $this->current->standingInFor($userId, fn () => $this->replies->sendTogether($inboxId, $notices));
     }
 }

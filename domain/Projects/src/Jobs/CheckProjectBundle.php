@@ -19,11 +19,17 @@ use Domain\Projects\Support\BundleFiles;
 use Domain\Projects\Support\BundleGitRunner;
 use Domain\Projects\Support\PrivateBundleFiles;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\Tries;
 use Throwable;
 
 /**
  * Assembles a received bundle and checks the selected branch before any run can read it.
  */
+#[Tries(3), Backoff(5)]
+#[Queue('copies'), Connection('copies')]
 final readonly class CheckProjectBundle implements BusMessage, ShouldQueue
 {
     public string $connection;

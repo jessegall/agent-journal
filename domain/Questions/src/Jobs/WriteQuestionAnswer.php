@@ -52,6 +52,15 @@ final readonly class WriteQuestionAnswer implements Job
 
         $notice = new RecordNotice($question->actor_id, $this->record(), $this->answerOf($current));
 
+        // The card says how it was judged, so no message repeats it in the chat; the agent is told by itself.
+        if ($question->verdict->isDefined()) {
+            $writerId = $current->actor()->actorId();
+
+            $events->dispatch(new AnswerUnwritten($notice->actorId(), $notice->source(), $notice->text(), $writerId));
+
+            return;
+        }
+
         foreach ($this->inboxId as $inboxId) {
             $writerId = $current->actor()->actorId();
             $isMember = $inboxes->exists(InboxFilters::all()->only($inboxId)->withAnyOf([$writerId]));
@@ -65,9 +74,17 @@ final readonly class WriteQuestionAnswer implements Job
 
             $body = $this->messageFor($current, $isMember);
 
-            $current->actingAs($writer->get(), static function () use ($replies, $inboxId, $notice, $body): void {
+            $send = static function () use ($replies, $inboxId, $notice, $body): void {
                 $replies->send($inboxId, $notice, $body);
-            });
+            };
+
+            if ($isMember) {
+                $current->actingAs($writer->get(), $send);
+
+                continue;
+            }
+
+            $current->standingInFor($writer->get(), $send);
         }
     }
 

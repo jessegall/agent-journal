@@ -15,6 +15,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\HeldLine;
 use App\Engine\Triggers\BeforeToolMatcher;
 use App\Engine\Triggers\Contracts\BeforeTool;
+use App\Engine\Triggers\Contracts\Trigger;
 use App\Engine\Triggers\Data\TriggerConditionData;
 use App\Engine\Triggers\TriggerRegistry;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
@@ -57,14 +58,15 @@ final class AutomationRootState extends ActorState implements ToolRuleSource
         $keys = array_values(array_filter($this->automations->agentKeys(), $this->isBeforeTool(...)));
         $occurrence = 'tool:'.$call->toolUseId()->getOrCall(static fn (): string => (string) Str::ulid());
 
+        $isMetByKey = [];
+
         foreach ($this->waiting->waitingAmong($keys) as $key) {
             foreach ($this->triggers->find($key) as $trigger) {
-                $isMet = fn (TriggerConditionData $condition): bool => $trigger instanceof BeforeTool
-                    && $this->matcher->meets($trigger, $condition, $call);
-
-                yield from $this->moments->commandsFor($this->actorId, $key, "{$occurrence}:{$this->actorId}", $isMet);
+                $isMetByKey[$key] = $this->meetsCall(?, $trigger, $call);
             }
         }
+
+        yield from $this->moments->commandsFor($this->actorId, $isMetByKey, "{$occurrence}:{$this->actorId}");
     }
 
     // ----------[ Events ]----------
@@ -84,6 +86,14 @@ final class AutomationRootState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the call of a tool meets the condition of the trigger.
+     */
+    private function meetsCall(TriggerConditionData $condition, Trigger $trigger, HookCall $call): bool
+    {
+        return $trigger instanceof BeforeTool && $this->matcher->meets($trigger, $condition, $call);
+    }
 
     /**
      * Whether the trigger of the key is one before a tool.

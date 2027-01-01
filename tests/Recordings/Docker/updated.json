@@ -1,4 +1,5 @@
 [
+  {"arguments": ["compose", "run", "--rm", "--no-deps", "-T", "queue", "mkdir", "-p", "/srv/journal/driver-stdio/demo-sockets"], "output": "", "error": "", "exit": 0},
   {
     "arguments": [
       "compose",
@@ -134,7 +135,13 @@
       "--exclude-table-data=public.artifact_links",
       "--exclude-table-data=public.artifact_link_lease",
       "--exclude-table-data=public.artifact_releases",
-      "--exclude-table-data=public.artifact_release_screens"
+      "--exclude-table-data=public.artifact_release_screens",
+      "--exclude-table-data=public.shared_links",
+      "--exclude-table-data=public.shared_copies",
+      "--exclude-table-data=public.journal_guest_links",
+      "--exclude-table-data=public.journal_guest_requests",
+      "--exclude-table-data=public.journal_guest_lines",
+      "--exclude-table-data=public.journal_guest_lease"
     ],
         "output": "--\n-- PostgreSQL database dump\n--\n\nSET statement_timeout = 0;\nSET client_encoding = 'UTF8';\n\n--\n-- PostgreSQL database dump complete\n--\n",
         "error": "",

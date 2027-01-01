@@ -47,6 +47,42 @@ final readonly class FoundByAny
     }
 
     /**
+     * Keeps the rows one of the finds gives and puts those with the highest score first, where each find selects the key
+     * of a row as found_key and its score.
+     *
+     * @param  Builder<*>  $query
+     * @param  list<Query\Builder>  $finds
+     */
+    public static function rank(Builder $query, array $finds): void
+    {
+        $found = array_shift($finds);
+
+        if ($found === null) {
+            $query->whereRaw('false');
+
+            return;
+        }
+
+        foreach ($finds as $find) {
+            $found->unionAll($find);
+        }
+
+        $model = $query->getModel();
+
+        $best = $query->getQuery()->newQuery()
+            ->fromSub($found, 'found')
+            ->select('found_key')
+            ->selectRaw('max(score) as score')
+            ->groupBy('found_key');
+
+        if ($query->getQuery()->columns === null) {
+            $query->select($model->qualifyColumn('*'));
+        }
+
+        $query->joinSub($best, 'best', 'best.found_key', '=', $model->getQualifiedKeyName())->orderByDesc('best.score');
+    }
+
+    /**
      * Keeps the rows whose column holds a value the find gives, which the database reads by the column's index.
      *
      * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query

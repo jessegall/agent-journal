@@ -57,6 +57,22 @@ final class StillImageTest extends EngineTestCase
         $this->assertStringContainsString('Orders', File::get("{$this->root}/out/1.html"));
     }
 
+    public function test_a_screen_started_after_the_time_for_all_of_them_is_not_drawn(): void
+    {
+        $script = Str::replace(
+            ["'/in/", '"/out/', "'/out/"],
+            ["'{$this->root}/in/", "\"{$this->root}/out/", "'{$this->root}/out/"],
+            File::get("{$this->root}/still/write.php"),
+        );
+
+        File::put("{$this->root}/still/write.php", $script);
+
+        Process::env(['DEADLINE' => '1'])->run([PHP_BINARY, "{$this->root}/still/write.php", '1'])->throw();
+
+        $this->assertSame('{"reason":"took_too_long"}', File::get("{$this->root}/out/1.json"));
+        $this->assertFileDoesNotExist("{$this->root}/out/1.html");
+    }
+
     public function test_a_writer_names_no_class_and_calls_no_function_its_image_does_not_have(): void
     {
         $shared = $this->shared();

@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Acme\TestLibrary\Loans\Mcp\Tools;
 
 use Acme\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
-use Acme\TestLibrary\Loans\Data\CreateLoanData;
-use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
@@ -39,16 +36,5 @@ final class AddLoanTool extends CommandTool
     protected function outputOf(mixed $result): mixed
     {
         return __('core.mcp.command_tool.done');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function commandFor(Request $request): Command
-    {
-        $shelf = $request->string('shelf')->toString();
-
-        return new CreateLoanCommand(CreateLoanData::new($shelf, $request->string('title')->toString()));
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Support\MachineRoute;
 use App\Http\Support\SensitiveRoute;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\CheckMachineTunnelController;
+use Domain\JournalLinks\Http\Controllers\CreateGuestLinkController;
 use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
 use Domain\JournalLinks\Http\Controllers\GiveLinkFileController;
@@ -30,6 +31,10 @@ Route::post('/journal-invites', CreateJournalInviteController::class)
     ->middleware('throttle:20,1,journal-invites')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('journal-invites.store');
+Route::post('/chats/{inbox}/guest-links', CreateGuestLinkController::class)
+    ->middleware('throttle:30,1,guest-links')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('guest-links.store');
 Route::post('/journal-links', JoinJournalController::class)
     ->middleware('throttle:20,1,journal-links')
     ->defaults(SensitiveRoute::DEFAULT, true)

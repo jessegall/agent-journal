@@ -77,12 +77,37 @@ final class ChatAccountReaderTest extends EngineTestCase
         $accounts = IntegrationAccount::query()->whereKey([$this->account->id, ...$others])->get();
         $accesses = [];
 
+        // The ten are read in a request of their own, which keeps nothing of the first.
+        $this->app->forgetScopedInstances();
+
+        $reader = $this->domain(ChatAccountReader::class);
+
         $ten = $this->questionsOf(function () use ($reader, $chatId, $accounts, &$accesses): void {
             $accesses = $reader->accessesIn($chatId, $accounts);
         });
 
         $this->assertCount(10, $accesses);
         $this->assertCount(count($one), $ten);
+    }
+
+    public function test_the_accounts_of_several_owners_count_by_what_each_may_do_in_the_chat(): void
+    {
+        $bob = $this->newActor();
+        $carol = $this->newActor();
+        $bobs = IntegrationAccount::query()->findOrFail($this->connectedAccount($bob)->id);
+        $carols = IntegrationAccount::query()->findOrFail($this->connectedAccount($carol)->id);
+        $chatId = $this->chatOf($this->ada, $bob);
+
+        $this->set($chatId, ChatAccountAccess::Chosen);
+        $this->seedAsCommand(fn () => ChatAccount::create($carols, $chatId, ChatAccountAccess::All));
+
+        $accounts = new Collection([$this->account, $bobs, $carols]);
+        $accesses = $this->domain(ChatAccountReader::class)->accessesIn($chatId, $accounts);
+
+        // Ada takes part and chose it, Bob chose nothing and is not alone there, Carol chose it but takes no part.
+        $this->assertSame(ChatAccountAccess::Chosen, $accesses[$this->account->id]);
+        $this->assertSame(ChatAccountAccess::Off, $accesses[$bobs->id]);
+        $this->assertSame(ChatAccountAccess::Off, $accesses[$carols->id]);
     }
 
     public function test_what_a_user_set_counts_whoever_is_in_the_chat(): void

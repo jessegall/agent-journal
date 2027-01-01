@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
@@ -38,10 +39,12 @@ use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
@@ -225,13 +228,38 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->assertSame([$run->subject, 'another chat'], $run->refresh()->subjects());
 
-        $this->dispatch(
-            new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('message:7', 'Message 7 waits.')),
-        );
+        $wake = JournalPrompt::of(__('agents.prompts.message_waiting'));
+        $user = $this->actor();
+        $stranger = $this->actor();
+        $chat = $this->openInbox('Talk', [$user, $agent]);
+        $elsewhere = $this->openInbox('Elsewhere', [$stranger, $agent]);
+        $run = $this->workInRun($agent, $chat->id);
 
-        $this->promptOf($agent->actorId(), JournalPrompt::of(__('agents.prompts.message_waiting')));
+        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->holdMessage($agent, $user, $chat->id, isFromPage: false);
+        $this->promptOf($agent->actorId(), $wake);
+        $this->holdMessage($agent, $stranger, $elsewhere->id, isFromPage: true);
+        $this->promptOf($agent->actorId(), $wake);
 
-        $this->assertSame([$run->subject], $run->refresh()->subjects());
+        $this->assertContains('another chat', $run->refresh()->subjects());
+
+        $this->holdMessage($agent, $user, $chat->id, isFromPage: true);
+        $this->promptOf($agent->actorId(), $wake);
+
+        $this->assertNotContains('another chat', $run->refresh()->subjects());
+    }
+
+    /**
+     * Holds the notice of a new message the writer sends in the chat, typed on its page or not.
+     */
+    private function holdMessage(Actor $agent, Actor $writer, string $inboxId, bool $isFromPage): void
+    {
+        $command = new CreateMessageCommand($inboxId, CreateMessageData::new('Go.'), isFromPage: $isFromPage);
+        $messageId = $this->asActor($writer, fn (): string => $this->dispatch($command)->id);
+        $source = "message:{$messageId}";
+        $data = HoldAgentNoticeData::new($source, 'A message waits.', $inboxId, 1, $writer->actorId());
+
+        $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), $data));
     }
 
     public function test_a_wake_the_driver_never_took_is_sent_again_after_a_minute(): void
@@ -459,6 +487,23 @@ final class HeldNoticesStateTest extends EngineTestCase
         $woken = $this->promptOf($agent->actorId(), $this->wakeOf($agent->actorId())->context->get());
 
         $this->assertStringContainsString('Words from elsewhere.', $woken);
+    }
+
+    public function test_a_prompt_typed_in_a_chat_with_an_outsider_brings_no_other_notices(): void
+    {
+        $agent = $this->agentActor();
+        $writer = $this->actor();
+        $inbox = $this->sharedInbox($this->outsider(), $writer, $agent);
+
+        $typed = new CreateMessageCommand($inbox->id, CreateMessageData::new('When is lunch?'), isFromPage: true);
+        $messageId = $this->current()->actingAs($writer->actorId(), fn (): string => $this->dispatch($typed)->id);
+
+        $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('task:1', 'Own work.')));
+
+        $prompt = "[inbox={$inbox->id}, message={$messageId}, from=Ada]\nWhen is lunch?";
+
+        $this->assertStringNotContainsString('Own work.', $this->promptOf($agent->actorId(), $prompt));
+        $this->assertStringContainsString('Own work.', $this->promptOf($agent->actorId(), 'Go on.'));
     }
 
     /**

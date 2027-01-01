@@ -29,7 +29,7 @@ final readonly class ChooseStartMenuController
      */
     public function __invoke(ChooseStartMenuRequest $request): MenuResponseData|StartChatActionData|Response
     {
-        $options = $this->reader->optionsFor($request->project(), $request->selection());
+        $options = $this->reader->optionsFor($request->ownerId(), $request->selection());
 
         if ($options->revision() !== $request->revision()) {
             return $this->refusal($request, $options, StartNotice::Changed, Response::HTTP_CONFLICT);
@@ -76,7 +76,7 @@ final readonly class ChooseStartMenuController
         $option = $request->button();
 
         foreach ($request->item()->filter($options->offers(?, $option)) as $item) {
-            $chosen = $this->reader->optionsFor($project, $options->given->choosing($item, $option));
+            $chosen = $this->reader->optionsFor($request->ownerId(), $options->given->choosing($item, $option));
 
             return $this->reader->startMenuOf($project, $chosen)->toMenuResponse();
         }

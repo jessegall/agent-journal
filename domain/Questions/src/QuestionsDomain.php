@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Questions;
 
 use Domain\Questions\Triggers\QuestionAsked;
+use Domain\Questions\Support\ShownUploadSource;
+use Domain\Questions\Support\ShownArtifactSource;
+use Domain\Artifacts\ArtifactsDomain;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -86,6 +89,8 @@ use Override;
         QuestionTaskWaitSource::class,
         ChildQuestionsSetting::class,
         OwnQuestionAnswered::class,
+        ShownUploadSource::class,
+        ShownArtifactSource::class,
     ],
 )]
 final readonly class QuestionsDomain implements Domain
@@ -108,6 +113,7 @@ final readonly class QuestionsDomain implements Domain
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
             optional: [
+                ArtifactsDomain::class,
                 AutomationDomain::class,
                 ChatDomain::class,
                 CommentsDomain::class,
@@ -132,7 +138,7 @@ final readonly class QuestionsDomain implements Domain
     #[Override]
     public function routes(): array
     {
-        return [];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]

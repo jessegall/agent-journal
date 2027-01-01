@@ -7,15 +7,16 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\OutsiderLabels;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordMissing;
+use App\Engine\States\OutsideWordsReader;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\IndexTool;
 use Domain\Core\Inboxes\Http\Filters\MessageListFilter;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Support\OutsiderLabels;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -38,7 +39,11 @@ final class IndexMessagesTool extends IndexTool
 {
     private const int BODY_LENGTH = 200;
 
-    public function __construct(private readonly CurrentActor $current, private readonly OutsiderLabels $outsiders) {}
+    public function __construct(
+        private readonly CurrentActor $current,
+        private readonly OutsiderLabels $outsiders,
+        private readonly OutsideWordsReader $outside,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -118,7 +123,7 @@ final class IndexMessagesTool extends IndexTool
      * What says of each message that someone of another journal wrote it; nothing for one of this journal.
      *
      * @param  Collection<int, Message>  $records
-     * @return array<string, array{outside?: string}>
+     * @return array<string, array{outside?: string, body?: string}>
      */
     #[Override]
     protected function pageFactsOf(Collection $records): array
@@ -131,7 +136,30 @@ final class IndexMessagesTool extends IndexTool
             $data[$record->id] = array_filter(['outside' => $labels[$record->actor_id] ?? null], is_string(...));
         }
 
-        return $data;
+        return array_replace_recursive($data, $this->closedBodiesOf($records));
+    }
+
+    /**
+     * What stands in place of the words from outside that are closed to the agent, by the id of the message, asked once
+     * for each inbox.
+     *
+     * @param  Collection<int, Message>  $records
+     * @return array<string, array{body: string}>
+     */
+    private function closedBodiesOf(Collection $records): array
+    {
+        $bodies = [];
+
+        foreach ($records->toBase()->groupBy('inbox_id') as $inboxId => $ofInbox) {
+            $writerIds = $ofInbox->pluck('actor_id')->unique()->values()->all();
+            $closed = $this->outside->closedWritersOf($writerIds, (string) $inboxId);
+
+            foreach ($ofInbox->whereIn('actor_id', array_keys($closed)) as $record) {
+                $bodies[$record->id] = ['body' => __('core.mcp.closed_words')];
+            }
+        }
+
+        return $bodies;
     }
 
     /**

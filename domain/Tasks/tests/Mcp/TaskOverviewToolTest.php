@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class TaskOverviewToolTest extends EngineTestCase
 {
     use SeedsInbox;
+    use SeedsOutsiders;
 
     /**
      * A message longer than the pages show of one.
@@ -60,6 +62,20 @@ final class TaskOverviewToolTest extends EngineTestCase
                 ->assertHasNoErrors()
                 ->assertDontSee('The end.'),
         );
+    }
+
+    public function test_a_message_from_outside_this_journal_says_so(): void
+    {
+        $user = $this->actor();
+        $outsider = $this->outsider($user->name());
+        $inbox = $this->sharedInbox($outsider, $user);
+        $inboxes = $this->domain(InboxesApi::class);
+        $message = $this->asActor($outsider, static fn () => $inboxes->send($inbox->id, 'Publish it'));
+        $task = $this->task([$message->id]);
+
+        JournalServer::tool(TaskOverviewTool::class, ['task' => $task->id])
+            ->assertHasNoErrors()
+            ->assertSee(['Publish it', '"outside":']);
     }
 
     public function test_starting_a_task_gives_its_overview_and_another_change_does_not(): void

@@ -8,6 +8,7 @@ use App\Authorization\CommandRecords;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserPermissions;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\ConcernsActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -42,6 +43,11 @@ final readonly class AgentCommandGuard implements PageCommandGuard
         StopDriverRunCommand::class,
         StopProcessCommand::class,
     ];
+
+    /**
+     * The records that belong to one actor, whose commands are about that actor.
+     */
+    private const array ACTOR_RECORDS = [Process::class, ScratchVolume::class];
 
     public function __construct(
         private AgentPolicy $policy,
@@ -95,16 +101,18 @@ final readonly class AgentCommandGuard implements PageCommandGuard
      */
     private static function actorIdIn(Command $command): Option
     {
-        return match (true) {
-            $command instanceof MarkActorOfflineCommand => new Some($command->actorId),
-            $command instanceof StartFreshSessionCommand => new Some($command->agentId),
-            $command instanceof StopProcessCommand => new Some(
-                Process::query()->findOrFail($command->processId)->actor_id,
-            ),
-            $command instanceof DeleteScratchVolumeCommand => new Some(
-                ScratchVolume::query()->findOrFail($command->scratchVolumeId)->actor_id,
-            ),
-            default => None::create(),
-        };
+        if ($command instanceof ConcernsActor) {
+            return new Some($command->concernedActorId());
+        }
+
+        $ids = CommandRecords::idsIn($command);
+
+        foreach (self::ACTOR_RECORDS as $record) {
+            foreach ($ids[$record] ?? [] as $recordId) {
+                return new Some($record::query()->findOrFail($recordId)->actor_id);
+            }
+        }
+
+        return new None();
     }
 }

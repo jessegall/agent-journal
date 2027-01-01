@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared chat</title>
+<style>
+:root { color-scheme: light dark; --bg: #fff; --ink: #1f1d1b; --quiet: #6b665f; --line: #e2dfda; --bubble: #f4f3f0; --solid: #252320; --on-solid: #fff; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1b1a19; --ink: #ecebe8; --quiet: #a19c94; --line: #37342f; --bubble: #282623; --solid: #ecebe8; --on-solid: #1b1a19; } }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+[hidden] { display: none !important; }
+button { min-height: 36px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: inherit; font: inherit; }
+button.solid { border-color: var(--solid); background: var(--solid); color: var(--on-solid); }
+:focus-visible { outline: 2px solid #5d7fae; outline-offset: 2px; }
+h1 { margin: 0; font-size: 22px; }
+p { margin: 6px 0 0; }
+.quiet { color: var(--quiet); font-size: 13px; }
+#card { max-width: 368px; margin: 28vh auto 0; padding: 0 20px; }
+#card button { margin-top: 20px; }
+#chat { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+header { display: flex; align-items: center; gap: 12px; padding: 7px 14px; border-bottom: 1px solid var(--line); }
+header strong { flex: 1; font-size: 14px; }
+header button { min-height: 28px; font-size: 13px; }
+main { flex: 1; overflow-y: auto; padding: 16px; }
+.column { max-width: 680px; margin: 0 auto; }
+.who { display: flex; align-items: center; gap: 6px; margin: 22px 0 4px; font-size: 13px; unicode-bidi: isolate; }
+.face { width: 18px; height: 18px; border-radius: 50%; background: var(--bubble); font-size: 9px; line-height: 18px; text-align: center; }
+.words { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.person .words { display: inline-block; max-width: 85%; padding: 8px 12px; border-radius: 12px; background: var(--bubble); }
+.rule { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; color: var(--quiet); font-size: 12px; }
+.rule::before, .rule::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+#empty { margin-top: 30vh; color: var(--quiet); text-align: center; }
+footer { padding: 6px 16px 18px; }
+</style>
+<section id="card">
+<h1 id="heading">Shared chat</h1>
+<p id="detail" class="quiet" role="status"></p>
+<p id="outside" class="quiet" hidden>Open in your browser</p>
+<button type="button" id="join" class="solid" hidden>Join chat</button>
+<button type="button" id="again" class="solid" hidden>Try again</button>
+<p id="note" class="quiet" hidden>Anyone using this browser can return until access ends.</p>
+</section>
+<section id="chat" hidden>
+<header><strong>Shared chat</strong><span id="until" class="quiet"></span><button type="button" id="leave">Leave chat</button></header>
+<main id="scroll"><div class="column"><div id="lines"></div><p id="empty" hidden>No messages yet</p></div></main>
+<footer><div class="column"><p id="state" class="quiet" role="status"></p><div class="rule">Read only</div></div></footer>
+</section>
+<script>
+const PAGE = 30;
+const byId = (id) => document.getElementById(id);
+const DURATIONS = { 60: "1 hour", 1440: "1 day", 10080: "7 days", 43200: "30 days" };
+
+let handle = "";
+let invite = "";
+let minutes = 0;
+let visit = null;
+let lines = new Map();
+let hasOlder = false;
+let isLoadingOlder = false;
+let stream = null;
+let retryTimer;
+let endTimer;
+let wait = 1000;
+
+/** Takes the secret out of the address before anything else: it is kept in memory alone. */
+function arrive() {
+    const [given = "", role, duration, secret = ""] = location.hash.slice(1).split(".");
+    history.replaceState(null, "", "/guest#" + given);
+    stop();
+    handle = /^[A-Za-z0-9_-]{43}$/.test(given) ? given : "";
+    invite = /^[A-Za-z0-9_-]{43}$/.test(secret) && role === "read" && DURATIONS[duration] ? secret : "";
+    minutes = invite ? Number(duration) : 0;
+    if (!handle) return say("Link unavailable", "Ask for a new link.");
+    watch();
+}
+
+function stop() {
+    stream?.abort();
+    stream = null;
+    clearTimeout(retryTimer);
+    clearTimeout(endTimer);
+}
+
+/** Removes every word of the chat and shows one card in its place. */
+function say(heading, detail = "", button = "") {
+    stop();
+    visit = null;
+    lines = new Map();
+    byId("lines").replaceChildren();
+    byId("chat").hidden = true;
+    byId("card").hidden = false;
+    byId("heading").textContent = heading;
+    byId("detail").textContent = detail;
+    byId("join").hidden = button !== "join";
+    byId("again").hidden = button !== "again";
+    byId("note").hidden = button !== "join";
+    byId("outside").hidden = button !== "join";
+}
+
+function post(path, body, signal) {
+    return fetch("/guest/" + path, {
+        method: "POST",
+        mode: "same-origin",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Journal-Guest": "1" },
+        body: JSON.stringify({ handle, ...body }),
+        signal,
+    });
+}
+
+/** The cookie of this link is tried first, so a claim is never made twice. */
+async function watch() {
+    const request = new AbortController();
+    stream?.abort();
+    stream = request;
+    try {
+        const answer = await post("watch", {}, request.signal);
+        if (answer.status === 410) return say("Access ended", "Ask for a new link.");
+        if (answer.status === 404) return offer();
+        if (!answer.ok) return reconnect();
+        await read(answer.body.getReader());
+        if (!request.signal.aborted) reconnect();
+    } catch {
+        if (!request.signal.aborted) reconnect();
+    }
+}
+
+async function read(reader) {
+    const decoder = new TextDecoder();
+    let text = "";
+    for (;;) {
+        const { value, done } = await reader.read();
+        if (done) return;
+        text += decoder.decode(value, { stream: true });
+        const frames = text.split("\n");
+        text = frames.pop();
+        for (const frame of frames) if (frame) take(JSON.parse(frame));
+    }
+}
+
+function take(frame) {
+    if (frame.state === "ended") return say("Access ended", "Ask for a new link.");
+    if (frame.state === "replaced") return say("Opened in another tab");
+    if (frame.state !== "open") return reconnect();
+    wait = 1000;
+    if (!visit) lines = new Map();
+    visit = frame;
+    const first = frame.lines[0];
+    for (const at of lines.keys()) if (!first || frame.lines.length < PAGE || at >= first.at) lines.delete(at);
+    for (const line of frame.lines) lines.set(line.at, line);
+    if (frame.lines.length < PAGE) hasOlder = false;
+    else if (lines.size === PAGE) hasOlder = true;
+    invite = "";
+    show();
+}
+
+function moment(time) {
+    const date = new Date(time);
+    const day = date.toDateString() === new Date().toDateString() ? {} : { day: "numeric", month: "short" };
+    return date.toLocaleString("en-GB", { ...day, hour: "2-digit", minute: "2-digit" });
+}
+
+function element(tag, type, text) {
+    const made = document.createElement(tag);
+    made.className = type;
+    if (text) made.textContent = text;
+    return made;
+}
+
+function row(line) {
+    const isAgent = line.name === visit.agent;
+    const box = element("div", isAgent ? "agent" : "person");
+    const who = element("div", "who");
+    const initials = line.name.split(/\s+/).map((word) => word.charAt(0)).join("").slice(0, 2).toUpperCase();
+    who.append(element("span", "face", initials), element("bdi", "", line.name));
+    if (isAgent) who.append(element("span", "quiet", "· Agent"));
+    box.append(who, element("div", "words", line.text));
+    return box;
+}
+
+function show() {
+    const scroll = byId("scroll");
+    const isAtEnd = byId("chat").hidden || scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 40;
+    const sorted = [...lines.values()].sort((a, b) => a.at - b.at);
+    const rows = sorted.map(row);
+    const joined = sorted.findIndex((line) => line.time >= visit.joined);
+    if (!hasOlder) rows.splice(joined < 0 ? rows.length : joined, 0, element("div", "rule", "Joined " + moment(visit.joined)));
+    byId("lines").replaceChildren(...rows);
+    byId("empty").hidden = sorted.length > 0;
+    byId("until").textContent = "Until " + moment(visit.ends);
+    byId("state").textContent = visit.working && visit.agent ? visit.agent + " is working…" : "";
+    byId("card").hidden = true;
+    byId("chat").hidden = false;
+    if (isAtEnd) scroll.scrollTop = scroll.scrollHeight;
+    clearTimeout(endTimer);
+    const left = new Date(visit.ends).getTime() - Date.now();
+    endTimer = setTimeout(() => say("Access ended", "Ask for a new link."), Math.min(Math.max(left, 0), 2147483647));
+}
+
+/** Messages stay on the page while the connection is made again. */
+function reconnect() {
+    clearTimeout(retryTimer);
+    if (visit) byId("state").textContent = "Reconnecting…";
+    else say("Shared chat", "Reconnecting…");
+    retryTimer = setTimeout(watch, wait);
+    wait = Math.min(wait * 2, 30000);
+}
+
+/** Nothing stands for this browser: the invitation in memory is offered, when there is one. */
+function offer() {
+    if (!invite) return say("Link unavailable", "Ask for a new link.");
+    say("Shared chat", "Read only · " + DURATIONS[minutes], "join");
+}
+
+async function join() {
+    byId("join").disabled = true;
+    try {
+        const prepared = await post("prepare", { invite });
+        if (prepared.status === 404) return say("Link unavailable", "Ask for a new link.");
+        if (!prepared.ok) return say("Shared chat", "Couldn’t join. Try again.", "again");
+        const joined = await post("join", { invite, role: "read", minutes });
+        if (joined.status === 404) {
+            if (!navigator.cookieEnabled) return say("Open this link in another browser");
+            return say("Link unavailable", "Ask for a new link.");
+        }
+        if (!joined.ok) return say("Shared chat", "Couldn’t join. Try again.", "again");
+        watch();
+    } catch {
+        say("Shared chat", "Couldn’t join. Try again.", "again");
+    } finally {
+        byId("join").disabled = false;
+    }
+}
+
+async function older() {
+    if (!hasOlder || isLoadingOlder || !visit) return;
+    isLoadingOlder = true;
+    try {
+        const answer = await post("older", { before: Math.min(...lines.keys()) });
+        if (!answer.ok || !visit) return;
+        const found = (await answer.json()).lines;
+        const scroll = byId("scroll");
+        const below = scroll.scrollHeight - scroll.scrollTop;
+        for (const line of found) lines.set(line.at, line);
+        hasOlder = found.length === PAGE;
+        show();
+        scroll.scrollTop = scroll.scrollHeight - below;
+    } finally {
+        isLoadingOlder = false;
+    }
+}
+
+async function leave() {
+    try {
+        const answer = await post("leave", {});
+        if (answer.ok) return say("Access ended");
+    } catch {}
+    byId("state").textContent = "Couldn’t confirm. Ask the host to end access.";
+}
+
+byId("join").addEventListener("click", join);
+byId("again").addEventListener("click", () => watch());
+byId("leave").addEventListener("click", leave);
+byId("scroll").addEventListener("scroll", () => {
+    if (byId("scroll").scrollTop < 80) older();
+});
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && visit) watch();
+});
+addEventListener("hashchange", arrive);
+arrive();
+</script>

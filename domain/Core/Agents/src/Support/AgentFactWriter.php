@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Enums\AgentLocation;
 use Domain\Core\Agents\Enums\DriverHost;
@@ -21,13 +24,17 @@ final class AgentFactWriter
 
     /**
      * All of it in one line.
+     *
+     * @param  AgentContract  $agent
+     * @param  Option<class-string<Driver>>  $lastRunDriver
+     * @return string
      */
-    public static function lineOf(AgentContract $agent): string
+    public static function lineOf(AgentContract $agent, Option $lastRunDriver = new None()): string
     {
         return implode(self::SEPARATOR, [
             self::programOf($agent),
             AgentLocation::of($agent)->label(),
-            ...DriverHost::of($agent)->map(static fn (DriverHost $host): string => $host->label()),
+            ...DriverHost::of($agent, $lastRunDriver)->map(static fn (DriverHost $host): string => $host->label()),
             $agent->modelLabel(),
             $agent->effort->label(),
         ]);

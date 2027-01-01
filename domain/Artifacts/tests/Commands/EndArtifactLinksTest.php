@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Commands;
 
 use App\Engine\Options\Some;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Models\User;
 use Domain\Artifacts\Commands\EndArtifactLinks\EndArtifactLinksCommand;
-use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
@@ -36,6 +36,7 @@ final class EndArtifactLinksTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         $this->person = $this->actor();
+
         [, $this->artifactId] = $this->publishedScreen();
 
         $this->signIn($this->person);
@@ -56,6 +57,7 @@ final class EndArtifactLinksTest extends EngineTestCase
     public function test_it_ends_those_a_person_issued_and_their_open_reviews(): void
     {
         $this->sharedLink($this->artifactId);
+
         $this->readyRelease($this->artifactId);
 
         $this->dispatch(new EndArtifactLinksCommand(

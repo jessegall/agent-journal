@@ -20,7 +20,6 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
-use App\Http\Enums\PageActionMethod;
 use App\Http\Support\PageVisibilityReader;
 use App\Http\Support\RouteClass;
 use Illuminate\Container\Attributes\Scoped;
@@ -63,19 +62,11 @@ final readonly class PageActionAccess
      */
     public function allows(PageActionData $action, Actor $viewer): bool
     {
-        foreach ($action->dialog as $dialog) {
-            return $this->allowsDialog($dialog, $viewer);
-        }
-
-        foreach ($action->href->filter(static fn (): bool => $action->method->isNot(PageActionMethod::Get)) as $href) {
-            return $this->allowsAddress($href, $viewer);
-        }
-
-        foreach ($action->href as $href) {
-            return $this->visibility->seesAddress($viewer, $href);
-        }
-
-        return true;
+        return $action->isAllowedBy(
+            $this->allowsDialog(?, $viewer),
+            $this->allowsAddress(?, $viewer),
+            $this->visibility->seesAddress($viewer, ?),
+        );
     }
 
     /**

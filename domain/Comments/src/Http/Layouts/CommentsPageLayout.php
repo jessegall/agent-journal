@@ -40,7 +40,7 @@ abstract class CommentsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::of(Icon::Speech, __('comments.empty_notice.title'), __('comments.empty_notice.text'));
+        return PageNoticeData::titled(Icon::Speech, __('comments.empty_notice.title'));
     }
 
     #[Override]

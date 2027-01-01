@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Http\Cards;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
@@ -36,7 +37,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PageRequest(ChatAutomationsRequest::class)]
 #[PanelComponent('components/panel/ChatAutomationsPanel')]
-#[EmptyNotice('automation.chat.empty_notice.title', 'automation.chat.empty_notice.text')]
+#[EmptyNotice('automation.chat.empty_notice.title', new Some('automation.chat.empty_notice.text'))]
 #[ChildCard('automations', 'chats.automations', 'automation.chat.label', Icon::Effort, 20)]
 final class AutomationsCard extends ChatCard
 {

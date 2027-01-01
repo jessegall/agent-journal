@@ -46,7 +46,16 @@ final readonly class SettingsMenuReader
         $project = $this->projectOf($run);
         $selection = $this->chatAgents->chosenOf($agent)->with(['canType' => $canType]);
 
-        return $this->menuOf($project, $agent, $selection, $switchKey, $run->isInTurn);
+        $ownerId = $this->ownerOfRun($run);
+
+        return $this->menuOf(
+            $project,
+            $ownerId,
+            $agent,
+            $selection,
+            $switchKey,
+            $run->isInTurn,
+        );
     }
 
     /**
@@ -54,12 +63,13 @@ final readonly class SettingsMenuReader
      */
     private function menuOf(
         ProjectContract $project,
+        string $ownerId,
         AgentContract $agent,
         StartSelection $selection,
         string $switchKey,
         bool $isWorking,
     ): SettingsMenu {
-        $options = $this->start->optionsFor($project, $selection);
+        $options = $this->start->optionsFor($ownerId, $selection);
         $items = $this->settingsItemsOf($options);
         $line = "{$project->name} · {$agent->name}";
 
@@ -79,6 +89,14 @@ final readonly class SettingsMenuReader
     public function projectOf(DriverRunContract $run): ProjectContract
     {
         return $this->projects->findOrFailById(self::chatOfRun($run)->project_id);
+    }
+
+    /**
+     * The id of the user the run's conversation belongs to.
+     */
+    public function ownerOfRun(DriverRunContract $run): string
+    {
+        return self::chatOfRun($run)->owner_id;
     }
 
     /**
@@ -108,11 +126,10 @@ final readonly class SettingsMenuReader
      */
     private function deliveryMethodOfChat(TerminalChat $chat): string
     {
-        $project = $this->projects->findOrFailById($chat->project_id);
         $agentSelection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat->asResource()));
         $selection = $agentSelection->with(['canType' => $chat->can_type]);
 
-        return $this->start->optionsFor($project, $selection)->deliveryMethod()->value;
+        return $this->start->optionsFor($chat->owner_id, $selection)->deliveryMethod()->value;
     }
 
     /**

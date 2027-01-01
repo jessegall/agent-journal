@@ -11,6 +11,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\RequestContainerListener;
 use App\Engine\Drivers;
+use App\Engine\Health\Events\AgentActivityRecorded;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Reflection\Reflector;
@@ -18,6 +19,7 @@ use App\Http\Actions\PageCommandRunner;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Console\UpdateLogReporter;
 use App\Http\Examples\Contracts\PageExample;
+use App\Http\Live\AgentActivityBroadcaster;
 use App\Http\Live\HealthSummaryBroadcaster;
 use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\ProcessBroadcaster;
@@ -119,6 +121,7 @@ final class HttpServiceProvider extends ServiceProvider
         $events->listen(BusMessage::class, RequestContainerListener::for(RecordChangeBroadcaster::class));
         $events->listen(MessagesSent::class, $broadcast);
         $events->listen([HealthEvent::class, HealthMeasured::class], $showHealth);
+        $events->listen(AgentActivityRecorded::class, RequestContainerListener::for(AgentActivityBroadcaster::class));
 
         $this->callAfterResolving(Schedule::class, self::scheduleBroadcasts(...));
 

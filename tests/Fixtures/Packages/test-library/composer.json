@@ -6,6 +6,14 @@
     "require": {
         "php": "^8.6"
     },
+    "extra": {
+        "journal": {
+            "retained-models": {
+                "Loan": "A loan is what a user wrote.",
+                "Shelf": "A shelf is what a user wrote."
+            }
+        }
+    },
     "autoload": {
         "psr-4": {
             "Acme\\TestLibrary\\": "src/",

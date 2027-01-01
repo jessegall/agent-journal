@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Events\AccountRenewed;
+use App\Engine\Drivers\Accounts\Events\AccountSignInRefused;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
@@ -40,6 +41,7 @@ use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
 use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
+use Domain\Core\Agents\Commands\CompleteBrief\CompleteBriefCommand;
 use Domain\Core\Agents\Commands\ConfirmAccount\ConfirmAccountCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -48,14 +50,18 @@ use Domain\Core\Agents\Commands\EndRecordShareWithAgent\EndRecordShareWithAgentC
 use Domain\Core\Agents\Commands\FailLateStart\FailLateStartCommand;
 use Domain\Core\Agents\Commands\ForceAgentCleanUp\ForceAgentCleanUpCommand;
 use Domain\Core\Agents\Commands\GoOnAfterStop\GoOnAfterStopCommand;
+use Domain\Core\Agents\Commands\GrantGoal\GrantGoalCommand;
+use Domain\Core\Agents\Commands\HandOutGoals\HandOutGoalsCommand;
 use Domain\Core\Agents\Commands\HandOverRecordToAgent\HandOverRecordToAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\InterruptQuietAgent\InterruptQuietAgentCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\MoveBusyTurn\MoveBusyTurnCommand;
+use Domain\Core\Agents\Commands\NoteBriefPause\NoteBriefPauseCommand;
 use Domain\Core\Agents\Commands\NoteCameBack\NoteCameBackCommand;
 use Domain\Core\Agents\Commands\NoteDropOut\NoteDropOutCommand;
+use Domain\Core\Agents\Commands\NoteFreeGoal\NoteFreeGoalCommand;
 use Domain\Core\Agents\Commands\NoteStoppedWith\NoteStoppedWithCommand;
 use Domain\Core\Agents\Commands\NoteUntakenNews\NoteUntakenNewsCommand;
 use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
@@ -92,6 +98,7 @@ use Domain\Core\Agents\Commands\TryRestartAgain\TryRestartAgainCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
+use Domain\Core\Agents\Events\GoalDecided;
 use Domain\Core\Agents\Http\AgentCommandGuard;
 use Domain\Core\Agents\Http\AgentRequestActor;
 use Domain\Core\Agents\Http\Extensions\StopAgentSpotlight;
@@ -150,9 +157,12 @@ use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\RenewQuestionedCards;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
+use Domain\Core\Agents\Listeners\SettleGoalsAtTurnEnd;
 use Domain\Core\Agents\Listeners\ShowHeldBackStarts;
 use Domain\Core\Agents\Listeners\StopStartedAgentsWithTurn;
+use Domain\Core\Agents\Listeners\SwitchAgentsOffRefusedAccount;
 use Domain\Core\Agents\Listeners\WatchForFirstAnswer;
+use Domain\Core\Agents\Listeners\WatchGrantedGoal;
 use Domain\Core\Agents\Listeners\WithdrawRepeatedText;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Mcp\Tools\CleanUpAgentTool;
@@ -166,6 +176,7 @@ use Domain\Core\Agents\Mcp\Tools\StopAgentProcessesTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Messages\OutsiderTurnLimit;
+use Domain\Core\Agents\Messages\TakenInTurn;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Overview\AssignedWorkSection;
@@ -180,6 +191,7 @@ use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\States\GivenWorkState;
+use Domain\Core\Agents\States\GoalDirectionState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\JournalErrorsState;
 use Domain\Core\Agents\States\LoadedToolsState;
@@ -197,6 +209,7 @@ use Domain\Core\Agents\States\SilentAgentsState;
 use Domain\Core\Agents\States\StoppedWorkState;
 use Domain\Core\Agents\States\StopTurnState;
 use Domain\Core\Agents\States\TurnMessagesState;
+use Domain\Core\Agents\States\UnreadReportState;
 use Domain\Core\Agents\States\UntakenNewsState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\States\WorkReportsState;
@@ -207,8 +220,10 @@ use Domain\Core\Agents\Support\AgentPresence;
 use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentUsers;
+use Domain\Core\Agents\Support\AgentWriterMarks;
 use Domain\Core\Agents\Support\AwaitedMessageSource;
 use Domain\Core\Agents\Support\CopySizeGauge;
+use Domain\Core\Agents\Support\HeldGoalWork;
 use Domain\Core\Agents\Support\NativeAgentRunner;
 use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Support\ServerStartDriver;
@@ -229,6 +244,7 @@ use Override;
     models: ['agent' => Agent::class],
     commands: [
         AssignAgentCommand::class,
+        CompleteBriefCommand::class,
         DismissAgentCommand::class,
         StopAgentCommand::class,
         CleanUpAgentCommand::class,
@@ -284,6 +300,10 @@ use Override;
         RestartDroppedAgentCommand::class,
         TryRestartAgainCommand::class,
         TellOfGivenUpAgentCommand::class,
+        GrantGoalCommand::class,
+        HandOutGoalsCommand::class,
+        NoteBriefPauseCommand::class,
+        NoteFreeGoalCommand::class,
         TellOfAgentWithoutRoomCommand::class,
     ],
     tools: [
@@ -302,7 +322,9 @@ use Override;
         AgentsRootState::class,
         MessagesState::class,
         GivenWorkState::class,
+        GoalDirectionState::class,
         WorkReportsState::class,
+        UnreadReportState::class,
         TurnMessagesState::class,
         ElsewhereMessagesState::class,
         ReplyToMessageState::class,
@@ -353,6 +375,7 @@ use Override;
         ResumeCutOffTurns::class,
         RestartDueAgents::class,
         UnansweredMessageSource::class,
+        HeldGoalWork::class,
         AssignedWorkSection::class,
         PlainLanguageSection::class,
         StartedAgentSection::class,
@@ -373,6 +396,7 @@ use Override;
         StartedAgentMenu::class,
         FirstWordsReceiver::class,
         AssignmentAnswer::class,
+        TakenInTurn::class,
         NativeParticipantSource::class,
         AgentPresence::class,
         AgentLine::class,
@@ -381,6 +405,7 @@ use Override;
         AgentUsers::class,
         AgentCommandGuard::class,
         AgentReceiverSource::class,
+        AgentWriterMarks::class,
     ],
 )]
 final readonly class AgentsDomain implements Domain
@@ -425,6 +450,7 @@ final readonly class AgentsDomain implements Domain
             AccountUpdated::class => [MoveAgentsWithoutAccount::class],
             AccountRenewed::class => [MoveAgentsWithoutAccount::class],
             AccountDeleted::class => [MoveAgentsWithoutAccount::class],
+            AccountSignInRefused::class => [SwitchAgentsOffRefusedAccount::class],
             ActorRetired::class => [ForgetRetiredAgent::class],
             BackgroundProcessEnded::class => [ReplyAfterCommandsEnded::class],
             ProcessLineMeasured::class => [NoticeProcessLine::class],
@@ -443,6 +469,7 @@ final readonly class AgentsDomain implements Domain
                 KeepTextBeforePrompt::class,
                 RecordNativeAgentMessage::class,
                 FollowDroppedOutRun::class,
+                SettleGoalsAtTurnEnd::class,
             ],
             DriverRunEnded::class => [
                 EndNativeAgent::class,
@@ -450,7 +477,9 @@ final readonly class AgentsDomain implements Domain
                 FinishAbandonedStart::class,
                 CloseFinishedWork::class,
                 FollowDroppedOutRun::class,
+                SettleGoalsAtTurnEnd::class,
             ],
+            GoalDecided::class => [WatchGrantedGoal::class],
             MessageRead::class => [RecordReceivedInstruction::class, AddReadChatToRun::class],
             MessageReopened::class => [AddReadChatToRun::class],
             MessageCreated::class => [RecordAssignmentMessage::class, KeepTextBeforeMessage::class],

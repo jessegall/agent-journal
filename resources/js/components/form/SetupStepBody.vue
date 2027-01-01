@@ -119,7 +119,7 @@ function isActedOn(option: SetupOptionData): boolean {
             <h1 class="m-0 font-semibold text-text" :class="HEADING_CLASSES[HEADING_SIZE]">
                 {{ layout.title }}
             </h1>
-            <template v-if="layout.line !== ''">
+            <template v-if="layout.line">
                 <p class="max-w-[52ch]" :class="LINE_CLASSES[HEADING_SIZE]">{{ layout.line }}</p>
             </template>
         </div>

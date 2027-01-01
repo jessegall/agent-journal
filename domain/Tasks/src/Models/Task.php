@@ -8,6 +8,7 @@ use App\Authorization\WithoutPolicy;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
+use App\Engine\Actors\StartedAgentReader;
 use App\Engine\Bus\Data\EventOrigin;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -15,6 +16,8 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\AddressedRecord;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
+use App\Engine\Goals\Contracts\Goal;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -22,7 +25,9 @@ use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\Dto\SearchTerms;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
@@ -55,7 +60,6 @@ use Domain\Tasks\Enums\OpensWhen;
 use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskBlockedUnopened;
@@ -155,16 +159,18 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forFocus()
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> free()
+ * @method static \App\Engine\Domains\ModelQuery<static> heldBelow(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string ...$actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldByActorOrBelow(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldByAnyOf(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holderIds()
  * @method static \App\Engine\Domains\ModelQuery<static> holdersAfter(\App\Engine\Options\Option<string> $after)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> lowestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> namedByAny(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> namedOrHoldingWords(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> needingHolder()
  * @method static \App\Engine\Domains\ModelQuery<static> needingUser(\App\Engine\Options\Option<string> $userId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -179,8 +185,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ofOtherProjects(\App\Engine\Options\Option<string> $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofUnknownProject()
- * @method static \App\Engine\Domains\ModelQuery<static> partsHoldingWords(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> startedInOrderOf(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> startedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> starting(\Domain\Tasks\Enums\TaskStart $start)
  * @method static \App\Engine\Domains\ModelQuery<static> titledFirst(string $words)
@@ -210,10 +216,12 @@ use Override;
 ])]
 #[WithoutPolicy('TaskAccess decides on the locked task, as who has a task may change while a command waits.')]
 #[Dialog(NewTaskDialog::class, NewTaskForHolderDialog::class, NewTaskOfProjectDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class, BlockTaskDialog::class)]
+#[WrittenBy]
 final class Task extends RootModel implements
     ActionableRecord,
     AddressedRecord,
     ApiRecordProvider,
+    Goal,
     ListedRecord,
     ReadableRecord,
     SearchableRecord
@@ -221,7 +229,6 @@ final class Task extends RootModel implements
     use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords {
-        holdingWordsIn as protected partsHoldingWords;
         namedFirst as protected titledFirst;
     }
     use TaskRelationApi;
@@ -241,7 +248,7 @@ final class Task extends RootModel implements
     protected $attributes = [
         'work_subjects' => '[]',
         'status' => TaskStatus::Open,
-        'priority' => TaskPriority::Normal->value,
+        'priority' => Priority::Normal->value,
         'holding' => TaskHolding::Anyone,
         'holder_revision' => 1,
         'start' => TaskStart::ByItself,
@@ -1041,7 +1048,7 @@ final class Task extends RootModel implements
         return __('tasks.prompts.task', [
             'id' => $this->id,
             'number' => $this->number,
-            'title' => $this->title,
+            'title' => Support\Str::squish($this->title),
         ]);
     }
 
@@ -1070,6 +1077,15 @@ final class Task extends RootModel implements
     }
 
     /**
+     * The priority it has as a goal: the one that counts.
+     */
+    #[Override]
+    public function priority(): int
+    {
+        return $this->priorityThatCounts();
+    }
+
+    /**
      * The state its icon shows, with the yellow mark only while it needs a user.
      */
     public function iconStatus(): IconStatus
@@ -1094,9 +1110,9 @@ final class Task extends RootModel implements
             return $this->status->label();
         }
 
-        $priority = TaskPriority::nearestTo($this->priorityThatCounts());
+        $priority = Priority::nearestTo($this->priorityThatCounts());
 
-        if ($priority->is(TaskPriority::Normal)) {
+        if ($priority->is(Priority::Normal)) {
             return $this->status->label();
         }
 
@@ -1436,25 +1452,6 @@ final class Task extends RootModel implements
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the tasks to those that hold the words, and the one whose number they name.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $attributes
-     * @param  string  $words
-     */
-    #[Scope]
-    protected function namedOrHoldingWords(Builder $query, array $attributes, string $words): void
-    {
-        $scopes = ['partsHoldingWords' => [$attributes, $words]];
-
-        $query->where(static fn (Builder $holding) => $holding->scopes($scopes));
-
-        foreach (self::numberNamedBy($words) as $number) {
-            $query->orWhere('number', $number);
-        }
-    }
-
-    /**
      * Keeps the tasks one of the actors made or gave to who has them.
      *
      * @param  Builder<self>  $query
@@ -1478,6 +1475,32 @@ final class Task extends RootModel implements
     protected function heldBy(Builder $query, string ...$actorIds): void
     {
         $query->whereIn('holder_actor_id', $actorIds);
+    }
+
+    /**
+     * Keeps the tasks the child agents of the actor have, at any depth.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function heldBelow(Builder $query, string $actorId): void
+    {
+        Container::getInstance()->make(StartedAgentReader::class)->keepBelow($query, 'holder_actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the tasks the actor and its child agents have, for a page whose address names the actor.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function heldByActorOrBelow(Builder $query, string $actorId): void
+    {
+        $agents = Container::getInstance()->make(StartedAgentReader::class);
+
+        $agents->keepBelow($query, 'holder_actor_id', $actorId, $actorId);
     }
 
     /**
@@ -1728,16 +1751,29 @@ final class Task extends RootModel implements
     }
 
     /**
-     * Keeps the tasks that hold the words in one of the attributes, and the one whose number they name.
+     * Keeps the tasks that hold what the terms look for in one of the attributes, and for a plain search the one whose
+     * number the words name.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $attributes
-     * @param  string  $words
+     * @param  SearchTerms  $terms
      */
     #[Scope]
-    protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
+    protected function holdingTerms(Builder $query, array $attributes, SearchTerms $terms): void
     {
-        $query->where(static fn (Builder $tasks): Builder => $tasks->namedOrHoldingWords($attributes, $words));
+        if (! $terms->isPlain()) {
+            self::keepHolding($query, $attributes, $terms);
+
+            return;
+        }
+
+        $query->where(static function (Builder $tasks) use ($attributes, $terms): void {
+            self::keepHolding($tasks, $attributes, $terms);
+
+            foreach (self::numberNamedBy($terms->words) as $number) {
+                $tasks->orWhere('number', $number);
+            }
+        });
     }
 
     /**
@@ -1944,6 +1980,21 @@ final class Task extends RootModel implements
     protected function startedLastFirst(Builder $query): void
     {
         $query->where('status', TaskStatus::Started)->orderByRaw('started_at desc nulls last')->orderByDesc('number');
+    }
+
+    /**
+     * Keeps the tasks being worked on, those with the ids first and in that order, then the one started last first.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function startedInOrderOf(Builder $query, array $ids): void
+    {
+        $encodedIds = json_encode($ids, JSON_THROW_ON_ERROR);
+
+        $query->orderByRaw('array_position(array(select jsonb_array_elements_text(?::jsonb)), id::text)', [$encodedIds])
+            ->startedLastFirst();
     }
 
     /**

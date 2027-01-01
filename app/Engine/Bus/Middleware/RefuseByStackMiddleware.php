@@ -37,11 +37,13 @@ final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddlew
     #[Override]
     public function handle(CommandCall $call, Closure $next): mixed
     {
-        if ($this->refusable->isRefusable($call->command)) {
+        $refusing = $this->refusable->refusingStatesOf($call->command);
+
+        if ($refusing !== []) {
             $acting = $call->actor->isDefined() ? $call->actor : $this->current->acting();
 
             foreach ($acting as $actor) {
-                $this->assertAllowedBy($actor, $call);
+                $this->assertAllowedBy($actor, $call, $refusing);
             }
         }
 
@@ -50,10 +52,14 @@ final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddlew
 
     /**
      * Refuses the command when a state of the actor's stack refuses it.
+     *
+     * @param  Actor  $actor
+     * @param  CommandCall  $call
+     * @param  list<class-string<CommandRequestReceiver>>  $refusing  the states that can refuse it
      */
-    private function assertAllowedBy(Actor $actor, CommandCall $call): void
+    private function assertAllowedBy(Actor $actor, CommandCall $call, array $refusing): void
     {
-        $states = $this->frames->statesLike($actor, CommandRequestReceiver::class);
+        $states = $this->frames->statesLike($actor, ...$refusing);
         $result = $this->walk->requestStates($states, CommandRequestReceiver::METHOD, $call->command);
 
         if ($result->isRefused()) {

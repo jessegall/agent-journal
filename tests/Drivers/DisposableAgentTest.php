@@ -7,10 +7,12 @@ namespace Tests\Drivers;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\DisposableAgent;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -18,6 +20,7 @@ use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\Exceptions\DisposableAgentRefused;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
@@ -102,6 +105,51 @@ final class DisposableAgentTest extends AgentContainerTestCase
         $this->assertDirectoryDoesNotExist($start->mounts[0]->source->get());
     }
 
+    public function test_codex_gets_a_copy_of_its_sign_in_without_the_renewal_key_and_the_saved_one_stays(): void
+    {
+        $lent = [];
+
+        $this->docker = new SeenDocker(new Some(static function (ContainerStart $start) use (&$lent): void {
+            $folder = $start->mounts[0]->source->get();
+            $lent = [File::get("{$folder}/sign-in.json"), File::get("{$folder}/sign-in-at")];
+        }));
+
+        $this->app->instance(DockerService::class, $this->docker);
+
+        $accountId = $this->heldAccount(new CodexAccountProvider(), 'Main');
+        $logins = $this->app->make(LoginFileWriter::class);
+        $login = '{"tokens":{"access_token":"made-up-access","refresh_token":"made-up-renewal"}}';
+
+        $logins->write($accountId, new CodexAccountProvider(), $login);
+
+        $this->docker->output = $this->recorded('codex-disposable.jsonl');
+
+        $this->ask();
+
+        $start = $this->docker->startedContainers[0];
+        $saved = $logins->loginPathOf($accountId, new CodexAccountProvider());
+        $sources = array_map(static fn (Mount $mount): string => $mount->source->getOrElse(''), $start->mounts);
+
+        $this->assertSame('', json_decode($lent[0], true)['tokens']['refresh_token']);
+        $this->assertSame('/home/agent/.codex/auth.json', $lent[1]);
+        $this->assertNotContains($saved, $sources);
+        $this->assertArrayHasKey('/run/journal-sign-in', $start->scratchFolders);
+        $lending = ['sh', Mount::PROMPT_FOLDER.'/journal-provider-sign-in.sh', Mount::PROMPT_FOLDER];
+
+        $this->assertSame($lending, array_slice($start->command, 0, 3));
+        $this->assertSame($login, File::get($saved));
+    }
+
+    public function test_an_account_whose_saved_sign_in_is_damaged_is_not_asked(): void
+    {
+        $accountId = $this->heldAccount(new CodexAccountProvider(), 'Main');
+
+        $this->app->make(LoginFileWriter::class)->write($accountId, new CodexAccountProvider(), '{"tokens":');
+
+        $this->assertRefused();
+        $this->assertSame([], $this->docker->startedContainers);
+    }
+
     public function test_the_account_the_model_and_the_effort_of_the_settings_are_used(): void
     {
         $preferred = $this->heldAccount(new CodexAccountProvider(), 'Main');
@@ -136,6 +184,25 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
         $this->assertCount(2, $this->docker->startedContainers);
         $this->assertStringContainsString($reply->name, $this->recorded('codex-disposable.jsonl'));
+    }
+
+    public function test_an_account_whose_sign_in_is_refused_is_marked_and_the_next_answers(): void
+    {
+        $this->heldAccount(new ClaudeAccountProvider(), 'Main');
+
+        $refused = $this->heldAccount(new CodexAccountProvider(), 'Refused');
+
+        $error = ['message' => 'unexpected status 401 Unauthorized'];
+
+        $this->docker->containerOutputs = [
+            json_encode(['type' => 'turn.failed', 'error' => $error])."\n",
+            $this->recorded('claude-disposable.json'),
+        ];
+
+        $this->docker->containerExitCodes = [1, 0];
+
+        $this->assertTrue($this->ask()->isDefined());
+        $this->assertTrue(Account::query()->findOrFail($refused)->sign_in_refused_at->isDefined());
     }
 
     public function test_without_an_account_the_question_is_refused_and_nothing_starts(): void

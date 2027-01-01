@@ -17,6 +17,7 @@ use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Dto\QuestionOrigin;
 use Domain\Questions\Jobs\DockCreatedQuestion;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Support\ShowableThings;
 use Generator;
 
 #[Handles(CreateQuestionCommand::class)]
@@ -26,6 +27,7 @@ final readonly class CreateQuestionHandler extends CommandHandler
         private CurrentRun $run,
         private UserChats $chats,
         private AgentsApi $agents,
+        private ShowableThings $things,
     ) {}
 
     /**
@@ -44,7 +46,8 @@ final readonly class CreateQuestionHandler extends CommandHandler
             ->map(static fn (AgentContract $parent): string => $parent->actorId);
 
         $origin = new QuestionOrigin($asked->runSubject, $shownInboxId, $parentActorId);
-        $question = Question::create($actor, $origin, $data);
+        $shows = $this->things->of($data->shows, $actor);
+        $question = Question::create($actor, $origin, $data, $shows);
 
         foreach ($this->run->origin() as $source) {
             yield new DockCreatedQuestion($question->id, $source);

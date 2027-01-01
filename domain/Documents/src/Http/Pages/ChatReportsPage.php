@@ -30,7 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/panel/ChatRecordsPanel', ChatDomain::class)]
 #[ChildScreen('reports', 'chats.reports', 'documents.reports_panel.label', Icon::Report, 51)]
-#[EmptyNotice('documents.reports_panel.empty_notice.title', 'documents.reports_panel.empty_notice.text')]
+#[EmptyNotice('documents.reports_panel.empty_notice.title')]
 final class ChatReportsPage extends ChatPanelPageLayout
 {
     /**

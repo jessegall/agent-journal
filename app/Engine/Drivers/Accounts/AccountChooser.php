@@ -14,8 +14,8 @@ use App\Engine\Options\Option;
 final readonly class AccountChooser
 {
     /**
-     * The first account with usage left, going through the providers in their order; without one the first of all, on
-     * which the agent waits. None when no provider has an account.
+     * The first account that can take a turn, going through the providers in their order; without one the first whose
+     * sign-in is not refused, on which the agent waits, or else the first of all. None when no provider has an account.
      *
      * @param  list<list<AccountContract>>  $accounts  the accounts of each provider, the preferred provider first
      * @return Option<AccountContract>
@@ -23,9 +23,17 @@ final readonly class AccountChooser
     public function chosen(array $accounts): Option
     {
         $all = array_merge(...$accounts);
-        $withUsageLeft = array_find($all, $this->hasUsageLeft(...));
+        $usable = array_find($all, $this->canTakeTurn(...)) ?? array_find($all, self::isSignedIn(...));
 
-        return Option::fromValue($withUsageLeft ?? array_first($all));
+        return Option::fromValue($usable ?? array_first($all));
+    }
+
+    /**
+     * Whether a turn can run on the account now: its sign-in is not refused and it has usage left.
+     */
+    public function canTakeTurn(AccountContract $account): bool
+    {
+        return self::isSignedIn($account) && $this->hasUsageLeft($account);
     }
 
     /**
@@ -37,5 +45,13 @@ final readonly class AccountChooser
             $account->usageLimits,
             static fn (UsageLimitData $limit): bool => $limit->stillBlocks(),
         );
+    }
+
+    /**
+     * Whether the provider has not refused the sign-in of the account.
+     */
+    private static function isSignedIn(AccountContract $account): bool
+    {
+        return $account->signInRefusedAt->isEmpty();
     }
 }

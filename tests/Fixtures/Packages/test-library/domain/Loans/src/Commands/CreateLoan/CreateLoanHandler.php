@@ -19,6 +19,8 @@ final readonly class CreateLoanHandler extends CommandHandler
     /**
      * Creates the loan and shows its book on the way.
      *
+     * @param  Actor  $actor
+     * @param  CreateLoanData  $data
      * @return Generator<int, Job, mixed, Loan>
      */
     public function handle(Actor $actor, CreateLoanData $data): Generator

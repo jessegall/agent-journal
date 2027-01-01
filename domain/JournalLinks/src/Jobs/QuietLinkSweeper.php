@@ -17,12 +17,15 @@ use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\LinkFileDisk;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Marks a guest that sends nothing any more as away, closes a link nothing came over for a month, and leaves one whose
  * chat was deleted. It also clears away files whose message never came.
  */
 #[RunEvery(1)]
+#[Queue('long'), Connection('long')]
 final class QuietLinkSweeper implements BusMessage, ShouldQueue
 {
     /**

@@ -162,9 +162,13 @@ final class StreamJsonDriverTest extends EngineTestCase
             resumedSessionId: new Some('0f9c2d1e-6a55-4a7f-9a55-0c1d2e3f4a5b'),
         );
 
-        $this->expectException(SessionNotResumed::class);
+        try {
+            new StreamJsonDriver($launcher)->start($start, new EventRecorder());
 
-        new StreamJsonDriver($launcher)->start($start, new EventRecorder());
+            $this->fail('The conversation was taken up.');
+        } catch (SessionNotResumed $refusal) {
+            $this->assertStringContainsString('No conversation found', $refusal->driverWords()->get());
+        }
     }
 
     public function test_a_resumed_session_starts_with_resume(): void

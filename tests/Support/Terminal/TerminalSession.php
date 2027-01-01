@@ -153,6 +153,25 @@ final class TerminalSession
     }
 
     /**
+     * The command lines of the program and of all it started that still run; none where the system does not list them.
+     *
+     * @return list<string>
+     */
+    public function programs(): array
+    {
+        $parents = self::parentsOfPrograms();
+        $found = [proc_get_status($this->process)['pid']];
+
+        for ($index = 0; $index < count($found); $index++) {
+            array_push($found, ...array_keys($parents, $found[$index], true));
+        }
+
+        $lines = array_map(static fn (int $pid): string => (string) @file_get_contents("/proc/{$pid}/cmdline"), $found);
+
+        return array_values(array_filter($lines));
+    }
+
+    /**
      * Every byte the program drew so far, escape codes included.
      */
     public function transcript(): string
@@ -186,6 +205,27 @@ final class TerminalSession
         }
 
         proc_close($this->process);
+    }
+
+    /**
+     * The id of the program that started each program that runs, by its own id.
+     *
+     * @return array<int, int>
+     */
+    private static function parentsOfPrograms(): array
+    {
+        $parents = [];
+
+        foreach (glob('/proc/[0-9]*/stat') ?: [] as $path) {
+            // A program may end between the list and the read. Its name, in brackets, may hold spaces.
+            $fields = explode(' ', trim((string) strrchr((string) @file_get_contents($path), ')'), ') '));
+
+            if (isset($fields[1])) {
+                $parents[(int) basename(dirname($path))] = (int) $fields[1];
+            }
+        }
+
+        return $parents;
     }
 
     /**

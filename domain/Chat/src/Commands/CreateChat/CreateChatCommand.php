@@ -50,6 +50,7 @@ final readonly class CreateChatCommand extends ChatCommand implements StartsOuts
      * @param  Option<WorkspaceMode>  $workspace
      * @param  Option<class-string<Domain>>  $extensionDomain  a domain of the extension the chat is of; none for any other
      * @param  Option<InboxListing>  $listing  whether the chat of an extension stands in the lists; none for listed
+     * @param  Option<string>  $linkedFolder  the folder on a machine of the user the agent runs in; none for any other
      */
     public function __construct(
         #[Target(Account::class)]
@@ -69,6 +70,7 @@ final readonly class CreateChatCommand extends ChatCommand implements StartsOuts
         public Option $workspace = new None(),
         public Option $extensionDomain = new None(),
         public Option $listing = new None(),
+        public Option $linkedFolder = new None(),
     ) {}
 
     /**

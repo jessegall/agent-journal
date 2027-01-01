@@ -28,11 +28,6 @@ final class GraphqlReader
      */
     private const int MAX_DEPTH = 40;
 
-    /**
-     * How many fields a request may read, with those of its fragments counted each time they are used.
-     */
-    private const int MAX_SELECTIONS = 5000;
-
     private const string NAME = '/^[A-Za-z_]\w*$/D';
 
     private const array CLOSING_MARKS = [
@@ -53,8 +48,6 @@ final class GraphqlReader
 
     private int $depth = 0;
 
-    private int $selectionCount = 0;
-
     /**
      * The position of the type of each fragment.
      *
@@ -72,8 +65,13 @@ final class GraphqlReader
     /**
      * @param  list<string>  $tokens
      * @param  array<array-key, mixed>  $variables
+     * @param  GraphqlSelectionCounter  $selected
      */
-    private function __construct(private readonly array $tokens, private readonly array $variables) {}
+    private function __construct(
+        private readonly array $tokens,
+        private readonly array $variables,
+        private readonly GraphqlSelectionCounter $selected = new GraphqlSelectionCounter(),
+    ) {}
 
     /**
      * The query or the change of the request.
@@ -251,9 +249,7 @@ final class GraphqlReader
         $selections = [];
 
         while ($this->token() !== '}') {
-            if (++$this->selectionCount > self::MAX_SELECTIONS) {
-                throw IntegrationAccountRefused::unreadable();
-            }
+            $this->selected->addOne();
 
             $selections[] = $this->isPassed('...') ? $this->fragmentHere() : $this->field();
         }
@@ -298,15 +294,12 @@ final class GraphqlReader
 
         $this->skipDirectives();
 
-        $back = $this->next;
+        // Read by a copy of its own, so this one stays where it is.
+        $there = clone $this;
 
-        $this->next = $this->fragments[$name] ?? throw IntegrationAccountRefused::unreadable();
+        $there->next = $this->fragments[$name] ?? throw IntegrationAccountRefused::unreadable();
 
-        $fragment = $this->ofType();
-
-        $this->next = $back;
-
-        return $fragment;
+        return $there->ofType();
     }
 
     /**

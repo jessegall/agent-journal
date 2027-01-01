@@ -58,6 +58,23 @@ final readonly class AgentRunnerResolver
     }
 
     /**
+     * The place that claims each agent of the list that one claims, read for all of them at once.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, AgentRunner>
+     */
+    public function claimingRunnersOf(array $actorIds): array
+    {
+        $claiming = [];
+
+        foreach ($this->journal->extensions()->implementing(AgentRunner::class)->make() as $runner) {
+            $claiming += array_fill_keys($runner->claimedAmong($actorIds), $runner);
+        }
+
+        return $claiming;
+    }
+
+    /**
      * The agents of the list that are about to be started, read for all of them at once.
      *
      * @param  list<string>  $actorIds

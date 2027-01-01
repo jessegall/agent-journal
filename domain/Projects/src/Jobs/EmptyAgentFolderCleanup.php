@@ -15,7 +15,6 @@ use App\Engine\Projects\ScratchFolderReader;
 use App\Engine\Settings\Contracts\Settings;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\UnusedVolume;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -25,9 +24,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class EmptyAgentFolderCleanup implements BusMessage, ShouldQueue
 {
     /**
-     * Where a folder is remembered once it was looked in: nobody works in it any more, so once a day is enough.
+     * How many folders one round looks in, as each look reads a volume in a container.
      */
-    private const string LOOKED_IN = 'projects.looked-in-agent-folder:';
+    private const int LIMIT = 20;
 
     /**
      * Reading what a folder holds takes longer than the worker of the short jobs allows.
@@ -35,28 +34,32 @@ final class EmptyAgentFolderCleanup implements BusMessage, ShouldQueue
     public string $connection = 'long';
 
     /**
-     * Looks in each folder that was first seen without its agent before the waiting days.
+     * Looks in the folders that are due, first seen without their agent before the waiting days. Nobody works in such a
+     * folder any more, so once a day is enough.
      */
-    public function handle(
-        ScratchFolderReader $folders,
-        CommandBus $commands,
-        Settings $settings,
-        Repository $cache,
-    ): void {
+    public function handle(ScratchFolderReader $folders, CommandBus $commands, Settings $settings): void
+    {
         $seenBefore = now()->subDays($settings->numberOf(RemakeableVolumeCleanup::WAITING_DAYS));
 
         $volumes = UnusedVolume::query()
             ->withFaults([VolumeFault::AgentDeleted])
             ->seenBefore($seenBefore)
-            ->with('scratchVolume');
+            ->dueForLook()
+            ->with('scratchVolume')
+            ->limit(self::LIMIT)
+            ->get();
 
-        foreach ($volumes->inPartsById() as $volume) {
-            $isNewLook = $cache->add(self::LOOKED_IN.$volume->id, true, now()->addDay());
+        if ($volumes->isEmpty()) {
+            return;
+        }
 
+        $volumeIds = $volumes->map(static fn (UnusedVolume $volume): string => $volume->id)->values()->all();
+
+        UnusedVolume::lookAgainAt($volumeIds, now()->addDay());
+
+        foreach ($volumes as $volume) {
             foreach (Option::fromValue($volume->scratchVolume) as $scratch) {
-                if ($isNewLook) {
-                    $this->deleteEmpty($scratch, $folders, $commands);
-                }
+                $this->deleteEmpty($scratch, $folders, $commands);
             }
         }
     }

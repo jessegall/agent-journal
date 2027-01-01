@@ -7,8 +7,9 @@ namespace Domain\Tasks\Commands\StartNextTask;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
+use Domain\Core\Agents\Dto\GoalOffer;
 use Domain\Tasks\Concerns\HandsTaskOver;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -35,12 +36,13 @@ final readonly class StartNextTaskHandler extends CommandHandler
      */
     public function handle(StartNextTaskCommand $command): Generator
     {
-        $next = $this->tasks->startableBy($command->actorId);
+        $next = $this->tasks->startableBy($command->actorId)
+            ->filter(self::isOffered(?, $command->offer));
 
         foreach ($next as $task) {
             // Two agents that take the same task cannot both commit: the second is done again and finds it taken.
             if ($task->holder_actor_id->isEmpty()) {
-                yield from $this->handOver($task, new Some($this->actors->actorOf($command->actorId)));
+                yield from $this->handOver($task, $this->actors->actorOf($command->actorId));
             }
 
             $task->updateWith(UpdateTaskData::fromTaskStatus(TaskStatus::Started));
@@ -49,5 +51,21 @@ final readonly class StartNextTaskHandler extends CommandHandler
         }
 
         return $next;
+    }
+
+    /**
+     * Whether the task is the offered one with the holder it was offered with; any task is when nothing was offered.
+     *
+     * @param  Task  $task
+     * @param  Option<GoalOffer>  $offer
+     * @return bool
+     */
+    private static function isOffered(Task $task, Option $offer = new None()): bool
+    {
+        foreach ($offer as $offered) {
+            return $task->id === $offered->record->id && $task->holder_revision === $offered->holderRevision;
+        }
+
+        return true;
     }
 }

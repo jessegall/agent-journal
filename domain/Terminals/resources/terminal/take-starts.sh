@@ -13,6 +13,9 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$JOURNAL_BUNDLE/lib/headless.sh"
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
 
+# What this script can start, which the journal reads before it offers a start: 2 takes a chat that never had a program.
+START_LEVEL=2
+
 main() {
     local folder name origin tab
     # A service starts with few folders in its path.
@@ -64,27 +67,47 @@ take_starts_of() {
     [ "$origin" = "$2" ] || return 0
     key=$(cat "$1/key")
     case "$key" in *[!0-9a-f]*) return 0 ;; esac
-    print_machine_mark_line "$origin" | send_signed_lines "$key" --fail --max-time 20 --max-filesize 65536 --request POST \
+    print_asker_lines "$origin" | send_signed_lines "$key" --fail --max-time 20 --max-filesize 65536 --request POST \
         --header 'Accept: application/json' "$origin/terminal/starts" 2> /dev/null |
         jq -r '.starts[]? | "\(.chat) \(.previousRun) \(.version)"' | while read -r chat previous version; do
         take_start "$origin" "$key" "$chat" "$previous" "$version" "$1"
     done
 }
 
+# The lines for curl's standard input that say which machine asks and what it can start: print_asker_lines <address>
+print_asker_lines() {
+    print_machine_mark_line "$1"
+    printf 'header = "Journal-Start-Level: %s"\n' "$START_LEVEL"
+}
+
 # Takes one start, only when this machine holds its session and the program of its last run is gone:
 # It starts only in the folder whose key asked: take_start <origin> <key> <chat> <previous run> <version> <server folder>
 take_start() {
     local server=$6 earlier project token digest values
-    case "$3$4" in *[!0-9a-z]*) return 0 ;; esac
-    earlier="$server/chats/$4"
-    [ -d "$earlier" ] || return 0
-    ! is_program_alive "$earlier" || return 0
-    project=$(cat "$earlier/folder" 2> /dev/null) || project=${server%/.journal/*}
+    local JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_TEXTS JOURNAL_ENDS_WHEN_IDLE
+    case "$3" in *[!0-9a-z]*) return 0 ;; esac
+    # A dash is a new chat: it has no earlier run here and starts in the linked folder itself.
+    if [ "$4" = - ]; then
+        earlier=
+        project=${server%/.journal/*}
+    else
+        case "$4" in *[!0-9a-z]*) return 0 ;; esac
+        earlier="$server/chats/$4"
+        [ -d "$earlier" ] || return 0
+        ! is_program_alive "$earlier" || return 0
+        project=$(cat "$earlier/folder" 2> /dev/null) || project=${server%/.journal/*}
+    fi
     token=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
     digest=$(printf '%s' "$token" | sha256_of)
-    values=$(print_machine_mark_line "$1" | send_signed_lines "$2" --fail --max-time 20 --max-filesize 65536 \
-        --header 'Accept: application/json' --data-urlencode "previousRun=$4" --data-urlencode "version=$5" \
-        --data-urlencode "token_digest=$digest" "$1/terminal/starts/$3" 2> /dev/null) || return 0
+    values=$(print_machine_mark_line "$1" | send_signed_lines "$2" --fail --write-out '\n%{http_code}' \
+        --max-time 20 --max-filesize 65536 --header 'Accept: application/json' --data-urlencode "previousRun=$4" \
+        --data-urlencode "version=$5" --data-urlencode "token_digest=$digest" "$1/terminal/starts/$3" \
+        2> /dev/null) || {
+        # 409 says another program took it. Without an answer the journal offers it again when it did take it.
+        [ "${values##*[!0-9]}" = 409 ] || print_text launcher.start_unanswered chat "$3" >> "$server/subagents.log"
+        return 0
+    }
+    values=${values%???}
     # Both go on the standard input, so neither stands among the words of a program.
     values=$(printf '%s\n"%s"\n' "$values" "$token" | jq -ecs '.[1] as $token | .[0] | .token = $token') || return 0
     if [ ! -d "$project" ]; then
@@ -93,8 +116,8 @@ take_start() {
     fi
     # The agent can write the file that names its folder, and a run without a window takes no limits its user once gave
     # that terminal.
-    if ! is_folder_of_project "$project" "${server%/.journal/*}" || has_narrowing_flags "$earlier" ||
-        has_permission_rules "$earlier"; then
+    if ! is_folder_of_project "$project" "${server%/.journal/*}" ||
+        { [ -n "$earlier" ] && { has_narrowing_flags "$earlier" || has_permission_rules "$earlier"; }; }; then
         end_start "$1" "$token" "$(print_text launcher.needs_terminal)"
         return 0
     fi

@@ -8,14 +8,18 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Records\RecordReference;
+use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
 use Domain\Chat\Contracts\AgentWorkReader;
+use Domain\Chat\Events\ChatEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Agents\WorkMessageFilters;
 use App\Http\Attributes\DataResolver;
 use Domain\Chat\Support\ReadableAgentWork;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -25,11 +29,13 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ReadableAgentWork::class)]
 final class ReadableAgentWorkTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use RecordsNativeChildren;
     use SeedsAccounts;
     use SeedsAssignments;
@@ -112,6 +118,50 @@ final class ReadableAgentWorkTest extends EngineTestCase
         });
     }
 
+    public function test_the_talk_of_several_chats_and_its_signals_read_the_work_once_and_leave_out_hidden_chats(): void
+    {
+        $user = $this->actor();
+        $accountId = $this->codexAccount('Agents');
+        [$viewer, $child, $grandchild, $last] = array_map(
+            fn (): AgentResource => $this->agentOn($accountId),
+            range(1, 4),
+        );
+        $first = $this->openInbox('First', [$user, $viewer, $grandchild])->id;
+        $second = $this->openInbox('Second', [$user, $viewer])->id;
+        $hidden = $this->openInbox('Hidden', [$this->newActor()])->id;
+
+        Queue::fake();
+
+        $this->assignIn($first, $viewer, $child, 'Read the routes.', $user);
+        $this->assignIn($hidden, $child, $grandchild, 'Read the tests.', $user);
+        $this->assignIn($second, $grandchild, $last, 'Read the words.', $user);
+
+        // The brief is marked in the second chat by itself, and here in the first one too.
+        $agents = $this->domain(AgentsApi::class);
+        $briefId = $agents->findWorkMessages(WorkMessageFilters::withChild($last->id))->keys()->sole();
+
+        $this->asActor($grandchild, fn () => $this->dispatch(new MarkWorkMessageCommand($first, $briefId)));
+
+        $work = $this->app->make(AgentWorkReader::class);
+
+        $this->asActor($viewer, function () use ($work, $last, $first, $second, $hidden): void {
+            $talk = [];
+            $signals = [];
+
+            $asked = $this->questionsOf(function () use ($work, $last, &$talk, &$signals): void {
+                $talk = $work->talkOf($last->id);
+                $signals = $work->talkEvents($last->id);
+            });
+
+            $this->assertSame(['Read the words.', 'Read the words.'], array_column($talk, 'text'));
+            $this->assertSame([], array_diff($this->chatSignalsOf($first, $second), $signals));
+            $this->assertSame([], array_intersect($this->chatSignalsOf($hidden), $signals));
+            // The messages of the child are picked once; each chat then reads the words of its own entries.
+            $this->assertCount(1, preg_grep('/limit 200$/', self::askedOf('work_messages', $asked)) ?: []);
+            $this->assertCount(1, self::askedOf('chat_marks', $asked), implode("\n", $asked));
+        });
+    }
+
     public function test_somebody_who_may_not_read_the_agent_gets_nothing(): void
     {
         [, $child] = $this->assignedChild();
@@ -149,5 +199,44 @@ final class ReadableAgentWorkTest extends EngineTestCase
         $this->asActor($child, fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Which routes?'));
 
         return [$user, $child->id, $child, $inboxId];
+    }
+
+    /**
+     * Has the parent give the child work in an inbox the user is in too, about the chat.
+     */
+    private function assignIn(string $chatId, AgentResource $parent, AgentResource $child, string $brief, Actor $user): void
+    {
+        $inboxId = $this->openInbox('Work', [$parent, $child, $user])->id;
+        $digest = hash('sha256', $brief);
+        $receipt = AssignmentReceiptData::new(InboxSubject::of($chatId), $digest, $digest);
+        $assign = new AssignAgentCommand($parent->id, $child->id, $inboxId, $brief, $receipt);
+
+        $this->asActor($parent, fn () => $this->dispatch($assign));
+    }
+
+    /**
+     * The broadcasts of entries added to the chats.
+     *
+     * @return list<string>
+     */
+    private function chatSignalsOf(string ...$chatIds): array
+    {
+        $places = array_map(static fn (string $id): RecordReference => RecordReference::to(Inbox::class, $id), $chatIds);
+
+        return DataResolver::broadcastNamesAt([ChatEvent::class], array_values($places));
+    }
+
+    /**
+     * The queries that read the table.
+     *
+     * @param  list<string>  $asked
+     * @return list<string>
+     */
+    private static function askedOf(string $table, array $asked): array
+    {
+        return array_values(array_filter(
+            $asked,
+            static fn (string $sql): bool => str_contains($sql, "from \"{$table}\""),
+        ));
     }
 }

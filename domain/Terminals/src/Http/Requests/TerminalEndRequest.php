@@ -26,6 +26,14 @@ final class TerminalEndRequest extends TerminalRequest
     }
 
     /**
+     * The account whose sign-in the provider refused; empty when the run ended for another reason.
+     */
+    public function refusedAccountId(): string
+    {
+        return $this->string('refusedAccount')->toString();
+    }
+
+    /**
      * Whether the agent stopped as its provider has no room; an older launcher never says so.
      */
     public function hasNoRoom(): bool

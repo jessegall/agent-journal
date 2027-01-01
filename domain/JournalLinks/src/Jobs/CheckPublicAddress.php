@@ -12,10 +12,16 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\PublicAddressReader;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\Tries;
 
 /**
  * Opens the public address of an open tunnel and keeps what came back.
  */
+#[Tries(3), Backoff(5)]
+#[Queue('long'), Connection('long')]
 final readonly class CheckPublicAddress implements BusMessage, ShouldQueue
 {
     public function __construct(public string $tunnelId) {}

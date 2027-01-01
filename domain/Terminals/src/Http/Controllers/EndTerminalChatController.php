@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Engine\Options\Option;
 use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Requests\TerminalEndRequest;
 use Domain\Terminals\Support\TerminalAccountChange;
@@ -36,7 +37,8 @@ final readonly class EndTerminalChatController
             $token,
             $failure,
             $request->stoppedProcessIds(),
-            $request->usageReport(),
+            Option::fromValue($request->usageReport()),
+            Option::fromValue($request->refusedAccountId()),
         );
 
         if ($isEnded && $request->hasNoRoom()) {

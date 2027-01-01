@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Support;
 
+use App\Engine\Sharing\PublicLinks;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Artifacts\ArtifactsDomain;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Enums\LinkEndReason;
-use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
 use Domain\Artifacts\Tests\Support\SharesByLink;
@@ -67,7 +67,7 @@ final class ArtifactTunnelLinksTest extends EngineTestCase
         $this->signIn($person);
         $this->fakeSecrets();
         $this->openAt($this->chosenTunnel('tunler'), self::TUNNEL);
-        $this->dispatch(new UpdateSettingCommand(ArtifactLink::ON_SETTING, true));
+        $this->dispatch(new UpdateSettingCommand(PublicLinks::ON_SETTING, true));
         $this->keep();
         $this->shareThroughTheLease();
     }

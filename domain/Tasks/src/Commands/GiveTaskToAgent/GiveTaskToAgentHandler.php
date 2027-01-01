@@ -38,7 +38,7 @@ final readonly class GiveTaskToAgentHandler extends CommandHandler
         $this->access->assertMayGive($actor, $task);
         $this->receivers->assertMayGet($child, $actor);
 
-        yield from $this->handOver($task, new Some($child), new Some($actor));
+        yield from $this->handOver($task, $child, new Some($actor));
 
         return $task;
     }

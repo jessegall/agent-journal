@@ -13,8 +13,10 @@ use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
 use Barryvdh\LaravelIdeHelper\Console\ModelsCommand;
 use Barryvdh\LaravelIdeHelper\Contracts\ModelHookInterface;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
 
@@ -27,7 +29,7 @@ final class ModelPropertyTypeHook implements ModelHookInterface
     private const string COLLECTION_PREFIX = DataCollection::class.':';
 
     /**
-     * The start of a cast to a clearable Option of a Data or enum class, whose class follows.
+     * The start of a cast to a clearable Option of a class or of one of Laravel's casts, which follows.
      */
     private const string CLEARABLE_PREFIX = ClearableOption::class.':';
 
@@ -41,6 +43,16 @@ final class ModelPropertyTypeHook implements ModelHookInterface
         'boolean' => 'bool',
         'float' => 'float',
         'string' => 'string',
+    ];
+
+    /**
+     * The class each of Laravel's casts to a moment gives.
+     */
+    private const array MOMENT_TYPES = [
+        'date' => Carbon::class,
+        'datetime' => Carbon::class,
+        'immutable_date' => CarbonImmutable::class,
+        'immutable_datetime' => CarbonImmutable::class,
     ];
 
     /**
@@ -137,9 +149,9 @@ final class ModelPropertyTypeHook implements ModelHookInterface
         }
 
         if (str_starts_with($cast, self::CLEARABLE_PREFIX)) {
-            $heldClass = substr($cast, strlen(self::CLEARABLE_PREFIX));
+            $held = self::heldTypeOf(substr($cast, strlen(self::CLEARABLE_PREFIX)));
 
-            $command->setProperty($name, '\\'.ClearableOption::class."<\\{$heldClass}>", true, true);
+            $command->setProperty($name, '\\'.ClearableOption::class."<{$held}>", true, true);
         }
 
         if (str_starts_with($cast, self::COLLECTION_PREFIX)) {
@@ -147,6 +159,20 @@ final class ModelPropertyTypeHook implements ModelHookInterface
 
             $command->setProperty($name, '\\'.DataCollection::class."<int, \\{$dataClass}>", true, true);
         }
+    }
+
+    /**
+     * The type a clearable Option holds: what Laravel's cast gives, or the class that follows the colon.
+     */
+    private static function heldTypeOf(string $held): string
+    {
+        $cast = Str::before($held, ':');
+
+        if (isset(self::MOMENT_TYPES[$cast])) {
+            return '\\'.self::MOMENT_TYPES[$cast];
+        }
+
+        return self::ALIAS_TYPES[$cast] ?? "\\{$held}";
     }
 
     /**

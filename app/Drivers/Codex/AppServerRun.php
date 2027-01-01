@@ -8,6 +8,7 @@ use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\PromptOutcome;
+use App\Engine\Drivers\Exceptions\SignInRefusedByDriver;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -30,6 +31,13 @@ final class AppServerRun extends JsonLinesRun
     private bool $hasWords = false;
 
     /**
+     * Why the driver refused to open or resume the thread, in its own words.
+     *
+     * @var Option<string>
+     */
+    private Option $threadError;
+
+    /**
      * Introduces the journal, then opens a new thread or resumes the start's one; whether the driver did.
      */
     public function initialize(DriverStartOptions $start): bool
@@ -43,11 +51,24 @@ final class AppServerRun extends JsonLinesRun
 
         $thread = $this->responseTo(AppServerRequest::THREAD_ID);
 
+        $this->assertSignedIn($thread);
+
         $this->sessionId = $thread->threadId();
+        $this->threadError = $thread->requestError();
 
         $thread->runningModel()->forAll($this->events->nameModel(...));
 
         return $this->sessionId->isDefined();
+    }
+
+    /**
+     * Why the driver refused the thread; none when it took it up or gave no reason.
+     *
+     * @return Option<string>
+     */
+    public function threadError(): Option
+    {
+        return $this->threadError;
     }
 
     /**
@@ -74,7 +95,28 @@ final class AppServerRun extends JsonLinesRun
     {
         $this->writeJson(AppServerRequest::startTurn($this->sessionId(), $prompt));
 
-        return $this->responseTo(AppServerRequest::TURN_ID)->promptOutcome();
+        $answer = $this->responseTo(AppServerRequest::TURN_ID);
+
+        $this->assertSignedIn($answer);
+
+        return $answer->promptOutcome();
+    }
+
+    /**
+     * Stops the run when Codex refused the request for its sign-in.
+     *
+     * @param  AppServerMessage  $answer
+     * @return void
+     *
+     * @throws SignInRefusedByDriver
+     */
+    private function assertSignedIn(AppServerMessage $answer): void
+    {
+        foreach ($answer->refusedSignInRequest() as $words) {
+            $this->stop();
+
+            throw new SignInRefusedByDriver($words);
+        }
     }
 
     /**
@@ -251,6 +293,8 @@ final class AppServerRun extends JsonLinesRun
             return;
         }
 
-        $this->deliver(DriverOutputType::TurnFailed, $message->turnError());
+        $type = $message->isSignInRefused() ? DriverOutputType::SignInRefused : DriverOutputType::TurnFailed;
+
+        $this->deliver($type, $message->turnError());
     }
 }

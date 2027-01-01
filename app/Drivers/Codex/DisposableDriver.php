@@ -105,6 +105,10 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
             return PromptAnswer::failed(PromptFailure::CutOff, $usedTokens);
         }
 
+        if ($end->filter(static fn (ExecEvent $event): bool => $event->isSignInRefused())->isDefined()) {
+            return PromptAnswer::failed(PromptFailure::SignInRefused, $usedTokens);
+        }
+
         if ($completed->isEmpty()) {
             return PromptAnswer::failed(PromptFailure::Failed, $usedTokens);
         }

@@ -24,6 +24,7 @@ use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\SessionFetcher;
 use App\Engine\Sessions\SessionSettings;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
@@ -153,8 +154,29 @@ final class SessionFetcherTest extends EngineTestCase
         );
 
         $this->driverPlaying(self::textOf(self::MISSING), self::textOf(self::MISSING));
+        Log::spy();
 
         $this->assertThrows($this->answer(...), SessionNotResumed::class);
+        Log::shouldHaveReceived('warning')
+            ->withArgs(fn (string $message, array $context): bool => str_contains($context['reason'], 'No conversation'))
+            ->twice();
+        $this->assertSame(self::SESSION_ID, AgentSession::query()->sole()->provider_session_id);
+    }
+
+    public function test_a_refused_conversation_is_taken_up_again_once_every_open_driver_is_ended(): void
+    {
+        $this->recordSession(
+            $this->agent,
+            StreamJsonDriver::class,
+            self::SESSION_ID,
+            accountId: new Some($this->accountId),
+        );
+
+        $driver = $this->driverPlaying(self::textOf(self::MISSING), self::resuming(self::ANSWERING));
+
+        $this->assertSame(['apple'], $this->answer()->get()->texts);
+        $this->assertSame([1], $driver->startsBeforeEnding);
+        $this->assertContains('--resume', $driver->starts[1]->arguments);
         $this->assertSame(self::SESSION_ID, AgentSession::query()->sole()->provider_session_id);
     }
 

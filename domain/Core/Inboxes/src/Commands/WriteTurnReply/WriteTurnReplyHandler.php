@@ -60,6 +60,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
             workSubjects: $run->subjects(),
             chain: $this->causes->causeInRun($actor, $command->runId, self::chainsOf([$repliesToMessage, ...$named])),
             writtenAt: $command->writtenAt,
+            turnIds: $command->turnIds,
         );
 
         $held = new HeldBackReplies();

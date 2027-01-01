@@ -142,6 +142,7 @@ write_connection_keys() {
 # pod know each other, each pod with its own key alone. What is there already stays.
 write_viewer_keys() {
     write_cluster_key "$1" "$2" journal-viewer "password=$(random_hex 32)" || return 1
+    write_cluster_key "$1" "$2" journal-guest "password=$(random_hex 32)" || return 1
     ! has_cluster_secret "$1" journal-viewer-door || ! has_cluster_secret "$1" journal-viewer-link || return 0
     command -v openssl > /dev/null 2>&1 || { print_text install.cluster_no_openssl >&2 && return 1; }
     make_viewer_certificates "$2" &&
@@ -382,6 +383,29 @@ build_cluster_app_image() {
     JOURNAL_GITHUB_KEY=$key docker build -f "$release/.docker/app/Dockerfile" --target app \
         --secret id=github_key,env=JOURNAL_GITHUB_KEY --build-arg VITE_REVERB_APP_KEY=journal6 \
         -t "$registry/app:$(print_app_tag "$release" "$commit")" "$release"
+}
+
+# Returns 1 when an image of the release holds a program that was built from other files, and names it in OTHER_PROGRAM;
+# that image goes, so a next try builds it again. 2 when nobody could ask:
+#   check_cluster_programs <release> <registry> <commit> <context>
+check_cluster_programs() {
+    local release=$1 registry=$2 commit=$3 context=$4 service status runner=run_in_docker_image
+    ! builds_without_docker "$context" || runner=run_in_k3s_image
+    for service in hooks artifact-viewer; do
+        status=0
+        check_program_sources "$release" "$service" "$registry/$service:$commit" "$runner" || status=$?
+        [ "$status" -ne 1 ] || remove_cluster_image "$registry/$service:$commit" "$context"
+        [ "$status" -eq 0 ] || return "$status"
+    done
+}
+
+# Runs the code in one container of an image that k3s holds, which reaches no network, as root:
+#   run_in_k3s_image <image> <code> <words...>
+run_in_k3s_image() {
+    local image=$1 code=$2 root=
+    shift 2
+    [ "$(id -u)" -eq 0 ] || root=sudo
+    $root k3s ctr run --rm "$image" "journal-sources-$$" sh -c "$code" sh "$@"
 }
 
 # Every image of a release by name, one a line: list_cluster_images <release> <registry> <commit>

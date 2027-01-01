@@ -8,7 +8,7 @@ with records you made up. You write one class. The journal draws the rest.
 - An empty list page shows **View example** beside its own button. A page with records has it in its menu.
 - The example opens at `/examples/` with the address of your page behind it. Your own page draws it.
 - Around it stands a dashed line, with a bar that says **Example** and **Changes aren’t saved**, and **Close example**.
-- Nothing leaves it. A press on an action says what it would do, from the label of that action: “Would mark done”.
+- Nothing leaves it. A press on an action says “Not available in example”.
   The browser holds every change, and the server refuses it too.
 
 You can leave none of that out, and you don't have to build it.

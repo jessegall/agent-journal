@@ -11,6 +11,8 @@ use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Removes the folder of a deleted account once no agent waits for another account, as an agent that moves takes its
@@ -18,6 +20,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 #[RunEvery(30)]
 #[ReadsWholeTable('a clean-up that compares every account folder with every agent', ['agents'])]
+#[Queue('long'), Connection('long')]
 final class RemoveFolderOfDeletedAccount implements BusMessage, ShouldQueue
 {
     /**

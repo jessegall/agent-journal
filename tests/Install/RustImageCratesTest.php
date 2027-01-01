@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -60,6 +61,27 @@ final class RustImageCratesTest extends EngineTestCase
         $this->assertSame([], $missing);
     }
 
+    /**
+     * The update works the digest out from the whole release, and the build from the files its stage holds.
+     */
+    #[TestWith(['build', ['hooks', 'file-edits', 'connections', 'files']], 'the programs')]
+    #[TestWith(['viewer-build', ['artifact-viewer']], 'the artifact viewer')]
+    #[TestWith(['message-center-build', ['message-center']], 'the message center')]
+    public function test_a_build_holds_every_file_the_digest_of_its_programs_goes_by(string $stage, array $crates): void
+    {
+        $copied = $this->sourcesOf($stage);
+
+        foreach ($crates as $crate) {
+            $sources = Process::run(['sh', base_path('rust/sources.sh'), $crate, 'files'])->throw()->output();
+
+            foreach (explode("\n", trim($sources)) as $file) {
+                $folders = [$file, dirname($file), implode('/', array_slice(explode('/', $file), 0, 2))];
+
+                $this->assertNotSame([], array_intersect($folders, $copied), "{$stage} does not copy {$file}");
+            }
+        }
+    }
+
     public function test_the_image_names_no_frontend_and_every_image_it_starts_from_has_a_digest(): void
     {
         $dockerfile = File::get(base_path('.docker/hooks/Dockerfile'));
@@ -74,6 +96,7 @@ final class RustImageCratesTest extends EngineTestCase
 
     #[TestWith(['build'], 'the programs')]
     #[TestWith(['viewer-build'], 'the artifact viewer')]
+    #[TestWith(['message-center-build'], 'the message center')]
     public function test_a_build_gives_the_sources_the_time_of_now_so_no_program_of_an_earlier_release_stays(string $stage): void
     {
         $body = $this->stages()[$stage][1];
@@ -84,6 +107,7 @@ final class RustImageCratesTest extends EngineTestCase
 
     #[TestWith(['build'], 'the programs')]
     #[TestWith(['viewer-build'], 'the artifact viewer')]
+    #[TestWith(['message-center-build'], 'the message center')]
     public function test_a_build_runs_without_a_network_on_crates_fetched_before_it(string $stage): void
     {
         $body = $this->stages()[$stage][1];

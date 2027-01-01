@@ -22,7 +22,7 @@
             "items": [
                 {
                     "key": "another",
-                    "label": "Choose another folder",
+                    "label": "Select another folder",
                     "line": null,
                     "mark": null,
                     "detail": null,

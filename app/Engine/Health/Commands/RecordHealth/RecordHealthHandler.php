@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Events\HealthMeasured;
+use App\Engine\Health\Models\AgentActivity;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Health\Models\HealthPoint;
 use App\Engine\Options\None;
@@ -48,6 +49,7 @@ final readonly class RecordHealthHandler extends CommandHandler
         if (array_any($points, static fn (HealthPoint $point): bool => ! $point->exists)) {
             HealthPoint::deleteOld();
             HealthAlert::deleteOld();
+            AgentActivity::deleteOld();
         }
 
         if ($isFirstOfMinute) {

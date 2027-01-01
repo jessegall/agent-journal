@@ -14,8 +14,8 @@ use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ShareSectionData;
+use App\Http\Dialogs\Contracts\ShareAddressSource;
 use App\Http\Dialogs\Contracts\ShareSectionSource;
-use Domain\Artifacts\Contracts\ArtifactLinkAddress;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Events\ArtifactLinkEvent;
 use Domain\Artifacts\Events\ArtifactReviewEvent;
@@ -56,7 +56,7 @@ final readonly class ArtifactShareSection implements ShareSectionSource
         foreach ($this->linkableArtifactOf($record) as $artifact) {
             foreach ($this->addresses() as $address) {
                 $component = PageComponentData::ofPage(self::class, 'components/share/PublicLinkSection');
-                $content = $this->contentFor($artifact, $address->read()->ofArtifactAt($artifact->version));
+                $content = $this->contentFor($artifact, $this->addressData($address)->ofArtifactAt($artifact->version));
 
                 return new Some($this->sectionOf($component, $content));
             }
@@ -195,12 +195,27 @@ final readonly class ArtifactShareSection implements ShareSectionSource
     }
 
     /**
+     * What the dialog of an artifact says about the address as it is.
+     */
+    private function addressData(ShareAddressSource $address): ArtifactShareData
+    {
+        $read = $address->read();
+
+        return ArtifactShareData::from([
+            'address' => $read->address,
+            'tunnels' => $read->tunnels,
+            'restriction' => $read->restriction,
+            'setUpHref' => $read->setUpHref,
+        ]);
+    }
+
+    /**
      * Where the public address comes from.
      *
-     * @return list<ArtifactLinkAddress>
+     * @return list<ShareAddressSource>
      */
     private function addresses(): array
     {
-        return $this->journal->extensions()->implementing(ArtifactLinkAddress::class)->make();
+        return $this->journal->extensions()->implementing(ShareAddressSource::class)->make();
     }
 }

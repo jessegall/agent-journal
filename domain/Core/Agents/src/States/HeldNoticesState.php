@@ -30,13 +30,20 @@ use App\Engine\Triggers\Events\WordsShown;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Events\AgentNoticesShown;
 use Domain\Core\Agents\Events\AgentNoticeWithdrawn;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageRoom;
+use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
+use Domain\Core\Agents\Support\OutsideHoldReader;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Models\Message;
 use Generator;
@@ -44,7 +51,8 @@ use Override;
 
 /**
  * Keeps the notices held for an agent until its next turn or tool, and signals its driver once for them. One of a chat
- * with someone of another journal waits for a turn of its own, so those words never stand in a turn about other work.
+ * with someone of another journal waits for a turn of its own, so those words never stand in a turn about other work,
+ * and a prompt with what a person typed in such a chat brings no other notices.
  * A new agent gets no turn for a notice while the brief of its work is neither read nor held for it.
  */
 #[State(AgentActorType::class, 'agents.held_notices', uniqueBy: new Some([]))]
@@ -90,6 +98,10 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
         private readonly DriverRunStore $runs,
         private readonly DriverWorkSignals $signals,
         private readonly ShownWordsReader $shownWords,
+        private readonly InboxesApi $inboxes,
+        private readonly OutsideHoldReader $holdReader,
+        private readonly OutsiderReader $outsiders,
+        private readonly ReplyTriggerResolver $triggers,
     ) {}
 
     /**
@@ -141,11 +153,21 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
+     * Whether the agent awaits a brief that is not held for it yet.
+     */
+    public function isBriefOnItsWay(): bool
+    {
+        return $this->awaitedBriefId->filter($this->isMissing(...))->isDefined();
+    }
+
+    /**
      * Whether a turn may start for the notice of the source now.
      */
     public function startsFor(string $source): bool
     {
-        return $this->holds($source) && ! $this->isBriefOnItsWay();
+        return $this->holds($source)
+            && ! $this->isBriefOnItsWay()
+            && array_key_exists($source, $this->deliverable($this->notices()));
     }
 
     /**
@@ -159,7 +181,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
             return [];
         }
 
-        return array_keys(array_filter($this->notices(), self::isStarting(...)));
+        return array_keys(array_filter($this->deliverable($this->notices()), self::isStarting(...)));
     }
 
     /**
@@ -184,6 +206,14 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
+     * Whether the prompt of the call gets a message from outside beside it.
+     */
+    public function givesOutsideWords(HookCall $call): bool
+    {
+        return array_any($this->noticesFor($call), $this->isFromOutside(...));
+    }
+
+    /**
      * Gives the agent its held notices with its next tool.
      *
      * @param  ToolCaller  $caller
@@ -192,7 +222,11 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Override]
     public function toolRules(ToolCaller $caller): Generator
     {
-        foreach ($this->sharedNotices() as $source => $notice) {
+        if ($this->holdReader->isInOutsideTurn($this->actorId)) {
+            return;
+        }
+
+        foreach ($this->deliverable($this->sharedNotices()) as $source => $notice) {
             yield ToolRuleData::text(self::keyOf($source, $notice), $notice->text);
         }
     }
@@ -228,7 +262,8 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
 
     /**
      * Gives the agent its held notices with the prompt it is sent; those that need a turn of their own come with a
-     * prompt of the journal itself, once nothing else waits.
+     * prompt of the journal itself, once nothing else waits. A prompt with what a person typed in a chat with someone
+     * from outside brings none, as the answer to it is read there.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|ForgetRunSubjectsCommand|OnDelivery>
@@ -236,19 +271,13 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
+        $shown = $this->fittingIn($this->briefFirst($this->noticesFor($call)), $call->room);
+
         if ($call->promptText() === JournalPrompt::of(__('agents.prompts.message_waiting'))) {
-            foreach ($this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open()) as $run) {
-                yield new ForgetRunSubjectsCommand($run->id);
-            }
+            yield from $this->startAnew($shown);
         }
 
-        $notices = $this->sharedNotices();
-
-        if ($notices === [] && JournalPrompt::isGiven($call->promptWords())) {
-            $notices = $this->notices();
-        }
-
-        yield from $this->linesOf($this->briefFirst($notices), $call->room);
+        yield from $this->linesOf($shown);
     }
 
     /**
@@ -261,11 +290,13 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Hook(HookType::WakeRequested)]
     public function onWakeRequested(HookCall $call): array
     {
-        if ($this->isBriefOnItsWay() || $this->isWakeAwaited()) {
+        $sources = array_keys($this->deliverable($this->notices()));
+
+        if ($sources === [] || $this->isBriefOnItsWay() || $this->isWakeAwaited()) {
             return [];
         }
 
-        $isAboutMessage = array_any(array_keys($this->heldNotices), self::isAboutMessage(...));
+        $isAboutMessage = array_any($sources, self::isAboutMessage(...));
 
         if (! $isAboutMessage && $this->isStopped()) {
             return [];
@@ -313,6 +344,25 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     // ----------[ Internals ]----------
 
     /**
+     * Whether the prompt holds a message a person typed on a page, in a chat with someone from outside.
+     */
+    private function isTypedInSharedChat(string $prompt): bool
+    {
+        return array_any(MessageTextWriter::messageIdsIn($prompt), $this->isReadOutside(...));
+    }
+
+    /**
+     * Whether the message was typed on a page, in a chat with someone from outside.
+     */
+    private function isReadOutside(string $messageId): bool
+    {
+        return $this->inboxes->findMessageById($messageId)
+            ->filter(fn (MessageContract $message): bool => $message->isFromPage
+                && $this->outsiders->isIn($message->inboxId))
+            ->isDefined();
+    }
+
+    /**
      * The held notices by their source.
      *
      * @return array<string, HeldNoticeData>
@@ -320,6 +370,112 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     private function notices(): array
     {
         return HeldNoticeData::collect($this->heldNotices);
+    }
+
+    /**
+     * The notices the prompt of the call gets; none beside a prompt that holds words from outside itself, or what a
+     * person typed in a chat with someone from outside.
+     *
+     * @param  HookCall  $call
+     * @return array<string, HeldNoticeData>
+     */
+    private function noticesFor(HookCall $call): array
+    {
+        if ($this->holdReader->isOutsidePrompt($call) || $this->isTypedInSharedChat($call->promptWords())) {
+            return [];
+        }
+
+        $notices = $this->deliverable($this->sharedNotices());
+
+        if ($notices === [] && JournalPrompt::isGiven($call->promptWords())) {
+            return $this->firstGroupOf($this->deliverable($this->notices()));
+        }
+
+        return $notices;
+    }
+
+    /**
+     * The notices that may be given now: all of them, or only the messages of users while words from outside keep the
+     * news.
+     *
+     * @param  array<string, HeldNoticeData>  $notices
+     * @return array<string, HeldNoticeData>
+     */
+    private function deliverable(array $notices): array
+    {
+        if (! $this->holdReader->keepsNews($this->actorId)) {
+            return $notices;
+        }
+
+        return array_filter($notices, $this->isWrittenByUserOrOutsider(...));
+    }
+
+    /**
+     * Forgets what else reached the turns before, when a message among these was typed by a user who may write in the
+     * chat the run began in.
+     *
+     * @param  array<string, HeldNoticeData>  $notices
+     * @return Generator<int, ForgetRunSubjectsCommand>
+     */
+    private function startAnew(array $notices): Generator
+    {
+        $sources = array_filter(array_keys($notices), self::isAboutMessage(...));
+        $messageIds = array_values(array_map(self::messageIdOf(...), $sources));
+
+        foreach ($this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open()) as $run) {
+            foreach (InboxSubject::inboxIdOf($run->subject) as $inboxId) {
+                if ($this->triggers->isAnyTypedByWriterOf($messageIds, $inboxId)) {
+                    yield new ForgetRunSubjectsCommand($run->id);
+                }
+            }
+        }
+    }
+
+    /**
+     * Whether a user or someone from outside wrote what the notice holds.
+     */
+    private function isWrittenByUserOrOutsider(HeldNoticeData $notice): bool
+    {
+        return $notice->writerId
+            ->filter(fn (string $writerId): bool => $this->triggers->isUser($writerId)
+                || $this->outsiders->isOutsider($writerId))
+            ->isDefined();
+    }
+
+    /**
+     * The notices of the first chat and kind of writer, so words from outside never stand beside those from here.
+     *
+     * @param  array<string, HeldNoticeData>  $notices
+     * @return array<string, HeldNoticeData>
+     */
+    private function firstGroupOf(array $notices): array
+    {
+        $groups = array_map($this->groupOf(...), $notices);
+
+        foreach ($groups as $first) {
+            return array_intersect_key($notices, array_intersect($groups, [$first]));
+        }
+
+        return [];
+    }
+
+    /**
+     * The chat of the notice, and whether it holds words from outside.
+     */
+    private function groupOf(HeldNoticeData $notice): string
+    {
+        $chat = $notice->inboxId->getOrElse('none');
+        $side = $this->isFromOutside($notice) ? 'outside' : 'here';
+
+        return "{$chat}:{$side}";
+    }
+
+    /**
+     * Whether someone from outside wrote what the notice holds.
+     */
+    private function isFromOutside(HeldNoticeData $notice): bool
+    {
+        return $notice->writerId->filter($this->outsiders->isOutsider(...))->isDefined();
     }
 
     /**
@@ -338,19 +494,19 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * Whether the agent awaits a brief that is not held for it yet.
-     */
-    private function isBriefOnItsWay(): bool
-    {
-        return $this->awaitedBriefId->filter($this->isMissing(...))->isDefined();
-    }
-
-    /**
      * Whether no notice of the message is held.
      */
     private function isMissing(string $messageId): bool
     {
         return ! $this->holds(self::sourceOf($messageId));
+    }
+
+    /**
+     * The id of the message a source of a notice about a message names.
+     */
+    private static function messageIdOf(string $source): string
+    {
+        return RecordReference::fromText($source)->id;
     }
 
     /**
@@ -397,27 +553,36 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * The notices that fit as lines, let go once the agent is shown them: a refused tool shows only its refusal. The
-     * others stay held.
+     * The first of the notices whose texts fit in what is left of the answer.
      *
      * @param  array<string, HeldNoticeData>  $notices
      * @param  HookRoom  $room
-     * @return Generator<mixed, ContextLine|OnDelivery>
+     * @return array<string, HeldNoticeData>
      */
-    private function linesOf(array $notices, HookRoom $room): Generator
+    private function fittingIn(array $notices, HookRoom $room): array
     {
         $texts = array_map(static fn (HeldNoticeData $notice): string => $notice->text, $notices);
-        $fitting = $room->fitting($texts);
 
-        if ($fitting === []) {
+        return array_intersect_key($notices, $room->fitting($texts));
+    }
+
+    /**
+     * The notices as lines, let go once the agent is shown them: a refused tool shows only its refusal.
+     *
+     * @param  array<string, HeldNoticeData>  $notices
+     * @return Generator<mixed, ContextLine|OnDelivery>
+     */
+    private function linesOf(array $notices): Generator
+    {
+        if ($notices === []) {
             return;
         }
 
-        foreach ($fitting as $text) {
-            yield new ContextLine($text);
+        foreach ($notices as $notice) {
+            yield new ContextLine($notice->text);
         }
 
-        yield new OnDelivery(fn (): Generator => $this->release(array_intersect_key($notices, $fitting)));
+        yield new OnDelivery(fn (): Generator => $this->release($notices));
     }
 
     /**

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Goals\Priority;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskPrioritySource;
 use Domain\Tasks\Dto\DecidedPriority;
-use Domain\Tasks\Enums\TaskPriority;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
@@ -48,7 +48,7 @@ final readonly class PlanTaskPriority implements TaskPrioritySource
     private static function priorityOf(Plan $plan): DecidedPriority
     {
         return new DecidedPriority(
-            TaskPriority::Normal->value,
+            Priority::Normal->value,
             __('plans.task_priority.line'),
             __('plans.task_priority.decider', ['number' => $plan->number]),
             $plan->address(),

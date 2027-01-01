@@ -1,7 +1,7 @@
 #!/bin/sh
 # Holds a provider open between the turns of its agent: each turn connects to stdio.sock in the folder, one at a time.
 #   journal-provider-keep <folder> <seconds it may stay without a turn>
-# It ends the provider once no turn came for that long, and removes the folder once the provider ended.
+# It ends the provider once no turn came for that long or the folder is gone, and removes the folder once it ended.
 set -eu
 
 main() {
@@ -34,10 +34,25 @@ end_unused() {
         sleep "$left" &
         sleeper=$!
         wait "$sleeper" || :
-        used=$(print_last_use "$folder")
+        # A folder that is gone has no lock to read, and no turn will come to it.
+        used=$(print_last_use "$folder" 2> /dev/null) || break
         left=$((used + idle_seconds - $(date +%s)))
     done
-    kill -s TERM -- "-$provider" 2> /dev/null || :
+    end_provider "$provider"
+}
+
+# Ends the provider with all it started, also what does not end when asked.
+end_provider() {
+    local looks=0
+    # The keeper goes on once the first program ended, and then stops this one, which may have others still to end.
+    trap '' TERM
+    kill -s TERM -- "-$1" 2> /dev/null || return 0
+    while kill -0 -- "-$1" 2> /dev/null; do
+        [ "$looks" -lt 20 ] || break
+        looks=$((looks + 1))
+        sleep 0.1
+    done
+    kill -s KILL -- "-$1" 2> /dev/null || :
 }
 
 # When a turn was connected last, in seconds: now, after waiting for it, when one still is. A turn holds the lock for as

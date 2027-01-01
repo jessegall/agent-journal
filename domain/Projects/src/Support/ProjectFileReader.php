@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Closure;
 use Domain\Projects\Contracts;
 use Domain\Projects\Contracts\LinkedFolderReader;
 use Domain\Projects\Dto\FilesPlace;
@@ -19,6 +20,7 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectReadRefusal;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectStorage;
 use Override;
 
 /**
@@ -62,17 +64,30 @@ final readonly class ProjectFileReader implements Contracts\ProjectFileReader
     }
 
     /**
-     * What the reader of the place answers.
+     * What the reader of the place answers; where it reads is found once by this reader, which each job makes anew.
      */
     private function answerFrom(FilesPlace $place, ProjectQuestion $question): ProjectAnswer
     {
+        $source = once(fn (): Closure => $this->sourceOf($place));
+
+        return $source($question);
+    }
+
+    /**
+     * What answers questions about the files of the place.
+     *
+     * @param  FilesPlace  $place
+     * @return Closure(ProjectQuestion): ProjectAnswer
+     */
+    private function sourceOf(FilesPlace $place): Closure
+    {
         foreach ($place->agentActorId as $agentActorId) {
-            return $this->readCopy($place, $agentActorId, $question);
+            return $this->copySourceOf($place, $agentActorId);
         }
 
         return Project::findById($place->projectId)
-            ->map(fn (Project $project): ProjectAnswer => $this->readFrom($project->holdingProject(), $question))
-            ->getOrCall(static fn (): ProjectAnswer => ProjectAnswer::refused(ProjectReadRefusal::WithoutFiles));
+            ->map(fn (Project $project): Closure => $this->projectSourceOf($project->holdingProject()))
+            ->getOrCall(fn (): Closure => $this->refusing(ProjectReadRefusal::WithoutFiles));
     }
 
     /**
@@ -177,23 +192,27 @@ final readonly class ProjectFileReader implements Contracts\ProjectFileReader
     }
 
     /**
-     * The answer from the copy the agent works in now; one that is gone says so.
+     * What answers about the copy the agent works in now; one that is gone says so.
+     *
+     * @param  FilesPlace  $place
+     * @param  string  $agentActorId
+     * @return Closure(ProjectQuestion): ProjectAnswer
      */
-    private function readCopy(FilesPlace $place, string $agentActorId, ProjectQuestion $question): ProjectAnswer
+    private function copySourceOf(FilesPlace $place, string $agentActorId): Closure
     {
         foreach (self::checkoutOf($place->projectId, $agentActorId) as $checkout) {
             return match ($checkout->status) {
-                ProjectCheckoutStatus::Ready => $this->docker->ask($checkout->storage->asResource(), $question),
-                ProjectCheckoutStatus::Preparing => ProjectAnswer::refused(ProjectReadRefusal::Preparing),
-                default => ProjectAnswer::refused(ProjectReadRefusal::CopyGone),
+                ProjectCheckoutStatus::Ready => $this->dockerSourceOf($checkout->storage),
+                ProjectCheckoutStatus::Preparing => $this->refusing(ProjectReadRefusal::Preparing),
+                default => $this->refusing(ProjectReadRefusal::CopyGone),
             };
         }
 
         foreach ($this->copyOnMachine($agentActorId) as $copy) {
-            return $this->readLinked($copy, $place, $question);
+            return $this->linkedSourceOf($copy, $place);
         }
 
-        return ProjectAnswer::refused(ProjectReadRefusal::CopyGone);
+        return $this->refusing(ProjectReadRefusal::CopyGone);
     }
 
     /**
@@ -226,19 +245,58 @@ final readonly class ProjectFileReader implements Contracts\ProjectFileReader
     }
 
     /**
-     * The answer from where the files of the project are; one without files says so.
+     * What answers from where the files of the project are; one without files says so.
+     *
+     * @param  Project  $project
+     * @return Closure(ProjectQuestion): ProjectAnswer
      */
-    private function readFrom(Project $project, ProjectQuestion $question): ProjectAnswer
+    private function projectSourceOf(Project $project): Closure
     {
         foreach ($project->confirmedFolder() as $folder) {
-            return $this->readLinked($folder, FilesPlace::ofProject($project->id), $question);
+            return $this->linkedSourceOf($folder, FilesPlace::ofProject($project->id));
         }
 
         foreach ($project->firstReadySource() as $storage) {
-            return $this->docker->ask($storage->asResource(), $question);
+            return $this->dockerSourceOf($storage);
         }
 
-        return ProjectAnswer::refused(ProjectReadRefusal::WithoutFiles);
+        return $this->refusing(ProjectReadRefusal::WithoutFiles);
+    }
+
+    /**
+     * What answers from the machine of the folder.
+     *
+     * @param  LinkedFolder  $folder
+     * @param  FilesPlace  $place
+     * @return Closure(ProjectQuestion): ProjectAnswer
+     */
+    private function linkedSourceOf(LinkedFolder $folder, FilesPlace $place): Closure
+    {
+        return $this->readLinked($folder, $place, ?);
+    }
+
+    /**
+     * What answers from the files in Docker.
+     *
+     * @param  ProjectStorage  $storage
+     * @return Closure(ProjectQuestion): ProjectAnswer
+     */
+    private function dockerSourceOf(ProjectStorage $storage): Closure
+    {
+        $stored = $storage->asResource();
+
+        return $this->docker->ask($stored, ?);
+    }
+
+    /**
+     * What answers every question with the reason there is nothing to read.
+     *
+     * @param  ProjectReadRefusal  $refusal
+     * @return Closure(ProjectQuestion): ProjectAnswer
+     */
+    private function refusing(ProjectReadRefusal $refusal): Closure
+    {
+        return static fn (): ProjectAnswer => ProjectAnswer::refused($refusal);
     }
 
     /**

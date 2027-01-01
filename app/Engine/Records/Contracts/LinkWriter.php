@@ -18,7 +18,7 @@ interface LinkWriter
 {
     /**
      * Links the two records, and keeps a link they have; refused unless whoever acts may change the source and read the
-     * target.
+     * target. A target without a policy, such as a task, is read by everyone who finds it in search.
      */
     public function link(RecordReference $source, RecordReference $target): void;
 }

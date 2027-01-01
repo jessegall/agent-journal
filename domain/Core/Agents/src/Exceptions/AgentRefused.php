@@ -12,6 +12,14 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class AgentRefused extends DomainRefusal
 {
     /**
+     * Refuses a record as the answer of a brief the agent was not given about it.
+     */
+    public static function briefNotFound(): self
+    {
+        return new self('agent.brief_not_found', __('agents.refused.brief_not_found'));
+    }
+
+    /**
      * Refuses dismissing an agent whose work is still in progress.
      */
     public static function cannotDismiss(): self

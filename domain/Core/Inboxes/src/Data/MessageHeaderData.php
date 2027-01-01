@@ -26,6 +26,8 @@ final class MessageHeaderData extends JournalData implements MessageHeader
         public readonly int $number,
         public readonly Carbon $createdAt,
         public readonly int $version,
+        public readonly bool $isFromPage,
+        public readonly bool $requestsAnswer,
     ) {}
 
     /**
@@ -40,6 +42,8 @@ final class MessageHeaderData extends JournalData implements MessageHeader
             $message->number,
             $message->created_at,
             $message->version,
+            $message->is_from_page,
+            $message->requests_answer,
         );
     }
 
@@ -55,6 +59,8 @@ final class MessageHeaderData extends JournalData implements MessageHeader
             $message->number,
             $message->createdAt,
             $message->version,
+            $message->isFromPage,
+            $message->requestsAnswer,
         );
     }
 }

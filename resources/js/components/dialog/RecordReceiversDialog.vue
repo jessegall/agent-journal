@@ -4,11 +4,12 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import ReceiverChoiceGroup from "@components/dialog/ReceiverChoiceGroup.vue";
-import DialogWay from "@components/dialog/DialogWay.vue";
+import ShareWays from "@components/dialog/ShareWays.vue";
 import Checkbox from "@components/form/Checkbox.vue";
 import SearchField from "@components/form/SearchField.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import type { ReceiverChoiceData, RecordReceiversData } from "@/generated/types/core";
+import { provideRoomyStep } from "@shared/roomyStep";
 import { provideStepFooter } from "@shared/stepFooter";
 import { translate } from "@shared/translate";
 import { date } from "@shared/format";
@@ -36,6 +37,7 @@ const words = ref("");
 const way = ref<"agents" | "section" | null>(null);
 const chosen = ref<string[]>([]);
 const staysShared = ref(true);
+const isRoomy = ref(false);
 const footer = useTemplateRef<HTMLElement>("footer");
 let cancelSearch: (() => void) | null = null;
 
@@ -48,6 +50,29 @@ const { isSaving, save } = useSavedInTurn();
 
 const section = computed(() => props.content?.section);
 const shownWay = computed(() => (section.value ? way.value : "agents"));
+
+const ways = computed(() => {
+    const own = section.value;
+
+    if (!own) return [];
+
+    return [
+        {
+            key: "agents",
+            icon: "agents" as const,
+            label: translate("core.frontend.share.agents"),
+            line: translate("core.frontend.share.agents_line"),
+        },
+        {
+            key: "section",
+            icon: own.icon,
+            label: own.label,
+            line: own.activeUntil
+                ? translate("core.frontend.share.active", { date: date(own.activeUntil) })
+                : own.line,
+        },
+    ];
+});
 
 const groups = computed(() => {
     const wanted = props.content?.searchesServer ? "" : words.value.trim().toLowerCase();
@@ -70,6 +95,8 @@ watch(
 );
 
 // ----------[ Lifecycle ]----------
+
+provideRoomyStep(isRoomy);
 
 provideStepFooter(
     footer,
@@ -122,7 +149,13 @@ function send(): void {
 </script>
 
 <template>
-    <OpenedDialog size="md" fills-phone keeps-bar :title="content?.title">
+    <OpenedDialog
+        :size="isRoomy ? 'lg' : 'md'"
+        :body-height="isRoomy ? 'window' : 'middle'"
+        fills-phone
+        keeps-bar
+        :title="content?.title"
+    >
         <template v-if="content">
             <div class="flex h-full flex-col" data-record-receivers>
                 <template v-if="content.line">
@@ -132,26 +165,7 @@ function send(): void {
                     <p class="m-0 px-4 pt-2 text-small text-text-2" data-receivers-note>{{ content.note }}</p>
                 </template>
                 <template v-if="section && shownWay === null">
-                    <div class="grid gap-3 p-4" data-share-ways>
-                        <DialogWay
-                            icon="agents"
-                            :label="translate('core.frontend.share.agents')"
-                            :line="translate('core.frontend.share.agents_line')"
-                            data-share-agents
-                            @click="way = 'agents'"
-                        />
-                        <DialogWay
-                            :icon="section.icon"
-                            :label="section.label"
-                            :line="
-                                section.activeUntil
-                                    ? translate('core.frontend.share.active', { date: date(section.activeUntil) })
-                                    : section.line
-                            "
-                            data-share-section
-                            @click="way = 'section'"
-                        />
-                    </div>
+                    <ShareWays :ways="ways" @choose="(key) => (way = key === 'agents' ? 'agents' : 'section')" />
                 </template>
                 <template v-if="section && shownWay === 'section'">
                     <PageComponent :named="section.component" :content="section.content" />

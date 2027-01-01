@@ -9,16 +9,20 @@ use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\OutsiderReader;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Support\RemoteActorReader;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(RemoteActorReader::class)]
 final class RemoteActorReaderTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+    use SeedsAccounts;
     use SeedsJournalLinks;
 
     public function test_a_member_of_another_journal_comes_from_there_and_nobody_else_does(): void
@@ -42,6 +46,19 @@ final class RemoteActorReaderTest extends EngineTestCase
             [$person->actorId(), $agent->actorId()],
             $this->app->make(ActorOriginReader::class)->actorIdsFromElsewhere(),
         );
+    }
+
+    public function test_a_user_and_an_agent_of_this_journal_are_never_looked_up_among_the_outsiders(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $this->remoteMember($this->hostLink($user));
+        $origins = $this->app->make(ActorOriginReader::class);
+
+        $asked = static fn (): array => $origins->originsOf([$user->actorId(), $agent->actorId()]);
+
+        $this->assertSame([], $this->queriesOn('journal_guests', $asked));
+        $this->assertSame([], $this->queriesOn('remote_members', $asked));
     }
 
     public function test_a_chat_with_a_member_of_another_journal_has_an_outsider(): void

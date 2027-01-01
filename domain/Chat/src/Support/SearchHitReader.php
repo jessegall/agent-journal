@@ -17,12 +17,14 @@ use App\Mcp\Dto\SearchToolHit;
 use App\Mcp\Dto\SearchToolMatch;
 use Domain\Chat\Data\ChatSearchHitData;
 use Domain\Chat\Data\ChatSearchMessageData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 
 /**
  * Reads what a mark shows of the results of a journal search: each record with its messages, or the line that holds the
  * words.
  */
+#[Scoped]
 final readonly class SearchHitReader
 {
     /**

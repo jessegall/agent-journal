@@ -15,7 +15,7 @@ return [
 
     // ----------[ Actions ]----------
 
-    'actions.delete_question' => 'Delete this document?',
+    'actions.delete_question' => 'Delete “:name”?',
     'actions.deleted' => 'Document deleted',
     'actions.label' => 'New document',
     'actions.download' => 'Download',
@@ -136,15 +136,17 @@ return [
 
     'chat_panel.label' => 'Documents',
     'chat_panel.empty_notice.title' => 'No documents yet',
-    'chat_panel.empty_notice.text' => 'Documents in this chat',
 
     // ----------[ Report Line ]----------
 
     'report_line' => "Report: :title. :summary\n\ndocument::report",
 
+    // ----------[ Read Report ]----------
+
+    'read_report' => 'Read it all with documents_read, document :report.',
+
     // ----------[ Reports Panel ]----------
 
-    'reports_panel.empty_notice.text' => 'Reports from the agents in this chat',
     'reports_panel.empty_notice.title' => 'No reports yet',
     'reports_panel.label' => 'Reports',
 

@@ -12,7 +12,7 @@ The agents that work for you, each with its own name, memory and work.
 
 ## Subagents
 
-An agent can start a subagent for one job. A subagent that only reads, such as one with the Researcher or Reviewer profile, works in the main agent's folder and changes nothing there. Turn on **Read only** for a profile to do that. A subagent that changes files gets a separate copy on its own branch.
+An agent can start a subagent for one job. A subagent that only reads, such as one with the Researcher or Reviewer profile, works in the main agent's folder and changes nothing there. Turn on **Read-only** for a profile to do that. A subagent that changes files gets a separate copy on its own branch.
 
 A subagent on your machine changes files only in its folder. It may read other folders, but never keys, sign-ins or private files, such as browser profiles, shell history and database dumps. To keep it in its own folder, turn off **Read other folders** in the settings of the chat.
 

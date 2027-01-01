@@ -12,12 +12,15 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DiffersPerPage;
+use App\Http\Data\Health\AgentActivityData;
 use App\Http\Data\Health\HealthData;
+use App\Http\Pages\Settings\HealthActivityResolver;
 use App\Http\Pages\Settings\HealthDataResolver;
 use App\Http\Pages\Settings\HealthSettingsPage;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\Attributes\ParentPage;
 use Inertia\LiveProp;
+use Inertia\ScrollProp;
 use Override;
 
 /**
@@ -33,6 +36,14 @@ abstract class HealthPageLayout extends SettingGroupPageLayout
     #[DiffersPerPage]
     #[DataResolver(HealthDataResolver::class, reloadSignals: [HealthMeasureEvent::class, HealthEvent::class])]
     public LiveProp|HealthData $healthMeasures;
+
+    /**
+     * What each agent does on the machines of the viewer.
+     *
+     * @phpstan-var ScrollProp<AgentActivityData>|AgentActivityData
+     */
+    #[DataResolver(HealthActivityResolver::class)]
+    public ScrollProp|AgentActivityData $agentActivity;
 
     /**
      * {@inheritDoc}

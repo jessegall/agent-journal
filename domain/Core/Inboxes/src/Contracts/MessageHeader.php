@@ -33,6 +33,16 @@ interface MessageHeader extends ApiRecord
     public int $version { get; }
 
     /**
+     * Whether a person typed it on a page of the journal.
+     */
+    public bool $isFromPage { get; }
+
+    /**
+     * Whether its writer needs an answer to go on.
+     */
+    public bool $requestsAnswer { get; }
+
+    /**
      * When it was written.
      */
     public Carbon $createdAt { get; }

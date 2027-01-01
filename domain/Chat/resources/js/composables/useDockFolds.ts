@@ -58,6 +58,13 @@ export function useWindowDockFolds() {
 }
 
 /**
+ * The folds of the dock where it is shown: in a window over a page, or in the page itself.
+ */
+export function useHostDockFolds(isWindow: boolean) {
+    return isWindow ? useWindowDockFolds() : useDockFolds();
+}
+
+/**
  * Whether the docked card is open in this browser, which setting it opens or collapses; every card starts collapsed.
  */
 export function useDockCardOpen(key: () => string): WritableComputedRef<boolean> {

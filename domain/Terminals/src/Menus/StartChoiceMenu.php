@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Data\MenuTextData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -25,9 +28,9 @@ final class StartChoiceMenu extends TerminalMenu
      * @param  string  $heading
      * @param  string  $line
      * @param  list<TerminalMenuItemData>  $options
-     * @param  string  $hint
      * @param  list<MenuAction>  $keys
      * @param  array<string, string>  $chosen
+     * @param  Option<string>  $hint
      */
     public function __construct(
         public readonly string $address,
@@ -35,9 +38,9 @@ final class StartChoiceMenu extends TerminalMenu
         public readonly string $heading,
         public readonly string $line,
         public readonly array $options,
-        public readonly string $hint,
         public readonly array $keys,
         public readonly array $chosen,
+        public readonly Option $hint = new None(),
     ) {}
 
     /**
@@ -70,9 +73,17 @@ final class StartChoiceMenu extends TerminalMenu
         return [
             Menu::header($this->heading, $this->line),
             Menu::pagedList('choice', array_map($this->chosenOptionOf(...), $this->options)),
-            Menu::text([$this->hint]),
+            ...$this->hint->map(self::hintSectionOf(...)),
             Menu::keys($this->keys),
         ];
+    }
+
+    /**
+     * The section of the line under the list.
+     */
+    private static function hintSectionOf(string $hint): MenuTextData
+    {
+        return Menu::text([$hint]);
     }
 
     /**

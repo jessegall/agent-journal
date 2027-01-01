@@ -20,6 +20,9 @@ use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxMemberAdded;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
@@ -127,8 +130,10 @@ use Domain\Integrations\Jobs\NoteEndingKeys;
 use Domain\Integrations\Jobs\ResumeImportChecks;
 use Domain\Integrations\Jobs\ResumeProjectAccountChoices;
 use Domain\Integrations\Jobs\UpdateUseRequester;
+use Domain\Integrations\JournalLinks\GuestAccountsNotice;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
 use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
+use Domain\Integrations\Listeners\ForgetChatMembers;
 use Domain\Integrations\Listeners\FreeSlotsAtStart;
 use Domain\Integrations\Listeners\ListProjectOfChat;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
@@ -323,6 +328,7 @@ use Override;
         ErrorExample::class,
         GithubIssueOfferSource::class,
         SharedChatWorkSource::class,
+        GuestAccountsNotice::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
         RepositoryRequestCard::class,
@@ -374,6 +380,9 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource, Shar
             ActorLeft::class => [RemoveChatGithubAccountsOfDeletedUser::class, DeleteAccountsOfDeletedUser::class],
             ProjectGivenToChat::class => [ListProjectOfChat::class],
             CommandStarting::class => [FreeSlotsAtStart::class],
+            InboxDeleted::class => [ForgetChatMembers::class],
+            InboxMemberAdded::class => [ForgetChatMembers::class],
+            InboxMemberRemoved::class => [ForgetChatMembers::class],
         ];
     }
 

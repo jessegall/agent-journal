@@ -7,17 +7,20 @@ namespace Domain\Toolkits\Images;
 use App\Drivers\Exceptions\LockedFileMismatch;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
-use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Contracts\UsedImagePreparer;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Catalogue\ToolkitManifestReader;
 use Domain\Toolkits\Commands\MarkImageOutdated\MarkImageOutdatedCommand;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
+use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Dto\TargetObservation;
 use Domain\Toolkits\Dto\UsedToolkitImage;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
@@ -29,6 +32,7 @@ use Domain\Toolkits\Support\OutdatedImages;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Override;
@@ -62,7 +66,9 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     #[Override]
     public function missingImages(): array
     {
-        return array_map(static fn (UsedToolkitImage $used): string => $used->name, $this->unbuilt());
+        $unbuilt = $this->unbuilt(new ObservedTargets($this->targets));
+
+        return array_map(static fn (UsedToolkitImage $used): string => $used->name, $unbuilt);
     }
 
     /**
@@ -73,23 +79,59 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     {
         $this->runImageJobsHere();
 
-        foreach ($this->unbuilt() as $used) {
-            $this->build($used);
+        $targets = new ObservedTargets($this->targets);
+        $requested = [];
+
+        foreach ($this->unbuilt($targets) as $used) {
+            $requested["{$used->providerKey} {$used->selection}"] ??= $used;
         }
 
-        $this->outdated->keep($this->markOutdated());
+        foreach ($requested as $used) {
+            $this->build($used, $targets->of($used->providerKey));
+        }
+
+        $this->outdated->keep($this->markOutdated($targets));
+    }
+
+    /**
+     * Of the builds, those an image in use waits for on its driver's target of now.
+     *
+     * @param  list<string>  $buildIds
+     * @return list<string>
+     */
+    public function neededOf(array $buildIds): array
+    {
+        $digests = [];
+        $wanted = [];
+
+        foreach ($this->used() as $used) {
+            $digests[$used->providerKey] ??= $this->targets
+                ->currentTarget($this->providers->of($used->providerKey))
+                ->map(static fn (BuildTargetData $target): string => $target->digest());
+
+            foreach ($digests[$used->providerKey] as $digest) {
+                $wanted["{$used->selection} {$digest}"] = $used->selection;
+            }
+        }
+
+        $builds = ToolkitBuild::query()->forSelections(array_values($wanted))->whereKey($buildIds)
+            ->get(['id', 'selection_digest', 'target_digest']);
+
+        return $builds
+            ->filter(static fn (ToolkitBuild $build): bool => isset($wanted[self::keyOfBuild($build)]))
+            ->pluck('id')
+            ->values()
+            ->all();
     }
 
     /**
      * Builds the image on its driver; a build that fails is reported and stops nothing.
      */
-    private function build(UsedToolkitImage $used): void
+    private function build(UsedToolkitImage $used, TargetObservation $observed): void
     {
-        $observation = new Some($this->targets->observe($used->providerKey));
-
         try {
             $this->commands->dispatch(
-                new RequestToolkitBuildCommand($used->pins, $used->providerKey, $observation),
+                new RequestToolkitBuildCommand($used->pins, $used->providerKey, new Some($observed)),
             );
         } catch (
             ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused|
@@ -103,23 +145,25 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
      * Marks each image in use that has no build for a driver's image of now and no earlier one that fits, and gives
      * their ids.
      *
+     * @param  ObservedTargets  $targets
      * @return list<string>
      */
-    private function markOutdated(): array
+    private function markOutdated(ObservedTargets $targets): array
     {
+        $used = $this->onReadyDrivers($this->used());
+        $builds = $this->buildsFor($used, $targets);
+        $served = [];
         $ids = [];
 
-        foreach ($this->used() as $used) {
-            $provider = $this->providers->of($used->providerKey);
+        foreach ($used as $image) {
+            $key = self::keyOf($image, $targets);
 
-            if ($this->images->existingProviderImage($provider)->isEmpty()) {
-                continue;
-            }
+            $served[$key] ??= $this->isServed($image, Option::fromValue($builds->get($key)));
 
-            if (! $this->isServed($used, $provider)) {
-                $this->commands->dispatch(new MarkImageOutdatedCommand($used->imageId));
+            if (! $served[$key]) {
+                $this->commands->dispatch(new MarkImageOutdatedCommand($image->imageId));
 
-                $ids[] = $used->imageId;
+                $ids[] = $image->imageId;
             }
         }
 
@@ -141,26 +185,77 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     /**
      * Each image in use on each driver that has no good build for the driver's image of now.
      *
+     * @param  ObservedTargets  $targets
      * @return list<UsedToolkitImage>
      */
-    private function unbuilt(): array
+    private function unbuilt(ObservedTargets $targets): array
     {
+        $used = $this->onReadyDrivers($this->used());
+        $builds = $this->buildsFor($used, $targets);
+        $ended = [];
         $unbuilt = [];
 
-        foreach ($this->used() as $used) {
-            $provider = $this->providers->of($used->providerKey);
+        foreach ($used as $image) {
+            $key = self::keyOf($image, $targets);
 
-            // A driver without its own image is missing by itself, and its toolkits follow once it is made.
-            if ($this->images->existingProviderImage($provider)->isEmpty()) {
-                continue;
-            }
+            $ended[$key] ??= $this->hasEnded(Option::fromValue($builds->get($key)));
 
-            if (! $this->hasEnded($used, $this->targets->observe($used->providerKey))) {
-                $unbuilt[] = $used;
+            if (! $ended[$key]) {
+                $unbuilt[] = $image;
             }
         }
 
         return $unbuilt;
+    }
+
+    /**
+     * Those on a driver that has its own image: one without is missing by itself, and its toolkits follow once it is
+     * made.
+     *
+     * @param  list<UsedToolkitImage>  $used
+     * @return list<UsedToolkitImage>
+     */
+    private function onReadyDrivers(array $used): array
+    {
+        $isReady = [];
+        $ready = [];
+
+        foreach ($used as $image) {
+            $isReady[$image->providerKey] ??= $this->images
+                ->existingProviderImage($this->providers->of($image->providerKey))
+                ->isDefined();
+
+            if ($isReady[$image->providerKey]) {
+                $ready[] = $image;
+            }
+        }
+
+        return $ready;
+    }
+
+    /**
+     * The builds of the images' toolkits on their drivers' targets, read at once and kept by toolkits and target.
+     *
+     * @param  list<UsedToolkitImage>  $used
+     * @param  ObservedTargets  $targets
+     * @return Collection<string, ToolkitBuild>
+     */
+    private function buildsFor(array $used, ObservedTargets $targets): Collection
+    {
+        $selections = [];
+        $digests = [];
+
+        foreach ($used as $image) {
+            $selections[$image->selection] = $image->selection;
+
+            $digests[$image->providerKey] = $targets->of($image->providerKey)->target->digest();
+        }
+
+        return ToolkitBuild::query()
+            ->forSelections(array_values($selections))
+            ->forTargets(array_values($digests))
+            ->get()
+            ->keyBy(self::keyOfBuild(...));
     }
 
     /**
@@ -171,23 +266,45 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     private function used(): array
     {
         $since = CarbonImmutable::now()->subDays(self::RECENT_DAYS);
-        $recentIds = ToolkitImage::query()->live()->chosenSince($since)->pluck('id')->all();
-        $live = ToolkitImage::query()->live()->inPartsById();
+        $live = ToolkitImage::query()->live()->withChosenSince($since)->inPartsById();
+        $manifests = [];
         $used = [];
 
-        foreach ($live as $image) {
-            $isPicked = $this->choices->usersOfImage($image->id) !== [];
+        foreach ($live->chunk(QueryLimit::RECORD_LIMIT) as $part) {
+            $users = $this->choices->usersOfImages($part->pluck('id')->values()->all());
+            $images = [];
+            $selections = [];
 
-            if (! $isPicked && ! in_array($image->id, $recentIds, true)) {
-                continue;
+            foreach ($part as $image) {
+                if ($users[$image->id] === [] && ! $image->is_chosen_lately) {
+                    continue;
+                }
+
+                $pins = implode(' ', $image->live_pins);
+
+                $manifest = $manifests[$pins] ??= $this->manifests->manifestOf($image->live_pins);
+
+                if ($manifest->keys() !== []) {
+                    $images[$image->id] = $image;
+
+                    $selections[$image->id] = $manifest->digest;
+                }
             }
 
-            if ($this->manifests->manifestOf($image->live_pins)->keys() === []) {
-                continue;
-            }
+            foreach ($this->choices->driversOfImages(array_keys($images)) as $imageId => $providerKeys) {
+                foreach ($providerKeys as $providerKey) {
+                    $image = $images[$imageId];
 
-            foreach ($this->choices->driversOfImage($image->id) as $providerKey) {
-                $used[] = new UsedToolkitImage($image->id, $image->name, $image->live_pins, $providerKey);
+                    $selection = $selections[$imageId];
+
+                    $used[] = new UsedToolkitImage(
+                        $image->id,
+                        $image->name,
+                        $image->live_pins,
+                        $providerKey,
+                        $selection,
+                    );
+                }
             }
         }
 
@@ -195,56 +312,60 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     }
 
     /**
-     * Whether the build of the toolkits on the observed target ended, so no start makes it anew.
+     * Whether the build ended, so no start makes it anew.
+     *
+     * @param  Option<ToolkitBuild>  $build
+     * @return bool
      */
-    private function hasEnded(UsedToolkitImage $used, TargetObservation $observed): bool
+    private function hasEnded(Option $build = new None()): bool
     {
-        $builds = $this->buildsOn($used, $observed);
-
-        foreach ($builds->option() as $build) {
-            return ! $build->isInProgress() && ($build->publishedImage()->isEmpty() || $this->isBuilt($used, $observed));
+        foreach ($build as $found) {
+            return ! $found->isInProgress() && ($found->publishedImage()->isEmpty() || $this->isBuilt($build));
         }
 
         return false;
     }
 
     /**
-     * Whether the toolkits have a published build on the observed target whose image Docker holds.
+     * Whether the build is published and Docker holds its image.
+     *
+     * @param  Option<ToolkitBuild>  $build
+     * @return bool
      */
-    private function isBuilt(UsedToolkitImage $used, TargetObservation $observed): bool
+    private function isBuilt(Option $build = new None()): bool
     {
-        foreach ($this->buildsOn($used, $observed)->option() as $build) {
-            return $build->publishedImage()
-                ->filter(fn ($receipt): bool => $this->images->inspect($receipt->imageDigest)->isDefined())
-                ->isDefined();
-        }
-
-        return false;
+        return $build
+            ->flatMap(static fn (ToolkitBuild $found): Option => $found->publishedImage())
+            ->filter(fn (DriverImageData $receipt): bool => $this->images->inspect($receipt->imageDigest)->isDefined())
+            ->isDefined();
     }
 
     /**
      * Whether an image with the toolkits is there for the driver: a build of its own, or a program that is present.
+     *
+     * @param  UsedToolkitImage  $used
+     * @param  Option<ToolkitBuild>  $build
+     * @return bool
      */
-    private function isServed(UsedToolkitImage $used, AccountProvider $provider): bool
+    private function isServed(UsedToolkitImage $used, Option $build = new None()): bool
     {
-        $observed = $this->targets->observe($used->providerKey);
-        $selection = $this->manifests->manifestOf($used->pins)->digest;
-
-        return $this->isBuilt($used, $observed)
-            || $this->programs->presentImageOf($selection, $provider)->isDefined();
+        return $this->isBuilt($build)
+            || $this->programs->presentImageOf($used->selection, $this->providers->of($used->providerKey))->isDefined();
     }
 
     /**
-     * The builds of the toolkits on the observed target.
-     *
-     * @param  UsedToolkitImage  $used
-     * @param  TargetObservation  $observed
-     * @return ModelQuery<ToolkitBuild>
+     * Where the build of the image's toolkits for its driver's target is kept.
      */
-    private function buildsOn(UsedToolkitImage $used, TargetObservation $observed): ModelQuery
+    private static function keyOf(UsedToolkitImage $used, ObservedTargets $targets): string
     {
-        $selection = $this->manifests->manifestOf($used->pins)->digest;
+        return "{$used->selection} {$targets->of($used->providerKey)->target->digest()}";
+    }
 
-        return ToolkitBuild::query()->forSelection($selection)->forTarget($observed->target->digest());
+    /**
+     * Where the build is kept: its toolkits and its target.
+     */
+    private static function keyOfBuild(ToolkitBuild $build): string
+    {
+        return "{$build->selection_digest} {$build->target_digest}";
     }
 }

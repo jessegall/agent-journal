@@ -11,6 +11,9 @@ use App\Engine\Options\Some;
 use App\Engine\Search\Contracts\SearchedPart;
 use App\Engine\Search\Dto\SearchMatch;
 use App\Engine\Search\Dto\SearchPart;
+use App\Engine\Search\Dto\SearchTerms;
+use App\Engine\Search\Dto\SearchWriting;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,7 +23,7 @@ use Illuminate\Database\Query;
 use Illuminate\Support\Str;
 
 /**
- * Reads the lines of a record, and of the parts inside it, that hold the words.
+ * Reads the lines of a record, and of the parts inside it, that hold what a search looks for.
  */
 final readonly class SearchMatchReader
 {
@@ -40,10 +43,10 @@ final readonly class SearchMatchReader
     private const int LINE_RADIUS = 160;
 
     /**
-     * @param  string  $words
+     * @param  SearchTerms  $terms
      * @param  list<string>  $attributes
      */
-    public function __construct(private string $words, private array $attributes) {}
+    public function __construct(private SearchTerms $terms, private array $attributes) {}
 
     /**
      * The relations to load with this many records, each with only its parts that hold the words. The records share what
@@ -54,12 +57,11 @@ final readonly class SearchMatchReader
      */
     public function loadedSections(int $records): array
     {
-        $literal = addcslashes($this->words, '%_\\');
         $most = min(self::SECTION_LIMIT, intdiv(QueryLimit::RECORD_LIMIT, max(1, $records)));
         $relations = [];
 
         foreach ($this->columnsByRelation() as $relation => $columns) {
-            $relations[$relation] = self::matchingSections(?, $columns, $literal, $most);
+            $relations[$relation] = $this->matchingSections(?, $columns, $most);
         }
 
         return $relations;
@@ -123,15 +125,64 @@ final readonly class SearchMatchReader
     {
         $matches = [];
 
-        foreach ($this->attributes as $attribute) {
-            if (! str_contains($attribute, '.')) {
-                array_push($matches, ...$this->linesOf($record, $attribute, $attribute));
-            }
+        foreach ($this->ownTexts($record) as $attribute => $text) {
+            array_push($matches, ...$this->linesOf($record, $text, $attribute, $attribute));
         }
 
         array_push($matches, ...$this->matchesInRelations($record));
 
         return array_slice($matches, 0, self::LINE_LIMIT);
+    }
+
+    /**
+     * How many of the words the text of the record, or of a part of it, holds that holds most.
+     */
+    public function scoreOf(Model $record): int
+    {
+        $texts = array_values($this->ownTexts($record));
+
+        foreach ($this->columnsByRelation() as $relation => $columns) {
+            foreach ($record->getRelation($relation) as $section) {
+                foreach ($columns as $column) {
+                    $texts[] = (string) $section->getAttribute($column);
+                }
+            }
+        }
+
+        $scores = array_map(fn (string $text): int => count($this->terms->heldIn($text)), $texts);
+
+        return max([0, ...$scores]);
+    }
+
+    /**
+     * The texts of the record's own attributes that hold what is looked for, by attribute.
+     *
+     * @param  Model  $record
+     * @return array<string, string>
+     */
+    private function ownTexts(Model $record): array
+    {
+        if (! $this->terms->covers($record)) {
+            return [];
+        }
+
+        $texts = [];
+
+        foreach ($this->attributes as $attribute) {
+            if (str_contains($attribute, '.')) {
+                continue;
+            }
+
+            foreach (Option::ensure($record->getAttribute($attribute)) as $value) {
+                $text = (string) $value;
+
+                if ($this->terms->isHeldBy($text)) {
+                    $texts[$attribute] = $text;
+                }
+            }
+        }
+
+        return $texts;
     }
 
     /**
@@ -160,12 +211,11 @@ final readonly class SearchMatchReader
      */
     private function countOf(Relation $parts, Model $record, array $columns): Query\Builder
     {
-        $literal = addcslashes($this->words, '%_\\');
-
         $found = $parts
             ->getRelationExistenceQuery($parts->getRelated()->newQuery(), $record->newQueryWithoutScopes(), ['id'])
-            ->whereAny($columns, 'ilike', "%{$literal}%")
             ->limit(self::SECTION_LIMIT);
+
+        $this->terms->limit($found, $parts->getRelated(), $columns);
 
         $sub = $found->toBase();
 
@@ -185,9 +235,10 @@ final readonly class SearchMatchReader
         foreach ($this->columnsByRelation() as $relation => $columns) {
             foreach ($record->getRelation($relation) as $section) {
                 foreach ($columns as $column) {
+                    $text = (string) $section->getAttribute($column);
                     $attribute = "{$relation}.{$column}";
 
-                    array_push($matches, ...$this->linesOf($section, $column, $attribute));
+                    array_push($matches, ...$this->placesIn($section, $text, $column, $attribute));
                 }
             }
         }
@@ -196,17 +247,41 @@ final readonly class SearchMatchReader
     }
 
     /**
-     * The lines of one attribute that hold the words.
+     * The places in one text of a part: its lines, and for a part shown by itself one place with the text around the
+     * words.
      *
-     * @param  Model  $holder
+     * @param  Model  $section
+     * @param  string  $text
      * @param  string  $column
      * @param  string  $attribute
      * @return list<SearchMatch>
      */
-    private function linesOf(Model $holder, string $column, string $attribute): array
+    private function placesIn(Model $section, string $text, string $column, string $attribute): array
     {
-        $value = $holder->getAttribute($column);
-        $lines = Option::ensure($value)->map(explode("\n", ?))->getOrElse([]);
+        $lines = $this->linesOf($section, $text, $column, $attribute);
+
+        if ($lines === [] || ! $section instanceof SearchedPart) {
+            return $lines;
+        }
+
+        [$first] = $lines;
+
+        $line = $this->terms->around($text);
+
+        return [new SearchMatch($attribute, $first->lineNumber, $line, $first->section, $first->part, $first->writing)];
+    }
+
+    /**
+     * The lines of one text that hold any of the words.
+     *
+     * @param  Model  $holder
+     * @param  string  $text
+     * @param  string  $column
+     * @param  string  $attribute
+     * @return list<SearchMatch>
+     */
+    private function linesOf(Model $holder, string $text, string $column, string $attribute): array
+    {
         $isColumnOfHolder = $attribute === $column;
 
         $section = Option::fromValue($holder->getAttribute('number'))->filterNot(
@@ -214,19 +289,43 @@ final readonly class SearchMatchReader
         );
 
         $part = self::partOf($holder);
+        $writing = self::writingOf($holder);
         $matches = [];
 
-        foreach ($lines as $index => $line) {
-            if (mb_stripos($line, $this->words) === false) {
+        foreach (explode("\n", $text) as $index => $line) {
+            $held = $this->terms->heldIn($line);
+
+            if ($held === []) {
                 continue;
             }
 
-            $excerpt = Str::excerpt($line, $this->words, ['radius' => self::LINE_RADIUS]);
+            $excerpt = Str::excerpt($line, $held[0], ['radius' => self::LINE_RADIUS]);
 
-            $matches[] = new SearchMatch($attribute, $index + 1, $excerpt ?? $line, $section, $part);
+            $matches[] = new SearchMatch($attribute, $index + 1, $excerpt ?? $line, $section, $part, $writing);
         }
 
         return $matches;
+    }
+
+    /**
+     * Who wrote the holder's text and when; none for a holder that keeps no time.
+     *
+     * @param  Model  $holder
+     * @return Option<SearchWriting>
+     */
+    private static function writingOf(Model $holder): Option
+    {
+        $writtenAt = Option::fromValue($holder->getAttribute('created_at'));
+
+        if ($writtenAt->isEmpty()) {
+            return new None();
+        }
+
+        $writerId = SearchTerms::writerColumnOf($holder)->flatMap(
+            static fn (string $column): Option => Option::fromValue($holder->getRawOriginal($column)),
+        );
+
+        return new Some(new SearchWriting($writerId, CarbonImmutable::instance($writtenAt->get())));
     }
 
     /**
@@ -267,18 +366,26 @@ final readonly class SearchMatchReader
     }
 
     /**
-     * Narrows the parts to those that hold the words, the newest first when they are searched parts.
+     * Narrows the parts to those that hold the words, those with the most words first when the terms are ranked, and
+     * the newest first when they are searched parts.
      *
      * @param  Builder  $sections
      * @param  list<string>  $columns
-     * @param  string  $literal
      * @param  int  $most
      */
-    private static function matchingSections(Builder $sections, array $columns, string $literal, int $most): void
+    private function matchingSections(Builder $sections, array $columns, int $most): void
     {
-        $sections->whereAny($columns, 'ilike', "%{$literal}%");
+        $model = $sections->getModel();
 
-        if ($sections->getModel() instanceof SearchedPart) {
+        $this->terms->limit($sections, $model, $columns);
+
+        if ($this->terms->isRanked()) {
+            [$score, $bindings] = $this->terms->scoreOf($sections->getQuery()->getGrammar(), $columns);
+
+            $sections->orderByRaw("{$score} desc", $bindings);
+        }
+
+        if ($model instanceof SearchedPart) {
             $sections->orderByDesc('id');
         }
 

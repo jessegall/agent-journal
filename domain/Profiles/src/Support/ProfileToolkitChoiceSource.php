@@ -47,14 +47,17 @@ final readonly class ProfileToolkitChoiceSource implements ToolkitChoiceSource
      * {@inheritDoc}
      */
     #[Override]
-    public function driversOfImage(string $imageId): array
+    public function driversOfImages(array $imageIds): array
     {
-        $drivers = [];
+        $drivers = array_fill_keys($imageIds, []);
+        $picking = Profile::query()->offered()->pickingImages($imageIds);
 
-        foreach (Profile::query()->offered()->pickingImage($imageId)->get() as $profile) {
-            $drivers[$profile->driver->key()] = $profile->driver->key();
+        foreach ($picking->get(['id', 'driver', 'toolkit_image_id']) as $profile) {
+            $key = $profile->driver->key();
+
+            $drivers[$profile->toolkit_image_id->get()][$key] = $key;
         }
 
-        return array_values($drivers);
+        return array_map(array_values(...), $drivers);
     }
 }

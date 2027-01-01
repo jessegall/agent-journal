@@ -11,11 +11,14 @@ use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryComm
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\HistoryLimit;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Applies a reduced history count to automations even when they no longer run.
  */
 #[RunEvery(5)]
+#[Queue('long'), Connection('long')]
 final class PruneAutomationHistories implements BusMessage, ShouldQueue
 {
     private const int BATCH_SIZE = 50;

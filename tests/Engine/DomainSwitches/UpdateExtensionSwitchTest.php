@@ -13,7 +13,10 @@ use App\Engine\Extensions\Models\Extension;
 use Domain\Memory\MemoryDomain;
 use Domain\Notes\NotesDomain;
 use Illuminate\Support\Facades\Bus;
+use Domain\Documents\DocumentsDomain;
+use Illuminate\Support\Str;
 use Override;
+use Tests\Support\SeedsSharedLinks;
 use Tests\Engine\Extensions\SeedsExtensions;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -21,6 +24,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(UpdateExtensionSwitchCommand::class)]
 final class UpdateExtensionSwitchTest extends EngineTestCase
 {
+    use SeedsSharedLinks;
+
     use SeedsExtensions;
 
     /**
@@ -41,15 +46,16 @@ final class UpdateExtensionSwitchTest extends EngineTestCase
     public function test_every_domain_of_the_extension_goes_off_and_on_together_with_one_reload_each_time(): void
     {
         $this->installsList(['box-labels' => $this->keptVersion('box-labels')], domains: [
-            'box-labels' => [MemoryDomain::class, NotesDomain::class],
+            'box-labels' => [MemoryDomain::class, NotesDomain::class, DocumentsDomain::class],
         ]);
+        $seeded = $this->seededLink((string) Str::ulid());
 
         $extensionId = Extension::query()->sole()->id;
 
         $this->dispatch(new UpdateExtensionSwitchCommand($extensionId, UpdateDomainSwitchData::new(false)));
 
         $this->assertEqualsCanonicalizing(
-            [MemoryDomain::class, NotesDomain::class],
+            [MemoryDomain::class, NotesDomain::class, DocumentsDomain::class],
             $this->app->make(SwitchedOffDomainReader::class)->classes(),
         );
         Bus::assertDispatchedTimes(ReloadServer::class, 1);
@@ -58,5 +64,6 @@ final class UpdateExtensionSwitchTest extends EngineTestCase
 
         $this->assertSame([], $this->app->make(SwitchedOffDomainReader::class)->classes());
         Bus::assertDispatchedTimes(ReloadServer::class, 2);
+        $this->assertLinkEnded($seeded['link'], 'switched_off');
     }
 }

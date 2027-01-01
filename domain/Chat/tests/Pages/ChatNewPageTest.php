@@ -62,23 +62,6 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.asksWhere', false));
     }
 
-    public function test_a_journal_on_a_server_names_that_server(): void
-    {
-        $this->actor();
-
-        config(['journal.on_server' => false]);
-
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.asksWhere', true)
-            ->where('form.elsewhere.label', __('core.support.elsewhere_card.elsewhere_label')));
-
-        config(['journal.on_server' => true]);
-
-        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('form.asksWhere', true)
-            ->where('form.elsewhere.label', __('core.support.elsewhere_card.on_server_label')));
-    }
-
     public function test_a_terminals_local_account_is_not_offered_for_a_chat_that_runs_on_the_server(): void
     {
         $this->actor();

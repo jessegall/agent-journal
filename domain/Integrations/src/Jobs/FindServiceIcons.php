@@ -14,11 +14,14 @@ use Domain\Integrations\Models\ServiceIcon;
 use Domain\Integrations\Support\ProviderSiteReader;
 use Domain\Integrations\Support\ServiceIconFinder;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Finds the icon of each provider and service that has none yet, and looks once a month whether it changed.
  */
 #[RunEvery(1)]
+#[Queue('long'), Connection('long')]
 final class FindServiceIcons implements BusMessage, ShouldQueue
 {
     /**

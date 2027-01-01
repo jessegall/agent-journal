@@ -14,6 +14,9 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Resources\AgentResource;
+use App\Engine\Options\Option;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\TurnReply;
@@ -24,6 +27,8 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -49,7 +54,10 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReplyToMessageState::class)]
 final class ReplyToMessageStateTest extends EngineTestCase
 {
-    use OwesReplies;
+    use OwesReplies, SeedsAssignments {
+        OwesReplies::write insteadof SeedsAssignments;
+        SeedsAssignments::write as writeIn;
+    }
     use SeedsInbox;
 
     public function test_a_stop_ends_the_debt_its_turn_began_with_and_the_next_turn_hears_of_the_stop(): void
@@ -162,7 +170,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
             fn () => $this->dispatch(new ReadMessagesCommand([$this->inboxId], [$messageId => 1])),
         );
 
-        $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 1));
+        $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 2));
     }
 
     public function test_a_message_of_another_agent_holds_no_tools(): void
@@ -193,31 +201,56 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
 
-    public function test_an_answer_an_agent_asked_for_is_named_once_at_the_stop_and_then_gets_one_turn_more(): void
+    public function test_an_answer_an_agent_asked_for_is_refused_three_times_and_stays_owed(): void
     {
         $messageId = $this->requestAsAgent();
 
         $this->startTurnElsewhere();
         $this->read($messageId);
 
-        $jobsBefore = Queue::pushed(ReplyToMessage::class)->count();
-        $refused = $this->listen(HookType::StopRequested, ToolType::Other);
+        $refused = array_map(
+            fn (): HookResponse => $this->listen(HookType::StopRequested, ToolType::Other),
+            range(1, 3),
+        );
+        $passed = $this->listen(HookType::StopRequested, ToolType::Other);
 
+        foreach ($refused as $response) {
+            $this->assertSame(HookDecision::Deny, $response->decision);
+            $this->assertStringContainsString($messageId, $response->reason->get());
+        }
+
+        $this->assertNotSame(HookDecision::Deny, $passed->decision);
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+        Queue::assertPushed(StartWithNotice::class, static fn (StartWithNotice $job): bool => str_contains(
+            $job->source,
+            $messageId,
+        ));
+    }
+
+    public function test_an_answer_an_agent_of_another_family_asked_for_is_refused_once_and_never_counted(): void
+    {
+        $messageId = $this->requestAsAgent(new Some($this->agentOn($this->codexAccount('Stranger'))));
+
+        $this->startTurnElsewhere();
+        $this->read($messageId);
+
+        $context = $this->listen(HookType::ToolRequested, ToolType::Shell)->context->getOrElse('');
+        $refused = $this->listen(HookType::StopRequested, ToolType::Other);
+        $passed = $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertStringNotContainsString($messageId, $context);
         $this->assertSame(HookDecision::Deny, $refused->decision);
-        $this->assertStringContainsString($messageId, $refused->reason->get());
+        $this->assertStringContainsString($messageId, $refused->reason->getOrElse(''));
+        $this->assertNotSame(HookDecision::Deny, $passed->decision);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+        Queue::assertPushed(StartWithNotice::class, static fn (StartWithNotice $job): bool => str_contains(
+            $job->source,
+            $messageId,
+        ));
+
+        $this->startTurnElsewhere();
 
         $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
-
-        $given = Queue::pushed(ReplyToMessage::class)->slice($jobsBefore)->values();
-
-        $this->assertCount(1, $given);
-        $this->assertSame([$messageId, true], [$given[0]->messageId, $given[0]->isOwed]);
-
-        // The turn that has it once more ends the debt, also without an answer.
-        $this->listen(HookType::StopRequested, ToolType::Other);
-
-        $this->assertSame(0, $this->owedCountOf($this->agent));
-        $this->assertCount($jobsBefore + 1, Queue::pushed(ReplyToMessage::class));
     }
 
     public function test_an_answer_an_agent_asked_for_is_owed_no_more_once_it_was_given_or_reacted_to(): void
@@ -351,11 +384,11 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->startTurn();
         $this->read($messageId);
 
-        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other, ['last_assistant_message' => 'The first one.'])->decision);
         $this->assertSame(1, $this->owedCountOf($this->agent));
     }
 
-    public function test_closing_with_only_that_there_is_nothing_to_add_is_refused_once_while_an_answer_is_owed(): void
+    public function test_closing_with_only_that_there_is_nothing_to_add_is_refused_three_times_while_an_answer_is_owed(): void
     {
         $messageId = $this->write();
 
@@ -363,12 +396,13 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->read($messageId);
 
         $nothing = ['last_assistant_message' => TurnReply::NOTHING_NEW];
-        $first = $this->listen(HookType::StopRequested, ToolType::Other, $nothing);
-        $second = $this->listen(HookType::StopRequested, ToolType::Other, $nothing);
+        $decisions = array_map(
+            fn (): HookDecision => $this->listen(HookType::StopRequested, ToolType::Other, $nothing)->decision,
+            range(1, 4),
+        );
 
-        $this->assertSame(HookDecision::Deny, $first->decision);
-        $this->assertStringContainsString($messageId, $first->reason->getOrElse(''));
-        $this->assertNotSame(HookDecision::Deny, $second->decision);
+        $this->assertSame([0, 1, 2], array_keys($decisions, HookDecision::Deny, true));
+        $this->assertSame(1, $this->owedCountOf($this->agent));
     }
 
     public function test_a_users_message_that_started_a_terminal_turn_elsewhere_is_left_for_its_closing_words(): void
@@ -529,9 +563,9 @@ final class ReplyToMessageStateTest extends EngineTestCase
     /**
      * Writes a message as another agent of the inbox, which asks for an answer; gives back its id.
      */
-    private function requestAsAgent(): string
+    private function requestAsAgent(Option $asker = new None()): string
     {
-        $writer = $this->agentOn($this->codexAccount('Agent'));
+        $writer = $asker->getOrCall(fn (): AgentResource => $this->childOf($this->agent));
 
         $this->dispatch(new AddInboxMemberCommand($this->inboxId, $writer->actorId()));
 

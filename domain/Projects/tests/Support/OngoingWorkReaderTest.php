@@ -29,7 +29,7 @@ final class OngoingWorkReaderTest extends EngineTestCase
         $this->startProcess($type);
         $this->dispatch(new EndDriverRunCommand($run->id));
 
-        $this->assertTrue($this->reader()->isWorking($actor->actorId()));
+        $this->assertSame([$actor->actorId()], $this->reader()->workingAmong([$actor->actorId()]));
         $this->assertSame($isWriting, $this->reader()->isWriting($actor->actorId()));
     }
 
@@ -43,7 +43,7 @@ final class OngoingWorkReaderTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($run->id));
 
         $this->assertFalse($this->reader()->isWriting($actor->actorId()));
-        $this->assertFalse($this->reader()->isWorking($actor->actorId()));
+        $this->assertSame([], $this->reader()->workingAmong([$actor->actorId()]));
     }
 
     /**

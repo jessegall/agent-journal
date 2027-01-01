@@ -8,12 +8,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
-use App\Http\Enums\StateTone;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Data\SharedChatData;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
+use Domain\JournalLinks\Enums\SharedChatState;
 use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
 use Domain\JournalLinks\Models\JournalLink;
 
@@ -81,9 +81,9 @@ final readonly class SharedChatReader
         $hasEnded = $link->hasEnded();
 
         $state = match (true) {
-            $hasEnded => 'ended',
-            $isConnected => 'connected',
-            default => 'offline',
+            $hasEnded => SharedChatState::Ended,
+            $isConnected => SharedChatState::Connected,
+            default => SharedChatState::Offline,
         };
 
         $inviter = $isHost ? 'by_you' : 'by_them';
@@ -95,14 +95,10 @@ final readonly class SharedChatReader
             'journal' => $link->journal_name,
             'invitedBy' => __("journal-links.shared.{$inviter}"),
             'agents' => __("journal-links.work.{$work}"),
-            'state' => __("journal-links.shared.states.{$state}"),
-            'tone' => match ($state) {
-                'ended' => StateTone::Waiting,
-                'connected' => StateTone::Good,
-                default => StateTone::Warn,
-            },
+            'state' => __("journal-links.shared.states.{$state->value}"),
+            'tone' => $state->tone(),
             'endedAt' => $link->ended_at,
-            'endsAt' => $isHost && $state === 'offline' ? $link->quietEndAt() : new None(),
+            'endsAt' => $isHost && $state->is(SharedChatState::Offline) ? $link->quietEndAt() : new None(),
             'again' => Option::when($hasEnded && $isHost, PageActionData::dialog(
                 __('journal-links.shared.again'),
                 DialogReferenceData::forRecord(InviteJournalDialog::class, $link->id),

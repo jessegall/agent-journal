@@ -15,6 +15,7 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\Dto\SharedFiles;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
@@ -68,6 +69,7 @@ use Override;
  * @property bool $has_git_settings
  * @property ClearableOption<string> $settings_generation
  * @property ClearableOption<string> $settings_id
+ * @property CarbonImmutable $measure_due_at
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
  * @property-read ProjectCheckout|null $sharedFrom
@@ -75,7 +77,9 @@ use Override;
  * @property-read ProjectStorage $storage
  *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> actorsAfter(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> agentWorktrees()
+ * @method static \App\Engine\Domains\ModelQuery<static> dueForMeasurement()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -146,6 +150,7 @@ final class ProjectCheckout extends RootModel
             'settings_generation' => ClearableOption::class,
             'settings_id' => ClearableOption::class,
             'chosen_at' => 'immutable_datetime',
+            'measure_due_at' => 'immutable_datetime',
         ];
     }
 
@@ -190,6 +195,7 @@ final class ProjectCheckout extends RootModel
         $checkout->operation_id = $operation->id;
         $checkout->generation = $storage->generation;
         $checkout->chosen_at = CarbonImmutable::now();
+        $checkout->measure_due_at = $checkout->chosen_at;
 
         $checkout->save();
 
@@ -316,6 +322,19 @@ final class ProjectCheckout extends RootModel
         $this->save();
 
         $this->raise(new ProjectCheckoutRestarted($project->id, $project->number, $this->id));
+    }
+
+    /**
+     * Sets when the worktrees of the actors are measured again.
+     *
+     * @param  list<string>  $actorIds
+     * @param  CarbonInterface  $dueAt
+     */
+    public static function measureAgainAt(array $actorIds, CarbonInterface $dueAt): void
+    {
+        $worktrees = self::query()->agentWorktrees()->notEnded()->havingOneOf('actor_id', $actorIds);
+
+        $worktrees->toBase()->update(['measure_due_at' => $dueAt]);
     }
 
     // ----------[ Relations ]----------
@@ -739,6 +758,29 @@ final class ProjectCheckout extends RootModel
     protected function notEnded(Builder $query): void
     {
         $query->where('status', '!=', ProjectCheckoutStatus::Ended);
+    }
+
+    /**
+     * Keeps the checkouts due to be measured, the longest waiting first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function dueForMeasurement(Builder $query): void
+    {
+        $query->where('measure_due_at', '<=', CarbonImmutable::now())->orderBy('measure_due_at');
+    }
+
+    /**
+     * Limits the records to those of the actors that come after this one.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function actorsAfter(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', '>', $actorId);
     }
 
     /**

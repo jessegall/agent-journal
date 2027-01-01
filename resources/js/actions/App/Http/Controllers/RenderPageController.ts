@@ -3985,6 +3985,122 @@ RenderPageControllera211177a2501cd02caaf7252f293cead.head = (args: { metric: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/demos/{slug}/open'
+*/
+const RenderPageController242ffacd79cf8606dd712c6ebb44e501 = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController242ffacd79cf8606dd712c6ebb44e501.url(args, options),
+    method: 'get',
+})
+
+RenderPageController242ffacd79cf8606dd712c6ebb44e501.definition = {
+    methods: ["get","head"],
+    url: '/demos/{slug}/open',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/demos/{slug}/open'
+*/
+RenderPageController242ffacd79cf8606dd712c6ebb44e501.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { slug: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            slug: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        slug: args.slug,
+    }
+
+    return RenderPageController242ffacd79cf8606dd712c6ebb44e501.definition.url
+            .replace('{slug}', parsedArgs.slug.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/demos/{slug}/open'
+*/
+RenderPageController242ffacd79cf8606dd712c6ebb44e501.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController242ffacd79cf8606dd712c6ebb44e501.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/demos/{slug}/open'
+*/
+RenderPageController242ffacd79cf8606dd712c6ebb44e501.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController242ffacd79cf8606dd712c6ebb44e501.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/demos/{slug}'
+*/
+const RenderPageController24f15f975e05e3601ead01b2e34445b7 = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController24f15f975e05e3601ead01b2e34445b7.url(args, options),
+    method: 'get',
+})
+
+RenderPageController24f15f975e05e3601ead01b2e34445b7.definition = {
+    methods: ["get","head"],
+    url: '/demos/{slug}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/demos/{slug}'
+*/
+RenderPageController24f15f975e05e3601ead01b2e34445b7.url = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { slug: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            slug: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        slug: args.slug,
+    }
+
+    return RenderPageController24f15f975e05e3601ead01b2e34445b7.definition.url
+            .replace('{slug}', parsedArgs.slug.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/demos/{slug}'
+*/
+RenderPageController24f15f975e05e3601ead01b2e34445b7.get = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController24f15f975e05e3601ead01b2e34445b7.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/demos/{slug}'
+*/
+RenderPageController24f15f975e05e3601ead01b2e34445b7.head = (args: { slug: string | number } | [slug: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController24f15f975e05e3601ead01b2e34445b7.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/tags'
 */
 const RenderPageController03220c35e97aa9d8b67b72365cfbc5a1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -10354,6 +10470,8 @@ const RenderPageController = {
     '/chats/{inbox}/notes/{record}': RenderPageController979c8e6ecb48e71dce31b77eefd27ea1,
     '/metrics': RenderPageController0b934498bbeb566d87c730ed47177b52,
     '/metrics/{metric}': RenderPageControllera211177a2501cd02caaf7252f293cead,
+    '/demos/{slug}/open': RenderPageController242ffacd79cf8606dd712c6ebb44e501,
+    '/demos/{slug}': RenderPageController24f15f975e05e3601ead01b2e34445b7,
     '/tags': RenderPageController03220c35e97aa9d8b67b72365cfbc5a1,
     '/tags/{tag}': RenderPageController69317890f311a8746a5d059e27ddb0ce,
     '/secrets': RenderPageControllerd10a50b13719683581da590e5cd9201c,

@@ -19,6 +19,17 @@ Stop at the first yes, and search before you answer.
 4. **Does your user, or do you, want to know how the journal works?** Search with the type `help`, and read the page it
    finds with `help_read`.
 
+## Which words: the ladder
+
+Stop at the first yes.
+
+1. **Do you know the exact words?** Give two or three that stand next to each other.
+2. **Do you know the words but not their order?** `match`: `all`.
+3. **Do you only know what was meant?** `match`: `any`, with several words that could be in it:
+   `{"words": "git calculate diff", "match": "any", "from": "user"}`.
+
+Add `from` for who wrote it (an id, or `user` for every person), and `after` or `before` for when.
+
 ## How wide: the ladder
 
 Start narrow. Stop at the first step that fits, and go one down when it finds nothing.
@@ -37,9 +48,9 @@ Start narrow. Stop at the first step that fits, and go one down when it finds no
 
 ## How to read it
 
-- Give two or three words that stand next to each other in the text, never a whole sentence. Capitals do not matter.
+- Capitals do not matter. Never give a whole sentence.
 - Each result names its record and the lines that hold the words. A chat gives `messages`, how many of its messages hold
-  them, and the newest of those with the id (`message`), number (`part`), writer (`from`) and time (`at`).
+  them, and for each the text around the words, with the id (`message`), number (`part`), writer (`from`) and time (`at`).
 - Too much? Go one step up the ladder: a type, an attribute or a record.
 
 ## Never

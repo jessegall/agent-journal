@@ -1,4 +1,4 @@
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatComposerTopData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, DriverMarkData, Icon, IconStatus, MenuReferenceData, ListFactsData, ReaderStateData, PageComponentData, PageLinkData, Mount, MountSource, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type BeforePluginConditionData = {
 readonly plugin: string,
@@ -33,6 +33,7 @@ dockOverflow?: DockItemData[],
 agentMenu: ChatAgentMenuData | null,
 agentUsage: ChatAgentUsageData | null,
 connection: ChatConnectionData | null,
+composerTop: ChatComposerTopData[],
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,

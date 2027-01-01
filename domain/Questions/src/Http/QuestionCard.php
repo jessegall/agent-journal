@@ -15,6 +15,7 @@ use Domain\Chat\Contracts\RecordCard;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Support\ShownAddresses;
 use Override;
 
 /**
@@ -25,7 +26,7 @@ use Override;
 #[CardOf(Question::class, QuestionCardData::class, showsOnlyWhereMarked: true)]
 final readonly class QuestionCard extends RecordCard
 {
-    public function __construct(private ActorNameReader $names) {}
+    public function __construct(private ActorNameReader $names, private ShownAddresses $addresses) {}
 
     /**
      * {@inheritDoc}
@@ -51,11 +52,14 @@ final readonly class QuestionCard extends RecordCard
         );
 
         $names = $this->names->namesOrGone($answerers->unique()->values()->all());
+        $addresses = $this->addresses->of($questions->values()->all());
 
         foreach ($questions as $question) {
+            $question->withShownAddresses($addresses);
+
             $question->withAnswererName(
                 $question->answered_by_actor_id->flatMap(
-                    static fn (string $actorId): Option => Option::fromArraysValue($names, $actorId),
+                    Option::fromArraysValue($names, ?),
                 ),
             );
         }

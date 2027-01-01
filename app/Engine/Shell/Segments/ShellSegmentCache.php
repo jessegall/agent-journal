@@ -10,10 +10,10 @@ use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Arr;
 use Override;
 use SensitiveParameter;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps the wrapped segments of each shell tool request and background process in the cache, by the id the journal
@@ -88,6 +88,16 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      */
     #[Override]
     public function registerProcess(string $actorId, string $processId, string $command, string $token): void
+    {
+        $this->registerAgentProcess($actorId, $processId, $command, $token);
+
+        $this->cache->put(self::journalKey($processId), true, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * Keeps the segment of a background process an agent started, with the token it reports with.
+     */
+    public function registerAgentProcess(string $actorId, string $processId, string $command, string $token): void
     {
         $segment = WrappedSegmentData::from([
             'id' => $processId,
@@ -210,7 +220,12 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     private function timesOf(array $segmentIds): array
     {
         $keys = array_map(
-            fn (string $id): array => [$this->segmentKey($id), self::startKey($id), self::endKey($id)],
+            fn (string $id): array => [
+                $this->segmentKey($id),
+                self::startKey($id),
+                self::endKey($id),
+                self::journalKey($id),
+            ],
             array_values($segmentIds),
         );
 
@@ -232,6 +247,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
                     $end->map(static fn (array $found): float => $found['stoppedAt']),
                     $end->map(static fn (array $found): int => $found['exitCode']),
                     $segment['isOfNative'],
+                    isset($kept[self::journalKey($segmentId)]),
                 );
             }
         }
@@ -285,6 +301,14 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     private static function tokenKey(string $segmentId): string
     {
         return "shell-call-segment:{$segmentId}:token";
+    }
+
+    /**
+     * The cache key of the mark of a segment the journal runs for itself.
+     */
+    private static function journalKey(string $segmentId): string
+    {
+        return "shell-call-segment:{$segmentId}:journal";
     }
 
     /**

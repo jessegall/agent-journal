@@ -36,6 +36,7 @@ use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
 use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
 use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
+use Domain\Toolkits\Commands\RetakeToolkitBuild\RetakeToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\ReturnToolkitBuild\ReturnToolkitBuildCommand;
@@ -97,6 +98,7 @@ use Override;
         RecordArchiveFindingsCommand::class,
         RepairToolkitBuildCommand::class,
         ResumeToolkitBuildCommand::class,
+        RetakeToolkitBuildCommand::class,
         ReturnToolkitBuildCommand::class,
         RetryToolkitBuildCommand::class,
         RequestToolkitBuildCommand::class,

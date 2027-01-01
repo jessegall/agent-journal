@@ -21,6 +21,8 @@ final class OpenWork extends JournalDto
      * @param  bool  $isQuietFine  whether it may well be quiet now, such as while it waits for an answer
      * @param  Option<string>  $ownerActorId  on whose behalf it is done
      * @param  RestartRule  $rule
+     * @param  bool  $isGoal  whether it is a goal the agent holds
+     * @param  Option<string>  $coveredBy  the message that asks for it, which stands for it while unanswered
      */
     public function __construct(
         public readonly string $actorId,
@@ -29,5 +31,7 @@ final class OpenWork extends JournalDto
         public readonly bool $isQuietFine = false,
         public readonly Option $ownerActorId = new None(),
         public readonly RestartRule $rule = new RestartRule(),
+        public readonly bool $isGoal = false,
+        public readonly Option $coveredBy = new None(),
     ) {}
 }

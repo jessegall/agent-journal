@@ -15,6 +15,7 @@ use Tests\Architecture\Validators\Architecture\FileFunctionValidator;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\SharedCodeValidator;
 use Tests\Architecture\Validators\Architecture\StaticCacheScan;
+use Tests\Architecture\Validators\CodeStyle\EmptyDefaultScan;
 use Tests\Architecture\Validators\CodeStyle\NegatedConditionScan;
 use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
 use Tests\Architecture\Validators\CodeStyle\UntypedConstantScan;
@@ -99,7 +100,7 @@ final class ExtensionCheckTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/Judged [1-9][0-9]* extension files\./', $output);
         $this->assertStringContainsString("from '../core'", File::get($types.'/index.ts'));
 
-        foreach (['Layout', 'PHP types', 'Architecture', 'Screen types', 'Frontend tests', 'PHP tests'] as $step) {
+        foreach (['Layout', 'Tables', 'PHP types', 'Architecture', 'Screen types', 'Frontend tests', 'PHP tests'] as $step) {
             $this->assertStringContainsString($step.' · Passed', $output);
         }
     }
@@ -134,7 +135,7 @@ final class ExtensionCheckTest extends EngineTestCase
 
         $this->assertTrue($check->successful(), $output."\n".$check->errorOutput());
 
-        foreach (['Layout', 'PHP types', 'Architecture', 'PHP tests'] as $step) {
+        foreach (['Layout', 'Tables', 'PHP types', 'Architecture', 'PHP tests'] as $step) {
             $this->assertStringContainsString($step.' · Passed', $output);
         }
     }
@@ -608,6 +609,30 @@ final class ExtensionCheckTest extends EngineTestCase
     }
 
     #[TimeLimit(seconds: 90, reason: 'It compares the extension with the journal code.')]
+    public function test_the_code_of_a_domain_of_an_extension_of_several_is_judged(): void
+    {
+        $findings = $this->findingsOfPlanted([EmptyDefaultScan::class], [
+            'domain/Loans/src/Shelf.php' => <<<'PHP'
+                <?php
+                namespace Domain\Shelf\Loans;
+
+                final class Shelf
+                {
+                    public function labelOf(array $labels): string
+                    {
+                        return $labels['shelf'] ?? '';
+                    }
+                }
+                PHP,
+        ]);
+
+        $faults = $findings[EmptyDefaultScan::class] ?? [];
+
+        $this->assertCount(1, $faults, implode("\n", $faults));
+        $this->assertStringContainsString('domain/Loans/src/Shelf.php:8', $faults[0]);
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It compares the extension with the journal code.')]
     public function test_a_page_of_an_extension_that_names_a_prop_of_the_journal_is_refused(): void
     {
         $findings = $this->findingsOfPlanted([ReservedPagePropValidator::class], [
@@ -757,6 +782,57 @@ final class ExtensionCheckTest extends EngineTestCase
         $this->assertStringContainsString('src/Listeners/GreetAgent.php:', $output, $check->errorOutput());
         $this->assertStringNotContainsString('src/States/ShelfWatchRootState.php:', $output);
         $this->assertStringNotContainsString('StatePushValidator', $output);
+        $this->assertFalse($check->successful());
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It runs the checker, which migrates the package on the test database.')]
+    public function test_a_table_index_or_column_without_the_name_of_the_extension_fails_at_its_line(): void
+    {
+        $folder = $this->madeUpPackage([
+            'database/migrations/2027_01_01_000000_create_shelf_watch_tables.php' => <<<'PHP'
+                <?php
+
+                use Illuminate\Database\Migrations\Migration;
+                use Illuminate\Database\Schema\Blueprint;
+                use Illuminate\Support\Facades\Schema;
+
+                return new class extends Migration
+                {
+                    public $withinTransaction = false;
+
+                    public function up(): void
+                    {
+                        Schema::create('shelf_watch', function (Blueprint $table): void {
+                            $table->string('label');
+                            $table->index('label', 'labels_by_name')->online();
+                        });
+
+                        Schema::create('boxes', function (Blueprint $table): void {
+                            $table->string('colour');
+                        });
+                    }
+                };
+
+                PHP,
+        ]);
+
+        $check = Process::timeout(85)->path(base_path())->run([
+            PHP_BINARY,
+            'tests/bin/extension.php',
+            'check',
+            'journal/shelf-watch',
+            '--path='.$folder,
+            '--rule=FileFunctionValidator',
+        ]);
+
+        $output = $check->output();
+        $migration = 'database/migrations/2027_01_01_000000_create_shelf_watch_tables.php';
+
+        $this->assertStringContainsString("refused\tindex public.labels_by_name in {$migration}:15", $output);
+        $this->assertStringContainsString("refused\ttable public.boxes in {$migration}:18", $output);
+        $this->assertStringContainsString("refused\tcolumn public.boxes.colour in {$migration}:19", $output);
+        $this->assertStringNotContainsString('public.shelf_watch', $output);
+        $this->assertStringContainsString('Tables · Failed', $output);
         $this->assertFalse($check->successful());
     }
 

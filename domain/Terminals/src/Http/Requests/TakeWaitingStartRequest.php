@@ -22,7 +22,8 @@ final class TakeWaitingStartRequest extends TerminalRequest
     public function rules(): array
     {
         return [
-            'previousRun' => ['required', 'regex:/^[0-9a-zA-Z]{26}$/'],
+            // A dash for an agent that never had a run.
+            'previousRun' => ['required', 'regex:/^([0-9a-zA-Z]{26}|-)$/'],
             'version' => ['required', 'integer', 'min:1'],
             'token_digest' => ['required', 'regex:/^[0-9a-f]{64}$/'],
         ];

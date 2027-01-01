@@ -10,6 +10,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -61,6 +62,15 @@ final class SlowQueryReporterTest extends EngineTestCase
         $this->runQuery('select * from "tasks"', 99.9);
 
         Bus::assertNotDispatched(ReportSlowQuery::class);
+    }
+
+    public function test_a_report_that_cannot_go_out_never_stops_the_query(): void
+    {
+        $this->follow(100);
+
+        Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('Connection refused'));
+
+        $this->runQuery('select * from "tasks"', 150);
     }
 
     public function test_nothing_is_followed_when_it_is_off(): void

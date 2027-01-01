@@ -347,8 +347,8 @@
                             "href": {
                                 "type": "string"
                             },
-                            "line": {
-                                "type": "string"
+                            "messages": {
+                                "type": "integer"
                             },
                             "matches": {
                                 "type": "array",
@@ -378,6 +378,9 @@
                                         },
                                         "at": {
                                             "type": "string"
+                                        },
+                                        "outside": {
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
@@ -387,8 +390,8 @@
                                     ]
                                 }
                             },
-                            "messages": {
-                                "type": "integer"
+                            "line": {
+                                "type": "string"
                             }
                         },
                         "required": [

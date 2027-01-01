@@ -17,6 +17,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\PageActionMethod;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use BackedEnum;
+use Closure;
 use Illuminate\Support\Uri;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -168,6 +169,31 @@ final class PageActionData extends JournalData
     public function withDisabledReason(string $reason): self
     {
         return clone ($this, ['disabledReason' => new Some($reason)]);
+    }
+
+    /**
+     * Whether the check of what the action reaches allows it: its dialog, the address it sends to, or the one it visits.
+     *
+     * @param  Closure(DialogReferenceData): bool  $mayOpen
+     * @param  Closure(string): bool  $maySend
+     * @param  Closure(string): bool  $mayVisit
+     * @return bool
+     */
+    public function isAllowedBy(Closure $mayOpen, Closure $maySend, Closure $mayVisit): bool
+    {
+        foreach ($this->dialog as $dialog) {
+            return $mayOpen($dialog);
+        }
+
+        foreach ($this->href as $href) {
+            if ($this->method->isNot(PageActionMethod::Get)) {
+                return $maySend($href);
+            }
+
+            return $mayVisit($href);
+        }
+
+        return true;
     }
 
     /**

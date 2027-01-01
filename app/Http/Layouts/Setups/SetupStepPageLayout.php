@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Setups;
 
+use App\Engine\Options\Some;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Setups\Dto\SetupPosition;
@@ -75,9 +76,11 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
     abstract public function title(): string;
 
     /**
-     * The line under the step's heading.
+     * The line under the step's heading; none for a step its heading says enough about.
+     *
+     * @return Option<string>|string
      */
-    abstract protected function line(): string;
+    abstract protected function line(): Option|string;
 
     /**
      * The name in the bar above the step.
@@ -226,7 +229,7 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
 
         return SetupStepLayoutData::ofStep(
             $this->title(),
-            $this->line(),
+            $this->shownLine(),
             $this->backButton(),
             $primary,
             $this->options(),
@@ -234,6 +237,22 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
             $this->isWide(),
             $this->isFinished(),
         );
+    }
+
+    /**
+     * The line of the step; a step may give it as a text.
+     *
+     * @return Option<string>
+     */
+    private function shownLine(): Option
+    {
+        $line = $this->line();
+
+        if (is_string($line)) {
+            return new Some($line);
+        }
+
+        return $line;
     }
 
     /**

@@ -7,14 +7,15 @@ namespace Domain\Artifacts\Commands\ClaimStillScreens;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Support\ArtifactLimits;
 
 #[Handles(ClaimStillScreensCommand::class)]
 final readonly class ClaimStillScreensHandler extends CommandHandler
 {
     /**
-     * The most screens one container writes.
+     * The most screens one container writes: every screen of a design or a report.
      */
-    public const int BATCH_LIMIT = 10;
+    public const int BATCH_LIMIT = ArtifactLimits::SCREEN_LIMIT;
 
     /**
      * Claims them.

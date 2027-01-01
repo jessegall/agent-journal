@@ -26,6 +26,7 @@ use Closure;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
 use Tests\Support\Attributes\TestSubject;
@@ -74,9 +75,13 @@ final class AppServerDriverTest extends EngineTestCase
             resumedSessionId: new Some('0f9c2d1e-6a55-4a7f-9a55-0c1d2e3f4a5b'),
         );
 
-        $this->expectException(SessionNotResumed::class);
+        try {
+            new AppServerDriver($launcher)->start($start, new EventRecorder());
 
-        new AppServerDriver($launcher)->start($start, new EventRecorder());
+            $this->fail('The conversation was taken up.');
+        } catch (SessionNotResumed $refusal) {
+            $this->assertStringContainsString('no rollout found', $refusal->driverWords()->get());
+        }
     }
 
     public function test_a_turn_the_driver_refuses_fails_and_its_prompt_is_not_taken(): void
@@ -117,6 +122,24 @@ final class AppServerDriverTest extends EngineTestCase
 
         $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
         $this->assertSame('You are out of usage.', array_last($events->texts));
+    }
+
+    #[TestWith(['workspace routing discovery unauthorized (401)'])]
+    #[TestWith(['unexpected status 401 Unauthorized: the token was not accepted'])]
+    #[TestWith(['Your authentication token has expired. Please log out and sign in again.'])]
+    #[TestWith(['Your access token could not be refreshed because your refresh token was already used.'])]
+    public function test_a_turn_that_fails_as_the_sign_in_is_refused_ends_as_that(string $answer): void
+    {
+        $events = new EventRecorder();
+
+        $run = new AppServerDriver(FailedTurnRecording::endingWith($answer))->start(
+            new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused'),
+            $events,
+        );
+
+        $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
+
+        $this->assertSame([DriverOutputType::SignInRefused], $events->turnEnds);
     }
 
     public function test_the_subscription_of_the_account_its_limits_and_the_context_are_passed_on(): void

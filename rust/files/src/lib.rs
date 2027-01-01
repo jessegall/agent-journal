@@ -5,22 +5,29 @@ mod content;
 mod deadline;
 mod matching;
 mod names;
+mod parser;
 mod picture;
 mod place;
 mod project;
 mod question;
 mod search;
 mod serving;
+mod slice;
+pub mod symbols;
 mod text;
+mod usages;
 
 pub use deadline::{ANSWER_LIMIT, within};
 pub use names::{NAMES_BYTES_MOST, NAMES_DEPTH_MOST, NAMES_ENTRIES_MOST, NAMES_SLICE};
+pub use parser::{PARSE_ARGUMENT, PARSE_WAIT, ParserProgram, parse_names};
 pub use place::Place;
 pub use project::{ENTRIES_MOST, Entry, EntryType, FileRead, Listed, PICTURE_BYTES_MOST, Project, TEXT_BYTES_MOST};
 pub use question::{Answer, QUESTION_BYTES_MOST, Question, answer};
 pub use search::{Found, NAMES_ROWS_MOST, NAMES_VERSION, NamedFile, QUERY_BYTES_MOST, Sought};
 pub use serving::serve;
-pub use text::{Matched, SoughtText, TEXT_FILES_SLICE, TEXT_QUERY_BYTES_MOST, TEXT_ROWS_MOST, TextMatch};
+pub use slice::FILES_SLICE;
+pub use text::{Matched, SoughtText, TEXT_QUERY_BYTES_MOST, TEXT_ROWS_MOST, TextMatch};
+pub use usages::{SoughtUsages, Usage, Usages};
 
 use serde::Serialize;
 

@@ -64,8 +64,15 @@ final readonly class ReconnectTerminalChatController
     {
         $tokenHash = $request->tokenHash();
         $proof = $request->proof();
-        $machineMark = MachineMark::in($request);
-        $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $proof, $machineMark);
+
+        $command = new ReconnectTerminalChatCommand(
+            $chat->id,
+            $chat->project_id,
+            $tokenHash,
+            $proof,
+            MachineMark::in($request),
+            $request->project()->linkedFolder(),
+        );
 
         return $this->current->actingAs(
             $request->ownerId(),

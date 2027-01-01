@@ -20,6 +20,14 @@ interface ActorUserSource
     public function userIdOf(string $actorId): Option;
 
     /**
+     * The user each of the actors works for, by the actor's id; one this source does not know is left out.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, string>
+     */
+    public function userIdsOf(array $actorIds): array;
+
+    /**
      * The actor ids of all that work for the user.
      *
      * @param  string  $userId

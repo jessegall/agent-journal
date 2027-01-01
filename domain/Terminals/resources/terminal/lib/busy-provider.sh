@@ -4,18 +4,23 @@
 # How long a driver may be silent after a refusal, in seconds; a longer wait is one it chose for itself.
 REFUSED_SECONDS=10
 
+# How long a refusal may stand without an answer before the chat says that the model has no room, in seconds.
+BUSY_TOLD_SECONDS=5
+
 # How long the model of the agent is tried, and how long is waited once no model answered, in seconds.
 BUSY_SECONDS=30
 
 # Runs the turn until the provider answered it, and leaves the session it ended in in HEADLESS_SESSION. Fails when the
 # driver failed on something else, or when no model answered in two rounds: run_patient_turn <chat folder> <model> <effort> <session> [the driver's flags...]
 run_patient_turn() {
-    local config=$1 model=$2 effort=$3 own=$2 others=${START_OTHER_MODELS:-} since now told= rounds=0
+    local config=$1 model=$2 effort=$3 own=$2 others=${START_OTHER_MODELS:-} since now rounds=0
     HEADLESS_SESSION=$4 HEADLESS_NO_ROOM=
     shift 4
     since=$(date +%s)
+    rm -f -- "$config/busy-told"
     while :; do
         rm -f -- "$config/turn-late"
+        HEADLESS_MODEL=$model
         if run_headless_turn "$config" "$model" "$effort" "$HEADLESS_SESSION" "$@" &&
             { [ -e "$config/turn-stopped" ] || [ ! -e "$config/turn-late" ]; }; then
             HEADLESS_SESSION=$(read_turn_session "$config" "$HEADLESS_SESSION")
@@ -31,12 +36,11 @@ run_patient_turn() {
             HEADLESS_SESSION=$(read_turn_session "$config" "$HEADLESS_SESSION")
             print_text launcher.turn_goes_on > "$config/prompt"
             since=$now rounds=0
-            tell_busy_turn "$model" "$model"
+            tell_same_model "$config"
+            rm -f -- "$config/busy-told"
             pause_turn "$config" 2 || return 0
         elif [ "$model" = "$own" ] && [ "$((now - since))" -lt "$BUSY_SECONDS" ]; then
-            # One line in the chat for all tries in these seconds.
-            [ -n "$told" ] || tell_busy_turn "$model" "$model"
-            told=yes
+            tell_same_model "$config"
             pause_turn "$config" 2 || return 0
         elif [ -n "$others" ]; then
             tell_busy_turn "$model" "${others%%,*}"
@@ -56,6 +60,14 @@ run_patient_turn() {
             since=$(date +%s)
         fi
     done
+}
+
+# Has the chat say that the model of this turn is tried again: one line for all tries until the turn did something.
+#   tell_same_model <chat folder>
+tell_same_model() {
+    [ ! -e "$1/busy-told" ] || return 0
+    printf '' > "$1/busy-told"
+    tell_busy_turn "$HEADLESS_MODEL" "$HEADLESS_MODEL"
 }
 
 # Has the chat of the agent say with which model the turn goes on. The turn never waits for the answer, and goes on
@@ -131,19 +143,27 @@ leave_provider() {
 }
 
 # Ends a turn whose provider refused it and answered nothing since. REFUSALS counts the lines about the provider, so only
-# the time after the last one counts: judge_turn_line <chat folder> <id of the turn> <line>
+# the time after the last one counts, and FIRST_REFUSAL is the first one since the turn did something:
+#   judge_turn_line <chat folder> <id of the turn> <line>
 judge_turn_line() {
     case $3 in
         "late $2 ${REFUSALS:-0}")
             printf '' > "$1/turn-late"
             stop_headless_turn "$2"
             ;;
+        "busy $2 ${FIRST_REFUSAL:-none}") tell_same_model "$1" ;;
         '{'*)
             judge_provider_line "$3"
             [ -n "$LINE_SAYS" ] || return 0
             REFUSALS=$((${REFUSALS:-0} + 1))
-            [ "$LINE_SAYS" != refused ] ||
-                { sleep "$REFUSED_SECONDS"; printf 'late %s %s\n' "$2" "$REFUSALS" >&7; } > /dev/null 2>&1 &
+            if [ "$LINE_SAYS" != refused ]; then
+                FIRST_REFUSAL=
+                return 0
+            fi
+            { sleep "$REFUSED_SECONDS"; printf 'late %s %s\n' "$2" "$REFUSALS" >&7; } > /dev/null 2>&1 &
+            [ -z "${FIRST_REFUSAL:-}" ] || return 0
+            FIRST_REFUSAL=$REFUSALS
+            { sleep "$BUSY_TOLD_SECONDS"; printf 'busy %s %s\n' "$2" "$FIRST_REFUSAL" >&7; } > /dev/null 2>&1 &
             ;;
     esac
 }

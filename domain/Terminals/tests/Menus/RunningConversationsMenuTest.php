@@ -17,7 +17,7 @@ final class RunningConversationsMenuTest extends EngineTestCase
         $response = $this->app->make(RunningConversationsMenu::class)->toMenuResponse();
 
         $this->assertSame('running-conversations', $response->key);
-        $this->assertSame(['header', 'list', 'text', 'keys'], array_column($response->sections, 'type'));
+        $this->assertSame(['header', 'list', 'keys'], array_column($response->sections, 'type'));
 
         $list = $response->sections[1];
 
@@ -29,6 +29,6 @@ final class RunningConversationsMenuTest extends EngineTestCase
             MenuAction::move()->hint(),
             MenuAction::choose()->hint(),
             MenuAction::goBack()->hint(),
-        ], $response->sections[3]->keys);
+        ], $response->sections[2]->keys);
     }
 }

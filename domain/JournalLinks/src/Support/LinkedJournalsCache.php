@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
+use Domain\JournalLinks\Models\Guest;
 use Domain\JournalLinks\Models\JournalLink;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Container\Attributes\Scoped;
@@ -29,7 +30,7 @@ final readonly class LinkedJournalsCache
     public function __construct(private CacheManager $cache) {}
 
     /**
-     * Whether there is a link, also one that ended.
+     * Whether anybody from outside ever took part: there is a link, also one that ended, or a guest.
      */
     public function isAnyLinked(): bool
     {
@@ -38,7 +39,7 @@ final readonly class LinkedJournalsCache
         return $this->cache->remember(
             "linked-journals:{$changes}",
             self::KEPT_SECONDS_LIMIT,
-            static fn (): bool => JournalLink::query()->exists(),
+            static fn (): bool => JournalLink::query()->exists() || Guest::query()->exists(),
         );
     }
 

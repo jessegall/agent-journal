@@ -21,7 +21,7 @@ final readonly class ShowStartMenuController
     public function __invoke(TerminalMenuStartRequest $request): MenuResponseData
     {
         $project = $request->project();
-        $options = $this->reader->optionsFor($project, $request->selection());
+        $options = $this->reader->optionsFor($request->ownerId(), $request->selection());
 
         foreach ($request->notice() as $notice) {
             return $this->reader->noticedMenuOf($project, $options, $notice)->toMenuResponse();

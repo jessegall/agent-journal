@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Accounts\Providers;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use SensitiveParameter;
 
 /**
@@ -104,6 +105,25 @@ abstract readonly class ProviderSignIn
     public function setupTokenIn(#[SensitiveParameter] string $login): Option
     {
         return None::create();
+    }
+
+    /**
+     * Whether a driver in a container gets a copy of the login made for it, in place of the saved file.
+     */
+    public function lendsCopy(): bool
+    {
+        return false;
+    }
+
+    /**
+     * The copy of the login a driver in a container is lent; none for a login that cannot be read.
+     *
+     * @param  string  $login
+     * @return Option<string>
+     */
+    public function lentCopyOf(#[SensitiveParameter] string $login): Option
+    {
+        return new Some($login);
     }
 
     /**

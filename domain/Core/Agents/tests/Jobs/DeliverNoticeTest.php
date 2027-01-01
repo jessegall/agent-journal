@@ -8,8 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
@@ -42,6 +44,13 @@ final class DeliverNoticeTest extends EngineTestCase
         $this->inboxId = $this->openInbox('Talk', [$user, $this->agent])->id;
 
         Queue::fake([ReplyToNotice::class]);
+    }
+
+    public function test_the_chat_of_an_idle_agent_shows_the_start_the_notice_brings(): void
+    {
+        $this->deliver('The tests ended.');
+
+        $this->assertSame(AgentStartStatus::Running, AgentStart::query()->forActor($this->agent)->sole()->status);
     }
 
     public function test_an_agent_the_journal_runs_gets_one_turn_on_the_notice(): void

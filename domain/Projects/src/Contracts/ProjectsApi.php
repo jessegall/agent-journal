@@ -58,7 +58,8 @@ interface ProjectsApi extends ResourceApi
     public function startRepository(string $name): ProjectContract;
 
     /**
-     * Gives the project to the chat for the user who acts; when an agent acts nothing changes.
+     * Gives the project to the chat for the user who acts, without a folder, which only createCheckout gives; when an
+     * agent acts nothing changes.
      */
     public function giveToChat(string $projectId, string $inboxId): void;
 

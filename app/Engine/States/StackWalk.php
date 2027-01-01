@@ -19,6 +19,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AgentLine;
 use App\Engine\States\Contracts\AgentLineKeeper;
 use App\Engine\States\Contracts\AnyEventReceiver;
+use App\Engine\States\Contracts\HeldToTalk;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolTextSource;
 use App\Engine\States\Data\SharedRefusalData;
@@ -148,7 +149,17 @@ final class StackWalk
 
         $result->settle();
 
+        $result->isHeld = $input instanceof HookCall && array_any($states, self::isHolding(...));
+
         return $result;
+    }
+
+    /**
+     * Whether the state holds the agent to talking.
+     */
+    private static function isHolding(ActorState $state): bool
+    {
+        return $state instanceof HeldToTalk && $state->isHeldToTalk();
     }
 
     /**

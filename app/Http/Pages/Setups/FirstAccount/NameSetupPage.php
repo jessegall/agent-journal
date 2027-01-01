@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Setups\FirstAccount;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
@@ -88,9 +89,9 @@ final class NameSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function line(): string
+    protected function line(): Option
     {
-        return __('core.pages.setups.first_account.name.line');
+        return new None();
     }
 
     /**

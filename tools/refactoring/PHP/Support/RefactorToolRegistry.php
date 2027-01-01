@@ -185,6 +185,7 @@ use Tools\Refactoring\PHP\Tools\Tests\SharedTestHelperWriter;
 use Tools\Refactoring\PHP\Tools\Tests\TestValidatorMover;
 use Tools\Refactoring\PHP\Tools\Tests\ToolFixtureRecorder;
 use Tools\Refactoring\PHP\Tools\Tests\ToolTestSectionWriter;
+use Tools\Refactoring\PHP\Tools\Updates\HeldServiceLister;
 
 /**
  * Every refactor tool, by the name it is run with, grouped as its folder under tools/refactoring/PHP/Tools: code style,
@@ -315,6 +316,7 @@ final class RefactorToolRegistry
         'model-reads' => RelationReadMover::class,
         'relation-api' => RelationApi::class,
         'list-migrations' => MigrationLister::class,
+        'list-held-services' => HeldServiceLister::class,
         'model-sections' => ModelSectionSorter::class,
         'model-attribute-defaults' => ModelAttributeDefaultWriter::class,
         'enum-arguments' => EnumArgumentWriter::class,

@@ -6,8 +6,10 @@ namespace Tests\Drivers;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Contracts\LockedFileSource;
+use App\Drivers\Data\KeptDriverData;
 use App\Drivers\DockerDriverLauncher;
 use App\Drivers\KeptDriverLauncher;
+use App\Drivers\KeptDriverStore;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
@@ -23,6 +25,7 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Sleep;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -83,13 +86,20 @@ final class KeptDriverLauncherTest extends EngineTestCase
             File::chmod("{$root}/bin/{$name}", 0755);
         }
 
-        $this->docker->detachedRunner = function (ExecStart $start) use ($root): void {
+        $this->docker->detachedRunner = function (ExecStart $start) use ($root): ?int {
             $inside = Mount::DRIVER_STDIO_FOLDER.'/';
             $outside = new AgentContainer($this->actorId)->sharedFolderIn($root).'/';
             $command = array_map(str_replace($inside, $outside, ?), $start->command);
+
+            if ($command[0] === 'sh') {
+                return Process::env($this->environmentIn($root))->timeout(10)->run($command)->exitCode();
+            }
+
             $line = implode(' ', array_map(escapeshellarg(...), ["{$root}/bin/".basename($command[0]), ...array_slice($command, 1)]));
 
             Process::env($this->environmentIn($root))->run(['sh', '-c', "{$line} > /dev/null 2>&1 &"]);
+
+            return null;
         };
     }
 
@@ -134,6 +144,95 @@ final class KeptDriverLauncherTest extends EngineTestCase
         $this->assertCount(2, $this->docker->execs);
 
         $second->close();
+    }
+
+    public function test_a_driver_that_outlives_its_attach_script_is_ended_before_the_next_one_starts(): void
+    {
+        $this->leaveDriversRunning();
+
+        $first = $this->turn('token-1');
+        $program = $this->programOf($first, 'one');
+        $first->letGo();
+        $this->endRun('token-1');
+
+        Sleep::fake();
+
+        $second = $this->turn('token-2', model: 'opus');
+
+        $this->assertFalse(posix_kill((int) $program, 0));
+        $this->assertNotSame($program, $this->programOf($second, 'two'));
+        $this->assertCount(3, $this->docker->execs);
+
+        $second->close();
+    }
+
+    public function test_a_driver_that_does_not_end_when_asked_is_killed(): void
+    {
+        $program = str_replace("#!/bin/sh\n", "#!/bin/sh\ntrap '' TERM\n", self::PROGRAM);
+
+        File::put(config('journal.accounts.driver_stdio_root').'/bin/claude', $program);
+        $this->leaveDriversRunning();
+
+        $first = $this->turn('token-1');
+        $program = $this->programOf($first, 'one');
+        $first->letGo();
+        $this->endRun('token-1');
+
+        Sleep::fake();
+
+        $second = $this->turn('token-2', model: 'opus');
+
+        $this->assertFalse(posix_kill((int) $program, 0));
+
+        $second->close();
+    }
+
+    public function test_a_number_left_by_a_replaced_container_ends_no_program_that_has_it_now(): void
+    {
+        $other = Process::start(['setsid', 'sleep', '30']);
+        $root = config('journal.accounts.driver_stdio_root');
+        $folder = new AgentContainer($this->actorId)->sharedFolderIn($root).'/left';
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/provider.group", "{$other->id()}\n");
+
+        $left = KeptDriverData::from(['folder' => 'left', 'digest' => 'old', 'tokenHash' => 'old']);
+
+        $this->app->make(KeptDriverStore::class)->put($this->actorId, $left);
+
+        $turn = $this->turn('token-1');
+
+        $this->assertTrue($other->running());
+        $this->assertDirectoryDoesNotExist($folder);
+
+        $turn->close();
+        $other->signal(SIGKILL);
+    }
+
+    public function test_a_driver_that_is_no_longer_remembered_is_ended_with_the_others_still_open(): void
+    {
+        $first = $this->turn('token-1');
+        $program = $this->programOf($first, 'one');
+        $first->letGo();
+        $this->endRun('token-1');
+        $this->app->make(KeptDriverStore::class)->take($this->actorId);
+
+        $this->app->make(DockerDriverLauncher::class)->endOpenDrivers($this->actorId);
+
+        $this->assertFalse(posix_kill((int) $program, 0));
+    }
+
+    /**
+     * Leaves out of the attach script the line that ends the driver, as when it is killed before it gets there.
+     */
+    private function leaveDriversRunning(): void
+    {
+        $script = config('journal.accounts.driver_stdio_root').'/bin/journal-provider-attach';
+        $endingLine = 'kill -s TERM -- "-$group" 2> /dev/null || :';
+
+        $this->assertStringContainsString($endingLine, File::get($script));
+
+        File::put($script, str_replace($endingLine, ':', File::get($script)));
     }
 
     /**

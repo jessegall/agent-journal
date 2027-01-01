@@ -35,7 +35,7 @@ final class UpdateBarDataResolverTest extends EngineTestCase
             ->where('updateBar.headline', __('core.pages.settings.update_bar.headline.working', [
                 'commit' => '2222222',
             ]))
-            ->where('updateBar.detail', __('core.pages.settings.update_bar.detail.install'))
+            ->where('updateBar.detail', null)
             ->where('updateBar.stepNumber', 2)
             ->where('updateBar.steps', ['build', 'install', 'restart'])
             ->where('updateBar.startedAt', CarbonImmutable::createFromTimestamp($started)->toIso8601String())
@@ -58,10 +58,7 @@ final class UpdateBarDataResolverTest extends EngineTestCase
 
         $this->get(route('accounts.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('updateBar.stepLabel', 'Building')
-            ->where('updateBar.detail', __('core.pages.settings.update_bar.part.program', [
-                'number' => 1,
-                'count' => 2,
-            ]))
+            ->where('updateBar.detail', null)
             ->where('updateBar.startedAt', CarbonImmutable::createFromTimestamp($stepped)->toIso8601String())
             ->etc());
     }

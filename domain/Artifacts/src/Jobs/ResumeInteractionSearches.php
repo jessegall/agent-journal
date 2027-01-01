@@ -12,11 +12,14 @@ use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Has the versions searched for anything to play that never were, the newest first and a few each round.
  */
 #[RunEvery(1)]
+#[Queue('long'), Connection('long')]
 final class ResumeInteractionSearches implements BusMessage, ShouldQueue
 {
     use Queueable;

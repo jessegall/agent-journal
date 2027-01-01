@@ -79,7 +79,7 @@ final class TunnelsPageTest extends EngineTestCase
             ])
             ->where('tunnels.services.0.found.0.use.label', 'Use')
             ->where('tunnels.services.0.machineLine', null)
-            ->where('tunnels.services.1.found.0.line', 'ngrok key')
+            ->where('tunnels.services.1.found.0.line', 'ngrok token')
             ->etc());
     }
 

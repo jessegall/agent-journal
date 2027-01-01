@@ -34,6 +34,8 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\FolderDockerResource;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Filesystem\Filesystem;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -49,6 +51,16 @@ final readonly class ProjectDockerRunner implements ContainerExtension
      * How long a held daemon stays without use before it stops.
      */
     private const int QUIET_MINUTES = 15;
+
+    /**
+     * How many held daemons one round looks at.
+     */
+    private const int IDLE_LIMIT = 50;
+
+    /**
+     * Where the last store of a full page is kept, for the next round to go on after it.
+     */
+    private const string IDLE_CURSOR = 'projects.idle-docker-after';
 
     /**
      * Where an agent's container has the folder of its project's Docker socket.
@@ -76,6 +88,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         private ScratchVolumeResolver $scratch,
         private DockerStartNotes $notes,
         private Filesystem $files,
+        private Repository $cache,
         private LoggerInterface $log,
         #[Config('projects.docker_root')]
         private string $root,
@@ -275,15 +288,18 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Stops each held daemon whose agent has no turn or background command and has not used it for a quiet time.
+     * Stops each daemon of the next page of held ones whose agent has no turn or background command and has not used it
+     * for a quiet time.
      */
     public function stopIdle(): void
     {
-        $quietSince = CarbonImmutable::now()->subMinutes(self::QUIET_MINUTES);
-        $unused = FolderDocker::queryUnder(Project::query())->heldAndUnusedSince($quietSince)->get();
+        $unused = $this->nextUnusedStores();
+        $working = array_flip($this->work->workingAmong($this->holdersOf($unused)));
 
-        foreach ($unused->reject($this->isInUse(...)) as $store) {
-            $this->daemons->stop($this->storeFolderOf($store->asResource()));
+        foreach ($unused as $store) {
+            if (! self::isHeldByOneOf($store, $working)) {
+                $this->daemons->stop($this->storeFolderOf($store->asResource()));
+            }
         }
     }
 
@@ -296,13 +312,61 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Whether the agent holding the store has a turn that has not ended or a command running in the background; a store
-     * nobody holds is not in use.
+     * The next page of held stores that have not been used for a quiet time, after those the last round took, so busy
+     * ones do not keep later ones waiting.
+     *
+     * @return Collection<int, FolderDocker>
      */
-    private function isInUse(FolderDocker $store): bool
+    private function nextUnusedStores(): Collection
+    {
+        $quietSince = CarbonImmutable::now()->subMinutes(self::QUIET_MINUTES);
+        $held = FolderDocker::queryUnder(Project::query())->heldAndUnusedSince($quietSince)->orderBy('id');
+
+        foreach (Option::fromValue($this->cache->get(self::IDLE_CURSOR)) as $after) {
+            $held->afterStore($after);
+        }
+
+        $unused = $held->limit(self::IDLE_LIMIT)->get();
+
+        if ($unused->count() < self::IDLE_LIMIT) {
+            $this->cache->forget(self::IDLE_CURSOR);
+        } else {
+            $this->cache->forever(self::IDLE_CURSOR, $unused->last()->id);
+        }
+
+        return $unused;
+    }
+
+    /**
+     * The agents that hold the stores.
+     *
+     * @param  Collection<int, FolderDocker>  $stores
+     * @return list<string>
+     */
+    private function holdersOf(Collection $stores): array
+    {
+        $holders = [];
+
+        foreach ($stores as $store) {
+            foreach ($store->actor_id as $actorId) {
+                $holders[] = $actorId;
+            }
+        }
+
+        return array_values(array_unique($holders));
+    }
+
+    /**
+     * Whether one of the agents holds the store; a store nobody holds is held by none of them.
+     *
+     * @param  FolderDocker  $store
+     * @param  array<string, int>  $actorIds  keyed by the actor
+     * @return bool
+     */
+    private static function isHeldByOneOf(FolderDocker $store, array $actorIds): bool
     {
         foreach ($store->actor_id as $actorId) {
-            return $this->work->isWorking($actorId);
+            return isset($actorIds[$actorId]);
         }
 
         return false;

@@ -7,112 +7,91 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\TurnReply;
-use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\Behaviours\ToolUseCountdown;
-use App\Engine\States\Concerns\CountsToolUses;
-use App\Engine\States\ContextLine;
-use App\Engine\States\Contracts\ToolUseCounter;
+use App\Engine\States\OnDelivery;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Contracts\RequiredGoals;
+use Domain\Core\Agents\Dto\RequiredGoalItem;
+use Domain\Core\Agents\Enums\RequiredAction;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Messages\RequiredGoalWriter;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Agents\Support\OutsideHoldReader;
 use Generator;
 use Override;
 
 /**
- * The answer an agent owes to a message a user wrote in the chat while the agent worked there: the tools wait after a few
- * uses without it, and the turn does not end before it.
+ * The answer an agent owes to a message a user wrote in the chat while the agent worked there: it is a required goal at
+ * once, and the turn does not end before it.
  */
 #[State(Actor::class, 'agents.reply_during_turn', uniqueBy: new Some(['inboxId', 'messageId']))]
-final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounter
+final class ReplyDuringTurnState extends OwedReplyState
 {
-    use CountsToolUses;
-
     public const string TOOL_USES_BEFORE_REPLYING = 'agents.tool_uses_before_replying';
 
     /**
-     * From how few tool uses left the agent is reminded of them.
-     */
-    private const int USES_LEFT_TOLD = 2;
-
-    /**
-     * Whether the agent was shown how to answer; after that it only sees the tool uses it has left.
+     * Whether the agent used a tool since the message, after which closing words are no answer by themselves.
      */
     public bool $isAnnounced = false;
 
+    /**
+     * The tools counted for the answer before the direction counted them, kept from before an update.
+     */
+    public int $toolUses = 0;
+
     public function __construct(
-        private readonly Settings $settings,
         InboxesApi $inboxes,
         ReplyTriggerResolver $triggers,
         WalkedAgentReader $walked,
         ActorResolver $actors,
+        RequiredGoals $required,
+        RequiredGoalWriter $writer,
+        private readonly OutsideHoldReader $holds,
     ) {
-        parent::__construct($inboxes, $triggers, $walked, $actors);
+        parent::__construct($inboxes, $triggers, $walked, $actors, $required, $writer);
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function behaviours(): array
+    public function requiredGoals(Option $stop = new None()): array
     {
-        $refusal = __('agents.prompts.reply_first', [
-            'number' => $this->number,
-            'message' => $this->messageId,
-        ]);
+        if ($this->isDone || $this->isCovered || $this->isFollowed || $this->holds->isInOutsideTurn($this->actorId)) {
+            return [];
+        }
 
-        return [new ToolUseCountdown($this, $this->limit(), $refusal)];
-    }
+        foreach ($stop as $call) {
+            if (! $this->isTaken || $this->isRepliedToBy($call)) {
+                return [];
+            }
+        }
 
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isCounting(): bool
-    {
-        return $this->isTaken && ! $this->isDone && ! $this->isCovered;
+        return [new RequiredGoalItem($this->inboxId, $this->messageId, RequiredAction::Answer, $this->toolUses)];
     }
 
     // ----------[ Hooks ]----------
 
     /**
-     * Tells the agent once how to answer, and then only when it has two tool uses or fewer left for it.
+     * Notes that the agent used a tool since the message.
      *
-     * @return Generator<mixed, ContextLine>
+     * @return list<never>
      */
     #[Override]
-    protected function remindAfterTool(): Generator
+    protected function remindAfterTool(): array
     {
-        if ($this->isFollowed) {
-            return;
-        }
-
-        $usesLeft = max(0, $this->limit() - $this->toolUses);
-
-        $values = [
-            'number' => $this->number,
-            'message' => $this->messageId,
-            'limit' => $this->limit(),
-            'left' => $usesLeft,
-        ];
-
-        if (! $this->isAnnounced) {
+        if (! $this->isFollowed) {
             $this->isAnnounced = true;
-
-            yield new ContextLine(__('agents.prompts.reply_within', $values));
-
-            return;
         }
 
-        if ($usesLeft <= self::USES_LEFT_TOLD && $this->noteCount()) {
-            yield new ContextLine(__('agents.prompts.reply_uses_left', $values));
-        }
+        return [];
     }
 
     /**
@@ -120,12 +99,12 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
      * stop gave it the message is that answer.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse>
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        if ($this->isFollowed || ! $this->isCounting()) {
+        if ($this->isFollowed || ! $this->isTaken || $this->isDone || $this->isCovered) {
             return;
         }
 
@@ -135,7 +114,7 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
             return;
         }
 
-        yield $this->refusalOf('agents.prompts.reply_before_stop');
+        yield from $this->refuseForMessage($call);
     }
 
     // ----------[ Internals ]----------
@@ -149,13 +128,5 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
             && Option::fromValue(trim((string) $call->closingWords()))
                 ->filterNot(TurnReply::saysNothingNew(...))
                 ->isDefined();
-    }
-
-    /**
-     * How many tools the agent may use before it has to answer.
-     */
-    private function limit(): int
-    {
-        return $this->settings->numberOf(self::TOOL_USES_BEFORE_REPLYING);
     }
 }

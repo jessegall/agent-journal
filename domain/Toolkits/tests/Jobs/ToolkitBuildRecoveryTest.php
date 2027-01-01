@@ -5,35 +5,41 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Jobs;
 
 use App\Engine\Domains\OpenConnections;
+use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Domains\RunningWorkReader;
 use App\Engine\Options\Some;
 use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
+use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
 use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Enums\BuildStatus;
+use Domain\Toolkits\Jobs\RequestLiveImageBuilds;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Tests\Support\CutsOffBuilds;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
-use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Drivers\RenewedBaseDescriber;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ToolkitBuildRecovery::class)]
 final class ToolkitBuildRecoveryTest extends EngineTestCase
 {
+    use CutsOffBuilds;
     use RequestsToolkitBuilds;
-    use WorksToolkitAttempts;
-
-    /**
-     * The name of a connection the database never has.
-     */
-    private const string CLOSED_CONNECTION = '1@0';
+    use SeedsToolkitImages;
 
     private ToolkitBuild $build;
+
+    /**
+     * @var list<string>
+     */
+    private array $earlierBuildIds = [];
 
     /**
      * @return void
@@ -99,6 +105,31 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
         $this->assertSame(1, $this->build->active_attempt->get());
     }
 
+    public function test_an_interrupted_build_an_image_in_use_needs_is_taken_up_once(): void
+    {
+        $this->useImageOnANewBase();
+        $this->cutOffTwice($this->newBuild());
+
+        $this->resumeBuilds();
+
+        $this->assertTrue($this->newBuild()->status->is(BuildStatus::Queued));
+
+        $this->claim($this->newBuild(), 'secret-3');
+        $this->travel(32)->minutes();
+        $this->resumeBuilds();
+        $this->resumeBuilds();
+
+        $this->assertTrue($this->newBuild()->status->is(BuildStatus::Interrupted));
+    }
+
+    public function test_an_interrupted_build_no_image_in_use_needs_is_left(): void
+    {
+        $this->cutOffTwice($this->build);
+        $this->resumeBuilds();
+
+        $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Interrupted));
+    }
+
     public function test_an_update_waits_for_a_build_in_work_and_not_for_a_queued_one(): void
     {
         $reader = $this->app->make(RunningWorkReader::class);
@@ -111,6 +142,39 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
             [__('toolkits.running_work', ['toolkits' => $this->build->manifest->chosenLine()])],
             $reader->lines(),
         );
+    }
+
+    /**
+     * Has an agent use an image of the Search toolkit, then gives the driver another image, so a new build is needed.
+     */
+    private function useImageOnANewBase(): void
+    {
+        $image = $this->createImage('Search', ['search']);
+
+        $this->buildImage($image);
+        $this->passBuild($this->build);
+        $this->dispatch(new ChooseAgentImageCommand($image->id, $this->newActor()->actorId()));
+
+        Queue::fake([RequestLiveImageBuilds::class, RunToolkitBuild::class]);
+
+        $describer = new RenewedBaseDescriber($this->app->make(ProviderImageDescriber::class));
+
+        $this->app->instance(ProviderImageDescriber::class, $describer);
+        $this->app->forgetScopedInstances();
+        $this->useDockerStandIn();
+        $this->observeTarget('claude');
+
+        $this->earlierBuildIds = $this->buildsOf(['search@1'])->pluck('id')->all();
+
+        $this->requestBuild(['search@1']);
+    }
+
+    /**
+     * The build of the Search toolkit on the new image, as stored now.
+     */
+    private function newBuild(): ToolkitBuild
+    {
+        return $this->buildsOf(['search@1'])->whereNotIn('id', $this->earlierBuildIds)->sole();
     }
 
     /**

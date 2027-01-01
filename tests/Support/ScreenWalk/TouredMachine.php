@@ -36,9 +36,11 @@ interface TouredMachine
     public function typedAt(WalkedScreen $screen, int $visit): array;
 
     /**
-     * Does what waits on the machine, such as answering a request the script made.
+     * Does what waits on the machine, such as answering a request the script made, and names each thing it did.
+     *
+     * @return list<string>
      */
-    public function attend(): void;
+    public function attend(): array;
 
     /**
      * The files the walk left that were not there before it.

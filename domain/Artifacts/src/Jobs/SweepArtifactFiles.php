@@ -14,11 +14,14 @@ use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\UnnamedFileRemover;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Removes the files that no version has had for an hour: of a publish that broke off, and of versions that are gone.
  */
 #[RunEvery(5)]
+#[Queue('long'), Connection('long')]
 final class SweepArtifactFiles implements ShouldQueue
 {
     use Queueable;

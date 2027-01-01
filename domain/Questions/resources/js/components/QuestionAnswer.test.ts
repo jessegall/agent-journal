@@ -8,13 +8,17 @@ type Sending = { onSuccess: () => void; onError: (errors: Record<string, string>
 
 const post = vi.fn((_url: string, options: Sending) => options.onSuccess());
 
-vi.mock("@inertiajs/vue3", () => ({
-    useForm: (data: { answer: string }) => ({
+vi.mock("@inertiajs/vue3", async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useForm: (data: { answer: string; verdict?: string }) => ({
         ...data,
         errors: {},
         processing: false,
+        transform() {
+            return this;
+        },
         post(url: string, options: Sending) {
-            sent.push(this.answer);
+            sent.push("verdict" in this ? `${this.verdict}: ${this.answer}` : this.answer);
             post(url, options);
         },
         reset: vi.fn(),
@@ -32,6 +36,11 @@ const question = {
     isOpen: true,
     choices: [],
     takesSeveral: false,
+    shows: [],
+    isJudged: false,
+    version: 1,
+    versionLabel: "Version 1",
+    earlier: [],
 };
 
 const CHOICES = [
@@ -158,5 +167,33 @@ describe("QuestionAnswer", () => {
         await body.setProps({ question: { ...open, answer: "Postgres", isOpen: false } });
 
         expect(body.get("[data-question-unsent]").text()).toBe("My own words.");
+    });
+
+    it("asks for a reason before what is shown is denied", async () => {
+        const shows = [{ name: "Plan", type: "document" as const, href: "/documents/d1", width: null, height: null }];
+        const body = mount(QuestionAnswer, { props: { question: { ...question, shows, isJudged: true } } });
+
+        await body.get("[data-question-deny]").trigger("click");
+
+        expect(body.get("[data-question-denial] button[type=submit]").attributes("disabled")).toBeDefined();
+
+        await body.get("textarea").setValue("Too long.");
+        await body.get("[data-question-denial]").trigger("submit");
+
+        expect(sent).toEqual(["denied: Too long."]);
+    });
+
+    it("shows an earlier version only to read", async () => {
+        const earlier = [{ number: 1, label: "Version 1 · Denied", shows: [], reason: "Too dark.", deniedBy: null }];
+        const versioned = { ...question, isJudged: true, version: 2, versionLabel: "Version 2", earlier };
+        const body = mount(QuestionAnswer, { props: { question: versioned } });
+
+        expect(body.find("[data-question-accept]").exists()).toBe(true);
+
+        body.findComponent({ name: "QuietSelect" }).vm.$emit("update:modelValue", 1);
+        await body.vm.$nextTick();
+
+        expect(body.find("[data-question-accept]").exists()).toBe(false);
+        expect(body.get("[data-question-earlier-reason]").text()).toBe("Too dark.");
     });
 });

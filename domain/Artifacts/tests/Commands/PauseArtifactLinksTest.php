@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Commands;
 
 use App\Engine\Options\Some;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Models\User;
 use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
-use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
@@ -36,6 +36,7 @@ final class PauseArtifactLinksTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         $this->person = $this->actor();
+
         [, $this->artifactId] = $this->publishedScreen();
 
         $this->signIn($this->person);

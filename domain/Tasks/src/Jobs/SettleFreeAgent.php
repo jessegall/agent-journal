@@ -13,7 +13,6 @@ use Domain\Tasks\Commands\SettleStartedTasks\SettleStartedTasksCommand;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\PlainQuestionReader;
-use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 
@@ -26,7 +25,7 @@ final readonly class SettleFreeAgent implements Job, ShouldQueue
     public function __construct(public string $actorId) {}
 
     /**
-     * Wakes it for a task left started, or queues the hand-out of its next task; nothing while it asked its user
+     * Wakes it for a task left started, or queues the hand-out of its next goal; nothing while it asked its user
      * something.
      */
     public function handle(
@@ -34,7 +33,6 @@ final readonly class SettleFreeAgent implements Job, ShouldQueue
         FreeAgentActorIds $free,
         PlainQuestionReader $questions,
         CommandBus $commands,
-        Dispatcher $jobs,
     ): void {
         $filters = AgentFilters::forActors($this->actorId)->listed()->undismissed()->takingNewTasks();
 
@@ -48,6 +46,6 @@ final readonly class SettleFreeAgent implements Job, ShouldQueue
             return;
         }
 
-        $jobs->dispatch(new HandOutNextTask($this->actorId));
+        $agents->handOutGoals([$this->actorId]);
     }
 }

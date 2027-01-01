@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Machines\Tests\Pages;
 
+use App\Engine\Health\Commands\RecordAgentActivity\RecordAgentActivityCommand;
+use App\Engine\Health\CommandStartCounter;
+use App\Engine\Health\Dto\CommandPlace;
+use App\Engine\Health\Dto\CountedStart;
 use App\Engine\Options\Some;
 use Domain\Machines\Commands\HearConnectionService\HearConnectionServiceCommand;
 use Domain\Machines\Commands\RecordMachineConnection\RecordMachineConnectionCommand;
@@ -68,17 +72,22 @@ final class MachinePageTest extends EngineTestCase
 
         $line = $this->get("/settings/machines/{$machine->id}")->inertiaProps('allowed.allowed');
 
-        $this->assertStringContainsString(__('machines.personal_places', ['places' => 2, 'approved' => 3]), $line);
+        $this->assertStringContainsString(__('machines.personal_places', [
+            'places' => 2,
+            'approved' => 3,
+        ]), $line);
     }
 
     public function test_a_connected_machine_is_online_at_once_and_gone_after_a_report(): void
     {
         $this->actor();
+
         $this->openSecureJournal();
 
         $machine = $this->processMachine();
 
         $this->connect($machine->id);
+
         $presence = $this->get("/settings/machines/{$machine->id}")->inertiaProps('presence')['runsProcesses'];
 
         $this->assertSame(__('machines.online'), $presence['label']);
@@ -95,16 +104,46 @@ final class MachinePageTest extends EngineTestCase
     public function test_a_silent_service_turns_online_into_last_seen(): void
     {
         $this->actor();
+
         $this->openSecureJournal();
 
         $machine = $this->processMachine();
 
         $this->connect($machine->id);
+
         $this->travel(4)->minutes();
 
         $presence = $this->get("/settings/machines/{$machine->id}")->inertiaProps('presence')['runsProcesses'];
 
         $this->assertSame(__('machines.last_seen'), $presence['label']);
+    }
+
+    public function test_the_page_lists_the_agents_that_started_commands_on_this_machine_alone(): void
+    {
+        $this->travelTo('2026-12-31 12:00:01');
+
+        $user = $this->actor()->actorId();
+        $machine = $this->connectedMachine();
+        $counter = $this->app->make(CommandStartCounter::class);
+        $at = (float) now()->getTimestamp();
+
+        $counter->keepActorPlace($user, new CommandPlace(new Some($machine->id)));
+        $counter->keepCommandPlace('elsewhere', new CommandPlace(isOnJournal: true));
+
+        $counter->count([
+            new CountedStart('here', $user, $at, 'once'),
+            new CountedStart('elsewhere', $user, $at, 'once'),
+        ]);
+
+        $this->travelTo('2026-12-31 12:01:01');
+
+        $this->dispatch(new RecordAgentActivityCommand());
+
+        $this->get("/settings/machines/{$machine->id}")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('agentActivity.items', 1)
+            ->where('agentActivity.items.0.key', $user)
+            ->where('agentActivity.items.0.starts', 1)
+            ->etc());
     }
 
     public function test_the_machine_of_another_user_is_not_found(): void
@@ -122,6 +161,7 @@ final class MachinePageTest extends EngineTestCase
     private function connect(string $machineId): void
     {
         $this->dispatch(new HearConnectionServiceCommand());
+
         $this->dispatch(new RecordMachineConnectionCommand(new Some($machineId), MachineConnectionData::validateAndCreate([
             'door' => 'network',
             'caller' => '192.168.1.5',

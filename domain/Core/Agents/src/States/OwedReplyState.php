@@ -14,21 +14,27 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\Contracts\RequiredGoals;
+use Domain\Core\Agents\Events\BriefCompleted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Messages\RequiredGoalWriter;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
+use Domain\Core\Agents\States\Concerns\RefusesStopForRequiredGoal;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
+use Domain\Core\Agents\States\Contracts\RequiredGoal;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\Events\MessageRead;
-use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 use Override;
 
@@ -36,12 +42,12 @@ use Override;
  * The answer an agent owes to one message, until it answers or reacts, or the message or its place in the inbox is gone.
  * The state that extends this one decides what waits for the answer.
  */
-abstract class OwedReplyState extends ActorState implements ReplyOwingState
+abstract class OwedReplyState extends ActorState implements ReplyOwingState, RequiredGoal
 {
     use EndsWhenReplied {
-        onMessageCreated as private endWhenAnswered;
         onMessageRead as private __onMessageRead;
     }
+    use RefusesStopForRequiredGoal;
 
     /**
      * The inbox of the message.
@@ -91,6 +97,8 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
         protected readonly ReplyTriggerResolver $triggers,
         protected readonly WalkedAgentReader $walked,
         private readonly ActorResolver $actors,
+        protected readonly RequiredGoals $required,
+        protected readonly RequiredGoalWriter $writer,
     ) {}
 
     /**
@@ -279,6 +287,22 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
         }
     }
 
+    /**
+     * Ends the debt of a brief a record answered.
+     *
+     * @param  BriefCompleted  $event
+     * @return list<never>
+     */
+    #[ForActor('childActorId')]
+    public function onBriefCompleted(BriefCompleted $event): array
+    {
+        if ($event->childActorId === $this->actorId && $event->messageId === $this->messageId) {
+            $this->isDone = true;
+        }
+
+        return [];
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -347,15 +371,14 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     }
 
     /**
-     * The refused stop, with the words that name the message.
+     * The refusal of a stop for the message, while its duty leads.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
-    protected function refusalOf(string $prompt): StateResponse
+    protected function refuseForMessage(HookCall $call): Generator
     {
-        return StateResponse::deny(__($prompt, [
-            'number' => $this->number,
-            'message' => $this->messageId,
-            'inbox' => $this->inboxId,
-        ]));
+        yield from $this->refuseStopFor($this->required, $this->writer, $this->inboxId, $this->messageId, $call);
     }
 
     /**

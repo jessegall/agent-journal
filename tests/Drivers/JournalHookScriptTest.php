@@ -1066,6 +1066,35 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame(2, $this->relayInCheckout('Stop', self::shellCall('ls'))->exitCode());
     }
 
+    public function test_a_panic_keeps_the_refusal_of_a_held_agent_and_ends_with_it(): void
+    {
+        $held = [
+            'stderr' => 'No.',
+            'exitCode' => 2,
+            'held' => true,
+        ];
+        $start = self::shellCall('journal panic "all is refused"');
+
+        $this->assertSame(2, $this->relayInCheckout('PreToolUse', $start, $held)->exitCode());
+        $this->assertSame(2, $this->relayInCheckout('PreToolUse', self::shellCall('ls'))->exitCode());
+    }
+
+    public function test_no_panic_starts_while_the_last_answer_refused_a_held_agent(): void
+    {
+        $held = [
+            'stderr' => 'No.',
+            'exitCode' => 2,
+            'held' => true,
+        ];
+        $start = self::shellCall('journal panic "all is refused"');
+
+        $this->relayInCheckout('PreToolUse', self::shellCall('ls'), $held);
+        $this->assertSame(2, $this->relayInCheckout('PreToolUse', $start)->exitCode());
+
+        $this->relayInCheckout('PreToolUse', self::shellCall('ls'), ['exitCode' => 0]);
+        $this->assertSame(0, $this->relayInCheckout('PreToolUse', $start)->exitCode());
+    }
+
     public function test_a_panic_is_started_only_by_the_agent_itself_with_a_reason_and_nothing_else_on_the_line(): void
     {
         $refused = [

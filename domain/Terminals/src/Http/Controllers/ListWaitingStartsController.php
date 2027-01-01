@@ -17,8 +17,17 @@ final readonly class ListWaitingStartsController
 
     public function __invoke(ListWaitingStartsRequest $request): JsonResponse
     {
-        return new JsonResponse([
-            'starts' => $this->starts->of($request->ownerId(), $request->machineDigest(), $request->project()->id),
-        ]);
+        $project = $request->project();
+        $digest = $request->machineDigest();
+
+        $starts = $this->starts->of(
+            $request->ownerId(),
+            $digest,
+            $project->id,
+            $request->startLevel(),
+            $project->linkedFolder(),
+        );
+
+        return new JsonResponse(['starts' => $starts]);
     }
 }

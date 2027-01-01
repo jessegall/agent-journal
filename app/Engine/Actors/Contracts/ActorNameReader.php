@@ -20,6 +20,14 @@ interface ActorNameReader
     public function namesOf(array $actorIds): array;
 
     /**
+     * The names that stand in the text after an at sign, whoever they belong to.
+     *
+     * @param  string  $text
+     * @return list<string>
+     */
+    public function mentionedIn(string $text): array;
+
+    /**
      * The names of the actors the records belong to, by actor id; the id itself for an actor that does not exist.
      *
      * @param  Collection<array-key, covariant object>  $records

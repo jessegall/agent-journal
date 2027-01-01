@@ -11,13 +11,25 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use files::{ANSWER_LIMIT, Project, serve, within};
+use files::{ANSWER_LIMIT, PARSE_ARGUMENT, Project, parse_names, serve, within};
+
+#[path = "../../sources.rs"]
+mod sources;
 
 /// After how long without a question the program ends.
 const QUIET: Duration = Duration::from_secs(15 * 60);
 
 fn main() -> ExitCode {
-    let mut arguments = std::env::args().skip(1);
+    if sources::told() {
+        return ExitCode::SUCCESS;
+    }
+
+    let mut arguments = std::env::args().skip(1).peekable();
+
+    if arguments.peek().is_some_and(|first| first == PARSE_ARGUMENT) {
+        return parse_names();
+    }
+
     let (Some(folder), Some(socket)) = (arguments.next(), arguments.next()) else { return ExitCode::from(2) };
 
     match run(Path::new(&folder), Path::new(&socket), arguments.collect()) {

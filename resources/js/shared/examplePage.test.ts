@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpRequestConfig, VisitOptions } from "@inertiajs/core";
-import type { CreationFormData, PageActionData } from "@/generated/types/core";
+import { translate } from "@shared/translate";
+import type { PageActionData } from "@/generated/types/core";
 
 const page = vi.hoisted(() => ({ url: "/examples/tasks", props: {} as Record<string, unknown> }));
 
@@ -10,7 +11,7 @@ vi.mock("@inertiajs/vue3", async (original) => ({
     usePage: () => page,
 }));
 
-const { heldInExample, holdLink, isWayOut, notePress, shownHint, wordsOf } = await import("./examplePage");
+const { heldInExample, holdLink, isWayOut, notePress, shownHint } = await import("./examplePage");
 const { ExampleHoldMiddleware } = await import("@/framework/exampleHold");
 
 const DONE = "/actions/UpdateTaskCommand/example:sold-out?status=completed";
@@ -49,26 +50,6 @@ function pressOn(html: string): Element {
 beforeEach(() => {
     page.props = { example: { closeHref: "/tasks" } };
     shownHint.value = null;
-});
-
-describe("the words of a press in an example", () => {
-    it("come from the label of the action itself", () => {
-        expect(wordsOf(actionOf({ href: DONE, method: "post" }), null)).toBe("Would mark done");
-    });
-
-    it("name the setting and its value", () => {
-        expect(wordsOf(actionOf({ label: "High", href: DONE, method: "post" }), null, "Priority")).toBe(
-            "Would set Priority to High",
-        );
-    });
-
-    it("say that a dialog for something new would open, and what one about the record would do", () => {
-        const form = { url: DONE } as CreationFormData;
-
-        expect(wordsOf(actionOf({ label: "New task", dialog: dialogOf(null) }), null)).toBe("Would open New task");
-        expect(wordsOf(actionOf({ label: "Block", dialog: dialogOf("example:sold-out") }), null)).toBe("Would block");
-        expect(wordsOf(actionOf({ dialog: dialogOf(null) }), form)).toBe("Would mark done");
-    });
 });
 
 describe("what may leave an example", () => {
@@ -124,7 +105,7 @@ describe("what may leave an example", () => {
 });
 
 describe("a link to a made-up record", () => {
-    it("is held, and says what it would do", () => {
+    it("is held, and says it is not available", () => {
         const link = pressOn('<a download href="/records/task/example%3Asold-out/download">Download</a>');
         const click = new MouseEvent("click", { bubbles: true, cancelable: true });
 
@@ -132,15 +113,15 @@ describe("a link to a made-up record", () => {
         link.dispatchEvent(click);
 
         expect(click.defaultPrevented).toBe(true);
-        expect(shownHint.value?.text).toBe("Would download");
+        expect(shownHint.value?.text).toBe(translate("core.frontend.example.unavailable"));
     });
 
-    it("says that a link to a made-up record would open it", () => {
+    it("says the same for a link that would open a made-up record", () => {
         const link = pressOn('<a href="/chats/example%3Aweb-shop">Web shop</a>');
 
         link.addEventListener("click", holdLink);
         link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 
-        expect(shownHint.value?.text).toBe("Would open Web shop");
+        expect(shownHint.value?.text).toBe(translate("core.frontend.example.unavailable"));
     });
 });

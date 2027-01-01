@@ -16,11 +16,15 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Enums\StoppedWork;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Commands\CompleteBrief\CompleteBriefCommand;
 use Domain\Core\Agents\Commands\EndRecordShareWithAgent\EndRecordShareWithAgentCommand;
 use Domain\Core\Agents\Commands\GoOnAfterStop\GoOnAfterStopCommand;
+use Domain\Core\Agents\Commands\HandOutGoals\HandOutGoalsCommand;
 use Domain\Core\Agents\Commands\HandOverRecordToAgent\HandOverRecordToAgentCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\MoveBusyTurn\MoveBusyTurnCommand;
+use Domain\Core\Agents\Commands\NoteBriefPause\NoteBriefPauseCommand;
+use Domain\Core\Agents\Commands\NoteFreeGoal\NoteFreeGoalCommand;
 use Domain\Core\Agents\Commands\NoteStoppedWith\NoteStoppedWithCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
@@ -45,8 +49,10 @@ use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
+use Domain\Core\Agents\Dto\BriefOrigin;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Dto\StartObservation;
+use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Models\AgentStart;
@@ -273,7 +279,10 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         string $effort,
         string $workspaceMode,
         Option $placement = new None(),
+        Option $origin = new None(),
     ): void {
+        $optional = Optional::create();
+
         $data = AssignmentReceiptData::new(
             $subject,
             $requestDigest,
@@ -282,10 +291,25 @@ final readonly class AgentsApi implements Contracts\AgentsApi
             $model,
             $effort,
             $workspaceMode,
-            $placement->getOrElse(Optional::create()),
+            $placement->getOrElse($optional),
+            $origin->map(static fn (BriefOrigin $about): string => $about->record->type)->getOrElse($optional),
+            $origin->map(static fn (BriefOrigin $about): string => $about->record->id)->getOrElse($optional),
+            $origin->map(static fn (BriefOrigin $about): int => $about->holderRevision)->getOrElse($optional),
         );
 
         $this->commands->dispatch(new AssignAgentCommand($parentId, $childId, $inboxId, $work, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function completeBrief(
+        string $briefId,
+        RecordReference $result,
+        int $holderRevision,
+    ): void {
+        $this->commands->dispatch(new CompleteBriefCommand($briefId, $result, $holderRevision));
     }
 
     /**
@@ -372,10 +396,25 @@ final readonly class AgentsApi implements Contracts\AgentsApi
      * {@inheritDoc}
      */
     #[Override]
-    public function reportFailedStart(string $actorId, string $inboxId, string $reason): void
-    {
+    public function reportFailedStart(
+        string $actorId,
+        string $inboxId,
+        string $reason,
+        Option $step = new None(),
+    ): void {
         $failure = StartFailureData::from(['reason' => $reason]);
-        $observation = StartObservation::failed($failure, []);
+        $observation = StartObservation::failed($failure, [...$step]);
+
+        $this->commands->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $observation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function awaitMachineStart(string $actorId, string $inboxId, Option $machine = new None()): void
+    {
+        $observation = StartObservation::running([StartStep::WaitForMachine], StartCause::First, $machine);
 
         $this->commands->dispatch(new RecordAgentStartCommand($actorId, $inboxId, $observation));
     }
@@ -410,5 +449,32 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         $data = new MoveBusyTurnData($inboxId, $own->onModel($model), $own->onModel($next));
 
         $this->commands->dispatch(new MoveBusyTurnCommand($agentId, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function handOutGoals(array $actorIds): void
+    {
+        $this->commands->dispatch(new HandOutGoalsCommand($actorIds));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function goalPauseChanged(RecordReference $record): void
+    {
+        $this->commands->dispatch(new NoteBriefPauseCommand($record));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function freeGoalsChanged(RecordReference $record): void
+    {
+        $this->commands->dispatch(new NoteFreeGoalCommand($record));
     }
 }

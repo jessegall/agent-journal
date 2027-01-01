@@ -13,6 +13,7 @@ use Domain\Core\Agents\Data\DroppedOutData;
 use Domain\Core\Agents\Dto\OpenWork;
 use Domain\Core\Agents\Enums\DropOutReason;
 use Domain\Core\Agents\Events\AgentDroppedOut;
+use Domain\Core\Agents\Events\GoalRestartGivenUp;
 use Domain\Core\Agents\Jobs\GiveUpDroppedAgent;
 use Domain\Core\Agents\Jobs\RestartDroppedAgent;
 use Domain\Core\Agents\Models\AgentRestart;
@@ -87,5 +88,11 @@ final readonly class NoteDropOutHandler extends CommandHandler
         }
 
         yield new GiveUpDroppedAgent($actorId, $restart->tries);
+
+        foreach ($works as $work) {
+            if ($work->isGoal) {
+                yield new GoalRestartGivenUp($work->record);
+            }
+        }
     }
 }

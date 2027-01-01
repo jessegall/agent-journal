@@ -20,6 +20,25 @@ final class DoorRefusalsTest extends EngineTestCase
     #[TestWith(['.docker/web/NetworkCaddyfile'])]
     #[TestWith(['.docker/web/ConnectCaddyfile'])]
     #[TestWith(['installer/helm/journal/files/Caddyfile'])]
+    public function test_no_door_answers_the_name_of_a_demo(string $file): void
+    {
+        $names = ['shop-k3f9.localhost:54720', 'shop-k3f9.localhost', 'A.B.LocalHost.:54700'];
+
+        foreach ($this->portsOf($file) as $port) {
+            foreach ($names as $name) {
+                foreach (['/', '/up', '/view/open', '/connect', '/play'] as $path) {
+                    $answer = $this->answerOf($file, $port, 'GET', $path, ['Host' => $name]);
+
+                    $this->assertSame('404', $answer, "{$file} {$port} {$name}{$path}");
+                }
+            }
+        }
+    }
+
+    #[TestWith(['.docker/web/Caddyfile'])]
+    #[TestWith(['.docker/web/NetworkCaddyfile'])]
+    #[TestWith(['.docker/web/ConnectCaddyfile'])]
+    #[TestWith(['installer/helm/journal/files/Caddyfile'])]
     public function test_no_door_takes_a_path_behind_the_name_of_the_script_php_runs_as(string $file): void
     {
         $headers = ['Content-Length' => '20000000'];

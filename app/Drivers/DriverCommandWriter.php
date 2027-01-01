@@ -18,17 +18,36 @@ final readonly class DriverCommandWriter
      */
     private const int FOLDER_MODE = 0777;
 
-    public function __construct(private AccountProviderRegistry $providers, private Filesystem $files) {}
+    public function __construct(
+        private AccountProviderRegistry $providers,
+        private Filesystem $files,
+        private SignInLender $signIns,
+    ) {}
 
     /**
-     * Makes the folder with the command line of the start, and its settings when it has some.
+     * Makes the folder with the command line of the start, and its settings and lent sign-in when it has them.
+     *
+     * @param  string  $folder
+     * @param  string  $inside  the path the driver sees the folder at
+     * @param  DriverProcessOptions  $start
+     * @return void
      */
-    public function write(string $folder, DriverProcessOptions $start): void
+    public function write(string $folder, string $inside, DriverProcessOptions $start): void
     {
-        $executableName = $this->providers->of($start->driver)->executableName();
-        $argv = json_encode([$executableName, ...$start->arguments], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $provider = $this->providers->of($start->driver);
+        $executableName = $provider->executableName();
 
         $this->files->ensureDirectoryExists($folder);
+
+        $lending = [];
+
+        foreach ($start->accountId as $accountId) {
+            $lending = $this->signIns->lend($folder, $inside, $accountId, $provider);
+        }
+
+        $words = [...$lending, $executableName, ...$start->arguments];
+        $argv = json_encode($words, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
         $this->files->put("{$folder}/argv.json", $argv);
 
         foreach ($start->settings as $settings) {

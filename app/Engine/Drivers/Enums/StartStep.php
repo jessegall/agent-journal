@@ -7,11 +7,16 @@ namespace App\Engine\Drivers\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What the start of an agent in a container goes through before its answer comes, in this order.
+ * What the start of an agent in a container or on a machine goes through before its answer comes, in this order.
  */
 enum StartStep: string
 {
     use ComparesSelf;
+
+    /**
+     * Only for an agent that a program on a machine of its user starts.
+     */
+    case WaitForMachine = 'machine';
 
     case WaitForPlace = 'place';
     case WaitForFolder = 'folder';
@@ -32,6 +37,7 @@ enum StartStep: string
     public function isPreparation(): bool
     {
         return $this->isOneOf(
+            self::WaitForMachine,
             self::WaitForPlace,
             self::WaitForFolder,
             self::CopyProject,

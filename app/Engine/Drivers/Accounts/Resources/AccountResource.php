@@ -43,6 +43,7 @@ final class AccountResource extends JournalResource implements AccountContract
      * @param  bool  $isForEveryone
      * @param  list<string>  $userIds
      * @param  Option<string>  $providerBusyAt
+     * @param  Option<string>  $signInRefusedAt
      * @param  bool  $isLocal
      */
     public function __construct(
@@ -62,6 +63,7 @@ final class AccountResource extends JournalResource implements AccountContract
         public readonly bool $isForEveryone,
         public readonly array $userIds,
         public readonly Option $providerBusyAt,
+        public readonly Option $signInRefusedAt,
         public readonly bool $isLocal,
     ) {}
 

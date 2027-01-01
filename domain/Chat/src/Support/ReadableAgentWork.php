@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -12,6 +14,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Contracts\AgentWorkReader;
 use Domain\Chat\Data\TalkMessageData;
 use Domain\Chat\Policies\ChatPolicy;
+use Domain\Chat\Support\Dto\AgentTalkSources;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentReadAccess;
@@ -30,6 +33,7 @@ final readonly class ReadableAgentWork implements AgentWorkReader
 {
     public function __construct(
         private AgentReadAccess $access,
+        private ActorResolver $actors,
         private AgentsApi $agents,
         private CurrentActor $current,
         private ChatPolicy $chats,
@@ -64,7 +68,7 @@ final readonly class ReadableAgentWork implements AgentWorkReader
     #[Override]
     public function talkOf(string $agentId): array
     {
-        return $this->readable($agentId)->map($this->talkWith(...))->getOrElse([]);
+        return $this->sourcesOf($agentId)->map($this->talkWith(...))->getOrElse([]);
     }
 
     /**
@@ -84,7 +88,7 @@ final readonly class ReadableAgentWork implements AgentWorkReader
     #[Override]
     public function talkEvents(string $agentId): array
     {
-        return $this->readable($agentId)->map($this->talkEventsOf(...))->getOrElse([]);
+        return $this->sourcesOf($agentId)->map($this->talkEventsOf(...))->getOrElse([]);
     }
 
     /**
@@ -103,58 +107,81 @@ final readonly class ReadableAgentWork implements AgentWorkReader
     }
 
     /**
-     * The talk in the inbox the agent shares with its parent, or else in each chat it came from, the oldest first.
+     * Where the talk of the agent stands for the viewer, read once in a request for all that asks; none when the viewer
+     * may not read the agent.
      *
-     * @param  AgentContract  $agent
-     * @return list<TalkMessageData>
+     * @param  string  $agentId
+     * @return Option<AgentTalkSources>
      */
-    private function talkWith(AgentContract $agent): array
+    private function sourcesOf(string $agentId): Option
     {
-        if ($this->work->inboxesWithParentOf($agent) !== []) {
-            return $this->work->talkWithParentOf($agent);
-        }
+        $viewerId = $this->current->actor()->actorId();
 
-        $talk = [];
-
-        foreach ($this->chatsOf($agent) as $chat) {
-            array_push($talk, ...$this->work->talkIn($chat, $agent->id));
-        }
-
-        // Each chat gives the same narration, which then stands here once.
-        $talk = array_column($talk, null, 'id');
-
-        usort($talk, static fn (TalkMessageData $one, TalkMessageData $other): int => $one->at <=> $other->at);
-
-        return $talk;
+        return once(fn (): Option => $this->readSourcesOf($viewerId, $agentId));
     }
 
     /**
-     * The broadcasts of the talk, placed at the inbox shared with the parent or else at the chats the viewer may see.
+     * Reads where the talk of the agent stands for the viewer.
      *
-     * @param  AgentContract  $agent
+     * @param  string  $viewerId
+     * @param  string  $agentId
+     * @return Option<AgentTalkSources>
+     */
+    private function readSourcesOf(string $viewerId, string $agentId): Option
+    {
+        $viewer = $this->actors->actorOf($viewerId);
+
+        return $this->readable($agentId)->map(function (AgentContract $agent) use ($viewer): AgentTalkSources {
+            $parentInboxes = $this->work->inboxesWithParentOf($agent);
+            $chats = $parentInboxes === [] ? $this->chatsOf($agent, $viewer) : [];
+
+            return new AgentTalkSources($agent, $parentInboxes, $chats);
+        });
+    }
+
+    /**
+     * The talk in the inboxes the agent shares with its parent, or else in each chat it came from, the oldest first.
+     *
+     * @param  AgentTalkSources  $sources
+     * @return list<TalkMessageData>
+     */
+    private function talkWith(AgentTalkSources $sources): array
+    {
+        if ($sources->parentInboxes !== []) {
+            return $this->work->talkWithParentOf($sources->agent, $sources->parentInboxes);
+        }
+
+        return $this->work->talkIn($sources->agent, $sources->chats, $sources->parentInboxes);
+    }
+
+    /**
+     * The broadcasts of the talk, placed at the inboxes shared with the parent or else at the chats the viewer may see.
+     *
+     * @param  AgentTalkSources  $sources
      * @return list<string>
      */
-    private function talkEventsOf(AgentContract $agent): array
+    private function talkEventsOf(AgentTalkSources $sources): array
     {
-        if ($this->work->inboxesWithParentOf($agent) !== []) {
-            return $this->work->talkEventsWithParentOf($agent);
+        if ($sources->parentInboxes !== []) {
+            return $this->work->talkEventsWithParentOf($sources->agent, $sources->parentInboxes);
         }
 
         $places = array_map(
             static fn (InboxContract $chat): RecordReference => RecordReference::to(Inbox::class, $chat->id),
-            $this->chatsOf($agent),
+            $sources->chats,
         );
 
-        return $this->work->talkEventsOf($agent, $places);
+        return $this->work->talkEventsOf($sources->agent, $places);
     }
 
     /**
      * The chats the agent or an agent above it was started in, those the viewer may see.
      *
      * @param  AgentContract  $agent
+     * @param  Actor  $viewer
      * @return list<InboxContract>
      */
-    private function chatsOf(AgentContract $agent): array
+    private function chatsOf(AgentContract $agent, Actor $viewer): array
     {
         $family = [$agent, ...$this->agents->findMany(AgentFilters::above($agent->actorId))];
         $inboxIds = [];
@@ -165,14 +192,8 @@ final readonly class ReadableAgentWork implements AgentWorkReader
             }
         }
 
-        $chats = [];
+        $uniqueIds = array_values(array_unique($inboxIds));
 
-        foreach (array_unique($inboxIds) as $inboxId) {
-            foreach ($this->chats->visibleInbox($inboxId) as $chat) {
-                $chats[] = $chat;
-            }
-        }
-
-        return $chats;
+        return $this->chats->visibleInboxes($viewer, $uniqueIds)->values()->all();
     }
 }

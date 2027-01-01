@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Http;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Engine\SignIns\Dto\SignIn;
-use Domain\Artifacts\ArtifactsDomain;
 use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
 use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Http\Support\ArtifactAddressSource;
@@ -16,10 +15,9 @@ use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 /**
- * What the share dialog of an artifact is told about the public address.
+ * What a share dialog is told about the public address.
  */
 #[TestSubject(ArtifactAddressSource::class)]
-#[RequiresOptionalDomain(ArtifactsDomain::class)]
 final class ArtifactAddressSourceTest extends EngineTestCase
 {
     use SeedsJournalTunnels;
@@ -32,6 +30,7 @@ final class ArtifactAddressSourceTest extends EngineTestCase
         config(['app.url' => 'http://localhost']);
 
         $this->actingOwner();
+
         $this->fakeSecrets();
     }
 
@@ -65,12 +64,27 @@ final class ArtifactAddressSourceTest extends EngineTestCase
         $this->assertSame('https://journal.example.com', $this->source()->read()->address->get());
 
         config(['app.url' => 'http://localhost']);
+
         $this->app->forgetScopedInstances();
 
         $shown = $this->asActor($this->newActor(), fn () => $this->source()->read());
 
         $this->assertSame('Ask a journal owner to set up a public address', $shown->restriction->get());
         $this->assertSame([], $shown->tunnels);
+    }
+
+    public function test_an_address_stands_for_a_public_name_alone_while_no_tunnel_serves(): void
+    {
+        $this->assertTrue($this->source()->standing()->isEmpty());
+
+        config(['app.url' => 'https://journal.example.com']);
+
+        $this->app->forgetScopedInstances();
+
+        $address = $this->source()->standing()->get();
+
+        $this->assertSame('https://journal.example.com', $address->origin);
+        $this->assertSame(LinkDoor::Direct, $address->door);
     }
 
     /**

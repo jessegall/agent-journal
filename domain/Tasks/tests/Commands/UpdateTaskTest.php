@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use App\Engine\Goals\Priority;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
@@ -12,7 +13,6 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
@@ -65,7 +65,7 @@ final class UpdateTaskTest extends EngineTestCase
     {
         $task = $this->task();
 
-        $this->assertSame(TaskPriority::Normal->value, $task->priority);
+        $this->assertSame(Priority::Normal->value, $task->priority);
         $this->assertTrue($task->complexity->isEmpty());
 
         $updated = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(priority: 33, complexity: 4)));

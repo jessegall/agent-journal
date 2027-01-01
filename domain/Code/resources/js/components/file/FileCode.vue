@@ -4,7 +4,7 @@ import { EditorView } from "@codemirror/view";
 import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import CodeLines from "@components/code/CodeLines.vue";
 import { openLines } from "@components/code/codeFolds";
-import type { ChosenCode, CodePlace } from "@components/code/codePlace";
+import type { ChosenCode, CodeLookup, CodePlace } from "@components/code/codePlace";
 import { foldsKey } from "@components/code/keptFolds";
 import type { CodeChatData, CodeWordsData } from "@generated/types/code";
 import type { TextWordsOfferData } from "@generated/types/core";
@@ -42,6 +42,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     place: [place: CodePlace];
+    lookup: [asked: CodeLookup];
 }>();
 
 const CARD_WIDTH = 360;
@@ -186,6 +187,7 @@ function placeBy(words: { left: number; top: number; bottom: number }): Record<s
             @ready="(ready: EditorView) => (view = ready)"
             @place="(at) => emit('place', at)"
             @count="openAt"
+            @lookup="(asked) => emit('lookup', asked)"
         >
             <template #chosen="chosen">
                 <template v-if="!cardKey">

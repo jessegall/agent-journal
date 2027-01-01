@@ -3,23 +3,23 @@ import { router, useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import SwitchLine from "@components/form/SwitchLine.vue";
 import ProcessProgressBar from "@components/feedback/ProcessProgressBar.vue";
+import SwitchLine from "@components/form/SwitchLine.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
+import LinkOptions from "@components/share/LinkOptions.vue";
+import LinkStatus from "@components/share/LinkStatus.vue";
+import NewLink from "@components/share/NewLink.vue";
+import ShownLink from "@components/share/ShownLink.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
-import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import type { ArtifactShareData, ReleaseReviewData } from "@generated/types/artifacts";
 import { rememberShare } from "@shared/shareReturn";
 import { translate } from "@shared/translate";
 import { useCopy } from "@shared/useCopy";
 import { useDialog } from "@shared/useDialog";
+import { useIssueLink } from "@shared/useIssueLink";
 import { useViewerEvent } from "@shared/useViewerEvent";
-import { useIssueLink } from "../../composables/useIssueLink";
 import GoesOut from "./GoesOut.vue";
-import LinkStatus from "./LinkStatus.vue";
-import NewLink from "./NewLink.vue";
-import ShareTunnel from "./ShareTunnel.vue";
-import ShownLink from "./ShownLink.vue";
+import ShareTunnel from "@components/share/ShareTunnel.vue";
 
 /**
  * The public link of an artifact, whole: what to turn on for it, making it in one press, and the link it has.
@@ -30,16 +30,6 @@ import ShownLink from "./ShownLink.vue";
 const props = defineProps<{
     content: ArtifactShareData;
 }>();
-
-const CAN_SET_PASSWORD = window.isSecureContext;
-
-const LIFETIMES = [
-    { value: "1", label: translate("artifacts.frontend.review.day") },
-    { value: "7", label: translate("artifacts.frontend.review.week") },
-    { value: "30", label: translate("artifacts.frontend.review.month") },
-    { value: "90", label: translate("artifacts.frontend.review.quarter") },
-    { value: "0", label: translate("artifacts.frontend.review.never") },
-];
 
 // ----------[ State ]----------
 
@@ -96,8 +86,8 @@ const makeLabel = computed(() => {
     if (own.value?.state === "failed") return translate("artifacts.frontend.review.retry");
 
     return sharing.value?.link
-        ? translate("artifacts.frontend.review.replace_link")
-        : translate("artifacts.frontend.review.create");
+        ? translate("core.frontend.share.link.replace")
+        : translate("core.frontend.share.link.create");
 });
 
 // ----------[ Watchers ]----------
@@ -171,7 +161,8 @@ async function issue(copy: ReleaseReviewData, days: number): Promise<void> {
     const isReplacing = shown.link !== null;
     const made = await create({
         href,
-        releaseId: copy.id,
+        answer: "artifactLink",
+        reviewed: { releaseId: copy.id },
         manifestHash: copy.manifest,
         origin: copy.origin,
         generation: shown.generation,
@@ -207,7 +198,21 @@ function setUp(): void {
         </template>
         <template v-else>
             <template v-if="sharing.link || sharing.isEndedByUpdate">
-                <LinkStatus :sharing="sharing" :end-href="actions.endHref" @changed="readAgain" />
+                <LinkStatus
+                    :sharing="sharing"
+                    :end-href="actions.endHref"
+                    answer="artifactLinkEnd"
+                    @changed="readAgain"
+                />
+            </template>
+            <template v-if="sharing.link">
+                <SwitchLine
+                    :model-value="sharing.link.takesComments"
+                    :label="translate('artifacts.frontend.review.comments')"
+                    :disabled="form.processing"
+                    data-link-comments
+                    @update:model-value="send(actions.comments.href ?? '')"
+                />
             </template>
             <template v-if="link">
                 <NewLink :link="link" :password="password" />
@@ -217,7 +222,7 @@ function setUp(): void {
             </template>
             <template v-else-if="sharing.link">
                 <p class="m-0 text-small text-text-3" data-link-replace-to-see>
-                    {{ translate("artifacts.frontend.review.replace_to_see") }}
+                    {{ translate("core.frontend.share.link.replace_to_see") }}
                 </p>
             </template>
         </template>
@@ -244,25 +249,7 @@ function setUp(): void {
                 </p>
             </template>
             <template #open>
-                <div class="flex flex-wrap items-center gap-2.5" data-link-lifetime>
-                    <span class="text-small text-text-3">{{ translate("artifacts.frontend.review.lifetime") }}</span>
-                    <SegmentedControl
-                        v-model="lifetime"
-                        :label="translate('artifacts.frontend.review.lifetime')"
-                        :items="LIFETIMES"
-                    />
-                </div>
-                <SwitchLine
-                    v-model="withPassword"
-                    :label="translate('artifacts.frontend.review.password')"
-                    :disabled="!CAN_SET_PASSWORD"
-                    data-link-password
-                />
-                <template v-if="!CAN_SET_PASSWORD">
-                    <p class="m-0 text-small text-text-3" data-link-password-https>
-                        {{ translate("artifacts.frontend.review.password_https") }}
-                    </p>
-                </template>
+                <LinkOptions v-model:lifetime="lifetime" v-model:with-password="withPassword" />
                 <template v-if="own?.state === 'failed'">
                     <p class="m-0 text-field text-danger" role="alert" data-release-fault>{{ own.fault }}</p>
                 </template>
@@ -288,7 +275,7 @@ function setUp(): void {
         </template>
         <template v-if="status === 'unconfirmed'">
             <p class="m-0 text-field text-tone-warn" role="status" data-link-create-unconfirmed>
-                {{ translate("artifacts.frontend.review.create_failed") }}
+                {{ translate("core.frontend.share.link.create_failed") }}
             </p>
             <SecondaryButton class="self-start" data-link-retry @click="tryAgain">
                 {{ translate("artifacts.frontend.review.retry") }}

@@ -40,6 +40,7 @@ use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordProviderBusy\RecordProviderBusyCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
@@ -69,6 +70,7 @@ use App\Engine\Extensions\Jobs\ResumeExtensionChange;
 use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Files\Jobs\TemporaryFolderCleaner;
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
+use App\Engine\Health\Commands\RecordAgentActivity\RecordAgentActivityCommand;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
 use App\Engine\Health\Commands\ResumeHealthAlert\ResumeHealthAlertCommand;
 use App\Engine\Health\Contracts\HealthGauge;
@@ -115,6 +117,19 @@ use App\Engine\Records\Commands\HandOverRecordsOf\HandOverRecordsOfCommand;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
 use App\Engine\Records\Commands\ShareRecordWithOnly\ShareRecordWithOnlyCommand;
 use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
+use App\Engine\Sharing\Commands\DropAbandonedReviews\DropAbandonedReviewsCommand;
+use App\Engine\Sharing\Commands\KeepSharedCopy\KeepSharedCopyCommand;
+use App\Engine\Sharing\Commands\UpdateSharedLink\UpdateSharedLinkCommand;
+use App\Engine\Sharing\Commands\IssueSharedLink\IssueSharedLinkCommand;
+use App\Engine\Sharing\Commands\EndSharedLink\EndSharedLinkCommand;
+use App\Engine\Sharing\Commands\EndTunnelSharedLinks\EndTunnelSharedLinksCommand;
+use App\Engine\Sharing\Commands\ForgetShareSecret\ForgetShareSecretCommand;
+use App\Engine\Sharing\Commands\SweepSharedLinks\SweepSharedLinksCommand;
+use App\Engine\Sharing\Commands\PauseSharedLinkLease\PauseSharedLinkLeaseCommand;
+use App\Engine\Sharing\Commands\RenewSharedLinkLease\RenewSharedLinkLeaseCommand;
+use App\Engine\Sharing\Jobs\SweepSharedCopies;
+use App\Engine\Sharing\Jobs\SweepSharedLinks;
+use App\Engine\Sharing\SharedLinkLeaseKeeper;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
@@ -270,6 +285,7 @@ use App\Http\TerminalMenus\Offline\InstallReachMenu;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
 use App\Http\TerminalMenus\Offline\InstallReviewMenu;
+use App\Http\Support\PublicPageShareSection;
 use App\Http\TerminalMenus\Offline\InstallSharingMenu;
 use App\Http\TerminalMenus\Offline\InstallWhereMenu;
 use App\Http\TerminalMenus\Offline\OpenPageMenu;
@@ -317,6 +333,8 @@ use Laravel\Mcp\Server\Tool;
         ...self::MENUS,
         ...self::TERMINAL_MENUS,
         NavigationOrder::class,
+        SharedLinkLeaseKeeper::class,
+        PublicPageShareSection::class,
         CopiesFolderFile::class,
         TerminalTextsFile::class,
         InstructionFileSource::class,
@@ -333,6 +351,8 @@ use Laravel\Mcp\Server\Tool;
         HookWorkerKeeper::class,
         ...self::HEALTH_GAUGES,
         TemporaryFolderCleaner::class,
+        SweepSharedCopies::class,
+        SweepSharedLinks::class,
         ResumeExtensionChange::class,
         LookForDueVersion::class,
         RenewStaleCards::class,
@@ -426,6 +446,16 @@ final class CoreClassRegistry
         DeleteUserCommand::class,
         JoinAsUserCommand::class,
         CreateLinkCommand::class,
+        RenewSharedLinkLeaseCommand::class,
+        PauseSharedLinkLeaseCommand::class,
+        KeepSharedCopyCommand::class,
+        DropAbandonedReviewsCommand::class,
+        UpdateSharedLinkCommand::class,
+        IssueSharedLinkCommand::class,
+        EndSharedLinkCommand::class,
+        EndTunnelSharedLinksCommand::class,
+        ForgetShareSecretCommand::class,
+        SweepSharedLinksCommand::class,
         DeleteLinkCommand::class,
         ShareRecordCommand::class,
         EndRecordShareCommand::class,
@@ -448,6 +478,7 @@ final class CoreClassRegistry
         UpdateAccountCommand::class,
         RecordAccountUsageCommand::class,
         RecordProviderBusyCommand::class,
+        RecordRefusedSignInCommand::class,
         RecordUsageLimitsCommand::class,
         StartAccountLoginCommand::class,
         ShowAccountLoginChallengeCommand::class,
@@ -515,6 +546,7 @@ final class CoreClassRegistry
         RecordServedRequestCommand::class,
         RecordSystemLogEntryCommand::class,
         RecordHealthCommand::class,
+        RecordAgentActivityCommand::class,
         IgnoreHealthAlertCommand::class,
         ResumeHealthAlertCommand::class,
         UpdateDomainSwitchCommand::class,

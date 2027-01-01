@@ -51,16 +51,4 @@ enum UpdateStep: string
             self::Restart => __('core.engine.updates.update_step.progressive.restart'),
         };
     }
-
-    /**
-     * What the journal says while the step runs.
-     */
-    public function detail(): string
-    {
-        return match ($this) {
-            self::Build => __('core.pages.settings.update_bar.detail.build'),
-            self::Install => __('core.pages.settings.update_bar.detail.install'),
-            self::Restart => __('core.pages.settings.update_bar.detail.restart'),
-        };
-    }
 }

@@ -120,6 +120,7 @@ const chat = {
     agentText: null,
     agentStarts: null,
     connection: null,
+    composerTop: [],
     dock: {
         chatKey: conversation.key,
         items: [],
@@ -481,6 +482,8 @@ it("draws a change the agent did not run on yet above the first message it did n
         label: "Queued",
         action: null,
         usedUpUntil: null,
+        reportedRecord: null,
+        reporter: null,
     } as const;
     const message = (id: string, isRead: boolean): SavedEntry =>
         entry(id, "message", {

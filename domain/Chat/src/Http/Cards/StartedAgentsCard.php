@@ -37,7 +37,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 #[PageRequest(StartedAgentsRequest::class)]
 #[PanelComponent('components/panel/StartedAgentsPanel')]
 #[ChildCard('subagents', 'chats.subagents', 'chat.pages.started_agents.label', Icon::Agents, 10)]
-#[EmptyNotice('chat.pages.started_agents.empty_notice.title', 'chat.pages.started_agents.empty_notice.text')]
+#[EmptyNotice('chat.pages.started_agents.empty_notice.title')]
 final class StartedAgentsCard extends ChatCard
 {
     #[Hidden, FromContainer(StartedAgentsDataResolver::class)]

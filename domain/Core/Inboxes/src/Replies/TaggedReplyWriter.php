@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Replies;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Inboxes\Contracts\TaggedReplyLimit;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\MessageOrigin;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
@@ -24,6 +26,8 @@ use Illuminate\Support\Collection;
  */
 final readonly class TaggedReplyWriter
 {
+    public function __construct(private Journal $journal) {}
+
     /**
      * Where each block goes, by its place, read with one query for the inboxes they name; none for one the actor may not
      * write in or whose message is not there, which the turn's inbox announces.
@@ -223,7 +227,8 @@ final readonly class TaggedReplyWriter
         Actor $actor,
         Inbox $turnInbox,
     ): Option {
-        $allowed = Option::fromValue($inboxes->get($reply->inboxId));
+        $allowed = Option::fromValue($inboxes->get($reply->inboxId))
+            ->filter($this->isWithinLimits($actor, ?));
 
         foreach ($allowed as $inbox) {
             foreach ($reply->messageId as $messageId) {
@@ -247,6 +252,22 @@ final readonly class TaggedReplyWriter
         $turnInbox->refuseTaggedWords($actor, $reply, TagRefusal::MayNotWrite);
 
         return new None();
+    }
+
+    /**
+     * Whether no other domain keeps the actor's reply tags out of the inbox.
+     */
+    private function isWithinLimits(Actor $actor, Inbox $inbox): bool
+    {
+        $limits = $this->journal->extensions()->implementing(TaggedReplyLimit::class)->make();
+
+        foreach ($limits as $limit) {
+            if (! $limit->allows($actor->actorId(), $inbox->id)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

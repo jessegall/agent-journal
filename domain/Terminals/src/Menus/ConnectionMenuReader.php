@@ -47,8 +47,8 @@ final readonly class ConnectionMenuReader
         );
 
         $driverItems = array_map(
-            $this->driverItemOf(?, $project->actorId),
-            $this->providers->forActor($project->actorId),
+            $this->driverItemOf(?, $project->keyUser()),
+            $this->providers->forActor($project->keyUser()),
         );
 
         foreach ($project->linkedFolder() as $location) {

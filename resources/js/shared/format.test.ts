@@ -1,5 +1,16 @@
 import { expect, it } from "vitest";
-import { clockTime, dateTime, dayTime, duration, fullDayTime, runTime, shortMoment, span, timeAgo } from "./format";
+import {
+    clockTime,
+    dateRange,
+    dateTime,
+    dayTime,
+    duration,
+    fullDayTime,
+    runTime,
+    shortMoment,
+    span,
+    timeAgo,
+} from "./format";
 
 it("writes how long something ran in the largest unit that keeps it short", () => {
     expect(duration(850)).toBe("850 ms");
@@ -74,4 +85,13 @@ it("writes a moment before or after now as short as it can be", () => {
     expect(shortMoment(today.toISOString(), now)).toBe(clockTime(today.toISOString()));
     expect(shortMoment(friday.toISOString(), now)).toBe("Fri 08:45");
     expect(shortMoment(nextYear.toISOString(), now)).toBe("1 Mar 09:00");
+});
+
+it("writes a range of days with its month once, and a range of one day as that day", () => {
+    const now = new Date(2026, 11, 31);
+    const day = new Date(2026, 11, 31);
+
+    expect(dateRange(new Date(2026, 11, 1), day, now)).toBe("1 – 31 Dec");
+    expect(dateRange(day, day, now)).toBe("31 Dec");
+    expect(dateRange(new Date(2026, 10, 3), day, now)).toBe("3 Nov – 31 Dec");
 });

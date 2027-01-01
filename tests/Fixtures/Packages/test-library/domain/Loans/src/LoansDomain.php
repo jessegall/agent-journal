@@ -4,11 +4,30 @@ declare(strict_types=1);
 
 namespace Acme\TestLibrary\Loans;
 
+use Acme\TestLibrary\Loans\Commands\BeginLoanStart\BeginLoanStartCommand;
 use Acme\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
+use Acme\TestLibrary\Loans\Commands\GiveLoan\GiveLoanCommand;
+use Acme\TestLibrary\Loans\Commands\GrantLoan\GrantLoanCommand;
+use Acme\TestLibrary\Loans\Commands\OpenShelfLedger\OpenShelfLedgerCommand;
+use Acme\TestLibrary\Loans\Commands\PauseLoan\PauseLoanCommand;
+use Acme\TestLibrary\Loans\Commands\ReleaseLoanStart\ReleaseLoanStartCommand;
+use Acme\TestLibrary\Loans\Commands\RequestLoan\RequestLoanCommand;
+use Acme\TestLibrary\Loans\Commands\ReturnLoan\ReturnLoanCommand;
+use Acme\TestLibrary\Loans\Commands\SettleLoan\SettleLoanCommand;
+use Acme\TestLibrary\Loans\Commands\StartForLoan\StartForLoanCommand;
+use Acme\TestLibrary\Loans\Commands\TakeBackLoan\TakeBackLoanCommand;
+use Acme\TestLibrary\Loans\Commands\WithdrawLoan\WithdrawLoanCommand;
 use Acme\TestLibrary\Loans\Http\LoanNavigationExtension;
 use Acme\TestLibrary\Loans\Http\Pages\LoansIndexPage;
 use Acme\TestLibrary\Loans\Mcp\Tools\AddLoanTool;
+use Acme\TestLibrary\Loans\Mcp\Tools\IndexLoansTool;
+use Acme\TestLibrary\Loans\Mcp\Tools\PauseLoanTool;
+use Acme\TestLibrary\Loans\Mcp\Tools\RequestLoanTool;
+use Acme\TestLibrary\Loans\Mcp\Tools\ReturnLoanTool;
 use Acme\TestLibrary\Loans\Models\Loan;
+use Acme\TestLibrary\Loans\States\LoanGoalState;
+use Acme\TestLibrary\Loans\States\LoansRootState;
+use Acme\TestLibrary\Loans\Support\LoanGoals;
 use Acme\TestLibrary\Shelves\ShelvesDomain;
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Attributes\Registers;
@@ -16,7 +35,10 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Projects\ProjectsDomain;
 use Override;
 
 /**
@@ -24,10 +46,31 @@ use Override;
  */
 #[Registers(
     models: ['test_library_loan' => Loan::class],
-    commands: [CreateLoanCommand::class],
-    tools: [AddLoanTool::class],
+    commands: [
+        BeginLoanStartCommand::class,
+        CreateLoanCommand::class,
+        GiveLoanCommand::class,
+        GrantLoanCommand::class,
+        OpenShelfLedgerCommand::class,
+        PauseLoanCommand::class,
+        ReleaseLoanStartCommand::class,
+        RequestLoanCommand::class,
+        ReturnLoanCommand::class,
+        SettleLoanCommand::class,
+        StartForLoanCommand::class,
+        TakeBackLoanCommand::class,
+        WithdrawLoanCommand::class,
+    ],
+    tools: [
+        AddLoanTool::class,
+        IndexLoansTool::class,
+        PauseLoanTool::class,
+        RequestLoanTool::class,
+        ReturnLoanTool::class,
+    ],
+    states: [LoansRootState::class, LoanGoalState::class],
     pages: [LoansIndexPage::class],
-    extensions: [LedgerOnShelfOpening::class, LoanNavigationExtension::class],
+    extensions: [LedgerOnShelfOpening::class, LoanGoals::class, LoanNavigationExtension::class],
 )]
 final readonly class LoansDomain implements Domain
 {
@@ -55,7 +98,7 @@ final readonly class LoansDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [ShelvesDomain::class]);
+        return new DependencyDeclaration(required: [ShelvesDomain::class, AgentsDomain::class, ProjectsDomain::class]);
     }
 
     /**
@@ -92,6 +135,12 @@ final readonly class LoansDomain implements Domain
     public function settings(): array
     {
         return [
+            SettingDeclaration::switch(
+                LoanGoals::AGENTS_CHOOSE,
+                __('test_library_loans.settings.agents_choose'),
+                __('test_library_loans.settings.agents_choose_line'),
+                SettingGroup::Domain,
+            ),
             SettingDeclaration::number(
                 'test_library.loan_days',
                 __('test_library_loans.settings.loan_days'),

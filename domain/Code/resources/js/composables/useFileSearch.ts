@@ -6,19 +6,14 @@ import type {
     ProjectTextData,
     ProjectTextMatchData,
 } from "@generated/types/projects";
-import { reloadProps } from "@shared/partialReloads";
-import { useViewerEvent } from "@shared/useViewerEvent";
 import type { FoundFile } from "../searchMarks";
-
-const ANSWER_SHOWN = ".CodeAnswerShown";
+import { useAskedSearch } from "./useAskedSearch";
 
 /** How long typing has to rest before a search is asked. */
 const PAUSE_MILLISECONDS = 120;
 
 /** How many matching lines a search for text stops at. */
 const ENOUGH_MATCHES = 50;
-
-type AnswerShown = { type: string; path: string; filesKey: string; answer: CodeAnswerData | null };
 
 /** What a person looks for, in the names or the text of the files; `near` is the folder they are in. */
 export type Wanted = {
@@ -29,6 +24,7 @@ export type Wanted = {
     text?: boolean;
     matchCase?: boolean;
     wholeWords?: boolean;
+    ending?: string;
 };
 
 /**
@@ -46,14 +42,14 @@ export function useFileSearch(filesKey: string | null) {
     const isCut = ref(false);
     const refusal = ref<ProjectReadRefusal | null>(null);
 
-    let handle: string | null = null;
     let wanted: Wanted | null = null;
     let next: string | null = null;
     let isAppending = false;
     let pause: ReturnType<typeof setTimeout> | undefined;
 
-    useViewerEvent<AnswerShown>(ANSWER_SHOWN, take);
-    onBeforeUnmount(stop);
+    const channel = useAskedSearch(filesKey, ["names", "text"], hold);
+
+    onBeforeUnmount(() => clearTimeout(pause));
 
     function search(asked: Wanted): void {
         clearTimeout(pause);
@@ -74,7 +70,6 @@ export function useFileSearch(filesKey: string | null) {
     function send(extra: { cursor?: string; again?: boolean } = {}): void {
         if (filesKey === null || wanted === null) return;
 
-        handle = `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
         isAppending = extra.cursor !== undefined;
         isSearching.value = true;
         refusal.value = null;
@@ -82,49 +77,20 @@ export function useFileSearch(filesKey: string | null) {
         searched.value = 0;
         skipped.value = 0;
 
-        reloadProps({
-            only: ["isSearching"],
-            data: { search: { handle, ...wanted, ...extra } },
-            preserveUrl: true,
-        });
+        channel.ask({ ...wanted, ...extra });
     }
 
     // Ends the search, so nothing more is read for it.
     function stop(): void {
         clearTimeout(pause);
 
-        const wasAsked = handle !== null;
-
-        handle = null;
         next = null;
         isSearching.value = false;
         files.value = [];
         matches.value = [];
         more.value = 0;
         refusal.value = null;
-
-        if (wasAsked) reloadProps({ only: ["isSearching"], data: { giveUp: 1 }, preserveUrl: true });
-    }
-
-    function take({ type, path, filesKey: from, answer }: AnswerShown): void {
-        if ((type !== "names" && type !== "text") || from !== filesKey || path !== handle) return;
-
-        if (answer === null) fetch(path);
-        else hold(answer);
-    }
-
-    // The server keeps a big answer for a moment.
-    function fetch(asked: string): void {
-        reloadProps({
-            only: ["answers"],
-            data: { searches: [asked] },
-            preserveUrl: true,
-            onSuccess: ({ props }) => {
-                const [answer] = props.answers as CodeAnswerData[];
-
-                if (asked === handle && answer !== undefined) hold(answer);
-            },
-        });
+        channel.giveUp();
     }
 
     function hold(answer: CodeAnswerData): void {

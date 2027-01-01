@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Tasks\Models\Task;
+use Illuminate\Support\Str;
 
 /**
  * A task an agent is told about, with where it comes from when that is something such as a plan.
@@ -28,21 +29,21 @@ final class NextTask extends JournalDto
      */
     public function nameForAgents(): string
     {
-        foreach ($this->source as $source) {
-            return $this->sourcedPrompt($source);
-        }
-
-        return $this->task->nameForAgents();
+        return $this->sourcedPrompt($this->task->nameForAgents());
     }
 
     /**
-     * The name of the task with where it comes from.
+     * The name given for the task, with where it comes from when that is known.
      */
-    private function sourcedPrompt(string $source): string
+    public function sourcedPrompt(string $name): string
     {
-        return __('tasks.prompts.task_from', [
-            'task' => $this->task->nameForAgents(),
-            'source' => $source,
-        ]);
+        foreach ($this->source as $source) {
+            return __('tasks.prompts.task_from', [
+                'task' => $name,
+                'source' => Str::squish($source),
+            ]);
+        }
+
+        return $name;
     }
 }

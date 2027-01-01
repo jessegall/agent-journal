@@ -1,7 +1,7 @@
 import { useForm } from "@inertiajs/vue3";
 import { computed, nextTick } from "vue";
 import type { ChatAutomationData, Limit } from "@generated/types/automation";
-import { isExampleOpen, showHint, wouldDo } from "@shared/examplePage";
+import { isExampleOpen, showUnavailable } from "@shared/examplePage";
 import { translate } from "@shared/translate";
 import { sentTrigger, triggerFieldsOf } from "../components/chat/sentTrigger";
 
@@ -36,7 +36,7 @@ export function useAutomationChange(automation: () => ChatAutomationData) {
     let waiting: { values: Partial<AutomationValues>; onSaved: () => void } | null = null;
 
     function change(values: Partial<AutomationValues>, onSaved: () => void = () => {}): void {
-        if (isExampleOpen()) return showHint(wouldDo(translate("core.frontend.words.save")));
+        if (isExampleOpen()) return showUnavailable();
 
         if (form.processing) {
             waiting = { values: { ...waiting?.values, ...values }, onSaved };

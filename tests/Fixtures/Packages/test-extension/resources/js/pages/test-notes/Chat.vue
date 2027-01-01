@@ -21,6 +21,7 @@ const props = defineProps<
         | "agentText"
         | "agentStarts"
         | "connection"
+        | "composerTop"
         | "dock"
         | "dockOverflow"
         | "missedReplies"

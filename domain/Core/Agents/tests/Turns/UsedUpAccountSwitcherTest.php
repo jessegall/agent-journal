@@ -6,7 +6,10 @@ namespace Domain\Core\Agents\Tests\Turns;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\UsesUpAccounts;
@@ -37,6 +40,24 @@ final class UsedUpAccountSwitcherTest extends EngineTestCase
         $this->app->make(UsedUpAccountSwitcher::class)->switchWhenUsedUp($agent->id);
 
         $this->assertSame($spare, $agent->refresh()->account_id);
+    }
+
+    public function test_an_agent_leaves_a_refused_account_for_one_that_works_and_stays_there_by_hand(): void
+    {
+        $this->actor();
+        $spare = $this->codexAccount('Spare');
+        $own = $this->codexAccount('Own');
+        $agent = Agent::query()->findOrFail($this->agentOn($own)->id);
+        $chosen = Agent::query()->findOrFail($this->agentOn($own)->id);
+        $choice = SwitchAgentAccountData::new('gpt-6-luna', 'low');
+
+        $this->dispatch(new SwitchAgentAccountCommand($chosen->id, $own, $choice));
+        $this->dispatch(new RecordRefusedSignInCommand($own));
+        $this->app->make(UsedUpAccountSwitcher::class)->switchWhenUsedUp($agent->id);
+        $this->app->make(UsedUpAccountSwitcher::class)->switchWhenUsedUp($chosen->id);
+
+        $this->assertSame($spare, $agent->refresh()->account_id);
+        $this->assertSame($own, $chosen->refresh()->account_id);
     }
 
     public function test_without_another_choice_an_agent_stays_on_its_used_up_account(): void

@@ -13,10 +13,16 @@ use Domain\Projects\Models\ProjectBundle;
 use Domain\Projects\Support\BundleGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\Tries;
 
 /**
  * Places the machine's returned branch in the project repository held by the server.
  */
+#[Tries(3), Backoff(5)]
+#[Queue('copies'), Connection('copies')]
 final readonly class PlaceReturnedBundle implements BusMessage, ShouldQueue
 {
     public string $connection;

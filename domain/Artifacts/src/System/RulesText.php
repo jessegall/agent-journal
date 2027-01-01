@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
+use App\Engine\Texts\UnseenCharacters;
 use Domain\Artifacts\Enums\RulesFault;
 use Domain\Artifacts\Http\Data\RuleLineData;
 
@@ -26,13 +27,6 @@ final readonly class RulesText
      */
     public const int BYTE_LIMIT = 48 * 1024;
 
-    /**
-     * A character nobody sees or one that turns the direction of the words. A variation selector stays after a symbol.
-     */
-    private const string UNSEEN = '/[\x{00}-\x{08}\x{0B}\x{0C}\x{0E}-\x{1F}\x{7F}-\x{9F}\p{Cf}\p{Co}\p{Zl}\p{Zp}\x{034F}\x{115F}\x{1160}'
-        .'\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{2800}\x{3164}\x{FFA0}\x{FE00}-\x{FE0D}\x{E0100}-\x{E01EF}]'
-        .'|(?<![\p{So}0-9#*])[\x{FE0E}\x{FE0F}]/u';
-
     private const string BYTE_ORDER_MARK = "\u{FEFF}";
 
     private const string HEADING = '/\A#{1,6}\s+/';
@@ -50,7 +44,7 @@ final readonly class RulesText
         $fault = match (true) {
             strlen($rules) > self::BYTE_LIMIT => RulesFault::TooLarge,
             ! mb_check_encoding($rules, 'UTF-8') => RulesFault::NotUtf8,
-            preg_match(self::UNSEEN, $this->withoutMark($rules)) === 1 => RulesFault::Hidden,
+            preg_match(UnseenCharacters::PATTERN, $this->withoutMark($rules)) === 1 => RulesFault::Hidden,
             count($this->filled($rules)) > self::LINE_LIMIT => RulesFault::TooManyLines,
             default => null,
         };

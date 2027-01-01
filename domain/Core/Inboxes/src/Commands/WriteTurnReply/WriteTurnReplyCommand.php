@@ -38,6 +38,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
      * @param  string  $inboxId
      * @param  string  $runId  the run whose turn ended with the reply
      * @param  CreateMessageData  $data
+     * @param  list<string>  $turnIds  the messages the turn took
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a reply that answers none
      * @param  Option<CarbonInterface>  $writtenAt  when the agent began it, where it then stands in the inbox; none for now
      */
@@ -47,6 +48,7 @@ final readonly class WriteTurnReplyCommand extends MessageCommand implements Aut
         #[Target(DriverRun::class)]
         public string $runId,
         public CreateMessageData $data,
+        public array $turnIds = [],
         #[Child(Message::class, under: new Some('inboxId'))]
         public Option $repliesToMessageId = new None(),
         public Option $writtenAt = new None(),

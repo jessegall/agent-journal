@@ -6,6 +6,8 @@ namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\States\Contracts\OneStackEvent;
+use App\Engine\States\Listeners\DeliverEventToStateStack;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -227,7 +229,7 @@ final readonly class BusOutbox
      */
     private function storedFormOf(BusMessage $message): array
     {
-        if (! $this->rule->mustSurvive($message::class)) {
+        if (! $this->rule->mustSurvive($message::class, self::receiversPassedBy($message))) {
             return [];
         }
 
@@ -238,5 +240,20 @@ final readonly class BusOutbox
 
             return [];
         }
+    }
+
+    /**
+     * The listeners that do nothing with the message, as the states it is for had it already.
+     *
+     * @param  BusMessage  $message
+     * @return list<class-string>
+     */
+    private static function receiversPassedBy(BusMessage $message): array
+    {
+        if ($message instanceof OneStackEvent && $message->isWalked) {
+            return [DeliverEventToStateStack::class];
+        }
+
+        return [];
     }
 }

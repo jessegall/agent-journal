@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Data\StoppedReportData;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\HeldBackMessages;
@@ -33,9 +34,11 @@ final readonly class ReportStoppedWorkHandler extends CommandHandler
      */
     public function handle(ReportStoppedWorkCommand $command, AgentAssignment $assignment): AgentAssignment
     {
-        if ($this->isReported($command, $assignment)) {
+        if ($assignment->isAnsweredWithRecord() || $this->isReported($command, $assignment)) {
             return $assignment;
         }
+
+        $assignment->noteStopReport(new StoppedReportData($command->runId));
 
         $instructionId = $this->answers->instructionIdOf($assignment);
         $key = sprintf(self::REPORT_KEY, $command->runId);

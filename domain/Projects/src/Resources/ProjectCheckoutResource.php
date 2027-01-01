@@ -49,6 +49,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
      * @param  bool  $isRemoteUnread
      * @param  bool  $hasGitSettings
      * @param  Option<string>  $settingsGeneration
+     * @param  CarbonImmutable  $measureDueAt
      * @param  Option<ProjectResource>  $project
      * @param  Option<ProjectCheckoutResource>  $sharedFrom
      * @param  Option<ProjectStorageResource>  $source
@@ -79,6 +80,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
         public readonly bool $isRemoteUnread,
         public readonly bool $hasGitSettings,
         public readonly Option $settingsGeneration,
+        public readonly CarbonImmutable $measureDueAt,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $project,
         #[RelatedResourceOf(ProjectCheckout::class)]

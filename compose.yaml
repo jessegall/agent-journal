@@ -137,6 +137,8 @@ services:
             - artifacts-data:/srv/journal/artifacts
             # The frozen copies links show.
             - artifact-releases-data:/srv/journal/artifact-releases
+            # The pages of shared records, on their way to a link.
+            - shared-copies-data:/srv/journal/shared-copies
             - artifact-viewer-counters:/srv/journal/artifact-viewer:ro
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
@@ -185,9 +187,11 @@ services:
             JOURNAL_ARTIFACT_HTTPS_PROXY: ${JOURNAL_ARTIFACT_HTTPS_PROXY:-192.0.2.1}
             JOURNAL_APP_RELAY_BIND: journal-app-relay
             JOURNAL_CONNECTIONS_RELAY_BIND: journal-connections-relay
+            JOURNAL_DEMOS_RELAY_BIND: journal-demos-relay
         volumes:
             - ./storage/installation/tunnel-switch:/tunnel-switch:ro
             - artifact-viewer-socket:/run/artifact-viewer:ro
+            - guest-chat-socket:/run/guest-chat:ro
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
         # it, since one-off and rolled app containers would ask for the same address while the app holds it. The default
         # network carries the gateway, so the published port reaches the web server on every Docker.
@@ -199,6 +203,8 @@ services:
                 aliases: [journal-connections-relay]
             tunnel-egress:
                 aliases: [tunnel-door]
+            demos:
+                aliases: [journal-demos-relay]
             agent-egress:
                 ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
         depends_on:
@@ -226,14 +232,50 @@ services:
             VIEWER_DATABASE: ${DB_DATABASE}
             VIEWER_PASSWORD_FILE: /run/secrets/artifact_viewer_password
             VIEWER_RELEASES: /srv/journal/artifact-releases
+            VIEWER_SHARED_COPIES: /srv/journal/shared-copies
             VIEWER_COUNTERS: /data
             VIEWER_SOCKET: /run/artifact-viewer/viewer.sock
             VIEWER_BUILD: ${JOURNAL_ARTIFACT_VIEWER_BUILD:-compose-fixture}
         secrets: [artifact_viewer_password]
         volumes:
             - artifact-releases-data:/srv/journal/artifact-releases:ro
+            - shared-copies-data:/srv/journal/shared-copies:ro
             - artifact-viewer-socket:/run/artifact-viewer
             - artifact-viewer-counters:/data
+        depends_on:
+            postgres:
+                condition: service_healthy
+        logging:
+            driver: local
+            options:
+                max-size: "1m"
+                max-file: "2"
+
+    # Answers the guests of chats (rust/artifact-viewer, its program guest-chat), from the image of the artifact viewer and
+    # apart from it: a login of its own, no folder, and the network that reaches the database alone. It shares that
+    # network with the viewer, as neither listens on it; one more network would make the database start again.
+    guest-chat:
+        profiles: [artifact-sharing]
+        image: ${COMPOSE_PROJECT_NAME}-artifact-viewer
+        pull_policy: never
+        entrypoint: [guest-chat]
+        restart: unless-stopped
+        cpus: 1
+        mem_limit: 256m
+        memswap_limit: 256m
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: [no-new-privileges:true]
+        networks: [artifact-viewer]
+        environment:
+            GUEST_DATABASE_HOST: postgres
+            GUEST_DATABASE: ${DB_DATABASE}
+            GUEST_PASSWORD_FILE: /run/secrets/guest_chat_password
+            GUEST_SOCKET: /run/guest-chat/guest.sock
+            GUEST_BUILD: ${JOURNAL_ARTIFACT_VIEWER_BUILD:-compose-fixture}
+        secrets: [guest_chat_password]
+        volumes:
+            - guest-chat-socket:/run/guest-chat
         depends_on:
             postgres:
                 condition: service_healthy
@@ -356,6 +398,44 @@ services:
             retries: 3
             start_period: 10s
             start_interval: 5s
+
+    # Shows a running demo at an address of its own, only to who is signed in (rust/demos). It asks the app over the
+    # front door's port for it alone, and reaches the app of a run by the socket its relay made. Switched on where the
+    # port of the demos is free on both loopback addresses (scripts/lib/demos.sh).
+    demos:
+        profiles: [demos]
+        cpu_shares: *goes-first
+        oom_score_adj: *stays
+        mem_reservation: *memory-small
+        mem_limit: 256m
+        memswap_limit: 256m
+        cpus: 1
+        labels:
+            journal.role: Demos
+        restart: unless-stopped
+        image: ${COMPOSE_PROJECT_NAME}-hooks
+        command: ["demos"]
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: ["no-new-privileges:true"]
+        networks: [demos]
+        ports:
+            - "127.0.0.1:54720:54720"
+            - "[::1]:54720:54720"
+        volumes:
+            # The one folder of the sockets of demos, never those of agents beside it; the scripts make it before a
+            # start (scripts/lib/demos.sh).
+            - type: volume
+              source: driver-stdio-data
+              target: /srv/journal/driver-stdio/demo-sockets
+              read_only: true
+              volume:
+                  subpath: demo-sockets
+        environment:
+            DEMOS_JOURNAL: journal-demos-relay:54722
+        depends_on:
+            - web
+        logging: *front-door-logs
 
     # Works out which lines of a file an agent changed (rust/file-edits), one report at a time for all agents. The front
     # door reaches it at file-edits:54712, and it hands each result to the app. It has no key and no database.
@@ -531,6 +611,8 @@ services:
             - artifacts-data:/srv/journal/artifacts
             # The frozen copies links show.
             - artifact-releases-data:/srv/journal/artifact-releases
+            # The pages of shared records, on their way to a link.
+            - shared-copies-data:/srv/journal/shared-copies
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -572,6 +654,8 @@ services:
             - artifacts-data:/srv/journal/artifacts
             # The frozen copies links show.
             - artifact-releases-data:/srv/journal/artifact-releases
+            # The pages of shared records, on their way to a link.
+            - shared-copies-data:/srv/journal/shared-copies
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -651,6 +735,8 @@ services:
             - artifacts-data:/srv/journal/artifacts
             # The frozen copies links show.
             - artifact-releases-data:/srv/journal/artifact-releases
+            # The pages of shared records, on their way to a link.
+            - shared-copies-data:/srv/journal/shared-copies
             - credentials-socket:/run/journal-credentials
             - machine-data:/srv/journal/machine-data:ro
         cpu_shares: *goes-second
@@ -729,7 +815,7 @@ services:
         memswap_limit: ${JOURNAL_LONG_MEMORY:-1g}
         labels:
             journal.role: Long jobs
-        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "long", "files"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "long", "files", "demos"]
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             # A worker that notes a start of an agent leaves the signal for the machine there.
@@ -752,6 +838,8 @@ services:
             - artifacts-data:/srv/journal/artifacts
             # The frozen copies links show.
             - artifact-releases-data:/srv/journal/artifact-releases
+            # The pages of shared records, on their way to a link.
+            - shared-copies-data:/srv/journal/shared-copies
             # The credential service's socket: a token is sealed and opened there, and this container holds it only while it
             # uses it.
             - credentials-socket:/run/journal-credentials
@@ -806,6 +894,8 @@ services:
             - uploads-data:/srv/journal/uploads
             - artifacts-data:/srv/journal/artifacts
             - artifact-releases-data:/srv/journal/artifact-releases
+            # The pages of shared records, on their way to a link.
+            - shared-copies-data:/srv/journal/shared-copies
             - credentials-socket:/run/journal-credentials
             - machine-data:/srv/journal/machine-data:ro
             - artifact-work-data:/srv/journal/artifact-work
@@ -1056,6 +1146,8 @@ services:
 secrets:
     artifact_viewer_password:
         file: ${JOURNAL_ARTIFACT_VIEWER_PASSWORD_FILE:-./storage/installation/artifact-viewer-password}
+    guest_chat_password:
+        file: ${JOURNAL_GUEST_CHAT_PASSWORD_FILE:-./storage/installation/guest-chat-password}
     # The GitHub key for private packages, there only while the images are built; empty without a connected account.
     github_key:
         environment: JOURNAL_GITHUB_KEY
@@ -1076,8 +1168,10 @@ volumes:
     uploads-data:
     artifacts-data:
     artifact-releases-data:
+    shared-copies-data:
     artifact-viewer-socket:
     artifact-viewer-counters:
+    guest-chat-socket:
     artifact-work-data:
     # What the connection service keeps of the machines, and the two secrets PHP and it know each other by.
     machine-data:
@@ -1096,6 +1190,8 @@ volumes:
 
 networks:
     tunnel-egress:
+    # What the proxy of the demos and the front door share; it publishes a port, so it is not internal.
+    demos:
     artifact-viewer:
         internal: true
     # The agent daemon's network: the daemon and the front door, which agents' containers reach the journal at.

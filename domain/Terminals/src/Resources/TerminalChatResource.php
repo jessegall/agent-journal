@@ -48,6 +48,9 @@ final class TerminalChatResource extends JournalResource
      * @param  bool  $runsWithoutTerminal
      * @param  bool  $hasOwnFlags
      * @param  Option<AccountChangeWait>  $accountChangeWait
+     * @param  bool  $awaitsFirstStart
+     * @param  Option<string>  $linkedFolder
+     * @param  bool  $isStartedByProgram
      */
     public function __construct(
         public readonly string $id,
@@ -78,5 +81,8 @@ final class TerminalChatResource extends JournalResource
         public readonly bool $runsWithoutTerminal,
         public readonly bool $hasOwnFlags,
         public readonly Option $accountChangeWait,
+        public readonly bool $awaitsFirstStart,
+        public readonly Option $linkedFolder,
+        public readonly bool $isStartedByProgram,
     ) {}
 }

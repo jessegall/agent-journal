@@ -58,7 +58,6 @@ final readonly class IntegrationApprovalResolver implements PageResolver
         return IntegrationTokenFormData::of(
             $service,
             $line,
-            __('integrations.approve.git_line'),
             __('integrations.approve.token_label'),
             __('integrations.approve.token_hint', ['login' => $login]),
             __("integrations.{$texts}.submit"),

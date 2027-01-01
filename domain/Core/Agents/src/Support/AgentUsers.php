@@ -30,6 +30,16 @@ final readonly class AgentUsers implements ActorUserSource
      * {@inheritDoc}
      */
     #[Override]
+    public function userIdsOf(array $actorIds): array
+    {
+        return Agent::query()->whereIn('actor_id', $actorIds)->whereNotNull('owner_actor_id')->toBase()
+            ->pluck('owner_actor_id', 'actor_id')->map(strval(...))->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function actorIdsOf(string $userId): array
     {
         return $this->page->remember(

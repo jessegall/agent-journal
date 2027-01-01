@@ -8,7 +8,7 @@ import ts from 'typescript';
 import { parse } from 'vue/compiler-sfc';
 import { readFrontendSources } from './refactoring/frontendSources.ts';
 
-type Member = { name: string; signature: string; isDemanded: boolean };
+type Member = { name: string; signature: string; isDemanded: boolean; union?: string[]; isOptional?: boolean };
 type Declared = Map<string, ts.InterfaceDeclaration | ts.TypeAliasDeclaration>;
 
 const ELEMENT = 1;
@@ -93,7 +93,19 @@ function propOf(property: ts.TypeElement, file: ts.SourceFile, defaults: Set<str
     const name = property.name?.getText(file) ?? '';
     const isDemanded = !property.questionToken && !defaults.has(name);
 
-    return { name: `prop ${name}`, signature: flat(property, file), isDemanded };
+    const type = ts.isPropertySignature(property) ? property.type : undefined;
+    const union = type ? unionOf(type).map((part) => flat(part, file)) : [];
+
+    return { name: `prop ${name}`, signature: flat(property, file), isDemanded, union, isOptional: !!property.questionToken };
+}
+
+/** The types a type is a union of, itself when it is none. */
+function unionOf(type: ts.TypeNode): ts.TypeNode[] {
+    if (ts.isParenthesizedTypeNode(type)) {
+        return unionOf(type.type);
+    }
+
+    return ts.isUnionTypeNode(type) ? type.types.flatMap(unionOf) : [type];
 }
 
 /** The names withDefaults gives a value, when the call stands inside it. */

@@ -43,7 +43,16 @@ final readonly class TerminalExpiryClock
     public function mayExpire(bool $onMachine): bool
     {
         $grace = $onMachine ? TerminalChat::MACHINE_RETURN_DAYS * 86400 : TerminalChat::RETURN_MINUTES * 60;
-        $deadline = now()->getTimestamp() - $grace;
+
+        return $this->hasWatchedFor($grace);
+    }
+
+    /**
+     * Whether no scheduled check was missed for so many seconds.
+     */
+    public function hasWatchedFor(int $seconds): bool
+    {
+        $deadline = now()->getTimestamp() - $seconds;
 
         return $this->momentAt(self::GRACE_STARTED)->filter(static fn (int $at): bool => $at > $deadline)->isEmpty();
     }

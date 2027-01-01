@@ -73,14 +73,14 @@ final class MakeStillScreensTest extends EngineTestCase
         $this->assertSame([ScreenState::Shown], $this->states());
     }
 
-    public function test_more_than_ten_screens_take_a_second_container(): void
+    public function test_one_container_draws_every_screen_of_a_version(): void
     {
         [$agent, $id] = $this->agentWithArtifact();
-        $names = array_map(static fn (int $at): string => 's'.$at, range(1, 12));
+        $names = array_map(static fn (int $at): string => 's'.$at, range(1, 60));
 
         $this->publishScreens($agent, $id, 0, $names);
 
-        $this->assertCount(2, $this->containers);
+        $this->assertCount(1, $this->containers);
         $this->assertSame([ScreenState::Shown], $this->states());
     }
 
@@ -279,7 +279,7 @@ final class MakeStillScreensTest extends EngineTestCase
         $this->assertSame([ScreenState::Shown], $this->states());
     }
 
-    public function test_sixty_screens_that_never_finish_are_given_up_after_the_second_container(): void
+    public function test_sixty_screens_that_never_finish_are_given_up_after_one_container(): void
     {
         $this->spoil = static function (string $out): void {
             File::delete(File::glob($out.'/*.json'));
@@ -290,9 +290,9 @@ final class MakeStillScreensTest extends EngineTestCase
 
         $this->publishScreens($agent, $id, 0, $names);
 
-        $this->assertCount(2, $this->containers);
+        $this->assertCount(1, $this->containers);
         $this->assertSame([ScreenState::NotShown], $this->states());
-        $this->assertSame('took_too_long', ArtifactScreen::query()->orderByDesc('id')->firstOrFail()->reason->get());
+        $this->assertSame('stopped', ArtifactScreen::query()->orderByDesc('id')->firstOrFail()->reason->get());
     }
 
     public function test_a_second_agent_waits_for_one_container_of_the_first_at_most(): void
@@ -301,9 +301,7 @@ final class MakeStillScreensTest extends EngineTestCase
         [$first, $firstId] = $this->agentWithArtifact();
         $second = $this->agentActor();
         $secondId = $this->artifactOf($second)->id;
-        $names = array_map(static fn (int $at): string => 's'.$at, range(1, 12));
-
-        $this->publishScreens($first, $firstId, 0, $names);
+        $this->publishScreens($first, $firstId, 0, ['home', 'about']);
         $this->publishScreens($second, $secondId, 0, ['home']);
 
         new UniqueLock($this->app->make(Repository::class))->release(new MakeStillScreens($first->actorId()));
@@ -311,7 +309,7 @@ final class MakeStillScreensTest extends EngineTestCase
         $this->app->call([new MakeStillScreens($first->actorId()), 'handle']);
 
         $this->assertSame(
-            [$first->actorId(), $second->actorId(), $first->actorId()],
+            [$first->actorId(), $second->actorId()],
             $queued->pushed(MakeStillScreens::class)->pluck('actorId')->all(),
         );
     }

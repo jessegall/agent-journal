@@ -19,7 +19,7 @@ final class ConnectedServicesScriptTest extends EngineTestCase
 {
     private const array LOOK = ['compose', 'ps', '-q'];
 
-    private const string WEB_ANEW = 'compose up -d --no-deps --force-recreate --wait --wait-timeout 600 web';
+    private const string WEB_ANEW = 'compose up -d --no-deps --force-recreate --timeout 2 --wait --wait-timeout 600 web';
 
     private const string POSTGRES_CONNECT = 'network connect --alias postgres journal_artifact-viewer journal-postgres-1';
 

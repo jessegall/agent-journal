@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import AgentActivity from "@components/health/AgentActivity.vue";
 import Icon from "@components/icon/Icon.vue";
 import SettingsBand from "@components/settings/SettingsBand.vue";
 import SettingsEmpty from "@components/settings/SettingsEmpty.vue";
@@ -10,7 +11,7 @@ import { useNow } from "@shared/useNow";
 import HealthMeasureGroup from "./HealthMeasureGroup.vue";
 import SolvedAlertList from "./SolvedAlertList.vue";
 import { MEASURE_COLUMNS, HIDDEN_BESIDE_PANEL } from "./healthTones";
-import type { HealthData } from "@/generated/types/core";
+import type { AgentActivityData, HealthData } from "@/generated/types/core";
 
 /**
  * The Health section: every measure of the journal by its state, the worst first, with its value, its limit and how it
@@ -21,6 +22,7 @@ import type { HealthData } from "@/generated/types/core";
 
 const props = defineProps<{
     healthMeasures: HealthData;
+    agentActivity: AgentActivityData;
 }>();
 
 defineOptions({
@@ -97,5 +99,6 @@ const lastAlert = computed(() => {
                 <SolvedAlertList :alerts="healthMeasures.solved" :now="now" />
             </template>
         </template>
+        <AgentActivity :activity="agentActivity" subject="health" />
     </section>
 </template>

@@ -3,6 +3,7 @@
 	auto_https off
 }
 
+import ../../../.docker/web/GuestChatCaddyfile
 import ../../../.docker/web/ArtifactViewCaddyfile
 
 http://:{$VIEWER_TEST_PORT} {

@@ -6,7 +6,11 @@ namespace App\Engine\Domains;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\Contracts\Shareable;
+use App\Engine\Records\Models\SharedLink;
+use App\Engine\Records\RecordReference;
 use Illuminate\Support\Collection;
+use Override;
 
 /**
  * The root of a domain: a model addressed by its own id. Only a root is a command's target.
@@ -15,6 +19,21 @@ use Illuminate\Support\Collection;
  */
 abstract class RootModel extends DomainModel
 {
+    /**
+     * Deletes the record; the public link of one that can be shared ends with it, in the same transaction.
+     */
+    #[Override]
+    public function delete(): bool|null
+    {
+        $deleted = parent::delete();
+
+        if ($this instanceof Shareable) {
+            SharedLink::closeRecord(new RecordReference($this->getMorphClass(), (string) $this->getKey()));
+        }
+
+        return $deleted;
+    }
+
     /**
      * The actor a record belongs to, if it has a single owner.
      *

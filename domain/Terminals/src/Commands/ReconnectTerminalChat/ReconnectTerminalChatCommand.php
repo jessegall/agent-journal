@@ -30,6 +30,7 @@ final readonly class ReconnectTerminalChatCommand extends TerminalCommand
      * @param  string  $tokenHash
      * @param  ContinuationProofData  $proof
      * @param  Option<string>  $machineMark
+     * @param  Option<string>  $linkedFolder  the folder of the link the terminal calls with
      */
     public function __construct(
         #[Target(TerminalChat::class)]
@@ -39,5 +40,6 @@ final readonly class ReconnectTerminalChatCommand extends TerminalCommand
         public string $tokenHash,
         public ContinuationProofData $proof,
         public Option $machineMark = new None(),
+        public Option $linkedFolder = new None(),
     ) {}
 }

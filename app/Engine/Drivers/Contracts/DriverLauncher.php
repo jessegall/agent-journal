@@ -40,6 +40,15 @@ interface DriverLauncher
     public function startTerminal(DriverProcessOptions $start): TerminalConnection;
 
     /**
+     * Ends every driver that still stays open in the actor's agent container; nothing when there is none.
+     *
+     * @param  string  $actorId
+     *
+     * @throws DriverStartRefused when one still runs
+     */
+    public function endOpenDrivers(string $actorId): void;
+
+    /**
      * Whether a program runs in the actor's agent container beside those that keep it open; not when it has none.
      */
     public function isAgentContainerAtWork(string $actorId): bool;

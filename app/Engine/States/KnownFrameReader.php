@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
-use App\Engine\Options\Some;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\SignedInUserReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Enums\HookType;
@@ -26,6 +27,7 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
         private StateTypeRegistry $types,
         private StateBuilder $builder,
         private StackMemory $memory,
+        private SignedInUserReader $signedIn,
     ) {}
 
     /**
@@ -96,7 +98,7 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     #[Override]
     public function statesLike(Actor $actor, string ...$classes): array
     {
-        $types = $this->types->stateNamesLike(...array_values($classes));
+        $types = $this->typesHeldBy($actor, $this->types->stateNamesLike(...array_values($classes)));
 
         if ($types === []) {
             return [];
@@ -365,5 +367,23 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     private static function storedFrames(Actor $actor): array
     {
         return ActorFrame::query()->forActor($actor->actorId())->topFirst()->get()->reverse()->values()->all();
+    }
+
+    /**
+     * Those of the named states the actor can hold, told apart only for the signed-in user, as that costs no query.
+     *
+     * @param  Actor  $actor
+     * @param  list<string>  $types
+     * @return list<string>
+     */
+    private function typesHeldBy(Actor $actor, array $types): array
+    {
+        $isUser = $this->signedIn->actingId()->filter(static fn (string $id): bool => $id === $actor->actorId());
+
+        if ($isUser->isDefined()) {
+            return $this->types->namesUsersCanHold($types);
+        }
+
+        return $types;
     }
 }

@@ -46,7 +46,7 @@ final class AgentReaderData extends RecordReaderData
         $reader = self::titled($agent->name)
             ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
-            ->withField(__('agents.reader.runs_on'), AgentFactWriter::lineOf($agent->asResource()))
+            ->withField(__('agents.reader.runs_on'), AgentFactWriter::lineOf($agent->asResource(), $agent->lastRunDriver()))
             ->withSettings([
                 ...self::settingsOf($agent->asResource()),
                 ...self::tasksSwitchOf($agent),
@@ -291,23 +291,22 @@ final class AgentReaderData extends RecordReaderData
     }
 
     /**
-     * A saved session of the agent: its driver, the commands its image offered and when it was last used,
+     * A saved session of the agent: its driver, the state of its image and when it was last used,
      * with Start fresh, which forgets it once confirmed.
      */
     private static function sessionLineOf(AgentSession $session): ReaderLineData
     {
         $providerClass = $session->driver::provider();
         $driver = new $providerClass()->label();
-        $commands = $session->driver_image->flatMap(self::commandsOf(...));
 
         $imageStatus = $session->driver_image
             ->flatMap(static fn (DriverImageData $image): Option => self::imageBlockLabel($image->resumeBlock));
 
         $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->since()]);
 
-        $pieces = [...$imageStatus, ...$commands, $lastUsed];
+        $pieces = [...$imageStatus, $lastUsed];
 
-        $note = implode(' ', $pieces);
+        $note = implode(' · ', $pieces);
 
         $values = [
             'session' => $session->id,
@@ -339,23 +338,6 @@ final class AgentReaderData extends RecordReaderData
             ImageResumeBlock::VersionUnknown => new Some(__('agents.reader.image_version_unknown')),
             ImageResumeBlock::ResumeFailed => new Some(__('agents.reader.image_resume_failed')),
         };
-    }
-
-    /**
-     * The commands an image offered, as a short line; none when it offered none.
-     *
-     * @param  DriverImageData  $receipt
-     * @return Option<string>
-     */
-    private static function commandsOf(DriverImageData $receipt): Option
-    {
-        if ($receipt->commands === []) {
-            return new None();
-        }
-
-        $line = __('agents.reader.session_commands', ['names' => implode(', ', $receipt->commands)]);
-
-        return new Some($line);
     }
 
     /**

@@ -105,20 +105,44 @@ final readonly class DispatchedTasks implements DispatchExtension, DispatchQuest
      */
     private function assignmentsOf(array $dispatches): array
     {
+        $names = [];
+
+        foreach ($dispatches as $place => $dispatch) {
+            foreach ($dispatch->data->taskName() as $name) {
+                $names[$place] = self::keyOf($name);
+            }
+        }
+
+        if ($names === []) {
+            return [];
+        }
+
+        // Looked up without a refusal: a name no task has is left to its own job, which stops no other.
+        $found = Task::query()->namedByAny(array_values(array_unique($names)))->limit(count($names))->get();
+        $tasks = $found->keyBy('id')->union($found->keyBy('number'));
         $assignments = [];
 
-        foreach ($dispatches as $dispatch) {
-            foreach ($dispatch->data->taskName() as $name) {
-                // Looked up without a refusal: a name no task has is left to its own job, which stops no other.
-                $named = Str::lower(Str::after($name, 'task:'));
-
-                foreach (Task::query()->namedByAny([$named])->limit(1)->get() as $task) {
-                    $assignments[] = new ModelAssignment($task, $dispatch->model);
-                }
+        foreach ($names as $place => $name) {
+            foreach (Option::fromValue($tasks->get($name)) as $task) {
+                $assignments[] = new ModelAssignment($task, $dispatches[$place]->model);
             }
         }
 
         return $assignments;
+    }
+
+    /**
+     * The id or the number the name of a task stands for.
+     */
+    private static function keyOf(string $name): string
+    {
+        $named = Str::lower(Str::after($name, 'task:'));
+
+        if (ctype_digit($named)) {
+            return (string) (int) $named;
+        }
+
+        return $named;
     }
 
     /**

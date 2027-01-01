@@ -7,6 +7,10 @@ namespace Domain\Terminals\States;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\Dto\BesideTask;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -64,6 +68,7 @@ final class TerminalChatState extends ActorState
     public function __construct(
         private readonly StateBuilder $states,
         private readonly TypedPromptReader $prompts,
+        private readonly DriverRunStore $runs,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -98,10 +103,11 @@ final class TerminalChatState extends ActorState
     }
 
     /**
-     * Writes what the user typed in the driver in the chat as the user's message, which the agent already has.
+     * Writes what the user typed in the driver in the chat as the user's message, which the agent already has. A turn
+     * it begins counts for none of the chats that reached the turns before.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, AtomicCommandBatch>
+     * @return Generator<mixed, AtomicCommandBatch|ForgetRunSubjectsCommand>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
@@ -111,6 +117,8 @@ final class TerminalChatState extends ActorState
         if ($this->isScheduled($call, $prompt) || ! $this->prompts->isTyped($prompt, $this->actorId)) {
             return;
         }
+
+        yield from $this->startAnew();
 
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             yield new AtomicCommandBatch($this->writeOf($chat, $prompt));
@@ -237,6 +245,20 @@ final class TerminalChatState extends ActorState
     private static function clipped(string $text): string
     {
         return Str::limit(Str::squish($text), self::MONITOR_LENGTH_LIMIT);
+    }
+
+    /**
+     * Forgets what else reached the turns before in a terminal where no turn runs now.
+     *
+     * @return Generator<int, ForgetRunSubjectsCommand>
+     */
+    private function startAnew(): Generator
+    {
+        foreach ($this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open()) as $run) {
+            if ($run->type->is(DriverRunType::Terminal) && ! $run->isInTurn) {
+                yield new ForgetRunSubjectsCommand($run->id);
+            }
+        }
     }
 
     /**

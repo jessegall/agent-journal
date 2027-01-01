@@ -165,6 +165,63 @@ final class EndLateStartsTest extends EngineTestCase
         $this->assertSame(AgentStartStatus::Failed, AgentStart::query()->forActor($agent)->sole()->status);
     }
 
+    public function test_the_runners_waits_and_runs_of_many_due_starts_are_looked_up_as_often_as_those_of_one(): void
+    {
+        $user = $this->actor();
+
+        $this->claimedAgentsStartingAt(StartStep::MakeContainer, $user, 1);
+        $this->travel(5)->minutes();
+
+        $one = $this->lookupsToEndDue();
+
+        $this->claimedAgentsStartingAt(StartStep::MakeContainer, $user, 10);
+        $this->travel(5)->minutes();
+
+        $this->assertSame($one, $this->lookupsToEndDue());
+        $this->assertSame(11, AgentStart::query()->withStatus(AgentStartStatus::Failed)->count());
+    }
+
+    public function test_the_runs_of_many_due_starts_are_read_once_before_each_container_is_checked(): void
+    {
+        $user = $this->actor();
+
+        $this->agentStartingAt(StartStep::MakeContainer, $user);
+        $this->travel(5)->minutes();
+
+        $one = count($this->queriesOn('driver_runs', $this->endDue(...)));
+
+        foreach (range(1, 3) as $ignored) {
+            $this->agentStartingAt(StartStep::MakeContainer, $user);
+        }
+
+        $this->travel(5)->minutes();
+
+        $three = count($this->queriesOn('driver_runs', $this->endDue(...)));
+
+        // Each start beside the first adds only the last look before its container stops, and what failing it reads.
+        $this->assertSame(1, $one - ($three - $one) / 2);
+        $this->assertCount(4, $this->launcher->stoppedContainers);
+    }
+
+    /**
+     * How often ending the due starts asks for agents, deliveries and runs.
+     *
+     * @return array<string, int>
+     */
+    private function lookupsToEndDue(): array
+    {
+        $queries = $this->questionsOf($this->endDue(...));
+        $tables = ['agents', 'turn_deliveries', 'driver_runs'];
+
+        return array_combine($tables, array_map(
+            static fn (string $table): int => count(array_filter(
+                $queries,
+                static fn (string $sql): bool => str_contains($sql, "from \"{$table}\""),
+            )),
+            $tables,
+        ));
+    }
+
     /**
      * Records that the agent's start went on to the step.
      */

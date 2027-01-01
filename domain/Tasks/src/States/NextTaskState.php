@@ -7,6 +7,7 @@ namespace Domain\Tasks\States;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Bus\Command;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
@@ -14,19 +15,21 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Settings\Contracts\Settings;
-use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\OnDelivery;
-use App\Engine\States\StateResponse;
 use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\AssignmentWait;
+use Domain\Core\Agents\Contracts\GoalAssigner;
+use Domain\Core\Agents\Contracts\GoalList;
+use Domain\Core\Agents\Contracts\RequiredGoals;
+use Domain\Core\Agents\Dto\GoalItem;
+use Domain\Core\Agents\Dto\GoalOffer;
+use Domain\Core\Agents\States\GoalState;
 use Domain\Projects\Contracts\WorkingProjectReader;
-use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Dto\NextTask;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStart;
@@ -35,41 +38,32 @@ use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHandedOut;
 use Domain\Tasks\Events\TaskNewsReported;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Support\HeldTaskGoals;
 use Domain\Tasks\Support\NextTaskReader;
 use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Support\TaskPriorityReader;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 use Override;
 
 /**
- * Notifies an agent of its next task and refuses a stop once for unfinished work it does not wait on.
+ * Notifies an agent of its next task and has it go on with its unfinished tasks before it stops.
  */
 #[State(AgentActorType::class, 'tasks.next', uniqueBy: new Some([]))]
-final class NextTaskState extends ActorState
+final class NextTaskState extends GoalState
 {
-    /**
-     * The topic of the reminder an agent gets when it wants to stop.
-     */
-    private const string STOP_TOPIC = 'task';
-
     /**
      * Whether a task of the agent ended and it was not handed its next one yet.
      */
     public bool $needsNextTask = false;
 
     /**
-     * The ids of the tasks named in the most recent stop refusal, cleared when the agent works again.
+     * The ids of the tasks a stop was refused for before reminders kept their goals.
      *
      * @var Option<string>
      */
     public Option $refusedFor;
-
-    /**
-     * Whether the agent ever started another agent.
-     */
-    public bool $startsAgents = false;
 
     /**
      * Whether the last stop passed for an agent this one started, which keeps the state until the agent works again.
@@ -84,8 +78,13 @@ final class NextTaskState extends ActorState
         private readonly TaskFocusReader $focus,
         private readonly ActorResolver $actors,
         private readonly TaskPriorityReader $priorities,
-        private readonly AssignmentWait $waits,
-    ) {}
+        private readonly GoalAssigner $assigner,
+        GoalList $goals,
+        AssignmentWait $waits,
+        RequiredGoals $required,
+    ) {
+        parent::__construct($goals, $waits, $required);
+    }
 
     /**
      * {@inheritDoc}
@@ -93,13 +92,33 @@ final class NextTaskState extends ActorState
     #[Override]
     public function isFinished(): bool
     {
-        return ! $this->needsNextTask && ! $this->isWaiting && $this->refusedFor->isEmpty();
+        return parent::isFinished() && $this->refusedFor->isEmpty() && ! $this->needsNextTask && ! $this->isWaiting;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hasReminded(GoalItem $goal): bool
+    {
+        return parent::hasReminded($goal) || $this->wasRefusedFor($goal);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function forgetReminders(): void
+    {
+        parent::forgetReminders();
+
+        $this->refusedFor = new None();
     }
 
     // ----------[ Hooks ]----------
 
     /**
-     * Hands the agent its next task once one ended, and lets its next stop be refused again now that it worked.
+     * Hands the agent its next task once one ended, and ends the wait for an agent it started once it worked.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, AtomicCommandBatch>
@@ -107,9 +126,7 @@ final class NextTaskState extends ActorState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        // A journal command, such as weighing memories or writing a log, is no work that lets the agent stop.
         if ($call->toolType->isNot(ToolType::Journal)) {
-            $this->refusedFor = new None();
             $this->isWaiting = false;
         }
 
@@ -120,49 +137,6 @@ final class NextTaskState extends ActorState
         if ($isHandedOut) {
             yield new AtomicCommandBatch($this->handOutNextTask());
         }
-    }
-
-    /**
-     * Reminds the agent once about testing it can finish, started work, or a task it can take.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse|OnDelivery>
-     */
-    #[Hook(HookType::StopRequested)]
-    public function onStopRequested(HookCall $call): Generator
-    {
-        $testing = Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Testing)
-            ->whereDoesntHave('waits')
-            ->nextFirst()
-            ->option();
-
-        foreach ($testing as $task) {
-            yield from $this->refuseStopOnce('tasks.prompts.still_testing', [self::asNext($task)]);
-
-            return;
-        }
-
-        if (! $this->tasks->isTakingNewTasks($this->actorId)) {
-            return;
-        }
-
-        $started = $this->startedTasks();
-
-        if ($started !== []) {
-            yield from $this->refuseStopOnce('tasks.prompts.still_started', array_map(self::asNext(...), $started));
-
-            return;
-        }
-
-        $next = $this->tasks->openTaskOf($this->actorId);
-
-        $isFree = $next->filter(
-            static fn (NextTask $open): bool => $open->task->holder_actor_id->isEmpty(),
-        )->isDefined();
-
-        $prompt = $isFree ? 'tasks.prompts.free_open' : 'tasks.prompts.next_open';
-
-        yield from $this->refuseStopOnce($prompt, [...$next]);
     }
 
     // ----------[ Events ]----------
@@ -181,6 +155,8 @@ final class NextTaskState extends ActorState
         }
 
         $this->needsNextTask = true;
+
+        $this->forgetGoal(RecordReference::to(Task::class, $event->taskId));
 
         // A task nobody has was given by nobody: the agent takes it at its next tool or stop.
         $own = $this->tasks
@@ -277,72 +253,46 @@ final class NextTaskState extends ActorState
     }
 
     /**
-     * Names the tasks blocking the stop if the state has yet to refuse it for those tasks.
-     *
-     * @param  string  $prompt
-     * @param  list<NextTask>  $tasks
-     * @return Generator<mixed, StateResponse|OnDelivery>
+     * {@inheritDoc}
      */
-    private function refuseStopOnce(string $prompt, array $tasks): Generator
+    #[Override]
+    protected function itemSource(): string
     {
-        if ($tasks === []) {
-            return;
-        }
-
-        $ids = array_map(static fn (NextTask $next): string => $next->task->id, $tasks);
-        $refusedFor = implode(',', $ids);
-
-        if ($prompt === 'tasks.prompts.still_testing') {
-            $refusedFor = 'testing:'.$refusedFor;
-        }
-
-        // Only this state's own refusal for the same tasks lets the next stop pass; a refusal of another state, such as
-        // a memory request, does not.
-        if ($this->refusedFor->select($refusedFor)->isDefined()) {
-            return;
-        }
-
-        $this->isWaiting = $prompt === 'tasks.prompts.still_started' && $this->waitsForStartedAgent();
-
-        if ($this->isWaiting) {
-            return;
-        }
-
-        $named = implode(', ', array_map(static fn (NextTask $next): string => $next->nameForAgents(), $tasks));
-        $text = __($prompt, ['named' => $named]);
-        $refusal = StateResponse::refuseStop($text, new Some(self::STOP_TOPIC));
-
-        yield $refusal;
-        yield new OnDelivery(fn (): array => $this->noteRefusedFor($refusedFor), new Some($refusal));
+        return HeldTaskGoals::class;
     }
 
     /**
-     * Whether an agent this one started is at work, so it may stop with its task started.
+     * {@inheritDoc}
      */
-    private function waitsForStartedAgent(): bool
+    #[Override]
+    protected function suggestion(): Option
     {
-        return $this->startsAgents && $this->waits->hasWorkingChild($this->actorId);
+        return HeldTaskGoals::suggestionOf($this->actorId, $this->tasks->openTaskOf($this->actorId));
     }
 
     /**
-     * The task with no word on where it comes from.
+     * {@inheritDoc}
      */
-    private static function asNext(Task $task): NextTask
+    #[Override]
+    protected function passForWorkingChild(): void
     {
-        return new NextTask($task);
+        $this->isWaiting = true;
     }
 
     /**
-     * Notes the tasks the stop was refused for, so the next stop with the same tasks passes.
-     *
-     * @param  string  $refusedFor
-     * @return list<never>
+     * Whether an earlier refusal, kept as a list of task ids, named the goal.
      */
-    private function noteRefusedFor(string $refusedFor): array
+    private function wasRefusedFor(GoalItem $goal): bool
     {
-        $this->refusedFor = new Some($refusedFor);
+        foreach ($this->refusedFor as $refused) {
+            $ids = explode(',', Str::chopStart($refused, 'testing:'));
 
-        return [];
+            return $goal->isInTesting === str_starts_with($refused, 'testing:')
+                && $goal->record->isOf(Task::class)
+                && in_array($goal->record->id, $ids, true);
+        }
+
+        return false;
     }
 
     /**
@@ -356,15 +306,16 @@ final class NextTaskState extends ActorState
     }
 
     /**
-     * Starts the agent's next task, and gives back the notice about it, or about where its other tasks are.
+     * Grants the agent its next goal, and gives back the notice about it when it is a task, or about where its other
+     * tasks are.
      *
-     * @return Generator<int, StartNextTaskCommand|TaskHandedOut, Option<TaskResource>, ContextLine|null>
+     * @return Generator<int, Command|TaskHandedOut, mixed, ContextLine|null>
      */
     private function handOutNextTask(): Generator
     {
-        $started = yield new StartNextTaskCommand($this->actorId);
+        $granted = yield from $this->assigner->grantInTurn($this->actorId);
 
-        foreach ($started->flatMap(self::taskOf(...)) as $task) {
+        foreach ($granted->flatMap(self::taskOf(...)) as $task) {
             yield new TaskHandedOut($task->id, $this->actorId);
 
             $source = $this->tasks->sourceOf($this->actorId, $task->id);
@@ -428,13 +379,17 @@ final class NextTaskState extends ActorState
     }
 
     /**
-     * The task that was started, as it is now.
+     * The task the offer named, as it is now; none for a goal of another kind.
      *
-     * @param  TaskResource  $started
+     * @param  GoalOffer  $offer
      * @return Option<Task>
      */
-    private static function taskOf(TaskResource $started): Option
+    private static function taskOf(GoalOffer $offer): Option
     {
-        return Task::findById($started->id);
+        if (! $offer->record->isOf(Task::class)) {
+            return new None();
+        }
+
+        return Task::findById($offer->record->id);
     }
 }

@@ -18,7 +18,7 @@ return [
     'frontend.copy.prepare_hint' => 'Runs in every separate copy, also for agents without shell access',
     'frontend.copy.also_send' => 'Extra files',
     'frontend.copy.paths' => 'One ignored file path per line',
-    'frontend.copy.folders' => 'Linked folders',
+    'frontend.copy.folders' => 'Folders on machines',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
     'frontend.docker.project_docker_dialog.title' => 'Docker',
     'frontend.form.folder_field.choose_a_folder' => 'Select folder',
@@ -57,7 +57,7 @@ return [
     'actions.check_files' => 'Check files',
     'actions.checking_files' => 'Checking files…',
     'actions.clone' => 'Clone repository',
-    'actions.connect' => 'Connect folder',
+    'actions.connect' => 'Use server folder',
     'actions.connect_submit' => 'Connect',
     'actions.delete_question' => 'Delete this project?',
     'actions.deleted' => 'Project deleted',
@@ -122,7 +122,6 @@ return [
 
     // ----------[ Agents Reader Extension ]----------
 
-    'agents_reader_extension.not_writing' => 'Not editing',
     'agents_reader_extension.section' => 'Agents',
     'agents_reader_extension.unknown_agent' => 'Unknown agent',
     'agents_reader_extension.writing' => 'Editing files',
@@ -259,7 +258,7 @@ return [
 
     // ----------[ Get Files Dialog ]----------
 
-    'get_files_dialog.open' => 'Get files',
+    'get_files_dialog.open' => 'Download files',
 
     // ----------[ Import Refused ]----------
 
@@ -279,13 +278,13 @@ return [
     'link_script.curl_missing' => 'curl is missing',
     'link_script.failed' => 'Couldn’t link the folder: :reason.',
     'link_script.in_git' => 'the folder .journal is already in Git: remove it with git rm -r --cached .journal, then run the command again',
-    'link_script.installing' => 'Installing the journal command on this machine.',
+    'link_script.installing' => 'Installing Journal CLI on this machine.',
     'link_script.key_in_git' => 'Git would still include the journal\'s key: add .journal/ to the project\'s .gitignore, then run the command again',
     'link_script.linked' => 'This folder is linked to the journal at :address.',
     'link_script.no_commit' => 'the downloaded journal release has no commit',
     'link_script.no_exclude_file' => 'Git did not report where its exclude file is',
     'link_script.not_downloaded' => 'could not download the journal: check your internet connection and run the command again',
-    'link_script.not_installed' => 'the journal command could not be installed',
+    'link_script.not_installed' => 'Journal CLI could not be installed',
     'link_script.not_linked' => 'the folder was not linked: run the command again',
     'link_script.not_noted' => 'the link could not be saved on this machine',
     'link_script.not_on_path' => ':folder is not on your PATH; add it, or start a chat here with: :folder/journal',
@@ -362,12 +361,12 @@ return [
     'menus.choose_server.title' => 'Select journal',
     'menus.confirm_get.consequence' => 'Replaces files in this folder · Previous files are saved',
     'menus.confirm_get.keep' => 'Cancel',
-    'menus.confirm_get.move' => 'Get files',
-    'menus.confirm_get.title' => 'Get files?',
+    'menus.confirm_get.move' => 'Download files',
+    'menus.confirm_get.title' => 'Download files?',
     'menus.confirm_send.consequence' => 'Replaces the files in Docker',
     'menus.confirm_send.keep' => 'Cancel',
-    'menus.confirm_send.move' => 'Send files',
-    'menus.confirm_send.title' => 'Send files?',
+    'menus.confirm_send.move' => 'Upload files',
+    'menus.confirm_send.title' => 'Upload files?',
     'menus.folder_not_connected.open_project' => 'In the journal, open the project and choose Link folder.',
     'menus.folder_not_connected.run_line' => 'Paste the command here',
     'menus.folder_not_connected.title' => 'Folder not linked',
@@ -445,8 +444,8 @@ return [
     'page.places.kept' => 'Not in use',
     'page.places.last_sent' => '{0} Last sent :time|{1} Last sent :time, 1 file|[2,*] Last sent :time, :count files',
     'page.places.never_sent' => 'Never sent',
-    'page.places.no_server_files' => 'No files yet. Send files so agents can work while your machine is offline.',
-    'page.places.no_server_files_clone' => 'No files yet. Clone the repository or send files so agents can work while your machine is offline.',
+    'page.places.no_server_files' => 'No files yet. Upload files so agents can work while your machine is offline.',
+    'page.places.no_server_files_clone' => 'No files yet. Clone the repository or upload files so agents can work while your machine is offline.',
     'page.places.not_connected' => 'Not connected',
     'page.places.server' => 'Docker',
     'page.places.use' => 'Use these files',
@@ -560,7 +559,7 @@ return [
     'reader.notice.try_again' => 'Try again',
     'reader.notice.trying_again' => 'Trying again…',
     'reader.run_on_server' => 'Run this on the server',
-    'reader.server_needs_files' => 'Agents in Docker can’t access this folder. Clone the repository or send files.',
+    'reader.server_needs_files' => 'Agents in Docker can’t access this folder. Clone the repository or upload files.',
     'reader.space' => ':free of :total free',
 
     // ----------[ Reader Link Line ]----------
@@ -618,7 +617,7 @@ return [
     'refused.repository_not_failed' => 'This repository setup didn’t fail.',
     'refused.import_not_failed' => 'This import didn’t fail.',
     'refused.import_source_gone' => 'The account was disconnected during the import. Connect it and try again.',
-    'refused.letters_taken' => 'Another project uses the prefix :letters. Choose another one.',
+    'refused.letters_taken' => 'Another project uses the prefix :letters. Select another one.',
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
     'refused.machine_offline' => 'The machine with this folder is offline. Turn it on and try again.',
@@ -640,7 +639,7 @@ return [
     'refused.transfer_list_changed' => 'Your files changed. Check them again before you send.',
     'refused.transfer_not_ready' => 'The files cannot be sent right now. Check your files again.',
     'refused.transfer_nothing_chosen' => 'Select at least one file.',
-    'refused.transfer_path_unknown' => ':path is not in the list. Choose a file from the list.',
+    'refused.transfer_path_unknown' => ':path is not in the list. Select a file from the list.',
     'refused.transfer_remote_unreachable' => 'Could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
     'refused.transfer_server_changed' => 'The files in Docker changed. Check them again before you send.',
     'refused.unknown_folder_work' => 'There is no such command.',
@@ -679,7 +678,7 @@ return [
 
     // ----------[ Send Files Dialog ]----------
 
-    'send_files_dialog.open' => 'Send files',
+    'send_files_dialog.open' => 'Upload files',
 
     // ----------[ Settings ]----------
 
@@ -770,6 +769,7 @@ return [
     'terminal_texts.agents.stopped' => 'Agents no longer work in :folder.',
     'terminal_texts.agents.unsafe_address' => 'The journal at :address is not secure. Use an HTTPS address.',
     'terminal_texts.agents.usage' => 'Usage: journal agents allow, status or stop.',
+    'terminal_texts.stub.folder_missing' => 'journal: :folder is not a folder on this machine.',
     'terminal_texts.stub.changed_address' => 'journal: :folder now points to a different journal than the one you linked, at :address. If you changed it yourself, link the folder again from its project page.',
     'terminal_texts.stub.not_connected' => 'journal: this folder is not linked to a journal; paste the link command from the Projects page here.',
     'terminal_texts.stub.not_linked' => 'journal: :server is not a server linked to this project.',
@@ -844,8 +844,8 @@ return [
     'transfer_dialog.line.previewing' => 'Checking files…',
     'transfer_dialog.line.ready' => 'Downloading files to your machine…',
     'transfer_dialog.line.sending' => 'Sending files…',
-    'transfer_dialog.title.get' => 'Get files',
-    'transfer_dialog.title.send' => 'Send files',
+    'transfer_dialog.title.get' => 'Download files',
+    'transfer_dialog.title.send' => 'Upload files',
 
     // ----------[ Unknown Volume ]----------
 

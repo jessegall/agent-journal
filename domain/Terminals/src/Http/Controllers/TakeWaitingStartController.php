@@ -27,6 +27,7 @@ final readonly class TakeWaitingStartController
                 $request->version(),
                 $request->tokenHash(),
                 $request->project()->id,
+                $request->project()->linkedFolder(),
             )
             ->map(static fn (TerminalAgentStartData $start): JsonResponse => new JsonResponse($start))
             ->getOrCall(static fn (): JsonResponse => new JsonResponse(['taken' => true], JsonResponse::HTTP_CONFLICT));

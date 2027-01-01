@@ -24,7 +24,7 @@ final readonly class MessageHeaders extends LightRecords
     #[Override]
     protected function columns(): array
     {
-        return ['id', 'inbox_id', 'actor_id', 'number', 'created_at', 'version'];
+        return ['id', 'inbox_id', 'actor_id', 'number', 'created_at', 'version', 'is_from_page', 'requests_answer'];
     }
 
     /**

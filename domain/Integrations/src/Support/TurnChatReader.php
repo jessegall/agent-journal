@@ -11,9 +11,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -36,7 +33,6 @@ final readonly class TurnChatReader
         private ChatOriginReader $origins,
         private AgentServiceLimitReader $limits,
         private InboxesApi $inboxes,
-        private AgentsApi $agents,
         private ActorResolver $actors,
         private UserActorType $users,
         private ActorUserReader $actorUsers,
@@ -97,18 +93,18 @@ final readonly class TurnChatReader
     }
 
     /**
-     * The chats as they count for the actor: without those with the agents below it, and narrowed by its lists.
+     * The chats as they count for the actor: without those of the same users and their agents, and narrowed by its lists.
      */
     private function forActor(string $actorId, TurnChats $chats): TurnChats
     {
-        return $this->withoutChatsBelow($actorId, $chats)->narrowedTo($this->limits->limitOf($actorId));
+        return $this->withoutOwnChats($actorId, $chats)->narrowedTo($this->limits->limitOf($actorId));
     }
 
     /**
-     * The chats, without the limiting ones between the actor and agents below it: those only count for approvals. That
+     * The chats, without the limiting ones of the same users and their agents: those only count for approvals. That
      * holds while the actor takes part in the chat the work began in.
      */
-    private function withoutChatsBelow(string $actorId, TurnChats $chats): TurnChats
+    private function withoutOwnChats(string $actorId, TurnChats $chats): TurnChats
     {
         if ($chats->offeringIds === [] || $chats->limitingIds === []) {
             return $chats;
@@ -127,25 +123,15 @@ final readonly class TurnChatReader
         $userIds = $offering->flatMap($this->orderingUserIdsOf(...))->unique()->values()->all();
         $limiting = $this->inboxes->findMany(InboxFilters::all()->only($chats->limitingIds)->withMembers());
 
-        $memberIds = $limiting->flatMap(static fn (InboxContract $chat): array => $chat->memberActorIds())
-            ->unique()
-            ->values()
-            ->all();
-
-        $belowIds = $this->agents->findMany(AgentFilters::below($actorId)->amongActors($memberIds))
-            ->map(static fn (AgentContract $agent): string => $agent->actorId)
-            ->values()
-            ->all();
-
-        $belowChatIds = $limiting
-            ->filter($this->isBelowChat(?, $actorId, $userIds, $belowIds))
+        $approvalOnlyIds = $limiting
+            ->filter($this->isOwnChat(?, $userIds))
             ->map(static fn (InboxContract $chat): string => $chat->id)
             ->values()
             ->all();
 
-        $limitingIds = array_values(array_diff($chats->limitingIds, $belowChatIds));
+        $limitingIds = array_values(array_diff($chats->limitingIds, $approvalOnlyIds));
 
-        return new TurnChats($chats->offeringIds, $limitingIds, $chats->limit, $belowChatIds);
+        return new TurnChats($chats->offeringIds, $limitingIds, $chats->limit, $approvalOnlyIds);
     }
 
     /**
@@ -167,25 +153,21 @@ final readonly class TurnChatReader
     }
 
     /**
-     * Whether the chat is one of the actor with agents below it: its users are exactly those given, no other ever left
-     * it, only agents below take part beside them, and no user set anything there.
+     * Whether the chat's users are exactly those given, only their agents take part beside them, nobody else ever left
+     * it and no user set anything there.
      *
      * @param  InboxContract  $chat
-     * @param  string  $actorId
      * @param  list<string>  $userIds
-     * @param  list<string>  $belowIds
      * @return bool
      */
-    private function isBelowChat(InboxContract $chat, string $actorId, array $userIds, array $belowIds): bool
+    private function isOwnChat(InboxContract $chat, array $userIds): bool
     {
         $members = $chat->memberActorIds();
-        $users = array_values(array_filter($members, $this->isUser(...)));
-        $others = array_diff($members, $users, [$actorId]);
+        $behindIds = array_map($this->actorUsers->userIdOf(...), $members);
 
-        return $others !== []
-            && array_diff($others, $belowIds) === []
-            && array_diff($users, $userIds) === []
-            && array_diff($userIds, $users) === []
+        return $userIds !== []
+            && array_diff($userIds, $members) === []
+            && array_diff($behindIds, $userIds) === []
             && array_diff($this->origins->leftUserIdsOf($chat->id), $userIds) === []
             && ! $this->origins->hasUserSetting($chat->id);
     }

@@ -1,15 +1,16 @@
-//! Serves the frozen files admitted by the artifact link grant.
+//! Serves the frozen files admitted by a link grant: of an artifact or of a shared page.
 
 mod copy;
 mod grants;
-mod request;
+#[path = "../../sources.rs"]
+mod sources;
 mod ticket;
 mod usage;
+mod view_request;
 
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::io;
-use std::net::IpAddr;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -22,16 +23,24 @@ use tokio::net::{UnixListener, UnixStream};
 use tokio::sync::Semaphore;
 use tokio::time::timeout;
 
+use artifact_viewer::answer::write_head;
+use artifact_viewer::limit::Failures;
+use artifact_viewer::token::{TOKEN_LENGTH, digest};
+use artifact_viewer::{seconds, setting};
 use grants::{Grants, Read};
-use request::{Input, Request};
-use ticket::{Binding, TOKEN_LENGTH, Tickets, digest};
+use ticket::{Binding, Tickets};
 use usage::{Admission, Reservation, Usage};
+use view_request::{Input, Request};
 
 struct Viewer {
     grants: Grants,
     tickets: RefCell<Tickets>,
     failures: RefCell<Failures>,
+    /// The comments sent this minute.
+    comments: RefCell<Failures>,
     copy_root: PathBuf,
+    /// Where the pages of shared records stand, apart from the releases of artifacts.
+    shared_root: PathBuf,
     usage: Arc<Mutex<Usage>>,
     requests: Semaphore,
     sends: Semaphore,
@@ -39,43 +48,13 @@ struct Viewer {
     places: RefCell<HashMap<String, usize>>,
 }
 
-#[derive(Default)]
-struct Failures {
-    clients: HashMap<Option<IpAddr>, u16>,
-    minute: u64,
-    total: u16,
-}
-
-impl Failures {
-    fn admit(&mut self, now: u64, client: Option<IpAddr>) -> bool {
-        let minute = now / 60;
-        if self.minute != minute {
-            *self = Self { minute, ..Self::default() };
-        }
-        if self.total >= 600 || self.clients.get(&client).copied().unwrap_or_default() >= 60 {
-            return false;
-        }
-        self.total += 1;
-        *self.clients.entry(client).or_default() += 1;
-        true
-    }
-
-    fn refund(&mut self, started_at: u64, client: Option<IpAddr>) {
-        if self.minute != started_at / 60 {
-            return;
-        }
-        if let Some(count) = self.clients.get_mut(&client) {
-            *count -= 1;
-            self.total -= 1;
-            if *count == 0 {
-                self.clients.remove(&client);
-            }
-        }
-    }
-}
-
 /// How many sends one release has at a time.
 const RELEASE_SENDS: usize = 8;
+
+/// How many comments one visitor, one link, and all of them, send in a minute.
+const COMMENTS_EACH: u16 = 5;
+const COMMENTS_ON_A_LINK: u16 = 20;
+const COMMENTS_IN_ALL: u16 = 60;
 
 /// How long one transfer takes at most.
 const LONGEST_TRANSFER: Duration = Duration::from_secs(5 * 60);
@@ -106,6 +85,7 @@ impl Drop for Place<'_> {
 
 enum Answer {
     Content { binding: Binding, content: Content },
+    Reply(String),
     Missing,
     Locked,
     Unavailable,
@@ -114,6 +94,10 @@ enum Answer {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
+    if sources::told() {
+        return;
+    }
+
     if run().await.is_err() {
         eprintln!("artifact viewer stopped");
         std::process::exit(1);
@@ -131,8 +115,10 @@ async fn run() -> io::Result<()> {
     let viewer = Rc::new(Viewer {
         grants,
         tickets: RefCell::default(),
-        failures: RefCell::default(),
+        failures: RefCell::new(Failures::new(60, 600)),
+        comments: RefCell::new(Failures::new(COMMENTS_EACH, COMMENTS_IN_ALL)),
         copy_root: setting("VIEWER_RELEASES")?.into(),
+        shared_root: setting("VIEWER_SHARED_COPIES")?.into(),
         usage: Arc::new(Mutex::new(Usage::new(setting("VIEWER_COUNTERS")?.into()))),
         requests: Semaphore::new(96),
         sends: Semaphore::new(32),
@@ -191,7 +177,7 @@ impl Viewer {
                     Answer::Limited(60 - now % 60)
                 }
             }
-            Input::Open { secret, position, password } => {
+            Input::Open { secret, position, password, comment } => {
                 let now = seconds();
                 let within = self.failures.borrow_mut().admit(now, request.client);
                 let mut binding = Binding {
@@ -202,6 +188,7 @@ impl Viewer {
                     release: String::new(),
                     position,
                     password: password.map(|key| digest(key.as_bytes())),
+                    comment,
                 };
                 let (grant, locked) = {
                     // Over the limit one lookup runs at a time, and only a wrong link is told to wait.
@@ -221,7 +208,8 @@ impl Viewer {
                     Ok(Some(grant)) => {
                         binding.generation = grant.generation;
                         binding.release = grant.release.clone();
-                        match grant.display.and_then(|json| serde_json::from_str(&json).ok()) {
+                        match grant.display.and_then(|json| serde_json::from_str::<Map<String, Value>>(&json).ok()) {
+                            Some(display) if binding.comment => self.comment_ticket(binding, &display),
                             Some(display) => Answer::Content { binding, content: Content::Open(display) },
                             None => Answer::Unavailable,
                         }
@@ -232,9 +220,26 @@ impl Viewer {
                     Err(_) => Answer::Unavailable,
                 }
             }
+            Input::Comment { ticket, name, text } => {
+                let Some(binding) =
+                    self.tickets.borrow_mut().consume(Instant::now(), &ticket, &request.origin, &request.door, true)
+                else {
+                    return Answer::Missing;
+                };
+                // Only a ticket that was given out takes a place, so made-up ones leave it to the visitors.
+                let now = seconds();
+                if !self.comments.borrow_mut().admit_on_link(now, request.client, &binding.link, COMMENTS_ON_A_LINK) {
+                    return Answer::Limited(60 - now % 60);
+                }
+                let Ok(id) = ulid() else { return Answer::Unavailable };
+                match self.grants.add_comment(&binding, &id, &name, &text).await {
+                    Ok(sent) => Answer::Reply(format!(r#"{{"sent":{sent}}}"#)),
+                    Err(_) => Answer::Unavailable,
+                }
+            }
             Input::Screen(ticket) => {
                 let Some(binding) =
-                    self.tickets.borrow_mut().consume(Instant::now(), &ticket, &request.origin, &request.door)
+                    self.tickets.borrow_mut().consume(Instant::now(), &ticket, &request.origin, &request.door, false)
                 else {
                     return Answer::Missing;
                 };
@@ -243,7 +248,7 @@ impl Viewer {
                     Ok(None) => return Answer::Missing,
                     Err(_) => return Answer::Unavailable,
                 };
-                let root = self.copy_root.clone();
+                let root = if grant.shared { &self.shared_root } else { &self.copy_root }.clone();
                 let release = binding.release.clone();
                 let expected = grant.digest.clone();
                 let position = binding.position;
@@ -253,6 +258,18 @@ impl Viewer {
                 let Ok(Ok(body)) = task.await else { return Answer::Missing };
                 Answer::Content { binding, content: Content::Screen { body, digest: grant.digest } }
             }
+        }
+    }
+
+    /// A ticket for one comment, when the link takes them.
+    fn comment_ticket(&self, binding: Binding, display: &Map<String, Value>) -> Answer {
+        if display.get("comments") != Some(&Value::Bool(true)) {
+            return Answer::Reply(r#"{"closed":true}"#.to_owned());
+        }
+        match self.tickets.borrow_mut().issue(Instant::now(), binding) {
+            Ok(Some(ticket)) => Answer::Reply(format!(r#"{{"ticket":"{ticket}"}}"#)),
+            Ok(None) => Answer::Limited(30),
+            Err(_) => Answer::Unavailable,
         }
     }
 
@@ -364,6 +381,10 @@ fn with_ticket(display: &mut Map<String, Value>, ticket: String) -> io::Result<V
 
 async fn reply(socket: &mut UnixStream, answer: Answer) -> io::Result<()> {
     let (status, retry) = match answer {
+        Answer::Reply(body) => {
+            write_head(socket, "200 OK", body.len(), None).await?;
+            return timeout(Duration::from_secs(30), socket.write_all(body.as_bytes())).await?;
+        }
         Answer::Missing => ("404 Not Found", None),
 
         Answer::Locked => ("401 Unauthorized", None),
@@ -373,27 +394,22 @@ async fn reply(socket: &mut UnixStream, answer: Answer) -> io::Result<()> {
     write_head(socket, status, 0, retry).await
 }
 
-async fn write_head(socket: &mut UnixStream, status: &str, length: usize, retry: Option<u64>) -> io::Result<()> {
-    let retry = retry.map_or_else(String::new, |seconds| format!("Retry-After: {seconds}\r\n"));
-    let head = format!("HTTP/1.1 {status}\r\nConnection: close\r\nContent-Length: {length}\r\n{retry}\r\n");
-    timeout(Duration::from_secs(30), socket.write_all(head.as_bytes())).await?
-}
-
-fn setting(name: &str) -> io::Result<String> {
-    std::env::var(name).map_err(io::Error::other)
-}
-
-fn number(name: &str) -> io::Result<u64> {
-    setting(name)?.parse().map_err(io::Error::other)
-}
-
-fn seconds() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs()
+/// A new id as the journal writes its own: the time in milliseconds, then chance, in 26 characters.
+fn ulid() -> io::Result<String> {
+    const LETTERS: &[u8; 32] = b"0123456789abcdefghjkmnpqrstvwxyz";
+    let mut chance = [0; 16];
+    getrandom::fill(&mut chance).map_err(|_| io::Error::other("randomness unavailable"))?;
+    let millis = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
+    let value = millis << 80 | u128::from_be_bytes(chance) >> 48;
+    let letters = (0..26).filter_map(|place| LETTERS.get((value >> (125 - 5 * place) & 31) as usize));
+    Ok(letters.map(|&letter| char::from(letter)).collect())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use artifact_viewer::token;
+    use std::net::IpAddr;
     use tokio::io::AsyncReadExt;
     use tokio::task::LocalSet;
 
@@ -405,8 +421,10 @@ mod tests {
         Ok(Viewer {
             grants: Grants::new(&folder.to_string_lossy(), "journal", "password", "build".into()),
             tickets: RefCell::default(),
-            failures: RefCell::default(),
+            failures: RefCell::new(Failures::new(60, 600)),
+            comments: RefCell::new(Failures::new(COMMENTS_EACH, COMMENTS_IN_ALL)),
             copy_root: folder.to_owned(),
+            shared_root: folder.join("shared"),
             usage: Arc::new(Mutex::new(Usage::new(folder.to_owned()))),
             requests: Semaphore::new(96),
             sends: Semaphore::new(32),
@@ -420,7 +438,7 @@ mod tests {
             origin: "https://journal.example".into(),
             door: "tunnel".into(),
             client: None,
-            input: Input::Open { secret: secret.into(), position: 1, password: None },
+            input: Input::Open { secret: secret.into(), position: 1, password: None, comment: false },
         }
     }
 
@@ -430,7 +448,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_link_is_looked_up_however_many_wrong_ones_came_before() -> io::Result<()> {
-        let folder = std::env::temp_dir().join(ticket::random()?);
+        let folder = std::env::temp_dir().join(token::random()?);
         let viewer = viewer(&folder)?;
 
         for _ in 0..60 {
@@ -438,7 +456,7 @@ mod tests {
         }
 
         assert!(matches!(viewer.answer(wrong()).await, Answer::Limited(_)));
-        assert!(matches!(viewer.answer(open(&ticket::random()?)).await, Answer::Unavailable));
+        assert!(matches!(viewer.answer(open(&token::random()?)).await, Answer::Unavailable));
 
         std::fs::remove_dir_all(folder)
     }
@@ -450,16 +468,21 @@ mod tests {
 
     /// Answers as the database does: for the link above, or, when protected, for one that asks for a password.
     async fn database_that(folder: &std::path::Path, protected: bool) -> io::Result<()> {
+        database_of(folder, protected, false).await
+    }
+
+    /// Answers as the database does, with the grant of a shared page when asked to.
+    async fn database_of(folder: &std::path::Path, protected: bool, shared: bool) -> io::Result<()> {
         let listener = UnixListener::bind(folder.join(".s.PGSQL.5432"))?;
         tokio::spawn(async move {
             while let Ok((socket, _)) = listener.accept().await {
-                tokio::spawn(queries(socket, protected));
+                tokio::spawn(queries(socket, protected, shared));
             }
         });
         Ok(())
     }
 
-    async fn queries(mut socket: UnixStream, protected: bool) -> io::Result<()> {
+    async fn queries(mut socket: UnixStream, protected: bool, shared: bool) -> io::Result<()> {
         let mut asks = false;
         let length = socket.read_i32().await?;
         socket.read_exact(&mut vec![0; length as usize - 4]).await?;
@@ -504,10 +527,15 @@ mod tests {
                         parameters.extend(kind.to_be_bytes());
                     }
                     message(&mut socket, b't', &parameters).await?;
-                    let mut columns = 5_i16.to_be_bytes().to_vec();
-                    for (name, kind) in
-                        [("release_id", 25_i32), ("generation", 20), ("length", 20), ("digest", 25), ("display", 25)]
-                    {
+                    let mut columns = 6_i16.to_be_bytes().to_vec();
+                    for (name, kind) in [
+                        ("shared", 16_i32),
+                        ("release_id", 25),
+                        ("generation", 20),
+                        ("length", 20),
+                        ("digest", 25),
+                        ("display", 25),
+                    ] {
                         columns.extend(name.as_bytes());
                         columns.extend([0; 7]);
                         columns.extend(kind.to_be_bytes());
@@ -519,14 +547,15 @@ mod tests {
                 b'B' => message(&mut socket, b'2', &[]).await?,
                 b'E' => {
                     let hash = digest(b"hello");
-                    let values: [&[u8]; 5] = [
+                    let values: [&[u8]; 6] = [
+                        &[u8::from(shared)],
                         RELEASE.as_bytes(),
                         &1_i64.to_be_bytes(),
                         &5_i64.to_be_bytes(),
                         hash.as_bytes(),
                         br#"{"title":"Orders"}"#,
                     ];
-                    let mut row = 5_i16.to_be_bytes().to_vec();
+                    let mut row = 6_i16.to_be_bytes().to_vec();
                     for value in values {
                         row.extend((value.len() as i32).to_be_bytes());
                         row.extend(value);
@@ -571,13 +600,13 @@ mod tests {
     }
 
     async fn answer_to_an_open(viewer: &Viewer) -> io::Result<String> {
-        let body = format!(r#"{{"secret":"{}","position":1}}"#, ticket::random()?);
+        let body = format!(r#"{{"secret":"{}","position":1}}"#, token::random()?);
         answer_to(viewer, "open", "same-origin", "empty", "application/json", &body).await
     }
 
     #[tokio::test]
     async fn a_link_with_a_password_asks_for_it_however_many_wrong_ones_came_before() -> io::Result<()> {
-        let folder = std::env::temp_dir().join(ticket::random()?);
+        let folder = std::env::temp_dir().join(artifact_viewer::token::random()?);
         let viewer = viewer(&folder)?;
         database_that(&folder, true).await?;
 
@@ -585,11 +614,11 @@ mod tests {
             viewer.answer(wrong()).await;
         }
 
-        let secret = ticket::random()?;
+        let secret = artifact_viewer::token::random()?;
         let mut tried = open(&secret);
-        tried.input = Input::Open { secret, position: 1, password: Some("guess".into()) };
+        tried.input = Input::Open { secret, position: 1, password: Some("guess".into()), comment: false };
 
-        assert!(matches!(viewer.answer(open(&ticket::random()?)).await, Answer::Locked));
+        assert!(matches!(viewer.answer(open(&artifact_viewer::token::random()?)).await, Answer::Locked));
         assert!(matches!(viewer.answer(tried).await, Answer::Limited(_)));
 
         std::fs::remove_dir_all(folder)
@@ -597,7 +626,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_link_over_its_limit_is_given_no_ticket() -> io::Result<()> {
-        let folder = std::env::temp_dir().join(ticket::random()?);
+        let folder = std::env::temp_dir().join(token::random()?);
         let viewer = viewer(&folder)?;
         let full = format!(r#"{{"hour":{{"period":{},"count":1,"bytes":4294967296}}}}"#, seconds() / 3600);
         std::fs::write(folder.join("totals"), full)?;
@@ -611,7 +640,7 @@ mod tests {
 
     #[tokio::test]
     async fn an_admitted_link_gets_a_ticket_that_shows_its_screen_once() -> io::Result<()> {
-        let folder = std::env::temp_dir().join(ticket::random()?);
+        let folder = std::env::temp_dir().join(token::random()?);
         let viewer = viewer(&folder)?;
         std::fs::create_dir(folder.join(RELEASE))?;
         std::fs::write(folder.join(RELEASE).join("1"), "hello")?;
@@ -630,12 +659,122 @@ mod tests {
         std::fs::remove_dir_all(folder)
     }
 
+    #[tokio::test]
+    async fn the_screen_of_a_shared_page_is_read_from_the_folder_of_the_shared_pages() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(artifact_viewer::token::random()?);
+        let viewer = viewer(&folder)?;
+        std::fs::create_dir(folder.join(RELEASE))?;
+        std::fs::write(folder.join(RELEASE).join("1"), "other")?;
+        std::fs::create_dir_all(folder.join("shared").join(RELEASE))?;
+        std::fs::write(folder.join("shared").join(RELEASE).join("1"), "hello")?;
+        database_of(&folder, false, true).await?;
+
+        let open = answer_to_an_open(&viewer).await?;
+        let (_, json) = open.split_once("\r\n\r\n").ok_or(io::ErrorKind::InvalidData)?;
+        let display: Value = serde_json::from_str(json)?;
+        let form = format!("ticket={}", display.get("ticket").and_then(Value::as_str).unwrap_or_default());
+        let kind = "application/x-www-form-urlencoded";
+
+        assert!(answer_to(&viewer, "screen", "navigate", "iframe", kind, &form).await?.ends_with("\r\n\r\nhello"));
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    #[test]
+    fn a_new_id_is_one_the_journal_reads() -> io::Result<()> {
+        let id = ulid()?;
+
+        assert_eq!(id.len(), 26);
+        assert!(id.starts_with('0'));
+        assert!(id.bytes().all(|byte| byte.is_ascii_digit() || byte.is_ascii_lowercase()));
+        assert_ne!(id, ulid()?);
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_link_that_takes_no_comments_gives_no_ticket_for_one() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(artifact_viewer::token::random()?);
+        let viewer = viewer(&folder)?;
+        database(&folder).await?;
+        let body = format!(r#"{{"secret":"{}","position":1,"comment":true}}"#, artifact_viewer::token::random()?);
+
+        let answer = answer_to(&viewer, "open", "same-origin", "empty", "application/json", &body).await?;
+
+        assert!(answer.ends_with("{\"closed\":true}"));
+        assert_eq!(viewer.tickets.borrow().held(), 0);
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    #[tokio::test]
+    async fn made_up_tickets_take_no_room_from_a_visitor_with_a_link() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(artifact_viewer::token::random()?);
+        let viewer = viewer(&folder)?;
+
+        for _ in 0..COMMENTS_IN_ALL + 1 {
+            assert_eq!(comment_status(&viewer, &artifact_viewer::token::random()?).await?, "404");
+        }
+
+        assert_ne!(comment_status(&viewer, &comment_ticket_for(&viewer)?).await?, "429");
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    #[tokio::test]
+    async fn a_visitor_sends_at_most_five_comments_a_minute() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(artifact_viewer::token::random()?);
+        let viewer = viewer(&folder)?;
+        let mut limited = Vec::new();
+
+        for _ in 0..6 {
+            limited.push(comment_status(&viewer, &comment_ticket_for(&viewer)?).await? == "429");
+        }
+
+        assert_eq!(limited, [false, false, false, false, false, true]);
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    #[test]
+    fn one_link_leaves_room_for_comments_on_the_others() {
+        let mut comments = Failures::new(COMMENTS_EACH, COMMENTS_IN_ALL);
+        let network = |number: u8| Some(IpAddr::from([10, 0, 0, number]));
+
+        let taken =
+            (0..30).filter(|number| comments.admit_on_link(60, network(*number), "first", COMMENTS_ON_A_LINK)).count();
+
+        assert_eq!(taken, usize::from(COMMENTS_ON_A_LINK));
+        assert!(comments.admit_on_link(60, network(40), "second", COMMENTS_ON_A_LINK));
+    }
+
+    async fn comment_status(viewer: &Viewer, ticket: &str) -> io::Result<String> {
+        let body = format!(r#"{{"ticket":"{ticket}","name":"Noa","text":"Nice"}}"#);
+        let answer = answer_to(viewer, "comment", "same-origin", "empty", "application/json", &body).await?;
+        Ok(answer.get(9..12).unwrap_or_default().to_owned())
+    }
+
+    fn comment_ticket_for(viewer: &Viewer) -> io::Result<String> {
+        let binding = Binding {
+            origin: "https://journal.example".into(),
+            door: "tunnel".into(),
+            link: digest(b"link"),
+            password: None,
+            comment: true,
+            generation: 1,
+            release: RELEASE.into(),
+            position: 1,
+        };
+        let ticket = viewer.tickets.borrow_mut().issue(Instant::now(), binding)?;
+        ticket.ok_or_else(|| io::Error::other("no ticket"))
+    }
+
     async fn room_for(viewer: &Viewer, release: &str, length: usize) -> io::Result<Reservation> {
         let binding = Binding {
             origin: "https://journal.example".into(),
             door: "direct".into(),
             link: digest(b"link"),
             password: None,
+            comment: false,
             generation: 1,
             release: release.into(),
             position: 1,
@@ -660,7 +799,7 @@ mod tests {
 
     #[tokio::test]
     async fn one_release_has_at_most_eight_sends() -> io::Result<()> {
-        let folder = std::env::temp_dir().join(ticket::random()?);
+        let folder = std::env::temp_dir().join(token::random()?);
         let viewer = Rc::new(viewer(&folder)?);
 
         LocalSet::new()
@@ -681,7 +820,7 @@ mod tests {
 
     #[tokio::test(start_paused = true)]
     async fn a_transfer_ends_after_five_minutes() -> io::Result<()> {
-        let folder = std::env::temp_dir().join(ticket::random()?);
+        let folder = std::env::temp_dir().join(token::random()?);
         let viewer = viewer(&folder)?;
         let body = vec![0; 16 * 1024 * 1024];
         let reservation = room_for(&viewer, RELEASE, body.len()).await?;

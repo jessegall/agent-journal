@@ -17,6 +17,7 @@ use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\DomainSwitches\Models\DomainSwitch;
 use App\Engine\Extensions\ExtensionList;
 use App\Engine\Extensions\Models\Extension;
+use App\Engine\Sharing\SharedTypeCloser;
 use Generator;
 
 #[Handles(UpdateExtensionSwitchCommand::class)]
@@ -26,6 +27,7 @@ final readonly class UpdateExtensionSwitchHandler extends CommandHandler
         private DomainRegistry $domains,
         private ExtensionList $extensions,
         private RunningWorkReader $work,
+        private SharedTypeCloser $shared,
     ) {}
 
     /**
@@ -54,6 +56,10 @@ final readonly class UpdateExtensionSwitchHandler extends CommandHandler
             $switch = $switches->get($class) ?? DomainSwitch::create($created);
 
             $switch->updateWith($switched, $data);
+        }
+
+        if (! $data->isOn) {
+            $this->shared->close([...$domains, ...$this->domains->dependantsOfAll($domains)]);
         }
 
         yield new ReloadServer();

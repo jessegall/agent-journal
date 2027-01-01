@@ -50,6 +50,41 @@ final class MigrationCompatibilityTest extends EngineTestCase
         ];
     }
 
+    #[DataProvider('migrationsWithoutAMark')]
+    public function test_it_sees_by_itself_that_these_migrations_hold_no_page(string $path): void
+    {
+        $source = app(Filesystem::class)->get(base_path($path));
+        $compatibility = app(MigrationCompatibility::class);
+
+        $this->assertTrue($compatibility->allowsOldVersion($source));
+    }
+
+    /**
+     * Gives migrations that add only what is plainly safe.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function migrationsWithoutAMark(): array
+    {
+        return [
+            'create engine tables' => [
+                'app/Engine/Dispatching/migrations/2027_03_30_100000_create_engine_tables.php',
+            ],
+            'create code comments table' => [
+                'domain/Code/database/migrations/2028_01_03_110000_create_code_comments_table.php',
+            ],
+            'keep which agent dropped out' => [
+                'domain/Core/Agents/database/migrations/2028_01_09_100000_keep_which_agent_dropped_out.php',
+            ],
+            'keep the protocol a machine named on its line' => [
+                'domain/Machines/database/migrations/2027_03_28_100000_keep_the_protocol_a_machine_named_on_its_line.php',
+            ],
+            'keep the program an image was made for' => [
+                'domain/Toolkits/database/migrations/2027_03_28_100000_keep_the_program_an_image_was_made_for.php',
+            ],
+        ];
+    }
+
     public function test_a_migration_that_says_why_the_old_version_can_go_on_beside_it_is_allowed(): void
     {
         $source = <<<'PHP'
@@ -70,6 +105,30 @@ final class MigrationCompatibilityTest extends EngineTestCase
 
         $this->assertTrue($compatibility->allowsOldVersion($marked));
         $this->assertFalse($compatibility->allowsOldVersion($unmarked));
+    }
+
+    public function test_a_written_word_holds_the_pages_until_the_migration_says_so(): void
+    {
+        $source = <<<'PHP'
+            <?php
+            use App\Engine\Updates\Attributes\HoldsRequests;
+            use App\Engine\Updates\Attributes\RunsBesideOldVersion;
+            use Illuminate\Database\Migrations\Migration;
+            use Illuminate\Support\Facades\DB;
+            return new %s class extends Migration {
+                public function up(): void {
+                    DB::table('records')->update(['status' => %s]);
+                }
+            };
+            PHP;
+
+        $beside = "#[RunsBesideOldVersion('Only a few rows.')]";
+        $compatibility = app(MigrationCompatibility::class);
+
+        $this->assertFalse($compatibility->allowsOldVersion(sprintf($source, $beside, "'closed'")));
+        $this->assertFalse($compatibility->allowsOldVersion(sprintf($source, $beside, 'Status::Closed->value')));
+        $this->assertTrue($compatibility->allowsOldVersion(sprintf($source, $beside, '$status')));
+        $this->assertFalse($compatibility->allowsOldVersion(sprintf($source, "#[HoldsRequests('Why.')]", '$status')));
     }
 
     #[DataProvider('tableChanges')]
@@ -120,6 +179,30 @@ final class MigrationCompatibilityTest extends EngineTestCase
             'concurrent index' => ["\$table->index('name')->online();", false, true],
             'concurrent index inside transaction' => ["\$table->index('name')->online();", true, false],
             'online unique index adds a constraint' => ["\$table->unique('name')->online();", false, false],
+            'online unique index on a column added empty' => [
+                "\$table->string('name')->nullable();\n\$table->unique('name')->online();",
+                false,
+                true,
+            ],
+            'online unique index on a column with a value' => [
+                "\$table->string('name')->default('a');\n\$table->unique('name')->online();",
+                false,
+                false,
+            ],
+            'online unique index beside an older column' => [
+                "\$table->string('name')->nullable();\n\$table->unique(['id', 'name'])->online();",
+                false,
+                false,
+            ],
+            'unsigned columns' => [
+                "\$table->unsignedInteger('a')->default(0);\n\$table->unsignedSmallInteger('b')->nullable();\n"
+                    ."\$table->unsignedBigInteger('c')->nullable();",
+                true,
+                true,
+            ],
+            'column filled with the current time' => ["\$table->timestamp('seen_at')->useCurrent();", true, true],
+            'named argument' => ["\$table->timestamp('seen_at', precision: 6)->nullable();", true, true],
+            'table comment' => ["\$table->comment('What was seen.');", true, true],
         ];
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Contracts\Settings;
@@ -60,10 +62,9 @@ final readonly class DangerSectionDataResolver implements PageResolver
         $label = __('core.pages.settings.danger.reset_settings.label');
         $confirm = __('core.pages.settings.danger.reset_settings.confirm');
         $title = __('core.pages.settings.danger.reset_settings.title');
-        $line = __('core.pages.settings.danger.reset_settings.line');
         $action = PageActionData::post($label, $address)->withConfirm($confirm)->asDangerous();
 
-        return self::actionOf($title, $line, $action);
+        return self::actionOf($title, new None(), $action);
     }
 
     /**
@@ -78,7 +79,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
         $dialog = DialogReferenceData::to(RequestFactoryResetCommand::class);
         $action = PageActionData::dialog($label, $dialog)->asDangerous();
 
-        return self::actionOf($title, $line, $action);
+        return self::actionOf($title, new Some($line), $action);
     }
 
     /**
@@ -107,7 +108,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
         $dialog = DialogReferenceData::to(RequestUninstallCommand::class);
         $action = PageActionData::dialog($label, $dialog)->asDangerous();
 
-        return self::actionOf($title, $line, $action);
+        return self::actionOf($title, new Some($line), $action);
     }
 
     /**
@@ -162,8 +163,13 @@ final readonly class DangerSectionDataResolver implements PageResolver
 
     /**
      * One row of the section: its title, its line and its button.
+     *
+     * @param  string  $title
+     * @param  Option<string>  $line
+     * @param  PageActionData  $action
+     * @return DangerActionData
      */
-    private static function actionOf(string $title, string $line, PageActionData $action): DangerActionData
+    private static function actionOf(string $title, Option $line, PageActionData $action): DangerActionData
     {
         return DangerActionData::from([
             'title' => $title,

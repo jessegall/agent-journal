@@ -124,9 +124,15 @@ final class StartObservation extends JournalDto
             );
 
             foreach ($progress as $found) {
-                $holderName = $this->holderName->filter(static fn (): bool => $step->is(StartStep::WaitForFolder));
+                $holderName = $this->holderName->filter(
+                    static fn (): bool => $step->isOneOf(StartStep::WaitForFolder, StartStep::WaitForMachine),
+                );
 
                 $providerWait = $this->providerWait->filter(static fn (): bool => $step->is(StartStep::WaitForProvider));
+
+                if ($step->is(StartStep::WaitForMachine)) {
+                    $holderName = $holderName->orElse($found->holderName);
+                }
 
                 $steps[] = $found->movedTo($this->statusOf($found))->heldBy($holderName)->keptBy($providerWait);
             }
@@ -140,7 +146,16 @@ final class StartObservation extends JournalDto
      */
     private function includes(StartStep $step): bool
     {
-        return in_array($step, $this->steps, true) || (! $step->isPreparation() && ! $this->isPast($step));
+        if (in_array($step, $this->steps, true)) {
+            return true;
+        }
+
+        // An agent on a machine of its user runs in no container.
+        if ($step->is(StartStep::MakeContainer) && in_array(StartStep::WaitForMachine, $this->steps, true)) {
+            return false;
+        }
+
+        return ! $step->isPreparation() && ! $this->isPast($step);
     }
 
     /**
@@ -160,11 +175,13 @@ final class StartObservation extends JournalDto
     }
 
     /**
-     * Whether the step ran until another one failed.
+     * Whether the step ran until another one failed; never the wait for a machine, which is over once a later step is at.
      */
     private function hasStopped(StartProgressData $progress): bool
     {
-        return $this->status->is(AgentStartStatus::Failed) && $progress->status->is(StartStepStatus::Running);
+        return $this->status->is(AgentStartStatus::Failed)
+            && $progress->status->is(StartStepStatus::Running)
+            && $progress->step->isNot(StartStep::WaitForMachine);
     }
 
     /**

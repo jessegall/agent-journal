@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\ActorOriginReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\AgentFilters;
@@ -25,6 +26,7 @@ final readonly class WakingWriters
         private InboxesApi $inboxes,
         private ActorOriginReader $origins,
         private AgentsApi $agents,
+        private ActorResolver $actors,
     ) {}
 
     /**
@@ -52,6 +54,21 @@ final readonly class WakingWriters
         }
 
         return true;
+    }
+
+    /**
+     * Who else wrote the messages the agent has not read in the inbox.
+     *
+     * @param  string  $inboxId
+     * @param  string  $agentActorId
+     * @return list<string>
+     */
+    public function unreadWriterIdsIn(string $inboxId, string $agentActorId): array
+    {
+        $agent = $this->actors->actorOf($agentActorId);
+        $filters = MessageFilters::inInbox($inboxId)->unreadBy($agent)->writtenByOthersThan($agent);
+
+        return $this->inboxes->findMessages($filters, new MessageWriterIds());
     }
 
     /**

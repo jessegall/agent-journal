@@ -102,7 +102,10 @@ final class FrontDoorTest extends EngineTestCase
     public function test_the_app_is_asked_about_no_view_however_large_it_says_it_is(string $file, int $port): void
     {
         $https = ['X-Forwarded-Proto' => 'https'];
-        $large = [...$https, 'Content-Length' => '20000000'];
+        $large = [
+            ...$https,
+            'Content-Length' => '20000000',
+        ];
         $small = $this->answerOf($file, $port, 'POST', '/view/open', $https);
 
         $this->assertSame($small, $this->answerOf($file, $port, 'POST', '/view/open', $large));
@@ -115,10 +118,30 @@ final class FrontDoorTest extends EngineTestCase
     #[TestWith([self::CUSTOM_SERVER, 54443])]
     public function test_an_address_that_begins_as_a_view_stays_at_the_front_door(string $file, int $port): void
     {
-        $large = ['X-Forwarded-Proto' => 'https', 'Content-Length' => '20000000'];
+        $large = [
+            'X-Forwarded-Proto' => 'https',
+            'Content-Length' => '20000000',
+        ];
 
-        $this->assertSame('404', $this->answerOf($file, $port, 'GET', '/view#marker', ['X-Forwarded-Proto' => 'https']));
+        $this->assertSame('404', $this->answerOf($file, $port, 'GET', '/view#marker', [
+            'X-Forwarded-Proto' => 'https',
+        ]));
         $this->assertSame('404', $this->answerOf($file, $port, 'POST', '/view#marker', $large));
+    }
+
+    public function test_caddy_reads_every_settings_file_of_the_journal(): void
+    {
+        $files = [
+            ...File::glob(base_path('.docker/*/*Caddyfile')),
+            ...File::glob(base_path('installer/helm/journal/files/*Caddyfile')),
+        ];
+
+        foreach ($files as $file) {
+            $name = Str::after($file, base_path().'/');
+            $adapted = $this->adaptationOf($name);
+
+            $this->assertTrue($adapted->successful(), "{$name}: {$adapted->errorOutput()}");
+        }
     }
 
     #[TestWith([self::CUSTOM_SERVER])]
@@ -132,10 +155,18 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertSame(['uri', 'headers', 'remote_ip', 'remote_port', 'client_ip', 'host'], $left[1]);
     }
 
-    #[TestWith([self::CUSTOM_SERVER, ['(no_worker)', '(machine_tunnel)', '(visitors)']])]
+    #[TestWith([self::CUSTOM_SERVER, ['(no_worker)', '(no_demo_names)', '(machine_tunnel)', '(visitors)']])]
     #[TestWith([
         self::CLUSTER,
-        ['(no_worker)', '(forwarded)', '(canonical)', '(app_transport)', '(machine_tunnel)', '(visitors)'],
+        [
+            '(no_worker)',
+            '(no_demo_names)',
+            '(forwarded)',
+            '(canonical)',
+            '(app_transport)',
+            '(machine_tunnel)',
+            '(visitors)',
+        ],
     ])]
     public function test_a_link_opens_at_the_door_of_the_tunnel(string $file, array $snippets): void
     {
@@ -377,10 +408,14 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertNotSame('404', $this->answerOf($file, 54710, 'POST', '/play/screen'));
     }
 
-    #[TestWith([self::CUSTOM_SERVER, ['(no_worker)', '(app)', '(visitors)', '(play_door)'], 'import play_door'])]
+    #[TestWith([
+        self::CUSTOM_SERVER,
+        ['(no_worker)', '(no_demo_names)', '(app)', '(visitors)', '(play_door)'],
+        'import play_door',
+    ])]
     #[TestWith([
         self::CLUSTER,
-        ['(no_worker)', '(forwarded)', '(canonical)', '(app_transport)', '(visitors)'],
+        ['(no_worker)', '(no_demo_names)', '(forwarded)', '(canonical)', '(app_transport)', '(visitors)'],
         ':54710',
     ])]
     public function test_the_door_of_play_drops_every_cookie_on_the_way_in_and_out(
@@ -588,7 +623,11 @@ final class FrontDoorTest extends EngineTestCase
         $machines = self::blockOf('(machine_tunnel)', $settings);
 
         $this->assertStringContainsString('uri /machine-tunnel/check', $machines);
-        $this->assertStringContainsString('request_header -Cookie', $tunnel);
+        $this->assertStringContainsString(
+            '@no_guest not path /guest/prepare /guest/join /guest/leave /guest/watch /guest/older',
+            $tunnel,
+        );
+        $this->assertStringContainsString('request_header @no_guest -Cookie', $tunnel);
         $this->assertStringContainsString('method GET', $tunnel);
         $this->assertStringContainsString('method POST', $tunnel);
         $this->assertStringContainsString('/machines/next /machines/snapshots', $tunnel);
@@ -856,6 +895,161 @@ final class FrontDoorTest extends EngineTestCase
         return [$caddy, $server, $socket, $address];
     }
 
+    public function test_the_own_domain_gives_the_guest_program_the_cookie_of_the_guest(): void
+    {
+        $listener = stream_socket_server('tcp://127.0.0.1:0');
+
+        $this->assertIsResource($listener);
+
+        $address = (string) stream_socket_get_name($listener, false);
+
+        fclose($listener);
+
+        $socket = sys_get_temp_dir().'/'.Str::random(12).'.sock';
+        $server = stream_socket_server("unix://{$socket}");
+
+        $this->assertIsResource($server);
+
+        $rules = base_path('.docker/web/ArtifactViewCaddyfile');
+        $guests = base_path('.docker/web/GuestChatCaddyfile');
+        $snippets = [
+            '(no_worker)', '(no_demo_names)', '(hooks_program)', '(app)', '(connect)', '(connect_away)', '(journal)',
+            '(visitors)',
+        ];
+        $alone = $this->doorAlone(self::CUSTOM_SERVER, $snippets, ':54700', Str::afterLast($address, ':'));
+        $settings = sys_get_temp_dir().'/'.Str::random(12).'.caddyfile';
+
+        File::put($settings, str_replace("auto_https off\n}\n", "auto_https off\n}\nimport {$guests}\nimport {$rules}\n", $alone));
+
+        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
+            'JOURNAL_ARTIFACT_HTTPS_PROXY' => '127.0.0.1',
+            'JOURNAL_GUEST_SOCKET' => 'unix/'.$socket,
+        ], timeout: 10);
+
+        $caddy->start();
+
+        try {
+            $ready = $caddy->waitUntil(
+                static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'),
+            );
+
+            $this->assertTrue($ready, $caddy->getErrorOutput());
+
+            $client = stream_socket_client("tcp://{$address}");
+
+            $this->assertIsResource($client);
+
+            fwrite($client, "POST /guest/watch HTTP/1.1\r\nHost: journal.example\r\nOrigin: https://journal.example\r\n"
+                ."X-Forwarded-Proto: https\r\nSec-Fetch-Site: same-origin\r\nSec-Fetch-Mode: same-origin\r\n"
+                ."Sec-Fetch-Dest: empty\r\nJournal-Guest: 1\r\nVia: 1.1 proxy\r\n"
+                ."Cookie: journal_session=secret; __Host-Guest-abc=def\r\nContent-Type: application/json\r\n"
+                ."Content-Length: 14\r\nConnection: close\r\n\r\n{\"handle\":\"x\"}");
+
+            $program = stream_socket_accept($server, 5);
+
+            $this->assertIsResource($program);
+
+            stream_set_timeout($program, 3);
+            $sent = '';
+
+            while (($line = fgets($program)) !== false && $line !== "\r\n") {
+                $sent .= $line;
+            }
+
+            fclose($program);
+            fclose($client);
+
+            $this->assertStringContainsString('__Host-Guest-abc=def', $sent);
+            $this->assertStringNotContainsString('journal_session', $sent);
+            $this->assertStringNotContainsString('Via:', $sent);
+        } finally {
+            $caddy->stop();
+            fclose($server);
+            File::delete([$settings, $socket]);
+        }
+    }
+
+    /**
+     * @param  string  $file
+     * @param  string  $door
+     * @param  list<string>  $snippets
+     */
+    #[TestWith([self::CUSTOM_SERVER, ':54700', [
+        '(no_worker)', '(no_demo_names)', '(hooks_program)', '(app)', '(connect)', '(connect_away)', '(journal)',
+        '(visitors)',
+    ]])]
+    #[TestWith([self::CLUSTER, ':54708', [
+        '(no_worker)', '(no_demo_names)', '(connect)', '(connect_away)', '(forwarded)', '(canonical)', '(app_transport)',
+        '(visitors)',
+    ]])]
+    public function test_the_front_door_passes_the_address_that_makes_a_guest_link_to_the_app(
+        string $file,
+        string $door,
+        array $snippets,
+    ): void {
+        $listener = stream_socket_server('tcp://127.0.0.1:0');
+
+        $this->assertIsResource($listener);
+
+        $address = (string) stream_socket_get_name($listener, false);
+
+        fclose($listener);
+
+        $socket = sys_get_temp_dir().'/'.Str::random(12).'.sock';
+        $server = stream_socket_server("unix://{$socket}");
+
+        $this->assertIsResource($server);
+
+        $rules = base_path('.docker/web/ArtifactViewCaddyfile');
+        $guests = base_path('.docker/web/GuestChatCaddyfile');
+        $alone = $this->doorAlone($file, $snippets, $door, Str::afterLast($address, ':'));
+        // The one-machine door looks its app up by name, which the stand-in has none of.
+        $alone = str_replace('app:54706', "unix/{$socket}", $alone);
+        $alone = preg_replace('/dynamic a \S+ 54706 \{[^}]*\}/', "to unix/{$socket}", $alone);
+        $settings = sys_get_temp_dir().'/'.Str::random(12).'.caddyfile';
+
+        File::put($settings, str_replace("auto_https off\n}\n", "auto_https off\n}\nimport {$guests}\nimport {$rules}\n", $alone));
+
+        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
+            'JOURNAL_HOST' => 'journal.example',
+            'JOURNAL_AUTHORITY' => 'journal.example',
+            'JOURNAL_SCHEME' => 'https',
+            'JOURNAL_REDIRECTED_SCHEME' => 'none',
+        ], timeout: 10);
+
+        $caddy->start();
+
+        try {
+            $ready = $caddy->waitUntil(
+                static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'),
+            );
+
+            $this->assertTrue($ready, $caddy->getErrorOutput());
+
+            $client = stream_socket_client("tcp://{$address}");
+
+            $this->assertIsResource($client);
+
+            fwrite($client, "POST /chats/abc/guest-links HTTP/1.1\r\nHost: journal.example\r\n"
+                ."Content-Length: 0\r\nConnection: close\r\n\r\n");
+
+            $app = stream_socket_accept($server, 3);
+
+            $this->assertIsResource($app);
+
+            stream_set_timeout($app, 3);
+
+            $this->assertStringStartsWith('POST /chats/abc/guest-links ', (string) fgets($app));
+
+            fclose($app);
+            fclose($client);
+        } finally {
+            $caddy->stop();
+            fclose($server);
+            File::delete([$settings, $socket]);
+        }
+    }
+
     /**
      * The door of the tunnel of the file as it stands, with a socket in the place of the viewer.
      *
@@ -880,10 +1074,11 @@ final class FrontDoorTest extends EngineTestCase
         $this->assertIsResource($server);
 
         $rules = base_path('.docker/web/ArtifactViewCaddyfile');
+        $guests = base_path('.docker/web/GuestChatCaddyfile');
         $alone = $this->doorAlone($file, $snippets, ':54707', $port);
         $settings = sys_get_temp_dir().'/'.Str::random(12).'.caddyfile';
 
-        File::put($settings, str_replace("auto_https off\n}\n", "auto_https off\n}\nimport {$rules}\n", $alone));
+        File::put($settings, str_replace("auto_https off\n}\n", "auto_https off\n}\nimport {$guests}\nimport {$rules}\n", $alone));
 
         $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
             'JOURNAL_ARTIFACT_VIEWER_PAGE' => base_path('.docker/web'),
@@ -920,14 +1115,25 @@ final class FrontDoorTest extends EngineTestCase
         $destination = $isOpen ? 'empty' : 'iframe';
 
         $client = new Process([
-            'curl', '--silent', '--include', '--max-time', '5',
-            '-H', 'Host: journal.example',
-            '-H', 'Origin: null',
-            '-H', 'Sec-Fetch-Site: same-origin',
-            '-H', "Sec-Fetch-Mode: {$mode}",
-            '-H', "Sec-Fetch-Dest: {$destination}",
-            '-H', 'Journal-View-Open: 1',
-            '--data', 'ticket=fixture',
+            'curl',
+            '--silent',
+            '--include',
+            '--max-time',
+            '5',
+            '-H',
+            'Host: journal.example',
+            '-H',
+            'Origin: null',
+            '-H',
+            'Sec-Fetch-Site: same-origin',
+            '-H',
+            "Sec-Fetch-Mode: {$mode}",
+            '-H',
+            "Sec-Fetch-Dest: {$destination}",
+            '-H',
+            'Journal-View-Open: 1',
+            '--data',
+            'ticket=fixture',
             "http://{$address}/view/{$path}",
         ]);
 
@@ -950,6 +1156,7 @@ final class FrontDoorTest extends EngineTestCase
         $size = strlen($body);
 
         fwrite($viewer, "HTTP/1.1 {$status}\r\nContent-Length: {$size}\r\nConnection: close\r\n\r\n{$body}");
+
         fclose($viewer);
 
         $client->wait();

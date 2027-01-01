@@ -13,7 +13,7 @@ import {
 } from "vue";
 import { coloredLines, languageOfFile, plainLines, type CodePiece } from "@shared/codeColors";
 import { withMarkedTurns } from "@shared/turningSigns";
-import type { ChosenCode, CodePlace } from "./codePlace";
+import type { ChosenCode, CodeLookup, CodePlace } from "./codePlace";
 import type { LineLook } from "./lineLook";
 
 /**
@@ -49,6 +49,7 @@ const emit = defineEmits<{
     change: [text: string];
     place: [place: CodePlace];
     count: [line: number];
+    lookup: [asked: CodeLookup];
 }>();
 
 const WHOLE_FILE = defineAsyncComponent(() => import("./CodeFile.vue"));
@@ -133,6 +134,7 @@ defineExpose({
             @change="(text: string) => emit('change', text)"
             @place="(place: CodePlace) => emit('place', place)"
             @count="(line: number) => emit('count', line)"
+            @lookup="(asked: CodeLookup) => emit('lookup', asked)"
         >
             <template #chosen="chosen"><slot name="chosen" v-bind="chosen" /></template>
         </component>

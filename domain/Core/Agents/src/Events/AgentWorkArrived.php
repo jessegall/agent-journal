@@ -20,6 +20,7 @@ final readonly class AgentWorkArrived implements BusMessage
      * @param  string  $text
      * @param  Option<string>  $inboxId  the inbox of the message the work is; none for other work
      * @param  Option<int>  $version  the version of that message the text holds; none for other work
+     * @param  Option<string>  $writerId  who wrote what the text holds; none for the journal's own words
      */
     public function __construct(
         public string $actorId,
@@ -27,6 +28,7 @@ final readonly class AgentWorkArrived implements BusMessage
         public string $text,
         public Option $inboxId = new None(),
         public Option $version = new None(),
+        public Option $writerId = new None(),
     ) {}
 
     /**
@@ -40,6 +42,7 @@ final readonly class AgentWorkArrived implements BusMessage
             $notice->text(),
             $notice->messageInboxId(),
             $notice->messageVersion(),
+            Option::fromValue(array_first($notice->writerIds())),
         );
     }
 }

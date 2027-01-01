@@ -29,7 +29,12 @@ final class ScreenReader
     private const float SETTLED_SECONDS = 0.4;
 
     /**
-     * How long the user waits for the next screen, or for the script to end, before calling the walk stuck.
+     * What a spinner and a count draw, which change while nothing happens.
+     */
+    private const string TICKING = '/[\d\x{2800}-\x{28FF}]+/u';
+
+    /**
+     * How long the user waits with nothing new happening before calling the walk stuck.
      */
     public const float PATIENCE_SECONDS = 5.0;
 
@@ -42,12 +47,15 @@ final class ScreenReader
     /**
      * @param  TerminalSession  $session
      * @param  Closure(string): (WalkedScreen|null)  $screens  the screen whose texts the terminal shows; none when no screen fits
-     * @param  Closure(): void|null  $meanwhile  what happens on the machine each time the user looks
+     * @param  Closure(): list<string>|null  $meanwhile  what happens on the machine each time the user looks, and what
+     *                                                it did then
+     * @param  float  $patience  how many seconds without anything new make the walk stuck
      */
     public function __construct(
         private readonly TerminalSession $session,
         private readonly Closure $screens,
         private readonly Closure|null $meanwhile = null,
+        private readonly float $patience = self::PATIENCE_SECONDS,
     ) {}
 
     /**
@@ -56,14 +64,14 @@ final class ScreenReader
      */
     public function next(): WalkedScreen|null
     {
-        $deadline = microtime(true) + self::PATIENCE_SECONDS;
+        $patience = new Patience($this->patience);
         $shown = null;
         $changedAt = microtime(true);
         $known = null;
 
-        while (microtime(true) < $deadline) {
+        while (! $patience->isSpent()) {
             if ($this->meanwhile !== null) {
-                ($this->meanwhile)();
+                $patience->notice(($this->meanwhile)());
             }
 
             if ($this->session->hasEnded()) {
@@ -71,6 +79,9 @@ final class ScreenReader
             }
 
             $text = $this->session->screen()->text();
+
+            $patience->notice($this->happeningsOn($text));
+
             $transcript = $this->session->transcript();
             $started = substr_count($transcript, self::SCREEN_START);
             $lastStart = strrpos($transcript, self::SCREEN_START);
@@ -101,6 +112,22 @@ final class ScreenReader
         }
 
         throw new RuntimeException("No known screen showed and the script did not end:\n{$shown}");
+    }
+
+    /**
+     * What the screen shows, without what ticks, and the programs that run behind it.
+     *
+     * @param  string  $text
+     * @return list<string>
+     */
+    private function happeningsOn(string $text): array
+    {
+        $still = (string) preg_replace(self::TICKING, '', $text);
+
+        return [
+            "screen {$still}",
+            ...$this->session->programs(),
+        ];
     }
 
     /**

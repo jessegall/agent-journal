@@ -7,6 +7,7 @@ namespace Tests\Integrations;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Options\Some;
+use App\Engine\States\Contracts\KnownFrameReader;
 use App\Mcp\CommandTool;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
@@ -21,9 +22,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Integrations\Commands\LimitAgent\LimitAgentCommand;
+use Domain\Integrations\States\IntegrationsRootState;
 use Domain\Terminals\Commands\MoveMachineAgent\MoveMachineAgentCommand;
 use ReflectionProperty;
 use Tests\Support\Attributes\WalkerTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -33,6 +36,7 @@ use Tests\Support\EngineTestCase;
 final class StartsOutsideDispatchTest extends EngineTestCase
 {
     use AutomatesChats;
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsInbox;
 
@@ -84,5 +88,19 @@ final class StartsOutsideDispatchTest extends EngineTestCase
             fn () => $this->asActor($agent->actorId, fn () => $this->saying('Look it up.', $chatId)),
             CommandRefusedByState::class,
         );
+    }
+
+    public function test_a_signed_in_user_is_asked_no_state_of_agents(): void
+    {
+        $user = $this->actor();
+        $frames = $this->app->make(KnownFrameReader::class);
+
+        $this->actingAs($user);
+
+        $queries = $this->queriesOn('actor_frames', function () use ($frames, $user): void {
+            $this->assertSame([], $frames->statesLike($user, IntegrationsRootState::class));
+        });
+
+        $this->assertSame([], $queries);
     }
 }

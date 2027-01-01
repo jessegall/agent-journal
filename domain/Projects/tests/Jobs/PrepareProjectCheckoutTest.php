@@ -21,10 +21,11 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\MeasureAgentCopy;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Jobs\WorktreeMeasurement;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
-use Domain\Projects\Support\MeasuredCopies;
 use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\PreparesCheckouts;
@@ -92,7 +93,9 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->runJob($project, $checkout);
 
         // The room it takes is known from its making, so nothing measures it today.
-        $this->assertFalse($this->app->make(MeasuredCopies::class)->isDue($checkout->actor_id));
+        Bus::fake([MeasureAgentCopy::class]);
+        $this->app->call([new WorktreeMeasurement(), 'handle']);
+        Bus::assertNotDispatched(MeasureAgentCopy::class);
 
         [$read, $added] = $docker->startedContainers;
         $folder = WorktreeLayout::folderOf($storage->id);

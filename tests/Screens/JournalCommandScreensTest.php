@@ -150,10 +150,10 @@ final class JournalCommandScreensTest extends EngineTestCase
         try {
             $walk->answer('> ', '99');
             $walk->waitFor(__('core.terminal_texts.menu.choose_number'));
-            $walk->choose('Send files');
+            $walk->choose('Upload files');
             $walk->waitFor('Comparing files');
 
-            $this->assertSame(2, $walk->countOf('1. Send files'));
+            $this->assertSame(2, $walk->countOf('1. Upload files'));
         } finally {
             $walk->close();
         }
@@ -211,10 +211,10 @@ final class JournalCommandScreensTest extends EngineTestCase
         $walk = new PlainWalk($this->machineOf(JournalCommandWorld::UnsentFiles));
 
         try {
-            $walk->choose('Send files');
+            $walk->choose('Upload files');
             $walk->waitFor('[x] README');
             $walk->choose(trans_choice('terminals.menus.transfer.move.send', 1));
-            $walk->choose('Send files');
+            $walk->choose('Upload files');
             $walk->waitFor(__('terminals.menus.transfer.completed.title'));
         } finally {
             $walk->close();

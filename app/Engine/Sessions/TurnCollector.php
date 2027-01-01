@@ -81,6 +81,8 @@ final class TurnCollector implements DriverListener
 
     private bool $isCompleted = false;
 
+    private bool $isSignInRefused = false;
+
     /**
      * Whether the driver took the prompt.
      */
@@ -140,6 +142,7 @@ final class TurnCollector implements DriverListener
         $this->hasEnded = true;
         $this->finalText = $output->text;
         $this->isCompleted = $output->type->is(DriverOutputType::TurnCompleted);
+        $this->isSignInRefused = $output->type->is(DriverOutputType::SignInRefused);
     }
 
     /**
@@ -164,6 +167,14 @@ final class TurnCollector implements DriverListener
     public function hasFailed(): bool
     {
         return $this->hasPrompt && $this->hasEnded && ! $this->isCompleted;
+    }
+
+    /**
+     * Whether the turn failed because the provider refused the sign-in.
+     */
+    public function isSignInRefused(): bool
+    {
+        return $this->isSignInRefused;
     }
 
     /**

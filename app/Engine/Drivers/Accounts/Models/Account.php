@@ -21,6 +21,7 @@ use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Events\AccountProviderBusyChanged;
 use App\Engine\Drivers\Accounts\Events\AccountRenewed;
+use App\Engine\Drivers\Accounts\Events\AccountSignInRefused;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\Accounts\Events\AccountUsageLimitsRecorded;
 use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
@@ -63,6 +64,7 @@ use Override;
  * @property bool $is_for_everyone
  * @property list<string> $user_ids
  * @property ClearableOption<string> $provider_busy_at
+ * @property ClearableOption<string> $sign_in_refused_at
  * @property-read Models\Actor $ownerActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> allowedFor(string ...$actorIds)
@@ -99,6 +101,7 @@ final class Account extends RootModel implements ApiRecordProvider
         'subscription' => Option::NONE,
         'usage_limits' => '[]',
         'provider_busy_at' => Option::NONE,
+        'sign_in_refused_at' => Option::NONE,
     ];
 
     /**
@@ -126,6 +129,7 @@ final class Account extends RootModel implements ApiRecordProvider
             'subscription' => ClearableOption::class,
             'usage_limits' => DataCollection::asCast(UsageLimitData::class),
             'provider_busy_at' => ClearableOption::class,
+            'sign_in_refused_at' => ClearableOption::class,
         ];
     }
 
@@ -273,6 +277,23 @@ final class Account extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Keeps since when the provider refuses the sign-in; nothing for a local account, whose login the journal does not
+     * hold, or one marked already.
+     */
+    public function refuseSignIn(): void
+    {
+        if ($this->isLocal() || $this->sign_in_refused_at->isDefined()) {
+            return;
+        }
+
+        $this->sign_in_refused_at = now();
+
+        $this->save();
+
+        $this->raise(new AccountSignInRefused($this->id, $this->provider));
+    }
+
+    /**
      * Removes the account; the agents that run on it are moved by the Agents domain.
      */
     #[Override]
@@ -290,6 +311,8 @@ final class Account extends RootModel implements ApiRecordProvider
      */
     public function renewLogin(): void
     {
+        $this->sign_in_refused_at->clear();
+
         $this->touch();
 
         $this->raise(new AccountRenewed($this->id, $this->provider));

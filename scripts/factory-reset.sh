@@ -31,6 +31,8 @@ load_libraries() {
     # shellcheck disable=SC1091
     . scripts/lib/artifact-viewer.sh
     # shellcheck disable=SC1091
+    . scripts/lib/demos.sh
+    # shellcheck disable=SC1091
     . scripts/lib/installation.sh
     # shellcheck disable=SC1091
     . scripts/lib/lock.sh
@@ -60,6 +62,7 @@ forget_unfinished_update() {
 
 start_services() {
     docker compose up -d --wait postgres
+    prepare_demo_sockets docker compose
     docker compose up -d --no-build
 }
 

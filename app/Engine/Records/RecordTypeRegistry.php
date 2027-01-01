@@ -14,12 +14,14 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\HangingRecord;
 use App\Engine\Records\Contracts\NumberedReference;
+use App\Engine\Records\Contracts\Shareable;
 use App\Engine\Records\Contracts\ViewerOnlyRecord;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Search\Contracts\PrivateRecord;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
@@ -37,7 +39,20 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
      */
     private const int VIEWERS_IN_ONE_QUESTION = 100;
 
-    public function __construct(private CurrentActor $current, private UserPermissions $permissions) {}
+    public function __construct(
+        private CurrentActor $current,
+        private UserPermissions $permissions,
+        private Gate $gate,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shareableTypes(): array
+    {
+        return array_keys(array_filter(Relation::morphMap(), $this->isShareable(...)));
+    }
 
     /**
      * The type name that stands for the record's class.
@@ -465,6 +480,14 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     private static function isOfTypes(RecordReference $reference, array $types): bool
     {
         return in_array($reference->type, $types, true);
+    }
+
+    /**
+     * Whether the records of the class can be shared, and a policy says who may.
+     */
+    private function isShareable(string $class): bool
+    {
+        return Reflector::isStrictSubtype($class, Shareable::class) && is_object($this->gate->getPolicyFor($class));
     }
 
     /**

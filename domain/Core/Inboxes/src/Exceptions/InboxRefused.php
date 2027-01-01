@@ -29,6 +29,14 @@ final class InboxRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for opening words from outside in a chat the agent is no member of.
+     */
+    public static function closedOutsideWords(): self
+    {
+        return new self('inbox.closed_outside_words', __('core.mcp.closed_words'));
+    }
+
+    /**
      * The refusal of a guard of another domain, in its own words.
      */
     public static function heldBack(string $reason): self
@@ -72,6 +80,14 @@ final class InboxRefused extends DomainRefusal
     public static function uploadShared(string $uploadId): self
     {
         return new self('inbox.upload_shared', __('inboxes.inbox_refused.upload_shared', ['upload_id' => $uploadId]));
+    }
+
+    /**
+     * The refusal of a file whose name is that of a folder.
+     */
+    public static function folderName(string $name): self
+    {
+        return new self('inbox.upload_folder_name', __('inboxes.inbox_refused.upload_folder_name', ['name' => $name]));
     }
 
     /**

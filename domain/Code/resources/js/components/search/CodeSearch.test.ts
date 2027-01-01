@@ -64,7 +64,12 @@ async function answer(path: string, names: Partial<ProjectNamesData> | null, ref
         isRestarted: false,
         ...names,
     };
-    const sent = { type: "names", path, filesKey: "p1", answer: { type: "names", path, names: whole, text: null, refusal } };
+    const sent = {
+        type: "names",
+        path,
+        filesKey: "p1",
+        answer: { type: "names", path, names: whole, text: null, refusal },
+    };
 
     listeners.get(".CodeAnswerShown")!(sent);
     await nextTick();
@@ -178,5 +183,19 @@ describe("CodeSearch", () => {
         await nextTick();
 
         expect(RUN).toHaveBeenCalledTimes(1);
+    });
+
+    it("offers to find the typed words in files, and reads only the files of the chosen type", async () => {
+        open("all");
+        await type("money");
+
+        document.body
+            .querySelectorAll<HTMLElement>('[role="option"]')
+            .item(rows().length - 1)
+            .click();
+        await view.setProps({ tab: view.emitted("update:tab")!.at(-1)![0] } as never);
+        await vi.advanceTimersByTimeAsync(200);
+
+        expect(asked()).toMatchObject({ query: "money", text: true, ending: "" });
     });
 });

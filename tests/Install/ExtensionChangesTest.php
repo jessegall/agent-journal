@@ -64,6 +64,75 @@ final class ExtensionChangesTest extends EngineTestCase
         }
     }
 
+    public function test_a_type_that_only_takes_more_is_no_change_and_a_result_that_gives_more_is_one(): void
+    {
+        $before = $this->versionOfTypes([
+            'widened' => 'public function widened(int $amount): void;',
+            'emptied' => 'public function emptied(string $title): void;',
+            'byInterface' => 'public function byInterface(ShelfData $data): void;',
+            'optional' => 'public function optional(string $title): void;',
+            'listed' => "/** @param list<int> \$amounts */\n    public function listed(array \$amounts): void;",
+            'givesLess' => 'public function givesLess(): int|string;',
+            'another' => 'public function another(int $amount): void;',
+            'narrowed' => 'public function narrowed(int|string $amount): void;',
+            'givesMore' => 'public function givesMore(): int;',
+            'grown' => 'public function grown(int $amount): void;',
+            'otherDefault' => "public function otherDefault(string \$title = 'a'): void;",
+        ], [
+            'implemented' => 'public function implemented(int $amount): void;',
+        ], 'public int $size', 'public readonly int|string $count', 'public readonly int $total', [
+            'width?: number;',
+            'name: string;',
+            'size: number;',
+            "mode: 'open' | 'shut';",
+            'label?: string;',
+            'flag: number;',
+            "tone: 'open' | 'shut';",
+        ]);
+        $after = $this->versionOfTypes([
+            'widened' => 'public function widened(int|string $amount): void;',
+            'emptied' => 'public function emptied(?string $title): void;',
+            'byInterface' => 'public function byInterface(ShelfNamed $data): void;',
+            'optional' => "public function optional(string \$title = ''): void;",
+            'listed' => "/** @param list<int|string> \$amounts */\n    public function listed(array \$amounts): void;",
+            'givesLess' => 'public function givesLess(): int;',
+            'another' => 'public function another(string $amount): void;',
+            'narrowed' => 'public function narrowed(int $amount): void;',
+            'givesMore' => 'public function givesMore(): ?int;',
+            'grown' => 'public function grown(int|string $amount, bool $isFirst = false): void;',
+            'otherDefault' => "public function otherDefault(string \$title = 'b'): void;",
+        ], [
+            'implemented' => 'public function implemented(int|string $amount): void;',
+        ], 'public int|string $size', 'public readonly int $count', 'public readonly ?int $total', [
+            'width?: number | `${number}%`;',
+            'name: string | null;',
+            'size?: number;',
+            'mode: string;',
+            'label: string;',
+            'flag: number | boolean;',
+            "tone: 'open';",
+        ]);
+
+        $list = $this->listBetween($before, $after);
+        [, $options] = explode("\n## New options\n", $list);
+
+        $this->assertEqualsCanonicalizing([
+            self::API.'::another',
+            self::API.'::narrowed',
+            self::API.'::givesMore',
+            'Domain\\Shelves\\Contracts\\Shelving::implemented',
+            'Domain\\Shelves\\Data\\ShelfData::$size',
+            'Domain\\Shelves\\Data\\ShelfCount::__construct',
+            'Domain\\Shelves\\Data\\ShelfTotal::$total',
+            self::CARD.'::prop label',
+            self::CARD.'::prop flag',
+            self::CARD.'::prop tone',
+        ], array_keys(ChangeList::changedDoors($list)), $list);
+
+        $this->assertStringContainsString('::grown`', $options);
+        $this->assertStringContainsString('::otherDefault`', $options);
+    }
+
     public function test_a_version_is_read_from_a_commit(): void
     {
         $folder = $this->temporaryFolder();
@@ -101,6 +170,64 @@ final class ExtensionChangesTest extends EngineTestCase
             [self::API.'::write changed, see '.ChangeList::FOLDER."/10.md:{$line} (used in {$folder}/Writer.php)"],
             ChangedDoorNotes::of($folder, ["{$folder}/Writer.php"]),
         );
+    }
+
+    /**
+     * A version with a contract of methods, a contract another domain implements, data classes and a card.
+     *
+     * @param  array<string, string>  $methods
+     * @param  array<string, string>  $implemented
+     * @param  string  $size
+     * @param  string  $count
+     * @param  string  $total
+     * @param  list<string>  $props
+     * @return VersionFiles
+     */
+    private function versionOfTypes(
+        array $methods,
+        array $implemented,
+        string $size,
+        string $count,
+        string $total,
+        array $props,
+    ): VersionFiles {
+        $folder = $this->temporaryFolder();
+        $header = "<?php\n\nnamespace Domain\\Shelves\\%s;\n\n%s\n";
+        $files = [
+            'Contracts/ShelvesApi.php' => [
+                'Contracts',
+                "use Domain\\Shelves\\Data\\ShelfData;\n\ninterface ShelvesApi\n{\n    ".implode("\n    ", $methods)."\n}",
+            ],
+            'Contracts/Shelving.php' => ['Contracts', "interface Shelving\n{\n    ".implode("\n    ", $implemented)."\n}"],
+            'Contracts/ShelfNamed.php' => ['Contracts', 'interface ShelfNamed {}'],
+            'Data/ShelfData.php' => [
+                'Data',
+                "use Domain\\Shelves\\Contracts\\ShelfNamed;\n\nfinal class ShelfData implements ShelfNamed\n{\n"
+                    ."    public function __construct({$size}) {}\n}",
+            ],
+            'Data/ShelfCount.php' => ['Data', "final class ShelfCount\n{\n    public function __construct({$count}) {}\n}"],
+            'Data/ShelfTotal.php' => ['Data', "final class ShelfTotal\n{\n    {$total};\n}"],
+        ];
+
+        foreach ($files as $path => [$namespace, $code]) {
+            $file = "{$folder}/domain/Shelves/src/{$path}";
+
+            File::ensureDirectoryExists(dirname($file));
+            File::put($file, sprintf($header, $namespace, $code));
+        }
+
+        File::ensureDirectoryExists("{$folder}/domain/Loans/src");
+        File::put(
+            "{$folder}/domain/Loans/src/LoanShelving.php",
+            "<?php\n\nnamespace Domain\\Loans;\n\nabstract class LoanShelving implements \\Domain\\Shelves\\Contracts\\Shelving {}\n",
+        );
+
+        $card = "{$folder}/domain/Shelves/resources/js/exports/ShelfCard.vue";
+
+        File::ensureDirectoryExists(dirname($card));
+        File::put($card, "<script setup lang=\"ts\">\ndefineProps<{\n    ".implode("\n    ", $props)."\n}>();\n</script>\n");
+
+        return VersionFiles::fromFolder($folder);
     }
 
     private function listBetween(VersionFiles $before, VersionFiles $after): string

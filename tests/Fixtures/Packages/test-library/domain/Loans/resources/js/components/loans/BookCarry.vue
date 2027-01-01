@@ -15,6 +15,8 @@ defineOptions({
     inheritAttrs: false,
 });
 
+// ----------[ State ]----------
+
 const book = useTemplateRef<HTMLElement>("book");
 
 // ----------[ Watchers ]----------
@@ -23,7 +25,6 @@ watch(() => [props.bookCarry, book.value], walk, { immediate: true });
 
 // ----------[ Methods ]----------
 
-/** Starts the walk where it stands by now: a negative delay skips what has passed. */
 function walk(): void {
     const carry = props.bookCarry;
 
@@ -31,7 +32,6 @@ function walk(): void {
 
     const startsAt = Date.parse(carry.startsAt);
     const duration = Date.parse(carry.endsAt) - startsAt;
-    // Who asked for less motion sees the end at once.
     const delay = prefersReducedMotion() ? -duration : startsAt - Date.now();
 
     book.value.getAnimations().forEach((animation) => animation.cancel());

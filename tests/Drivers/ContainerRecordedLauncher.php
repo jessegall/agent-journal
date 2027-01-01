@@ -51,6 +51,12 @@ final readonly class ContainerRecordedLauncher implements DriverLauncher
     }
 
     #[Override]
+    public function endOpenDrivers(string $actorId): void
+    {
+        $this->containers->endOpenDrivers($actorId);
+    }
+
+    #[Override]
     public function isAgentContainerAtWork(string $actorId): bool
     {
         return $this->containers->isAgentContainerAtWork($actorId);

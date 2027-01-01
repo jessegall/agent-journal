@@ -126,6 +126,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         private ScratchVolumeResolver $scratchVolumeResolver,
         private ProcessReader $processes,
         private DriverCommandWriter $writer,
+        private SignInLender $signIns,
         private KeptDriverLauncher $keptDrivers,
         private AgentFolderCleaner $folders,
         private MachineShares $shares,
@@ -154,6 +155,19 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $socket = $this->startTurn($containerId, $start);
 
         return new SocketConnection($socket);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function endOpenDrivers(string $actorId): void
+    {
+        $container = $this->docker->inspectNamed(new AgentContainer($actorId)->name());
+
+        foreach ($container->filter(static fn (ContainerInspection $found): bool => $found->isRunning()) as $found) {
+            $this->keptDrivers->endOpenDrivers($found->id);
+        }
     }
 
     /**
@@ -280,8 +294,6 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $startId = strtolower((string) Str::ulid());
         $source = "{$this->stdioRoot}/{$startId}";
 
-        $this->writer->write($source, $start);
-
         $mounts = [
             Mount::writable($source, Mount::DRIVER_STDIO_FOLDER),
             ...$this->loginMountsOf($start),
@@ -293,15 +305,34 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $containerStart = $this->journalContainerOf($image, $name, self::TERMINAL_COMMAND, $mounts, $start)
             ->withPurpose(ContainerPurpose::Driver);
 
-        $containerStart = $containerStart->withEnvironment($start->environment);
+        $containerStart = $this->withSignInRoom($containerStart, $start)->withEnvironment($start->environment);
+        $isStarted = false;
 
-        $container = $this->docker->startContainer($this->extended($containerStart, $start));
+        // The copy of the sign-in comes last, and goes with the folder when the terminal did not start.
+        try {
+            $this->writer->write($source, Mount::DRIVER_STDIO_FOLDER, $start);
 
-        $this->prepareTurn($start, $container->id);
+            $container = $this->docker->startContainer($this->extended($containerStart, $start));
+
+            $this->prepareTurn($start, $container->id);
+
+            $isStarted = true;
+        } finally {
+            if (! $isStarted) {
+                $this->files->deleteDirectory($source);
+            }
+        }
 
         $socket = new UnixSocket("{$source}/stdio.sock");
 
-        return new ContainerSocket($socket, $this->docker, $container->id, $this->extensions());
+        return new ContainerSocket(
+            $socket,
+            $this->docker,
+            $container->id,
+            $this->files,
+            $source,
+            $this->extensions(),
+        );
     }
 
     /**
@@ -469,6 +500,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             ->withPurpose(ContainerPurpose::Agent)
             ->limitedTo($this->shares->limitPerContainer());
 
+        $container = $this->withSignInRoom($container, $start);
+
         return $this->extended($container, $start)->withLabels($labels)->withDigestLabel();
     }
 
@@ -560,7 +593,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $source = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot)."/{$turnId}";
         $inside = Mount::DRIVER_STDIO_FOLDER."/{$turnId}";
 
-        $this->writer->write($source, $start);
+        $this->writer->write($source, $inside, $start);
 
         $command = [
             ...self::SOCAT,
@@ -595,8 +628,20 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     }
 
     /**
-     * The account's login, mounted read-only where the driver reads it, and its sessions' transcripts beside it; none
-     * when the start names no account.
+     * The container with the memory a lent sign-in of the start's account is held in.
+     */
+    private function withSignInRoom(ContainerStart $container, DriverProcessOptions $start): ContainerStart
+    {
+        if ($start->accountId->isEmpty()) {
+            return $container;
+        }
+
+        return $this->signIns->roomIn($container, $this->providers->of($start->driver));
+    }
+
+    /**
+     * The account's sessions' transcripts, and its login mounted read-only where the driver reads it unless the driver
+     * is lent a copy; none when the start names no account.
      *
      * @param  DriverProcessOptions  $start
      * @return list<Mount>
@@ -614,12 +659,22 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
         $account->assertProvider($provider);
 
-        $loginSource = $this->logins->loginPathOf($account->id, $provider);
+        if ($account->sign_in_refused_at->isDefined()) {
+            throw AccountRefused::signInRefused($provider->label(), $account->label);
+        }
+
         $sessionsSource = $this->logins->sessionsPathOf($account->id);
+        $sessions = Mount::writable($sessionsSource, $provider->files()->sessionsPathInContainer());
+
+        if ($provider->signIn()->lendsCopy()) {
+            return [$sessions];
+        }
+
+        $loginSource = $this->logins->loginPathOf($account->id, $provider);
 
         return [
             Mount::readOnly($loginSource, $provider->signIn()->loginFilePathInContainer()),
-            Mount::writable($sessionsSource, $provider->files()->sessionsPathInContainer()),
+            $sessions,
         ];
     }
 

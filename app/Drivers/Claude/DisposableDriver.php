@@ -86,6 +86,10 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
             return PromptAnswer::failed(PromptFailure::CutOff, $usedTokens);
         }
 
+        if ($event->filter(static fn (StreamJsonEvent $found): bool => $found->isSignInRefused())->isDefined()) {
+            return PromptAnswer::failed(PromptFailure::SignInRefused, $usedTokens);
+        }
+
         if ($event->filter(static fn (StreamJsonEvent $found): bool => $found->isSuccess())->isEmpty()) {
             return PromptAnswer::failed(PromptFailure::Failed, $usedTokens);
         }

@@ -77,7 +77,7 @@ return [
     // ----------[ Settings ]----------
 
     'settings.automatic_points_kept.description' => 'Older ones are deleted, except values entered by a user or an agent.',
-    'settings.automatic_points_kept.label' => 'Automatic values kept',
+    'settings.automatic_points_kept.label' => 'Metric retention',
     'settings.automatic_points_kept.unit' => 'values',
 
     // ----------[ Mcp ]----------

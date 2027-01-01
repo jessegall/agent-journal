@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Search\Attributes\WrittenBy;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Events\TaskLogCreated;
@@ -48,6 +49,7 @@ use Override;
  */
 #[Table('task_logs')]
 #[SequenceNumber('number')]
+#[WrittenBy]
 final class TaskLog extends ChildModel
 {
     use BelongsToOneActor;

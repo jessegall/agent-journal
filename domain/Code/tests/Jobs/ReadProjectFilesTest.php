@@ -14,11 +14,14 @@ use Domain\Projects\Dto\FilesPlace;
 use Domain\Projects\Dto\ProjectAnswer;
 use Domain\Projects\Dto\ProjectQuestion;
 use Domain\Projects\Enums\ProjectReadRefusal;
+use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use RuntimeException;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -27,6 +30,9 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReadProjectFiles::class)]
 final class ReadProjectFilesTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+    use SeedsStorage;
+
     private const string PROJECT = 'project-1';
 
     private const string VIEWER = 'viewer-1';
@@ -64,6 +70,22 @@ final class ReadProjectFilesTest extends EngineTestCase
         $this->assertSame([self::VIEWER], $sent[0]->viewerIds);
         $this->assertSame('a.ts', $sent[0]->broadcastWith()['answer']['folder']['entries'][0]['name']);
         $this->assertSame('const a = 1;', $sent[1]->broadcastWith()['answer']['file']['text']);
+    }
+
+    public function test_forty_one_paths_look_the_project_and_its_files_up_as_often_as_one(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+
+        Http::fake(['http://files/*' => Http::response('{"refused":"private"}')]);
+        $this->freezeTime();
+
+        $ofOne = $this->lookupsFor($project->id, 1);
+
+        $this->assertNotSame(0, $ofOne['projects']);
+        $this->assertSame($ofOne, $this->lookupsFor($project->id, 41));
+        Http::assertSentCount(42);
     }
 
     public function test_a_file_too_big_for_a_broadcast_is_kept_for_the_page_and_a_small_one_is_not(): void
@@ -179,6 +201,31 @@ final class ReadProjectFilesTest extends EngineTestCase
     }
 
     private int $fetchedAgain = 0;
+
+    /**
+     * How often each table of the project is asked while one job reads so many files.
+     *
+     * @return array<string, int>
+     */
+    private function lookupsFor(string $projectId, int $count): array
+    {
+        $questions = array_map(
+            static fn (int $number): ProjectQuestion => ProjectQuestion::file("{$number}.ts"),
+            range(1, $count),
+        );
+        $job = new ReadProjectFiles(FilesPlace::ofProject($projectId), self::VIEWER, $questions);
+        $asked = $this->questionsOf(static fn () => Queue::connection('sync')->push($job));
+        $lookups = [];
+
+        foreach (['projects', 'project_links', 'project_storages'] as $table) {
+            $lookups[$table] = count(array_filter($asked, static fn (string $sql): bool => str_contains(
+                $sql,
+                "from \"{$table}\"",
+            )));
+        }
+
+        return $lookups;
+    }
 
     private function read(ProjectQuestion ...$questions): void
     {

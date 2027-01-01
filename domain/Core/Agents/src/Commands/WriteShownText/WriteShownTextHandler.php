@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Support\HeldBackMessages;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
+use Domain\Core\Inboxes\Contracts\TurnMessagesReader;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 
 #[Handles(WriteShownTextCommand::class)]
@@ -20,6 +21,7 @@ final readonly class WriteShownTextHandler extends CommandHandler
         private CurrentActor $current,
         private InboxesApi $inboxes,
         private TaggedReply $replies,
+        private TurnMessagesReader $turnMessages,
     ) {}
 
     /**
@@ -40,6 +42,7 @@ final readonly class WriteShownTextHandler extends CommandHandler
                 $command->inboxId,
                 $command->text,
                 $command->runId,
+                $this->turnMessages->takenBy($command->inboxId, $command->actorId)->getOrElse([]),
                 $command->writtenAt,
                 $command->key,
                 $command->writtenForActorId,

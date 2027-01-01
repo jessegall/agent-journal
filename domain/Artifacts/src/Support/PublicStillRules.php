@@ -13,6 +13,8 @@ final readonly class PublicStillRules
 {
     private const string FOLDER = 'src/Release';
 
+    private const string PROGRAM = 'resources/still/release.php';
+
     public function __construct(private Filesystem $files, private string $root = __DIR__.'/../..') {}
 
     public function number(): string
@@ -21,6 +23,8 @@ final readonly class PublicStillRules
             static fn ($file): string => $file->getPathname(),
             $this->files->allFiles($this->root.'/'.self::FOLDER),
         );
+
+        $paths[] = $this->root.'/'.self::PROGRAM;
 
         sort($paths);
 

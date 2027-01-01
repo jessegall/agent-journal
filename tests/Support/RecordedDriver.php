@@ -38,6 +38,13 @@ final class RecordedDriver implements DriverLauncher
     public array $terminals = [];
 
     /**
+     * How many drivers had been started each time the open ones were ended.
+     *
+     * @var list<int>
+     */
+    public array $startsBeforeEnding = [];
+
+    /**
      * The ids of the actors whose container was stopped.
      *
      * @var list<string>
@@ -88,6 +95,15 @@ final class RecordedDriver implements DriverLauncher
         $entries = $this->nextStartOf($start);
 
         return new RecordedConnection($entries);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function endOpenDrivers(string $actorId): void
+    {
+        $this->startsBeforeEnding[] = count($this->starts);
     }
 
     /**

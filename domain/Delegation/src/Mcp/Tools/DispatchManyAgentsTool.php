@@ -36,7 +36,7 @@ use Override;
 #[Name(self::NAME)]
 #[UseWords('delegation.mcp.tools.dispatch_many.done')]
 #[Description('delegation.mcp.tools.dispatch_many.description')]
-#[MostQueries(146, 'it starts several agents, each with an inbox, a run and a wait, and says who waits for a place', alike: 8)]
+#[MostQueries(151, 'it starts several agents, each with an inbox, a run, a wait and what comes first', alike: 10)]
 final class DispatchManyAgentsTool extends JournalTool implements AddsRemark, KeepsAnswer
 {
     public const string NAME = 'agents_dispatch_many';

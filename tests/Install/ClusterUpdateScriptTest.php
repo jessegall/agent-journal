@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
@@ -14,6 +15,8 @@ use Tests\Support\RecordedDocker;
 #[TestSubject('scripts/lib/cluster-update.sh')]
 final class ClusterUpdateScriptTest extends EngineTestCase
 {
+    use PublishesPrograms;
+
     private const string INSTALLED = '1111111111111111111111111111111111111111';
 
     /**
@@ -534,6 +537,37 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertSame('Unconfined', $pod['spec']['securityContext']['appArmorProfile']['type']);
     }
 
+    #[TestWith(['print_migrator_pod journal-migration-check app', ' "php artisan ask"'], 'asks about the tables')]
+    #[TestWith(['print_images_pod journal-agent-images app', ''], 'makes the agent images')]
+    public function test_a_pod_of_the_update_asks_nothing_before_the_cluster_opened_its_network(
+        string $printer,
+        string $code,
+    ): void {
+        $place = $this->docker->home;
+
+        File::ensureDirectoryExists("{$place}/pod");
+        File::put("{$place}/values.json", '{}');
+        File::put("{$place}/pod/sleep", "#!/bin/sh\n");
+        File::put("{$place}/pod/php", <<<'SH'
+            #!/bin/sh
+            printf '%s\n' "$1" >> "$ASKED"
+            [ "$1" != -r ] || [ "$(grep -c -e -r "$ASKED")" -gt 2 ]
+            SH);
+        File::chmod("{$place}/pod/sleep", 0o755);
+        File::chmod("{$place}/pod/php", 0o755);
+
+        $library = base_path('scripts/lib/cluster-update.sh');
+        $printed = Process::run(['sh', '-c', ". {$library}; {$printer} {$place}/values.json{$code}"])->throw()->output();
+        $shown = json_decode($printed, true, flags: JSON_THROW_ON_ERROR);
+        $pod = collect($shown['items'] ?? [$shown])->firstWhere('kind', 'Pod');
+
+        Process::env(['PATH' => "{$place}/pod:".getenv('PATH'), 'ASKED' => "{$place}/asked"])
+            ->run($pod['spec']['containers'][0]['command'])
+            ->throw();
+
+        $this->assertSame(['-r', '-r', '-r', 'artisan'], File::lines("{$place}/asked")->filter()->values()->all());
+    }
+
     public function test_a_release_that_changed_tables_beside_and_does_not_start_never_puts_the_backup_back(): void
     {
         $this->publishMigration();
@@ -651,6 +685,28 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $this->assertSame(['app', 'credentials', 'web'], $removed[1]);
         $this->assertNotContains(self::INSTALLED, $removed[2]);
+    }
+
+    #[TestWith([true], 'built from the release')]
+    #[TestWith([false], 'built from other files')]
+    public function test_the_cluster_takes_only_programs_that_were_built_from_the_release(bool $isTheRelease): void
+    {
+        $digest = $this->publishPrograms($this->repository, $this->docker->home);
+        $commit = $this->repository->publish();
+        $image = "docker.io/journal/hooks:{$commit}";
+        $says = $isTheRelease ? $digest : str_repeat('0', 64);
+
+        $this->docker->respond($this->questionToHooksImage($image), "hooks {$says}\n");
+        $this->docker->respond(
+            $this->questionToImage("docker.io/journal/artifact-viewer:{$commit}", 'artifact-viewer'),
+        );
+
+        $run = $this->docker->run("{$this->folder}/update.sh");
+
+        $this->assertSame($isTheRelease, $run->hasSucceeded(), $run->output.$run->errorOutput);
+        $this->assertSame($isTheRelease ? $commit : self::INSTALLED, trim(File::get("{$this->folder}/.installed-commit")));
+        $this->assertSame($isTheRelease, str_contains($this->calls(), 'stage=beside'));
+        $this->assertSame(! $isTheRelease, in_array("image rm {$image}", $this->docker->calls(), true));
     }
 
     public function test_a_journal_that_cannot_say_what_runs_stops_the_update_before_anything_is_built(): void

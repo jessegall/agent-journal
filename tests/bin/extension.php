@@ -14,7 +14,7 @@ ini_set('memory_limit', '2G');
 
 $root = dirname(__DIR__, 2);
 $shellEnvironment = $_ENV + getenv();
-$loader = require $root.'/vendor/autoload.php';
+require $root.'/vendor/autoload.php';
 $operation = $argv[1] ?? '';
 $name = $argv[2] ?? '';
 $source = '';
@@ -46,7 +46,7 @@ try {
         ? ExtensionPackage::at($root, $folder)
         : ExtensionPackage::named($root, $name, $source);
 
-    $package->registerAutoload($loader);
+    $package->registerAutoload();
 
     if ($isAcceptance) {
         putenv(WalkedExtension::PATH."={$package->path}");

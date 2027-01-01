@@ -8,7 +8,10 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\ModelQuery;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
+use Domain\Questions\Contracts\QuestionContract;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Models\Question;
@@ -28,6 +31,28 @@ final readonly class QuestionsApi implements Contracts\QuestionsApi
     use AccessesResources;
 
     public function __construct(private CommandBus $commands, private CurrentActor $current) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function askAbout(string $title, string $context, array $shows): QuestionContract
+    {
+        $data = CreateQuestionData::new(title: $title, context: $context, shows: $shows);
+
+        return $this->commands->dispatch(new CreateQuestionCommand($data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function showAgain(string $questionId, array $shows): void
+    {
+        $data = UpdateQuestionData::new(shows: $shows);
+
+        $this->commands->dispatch(new UpdateQuestionCommand($questionId, $data));
+    }
 
     /**
      * {@inheritDoc}

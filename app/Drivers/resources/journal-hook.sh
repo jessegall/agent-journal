@@ -97,7 +97,7 @@ main() {
     local protocol hook_type failure=1 blocking limit=$HOOK_SECONDS
     HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_CALL=''
     HOOK_READ='' HOOK_UNLINED='' HOOK_PANIC='' HOOK_OPENS_SETTINGS=false HOOK_KEY='' PAYLOAD='' BRANCH=''
-    REPLY='' REPLY_CODE='' REPLY_FOLLOWS='' REPLY_PRINTS='' REPLY_WARNS=''
+    REPLY='' REPLY_CODE='' REPLY_FOLLOWS='' REPLY_PRINTS='' REPLY_WARNS='' REPLY_HELD=''
     protocol=$1
     hook_type=$2
     # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1. A tool waits
@@ -206,6 +206,7 @@ answer_hook() {
     verify_status "$STATUS" "$failure"
     settle_facts || :
     read_reply || fail "the journal's reply was unreadable" "$failure"
+    keep_held_mark "$hook_type"
     [ "$REPLY_CODE" != 0 ] || follow_files "$hook_type" "$protocol"
     play_reply
 }
@@ -289,7 +290,8 @@ follow_panic() {
     is_journal_checkout && [ -z "$HOOK_AGENT" ] || return 1
     case "$HOOK_SESSION" in '' | *[!A-Za-z0-9_-]*) return 1 ;; esac
     panic="${JOURNAL_ORIGIN_FILE%/*}/panics/$HOOK_SESSION"
-    if [ "$1" = PreToolUse ] && [ -n "$HOOK_PANIC" ]; then
+    # An agent last refused as held starts none, so a slow journal opens nothing.
+    if [ "$1" = PreToolUse ] && [ -n "$HOOK_PANIC" ] && [ ! -s "${JOURNAL_ORIGIN_FILE%/*}/held-$HOOK_SESSION" ]; then
         mkdir -p "${panic%/*}" && : > "$panic" || return 1
         add_fact '{journal_panic: $reason}' --arg reason "$HOOK_PANIC" || :
         return 0
@@ -299,6 +301,24 @@ follow_panic() {
     [ "$(wc -l < "$panic")" -gt "$PANIC_TOOL_USES" ] || return 0
     rm -f -- "$panic"
     return 1
+}
+
+# Marks the session while the last answer before a tool refused the agent as held: keep_held_mark <type>
+keep_held_mark() {
+    local mark
+    [ "$1" = PreToolUse ] && is_journal_checkout && [ -z "$HOOK_AGENT" ] || return 0
+    case "$HOOK_SESSION" in '' | *[!A-Za-z0-9_-]*) return 0 ;; esac
+    mark="${JOURNAL_ORIGIN_FILE%/*}/held-$HOOK_SESSION"
+    if [ "$REPLY_HELD" = true ]; then
+        printf 'held\n' > "$mark" || :
+    elif [ -s "$mark" ]; then
+        printf '' > "$mark" || :
+    fi
+}
+
+# Ends the panic that runs.
+end_panic() {
+    rm -f -- "${JOURNAL_ORIGIN_FILE%/*}/panics/$HOOK_SESSION"
 }
 
 # Whether the agent works on the journal itself, the only place a panic exists.

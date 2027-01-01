@@ -19,4 +19,5 @@ enum PromptFailure: string
     case InvalidAnswer = 'invalid_answer';
     case TimedOut = 'timed_out';
     case ContainerFailed = 'container_failed';
+    case SignInRefused = 'sign_in_refused';
 }

@@ -51,6 +51,17 @@ final class AppServerMessageTest extends EngineTestCase
         $this->assertSame($trouble, $refused->refusal()->get());
     }
 
+    public function test_a_turn_codex_calls_unauthorized_is_a_refused_sign_in(): void
+    {
+        $ended = static fn (string $status, string $info): AppServerMessage => AppServerMessage::of(JsonLine::fromArray([
+            'method' => 'turn/completed',
+            'params' => ['turn' => ['status' => $status, 'error' => ['message' => 'No.', 'codexErrorInfo' => $info]]],
+        ]));
+
+        $this->assertTrue($ended('failed', 'unauthorized')->isSignInRefused());
+        $this->assertFalse($ended('failed', 'usageLimitExceeded')->isSignInRefused());
+    }
+
     public function test_a_turn_that_failed_on_something_else_than_the_provider_is_no_trouble_of_it(): void
     {
         $failedOn = static fn (string $info): AppServerMessage => AppServerMessage::of(JsonLine::fromArray([

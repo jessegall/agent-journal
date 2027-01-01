@@ -13,7 +13,9 @@ use App\Models\User;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Str;
 use Override;
+use Tests\Support\SeedsSharedLinks;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -21,6 +23,7 @@ use Tests\Support\EngineTestCase;
 final class DeleteUserTest extends EngineTestCase
 {
     use SeedsInbox;
+    use SeedsSharedLinks;
 
     private User $owner;
 
@@ -55,6 +58,21 @@ final class DeleteUserTest extends EngineTestCase
         $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($inboxId))[$inboxId];
 
         $this->assertContains($this->owner->id, $inbox->memberActorIds());
+    }
+
+    public function test_the_public_links_the_deleted_user_issued_end(): void
+    {
+        $user = $this->add('grace@example.com');
+        $theirs = $this->seededLink((string) Str::ulid(), ['issuer_actor_id' => $user->actorId()]);
+        $other = $this->seededLink((string) Str::ulid(), [
+            'issuer_actor_id' => $this->owner->actorId(),
+            'key_digest' => str_repeat('1', 64),
+        ]);
+
+        $this->as($this->owner, new DeleteUserCommand($user->id));
+
+        $this->assertLinkEnded($theirs['link'], 'account_gone');
+        $this->assertLinkOpen($other['link']);
     }
 
     private function add(string $email): User

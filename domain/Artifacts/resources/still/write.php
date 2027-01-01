@@ -11,6 +11,14 @@ use Domain\Artifacts\Still\ScreenShell;
 require __DIR__.'/autoload.php';
 
 $number = (int) $argv[1];
+$deadline = (int) getenv('DEADLINE');
+
+if ($deadline > 0 && time() >= $deadline) {
+    file_put_contents("/out/{$number}.json", json_encode(['reason' => 'took_too_long'], JSON_THROW_ON_ERROR));
+
+    exit;
+}
+
 $shell = new ScreenShell((string) file_get_contents(__DIR__.'/shell.html'));
 $page = new ScreenRun($shell)->run(static fn (string $file): string => (string) file_get_contents('/in/'.$file), $number);
 

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\ShortLivedContainer;
 use App\Engine\Docker\Enums\ContainerPurpose;
+use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -73,12 +75,14 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
         private ShortLivedContainerRunner $containers,
         private DriverImageResolver $images,
         private LoginFileWriter $logins,
+        private SignInLender $signIns,
         private DisposableAgentSettings $settings,
         private DriverRegistry $drivers,
         private DisposableAttemptLog $attempts,
         private DisposableUsageRecorder $usage,
         private Filesystem $files,
         private LoggerInterface $log,
+        private CommandBus $commands,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $sharedRoot,
     ) {}
@@ -141,10 +145,13 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
             $image = $this->images->providerImage($account->provider);
 
             foreach ($this->attempts->start($key, count($triedIds) + $index + 1, $account->id) as $attemptId) {
+                $signInDigest = $this->logins->lentDigestOf($account->id);
                 $outcome = $this->outcomeOn($account, $attemptId, $image, $prompt, $reply::schema());
                 $given = $outcome->values->flatMap($reply::ofValues(...));
 
-                $this->settle($account, $attemptId, $this->checked($outcome, $given->isDefined()));
+                $checked = $this->checked($outcome, $given->isDefined());
+
+                $this->settle($account, $attemptId, $checked, $signInDigest);
 
                 if ($given->isDefined() || $outcome->failure->isSameAs(new Some(PromptFailure::ContainerFailed))) {
                     return $given;
@@ -179,7 +186,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
     }
 
     /**
-     * The accounts with a login and something left of their limits that may be used for the user: the one of the setting
+     * The accounts with a sign-in that is not refused and something left of their limits that may be used for the user: the one of the setting
      * first, then the user's own, and the others newest first.
      *
      * @param  Option<string>  $userId
@@ -191,8 +198,9 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
 
         return Account::query()->openToUser($userId)->newestFirst()->get()
             ->reject(static fn (Account $account): bool => $account->isUsedUp())
+            ->filter(static fn (Account $account): bool => $account->sign_in_refused_at->isEmpty())
             ->filter(fn (Account $account): bool => $this->drivers->disposableFor($account->provider)->isDefined())
-            ->filter(fn (Account $account): bool => $this->logins->hasLogin($account->id, $account->provider))
+            ->filter(fn (Account $account): bool => $this->signIns->canSignIn($account->id, $account->provider))
             ->sortByDesc(static fn (Account $account): array => [
                 $account->id === $preferredId,
                 $userId->isSameAs(new Some($account->owner_actor_id)),
@@ -224,7 +232,8 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
             $this->writePrompt($folder, $prompt, $schema);
             $this->writeSettings($folder, $driver, $account->provider);
 
-            $start = $this->startOf($account, $image, $name, $folder, $driver, $schema);
+            $lending = $this->signIns->lend($folder, Mount::PROMPT_FOLDER, $account->id, $account->provider);
+            $start = $this->startOf($account, $image, $name, $folder, $driver, $schema, $lending);
             $result = $this->containers->run(new ShortLivedContainer($start, self::SECONDS_LIMIT));
         } catch (HttpClientException $failure) {
             // Docker may have started it all the same, so what it cost and answered stays unknown.
@@ -236,6 +245,11 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
         }
 
         $outcome = $driver->outcomeOf($result->output);
+
+        // A driver that was refused also ends with an error, and why it did is what counts.
+        if ($outcome->failure->isSameAs(new Some(PromptFailure::SignInRefused))) {
+            return $outcome;
+        }
 
         return match (true) {
             $result->exitCode->isEmpty() => $outcome->withoutAnswer(PromptFailure::TimedOut),
@@ -258,9 +272,19 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
 
     /**
      * Keeps what came of the try and counts its tokens, also when nobody can use the answer.
+     *
+     * @param  Account  $account
+     * @param  string  $attemptId
+     * @param  PromptAnswer  $outcome
+     * @param  Option<string>  $signInDigest
+     * @return void
      */
-    private function settle(Account $account, string $attemptId, PromptAnswer $outcome): void
-    {
+    private function settle(
+        Account $account,
+        string $attemptId,
+        PromptAnswer $outcome,
+        Option $signInDigest = new None(),
+    ): void {
         if ($outcome->failure->isSameAs(new Some(PromptFailure::ContainerFailed))) {
             return;
         }
@@ -268,6 +292,10 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
         $this->attempts->settle($attemptId, $outcome);
 
         ($this->usage)();
+
+        if ($outcome->failure->isSameAs(new Some(PromptFailure::SignInRefused))) {
+            $this->commands->dispatch(new RecordRefusedSignInCommand($account->id, $signInDigest));
+        }
 
         foreach ($outcome->failure as $failure) {
             $this->log->warning('A disposable agent gave no reply.', [
@@ -322,6 +350,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
      * @param  string  $folder
      * @param  DisposableDriver  $driver
      * @param  array<string, mixed>  $schema
+     * @param  list<string>  $lending  the words that run the driver with a lent sign-in; none without one
      * @return ContainerStart
      */
     private function startOf(
@@ -331,29 +360,36 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
         string $folder,
         DisposableDriver $driver,
         array $schema,
+        array $lending,
     ): ContainerStart {
         $provider = $account->provider;
-        $loginPath = $this->logins->loginPathOf($account->id, $provider);
         $promptPath = Mount::PROMPT_FOLDER.'/prompt.json';
         $settingsFolder = $driver->settingsFolder();
-        $loginTarget = $provider->signIn()->loginFilePathInContainer();
         $model = $this->settings->modelFor($provider);
         $effort = $this->settings->effortFor($provider);
         $command = $driver->command($model, $effort, self::replyPrompt(), self::jsonOf($schema));
+        $run = ['sh', '-c', self::RUN_COMMAND, $promptPath, ...$command];
+
+        $mounts = [
+            Mount::readOnly($folder, Mount::PROMPT_FOLDER),
+            Mount::readOnly("{$folder}/settings", $settingsFolder),
+        ];
+
+        if (! $provider->signIn()->lendsCopy()) {
+            $loginPath = $this->logins->loginPathOf($account->id, $provider);
+
+            $mounts[] = Mount::readOnly($loginPath, $provider->signIn()->loginFilePathInContainer());
+        }
 
         $start = new ContainerStart(
             image: $image->digest,
             name: $name,
-            command: ['sh', '-c', self::RUN_COMMAND, $promptPath, ...$command],
-            mounts: [
-                Mount::readOnly($folder, Mount::PROMPT_FOLDER),
-                Mount::readOnly("{$folder}/settings", $settingsFolder),
-                Mount::readOnly($loginPath, $loginTarget),
-            ],
+            command: [...$lending, ...$run],
+            mounts: $mounts,
             workingFolder: new Some('/tmp'),
         );
 
-        return $start->withPurpose(ContainerPurpose::Driver);
+        return $this->signIns->roomIn($start, $provider)->withPurpose(ContainerPurpose::Driver);
     }
 
     /**

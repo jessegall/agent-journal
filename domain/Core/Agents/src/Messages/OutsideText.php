@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Messages;
 
+use App\Engine\Texts\QuotedLines;
 use Illuminate\Support\Str;
 
 /**
@@ -16,11 +17,6 @@ final class OutsideText
      * How much of a name stands in a prompt.
      */
     private const int NAME_LENGTH = 60;
-
-    /**
-     * Every way to end a line.
-     */
-    private const string LINE_ENDS = '/\R|[\x{0085}\x{2028}\x{2029}]/u';
 
     /**
      * Whatever is no letter, digit or mark of a name, such as what the line above a message is built with.
@@ -51,9 +47,6 @@ final class OutsideText
      */
     public static function quoteOf(string $words): string
     {
-        $lines = preg_split(self::LINE_ENDS, mb_scrub($words)) ?: [];
-        $quoted = array_map(static fn (string $line): string => rtrim("> {$line}"), $lines);
-
-        return __('agents.messages.text.outside')."\n\n".implode("\n", $quoted);
+        return __('agents.messages.text.outside')."\n\n".QuotedLines::of($words);
     }
 }

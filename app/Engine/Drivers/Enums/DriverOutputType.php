@@ -15,4 +15,5 @@ enum DriverOutputType: string
     case Text = 'text';
     case TurnCompleted = 'turn_completed';
     case TurnFailed = 'turn_failed';
+    case SignInRefused = 'sign_in_refused';
 }

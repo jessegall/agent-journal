@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -29,16 +31,25 @@ enum DriverHost
     case Terminal;
 
     /**
-     * What the driver of this agent runs in; none for one that runs without either, as that says nothing to a user.
+     * No window: it runs on the user's machine and is followed in its chat.
+     */
+    case Headless;
+
+    /**
+     * What this agent runs in, or ran in last; none where that says nothing to a user, as in its container.
      *
      * @param  AgentContract  $agent
+     * @param  Option<class-string<Driver>>  $lastRunDriver  the driver of its newest run; none before its first
      * @return Option<self>
      */
-    public static function of(AgentContract $agent): Option
+    public static function of(AgentContract $agent, Option $lastRunDriver = new None()): Option
     {
+        $driver = $lastRunDriver->getOrElse($agent->driver);
+
         return match (true) {
             $agent->isNative => new Some(self::MainAgent),
-            is_a($agent->driver, TerminalDriver::class, true) => new Some(self::Terminal),
+            is_a($driver, TerminalDriver::class, true) => new Some(self::Terminal),
+            is_a($driver, RelayDriver::class, true) => new Some(self::Headless),
             default => new None(),
         };
     }
@@ -51,6 +62,7 @@ enum DriverHost
         return match ($this) {
             self::MainAgent => __('agents.facts.native'),
             self::Terminal => __('agents.facts.terminal'),
+            self::Headless => __('agents.facts.headless'),
         };
     }
 }

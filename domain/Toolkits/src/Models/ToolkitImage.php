@@ -74,13 +74,13 @@ use Override;
  * @property bool $is_program_awaited
  * @property-read Collection<int, ToolkitImageChoice> $choices
  * @property-read int|null $choices_count
+ * @property bool $is_chosen_lately
  *
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingProgramFor(string $agentActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingProgramOn(string $driver)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> builtFrom(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> chosenFor(string $agentActorId)
- * @method static \App\Engine\Domains\ModelQuery<static> chosenSince(\Carbon\CarbonImmutable $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -93,6 +93,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usingAnyKey(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> usingKey(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> withChosenSince(\Carbon\CarbonImmutable $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Toolkits\Enums\ImageStatus $status)
  *
  * @mixin \Eloquent
@@ -119,7 +120,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
      */
     private const int LOOKED_NAME_LIMIT = 200;
 
-    protected $hidden = ['actor_id'];
+    protected $hidden = ['actor_id', 'is_chosen_lately'];
 
     /**
      * @var array<string, ImageStatus|bool|int|string>
@@ -150,6 +151,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
      * @column program_key \App\Engine\Options\ClearableOption<string>
      * @column program_driver \App\Engine\Options\ClearableOption<string>
      * @column program_allowed_by \App\Engine\Options\ClearableOption<string>
+     * @column is_chosen_lately bool
      *
      * @return array<string, string>
      */
@@ -174,6 +176,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
             'program_driver' => ClearableOption::class,
             'program_allowed_by' => ClearableOption::class,
             'is_program_awaited' => 'boolean',
+            'is_chosen_lately' => 'boolean',
         ];
     }
 
@@ -792,18 +795,18 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     }
 
     /**
-     * Limits the images to those an agent was started on at or after the moment.
+     * Gives each image with whether an agent was started on it at or after the moment.
      *
      * @param  Builder<self>  $query
      * @param  CarbonImmutable  $moment
      */
     #[Scope]
-    protected function chosenSince(Builder $query, CarbonImmutable $moment): void
+    protected function withChosenSince(Builder $query, CarbonImmutable $moment): void
     {
-        $query->whereHas(
-            'choices',
-            static fn (Builder $choices): Builder => $choices->where('updated_at', '>=', $moment),
-        );
+        $query->withExists([
+            'choices as is_chosen_lately' => static fn (Builder $choices): Builder => $choices
+                ->where('updated_at', '>=', $moment),
+        ]);
     }
 
     /**

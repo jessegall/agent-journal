@@ -18,8 +18,6 @@ interface MessageContract extends MessageHeader
      */
     public string $body { get; }
 
-    public bool $requestsAnswer { get; }
-
     /**
      * Whether its writer marked it as one the user has to see.
      */
@@ -29,6 +27,25 @@ interface MessageContract extends MessageHeader
      * Whether its writer wrote it on the way, to nobody.
      */
     public bool $isNarration { get; }
+
+    /**
+     * Whether a person typed it on a page of the journal.
+     */
+    public bool $isFromPage { get; }
+
+    /**
+     * What the page showed the writer of one typed there; empty for any other.
+     *
+     * @var list<string>
+     */
+    public array $seenIds { get; }
+
+    /**
+     * The messages the turn that wrote it took; none outside a turn.
+     *
+     * @var list<string>
+     */
+    public array $turnIds { get; }
 
     /**
      * The agent whose message started the turn these words open; none for any other message.

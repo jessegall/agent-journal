@@ -35,7 +35,7 @@ class TerminalChatRequest extends TerminalRequest
 
         return TerminalChat::query()
             ->forProject($project->id)
-            ->forOwner($project->actorId)
+            ->forOwner($project->keyUser())
             ->named($chatId, $this->inboxIdNamed($chatId))
             ->option()
             ->getOrThrow(new NotFoundHttpException());

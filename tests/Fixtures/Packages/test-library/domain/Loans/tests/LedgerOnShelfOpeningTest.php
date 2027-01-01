@@ -10,7 +10,7 @@ use Acme\TestLibrary\Loans\LoansDomain;
 use Acme\TestLibrary\Loans\Models\Loan;
 use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
 use Acme\TestLibrary\Shelves\Data\CreateShelfData;
-use Acme\TestLibrary\Shelves\Http\ShelfNavigationReader;
+use Acme\TestLibrary\Shelves\Http\ShelfNavigationBuilder;
 use Acme\TestLibrary\Shelves\Http\ShelfNavigationSource;
 use Acme\TestLibrary\Shelves\ShelvesDomain;
 use App\Engine\Domains\NavigationRow;
@@ -44,7 +44,7 @@ final class LedgerOnShelfOpeningTest extends EngineTestCase
 
         $this->assertSame([$shelf->id], Loan::query()->pluck('shelf_id')->all());
 
-        $items = new ShelfNavigationSource(new ShelfNavigationReader())->rowsFor($actor);
+        $items = new ShelfNavigationSource(new ShelfNavigationBuilder())->rowsFor($actor);
         $shown = new LoanNavigationExtension()->additionsFor($actor, $items)->appliedTo($items);
 
         $this->assertSame(1, $shown[0]->count->get());

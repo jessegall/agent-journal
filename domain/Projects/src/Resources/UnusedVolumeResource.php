@@ -9,6 +9,7 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
@@ -32,6 +33,7 @@ final class UnusedVolumeResource extends JournalResource
      * @param  Option<VolumeInspectionData>  $inspection
      * @param  Option<string>  $agentName
      * @param  Option<int>  $sizeBytes
+     * @param  CarbonImmutable  $lookDueAt
      * @param  Option<ProjectResource>  $project
      */
     public function __construct(
@@ -47,6 +49,7 @@ final class UnusedVolumeResource extends JournalResource
         public readonly Option $inspection,
         public readonly Option $agentName,
         public readonly Option $sizeBytes,
+        public readonly CarbonImmutable $lookDueAt,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $project,
     ) {}

@@ -19,8 +19,8 @@ use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\OtherDriverChoices;
 
 /**
- * Moves an agent before its next turn: from a deleted account to another of its provider, and from a used up one to
- * another account of the same driver, or else to another driver of its choice.
+ * Moves an agent before its next turn: from a deleted account to another of its provider, and from a used up or
+ * refused one to another account of the same driver, or else to another driver of its choice.
  */
 final readonly class UsedUpAccountSwitcher
 {
@@ -34,8 +34,8 @@ final readonly class UsedUpAccountSwitcher
     ) {}
 
     /**
-     * Switches the agent when its account is gone or used up and another can take it; an agent whose account or model
-     * a user picked by hand stays on one that is used up.
+     * Switches the agent when its account is gone, used up or refused and another can take it; an agent whose account
+     * or model a user picked by hand stays on one that is used up or refused.
      *
      * @param  string  $agentId
      * @return void
@@ -45,7 +45,7 @@ final readonly class UsedUpAccountSwitcher
         $agent = Agent::query()->findOrFail($agentId);
         $account = $agent->presentAccount()->getOrCall(fn (): Account => $this->accountAfterMove($agent));
 
-        if ($agent->is_choice_by_hand || $this->chooser->hasUsageLeft($account->asResource())) {
+        if ($agent->is_choice_by_hand || $this->chooser->canTakeTurn($account->asResource())) {
             return;
         }
 
@@ -79,7 +79,7 @@ final readonly class UsedUpAccountSwitcher
     }
 
     /**
-     * The newest account of the driver the agent may go on with that has usage left.
+     * The newest account of the driver the agent may go on with that can take a turn.
      *
      * @param  Agent  $agent
      * @param  AgentChoice  $choice
@@ -91,7 +91,7 @@ final readonly class UsedUpAccountSwitcher
 
         return Option::fromValue($accounts->first(
             fn (Account $account): bool => $account->id !== $agent->account_id
-                && $this->chooser->hasUsageLeft($account->asResource()),
+                && $this->chooser->canTakeTurn($account->asResource()),
         ));
     }
 }

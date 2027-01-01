@@ -23,6 +23,7 @@ const HEIGHTS: Record<BodyHeight, string> = {
     short: "h-42",
     middle: "h-80",
     tall: "h-105",
+    window: "h-dvh",
 };
 </script>
 

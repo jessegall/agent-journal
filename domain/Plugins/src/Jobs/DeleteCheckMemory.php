@@ -9,10 +9,13 @@ use App\Engine\Docker\NamedVolumeRemover;
 use Domain\Plugins\Support\PluginDataVolume;
 use Domain\Plugins\Support\PluginMemoryVolume;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Deletes what the checker remembers of a project that is gone.
  */
+#[Queue('long'), Connection('long')]
 final class DeleteCheckMemory implements BusMessage, ShouldQueue
 {
     public int $tries = 3;

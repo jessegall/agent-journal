@@ -15,6 +15,7 @@ use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Data\NextLookData;
 use Domain\Core\Agents\Dto\OpenWork;
 use Domain\Core\Agents\Events\AgentRestarted;
+use Domain\Core\Agents\Events\GoalRestartGivenUp;
 use Domain\Core\Agents\Jobs\GiveUpDroppedAgent;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentRestart;
@@ -33,7 +34,7 @@ final readonly class RestartDroppedAgentHandler extends CommandHandler
     ) {}
 
     /**
-     * Starts the agent again, unless it runs, was stopped, has no work left or waits for its account's limit.
+     * Starts the agent again, unless it runs, was stopped, has no work left or its account cannot take a turn.
      *
      * @param  RestartDroppedAgentCommand  $command
      * @return Generator<int, BusMessage>
@@ -72,6 +73,12 @@ final readonly class RestartDroppedAgentHandler extends CommandHandler
                 $restart->giveUp();
 
                 yield new GiveUpDroppedAgent($command->actorId, $restart->tries);
+
+                foreach ($works as $work) {
+                    if ($work->isGoal) {
+                        yield new GoalRestartGivenUp($work->record);
+                    }
+                }
 
                 return;
             }
@@ -115,12 +122,12 @@ final readonly class RestartDroppedAgentHandler extends CommandHandler
     }
 
     /**
-     * Whether its account has usage left; a limit that is used up starts it again in its own time.
+     * Whether its account can take a turn; a used up limit starts it again in its own time.
      */
     private function canWork(Agent $agent): bool
     {
         return $agent->presentAccount()
-            ->map(fn ($account): bool => $this->chooser->hasUsageLeft($account->asResource()))
+            ->map(fn ($account): bool => $this->chooser->canTakeTurn($account->asResource()))
             ->getOrElse(false);
     }
 

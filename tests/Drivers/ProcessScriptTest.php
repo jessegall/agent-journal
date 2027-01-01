@@ -210,11 +210,13 @@ final class ProcessScriptTest extends EngineTestCase
         $servers = ['git.example.com:3000 gitlab.com', 'gitlab.com', ''];
 
         File::ensureDirectoryExists("{$folder}/turn-1");
+
         $command = json_encode(['sh', '-c', 'cat "$HOME/.gitconfig"'], JSON_THROW_ON_ERROR);
 
         File::put("{$folder}/turn-1/argv.json", $command);
         File::put("{$folder}/.gitconfig", "[user]\n\tname = Ada\n");
         File::put("{$folder}/bin/journal-trust-folder", "#!/bin/sh\n");
+
         File::chmod("{$folder}/bin/journal-trust-folder", 0755);
 
         $written = array_map(fn (string $connected): string => Process::path($folder)
@@ -242,8 +244,10 @@ final class ProcessScriptTest extends EngineTestCase
         $arguments = ['spaces and "quotes"', "line\nbreak", '$(touch should-not-exist)', ''];
 
         File::ensureDirectoryExists("{$folder}/turn-1");
+
         File::put("{$folder}/turn-1/argv.json", json_encode(['printf', '%s\n', ...$arguments], JSON_THROW_ON_ERROR));
         File::put("{$folder}/bin/journal-trust-folder", "#!/bin/sh\n");
+
         File::chmod("{$folder}/bin/journal-trust-folder", 0755);
 
         $ran = Process::path($folder)->env($this->environmentIn($folder))
@@ -252,6 +256,36 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertTrue($ran->successful());
         $this->assertSame(implode("\n", $arguments)."\n", $ran->output());
         $this->assertFileDoesNotExist("{$folder}/should-not-exist");
+    }
+
+    public function test_an_images_provider_runs_the_program_with_the_sign_in_lent_beside_its_command_line(): void
+    {
+        $folder = $this->scriptFolder();
+        $turn = "{$folder}/turn-1";
+        $script = base_path('app/Drivers/scripts/journal-provider-sign-in.sh');
+        $command = ['sh', "{$turn}/journal-provider-sign-in.sh", $turn, 'sh', '-c', 'cat "$HOME/auth.json"'];
+
+        File::ensureDirectoryExists("{$folder}/memory");
+        File::ensureDirectoryExists($turn);
+
+        File::copy($script, "{$turn}/journal-provider-sign-in.sh");
+
+        File::put("{$turn}/argv.json", json_encode($command, JSON_THROW_ON_ERROR));
+        File::put("{$turn}/sign-in.json", '{"lent":true}');
+        File::put("{$turn}/sign-in-at", "{$folder}/auth.json");
+
+        $this->addCommand($folder, 'journal-trust-folder', '');
+
+        $environment = [
+            ...$this->environmentIn($folder),
+            'HOME' => $folder,
+            'JOURNAL_SIGN_IN_FOLDER' => "{$folder}/memory",
+        ];
+        $ran = Process::path($folder)->env($environment)
+            ->run(['sh', base_path(self::SCRIPTS.'/journal-provider.sh'), $turn]);
+
+        $this->assertSame('{"lent":true}', $ran->output());
+        $this->assertSame([], File::files("{$folder}/memory", hidden: true));
     }
 
     /**

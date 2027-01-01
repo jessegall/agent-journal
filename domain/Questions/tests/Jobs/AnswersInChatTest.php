@@ -13,6 +13,7 @@ use Domain\Core\Agents\Events\RecordReplyUnwritten;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
@@ -21,6 +22,7 @@ use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\Tests\Support\SeedsChatQuestions;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -31,6 +33,13 @@ final class AnswersInChatTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsChatQuestions;
     use SeedsInbox;
+
+    /**
+     * Whether each message written was written for a user.
+     *
+     * @var list<bool>
+     */
+    private array $standIns = [];
 
     public function test_an_answer_given_anywhere_is_written_once_in_the_chat_of_the_question(): void
     {
@@ -73,6 +82,8 @@ final class AnswersInChatTest extends EngineTestCase
         $question = $this->question();
         $outsider = $this->newActor();
 
+        Event::listen(MessageCreated::class, $this->noteStandIn(...));
+
         $this->asActor(
             $outsider,
             fn () => $this->dispatch(
@@ -87,6 +98,8 @@ final class AnswersInChatTest extends EngineTestCase
         ]);
 
         $messages = $this->messagesIn($chat->id);
+
+        $this->assertSame([true], $this->standIns);
 
         $this->assertCount(1, $messages);
         $this->assertSame($body, $messages[0]->body);
@@ -129,5 +142,13 @@ final class AnswersInChatTest extends EngineTestCase
             ->reverse()
             ->values()
             ->all();
+    }
+
+    /**
+     * Notes whether a message was written in the name of a user who did not write it.
+     */
+    private function noteStandIn(MessageCreated $event): void
+    {
+        $this->standIns[] = $event->isStandIn;
     }
 }

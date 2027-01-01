@@ -30,10 +30,11 @@ interface ToolkitChoiceSource
     public function usersOfImages(array $imageIds): array;
 
     /**
-     * The keys of the drivers the records that picked the image run on.
+     * The keys of the drivers the records that picked each of the images run on, by the id of the image; an empty list
+     * for an image nobody picked.
      *
-     * @param  string  $imageId
-     * @return list<string>
+     * @param  list<string>  $imageIds
+     * @return array<string, list<string>>
      */
-    public function driversOfImage(string $imageId): array;
+    public function driversOfImages(array $imageIds): array;
 }

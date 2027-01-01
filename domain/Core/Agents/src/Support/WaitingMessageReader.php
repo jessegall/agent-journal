@@ -5,19 +5,25 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 
 /**
  * Reads which messages of an inbox still wait for an agent.
  */
 final readonly class WaitingMessageReader
 {
-    public function __construct(private InboxesApi $inboxes, private ActorResolver $actors) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private ActorResolver $actors,
+        private ActorOriginReader $origins,
+    ) {}
 
     /**
      * Whether the message of the reply still waits for the agent.
@@ -54,7 +60,7 @@ final readonly class WaitingMessageReader
             $waitingIds = array_values(array_unique([$reply->messageId, ...$waitingIds]));
         }
 
-        return self::deliverableIdsOf($reply, $waitingIds);
+        return $this->sameWritersAs($reply, self::deliverableIdsOf($reply, $waitingIds));
     }
 
     /**
@@ -69,6 +75,38 @@ final readonly class WaitingMessageReader
         $filters = MessageFilters::inInbox($inboxId)->unreadBy($this->actors->actorOf($actorId));
 
         return $this->inboxes->findMessages($filters, new Ids());
+    }
+
+    /**
+     * The messages that may go in one turn with the one of the reply: those of writers from outside, or those from here.
+     *
+     * @param  ReplyToMessage  $reply
+     * @param  list<string>  $waitingIds
+     * @return list<string>
+     */
+    private function sameWritersAs(ReplyToMessage $reply, array $waitingIds): array
+    {
+        // One message alone, the reply's own, goes with no other.
+        if (array_diff($waitingIds, [$reply->messageId]) === []) {
+            return $waitingIds;
+        }
+
+        $filters = MessageFilters::inInbox($reply->inboxId)->only([$reply->messageId, ...$waitingIds]);
+        $messages = $this->inboxes->findMessages($filters, new MessageHeaders());
+        $writerIds = $messages->pluck('actorId', 'id')->all();
+        $origins = $this->origins->originsOf(array_values(array_unique($writerIds)));
+
+        if ($origins === [] || ! array_key_exists($reply->messageId, $writerIds)) {
+            return $waitingIds;
+        }
+
+        $outsideIds = array_keys(array_intersect($writerIds, array_keys($origins)));
+
+        if (in_array($reply->messageId, $outsideIds, true)) {
+            return array_values(array_intersect($waitingIds, $outsideIds));
+        }
+
+        return array_values(array_diff($waitingIds, $outsideIds));
     }
 
     /**

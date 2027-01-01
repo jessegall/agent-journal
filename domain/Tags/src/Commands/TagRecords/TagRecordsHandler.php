@@ -30,7 +30,10 @@ final readonly class TagRecordsHandler extends CommandHandler
     public function handle(Actor $actor, TagRecordsData $data): AddedTagsData
     {
         $records = $this->records->recordsOf($data->records, $actor);
-        $newTags = $this->known->newNamesAmong($data, $actor);
+        $newTags = $this->known->newNamesAmong($data->names, $actor);
+
+        Tag::createNew($actor, $newTags, isCloseAllowed: $data->isNew);
+
         $tags = [];
 
         foreach ($data->names as $name) {

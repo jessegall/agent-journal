@@ -23,6 +23,7 @@ final class AtApprovedTerminal extends JournalDto implements AgentPlace
      * @param  ContinuationProofData  $proof
      * @param  TerminalRegistration  $registration
      * @param  Option<string>  $machineMark
+     * @param  Option<string>  $linkedFolder
      */
     public function __construct(
         public readonly string $chatId,
@@ -31,5 +32,6 @@ final class AtApprovedTerminal extends JournalDto implements AgentPlace
         public readonly ContinuationProofData $proof,
         public readonly TerminalRegistration $registration,
         public readonly Option $machineMark = new None(),
+        public readonly Option $linkedFolder = new None(),
     ) {}
 }

@@ -438,7 +438,7 @@ final class WriteTurnReplyTest extends EngineTestCase
             $inbox->id,
             $runId,
             CreateMessageData::new($words, files: $files),
-            Option::fromValue($givenId),
+            repliesToMessageId: Option::fromValue($givenId),
         );
 
         return $this->asActor($agent, fn () => $this->dispatch($command));

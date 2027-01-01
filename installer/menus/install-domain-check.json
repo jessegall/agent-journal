@@ -23,7 +23,7 @@
                 {
                     "key": "again",
                     "label": "Check again",
-                    "line": "Look up the domain once more.",
+                    "line": null,
                     "mark": null,
                     "detail": null,
                     "onSelect": {

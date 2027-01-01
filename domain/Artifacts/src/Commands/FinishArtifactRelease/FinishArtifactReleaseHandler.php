@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Artifacts\Data\ReleaseManifestData;
 use Domain\Artifacts\Dto\ReleaseScreen;
+use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactRelease;
@@ -28,16 +29,24 @@ final readonly class FinishArtifactReleaseHandler extends CommandHandler
      */
     public function handle(FinishArtifactReleaseCommand $command): Generator
     {
-        $waiting = ArtifactRelease::findById($command->releaseId)
-            ->filter(static fn (ArtifactRelease $release): bool => $release->isPreparing());
+        $found = ArtifactRelease::findById($command->releaseId);
 
-        if ($waiting->isEmpty()) {
+        if ($found->isEmpty()) {
             yield new RemoveReleaseFolder($command->releaseId);
 
             return;
         }
 
-        $release = $waiting->get();
+        $release = $found->get();
+
+        // Another run of the job may have finished it, whose files stay.
+        if (! $release->isPreparing()) {
+            if ($release->state->is(ReleaseState::Failed)) {
+                yield new RemoveReleaseFolder($command->releaseId);
+            }
+
+            return;
+        }
 
         foreach ($command->screens as $screen) {
             ArtifactReleaseScreen::create($release->id, $screen);

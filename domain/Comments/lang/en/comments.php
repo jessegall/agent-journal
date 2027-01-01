@@ -10,7 +10,7 @@ return [
 
     // ----------[ Actions ]----------
 
-    'actions.delete_question' => 'Delete this comment?',
+    'actions.delete_question' => 'Delete “:name”?',
     'actions.deleted' => 'Comment deleted',
 
     // ----------[ Attributes ]----------
@@ -23,7 +23,6 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Comments on tasks, documents and more',
     'empty_notice.title' => 'No comments yet',
 
     // ----------[ Mcp ]----------

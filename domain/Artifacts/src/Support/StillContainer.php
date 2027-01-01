@@ -29,6 +29,11 @@ final readonly class StillContainer
 
     private const int START_SECONDS = 20;
 
+    /**
+     * How many programs the writer runs side by side, each with a core, as write.sh does.
+     */
+    private const int PROGRAMS_AT_ONCE = 2;
+
     public function __construct(
         private ShortLivedContainerRunner $containers,
         #[Config('filesystems.disks.artifact-work.root')]
@@ -74,9 +79,10 @@ final readonly class StillContainer
             self::IMAGE,
             $environment->with('SCREENS', (string) count($screens)),
             [$work->folder($run.'/in')->readOnlyAt('/in'), $work->folder($run.'/out')->mountAt('/out', false)],
-        )->isolatedWithin(ContainerLimit::ofBytes(1, self::MEMORY_LIMIT));
+        )->isolatedWithin(ContainerLimit::ofBytes(self::PROGRAMS_AT_ONCE, self::MEMORY_LIMIT));
 
-        $secondsLimit = count($screens) * self::SCREEN_SECONDS + self::START_SECONDS;
+        $rounds = (int) ceil(count($screens) / self::PROGRAMS_AT_ONCE);
+        $secondsLimit = $rounds * self::SCREEN_SECONDS + self::START_SECONDS;
 
         try {
             $result = $this->containers->run(

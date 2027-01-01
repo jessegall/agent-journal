@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Samples\NameSaysKind;
 
 // @righteous NameSaysKindDetector
+use Spatie\LaravelData\Enums\DataTypeKind;
+
+// @righteous NameSaysKindDetector
 final class TaskIndexLayout
 {
 }
@@ -39,6 +42,12 @@ final class Shipment
 
         // @sin NameSaysKindDetector
         return $kindText.$this->type;
+    }
+
+    public function isPlain(object $read): bool
+    {
+        // @righteous NameSaysKindDetector
+        return $read === DataTypeKind::Default;
     }
 
     // @righteous NameSaysKindDetector

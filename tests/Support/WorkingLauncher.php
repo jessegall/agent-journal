@@ -50,6 +50,12 @@ final readonly class WorkingLauncher implements DriverLauncher
      * {@inheritDoc}
      */
     #[Override]
+    public function endOpenDrivers(string $actorId): void {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function isAgentContainerAtWork(string $actorId): bool
     {
         return false;

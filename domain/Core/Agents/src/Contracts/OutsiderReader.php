@@ -19,4 +19,9 @@ interface OutsiderReader
      * Whether a member of the inbox comes from another journal.
      */
     public function isIn(string $inboxId): bool;
+
+    /**
+     * Whether the actor comes from outside.
+     */
+    public function isOutsider(string $actorId): bool;
 }

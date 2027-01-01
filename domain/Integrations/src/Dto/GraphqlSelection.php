@@ -56,4 +56,18 @@ final class GraphqlSelection extends JournalDto
     {
         return $this->arguments[$name] ?? null;
     }
+
+    /**
+     * The arguments given a value, without those of the names.
+     *
+     * @param  list<string>  $names
+     * @return array<string, mixed>
+     */
+    public function argumentsBeside(array $names): array
+    {
+        return array_filter(
+            array_diff_key($this->arguments, array_flip($names)),
+            static fn (mixed $value): bool => $value !== null,
+        );
+    }
 }

@@ -138,6 +138,18 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST play',
             'POST play/screen',
         ],
+        'Only the proxy of the demos asks it, at a port of the front door for it alone: every public door says 404.' => [
+            'POST demo-door/check',
+            'POST demo-door/open',
+            'POST demo-door/used',
+        ],
+        'Its controller asks the policy of the record it names: a signed-in person who may read and change it.' => [
+            'POST share/end',
+            'POST share/issue',
+            'POST share/preview',
+            'POST share/show',
+            'POST share/update',
+        ],
         'Only the credentials container answers it, which only the journal itself reaches.' => [
             'POST credentials/erase',
             'POST credentials/open',
@@ -152,6 +164,7 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST rules/{instruction}',
             'POST scripts/compile',
             'POST scripts/{script}/format',
+            'POST share',
         ],
     ];
 

@@ -1,0 +1,7 @@
+52bee879f2dc52f1f7423a23b0af5ce576cf4179 postgres
+1d783bbc38c027819ebbcd789c4282646cedcc47 redis
+457fa10f0f8d85b953555e5ca7ab25c122257f93 agent-docker
+559b1c41144000269b432effff7c015e3d1accb5 .docker/agent/dockerd.sh
+559b1c41144000269b432effff7c015e3d1accb5 .docker/agent/subuid
+559b1c41144000269b432effff7c015e3d1accb5 .docker/agent/subgid
+559b1c41144000269b432effff7c015e3d1accb5 installer/helm/journal/files/lib/agents-network.sh

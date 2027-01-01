@@ -45,6 +45,11 @@ interface AgentRunner
     public function canRestartNow(string $actorId): bool;
 
     /**
+     * Whether the place has the agent take up news now, so its chat shows a start until it does.
+     */
+    public function takesUp(string $actorId): bool;
+
+    /**
      * Has the agent take up, in its own place, work that is held for it, and gives why its program could not be started
      * when it had to be.
      *

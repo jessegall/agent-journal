@@ -53,8 +53,8 @@ return [
 
     // ----------[ State ]----------
 
-    'state.enabled' => 'Enabled',
-    'state.disabled' => 'Disabled',
+    'state.enabled' => 'Active',
+    'state.disabled' => 'Paused',
 
     // ----------[ Upload ]----------
 
@@ -63,7 +63,7 @@ return [
     'upload.hint' => 'Each file becomes one instruction named after the file. Up to 100 KB per file.',
     'upload.submit' => 'Upload',
     'upload.done' => 'Files uploaded',
-    'upload.not_markdown' => ':file is not a Markdown file. Choose a file that ends in .md.',
+    'upload.not_markdown' => ':file is not a Markdown file. Select a file that ends in .md.',
     'upload.refused' => ':file was not uploaded: :reason',
 
     // ----------[ Shipped ]----------
@@ -78,7 +78,7 @@ return [
 
     // ----------[ Editor ]----------
 
-    'editor.enabled' => 'Enabled',
+    'editor.enabled' => 'Active',
     'editor.audience' => 'Applies to',
     'editor.built_in' => 'Built-in instructions',
     'editor.previous' => 'Read after',

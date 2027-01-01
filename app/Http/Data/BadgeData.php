@@ -13,5 +13,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class BadgeData extends JournalData
 {
-    public function __construct(public readonly string $label, public readonly string $hint) {}
+    public function __construct(public readonly string $label) {}
 }

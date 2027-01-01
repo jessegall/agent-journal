@@ -57,7 +57,7 @@ final class ToolCardBuilderTest extends TestDomainTestCase
     {
         $card = $this->app->make(ToolCardBuilder::class)->cardOf([], ToolCaller::ofRun('run-1'));
 
-        $this->assertSame(__('core.prompts.catching_up'), $card->catchingUp);
+        $this->assertSame(__('core.prompts.catching_up'), $card->catchingUp->getOrElse(null));
     }
 
     public function test_a_finished_state_says_nothing(): void

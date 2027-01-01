@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Options\None;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -57,6 +58,11 @@ final readonly class MessageMenu implements LazyMenu
      */
     private const int READ_CHARACTERS = 300;
 
+    /**
+     * The characters of a message the question to delete it shows.
+     */
+    private const int NAMED_CHARACTERS = 37;
+
     private const string CLIPBOARD_GROUP = 'clipboard';
 
     public function __construct(
@@ -106,14 +112,16 @@ final readonly class MessageMenu implements LazyMenu
             return MenuData::forSubject(self::KEY, $message->id, [$copy])->withTime($message->createdAt);
         }
 
+        $full = $this->inboxes->findMessageById($message->id);
+
         $groups = [
             MenuGroupData::items(self::MESSAGE_GROUP, [self::reply(), self::quote(), self::react()]),
             MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]),
-            ...$this->pinGroupsOf($message),
+            ...$this->pinGroupsOf($message, $full),
         ];
 
         if ($message->actorId === $this->current->actor()->actorId()) {
-            array_push($groups, ...self::ownGroups($message));
+            array_push($groups, ...self::ownGroups($message, $full));
         }
 
         return MenuData::forSubject(self::KEY, $message->id, $groups)->withTime($message->createdAt);
@@ -123,11 +131,12 @@ final readonly class MessageMenu implements LazyMenu
      * Pin at the top, with the first sentence of the message as its words; nothing for a message without words.
      *
      * @param  MessageHeader  $message
+     * @param  Option<MessageContract>  $full
      * @return list<MenuGroupData>
      */
-    private function pinGroupsOf(MessageHeader $message): array
+    private function pinGroupsOf(MessageHeader $message, Option $full = new None()): array
     {
-        $words = $this->inboxes->findMessageById($message->id)->flatMap(self::firstSentenceOf(...));
+        $words = $full->flatMap(self::firstSentenceOf(...));
         $destination = RecordReference::to(Message::class, $message->id)->toText();
         $groups = [];
 
@@ -158,9 +167,10 @@ final readonly class MessageMenu implements LazyMenu
      * What only the writer of a message can do with it: change it, and delete it after asking.
      *
      * @param  MessageHeader  $message
+     * @param  Option<MessageContract>  $full
      * @return list<MenuGroupData>
      */
-    private static function ownGroups(MessageHeader $message): array
+    private static function ownGroups(MessageHeader $message, Option $full = new None()): array
     {
         $edit = MenuItemData::action(
             'edit',
@@ -175,7 +185,7 @@ final readonly class MessageMenu implements LazyMenu
         ]);
 
         $delete = PageActionData::post(__('core.frontend.words.delete'), $address, ['newestEntries'])
-            ->withConfirm(__('chat.message_menu.delete_question'))
+            ->withConfirm(self::deleteQuestionOf($full))
             ->withConfirmLine(__('chat.message_menu.delete_line'))
             ->withIcon(Icon::Delete)
             ->asDangerous()
@@ -185,6 +195,37 @@ final readonly class MessageMenu implements LazyMenu
             MenuGroupData::items('own', [$edit]),
             MenuGroupData::items(MenuGroupData::DELETE, [self::delete($delete)]),
         ];
+    }
+
+    /**
+     * The question before the message is deleted, with its first words when it has any.
+     *
+     * @param  Option<MessageContract>  $message
+     * @return string
+     */
+    private static function deleteQuestionOf(Option $message = new None()): string
+    {
+        return $message
+            ->map(self::firstWordsOf(...))
+            ->filter(static fn (string $words): bool => Str::length($words) > 0)
+            ->map(self::namedDeleteQuestionOf(...))
+            ->getOrElse(__('chat.message_menu.delete_question'));
+    }
+
+    /**
+     * The start of the message without the marks of its markdown, at most 40 characters.
+     */
+    private static function firstWordsOf(MessageContract $message): string
+    {
+        return ChatReplyData::startOf($message->body, self::NAMED_CHARACTERS);
+    }
+
+    /**
+     * The question before a message with these first words is deleted.
+     */
+    private static function namedDeleteQuestionOf(string $words): string
+    {
+        return __('chat.message_menu.delete_named_question', ['name' => $words]);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Projects\Contracts;
 
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\Resources\ProjectTransferResource;
@@ -29,6 +30,11 @@ interface ProjectContract extends ApiRecord
      * The few letters that stand before the number of its tasks.
      */
     public string $shortName { get; }
+
+    /**
+     * Whether agents and demos may use a Docker of this project.
+     */
+    public bool $isDockerAllowed { get; }
 
     /**
      * The branch its work starts from; none while Git decides.
@@ -64,6 +70,21 @@ interface ProjectContract extends ApiRecord
      * @return Option<string>
      */
     public function linkedFolder(): Option;
+
+    /**
+     * The user the key of the shown link acts as: who linked the folder, or the owner while none is known.
+     */
+    public function keyUser(): string;
+
+    /**
+     * Whether a link holds the folder now, on the machine the user calls so; any machine while the name is unknown.
+     *
+     * @param  string  $folder
+     * @param  string  $userId
+     * @param  Option<string>  $machine
+     * @return bool
+     */
+    public function isLinkedTo(string $folder, string $userId, Option $machine = new None()): bool;
 
     /**
      * The state of its newest copy in the journal, in words; given with its connection.

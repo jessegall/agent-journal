@@ -26,6 +26,7 @@ use App\Http\Support\NetworkVisit;
 use Domain\Chat\Contracts\NewChatEntrySource;
 use Domain\Chat\Contracts\StartRepositorySource;
 use Domain\Chat\Data\AgentAccountChoiceData;
+use Domain\Chat\Data\ChatFolderData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatMachineData;
 use Domain\Chat\Data\ChatTabData;
@@ -40,6 +41,7 @@ use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Data\StartRepositoryData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ChatFolderChoices;
 use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Chat\Support\NewAgentChoices;
@@ -68,6 +70,9 @@ final class ChatNewPage extends PageObject implements Screen
 {
     #[Hidden, FromContainer(ChatMachineChoices::class)]
     public ChatMachineChoices $machines;
+
+    #[Hidden, FromContainer(ChatFolderChoices::class)]
+    public ChatFolderChoices $folders;
 
     #[Hidden, FromContainer(NewAgentChoices::class)]
     public NewAgentChoices $choices;
@@ -198,6 +203,16 @@ final class ChatNewPage extends PageObject implements Screen
     #[Computed]
     public LiveProp|array $machineOptions {
         get => DataResolver::liveReadWithLateSignals($this->machines->offers(...), $this->machines->reloadSignals(...));
+    }
+
+    /**
+     * The folders of the viewer's own machines a chat can start in without a command.
+     *
+     * @var ClosureLazy|list<ChatFolderData>
+     */
+    #[Computed]
+    public ClosureLazy|array $folderOptions {
+        get => Lazy::closure($this->folders->offers(...));
     }
 
     /**

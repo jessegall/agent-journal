@@ -15,6 +15,7 @@ use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Tests\Support\CommentsOnBookmark;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
@@ -53,6 +54,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->assertSame([$agent->actorId()], $this->toldOf($comment));
 
         Queue::assertPushed(StartWithNotice::class, 1);
+        $this->assertSame($chat->id, AgentStart::query()->forActor($agent)->sole()->inbox_id);
 
         Queue::assertPushed(StartWithNotice::class, fn (StartWithNotice $job): bool => $job->inboxId === $chat->id
             && $job->source === "comment:{$comment->id}");

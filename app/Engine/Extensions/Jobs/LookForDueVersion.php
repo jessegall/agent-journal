@@ -12,11 +12,14 @@ use App\Engine\Extensions\NewVersionLook;
 use Carbon\CarbonImmutable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Looks for a newer version of the one installed extension that has waited longest, when one is due.
  */
 #[RunEvery(30)]
+#[Queue('long'), Connection('long')]
 final class LookForDueVersion implements ShouldQueue
 {
     use Queueable;

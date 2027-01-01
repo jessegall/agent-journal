@@ -153,25 +153,40 @@ final readonly class ToolkitChoiceReader
     }
 
     /**
-     * The keys of the drivers the image is built on: those the records that picked it run on, of every source, each
-     * once; every driver while none picked it.
+     * The keys of the drivers the image is built on.
      *
      * @param  string  $imageId
      * @return list<string>
      */
     public function driversOfImage(string $imageId): array
     {
-        $drivers = [];
+        return $this->driversOfImages([$imageId])[$imageId];
+    }
+
+    /**
+     * The keys of the drivers each of the images is built on, by its id: those the records that picked it run on, of
+     * every source, each once; every driver while none picked it.
+     *
+     * @param  list<string>  $imageIds
+     * @return array<string, list<string>>
+     */
+    public function driversOfImages(array $imageIds): array
+    {
+        $drivers = array_fill_keys($imageIds, []);
 
         foreach ($this->sources() as $source) {
-            $drivers = [...$drivers, ...$source->driversOfImage($imageId)];
+            foreach ($source->driversOfImages($imageIds) as $imageId => $keys) {
+                $drivers[$imageId] = [...$drivers[$imageId], ...$keys];
+            }
         }
 
-        if ($drivers !== []) {
-            return array_values(array_unique($drivers));
+        $every = array_map(static fn (AccountProvider $provider): string => $provider->key(), $this->providers->all());
+
+        foreach ($drivers as $imageId => $keys) {
+            $drivers[$imageId] = $keys === [] ? $every : array_values(array_unique($keys));
         }
 
-        return array_map(static fn (AccountProvider $provider): string => $provider->key(), $this->providers->all());
+        return $drivers;
     }
 
     /**

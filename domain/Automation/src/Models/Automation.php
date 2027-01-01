@@ -139,7 +139,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAnyEvent()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAnyWords()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForEvent(string $place, string $key)
- * @method static \App\Engine\Domains\ModelQuery<static> waitingForMoment(list<string> $places, string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForMoments(list<string> $places, list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForSpeaker(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnRun(string $runId, int $version)
@@ -1867,18 +1867,18 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Keeps those that wait for the key in one of the records.
+     * Keeps those that wait for one of the keys in one of the records.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $places
-     * @param  string  $key
+     * @param  list<string>  $keys
      */
     #[Scope]
-    protected function waitingForMoment(Builder $query, array $places, string $key): void
+    protected function waitingForMoments(Builder $query, array $places, array $keys): void
     {
         self::keepEventListeners($query);
 
-        $query->where('event_key', $key)->where(static fn (Builder $listening) => $listening
+        $query->whereIn('event_key', $keys)->where(static fn (Builder $listening) => $listening
             ->whereIn('said_place', $places)
             ->orWhere(static fn (Builder $local) => $local->whereNull('said_place')->whereIn('place', $places)));
     }

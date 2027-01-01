@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use App\Engine\Queue\Enums\WorkerLine;
+use Domain\Demos\Jobs\RemoveDemoFiles;
+use Domain\Demos\Jobs\StartDemoRun;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Symfony\Component\Yaml\Yaml;
 use Tests\Drivers\RunsAgentScripts;
 use Tests\Support\Attributes\TestSubject;
@@ -59,6 +62,59 @@ final class ServiceHealthTest extends EngineTestCase
         }
 
         $this->assertEqualsCanonicalizing(WorkerLine::cases(), $lines);
+    }
+
+    public function test_the_service_that_starts_and_removes_a_demo_sees_the_folders_it_works_in(): void
+    {
+        foreach ([new StartDemoRun('demo', 1), new RemoveDemoFiles('demo', 1)] as $job) {
+            $mounted = $this->foldersOfLine($job->connection);
+
+            foreach ([config('demos.sockets_folder'), config('demos.sources_folder')] as $needed) {
+                $isSeen = array_any($mounted, static fn (string $folder): bool => str_starts_with("{$needed}/", "{$folder}/"));
+
+                $this->assertTrue($isSeen, "The service of the line {$job->connection} does not see {$needed}.");
+            }
+        }
+    }
+
+    public function test_the_proxy_of_demos_mounts_the_folder_of_their_sockets_alone_and_cannot_write_it(): void
+    {
+        $sockets = config('demos.sockets_folder');
+
+        $this->assertSame(
+            [
+                [
+                    'type' => 'volume',
+                    'source' => 'driver-stdio-data',
+                    'target' => $sockets,
+                    'read_only' => true,
+                    'volume' => ['subpath' => basename($sockets)],
+                ],
+            ],
+            $this->services()['demos']['volumes'],
+        );
+
+        $this->assertContains('driver-stdio-data:'.dirname($sockets), $this->services()['agent-docker']['volumes']);
+    }
+
+    /**
+     * Where the volumes of the service that works on the line are mounted.
+     *
+     * @return list<string>
+     */
+    private function foldersOfLine(string $line): array
+    {
+        foreach ($this->services() as $service) {
+            $command = (array) ($service['command'] ?? []);
+
+            if (in_array('.docker/app/watch-line.php', $command, true) && in_array($line, $command, true)) {
+                $volumes = array_filter($service['volumes'], is_string(?));
+
+                return array_values(array_map(static fn (string $volume): string => explode(':', Str::after($volume, '}'))[1], $volumes));
+            }
+        }
+
+        return [];
     }
 
     public function test_a_container_that_starts_is_looked_at_as_quickly_as_before(): void
@@ -120,13 +176,13 @@ final class ServiceHealthTest extends EngineTestCase
     {
         $holders = array_filter($this->services(), static fn (array $service): bool => array_any(
             $service['volumes'] ?? [],
-            static fn (string $volume): bool => str_starts_with($volume, 'connections-keys:'),
+            static fn (string|array $volume): bool => is_string($volume) && str_starts_with($volume, 'connections-keys:'),
         ));
 
         $this->assertEqualsCanonicalizing(['app', 'queue', 'long', 'connections'], array_keys($holders));
     }
 
-    public function test_the_artifact_viewer_shares_its_network_only_with_the_primary_database(): void
+    public function test_the_viewer_and_the_guests_program_share_a_network_with_the_primary_database_alone(): void
     {
         $compose = Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS);
         $services = $compose['services'];
@@ -139,7 +195,7 @@ final class ServiceHealthTest extends EngineTestCase
         );
 
         $this->assertTrue($compose['networks']['artifact-viewer']['internal']);
-        $this->assertEqualsCanonicalizing(['artifact-viewer', 'postgres'], array_keys($members));
+        $this->assertEqualsCanonicalizing(['artifact-viewer', 'guest-chat', 'postgres'], array_keys($members));
         $this->assertSame(['artifact-viewer'], $viewer['networks']);
         $this->assertSame(['artifact_viewer_password'], $viewer['secrets']);
         $this->assertSame(1, $viewer['cpus']);
@@ -150,6 +206,7 @@ final class ServiceHealthTest extends EngineTestCase
 
         $this->assertSame([
             'artifact-releases-data:/srv/journal/artifact-releases:ro',
+            'shared-copies-data:/srv/journal/shared-copies:ro',
             'artifact-viewer-socket:/run/artifact-viewer',
             'artifact-viewer-counters:/data',
         ], $viewer['volumes']);

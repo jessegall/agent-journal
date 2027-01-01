@@ -10,7 +10,7 @@ return [
 
     // ----------[ Actions ]----------
 
-    'actions.delete_question' => 'Delete this notification?',
+    'actions.delete_question' => 'Delete “:name”?',
     'actions.deleted' => 'Notification deleted',
     'actions.label' => 'Mark all as read',
     'actions.marked_read' => '{1} 1 notification marked as read|[0,*] :count notifications marked as read',
@@ -23,7 +23,7 @@ return [
     'automation.example.blocked.phrase' => 'blocked',
     'automation.example.blocked.text' => 'An agent is blocked.',
     'automation.example.blocked.when' => '“blocked”',
-    'automation.example.site.explanation' => 'Opens the page. Changes nothing.',
+    'automation.example.site.explanation' => 'Opens the page.',
     'automation.example.site.line' => 'Checks every five minutes',
     'automation.example.site.name' => 'Site is down',
     'automation.example.site.text' => 'The site is down.',
@@ -44,6 +44,8 @@ return [
 
     // ----------[ Artifact ]----------
 
+    'artifact.commented' => 'Visitors commented on artifact::id',
+    'artifact.commented_title' => 'New visitor comments',
     'artifact.left_broken' => ':agent stopped without repairing :screens.',
     'artifact.left_broken_title' => 'Artifact :number has screens not shown',
     'artifact.shared' => 'Anyone with the link can open “:title”.',
@@ -51,7 +53,6 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Updates from agents',
     'empty_notice.title' => 'No notifications yet',
 
     // ----------[ Extension ]----------
@@ -119,6 +120,14 @@ return [
     'service.back_title' => 'Service restarted',
     'service.down' => ':service stopped (:reason) and didn’t restart.',
     'service.down_title' => 'Service down',
+
+    // ----------[ Unanswered Stops ]----------
+
+    'unanswered_stops.answer' => ':name hasn’t answered your message in :chat after 3 reminders.',
+    'unanswered_stops.read' => ':name hasn’t read your report in :chat after 3 reminders.',
+    'unanswered_stops.read_and_answer' => ':name hasn’t answered your report in :chat after 3 reminders.',
+    'unanswered_stops.report' => ':name hasn’t reported in :chat after 3 reminders.',
+    'unanswered_stops.title' => ':name hasn’t answered',
 
     // ----------[ Untaken News ]----------
 

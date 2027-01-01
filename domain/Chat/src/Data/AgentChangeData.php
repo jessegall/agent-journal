@@ -28,6 +28,8 @@ final class AgentChangeData extends JournalData
      * @param  Option<PageActionData>  $action  what helps after a failure
      * @param  Option<CarbonImmutable>  $usedUpUntil  when the account before has usage again, which the page writes in
      *                                                the time of who reads it
+     * @param  Option<string>  $reportedRecord  the record a child agent filed as its report, named for who reads the line
+     * @param  Option<string>  $reporter  what that child agent is called
      */
     public function __construct(
         public readonly string $text,
@@ -37,7 +39,26 @@ final class AgentChangeData extends JournalData
         public readonly Option $action = new None(),
         #[LiteralTypeScriptType('string | null')]
         public readonly Option $usedUpUntil = new None(),
+        #[LiteralTypeScriptType('string | null')]
+        public readonly Option $reportedRecord = new None(),
+        #[LiteralTypeScriptType('string | null')]
+        public readonly Option $reporter = new None(),
     ) {}
+
+    /**
+     * The line with the name of its record in it, and what opens the record.
+     *
+     * @param  string  $text
+     * @param  Option<PageActionData>  $action
+     * @return self
+     */
+    public function naming(string $text, Option $action): self
+    {
+        return clone ($this, [
+            'text' => $text,
+            'action' => $action,
+        ]);
+    }
 
     /**
      * The change with its state in a word, and what helps.

@@ -63,6 +63,9 @@ final class NoteShowPageTest extends EngineTestCase
         $deleteGroup = array_last($this->menuOn($page)['groups']);
 
         $this->assertSame(__('notes.actions.delete'), $deleteGroup['items'][0]['label']);
-        $this->assertSame('Test server', $deleteGroup['items'][0]['action']['page']['confirmLine']);
+        $this->assertSame(
+            __('notes.actions.delete_question', ['name' => 'Test server']),
+            $deleteGroup['items'][0]['action']['page']['confirm'],
+        );
     }
 }

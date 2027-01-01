@@ -42,7 +42,7 @@ final class ReadMessageToolTest extends EngineTestCase
 
     public function test_a_message_from_another_journal_says_so(): void
     {
-        $this->replaceTranslations('inboxes', ['mcp.tools.outsider' => 'external=:name journal=:journal']);
+        $this->replaceTranslations('core', ['actors.outsider' => 'external=:name journal=:journal']);
 
         $outsider = $this->outsider('Bolt');
         $inbox = $this->sharedInbox($outsider, $this->actor());

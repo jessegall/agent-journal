@@ -55,6 +55,14 @@ final class ChatStartRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a folder that is not on a machine of the user.
+     */
+    public static function unknownFolder(): self
+    {
+        return new self('chat_start.unknown_folder', __('chat.chat_start_refused.unknown_folder'), 'folder');
+    }
+
+    /**
      * A separate copy needs a project to copy.
      */
     public static function worktreeNeedsProject(): self

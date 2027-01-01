@@ -14,6 +14,7 @@ use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Agents\Data\AccountAgentsData;
 use Domain\Core\Agents\Data\AccountCardData;
@@ -103,11 +104,6 @@ final readonly class AccountCardsResolver implements PageResolver
             static fn (): AccountSharingData => AccountSharingReader::forAccount($account, $userNames),
         );
 
-        $signIn = Option::when(
-            $this->isSignedOut($account),
-            static fn (): AccountSignInData => AccountSignInData::ofSignedOut($account->id, $latest, $isOwn),
-        );
-
         return AccountCardData::fromAccount(
             $account,
             $mark,
@@ -115,7 +111,27 @@ final readonly class AccountCardsResolver implements PageResolver
             $audience,
             $isOwn,
             $sharing,
-            $signIn,
+            $this->signInOf($account, $isOwn, $latest),
+        );
+    }
+
+    /**
+     * Why the account needs a sign-in; none for one that works.
+     *
+     * @param  Account  $account
+     * @param  bool  $isOwn
+     * @param  Option<AccountLogin>  $latest
+     * @return Option<AccountSignInData>
+     */
+    private function signInOf(Account $account, bool $isOwn, Option $latest = new None()): Option
+    {
+        if ($this->isSignedOut($account)) {
+            return new Some(AccountSignInData::ofSignedOut($account->id, $latest, $isOwn));
+        }
+
+        return Option::when(
+            $account->sign_in_refused_at->isDefined(),
+            static fn (): AccountSignInData => AccountSignInData::ofRefused($account->id, $latest, $isOwn),
         );
     }
 

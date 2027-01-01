@@ -22,6 +22,6 @@ final class AgentListItemData extends ListPageItemData
         $href = route('agents.show', $agent->id);
 
         return self::of($agent->id, $agent->familyLabel(), Icon::Agents, $href)
-            ->withLine(AgentFactWriter::lineOf($agent->asResource()));
+            ->withLine(AgentFactWriter::lineOf($agent->asResource(), $agent->lastRunDriver()));
     }
 }

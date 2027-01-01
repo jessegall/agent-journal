@@ -134,6 +134,10 @@ return [
 
     'no_waiting' => 'Do not wait in the shell: a process of processes_start tells you when it ends. Go on with other work, or call processes_await and end your turn; you are started again.',
 
+    // ----------[ Other Goals ]----------
+
+    'other_goals' => '{1} 1 other goal.|[2,*] :count other goals.',
+
     // ----------[ Outside Own Folder ]----------
 
     'outside_own_folder' => 'Refused: :paths lies outside your folder :folder. Change files only inside it. Elsewhere you may read one file or list a folder, never keys, sign-ins or private files; your user sets this in the chat.',
@@ -273,10 +277,6 @@ return [
 
     'reply_already_given' => 'Message :number already has your answer: what you just wrote. Say only what is new, as a message that replies to nothing or to a newer one.',
 
-    // ----------[ Reply Before Stop ]----------
-
-    'reply_before_stop' => 'Message :number has no answer. Answer with messages_create, repliesToMessage :message; if what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
-
     // ----------[ Reply Covered ]----------
 
     'reply_covered' => 'Your answer also counts for message :number. Never saw it? Read it with messages_read, message :message, and answer it.',
@@ -293,25 +293,81 @@ return [
 
     'tag_refused_message' => 'Not sent to inbox :inbox, as it has no such message. Your words stand in your own chat.',
 
-    // ----------[ Reply Elsewhere Before Stop ]----------
+    // ----------[ Required On ]----------
 
-    'reply_elsewhere_before_stop' => 'Message :number in inbox :inbox has no answer, and nobody there sees what you write here. Answer with messages_create, repliesToMessage :message, or react. Then stop without a word about it.',
+    'required_on' => ':what on :record',
 
-    // ----------[ Reply First ]----------
+    // ----------[ Required Answer ]----------
 
-    'reply_first' => 'First answer message :number: messages_create, repliesToMessage :message, or a reaction.',
+    'required_answer' => 'answer :writer in ":chat"',
 
-    // ----------[ Reply Uses Left ]----------
+    // ----------[ Required Report ]----------
 
-    'reply_uses_left' => 'Message :number still waits: :left tool uses left.',
+    'required_report' => 'report to :writer in ":chat"',
 
-    // ----------[ Reply Within ]----------
+    // ----------[ Required Read ]----------
 
-    'reply_within' => 'Answer message :number within :limit tool uses: messages_create, repliesToMessage :message, or react.',
+    'required_read' => 'read :writer’s report in ":chat"',
 
-    // ----------[ Report Before Stop ]----------
+    // ----------[ Required Read And Answer ]----------
 
-    'report_before_stop' => 'Hand in first: answer message :message in inbox :inbox with messages_create, with what you found or changed. Then stop.',
+    'required_read_and_answer' => 'read and answer :writer in ":chat"',
+
+    // ----------[ Goal Now ]----------
+
+    'goal_now' => 'Your goal is now: :what (inbox::inbox, message::message). Within :left tool uses.',
+
+    // ----------[ Goal Again ]----------
+
+    'goal_again' => ':what (inbox::inbox, message::message). Within :left tool uses.',
+
+    // ----------[ Goal Now Uncounted ]----------
+
+    'goal_now_uncounted' => 'Your goal is now: :what (inbox::inbox, message::message).',
+
+    // ----------[ Goal Again Uncounted ]----------
+
+    'goal_again_uncounted' => ':what (inbox::inbox, message::message).',
+
+    // ----------[ How Answer ]----------
+
+    'how_answer' => 'Answer with messages_create, repliesToMessage :message, or react.',
+
+    // ----------[ How Report ]----------
+
+    'how_report' => 'Report with messages_create, repliesToMessage :message.',
+
+    // ----------[ How Read ]----------
+
+    'how_read' => 'Read it with messages_read, message :message.',
+
+    // ----------[ How Read And Answer ]----------
+
+    'how_read_and_answer' => 'Read it with messages_read, then answer with messages_create, repliesToMessage :message.',
+
+    // ----------[ No Answer ]----------
+
+    'no_answer' => ':name ended its turn without answering your message in ":chat" (message::message).',
+
+    // ----------[ Goal Before Stop ]----------
+
+    'goal_before_stop' => ':what before stopping (inbox::inbox, message::message).',
+
+    // ----------[ Goal First ]----------
+
+    'goal_first' => ':what first (inbox::inbox, message::message).',
+
+    // ----------[ Goal Uses Left ]----------
+
+    'goal_uses_left' => '{1} :what within 1 tool use.|[0,*] :what within :count tool uses.',
+
+    // ----------[ Goal Continue ]----------
+
+    'goal_continue' => 'Continue with :name.',
+
+    // ----------[ Goal Now Work ]----------
+
+    'goal_now_work' => "Your goal is now: :name (:record).\n\n:brief",
 
     // ----------[ Secret In Process ]----------
 

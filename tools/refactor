@@ -16,7 +16,7 @@ declare(strict_types=1);
  *       --package-folder=<path> takes the extension from that folder, such as one beside the journal.
  */
 
-$loader = require __DIR__.'/../vendor/autoload.php';
+require __DIR__.'/../vendor/autoload.php';
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Container\Container;
@@ -113,7 +113,7 @@ if ($package === '' && $folder === '') {
     $tree = CodebaseTree::ofProject($root, $only);
 } else {
     $extension = $package === '' ? ExtensionPackage::at($root, $folder) : ExtensionPackage::named($root, $package, $folder);
-    $extension->registerAutoload($loader);
+    $extension->registerAutoload();
     $tree = $extension->tree($only);
 }
 

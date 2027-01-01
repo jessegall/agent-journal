@@ -3,6 +3,7 @@
 declare(strict_types=1);
 use Tests\Support\LeftPrograms\LeftPrograms;
 use Tests\Support\Storage\TestStorage;
+use Tests\Support\TimeLimits\ProgramWarmUp;
 
 /*
  * The tests run only inside the project's Docker containers, against their Postgres and Redis; on the host they would
@@ -24,3 +25,6 @@ TestStorage::pruneWhenDue(dirname(__DIR__));
 
 // What a test starts carries a mark of this run, so what is left of it can be ended.
 LeftPrograms::mark();
+
+// The first test of a run would otherwise pay for the start of the program within its time limit.
+fprintf(STDERR, "Started the program in %.2f s, before the first test.\n", ProgramWarmUp::run(dirname(__DIR__)));

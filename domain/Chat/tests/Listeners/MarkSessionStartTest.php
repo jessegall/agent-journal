@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -17,6 +18,7 @@ use Domain\Chat\Support\ToolMarkReader;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -88,14 +90,18 @@ final class MarkSessionStartTest extends EngineTestCase
         $this->assertNull($reply);
     }
 
-    public function test_a_start_after_a_compaction_draws_the_compaction_line_and_then_the_start(): void
-    {
+    #[TestWith(['claude', StreamJsonDriver::class])]
+    #[TestWith(['codex', AppServerDriver::class])]
+    public function test_a_start_after_a_compaction_draws_the_compaction_line_and_no_start_of_its_own(
+        string $provider,
+        string $driver,
+    ): void {
         $user = $this->actor();
         $agent = $this->agentActor();
         $inboxId = $this->chatOf($user, $agent);
 
         $payload = [
-            ...$this->recorded('session start'),
+            ...$this->recorded('session start', $provider),
             'source' => 'compact',
         ];
 
@@ -104,18 +110,18 @@ final class MarkSessionStartTest extends EngineTestCase
                 $agent->actorId(),
                 $inboxId,
                 DriverRun::hashOf(self::TOKEN),
-                driver: StreamJsonDriver::class,
+                driver: $driver,
                 workingFolder: None::create(),
             ),
         );
 
-        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('session start'))->assertOk();
-        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $payload)->assertOk();
+        $this->withToken(self::TOKEN)->postJson("/hooks/{$provider}", $this->recorded('session start', $provider))
+            ->assertOk();
+        $this->withToken(self::TOKEN)->postJson("/hooks/{$provider}", $payload)->assertOk();
 
         $keys = array_map(static fn (ChatMark $mark): string => $mark->mark_key->get(), $this->marksIn($inboxId));
 
-        $this->assertSame([ToolMarkReader::START, ToolMarkReader::COMPACT, ToolMarkReader::START], $keys);
-        $this->assertTrue($this->dialogOf($this->marksIn($inboxId)[0])->content->isDefined());
+        $this->assertSame([ToolMarkReader::START, ToolMarkReader::COMPACT], $keys);
     }
 
     /**

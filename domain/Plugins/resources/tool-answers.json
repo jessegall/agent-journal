@@ -695,6 +695,15 @@
                     "items": {
                         "type": "object",
                         "properties": {
+                            "id": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "name": {
+                                "type": "string"
+                            },
                             "key": {
                                 "type": "string"
                             },
@@ -703,6 +712,8 @@
                             }
                         },
                         "required": [
+                            "id",
+                            "name",
                             "key",
                             "source"
                         ]

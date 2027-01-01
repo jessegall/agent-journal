@@ -58,6 +58,16 @@ final class QuestionShowPageTest extends EngineTestCase
             ->missing('reader.state'));
     }
 
+    public function test_deleting_the_question_asks_with_its_title(): void
+    {
+        $question = $this->question();
+
+        $menu = $this->menuOn($this->get("/questions/{$question->id}"));
+        $delete = array_last($menu['groups'])['items'][0]['action']['page'];
+
+        $this->assertSame(__('questions.actions.delete_question', ['name' => 'Which database?']), $delete['confirm']);
+    }
+
     public function test_an_unknown_question_is_not_found(): void
     {
         $this->actor();

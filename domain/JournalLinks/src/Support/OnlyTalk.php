@@ -41,6 +41,17 @@ final readonly class OnlyTalk
             return [];
         }
 
+        return $this->rulesFor($inboxId);
+    }
+
+    /**
+     * The rules that refuse every tool that does more than talk about the chat.
+     *
+     * @param  string  $inboxId
+     * @return list<ToolRuleData>
+     */
+    public function rulesFor(string $inboxId): array
+    {
         $safe = $this->tools->namesWith(SafeWithOutsiders::class);
         $fields = $this->chatFieldsOf($safe);
 

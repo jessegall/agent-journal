@@ -80,12 +80,4 @@ final class GithubCommandData extends JournalData
     {
         return __('integrations.pages.setups.github_command.title');
     }
-
-    /**
-     * The line under the step's title.
-     */
-    public static function line(): string
-    {
-        return __('integrations.pages.setups.github_command.line');
-    }
 }

@@ -114,7 +114,7 @@ final class WalkedExtension
         $root = dirname(__DIR__, 3);
         $package = ExtensionPackage::at($root, $path);
 
-        $package->registerAutoload(require "{$root}/vendor/autoload.php");
+        $package->registerAutoload();
 
         return new Some($package);
     }

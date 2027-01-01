@@ -124,11 +124,20 @@ final class ProviderKeepScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist("{$root}/kept");
     }
 
+    public function test_a_driver_whose_folder_is_gone_is_ended_also_when_it_does_not_end_when_asked(): void
+    {
+        $driver = "#!/bin/sh\necho \$\$ > \"\$1/../program\"\nrm -rf -- \"\$1\"\ntrap '' TERM\nexec /bin/sleep 30\n";
+
+        $root = $this->keep($driver, seconds: 1, sleeping: '0.01');
+
+        $this->assertFalse(posix_kill((int) File::get("{$root}/program"), 0));
+    }
+
     /**
      * Holds the driver open for that many seconds without a turn, until it is over, and writes down each program that the
-     * scripts start meanwhile; gives back the folder it all stands in.
+     * scripts start meanwhile; gives back the folder it all stands in. Each of their sleeps takes what is given.
      */
-    private function keep(string $driver, int $seconds): string
+    private function keep(string $driver, int $seconds, string $sleeping = '"$@"'): string
     {
         $root = config('journal.accounts.driver_stdio_root');
 
@@ -139,7 +148,10 @@ final class ProviderKeepScriptTest extends EngineTestCase
         foreach (['date', 'sleep', 'flock'] as $program) {
             $count = "echo {$program} >> '{$root}/started'";
 
-            File::put("{$root}/bin/{$program}", "#!/bin/sh\n{$count}\nPATH=\${PATH#*:}\nexec {$program} \"\$@\"\n");
+            $arguments = $program === 'sleep' ? $sleeping : '"$@"';
+            $script = "#!/bin/sh\n{$count}\nPATH=\${PATH#*:}\nexec {$program} {$arguments}\n";
+
+            File::put("{$root}/bin/{$program}", $script);
             File::chmod("{$root}/bin/{$program}", 0755);
         }
 

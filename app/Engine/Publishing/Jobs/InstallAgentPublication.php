@@ -11,11 +11,14 @@ use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use ErrorException;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Delivers the newest files to an agent: the version is written beside the earlier ones and put in use, and a failure is
  * recorded while the agent keeps the version it used.
  */
+#[Queue('copies'), Connection('copies')]
 final class InstallAgentPublication implements BusMessage, ShouldQueue
 {
     public int $tries = 1;

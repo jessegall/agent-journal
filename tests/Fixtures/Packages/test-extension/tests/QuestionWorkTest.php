@@ -6,17 +6,23 @@ namespace Domain\TestExtension\Tests;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Enums\AnswererType;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Enums\QuestionVerdict;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsDomain;
 use Domain\Questions\Tests\Support\SeedsChildQuestions;
 use Domain\TestExtension\Support\QuestionWork;
 use Domain\TestExtension\TestExtensionDomain;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -27,6 +33,7 @@ use Tests\Support\EngineTestCase;
 final class QuestionWorkTest extends EngineTestCase
 {
     use SeedsChildQuestions;
+    use SeedsInbox;
 
     /**
      * {@inheritDoc}
@@ -110,6 +117,30 @@ final class QuestionWorkTest extends EngineTestCase
         $stranger = $this->newActor();
 
         $this->assertTrue($this->asActor($stranger, fn () => $work->answersTo([$this->child->actorId]))->isEmpty());
+    }
+
+    public function test_what_was_made_is_asked_about_and_shown_again_after_a_denial(): void
+    {
+        $this->seedFamily();
+        Storage::fake('uploads');
+
+        $file = UploadedFile::fake()->createWithContent('plan.txt', 'Read me');
+        $chat = $this->openInbox('Design', [$this->user]);
+        $work = $this->app->make(QuestionWork::class);
+
+        $this->asActor($this->user, function () use ($chat, $file, $work): void {
+            $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new($file)));
+            $id = $work->review('Use this plan?', "upload:{$upload->id}", 'Plan');
+            $denial = AnswerQuestionData::new('Too long.', QuestionVerdict::Denied, 1);
+
+            $this->dispatch(new AnswerQuestionCommand($id, $denial));
+            $work->reviewAgain($id, "upload:{$upload->id}", 'Shorter plan');
+
+            $question = Question::query()->findOrFail($id);
+
+            $this->assertSame(QuestionStatus::Open, $question->status);
+            $this->assertSame(2, $question->version);
+        });
     }
 
     public function test_another_agent_is_refused_and_the_question_stays_open(): void

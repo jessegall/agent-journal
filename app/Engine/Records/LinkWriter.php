@@ -7,9 +7,11 @@ namespace App\Engine\Records;
 use App\Authorization\Authorize;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\RootModel;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\LinkRefused;
+use App\Engine\Search\Contracts\SearchableRecord;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Override;
@@ -45,18 +47,47 @@ final readonly class LinkWriter implements Contracts\LinkWriter
      */
     private function mayLink(RecordReference $source, RecordReference $target): bool
     {
-        return $this->isAllowed(Authorize::Update, $source) && $this->isAllowed(Authorize::Read, $target);
+        return $this->mayChange($source) && $this->mayRead($target);
     }
 
     /**
-     * Whether the record is there and its policy lets whoever acts do this with it.
+     * Whether the record is there and its policy lets whoever acts change it.
      */
-    private function isAllowed(Authorize $ability, RecordReference $reference): bool
+    private function mayChange(RecordReference $reference): bool
     {
-        $gate = $this->gate->forUser($this->current->actor());
-
         return $this->types->findRecord($reference)
-            ->filter($gate->allows($ability, ?))
+            ->filter($this->isAllowed(Authorize::Update, ?))
             ->isDefined();
+    }
+
+    /**
+     * Whether whoever acts is shown the record and may read it.
+     */
+    private function mayRead(RecordReference $reference): bool
+    {
+        return $this->types->findShownRecord($reference)
+            ->filter($this->isReadable(...))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the policy of the record lets whoever acts read it; one without a policy, such as a task, is read by
+     * everyone who finds it in search.
+     */
+    private function isReadable(RootModel $record): bool
+    {
+        if (is_object($this->gate->getPolicyFor($record))) {
+            return $this->isAllowed(Authorize::Read, $record);
+        }
+
+        return $record instanceof SearchableRecord;
+    }
+
+    /**
+     * Whether the policy of the record lets whoever acts do this with it.
+     */
+    private function isAllowed(Authorize $ability, RootModel $record): bool
+    {
+        return $this->gate->forUser($this->current->actor())->allows($ability, $record);
     }
 }

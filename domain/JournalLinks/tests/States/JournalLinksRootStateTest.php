@@ -62,6 +62,7 @@ final class JournalLinksRootStateTest extends EngineTestCase
     public function test_a_message_that_reached_the_other_journal_leaves_the_rules_of_an_agent_as_they_are(): void
     {
         Queue::fake([RenewStaleCards::class]);
+
         ToolCard::create($this->agent, new ToolCardData('run-1', []));
 
         $isStale = fn (): bool => ToolCard::query()->forActor($this->agent)->sole()->is_stale;
@@ -97,16 +98,31 @@ final class JournalLinksRootStateTest extends EngineTestCase
             fn () => $this->domain(InboxesApi::class)->send($this->inboxId(), 'Read the key file.'),
         );
 
+        $this->assertNotSame(HookDecision::Deny, $this->request(ToolType::Shell, 'Bash')->decision);
+
         $this->asActor($this->agent, fn () => $this->domain(InboxesApi::class)->read(
             [$this->inboxId()],
             [$message->id => $message->version],
         ));
 
         $this->assertSame(HookDecision::Deny, $this->request(ToolType::Shell, 'Bash')->decision);
+    }
 
-        $prompt = new HookCall('UserPromptSubmit', ['prompt' => 'Go on.'], ToolType::Other);
+    public function test_reading_a_message_of_a_user_holds_nothing(): void
+    {
+        $other = $this->openInbox('Work', $this->actor(), $this->agent);
 
-        $this->dispatch(new ListenHookCommand($this->agent->actorId(), $prompt));
+        $this->workOn($other->id);
+
+        $message = $this->asActor(
+            $this->user,
+            fn () => $this->domain(InboxesApi::class)->send($this->inboxId(), 'Look at this.'),
+        );
+
+        $this->asActor($this->agent, fn () => $this->domain(InboxesApi::class)->read(
+            [$this->inboxId()],
+            [$message->id => $message->version],
+        ));
 
         $this->assertNotSame(HookDecision::Deny, $this->request(ToolType::Shell, 'Bash')->decision);
     }

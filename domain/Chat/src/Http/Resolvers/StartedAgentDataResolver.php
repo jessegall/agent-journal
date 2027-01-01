@@ -231,7 +231,12 @@ final readonly class StartedAgentDataResolver implements PageResolver
         $accounts = $this->accounts->labelsOf(new Collection([$agent]));
         $account = Option::fromArraysValue($accounts, $agent->id);
 
-        return StartedAgentFactWriter::withPlace($agent, $this->drivers->markOf($agent->driver)->label, $account);
+        $lastRunDriver = $this->runs->findFirst(DriverRunFilters::newestOfActors([$agent->actorId]))
+            ->map(static fn (DriverRunContract $run): string => $run->driver);
+
+        $driver = $this->drivers->markOf($agent->driver)->label;
+
+        return StartedAgentFactWriter::withPlace($agent, $driver, $account, $lastRunDriver);
     }
 
     /**

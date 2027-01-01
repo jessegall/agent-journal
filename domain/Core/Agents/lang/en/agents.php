@@ -17,9 +17,11 @@ return [
     'account.removed' => 'Account deleted',
     'account.sign_in.button.continue' => 'Continue',
     'account.sign_in.button.sign_in' => 'Sign in',
+    'account.sign_in.button.sign_in_again' => 'Sign in again',
     'account.sign_in.button.try_again' => 'Try again',
     'account.sign_in.state.expired' => 'Sign-in expired',
     'account.sign_in.state.failed' => 'Sign-in failed',
+    'account.sign_in.state.refused' => 'Sign-in refused',
     'account.sign_in.state.signed_out' => 'Signed out',
     'account.sign_in.state.signing_in' => 'Signing in',
     'account.sign_in.state.wrong_code' => 'Wrong code',
@@ -50,8 +52,8 @@ return [
 
     // ----------[ Actions ]----------
 
-    'actions.delete_busy_question' => 'Delete :name anyway? :reason',
-    'actions.delete_question' => 'Delete this agent?',
+    'actions.delete_busy_question' => 'Delete “:name” anyway? :reason',
+    'actions.delete_question' => 'Delete “:name”?',
     'actions.deleted' => 'Agent deleted',
     'actions.force_delete' => 'Delete anyway',
     'actions.go_offline' => 'Take offline',
@@ -93,6 +95,10 @@ return [
 
     'addressed_record.open_label' => 'Open agent',
 
+    // ----------[ Assignments ]----------
+
+    'assignments.reported_record' => 'Reported on :record.',
+
     // ----------[ Bulk Message ]----------
 
     'bulk_message.over' => 'It is done, so it did not get the message.',
@@ -109,17 +115,15 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Agents and their work',
     'empty_notice.title' => 'No agents yet',
 
     // ----------[ Facts ]----------
 
     'facts.container' => 'Docker',
-    'facts.container_hint' => 'Runs in Docker',
     'facts.local' => 'Your machine',
-    'facts.local_hint' => 'Runs on your machine',
     'facts.native' => 'In main agent',
     'facts.terminal' => 'Terminal',
+    'facts.headless' => 'Headless',
 
     // ----------[ Filters ]----------
 
@@ -318,7 +322,6 @@ return [
     'reader.parent_removed' => 'Deleted',
     'reader.resume' => 'Resume',
     'reader.runs_on' => 'Runs on',
-    'reader.session_commands' => 'Commands: :names',
     'reader.session_used' => 'Last used :time',
     'reader.sessions' => 'Sessions',
     'reader.start_fresh' => 'New session',
@@ -344,8 +347,9 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.account_unusable' => ':name cannot use :account where it runs. Choose another account.',
-    'refused.busy' => ':name is busy. :reason Choose Delete anyway to stop its work.',
+    'refused.account_unusable' => ':name cannot use :account where it runs. Select another account.',
+    'refused.brief_not_found' => 'Brief not found.',
+    'refused.busy' => ':name is busy. :reason Select Delete anyway to stop its work.',
     'refused.cannot_dismiss' => 'Only a subagent that is done can be dismissed.',
     'refused.cannot_stop' => 'You don’t have permission to stop this agent.',
     'refused.cannot_try_again' => 'You don’t have permission to write in this chat.',
@@ -446,13 +450,13 @@ return [
     // ----------[ Starts ]----------
 
     'starts.abandoned' => 'Stopped before responding',
-    'starts.description.others_go_on' => 'The others continue',
     'starts.description.update' => 'Updating tools',
     'starts.doing.container' => 'Preparing folder',
     'starts.doing.driver' => 'Starting',
     'starts.doing.folder' => 'Waiting for folder',
     'starts.doing.image' => 'Installing tools',
-    'starts.doing.place' => 'Waiting for free slot',
+    'starts.doing.machine' => 'Waiting for :machine',
+    'starts.doing.place' => 'Queued',
     'starts.doing.project' => 'Copying project',
     'starts.doing.prompt' => 'Reading message',
     'starts.doing.provider' => 'Waiting for response',
@@ -460,6 +464,7 @@ return [
     'starts.failed.driver' => 'Couldn’t start',
     'starts.failed.folder' => 'Folder in use',
     'starts.failed.image' => 'Couldn’t install tools',
+    'starts.failed.machine' => 'Couldn’t start',
     'starts.failed.place' => 'Couldn’t start',
     'starts.failed.project' => 'Couldn’t copy project',
     'starts.failed.prompt' => 'Couldn’t read message',
@@ -479,7 +484,8 @@ return [
     'starts.steps.driver' => 'Start :name',
     'starts.steps.folder' => 'Wait for folder',
     'starts.steps.image' => 'Install tools',
-    'starts.steps.place' => 'Wait for free slot',
+    'starts.steps.machine' => 'Waiting for :machine',
+    'starts.steps.place' => 'Queued',
     'starts.steps.project' => 'Copy project',
     'starts.steps.prompt' => 'Read message',
     'starts.steps.provider' => 'Get response',
@@ -488,6 +494,7 @@ return [
     'starts.title.ready' => ':name is ready',
     'starts.title.several' => 'Starting agents',
     'starts.title.waiting' => ':name is waiting',
+    'starts.your_machine' => 'your machine',
     'starts.waiting_for' => 'Waiting for :name',
     'starts.title.several_failed' => '{1} One of :total agents couldn’t start|[2,*] :count of :total agents couldn’t start',
     'starts.try_again_with' => 'Try again with :name',
@@ -515,7 +522,8 @@ return [
     'waits.all_busy' => 'All models overloaded · Trying again',
     'waits.folder' => 'Waiting for :name',
     'waits.its_provider' => 'the provider',
-    'waits.place' => 'Waiting for free slot',
+    'waits.machine' => 'Waiting for :name',
+    'waits.place' => 'Queued',
     'waits.provider_busy' => ':name is overloaded · Trying again',
     'waits.provider_silent' => 'No response from :name yet',
     'waits.provider_unreachable' => ':name unreachable · Trying again',

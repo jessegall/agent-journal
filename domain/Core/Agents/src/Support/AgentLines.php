@@ -24,7 +24,13 @@ final readonly class AgentLines implements AgentLineKeeper
     #[Override]
     public function commandToHold(string $actorId, HeldLine $line): BusMessage
     {
-        $data = HoldAgentNoticeData::new($line->source, $line->text, $line->inboxId, $line->version);
+        $data = HoldAgentNoticeData::new(
+            $line->source,
+            $line->text,
+            $line->inboxId,
+            $line->version,
+            $line->writerId,
+        );
 
         return new HoldAgentNoticeCommand($actorId, $data);
     }

@@ -34,6 +34,7 @@ final readonly class CreateChatController
             choices: $request->choices(),
             machine: $request->machine(),
             requestKey: $request->requestKey(),
+            linkedFolder: $request->linkedFolder(),
         );
 
         $conversation = $this->commands->dispatch($command);

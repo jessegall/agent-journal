@@ -18,8 +18,8 @@ use App\Engine\Bus\Enums\PageAccess;
  *
  * @extends Command<ShelfResource>
  */
-#[PageCommand(PageAccess::Everyone)]
 #[Atomic]
+#[PageCommand(PageAccess::Everyone)]
 final readonly class CreateShelfCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

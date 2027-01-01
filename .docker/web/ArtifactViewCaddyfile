@@ -43,7 +43,7 @@
 		header_up Journal-View-Client {args[1]}
 		header_down -*
 		# The viewer gets a request once all of it came in: the whole of the largest one it takes.
-		request_buffers 1KiB
+		request_buffers {args[2]}
 		transport http {
 			compression off
 			keepalive off
@@ -75,26 +75,34 @@
 	}
 }
 
+# What every public link turns away: a name that is no address of its own, a range, an upgrade and another method in disguise.
+(public_link_guard) {
+	@invalid_host not expression `{host}.matches('^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$') && size({host}) <= 253 && {http.request.hostport} == {host} && !{host}.matches('[.](localhost|local|internal|lan|home|arpa|test|invalid)$')`
+	respond @invalid_host 404
+
+	@range header Range *
+	@upgrade header Upgrade *
+	@override expression `header({'X-HTTP-Method-Override': '*'}) || header({'X-HTTP-Method': '*'}) || header({'X-Method-Override': '*'})`
+	respond @range 404
+	respond @upgrade 404
+	respond @override 404
+}
+
 (artifact_view) {
 	@artifact_path path /view*
 	route @artifact_path {
 		log_skip
 		import artifact_response
 		import artifact_open_response /view/open
+		import artifact_open_response /view/comment
 		import artifact_screen_response /view/screen
 		request_header -Cookie
 		request_header -Authorization
 
-		@invalid_host not expression `{host}.matches('^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$') && size({host}) <= 253 && {http.request.hostport} == {host} && !{host}.matches('[.](localhost|local|internal|lan|home|arpa|test|invalid)$')`
-		respond @invalid_host 404
-
-		@range header Range *
-		@upgrade header Upgrade *
-		@override expression `header({'X-HTTP-Method-Override': '*'}) || header({'X-HTTP-Method': '*'}) || header({'X-Method-Override': '*'})`
-		respond @range 404
-		respond @upgrade 404
-		respond @override 404
-		request_body {
+		import public_link_guard
+		# Only a comment may be larger than the rest.
+		@no_comment not path /view/comment
+		request_body @no_comment {
 			max_size 1024
 		}
 		timeouts {
@@ -107,7 +115,7 @@
 				header {
 					Content-Type "text/html; charset=utf-8"
 					Cross-Origin-Opener-Policy same-origin
-					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-d5HJ0Krbw9T7X96dzWIBWkh6q1b/BZrJQsVn7OsFtPk='; style-src 'sha256-w2LkGt1Cxa+QUvdzYqYYE2F2LA4Iwfcb0fWbWowOfK8='; font-src data:; connect-src https://{host}/view/open; frame-src https://{host}/view/screen; form-action https://{host}/view/screen"
+					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-bbRLeEaCw3M4YQA6PAoweQ56yoZu/2l+zokYYv/df9k='; style-src 'sha256-b9xBD3Kjjs/kjoQL1RSWu8Myv2n6zMOMh1TJnGwG/tU='; font-src data:; connect-src https://{host}/view/open https://{host}/view/comment; frame-src https://{host}/view/screen; form-action https://{host}/view/screen"
 				}
 				request_header -If-Modified-Since
 				request_header -If-None-Match
@@ -125,7 +133,18 @@
 			route {
 				@bad_open not expression `method('POST') && header({'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'same-origin', 'Sec-Fetch-Dest': 'empty', 'Journal-View-Open': '1'}) && ({header.Origin} == 'null' || {header.Origin} == 'https://' + {host})`
 				respond @bad_open 404
-				import artifact_proxy {args[0]} {args[1]}
+				import artifact_proxy {args[0]} {args[1]} 1KiB
+			}
+		}
+		@comment expression `{http.request.orig_uri} == '/view/comment'`
+		handle @comment {
+			route {
+				@bad_comment not expression `method('POST') && header({'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'same-origin', 'Sec-Fetch-Dest': 'empty', 'Journal-View-Open': '1'}) && ({header.Origin} == 'null' || {header.Origin} == 'https://' + {host})`
+				respond @bad_comment 404
+				request_body {
+					max_size 8192
+				}
+				import artifact_proxy {args[0]} {args[1]} 8KiB
 			}
 		}
 		@screen expression `{http.request.orig_uri} == '/view/screen'`
@@ -135,7 +154,7 @@
 				respond @bad_screen 404
 				# The page cannot see what its frame got, so a refusal stands in the frame itself.
 				vars screen_refusal "Try again later"
-				import artifact_proxy {args[0]} {args[1]}
+				import artifact_proxy {args[0]} {args[1]} 1KiB
 			}
 		}
 		respond 404
@@ -148,6 +167,7 @@
 		log_skip
 		import artifact_response
 		import artifact_open_response /view/open
+		import artifact_open_response /view/comment
 		import artifact_screen_response /view/screen
 		respond 404
 	}
@@ -155,11 +175,12 @@
 
 (artifact_errors) {
 	handle_errors {
+		import guest_errors
 		@view_error path /view*
 		handle @view_error {
 			route {
 				import artifact_response
-				@open_error path /view/open
+				@open_error path /view/open /view/comment
 				@screen_error path /view/screen
 				handle @open_error {
 					import artifact_open_response *

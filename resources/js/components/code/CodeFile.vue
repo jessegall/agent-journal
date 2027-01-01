@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasCommandKey } from "@shared/hasCommandKey";
 import { foldedRanges, syntaxHighlighting } from "@codemirror/language";
 import { Compartment, EditorSelection, EditorState, type Extension } from "@codemirror/state";
 import { EditorView, highlightSpecialChars, type ViewUpdate } from "@codemirror/view";
@@ -11,7 +12,7 @@ import { useChosenWords } from "@shared/useChosenWords";
 import { PHONE_WIDTH, useMediaMatch } from "@shared/useMediaMatch";
 import { codeFind, type OpenFind } from "./codeFind";
 import { foldImports, foldsOfLanguage, looksThroughFolds, openLines } from "./codeFolds";
-import type { ChosenCode, CodePlace } from "./codePlace";
+import type { ChosenCode, CodeLookup, CodePlace } from "./codePlace";
 import { codeSetup } from "./codeSetup";
 import { fileLooks } from "./fileLooks";
 import FindBar from "./FindBar.vue";
@@ -47,6 +48,7 @@ const emit = defineEmits<{
     change: [text: string];
     place: [place: CodePlace];
     count: [line: number];
+    lookup: [asked: CodeLookup];
 }>();
 
 // ----------[ State ]----------
@@ -227,7 +229,20 @@ function press(event: MouseEvent): void {
 
     if (counted !== undefined) return emit("count", Number(counted));
 
+    if (hasCommandKey(event) && target.closest(".cm-content")) return lookUp(event);
+
     if (isPhone.value && target.closest(".cm-lineNumbers")) tapLine(event.clientY);
+}
+
+function lookUp({ clientX, clientY }: MouseEvent): void {
+    const shown = view.value;
+    const at = shown?.posAtCoords({ x: clientX, y: clientY }) ?? null;
+
+    if (shown === null || at === null) return;
+
+    const line = shown.state.doc.lineAt(at);
+
+    emit("lookup", { line: line.number, column: at - line.from + 1, x: clientX, y: clientY });
 }
 
 function tapLine(clientY: number): void {

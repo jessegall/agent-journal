@@ -68,6 +68,31 @@ final class ProjectCommandScriptTest extends EngineTestCase
         $this->assertTrue($result->successful());
     }
 
+    public function test_a_folder_named_after_the_program_starts_the_client_there_from_any_folder(): void
+    {
+        $this->noteLink(self::ORIGIN);
+
+        File::ensureDirectoryExists("{$this->home}/elsewhere");
+
+        $result = $this->journalIn('elsewhere', ['claude', "{$this->home}/project", '--model', 'opus']);
+
+        $this->assertSame("{$this->home}/project|journal.test|claude|--model|opus|\n", $result->output());
+        $this->assertTrue($result->successful());
+    }
+
+    public function test_a_folder_that_is_not_there_starts_nothing(): void
+    {
+        $this->noteLink(self::ORIGIN);
+
+        $result = $this->journalIn('project', ['codex', "{$this->home}/gone"]);
+
+        $expected = __('projects.terminal_texts.stub.folder_missing', ['folder' => "{$this->home}/gone"]);
+
+        $this->assertSame(1, $result->exitCode());
+        $this->assertSame('', $result->output());
+        $this->assertSame($expected."\n", $result->errorOutput());
+    }
+
     public function test_a_folder_that_was_not_linked_here_starts_nothing_and_runs_no_file_of_its_own(): void
     {
         $result = $this->journalIn('project');

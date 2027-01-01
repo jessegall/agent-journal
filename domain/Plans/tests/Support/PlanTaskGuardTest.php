@@ -9,6 +9,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Goals\Priority;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Closure;
@@ -32,7 +33,6 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
@@ -65,7 +65,7 @@ final class PlanTaskGuardTest extends EngineTestCase
         $heldIds = [$held->id];
 
         for ($number = 1; $number <= 50; $number++) {
-            $task = $this->taskOf($agent, "Held task {$number}", TaskPriority::High);
+            $task = $this->taskOf($agent, "Held task {$number}", Priority::High);
 
             $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
@@ -86,6 +86,7 @@ final class PlanTaskGuardTest extends EngineTestCase
         $this->assertStringContainsString($free->id, $refusal);
         $this->assertStringNotContainsString($held->id, $refusal);
 
+        $this->workInRun($agent, 'turn');
         $first = $this->taskOf($agent, 'Task to finish');
 
         $this->moveTo($first, TaskStatus::Started);
@@ -114,7 +115,7 @@ final class PlanTaskGuardTest extends EngineTestCase
         $phase = $plan->phases()->sole();
 
         for ($number = 1; $number < 50; $number++) {
-            $task = $this->taskOf($agent, "Held task {$number}", TaskPriority::High);
+            $task = $this->taskOf($agent, "Held task {$number}", Priority::High);
 
             $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
@@ -143,6 +144,8 @@ final class PlanTaskGuardTest extends EngineTestCase
 
         $this->assertStringContainsString($free->id, $refusal);
         $this->assertStringNotContainsString($held->id, $refusal);
+
+        $this->workInRun($agent, 'turn');
 
         $first = $this->taskOf($agent, 'Fix the socket');
 
@@ -322,6 +325,7 @@ final class PlanTaskGuardTest extends EngineTestCase
     private function contextAfterOneEnds(Actor $agent): string
     {
         Queue::fake([StartWithNotice::class]);
+        $this->workInRun($agent, 'turn');
 
         $first = $this->taskOf($agent, 'Fix the socket');
 
@@ -350,7 +354,7 @@ final class PlanTaskGuardTest extends EngineTestCase
      */
     private function heldTaskOf(Actor $agent, string $title): TaskResource
     {
-        $task = $this->taskOf($agent, $title, TaskPriority::High);
+        $task = $this->taskOf($agent, $title, Priority::High);
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Release 6', brief: 'All of it.')));
 
         $phase = $this->dispatch(
@@ -365,7 +369,7 @@ final class PlanTaskGuardTest extends EngineTestCase
     /**
      * An open task of the agent.
      */
-    private function taskOf(Actor $agent, string $title, TaskPriority $priority = TaskPriority::Normal): TaskResource
+    private function taskOf(Actor $agent, string $title, Priority $priority = Priority::Normal): TaskResource
     {
         $command = new CreateTaskCommand(CreateTaskData::new(title: $title, priority: $priority->value));
 

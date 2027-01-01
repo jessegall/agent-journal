@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -14,6 +15,7 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
@@ -55,6 +57,27 @@ final class EndTerminalChatControllerTest extends EngineTestCase
 
         $this->assertSame([$chat->agent_actor_id, $why], [$starts->sole()->actorId, $starts->sole()->failure->get()->reason]);
         $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_ended);
+    }
+
+    public function test_a_refused_sign_in_marks_the_account_of_the_agent_and_says_so(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $accountId = $this->domain(AgentsApi::class)
+            ->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get()->accountId;
+        $account = Account::query()->findOrFail($accountId);
+        $report = ['failure' => 'No answer.', 'refusedAccount' => $accountId];
+
+        $this->withToken(self::TOKEN)->post(route('terminals.end'), $report)->assertNoContent();
+
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts(AgentStartFilters::inInbox($chat->inbox_id));
+        $refusal = __('core.engine.drivers.accounts.refused.sign_in_refused', [
+            'provider' => $account->provider->label(),
+            'label' => $account->label,
+        ]);
+
+        $this->assertSame($account->isLocal(), $account->refresh()->sign_in_refused_at->isEmpty());
+        $this->assertSame($refusal, $starts->sole()->failure->get()->reason);
     }
 
     public function test_an_unknown_token_is_refused(): void

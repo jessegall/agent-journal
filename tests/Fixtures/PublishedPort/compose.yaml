@@ -18,3 +18,7 @@ services:
             - host_ip: 0.0.0.0
               published: 8080
               target: 80
+    demos:
+        ports:
+            - "[::1]:54720:54720"
+            - "[::]:54721:54721"

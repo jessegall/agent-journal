@@ -9,6 +9,8 @@ use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Drivers\CleanUp\Contracts\AgentFileStore;
 use Domain\Core\Agents\CleanUp\FinishedAgentReader;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Support\Arr;
 
 /**
@@ -16,6 +18,7 @@ use Illuminate\Support\Arr;
  * themselves.
  */
 #[RunEvery(10)]
+#[Queue('long'), Connection('long')]
 final class FinishedAgentFileCleanup implements BusMessage, ShouldQueue
 {
     /**

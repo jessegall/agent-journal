@@ -8,9 +8,9 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\SelectiveListener;
 use App\Engine\Options\Option;
+use App\Engine\States\AnyEventStateReader;
 use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
-use App\Engine\States\Contracts\AnyEventReceiver;
-use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\Contracts\OneStackEvent;
 use App\Engine\States\EventDelivery;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StateTypeRegistry;
@@ -25,16 +25,20 @@ final readonly class DeliverEventToStateStack implements SelectiveListener
 {
     public function __construct(
         private StateTypeRegistry $types,
-        private StateBuilder $builder,
+        private AnyEventStateReader $anyEventStates,
         private EventDelivery $delivery,
         private CommandBus $commands,
     ) {}
 
     /**
-     * Sends the event to the states of the actors that handle it.
+     * Sends the event to the states of the actors that handle it, unless the states it is for had it already.
      */
     public function handle(BusMessage $event): void
     {
+        if ($event instanceof OneStackEvent && $event->isWalked) {
+            return;
+        }
+
         foreach ($this->actorIdsFor($event) as $actorId) {
             $this->delivery->toHolder($actorId, $event);
         }
@@ -48,7 +52,7 @@ final readonly class DeliverEventToStateStack implements SelectiveListener
     {
         return $this->types->boundListenersOf($event) !== []
             || $this->types->unboundListenersOf($event) !== []
-            || $this->anyEventNamesWaitingFor($event) !== [];
+            || $this->anyEventStates->namesWaitingFor($event) !== [];
     }
 
     /**
@@ -66,7 +70,7 @@ final readonly class DeliverEventToStateStack implements SelectiveListener
 
         $unbound = [
             ...$this->types->unboundListenersOf($event::class),
-            ...$this->anyEventNamesWaitingFor($event::class),
+            ...$this->anyEventStates->namesWaitingFor($event::class),
             ...array_keys(array_diff_key($bound, $named)),
         ];
 
@@ -167,26 +171,5 @@ final readonly class DeliverEventToStateStack implements SelectiveListener
         }
 
         return (array) $value;
-    }
-
-    /**
-     * The names of the states that answer any event and have something to do for this one, each read once.
-     *
-     * @param  class-string<BusMessage>  $event
-     * @return list<string>
-     */
-    private function anyEventNamesWaitingFor(string $event): array
-    {
-        $names = [];
-
-        foreach ($this->types->anyEventClasses() as $class) {
-            $receiver = $this->builder->buildWithoutActor($class);
-
-            if ($receiver instanceof AnyEventReceiver && $receiver->receivesEvent($event)) {
-                $names[] = StateTypeRegistry::nameOfClass($class);
-            }
-        }
-
-        return $names;
     }
 }

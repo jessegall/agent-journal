@@ -20,6 +20,7 @@ use Domain\Chat\Dto\ChatStartRequest;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Chat\Exceptions\ChatStartRefused;
 use Domain\Chat\Support\ChatAgentSetup;
+use Domain\Chat\Support\ChatFolderChoices;
 use Domain\Chat\Support\ChatMachineChoices;
 use Domain\Chat\Support\ChatStartReceipts;
 use Domain\Chat\Support\NewAgentChoices;
@@ -28,6 +29,7 @@ use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\OnServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\InboxListing;
 use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
@@ -44,6 +46,7 @@ final readonly class CreateChatHandler extends CommandHandler
         private CurrentActor $current,
         private ChatStartReceipts $receipts,
         private ProjectChoiceReader $projects,
+        private ChatFolderChoices $folders,
     ) {}
 
     /**
@@ -74,7 +77,9 @@ final readonly class CreateChatHandler extends CommandHandler
         yield from $this->linkChat($chat, $command);
 
         foreach ($command->message as $message) {
-            $this->inboxes->send($chat->inbox->id, body: $message->body, files: $message->files);
+            $typed = new Some(MessageCopy::typedOnPage());
+
+            $this->inboxes->send($chat->inbox->id, body: $message->body, copy: $typed, files: $message->files);
         }
 
         $this->receipts->keep($user, $chat, $request);
@@ -116,10 +121,17 @@ final readonly class CreateChatHandler extends CommandHandler
     }
 
     /**
-     * Where the agent of the chat runs: on the machine chosen, at the place given, or else on the server of the journal.
+     * Where the agent of the chat runs: in the folder or on the machine chosen, at the place given, or else on the server
+     * of the journal.
      */
     private function placeFor(CreateChatCommand $command): AgentPlace
     {
+        foreach ($command->linkedFolder as $folder) {
+            $chosen = $command->project->getOrThrow(ChatStartRefused::unknownFolder());
+
+            return $this->folders->placeOf($folder, $chosen);
+        }
+
         $project = $command->project->filter(static fn (): bool => $command->data->isRepositoryOpened);
 
         return $command->machine
@@ -146,7 +158,7 @@ final readonly class CreateChatHandler extends CommandHandler
                 $project,
                 $command->data->folder,
                 $command->data->isRepositoryOpened,
-                $command->machine->isDefined(),
+                $command->machine->isDefined() || $command->linkedFolder->isDefined(),
                 $command->workspace,
             );
         }

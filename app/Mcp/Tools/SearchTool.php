@@ -7,6 +7,8 @@ namespace App\Mcp\Tools;
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Actors\OutsiderLabels;
 use App\Engine\Domains\QueryMemory;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -16,13 +18,19 @@ use App\Engine\Records\Dto\OwnerChoice;
 use App\Engine\Records\Enums\OwnerGroup;
 use App\Engine\Records\OwnerChoiceReader;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Dto\SearchedMoment;
 use App\Engine\Search\Dto\SearchMatch;
 use App\Engine\Search\Dto\SearchQuery;
+use App\Engine\Search\Dto\SearchTerms;
+use App\Engine\Search\Dto\SearchWriting;
+use App\Engine\Search\Enums\SearchMatching;
 use App\Engine\Search\Exceptions\SearchRefused;
 use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
+use App\Engine\States\OutsideWordsReader;
 use App\Mcp\Attributes\AlwaysLoaded;
 use App\Mcp\JournalTool;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
@@ -47,6 +55,11 @@ final class SearchTool extends JournalTool
     private const int LIMIT_MAXIMUM = 100;
 
     /**
+     * The word that stands for every user as a writer.
+     */
+    private const string EVERY_USER = 'user';
+
+    /**
      * The most places each record shows, unless the search looks inside one record.
      */
     private const int SHOWN_MATCH_LIMIT = 3;
@@ -60,9 +73,12 @@ final class SearchTool extends JournalTool
         private readonly Search $search,
         private readonly CurrentActor $current,
         private readonly ActorNameReader $names,
+        private readonly OutsiderLabels $outsiders,
         private readonly OwnerChoiceReader $owners,
         private readonly ActorUserReader $users,
         private readonly QueryMemory $queries,
+        private readonly UserReader $userReader,
+        private readonly OutsideWordsReader $outside,
     ) {}
 
     /**
@@ -82,9 +98,8 @@ final class SearchTool extends JournalTool
     {
         $record = Option::fromValue($request->string('record')->toString())->map($records->referenceOf(...));
 
-        $query = $this->queryOf($request, $record);
-
         try {
+            $query = $this->queryOf($request, $record);
             $hits = $this->search->findEverywhere($query);
         } catch (SearchRefused $refusal) {
             return Response::error($refusal->getMessage());
@@ -97,9 +112,62 @@ final class SearchTool extends JournalTool
         }
 
         $shown = $this->shownLimit($hits, $record);
-        $names = $this->writerNamesIn($hits);
+        $writerIds = self::writerIdsIn($hits);
+        $names = $this->names->namesOf($writerIds);
+        $labels = $this->outsiders->labelsOf($writerIds);
 
-        return Response::json(array_map(self::hitOf(?, $shown, $names), $hits));
+        $answered = array_map(self::hitOf(?, $shown, $names, $labels), $hits);
+
+        return Response::json(array_map($this->withoutClosedWords(?, ?, $shown, $labels), $hits, $answered));
+    }
+
+    /**
+     * The hit as answered, with each line that holds closed words from outside replaced by who wrote them.
+     *
+     * @param  SearchHit  $hit
+     * @param  array<string, mixed>  $fields
+     * @param  int  $shown  the most places the hit shows
+     * @param  array<string, string>  $outsiders  the label of each writer from outside, by actor id
+     * @return array<string, mixed>
+     */
+    private function withoutClosedWords(SearchHit $hit, array $fields, int $shown, array $outsiders): array
+    {
+        $matches = [];
+
+        foreach ($hit->shownMatches($shown) as $place => $match) {
+            $matches[] = $this->openedMatchOf($hit, $match, $fields['matches'][$place], $outsiders);
+        }
+
+        return [
+            ...$fields,
+            'matches' => $matches,
+        ];
+    }
+
+    /**
+     * The answered match, without its line when those words are closed to the agent.
+     *
+     * @param  SearchHit  $hit
+     * @param  SearchMatch  $match
+     * @param  array<string, mixed>  $fields
+     * @param  array<string, string>  $outsiders  the label of each writer from outside, by actor id
+     * @return array<string, mixed>
+     */
+    private function openedMatchOf(SearchHit $hit, SearchMatch $match, array $fields, array $outsiders): array
+    {
+        $writerIds = self::writerOf($match)->filter(array_key_exists(?, $outsiders));
+
+        foreach ($writerIds as $writerId) {
+            foreach ($this->outside->closedWriterOf($writerId, $hit->record->id) as $writer) {
+                return [
+                    ...$fields,
+                    'from' => $writer,
+                    'line' => __('core.mcp.closed_words'),
+                ];
+            }
+        }
+
+        return $fields;
     }
 
     /**
@@ -120,23 +188,34 @@ final class SearchTool extends JournalTool
     }
 
     /**
-     * The names of those who wrote the parts the hits show, by their actor id.
+     * The actor who wrote the place; none when its record says nobody.
+     *
+     * @param  SearchMatch  $match
+     * @return Option<string>
+     */
+    private static function writerOf(SearchMatch $match): Option
+    {
+        return $match->writing->flatMap(static fn (SearchWriting $writing): Option => $writing->writerId);
+    }
+
+    /**
+     * The ids of those who wrote the places the hits show.
      *
      * @param  list<SearchHit>  $hits
-     * @return array<string, string>
+     * @return list<string>
      */
-    private function writerNamesIn(array $hits): array
+    private static function writerIdsIn(array $hits): array
     {
         $matches = array_merge(...array_column($hits, 'matches'));
         $writerIds = [];
 
         foreach ($matches as $match) {
-            foreach ($match->part as $part) {
-                $writerIds[$part->writerId] = $part->writerId;
+            foreach (self::writerOf($match) as $writerId) {
+                $writerIds[$writerId] = $writerId;
             }
         }
 
-        return $this->names->namesOf(array_values($writerIds));
+        return array_values($writerIds);
     }
 
     /**
@@ -168,6 +247,16 @@ final class SearchTool extends JournalTool
         $words = $request->string('words')->trim()->toString();
         $requested = max(1, $request->integer('limit', self::LIMIT));
 
+        $matching = Option::fromValue($request->string('match')->toString())
+            ->map(self::matchingOf(...))
+            ->getOrElse(SearchMatching::Phrase);
+
+        self::assertLookedFor(new SearchTerms($words, $matching));
+
+        $writer = Option::fromValue($request->string('from')->trim()->toString());
+        $after = Option::fromValue($request->string('after')->trim()->toString());
+        $before = Option::fromValue($request->string('before')->trim()->toString());
+
         $query = new SearchQuery(
             $words,
             min($requested, self::LIMIT_MAXIMUM),
@@ -175,9 +264,55 @@ final class SearchTool extends JournalTool
             $attribute,
             viewer: $this->current->acting()->map($this->users->withUser(...)),
             owner: new Some($this->owners->read($request->string('owner')->toString(), OwnerGroup::WITHOUT_PROJECT)),
+            matching: $matching,
+            writerIds: $writer->map($this->writerIdsOf(...)),
+            after: $after->map(static fn (string $moment): CarbonImmutable => self::momentOf($moment)->first),
+            before: $before->map(static fn (string $moment): CarbonImmutable => self::momentOf($moment)->last),
         );
 
         return $record->map($query->within(...))->getOrElse($query);
+    }
+
+    /**
+     * The actors a writer names: every user for the word user, else the one with that id.
+     *
+     * @param  string  $writer
+     * @return list<string>
+     */
+    private function writerIdsOf(string $writer): array
+    {
+        if ($writer === self::EVERY_USER) {
+            return $this->userReader->ids();
+        }
+
+        return [Str::afterLast($writer, ':')];
+    }
+
+    /**
+     * Refuses words that are all too short to be looked for one by one.
+     */
+    private static function assertLookedFor(SearchTerms $terms): void
+    {
+        if (Option::fromValue($terms->words)->isDefined() && $terms->sought() === []) {
+            throw SearchRefused::wordsTooShort($terms->words);
+        }
+    }
+
+    /**
+     * The way of matching the word names; refused for a word that names none.
+     */
+    private static function matchingOf(string $matching): SearchMatching
+    {
+        return SearchMatching::tryFrom($matching)
+            ?? throw SearchRefused::unknownMatching($matching, array_column(SearchMatching::cases(), 'value'));
+    }
+
+    /**
+     * The first and last moment of a day or a time; refused for text that writes neither.
+     */
+    private static function momentOf(string $moment): SearchedMoment
+    {
+        return SearchedMoment::read($moment)->getOrThrow(SearchRefused::unreadableMoment($moment));
     }
 
     /**
@@ -203,6 +338,12 @@ final class SearchTool extends JournalTool
                 'attributes' => implode('; ', $lines),
             ])),
             'record' => $schema->string()->description(__('core.mcp.tools.search.record.description')),
+            'match' => $schema->string()
+                ->enum(array_column(SearchMatching::cases(), 'value'))
+                ->description(__('core.mcp.tools.search.match.description')),
+            'from' => $schema->string()->description(__('core.mcp.tools.search.from.description')),
+            'after' => $schema->string()->description(__('core.mcp.tools.search.after.description')),
+            'before' => $schema->string()->description(__('core.mcp.tools.search.before.description')),
             'owner' => $schema->string()->description(__('core.mcp.tools.search.owner.description')),
             'limit' => $schema->integer()->description(__('core.mcp.tools.search.limit.description')),
         ];
@@ -214,9 +355,10 @@ final class SearchTool extends JournalTool
      * @param  SearchHit  $hit
      * @param  int  $shown  the most places to give
      * @param  array<string, string>  $names  the names of writers, by their actor id
+     * @param  array<string, string>  $labels  what says of a writer from outside this journal, by their actor id
      * @return array<string, mixed>
      */
-    private static function hitOf(SearchHit $hit, int $shown, array $names): array
+    private static function hitOf(SearchHit $hit, int $shown, array $names, array $labels): array
     {
         $root = url('/');
 
@@ -234,7 +376,7 @@ final class SearchTool extends JournalTool
             $fields['messages'] = $hit->partCount;
         }
 
-        $fields['matches'] = array_map(self::matchOf(?, $names), $hit->shownMatches($shown));
+        $fields['matches'] = array_map(self::matchOf(?, $names, $labels), $hit->shownMatches($shown));
 
         return $fields;
     }
@@ -245,9 +387,10 @@ final class SearchTool extends JournalTool
      *
      * @param  SearchMatch  $match
      * @param  array<string, string>  $names
+     * @param  array<string, string>  $labels
      * @return array<string, mixed>
      */
-    private static function matchOf(SearchMatch $match, array $names): array
+    private static function matchOf(SearchMatch $match, array $names, array $labels): array
     {
         $fields = [
             'attribute' => $match->attribute,
@@ -263,6 +406,10 @@ final class SearchTool extends JournalTool
             $fields['message'] = $part->id;
             $fields['from'] = $names[$part->writerId] ?? $part->writerId;
             $fields['at'] = $part->writtenAt->toIso8601String();
+
+            foreach (Option::fromArraysValue($labels, $part->writerId) as $label) {
+                $fields['outside'] = $label;
+            }
         }
 
         return $fields;

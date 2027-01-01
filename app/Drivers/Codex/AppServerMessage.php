@@ -87,6 +87,8 @@ final readonly class AppServerMessage
 
     private const string COMPLETED_STATUS = 'completed';
 
+    private const string UNAUTHORIZED = 'unauthorized';
+
     /**
      * The type of an item that holds words of the agent.
      */
@@ -266,6 +268,35 @@ final readonly class AppServerMessage
         }
 
         return $this->line->text(...self::OPENED_MODEL);
+    }
+
+    /**
+     * Whether the turn failed because Codex refused the sign-in.
+     */
+    public function isSignInRefused(): bool
+    {
+        return $this->line->isTextAt(self::UNAUTHORIZED, ...self::FAILED_TURN_ERROR)
+            || $this->turnError()->filter(CodexSignIn::isRefusalIn(...))->isDefined();
+    }
+
+    /**
+     * The words with which Codex refused a request for its sign-in; none for any other answer.
+     *
+     * @return Option<string>
+     */
+    public function refusedSignInRequest(): Option
+    {
+        return $this->line->text(...self::ERROR_MESSAGE)->filter(CodexSignIn::isRefusalIn(...));
+    }
+
+    /**
+     * Why the request was refused, in the words of the driver.
+     *
+     * @return Option<string>
+     */
+    public function requestError(): Option
+    {
+        return $this->line->text(...self::ERROR_MESSAGE);
     }
 
     /**

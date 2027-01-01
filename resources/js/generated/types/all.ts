@@ -8,6 +8,7 @@ export * from "./code";
 export * from "./comments";
 export * from "./core";
 export * from "./delegation";
+export * from "./demos";
 export * from "./documents";
 export * from "./inboxes";
 export * from "./instructions";

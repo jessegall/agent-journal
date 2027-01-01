@@ -29,9 +29,21 @@ const OWNER_NAME: &str = "JOURNAL_MACHINE_OWNER_NAME";
 /// The longest pause at the machine, a day.
 const MOST_PAUSE_MINUTES: u64 = 24 * 60;
 
+#[path = "../../sources.rs"]
+mod sources;
+
 type Terminal = Window<io::StdinLock<'static>, io::Stdout>;
 
 fn main() -> ExitCode {
+    if sources::told() {
+        return ExitCode::SUCCESS;
+    }
+
+    // The file reader starts this program again to parse, which opens nothing of this machine.
+    if std::env::args().nth(1).is_some_and(|first| first == files::PARSE_ARGUMENT) {
+        return files::parse_names();
+    }
+
     let mut window = Window::new(io::stdin().lock(), io::stdout());
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let Ok(runtime) = tokio::runtime::Builder::new_current_thread().enable_all().build() else {

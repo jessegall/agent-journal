@@ -16,7 +16,6 @@ use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Enums\ToolkitEditorMode;
 use Domain\Toolkits\Models\ToolkitEntry;
-use Domain\Toolkits\Support\ToolkitChoiceReader;
 
 /**
  * What the dialog of a new, a copied or an edited toolkit starts with.
@@ -25,7 +24,6 @@ final readonly class ToolkitEditorReader
 {
     public function __construct(
         private CatalogueEntrySource $catalogue,
-        private ToolkitChoiceReader $uses,
     ) {}
 
     /**
@@ -82,23 +80,8 @@ final readonly class ToolkitEditorReader
         $toolkitKey = new Some($toolkit->key);
 
         return ToolkitEditorData::blank($this->picksBeside($held, $toolkitKey))
-            ->startingWith($toolkit->name, array_keys($held), $this->changeNoteOf($toolkit))
+            ->startingWith($toolkit->name, array_keys($held))
             ->changing($toolkit);
-    }
-
-    /**
-     * That images keep the version they were saved with; none for a toolkit no image has.
-     *
-     * @param  ToolkitEntry  $toolkit
-     * @return Option<string>
-     */
-    private function changeNoteOf(ToolkitEntry $toolkit): Option
-    {
-        if (! $this->uses->isInUse($toolkit->key)) {
-            return new None();
-        }
-
-        return new Some(__('toolkits.editor.edit_note'));
     }
 
     /**

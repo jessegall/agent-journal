@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Examples;
 
 use App\Engine\Data\PageComponentData;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -26,7 +27,6 @@ use App\Http\Menus\RecordMenu;
 use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TimelineData;
 use Domain\Tasks\Data\TimelineEntryData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
@@ -132,7 +132,7 @@ final class TasksExample extends ListPageExample
             ->withField(__('tasks.creation_forms.label.project'), __('tasks.example.project'));
 
         $settings = [
-            TaskSettings::prioritiesOf($task->id(), TaskPriority::Normal->value),
+            TaskSettings::prioritiesOf($task->id(), Priority::Normal->value),
             TaskSettings::complexitiesOf($task->id(), new None()),
         ];
 

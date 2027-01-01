@@ -25,10 +25,10 @@ class TerminalRequest extends FormRequest
     }
 
     /**
-     * The id of the actor the request acts as: the owner of the linked project.
+     * The id of the actor the request acts as: the user who linked the folder.
      */
     public function ownerId(): string
     {
-        return $this->project()->actorId;
+        return $this->project()->keyUser();
     }
 }

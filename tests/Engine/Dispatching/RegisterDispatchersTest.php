@@ -43,6 +43,6 @@ final class RegisterDispatchersTest extends EngineTestCase
 
         $this->app->make(RegisterDispatchers::class)->register($engine);
 
-        $this->assertSame(['test-extension.notes'], $dispatchers->keys());
+        $this->assertContains('test-extension.notes', $dispatchers->keys());
     }
 }

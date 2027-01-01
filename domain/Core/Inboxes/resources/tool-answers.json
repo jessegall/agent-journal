@@ -534,6 +534,9 @@
                 "isNarration"
             ]
         },
+        "uploads_create": {
+            "type": "string"
+        },
         "uploads_read": {
             "type": "string"
         },

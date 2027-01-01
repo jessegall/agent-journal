@@ -546,6 +546,7 @@ print_warnings() {
 download_services() {
     prepare_shared_folders || fail "$(print_text install.no_shared_folders)"
     prepare_viewer_files || fail "$(print_text install.viewer_not_prepared)"
+    switch_demos_on
     remember_images_before
     run_with_progress build_progress fetch_images || fail "$(download_failure)"
 }
@@ -559,7 +560,7 @@ build_later_services() {
     jobs=$(count_build_jobs "$(docker info --format '{{.NCPU}}' 2> /dev/null)")
     if { pull_release_images $(name_project_images "$(read_setting COMPOSE_PROJECT_NAME)" artifact-viewer) ||
         JOURNAL_BUILD_JOBS=$jobs docker compose build artifact-viewer >&2; } && switch_viewer_service_on &&
-        docker compose up -d --no-build artifact-viewer >&2; then
+        docker compose up -d --no-build artifact-viewer guest-chat >&2; then
         rm -f -- "$VIEWER_BUILDING_FILE"
         return 0
     fi
@@ -579,6 +580,7 @@ download_failure() {
 # The journal starts in steps: its database until it is healthy, then the rest, its bar counting the containers started.
 start_services() {
     docker compose up -d --wait postgres || fail "$(print_text install.database_unstarted)"
+    prepare_demo_sockets docker compose || fail "$(print_text install.journal_unstarted)"
     run_with_progress start_progress docker compose up -d --no-build || fail "$(print_text install.journal_unstarted)"
     remove_stray_containers "$(read_compose_project)"
 }

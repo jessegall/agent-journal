@@ -18,6 +18,7 @@ use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Terminals\Commands\RetryFirstStart\RetryFirstStartCommand;
 use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Events\TerminalNewsReported;
@@ -107,6 +108,19 @@ final readonly class TerminalAgentRunner implements AgentRunner
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function takesUp(string $actorId): bool
+    {
+        return TerminalChat::query()->forAgent($actorId)->option()
+            ->filter(fn (TerminalChat $chat): bool => $chat->is_connected
+                || $chat->canStartAgain()
+                || $this->canStartOnItsMachine($chat))
+            ->isDefined();
+    }
+
+    /**
      * The driver in the terminal is sent what is held at its next hook. One without a window whose program ended is
      * started again while the terminal it ran in is open.
      */
@@ -118,11 +132,16 @@ final readonly class TerminalAgentRunner implements AgentRunner
 
     /**
      * The open run ends with the reason, which frees its place and notifies the agent that waits for its work. A
-     * machine that still runs its program gets word to stop it, as the run is over.
+     * machine that still runs its program gets word to stop it, as the run is over. A run in a user's own terminal goes
+     * on.
      */
     #[Override]
     public function endLateStart(string $actorId, string $reason): void
     {
+        if ($this->isInUsersTerminal($actorId)) {
+            return;
+        }
+
         foreach ($this->runs->findFirst(DriverRunFilters::byActors($actorId)->open()) as $run) {
             $this->ender->endRun($run, $reason);
         }
@@ -136,6 +155,25 @@ final readonly class TerminalAgentRunner implements AgentRunner
         $this->events->dispatch(TerminalNewsReported::ofNotice($notice));
 
         $this->startWhenEnded($notice->agentActorId, $notice->writerIds(), new Some($notice->inboxId));
+    }
+
+    /**
+     * Whether the closed chat may start without a terminal and its machine is here to do so.
+     */
+    private function canStartOnItsMachine(TerminalChat $chat): bool
+    {
+        return $chat->mayStartWithoutTerminal()
+            && $chat->machine_mark->filter($this->presence->isHere(...))->isDefined();
+    }
+
+    /**
+     * Whether the agent's chat is one a user opened in a terminal of their own.
+     */
+    private function isInUsersTerminal(string $actorId): bool
+    {
+        return TerminalChat::query()->forAgent($actorId)->option()
+            ->filter(static fn (TerminalChat $chat): bool => $chat->isInUsersTerminal())
+            ->isDefined();
     }
 
     /**
@@ -174,6 +212,17 @@ final readonly class TerminalAgentRunner implements AgentRunner
     private function startWhenEnded(string $actorId, array $writerIds, Option $inboxId = new None()): Option
     {
         foreach (TerminalChat::query()->forAgent($actorId)->option() as $chat) {
+            // Only a program of its machine gives an agent its first run; a message after Stop has it wait again.
+            if ($chat->awaits_first_start) {
+                $isStopped = $chat->start_wanted_since->isEmpty() && $chat->start_failure->isEmpty();
+
+                if ($isStopped && $this->writers->mayWake($chat, $inboxId->getOrElse($chat->inbox_id), $writerIds)) {
+                    return $this->waitAgain($chat);
+                }
+
+                return new None();
+            }
+
             if ($chat->mayStartWithoutTerminal() || $chat->waitsForOneOpening()) {
                 if ($this->writers->mayWake($chat, $inboxId->getOrElse($chat->inbox_id), $writerIds)) {
                     $this->commands->dispatch(new WantTerminalStartCommand($chat->id));
@@ -189,6 +238,24 @@ final readonly class TerminalAgentRunner implements AgentRunner
             if (! $chat->is_connected && $chat->parent_actor_id->isDefined()) {
                 return $this->refused($chat->agent_actor_id, TerminalChatRefused::notConnected());
             }
+        }
+
+        return new None();
+    }
+
+    /**
+     * Has the chat wait for its first program again. When that is refused, as when its folder was unlinked, the work
+     * stays held.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<DomainRefusal>
+     */
+    private function waitAgain(TerminalChat $chat): Option
+    {
+        try {
+            $this->commands->dispatch(new RetryFirstStartCommand($chat->id));
+        } catch (DomainRefusal $refusal) {
+            return $this->refused($chat->agent_actor_id, $refusal);
         }
 
         return new None();

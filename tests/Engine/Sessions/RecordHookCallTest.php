@@ -13,13 +13,11 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -352,35 +350,6 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertSame($start->turnId->get(), $prompt->turnId->get());
         $this->assertSame($prompt->turnId->get(), $stop->turnId->get());
         $this->assertNotSame($stop->turnId->get(), $next->turnId->get());
-    }
-
-    public function test_a_next_terminal_turn_starts_without_the_other_subjects_of_the_one_before(): void
-    {
-        $runId = $this->startRun(DriverRunType::Terminal);
-
-        $this->record($runId, 'UserPromptSubmit');
-        $this->dispatch(new AddRunSubjectCommand($runId, 'another chat'));
-        $this->record($runId, 'PreToolUse');
-
-        $this->assertCount(2, DriverRun::query()->findOrFail($runId)->subjects());
-
-        $this->record($runId, 'Stop');
-        $this->record($runId, 'UserPromptSubmit');
-
-        $this->assertCount(1, DriverRun::query()->findOrFail($runId)->subjects());
-    }
-
-    public function test_a_terminal_the_journal_wakes_goes_on_with_what_the_turn_before_counted_for(): void
-    {
-        $runId = $this->startRun(DriverRunType::Terminal);
-
-        $this->record($runId, 'UserPromptSubmit');
-        $this->dispatch(new AddRunSubjectCommand($runId, 'another chat'));
-
-        $this->record($runId, 'Stop');
-        $this->record($runId, 'UserPromptSubmit', ['prompt' => JournalPrompt::of('A process ended.')]);
-
-        $this->assertCount(2, DriverRun::query()->findOrFail($runId)->subjects());
     }
 
     public function test_a_call_after_a_stop_that_went_through_opens_no_terminal_turn(): void

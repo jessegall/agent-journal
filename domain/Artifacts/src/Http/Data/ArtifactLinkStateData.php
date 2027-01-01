@@ -23,6 +23,7 @@ final class ArtifactLinkStateData extends JournalData
      * @param  bool  $canBeShown  whether its secret is kept, so the whole link can be shown again
      * @param  bool  $asksPassword  whether it opens only with its password
      * @param  bool  $isPaused  whether nobody can open it now, as its address is not running
+     * @param  bool  $takesComments  whether visitors can comment on it
      */
     public function __construct(
         public readonly int $version,
@@ -33,5 +34,6 @@ final class ArtifactLinkStateData extends JournalData
         public readonly bool $isPaused,
         public readonly bool $asksPassword,
         public readonly bool $canBeShown,
+        public readonly bool $takesComments,
     ) {}
 }

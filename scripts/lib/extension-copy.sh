@@ -224,7 +224,7 @@ print_table_options() {
 # Dumps the tables and sequences of the two lists, with their rows and without owners or rights, into the file; fails
 # when pg_dump does, or the dump is too large or misses its end: dump_tables <container> <user> <work> <file>
 dump_tables() {
-    local container=$1 user=$2 work=$3 file=$4 options
+    local container=$1 user=$2 work=$3 file=$4 options status
     options=$(cat "$work/change/tables" "$work/change/sequences" | print_table_options)
     [ -n "$options" ] || { : > "$file" && return 0; }
     {
@@ -260,7 +260,7 @@ make_extension_tables() {
         {
             head -c 4000 "$work/look.log" | clean_output
             fail_unrun_try "$work" "$work/look.log"
-            fail_after_stop "$work" tables update.extension_tables
+            fail_after_stop "$work" copy update.extension_copy
         }
     grep '^{' "$work/look.log" | tail -n 1 > "$work/before.json"
     run_try "$work/tables.log" "$MOST_TRY_BYTES" run_extension_in_copy "$work" journal:install-extension-tables \
@@ -268,8 +268,8 @@ make_extension_tables() {
         made=
     print_log "$work/tables.log"
     fail_unrun_try "$work" "$work/tables.log"
-    [ -n "$made" ] || fail_after_stop "$work" tables update.extension_tables
-    shut_out_copy_users || fail_change "$work" tables update.extension_tables
+    [ -n "$made" ] || fail_after_stop "$work" load update.extension_load
+    shut_out_copy_users || fail_change "$work" copy update.extension_copy
     run_try "$work/changes.log" "$MOST_TRY_BYTES" compare_copy "$work" "$package" \
         < "$work/before.json" || made=
     print_log "$work/changes.log"
@@ -279,11 +279,11 @@ make_extension_tables() {
         note_change detail "$(tr '\n' ';' < "$work/change/refused")"
         fail_change "$work" tables update.extension_tables
     fi
-    [ -n "$made" ] || fail_after_stop "$work" tables update.extension_tables
-    let_copy_user_in || fail_change "$work" tables update.extension_tables
+    [ -n "$made" ] || fail_after_stop "$work" copy update.extension_copy
+    let_copy_user_in || fail_change "$work" copy update.extension_copy
     # Before a page is opened, so the tables hold what their migrations put in them and no more.
     dump_tables "$(print_try_name db)" "$(read_database_owner)" "$work" "$work/change/tables.sql" ||
-        fail_change "$work" tables update.extension_tables
+        fail_change "$work" copy update.extension_copy
 }
 
 open_extension_pages() {

@@ -20,12 +20,13 @@ enum ProjectQuestionType: string
     case Names = 'names';
     case Changed = 'changed';
     case Text = 'text';
+    case Usages = 'usages';
 
     /**
      * Whether the question searches the files, which an older reader cannot.
      */
     public function isSearch(): bool
     {
-        return $this === self::Names || $this === self::Text;
+        return $this === self::Names || $this === self::Text || $this === self::Usages;
     }
 }

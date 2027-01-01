@@ -7,6 +7,7 @@ namespace Acme\TestLibrary\Loans\Data;
 use Acme\TestLibrary\Loans\Models\Loan;
 use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -28,16 +29,17 @@ final class BookCarryData extends JournalData
     private const int START_AFTER_MILLISECONDS = 1500;
 
     /**
-     * A time with its milliseconds.
+     * The format of a time with its milliseconds.
      */
-    private const string MOMENT = 'Y-m-d\TH:i:s.vP';
+    private const string TIME_FORMAT = 'Y-m-d\TH:i:s.vP';
 
     public function __construct(
+        #[Ulid]
         public readonly string $loanId,
         public readonly string $title,
-        #[WithTransformer(DateTimeInterfaceTransformer::class, format: self::MOMENT)]
+        #[WithTransformer(DateTimeInterfaceTransformer::class, format: self::TIME_FORMAT)]
         public readonly CarbonImmutable $startsAt,
-        #[WithTransformer(DateTimeInterfaceTransformer::class, format: self::MOMENT)]
+        #[WithTransformer(DateTimeInterfaceTransformer::class, format: self::TIME_FORMAT)]
         public readonly CarbonImmutable $endsAt,
     ) {}
 

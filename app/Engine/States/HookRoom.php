@@ -15,7 +15,7 @@ final class HookRoom
     /**
      * The most characters of all texts together, below the ten thousand Claude Code passes on.
      */
-    private const int CHARACTER_LIMIT = 8_000;
+    public const int CHARACTER_LIMIT = 8_000;
 
     /**
      * How many characters are taken.

@@ -24,6 +24,7 @@ final class ProjectLinkResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $projectId
+     * @param  Option<string>  $linkedById
      * @param  ProjectLinkStatus  $status
      * @param  Option<string>  $codeDigest
      * @param  Carbon  $codeExpiresAt
@@ -43,6 +44,7 @@ final class ProjectLinkResource extends JournalResource
     public function __construct(
         public readonly string $id,
         public readonly string $projectId,
+        public readonly Option $linkedById,
         public readonly ProjectLinkStatus $status,
         public readonly Option $codeDigest,
         public readonly Carbon $codeExpiresAt,

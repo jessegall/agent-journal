@@ -133,6 +133,17 @@ return [
             'after_commit' => true,
         ],
 
+        // Starts of demos, on two workers of their own, as each waits for its app to answer. The service that works on it
+        // holds the folders a demo is started from.
+        'demos' => [
+            'driver' => env('DEMO_QUEUE_DRIVER', 'redis'),
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'demos',
+            'retry_after' => 1920,
+            'block_for' => 3,
+            'after_commit' => true,
+        ],
+
         // The folders and files an open editor asks for, on two workers of their own: a machine that answers slowly holds up
         // neither a message nor somebody else's editor.
         'files' => [

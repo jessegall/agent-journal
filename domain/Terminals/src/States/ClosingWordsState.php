@@ -35,12 +35,17 @@ use Domain\Core\Inboxes\Contracts\ImportantTag;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\TaggedReply;
+use Domain\Core\Inboxes\Contracts\TurnMessagesReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\RepeatedWords;
+use App\Engine\States\Attributes\ForActor;
+use App\Engine\States\Concerns\HasNoToolRules;
+use App\Engine\States\Contracts\ToolRuleSource;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Generator;
 use Illuminate\Support\Str;
 
@@ -49,8 +54,10 @@ use Illuminate\Support\Str;
  * that may close with the same words.
  */
 #[State(AgentActorType::class, 'terminals.closing_words', uniqueBy: new Some([]))]
-final class ClosingWordsState extends ActorState
+final class ClosingWordsState extends ActorState implements ToolRuleSource
 {
+    use HasNoToolRules;
+
     /**
      * How many of the newest messages of the chat are searched for words the agent closed with before.
      */
@@ -71,6 +78,20 @@ final class ClosingWordsState extends ActorState
      */
     public Option $repeatedWords;
 
+    /**
+     * The chats the agent sent a message in during this turn.
+     *
+     * @var list<string>
+     */
+    public array $sentInIds = [];
+
+    /**
+     * Those of them it worked after, which makes what it sent there a message on the way.
+     *
+     * @var list<string>
+     */
+    public array $workedSinceIds = [];
+
     public function __construct(
         private readonly CurrentRun $run,
         private readonly RunTextLog $texts,
@@ -86,9 +107,26 @@ final class ClosingWordsState extends ActorState
         private readonly ImportantTag $important,
         private readonly AssignmentReader $assignments,
         private readonly AssignmentWait $waits,
+        private readonly TurnMessagesReader $turnMessages,
     ) {}
 
     // ----------[ Hooks ]----------
+
+    /**
+     * Notes that the agent works after it sent a message.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::ToolRequested)]
+    public function onToolRequested(HookCall $call): array
+    {
+        if ($call->isWork()) {
+            $this->workedSinceIds = $this->sentInIds;
+        }
+
+        return [];
+    }
 
     /**
      * Starts a new turn, which may close with the same words.
@@ -100,6 +138,8 @@ final class ClosingWordsState extends ActorState
     {
         $this->writtenWords = new None();
         $this->repeatedWords = new None();
+        $this->sentInIds = [];
+        $this->workedSinceIds = [];
 
         return [];
     }
@@ -191,6 +231,26 @@ final class ClosingWordsState extends ActorState
                 otherwise: new Some(fn (): array => $this->write($words, $message)),
             );
         }
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Notes the chat the agent sent a message in, after which it has done no work there yet; a line written on the way
+     * is no such message.
+     *
+     * @param  MessageCreated  $event
+     * @return list<never>
+     */
+    #[ForActor('writerId')]
+    public function onMessageCreated(MessageCreated $event): array
+    {
+        if ($event->writerId === $this->actorId && ! $event->isNarration) {
+            $this->sentInIds = array_values(array_unique([...$this->sentInIds, $event->inboxId]));
+            $this->workedSinceIds = array_values(array_diff($this->workedSinceIds, [$event->inboxId]));
+        }
+
+        return [];
     }
 
     // ----------[ Internals ]----------
@@ -433,6 +493,9 @@ final class ClosingWordsState extends ActorState
                 [],
                 isTurnReply: true,
                 repliesToMessageId: new Some($question->id),
+                copy: new Some(MessageCopy::placedAt()->ofTurn(
+                    $this->takenIn($question->inboxId),
+                )),
             );
         }
 
@@ -499,7 +562,7 @@ final class ClosingWordsState extends ActorState
             }
 
             // Who gave the work has its news already; only words with a reply command still go out.
-            if ($isReportOnly && $this->questions->hasSentIn(InboxSubject::of($inboxId))) {
+            if ($isReportOnly && $this->hasSaidAll($inboxId)) {
                 return array_values(array_filter([...$closingWords], $this->isTagged(...)));
             }
 
@@ -529,6 +592,15 @@ final class ClosingWordsState extends ActorState
     private function isTagged(string $text): bool
     {
         return $this->replies->textOf($text)->replies !== [];
+    }
+
+    /**
+     * Whether the agent wrote in the chat and did no work since.
+     */
+    private function hasSaidAll(string $inboxId): bool
+    {
+        return ! in_array($inboxId, $this->workedSinceIds, true)
+            && $this->questions->hasSentIn(InboxSubject::of($inboxId));
     }
 
     /**
@@ -711,6 +783,17 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
+     * The messages the turn took that its words may be kept with.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function takenIn(string $inboxId): array
+    {
+        return $this->turnMessages->takenBy($inboxId, $this->actorId)->getOrElse([]);
+    }
+
+    /**
      * The commands that write the texts in the inbox as the agent: the last is the reply, and each before it stands
      * where the agent wrote it. Those of a child agent are together its answer to what it received last of its parent,
      * unless it goes on.
@@ -746,7 +829,7 @@ final class ClosingWordsState extends ActorState
                 [],
                 $isTurnReply,
                 $repliesToMessageId,
-                new Some(MessageCopy::placedAt($writtenAt)),
+                new Some(MessageCopy::placedAt($writtenAt)->ofTurn($this->takenIn($inboxId))),
             );
         }
 

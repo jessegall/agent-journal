@@ -222,11 +222,16 @@ final readonly class ExtensionPackage
     /**
      * Makes the declared source and test namespaces resolve through the working copy.
      */
-    public function registerAutoload(ClassLoader $loader): void
+    public function registerAutoload(): void
     {
+        // A loader of its own goes first: Composer's class map may hold the same classes from another folder.
+        $loader = new ClassLoader();
+
         foreach ([...$this->sourceFolders(), ...$this->testFolders()] as $namespace => $folder) {
-            $loader->addPsr4($namespace, $folder, prepend: true);
+            $loader->addPsr4($namespace, $folder);
         }
+
+        $loader->register(prepend: true);
     }
 
     /**

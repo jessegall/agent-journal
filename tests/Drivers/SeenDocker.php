@@ -30,6 +30,7 @@ use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\ExecOutput;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Closure;
 use GuzzleHttp\Exception\ConnectException;
@@ -262,9 +263,16 @@ final class SeenDocker implements DockerService
     /**
      * Runs a command that goes on in a container by itself, for a test that needs it to run.
      *
-     * @var Closure(ExecStart): void|null
+     * @var Closure(ExecStart): (int|void)|null
      */
     public Closure|null $detachedRunner = null;
+
+    /**
+     * The exit code of each command that ran to its end at once, by the id of its exec.
+     *
+     * @var array<string, int>
+     */
+    private array $execExitCodes = [];
 
     /**
      * What happens while an image is built, such as a worker that is told to stop; nothing by default.
@@ -765,7 +773,11 @@ final class SeenDocker implements DockerService
     public function runDetachedExec(string $execId): void
     {
         if ($this->detachedRunner !== null) {
-            ($this->detachedRunner)(array_last($this->execs)['start']);
+            $exitCode = ($this->detachedRunner)(array_last($this->execs)['start']);
+
+            if (is_int($exitCode)) {
+                $this->execExitCodes[$execId] = $exitCode;
+            }
         }
     }
 
@@ -775,7 +787,11 @@ final class SeenDocker implements DockerService
     #[Override]
     public function execState(string $execId): ExecState
     {
-        throw self::notMade(__FUNCTION__);
+        if (! array_key_exists($execId, $this->execExitCodes)) {
+            throw self::notMade(__FUNCTION__);
+        }
+
+        return new ExecState(isRunning: false, exitCode: new Some($this->execExitCodes[$execId]));
     }
 
     /**

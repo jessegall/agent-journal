@@ -10,4 +10,4 @@ use Illuminate\Container\Attributes\Scoped;
  * The request for the list of shelves.
  */
 #[Scoped]
-final class ShelvesIndexRequest extends ShelfRequest {}
+final class ShelvesIndexRequest extends TestLibraryRequest {}

@@ -115,7 +115,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
     }
 
     /**
-     * The muted line: what the step does, which version keeps running after a failure, nothing for a finished update.
+     * The muted line: the part the build works on, or which version keeps running after a failure.
      *
      * @param  UpdateStatus  $status
      * @param  UpdateBarStatus  $barStatus
@@ -125,9 +125,9 @@ final readonly class UpdateBarDataResolver implements PageResolver
     private function detailOf(UpdateStatus $status, UpdateBarStatus $barStatus, UpdateStep $step): Option
     {
         if ($barStatus->is(UpdateBarStatus::Working)) {
-            $part = $this->partBuiltIn($step);
-
-            return $part->map(self::partTextOf(...))->orElse(Option::fromValue($step->detail()));
+            return $this->partBuiltIn($step)
+                ->filterNot(static fn (BuildPart $part): bool => $part->isProgram)
+                ->map(self::partTextOf(...));
         }
 
         if ($barStatus->is(UpdateBarStatus::Failed)) {
@@ -165,21 +165,15 @@ final readonly class UpdateBarDataResolver implements PageResolver
     }
 
     /**
-     * The part in a few words, such as Program 3 of 3.
+     * The image being built and its place among them, such as hooks, 3 of 3.
      */
     private static function partTextOf(BuildPart $part): string
     {
-        $values = [
+        return __('core.pages.settings.update_bar.part.stage', [
             'name' => $part->stage,
             'number' => $part->number,
             'count' => $part->count,
-        ];
-
-        if ($part->isProgram) {
-            return __('core.pages.settings.update_bar.part.program', $values);
-        }
-
-        return __('core.pages.settings.update_bar.part.stage', $values);
+        ]);
     }
 
     /**

@@ -61,9 +61,11 @@ abstract class AddProjectStepDialog extends StepDialog
     abstract protected function stepTitle(): string;
 
     /**
-     * The line under the step's heading.
+     * The line under the step's heading; none for a step its heading says enough about.
+     *
+     * @return Option<string>|string
      */
-    abstract protected function stepLine(): string;
+    abstract protected function stepLine(): Option|string;
 
     /**
      * The step before this one; the ways to add a project unless the step names another.
@@ -129,7 +131,7 @@ abstract class AddProjectStepDialog extends StepDialog
 
         return SetupStepLayoutData::ofStep(
             $this->stepTitle(),
-            $this->stepLine(),
+            $this->shownStepLine(),
             $back,
             $primary,
             $this->stepOptions(),
@@ -137,5 +139,21 @@ abstract class AddProjectStepDialog extends StepDialog
             isWide: false,
             isFinished: $this->isStepFinished(),
         );
+    }
+
+    /**
+     * The line of the step; a step may give it as a text.
+     *
+     * @return Option<string>
+     */
+    private function shownStepLine(): Option
+    {
+        $line = $this->stepLine();
+
+        if (is_string($line)) {
+            return new Some($line);
+        }
+
+        return $line;
     }
 }

@@ -12,11 +12,14 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Support\BranchMover;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 use Throwable;
 
 /**
  * Moves a branch where the files of the project are, and answers what came of it.
  */
+#[Queue('copies'), Connection('copies')]
 final readonly class MoveProjectBranch implements BusMessage, ShouldQueue
 {
     public string $connection;

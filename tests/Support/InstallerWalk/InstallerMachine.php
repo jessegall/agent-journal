@@ -377,7 +377,10 @@ final class InstallerMachine implements TouredMachine
      * {@inheritDoc}
      */
     #[Override]
-    public function attend(): void {}
+    public function attend(): array
+    {
+        return [];
+    }
 
     /**
      * {@inheritDoc}

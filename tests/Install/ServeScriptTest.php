@@ -33,18 +33,20 @@ final class ServeScriptTest extends EngineTestCase
     public function test_each_group_of_workers_grows_no_further_than_its_own_limit(): void
     {
         $settings = File::get(base_path('.docker/app/Caddyfile'));
+
         $groups = Str::matchAll('/name (\\w+\\s+num \\d+\\s+max_threads \\d+)/', $settings)
             ->map(static fn (string $group): string => Str::squish($group));
 
         $this->assertSame([
             'sharing num 1 max_threads 2',
+            'demos num 1 max_threads 2',
             'agents num 4 max_threads 4',
             'transfers num 4 max_threads 4',
         ], $groups->all());
 
         // The pages too, whose number serve.sh gives.
         $this->assertMatchesRegularExpression('/WORKER_DIRECTIVE\\}\\s+#.+\\s+max_threads 4\\n/', $settings);
-        $this->assertSame(4, substr_count($settings, 'max_threads'));
+        $this->assertSame(5, substr_count($settings, 'max_threads'));
     }
 
     public function test_each_start_writes_both_secrets_of_the_connection_service_anew(): void
@@ -55,8 +57,11 @@ final class ServeScriptTest extends EngineTestCase
         File::makeDirectory($keys);
 
         $this->start($folder, $keys);
+
         $first = [File::get("{$keys}/to-service"), File::get("{$keys}/to-journal")];
+
         $this->start($folder, $keys);
+
         $second = [File::get("{$keys}/to-service"), File::get("{$keys}/to-journal")];
 
         foreach ([...$first, ...$second] as $secret) {
@@ -77,14 +82,20 @@ final class ServeScriptTest extends EngineTestCase
     /**
      * Starts the script and gives how it started the server, a line for each word.
      *
+     * @param  string  $folder
+     * @param  string  $keys
      * @return list<string>
      */
     private function start(string $folder, string $keys): array
     {
         File::put("{$folder}/bin/php", "#!/bin/sh\nprintf '%s\\n' \"\$@\"\n");
+
         File::chmod("{$folder}/bin/php", 0755);
 
-        $environment = [...$this->environmentIn($folder), 'JOURNAL_CONNECTIONS_FOLDER' => $keys];
+        $environment = [
+            ...$this->environmentIn($folder),
+            'JOURNAL_CONNECTIONS_FOLDER' => $keys,
+        ];
         $run = Process::env($environment)->run(['sh', base_path('.docker/app/serve.sh')]);
 
         $this->assertTrue($run->successful(), $run->errorOutput());
@@ -117,7 +128,7 @@ final class ServeScriptTest extends EngineTestCase
     private function addressesOfAgents(): array
     {
         $door = File::get(base_path('.docker/web/Caddyfile'));
-        $listed = explode(' ', Str::match('/^:54701 \\{\\s+import no_worker\\s+@other not path (.+)$/m', $door));
+        $listed = explode(' ', Str::match('/^:54701 \\{\\s+import no_worker\\s+import no_demo_names\\s+@other not path (.+)$/m', $door));
 
         return array_values(array_diff($listed, ['/up', '/file-edits']));
     }

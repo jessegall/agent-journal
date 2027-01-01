@@ -6,6 +6,7 @@ namespace Domain\Code\Tests\Jobs;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
 use Domain\Code\Broadcasts\CodeAnswerShown;
 use Domain\Code\Data\CodeSearchData;
@@ -143,6 +144,39 @@ final class SearchProjectFilesTest extends EngineTestCase
         $this->assertSame(['text', 'text'], array_column($this->asked, 'ask'));
         $this->assertSame('0:b.ts', $this->asked[1]['cursor']);
         $this->assertCount(2, $this->sent());
+    }
+
+    public function test_a_search_for_usages_names_the_place_and_goes_on_until_no_file_is_left(): void
+    {
+        $this->answersWith([self::used(next: '0:b.php'), self::used()]);
+
+        $handle = strtolower((string) Str::ulid());
+        $sought = new CodeSearchData($handle, '', usagesOf: new Some('a.php'), line: 3, column: 7);
+        $this->searches()->begin(self::VIEWER, self::place(), $sought);
+        $this->search($handle);
+
+        $this->assertSame(['usages', 'usages'], array_column($this->asked, 'ask'));
+        $this->assertSame(['a.php', 'a.php'], array_column($this->asked, 'path'));
+        $this->assertSame([3, 7], [$this->asked[0]['line'], $this->asked[0]['column']]);
+        $this->assertSame('0:b.php', $this->asked[1]['cursor']);
+        $this->assertSame('new', $this->sent()[0]->broadcastWith()['answer']['usages']['rows'][0]['role']);
+    }
+
+    private static function used(string $next = ''): ProjectAnswer
+    {
+        $row = ['path' => 'a.php', 'line' => 3, 'text' => 'new Invoice', 'marks' => [4, 11], 'role' => 'new'];
+        $usages = [
+            'subjects' => ['Billing\\Invoice'],
+            'rows' => [[...$row, 'doubt' => null]],
+            'searched' => 1,
+            'total' => 2,
+            'skipped' => 0,
+            'isReading' => false,
+            'isCut' => false,
+            ...($next === '' ? [] : ['next' => $next]),
+        ];
+
+        return ProjectAnswer::fromReply(json_encode(['usages' => $usages], JSON_THROW_ON_ERROR));
     }
 
     private static function matched(string $next = ''): ProjectAnswer

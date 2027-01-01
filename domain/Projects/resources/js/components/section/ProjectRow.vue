@@ -22,7 +22,7 @@ defineProps<{
     <SectionLine :icon="row.icon" :name="row.text" :line="row.line" :href="row.href" data-project-row>
         <template #marks>
             <template v-if="row.badge">
-                <Chip variant="faint" :title="row.badge.hint" data-item-badge>{{ row.badge.label }}</Chip>
+                <Chip variant="faint" data-item-badge>{{ row.badge.label }}</Chip>
             </template>
             <template v-if="row.state">
                 <StateBadge :label="row.state.label" :tone="row.state.tone" is-still />

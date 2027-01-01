@@ -6,6 +6,8 @@ namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Secrets\Console\CredentialServiceValidator;
 use App\Engine\Secrets\Contracts\SecretStorage;
+use App\Engine\Sharing\Commands\UpdateSharedLink\UpdateSharedLinkHandler;
+use App\Http\Controllers\Records\ShowShareController;
 use Domain\Artifacts\Http\Controllers\ShowLinkController;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Support\ChatAccess;
@@ -71,6 +73,8 @@ final readonly class KeyPermitValidator extends CodeValidator
         OrderKey::class => 'The key the journal signs with for its machines, which no agent works with.',
         ShowLinkController::class => 'The secret of a public link, for a person who may share its artifact.',
         Secret::class => 'A secret a user keeps, whose own policy decides who opens it.',
+        ShowShareController::class => 'The key of a public link, for a person who may share its record.',
+        UpdateSharedLinkHandler::class => 'The key of a public link, sealed again for its next version by who shares it.',
     ];
 
     private const string OPENS = 'opens a sealed key';

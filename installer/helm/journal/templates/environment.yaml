@@ -4,6 +4,8 @@ metadata: {name: journal-environment}
 data:
   APP_NAME: {{ .Values.name | quote }}
   APP_ENV: production
+  # The chart has no demo proxy, so demos_create refuses.
+  JOURNAL_DEMOS: "false"
   APP_DEBUG: "false"
   APP_URL: {{ if .Values.ingress.host }}{{ printf "https://%s" .Values.ingress.host | quote }}{{ else }}{{ required "Set ingress.host or address" .Values.address | quote }}{{ end }}
   APP_MAINTENANCE_DRIVER: cache

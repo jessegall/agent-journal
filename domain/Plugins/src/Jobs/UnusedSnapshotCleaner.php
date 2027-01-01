@@ -12,6 +12,8 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\SnapshotVolume;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 use Symfony\Component\Uid\Ulid;
 
 /**
@@ -20,6 +22,7 @@ use Symfony\Component\Uid\Ulid;
  */
 #[RunEvery(30)]
 #[ReadsWholeTable('a clean-up every half hour of rows the clean-up of old rows keeps few', ['plugin_check_runs'])]
+#[Queue('long'), Connection('long')]
 final class UnusedSnapshotCleaner implements ShouldQueue
 {
     use Queueable;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Menus;
 
+use App\Engine\Options\Some;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
@@ -60,9 +61,9 @@ final class StartChoiceMenuTest extends EngineTestCase
             'Driver',
             'line',
             [TerminalMenuItemData::of('claude', 'Claude'), TerminalMenuItemData::of('codex', 'Codex')],
-            'hint',
             [MenuAction::goBack()],
             ['driver' => 'claude'],
+            new Some('hint'),
         );
     }
 }

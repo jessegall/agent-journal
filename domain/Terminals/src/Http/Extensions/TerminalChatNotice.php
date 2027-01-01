@@ -20,9 +20,11 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
+use Domain\Terminals\Commands\RetryFirstStart\RetryFirstStartCommand;
 use Domain\Terminals\Data\TerminalUpdateData;
 use Domain\Terminals\Dto\MachineChatStatus;
 use Domain\Terminals\Enums\UpdateFailure;
+use Domain\Terminals\Enums\UpdateNeed;
 use Domain\Terminals\Enums\UpdateQuestion;
 use Domain\Terminals\Events\MachineRunEvent;
 use Domain\Terminals\Events\TerminalWaitEvent;
@@ -31,6 +33,7 @@ use Domain\Terminals\Support\ContinuationApproval;
 use Domain\Terminals\Support\HeadlessContinuation;
 use Domain\Terminals\Support\KnownTerminalChats;
 use Domain\Terminals\Support\MachinePresence;
+use Domain\Terminals\Support\StartLevelLog;
 use Domain\Terminals\Support\TerminalUpdateLog;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Illuminate\Support\Str;
@@ -42,6 +45,11 @@ use Override;
  */
 final readonly class TerminalChatNotice implements ChatNoticeSource
 {
+    /**
+     * The most connected terminals of a machine looked at for one with an older Journal CLI.
+     */
+    private const int TERMINALS_LIMIT = 5;
+
     public function __construct(
         private TerminalUpdateLog $terminals,
         private TerminalUpdateOffer $offers,
@@ -52,6 +60,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         private HeadlessContinuation $headless,
         private ProjectsApi $projects,
         private MachinePresence $presence,
+        private StartLevelLog $levels,
     ) {}
 
     /**
@@ -65,7 +74,34 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         // A terminal may ask to go on with a chat whose own only went quiet, so this comes before what that one says.
         return $this->chatIn($terminalInboxId, $agentActorId)
             ->flatMap($this->connectionNoticeOf(...))
+            ->orElse($this->neverStartedNoticeOf($agentActorId, $terminalInboxId))
             ->orElse($this->terminalNoticeOf($agentActorId, $terminalInboxId));
+    }
+
+    /**
+     * That the first start on a machine ended without a program, with Try again; none for any other chat.
+     *
+     * @param  string  $agentActorId
+     * @param  string  $inboxId
+     * @return Option<ChatNotice>
+     */
+    private function neverStartedNoticeOf(string $agentActorId, string $inboxId): Option
+    {
+        return $this->chatIn($inboxId, $agentActorId)
+            ->filter(static fn (TerminalChat $chat): bool => $chat->awaits_first_start
+                && $chat->start_wanted_since->isEmpty())
+            ->map(static fn (TerminalChat $chat): ChatNotice => new ChatNotice(
+                $chat->start_failure
+                    ->map(static fn (string $reason): string => __('terminals.chat_notice.first_start_failed', [
+                        'reason' => $reason,
+                    ]))
+                    ->getOrElse(__('terminals.chat_notice.first_start_stopped')),
+                action: new Some(PageActionData::ofCommand(
+                    __('core.frontend.words.try_again'),
+                    RetryFirstStartCommand::class,
+                    $chat->id,
+                )),
+            ));
     }
 
     /**
@@ -98,6 +134,10 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         $filters = InboxSubject::runsOf($agentActorId, $inboxId);
         $isOpen = $this->runs->exists($filters->open());
 
+        foreach ($this->chatIn($inboxId, $agentActorId)->flatMap($this->olderCliNoticeOf(...)) as $notice) {
+            return new Some($notice);
+        }
+
         foreach ($this->chatIn($inboxId, $agentActorId) as $chat) {
             if (! $chat->runs_without_terminal) {
                 continue;
@@ -108,7 +148,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             }
 
             if ($isOpen) {
-                return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId));
+                return new Some($this->barOf($agentActorId, $inboxId));
             }
         }
 
@@ -121,6 +161,62 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             ->flatMap(fn (TerminalChat $chat): Option => $chat->open_question
                 ->map(self::openQuestionNoticeOf(...))
                 ->orElse($this->filesNoticeOf($chat)));
+    }
+
+    /**
+     * That the Journal CLI on its machine is too old to start the waiting agent; none for any other chat.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<ChatNotice>
+     */
+    private function olderCliNoticeOf(TerminalChat $chat): Option
+    {
+        if ($chat->start_wanted_since->isEmpty()) {
+            return new None();
+        }
+
+        return $chat->machine_mark
+            ->filter($this->isTooOldOn(?, $chat))
+            ->map($this->renewalNoticeOf(?, $chat));
+    }
+
+    /**
+     * Whether the programs that asked from the machine lately cannot start the agent.
+     */
+    private function isTooOldOn(string $machine, TerminalChat $chat): bool
+    {
+        return $this->levels->levelOn($machine)
+            ->filter(static fn (int $level): bool => $level < $chat->neededStartLevel())
+            ->isDefined();
+    }
+
+    /**
+     * How the Journal CLI on the machine gets renewed: by a terminal that is open there, else by the command that opens
+     * one.
+     */
+    private function renewalNoticeOf(string $machine, TerminalChat $chat): ChatNotice
+    {
+        if (! $this->offers->isOn()) {
+            return self::noticeWith(__('terminals.chat_notice.cli_updates_off'), $chat->inbox_id);
+        }
+
+        $terminals = TerminalChat::query()->waitingOn($machine)->forOwner($chat->owner_id);
+
+        foreach ($terminals->limit(self::TERMINALS_LIMIT)->get() as $terminal) {
+            $older = $this->terminals->stateOf($terminal->driver_run_id)
+                ->filter(static fn (TerminalUpdateData $state): bool => $state->needsUpdate);
+
+            foreach ($older as $state) {
+                $notice = $this->updateNoticeOf($terminal, $state, UpdateNeed::Required);
+
+                return $notice->getOrCall(static fn (): ChatNotice => new ChatNotice(
+                    __('terminals.chat_notice.cli_updating'),
+                    isBusy: true,
+                ));
+            }
+        }
+
+        return self::noticeWith(UpdateNeed::Required->commandText(), $chat->inbox_id);
     }
 
     /**
@@ -158,7 +254,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     {
         return $this->terminals->stateOf($chat->driver_run_id)
             ->filter(static fn (TerminalUpdateData $state): bool => $state->needsUpdate)
-            ->flatMap($this->updateNoticeOf($chat, ?));
+            ->flatMap($this->updateNoticeOf($chat, ?, UpdateNeed::Available));
     }
 
     /**
@@ -227,7 +323,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
      */
     private function offlineNoticeOf(string $agentActorId, string $inboxId): ChatNotice
     {
-        $notice = self::noticeWith($this->offlineTextOf($agentActorId, $inboxId), $inboxId);
+        $notice = $this->barOf($agentActorId, $inboxId);
 
         return $this->chatIn($inboxId, $agentActorId)
             ->map(fn (TerminalChat $chat): ChatNotice => new ChatNotice(
@@ -239,6 +335,24 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
                 choice: $this->choiceOf($chat),
             ))
             ->getOrElse($notice);
+    }
+
+    /**
+     * The bar of a closed terminal, with the command to run unless the agent is starting without one.
+     */
+    private function barOf(string $agentActorId, string $inboxId): ChatNotice
+    {
+        $text = $this->offlineTextOf($agentActorId, $inboxId);
+
+        $isStarting = $this->chatIn($inboxId, $agentActorId)
+            ->filter(static fn (TerminalChat $chat): bool => $chat->is_start_asked)
+            ->isDefined();
+
+        if ($isStarting) {
+            return new ChatNotice($text);
+        }
+
+        return self::noticeWith($text, $inboxId);
     }
 
     /**
@@ -299,9 +413,10 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
      *
      * @param  TerminalChat  $chat
      * @param  TerminalUpdateData  $state
+     * @param  UpdateNeed  $need
      * @return Option<ChatNotice>
      */
-    private function updateNoticeOf(TerminalChat $chat, TerminalUpdateData $state): Option
+    private function updateNoticeOf(TerminalChat $chat, TerminalUpdateData $state, UpdateNeed $need): Option
     {
         // A terminal of before the question can only be opened again.
         if ($state->answer->isEmpty()) {
@@ -313,7 +428,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         }
 
         if (! $state->updatesByItself()) {
-            return new Some(self::questionOf($chat, $state));
+            return new Some(self::questionOf($chat, $state, $need));
         }
 
         return $state->failure
@@ -326,21 +441,21 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     /**
      * The button that puts the question to the user in the terminal, or the command where the terminal cannot show it.
      */
-    private static function questionOf(TerminalChat $chat, TerminalUpdateData $state): ChatNotice
+    private static function questionOf(TerminalChat $chat, TerminalUpdateData $state, UpdateNeed $need): ChatNotice
     {
         if (! $state->canAsk) {
             return new ChatNotice(
-                __('terminals.chat_notice.ask_with_command'),
+                $need->commandText(),
                 new Some(__('terminals.chat_notice.updates_command')),
             );
         }
 
         if ($state->question->is(UpdateQuestion::Shown)) {
-            return new ChatNotice(__('terminals.chat_notice.asking'));
+            return new ChatNotice($need->askingText());
         }
 
         return new ChatNotice(
-            __('terminals.chat_notice.newer_files'),
+            $need->offerText(),
             action: new Some(PageActionData::ofCommand(
                 __('terminals.chat_notice.update'),
                 AskAboutTerminalUpdatesCommand::class,

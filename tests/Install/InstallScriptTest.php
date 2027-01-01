@@ -41,9 +41,11 @@ final class InstallScriptTest extends EngineTestCase
 
     private const string VIEWER_BUILD = 'compose build artifact-viewer';
 
-    private const string VIEWER_UP = 'compose up -d --no-build artifact-viewer';
+    private const string VIEWER_UP = 'compose up -d --no-build artifact-viewer guest-chat';
 
     private const string COMPOSE_UP = 'compose up -d --no-build';
+
+    private const string DEMO_FOLDER = 'compose run --rm --no-deps -T queue mkdir -p /srv/journal/driver-stdio/demo-sockets';
 
     /**
      * A journal name with a space and an apostrophe, both of which the settings must keep.
@@ -99,6 +101,7 @@ final class InstallScriptTest extends EngineTestCase
 
         $this->assertIsInt($start);
         $this->assertGreaterThan($start, $migration);
+        $this->assertContains(self::DEMO_FOLDER, array_slice($docker->calls(), 0, $start));
 
         $actual = array_search(self::AGENT_IMAGE_BUILD, $docker->calls(), true);
 

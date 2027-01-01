@@ -90,7 +90,10 @@ let editingKey: string | null = null;
 /** The box of the queue opened last, to close it as a minimised window does. */
 let lastMounted: ReturnType<typeof mount>;
 
-function openQueue(afterStop = (goOn: () => void): void => goOn()): ReturnType<typeof useSendQueue> {
+function openQueue(
+    afterStop = (goOn: () => void): void => goOn(),
+    seen = (): string[] => [],
+): ReturnType<typeof useSendQueue> {
     let queue!: ReturnType<typeof useSendQueue>;
 
     lastMounted = mount(
@@ -102,6 +105,7 @@ function openQueue(afterStop = (goOn: () => void): void => goOn()): ReturnType<t
                 editingKey: () => editingKey,
                 afterStop,
                 onSend: vi.fn(),
+                seen,
             });
 
             return () => null;
@@ -116,7 +120,7 @@ it("sends a message beside what is still on its way, so it never cuts off a stop
     queue.body.value = "Hello";
     queue.send(null, (send) => send());
 
-    expect(submissions.at(-1)).toMatchObject({ options: { async: true, only: ["newestEntries"] } });
+    expect(submissions.at(-1)).toMatchObject({ options: { async: true, only: ["newestEntries", "composerTop"] } });
 });
 
 it("shows a message at once, and sends it as it reads then once the stop before it has arrived", () => {
@@ -335,6 +339,18 @@ it("sends a message with its files again by itself after a reload", async () => 
 
     expect(unsentMessages(chat)).toEqual([]);
     await vi.waitFor(() => expect(memoryFiles.kept.size).toBe(0));
+});
+
+it("sends what stood above the box at the press, and takes the new one when asked to send again", () => {
+    let shown = ["first"];
+    const queue = openQueue((send) => send(), () => shown);
+    queue.body.value = "Hello";
+    queue.send(null, (send) => {
+        shown = ["first", "second"];
+        send();
+    });
+
+    expect(submissions.at(-1)!.values).toMatchObject({ seen: ["first"] });
 });
 
 it("asks after a reload what to do with a message whose files the browser refused to keep", async () => {

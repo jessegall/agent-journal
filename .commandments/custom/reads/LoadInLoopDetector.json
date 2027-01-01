@@ -36,6 +36,77 @@
                 ]
             ],
             [
+                "or",
+                [
+                    "not",
+                    [
+                        "proven",
+                        [
+                            "assignable",
+                            [
+                                "typeOf",
+                                [
+                                    "get",
+                                    [
+                                        "enclosing",
+                                        "$c",
+                                        "loop",
+                                        "function"
+                                    ],
+                                    "iterable"
+                                ]
+                            ],
+                            "App\\Engine\\Options\\Option"
+                        ]
+                    ]
+                ],
+                [
+                    "and",
+                    [
+                        "exists",
+                        [
+                            "enclosing",
+                            [
+                                "enclosing",
+                                "$c",
+                                "loop",
+                                "function"
+                            ],
+                            "loop",
+                            "function"
+                        ]
+                    ],
+                    [
+                        "not",
+                        [
+                            "proven",
+                            [
+                                "assignable",
+                                [
+                                    "typeOf",
+                                    [
+                                        "get",
+                                        [
+                                            "enclosing",
+                                            [
+                                                "enclosing",
+                                                "$c",
+                                                "loop",
+                                                "function"
+                                            ],
+                                            "loop",
+                                            "function"
+                                        ],
+                                        "iterable"
+                                    ]
+                                ],
+                                "App\\Engine\\Options\\Option"
+                            ]
+                        ]
+                    ]
+                ]
+            ],
+            [
                 "not",
                 "$c.file.test"
             ],

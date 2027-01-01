@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Bus\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -11,6 +12,7 @@ use App\Engine\States\Models\ActorFrame;
 use Closure;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\ConnectionInterface;
+use Throwable;
 
 /**
  * The frames of the stacks read in the transaction that runs, kept as they stand while frames come and go.
@@ -77,6 +79,30 @@ final class StackMemory
     }
 
     /**
+     * What a walk within the transaction of another gives; none when it failed or needs a command of its own, and then
+     * nothing of it is left. A conflict with another transaction is thrown on, so the whole command is done again.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $walk
+     * @return Option<TResult>
+     */
+    public function attempt(Closure $walk): Option
+    {
+        try {
+            return new Some($this->throughSavepoint($walk));
+        } catch (Throwable $failure) {
+            if (CommandBus::isConflict($failure)) {
+                throw $failure;
+            }
+
+            report($failure);
+
+            return new None();
+        }
+    }
+
+    /**
      * Lets go of the stack of the actor.
      */
     public function forget(string $actorId): void
@@ -90,5 +116,33 @@ final class StackMemory
     public function clear(): void
     {
         $this->stacks = [];
+    }
+
+    /**
+     * Does the work behind a savepoint, which clears the stacks as it begins and ends, and keeps them all the same once
+     * it is done.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    private function throughSavepoint(Closure $work): mixed
+    {
+        $stacks = $this->stacks;
+
+        $result = $this->database->transaction(function () use ($work, &$stacks): mixed {
+            $this->stacks = $stacks;
+
+            $given = $work();
+
+            $stacks = $this->stacks;
+
+            return $given;
+        });
+
+        $this->stacks = $stacks;
+
+        return $result;
     }
 }

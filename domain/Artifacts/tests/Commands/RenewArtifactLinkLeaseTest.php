@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Commands;
 
 use App\Engine\Options\Some;
+use App\Engine\Sharing\Dto\LinkAddress;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Models\User;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
-use Domain\Artifacts\Dto\LinkAddress;
-use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Models\ArtifactRelease;
@@ -177,6 +177,7 @@ final class RenewArtifactLinkLeaseTest extends EngineTestCase
     /**
      * What the viewer of public links reads of the first screen behind the link.
      *
+     * @param  string  $secretDigest
      * @return list<object>
      */
     private function shownBy(string $secretDigest): array

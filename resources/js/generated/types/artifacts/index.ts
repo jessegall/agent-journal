@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, DriverMarkData, ListFactsData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, OutlineEntryData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ReaderTitleExtensionData, BreadcrumbData, LinkDoor, DriverMarkData, ListFactsData, ShareTunnelData, EditorVersionData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, OutlineEntryData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { RecordCommentsData } from '../comments';
 export type ApproveRulesData = {
@@ -28,6 +28,8 @@ readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
 export type ArtifactCommentsPage = {
+visitorComments: VisitorCommentData[],
+removeAllVisitorComments: PageActionData[],
 comments: RecordCommentsData,
 heading: string,
 head: ArtifactHeadData,
@@ -131,6 +133,7 @@ readonly updatedAt: string,
 readonly neverEnds: boolean,
 readonly passwordDigest: string | null,
 readonly secretReference: string | null,
+readonly commentsOpen: boolean,
 };
 export type ArtifactLinkStateData = {
 readonly version: number,
@@ -141,6 +144,7 @@ readonly isTemporary: boolean,
 readonly isPaused: boolean,
 readonly asksPassword: boolean,
 readonly canBeShown: boolean,
+readonly takesComments: boolean,
 };
 export type ArtifactListFilter = 'all' | 'designs' | 'reports' | 'systems';
 export type ArtifactListItemData = {
@@ -265,7 +269,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly holdsChatFile: boolean,
 readonly systemVersion: number | null,
-readonly versions: ArtifactVersionResource[],
+readonly versions: ArtifactVersionResource[] | null,
 };
 export type ArtifactScreenData = {
 readonly name: string,
@@ -314,10 +318,11 @@ readonly turnOn: PageActionData,
 readonly issueHref: string,
 readonly endHref: string,
 readonly showHref: string,
+readonly comments: PageActionData,
 };
 export type ArtifactShareData = {
 readonly address: string | null,
-readonly tunnels: ArtifactTunnelData[],
+readonly tunnels: ShareTunnelData[],
 readonly restriction: string | null,
 readonly setUpHref: string | null,
 readonly newest: number,
@@ -394,15 +399,6 @@ readonly updatedAt: string,
 export type ArtifactTieData = {
 readonly version: number,
 };
-export type ArtifactTunnelData = {
-readonly key: string,
-readonly name: string,
-readonly icon: Icon,
-readonly state: string,
-readonly action: PageActionData | null,
-readonly opens: string | null,
-readonly caution: string | null,
-};
 export type ArtifactType = 'design' | 'report' | 'system';
 export type ArtifactVersionPage = {
 sheet: ArtifactSheetData,
@@ -437,6 +433,26 @@ titleExtensions: ReaderTitleExtensionData[],
 line: ArtifactLineData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ArtifactVisitorCommentResource = {
+readonly id: string,
+readonly artifactId: string,
+readonly version: number,
+readonly name: string,
+readonly body: string,
+readonly noticedAt: undefined | null,
+readonly handledAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type ArtifactVisitorResource = {
+readonly id: string,
+readonly artifactId: string,
+readonly inboxId: string,
+readonly actorId: string,
+readonly name: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ArtifactsIndexPage = {
 results: ListResultsData,
@@ -502,12 +518,6 @@ export type KeptVersionsData = {
 readonly count: number,
 };
 export type LeftOutReason = 'from_outside' | 'address' | 'picture' | 'unlisted' | 'attribute' | 'script' | 'use_href' | 'use_address' | 'use_symbol' | 'field_type' | 'part_content' | 'part_depth' | 'part_missing' | 'style_unreadable' | 'style_property' | 'style_function' | 'style_address' | 'shape_function' | 'shape_in_sheet' | 'circle';
-export type LinkAddress = {
-readonly origin: string,
-readonly door: LinkDoor,
-readonly seenAt: undefined | null,
-};
-export type LinkDoor = 'direct' | 'tunnel';
 export type LinkEndReason = 'ended' | 'expired' | 'address-left' | 'account-gone' | 'updated';
 export type LinkIssue = {
 readonly releaseId: string,
@@ -949,6 +959,16 @@ readonly version: number,
 };
 export type VersionInteractionsData = {
 readonly isInteractive: boolean,
+};
+export type VisitorCommentData = {
+readonly id: string,
+readonly name: string,
+readonly body: string,
+readonly version: number,
+readonly sentAt: string,
+readonly send: PageActionData | null,
+readonly isSent: boolean,
+readonly remove: PageActionData,
 };
 export type ZipLineData = {
 readonly title: string,

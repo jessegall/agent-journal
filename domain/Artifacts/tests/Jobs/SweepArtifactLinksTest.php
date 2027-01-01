@@ -53,4 +53,19 @@ final class SweepArtifactLinksTest extends EngineTestCase
         $disk->assertExists("{$kept->id}/1");
         $disk->assertMissing('01leftbehind');
     }
+
+    public function test_it_removes_the_kept_files_of_an_artifact_that_is_gone(): void
+    {
+        $this->lease();
+        $this->readyRelease($this->artifactId);
+
+        $disk = Storage::disk('artifact-releases');
+
+        $disk->put('kept/01gone/a.html', 'screen');
+
+        $this->app->call([new SweepArtifactLinks(), 'handle']);
+
+        $disk->assertMissing('kept/01gone');
+        $this->assertCount(2, $disk->files("kept/{$this->artifactId}"));
+    }
 }

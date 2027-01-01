@@ -42,7 +42,7 @@ return [
     'account_refused.cannot_read' => 'The account :account cannot read :repository: it has no access to it, or its token expired. Go on with other work, or ask your user to look at that account.',
     'account_refused.chosen_only' => ':service only opens chosen repositories in this chat, so its lists can’t be read. Ask your user to open all repositories under Integrations in the chat.',
     'account_refused.code_refused' => 'The code is invalid, already used or expired.',
-    'account_refused.held_back' => 'A message from another chat reached this turn, and that chat may not use :repository. It works again in your next turn, or once your user allows it in that chat too.',
+    'account_refused.held_back' => 'A message from another chat reached this turn, and that chat may not use :repository. It can work again in a new turn that a message of your user in this chat starts, or once your user allows it in that chat too.',
     'account_refused.needs_account' => ':repository needs the account of :name, who did not give it for this chat. Go on with other work, or ask your user to press Ask beside it, under Integrations in the chat.',
     'account_refused.no_address' => 'Enter the URL of a repository on this account’s server.',
     'account_refused.none_reaches' => 'No connected account reaches :repository. Ask your user to connect one that does.',
@@ -61,7 +61,7 @@ return [
     'account_refused.reconnect' => 'Couldn’t read the saved token. Disconnect the account, then connect it again.',
     'account_refused.records_not_listed' => 'GitHub has no such record in the repositories your user chose for this chat, and nothing of another one is shown. Look it up again in one of them.',
     'account_refused.retry' => 'Couldn’t load the saved token. Try again in a moment.',
-    'account_refused.service_held_back' => ':service is off for this turn: another chat in this turn doesn’t allow it. It works again in your next turn, or once your user allows it in that chat too.',
+    'account_refused.service_held_back' => ':service is off for this turn: another chat in this turn doesn’t allow it. It can work again in a new turn that a message of your user in this chat starts, or once your user allows it there too.',
     'account_refused.service_off' => ':service is turned off. An owner can turn it on in Integrations settings.',
     'account_refused.sign_in_again' => 'GitHub no longer accepts the sign-in of :name. Your user connects that account again under Integrations.',
     'account_refused.throttled' => ':provider is limiting requests. Try again in a few minutes.',
@@ -125,7 +125,6 @@ return [
     // ----------[ Approve ]----------
 
     'approve.action' => 'Allow read access',
-    'approve.git_line' => 'Git access for projects does not change.',
     'approve.line' => 'This journal and its agents can read these :name lists on :host as :login.',
     'approve.submit' => 'Allow',
     'approve.title' => 'Allow read access',
@@ -223,7 +222,7 @@ return [
     'chat_panel.of_user' => ':name’s',
     'chat_panel.project' => 'Project',
     'chat_panel.projects' => 'Projects',
-    'chat_panel.read_only' => 'Read only',
+    'chat_panel.read_only' => 'Read-only',
     'chat_panel.remove' => 'Remove :repository',
     'chat_panel.said_no' => 'Denied by :name',
     'chat_panel.this_chat' => 'This chat',
@@ -242,7 +241,7 @@ return [
 
     // ----------[ Clone ]----------
 
-    'clone.commit_gone' => 'That commit no longer exists in the repository. Choose the repository again to get the latest.',
+    'clone.commit_gone' => 'That commit no longer exists in the repository. Select the repository again to get the latest.',
     'clone.failed' => 'Couldn’t clone the repository. Try again.',
     'clone.incomplete' => ':repository uses Git LFS or submodules from other sources, which cloning does not support yet.',
 
@@ -314,7 +313,7 @@ return [
     'frontend.chat_panel.not_limited.forks' => 'Forks',
     'frontend.chat_panel.not_limited.forks_line' => 'Readable from the original repository',
     'frontend.chat_panel.not_limited.key' => 'Create fine-grained token',
-    'frontend.chat_panel.not_limited.keys' => 'Keys you gave an agent',
+    'frontend.chat_panel.not_limited.keys' => 'Tokens you gave an agent',
     'frontend.chat_panel.not_limited.keys_line' => 'Not restricted',
     'frontend.chat_panel.not_limited.line' => 'Project files, forks',
     'frontend.chat_panel.not_limited.linked' => 'Linked issues',
@@ -447,6 +446,10 @@ return [
     'grants.asks.label' => 'Actions requiring approval',
     'grants.reads.label' => 'Read access',
 
+    // ----------[ Guest ]----------
+
+    'guest.accounts_off' => 'Needs approval again: :names',
+
     // ----------[ History ]----------
 
     'history.added' => 'Added',
@@ -490,7 +493,7 @@ return [
     'key_scope.full' => 'Read, push and create repositories',
     'key_scope.limited' => 'Permissions set on GitHub',
     'key_scope.push' => 'Read and push',
-    'key_scope.read' => 'Read only',
+    'key_scope.read' => 'Read-only',
 
     // ----------[ Label ]----------
 
@@ -500,7 +503,6 @@ return [
 
     'landing.account_line' => 'For :recipient · :state',
     'landing.connected' => 'Connected',
-    'landing.line' => ':connected connected · :waiting waiting',
     'landing.needs_you' => 'Needs you',
     'landing.open' => 'Open',
 
@@ -588,7 +590,7 @@ return [
     // ----------[ Overview ]----------
 
     'overview.refused' => ':sign_in refused',
-    'overview.secret' => 'Secret',
+    'overview.secret' => 'Token',
 
     // ----------[ Pages ]----------
 
@@ -597,7 +599,6 @@ return [
     'pages.add_project.github_accounts.account_line' => 'Signed in as :login',
     'pages.add_project.github_accounts.connect_line' => 'Another account, or a token for one repository',
     'pages.add_project.github_accounts.connect_title' => 'Connect another account',
-    'pages.add_project.github_accounts.line' => 'Choose an account for the repository',
     'pages.add_project.github_accounts.title' => 'Select GitHub account',
     'pages.setups.github.line' => 'A new chat can only access its project’s repository',
     'pages.setups.github.options.line.paste_a_token' => 'Paste a GitHub token',
@@ -610,7 +611,6 @@ return [
     'pages.setups.github_command.ended_text' => 'Create a new command and run it within ten minutes',
     'pages.setups.github_command.ended_title' => 'Command expired',
     'pages.setups.github_command.expires_label' => 'Expires at',
-    'pages.setups.github_command.line' => 'Run a command where GitHub CLI is signed in',
     'pages.setups.github_command.renew_label' => 'New command',
     'pages.setups.github_command.title' => 'Connect with GitHub CLI',
     'pages.setups.github_command.waiting_label' => 'Waiting for connection…',
@@ -771,7 +771,7 @@ return [
 
     // ----------[ Repository Import Refused ]----------
 
-    'repository_import_refused.branch_gone' => ':repository has no branch named :branch. Choose another branch.',
+    'repository_import_refused.branch_gone' => ':repository has no branch named :branch. Select another branch.',
     'repository_import_refused.listing_failed' => 'GitHub is not responding. Try again.',
     'repository_import_refused.none_given' => 'No repositories · Add them to the token on GitHub',
     'repository_import_refused.token_expired' => 'GitHub no longer accepts the token. Replace it on the account page.',
@@ -785,9 +785,9 @@ return [
 
     'repository_publication_refused.ended' => 'This publish request is closed.',
     'repository_publication_refused.going_on' => 'This project is already being published.',
-    'repository_publication_refused.name_taken' => 'You already have a repository named :name. Choose another name.',
+    'repository_publication_refused.name_taken' => 'You already have a repository named :name. Select another name.',
     'repository_publication_refused.not_allowed' => 'This account can’t create repositories. Select another account.',
-    'repository_publication_refused.not_allowed_in_group' => 'You cannot create a repository in the group :group. Choose another one.',
+    'repository_publication_refused.not_allowed_in_group' => 'You cannot create a repository in the group :group. Select another one.',
     'repository_publication_refused.not_publishable' => 'This project already has a repository, or its files are on your machine.',
     'repository_publication_refused.without_groups' => 'This service has no groups. Leave the group empty.',
 
@@ -817,7 +817,7 @@ return [
     'repository_request.opens_one' => 'Access to this repository in this chat only',
     'repository_request.opens_these' => 'Access to these repositories in this chat only',
     'repository_request.read_and_write' => 'Read and write',
-    'repository_request.read_only' => 'Read only',
+    'repository_request.read_only' => 'Read-only',
     'repository_request.title' => 'Repository access requested',
     'repository_request.title_allowed' => 'Allowed in this chat',
     'repository_request.told' => ':name answered your access request',
@@ -866,7 +866,7 @@ return [
 
     // ----------[ Service Draft Refused ]----------
 
-    'service_draft_refused.actions' => 'Choose at least one action.',
+    'service_draft_refused.actions' => 'Select at least one action.',
     'service_draft_refused.expired' => 'Sign-in timed out, or was started in another browser. Start again.',
     'service_draft_refused.no_sentry' => 'No Sentry server found at this URL.',
     'service_draft_refused.not_public' => 'Use a public HTTPS URL.',
@@ -897,13 +897,13 @@ return [
     'settings.agents_propose.description' => 'You approve each one first.',
     'settings.agents_propose.label' => 'Allow agents to propose integrations',
     'settings.calls_kept.description' => 'Across all integrations. Older calls are deleted.',
-    'settings.calls_kept.label' => 'Integration calls kept',
+    'settings.calls_kept.label' => 'Integration call retention',
     'settings.calls_kept.unit' => 'calls',
     'settings.proposals_kept.description' => 'Denied, expired or replaced proposals. Older ones are deleted.',
-    'settings.proposals_kept.label' => 'Closed proposals kept',
+    'settings.proposals_kept.label' => 'Closed proposal retention',
     'settings.proposals_kept.unit' => 'proposals',
     'settings.repository_refusals_kept.description' => 'Older ones are deleted and checked again when an agent asks.',
-    'settings.repository_refusals_kept.label' => 'Refused repositories kept',
+    'settings.repository_refusals_kept.label' => 'Refused repository retention',
     'settings.repository_refusals_kept.unit' => 'repositories',
     'settings.transfers_per_agent.description' => 'Fetches and pushes an agent and its subagents can run at the same time.',
     'settings.transfers_per_agent.label' => 'Git transfers per agent',

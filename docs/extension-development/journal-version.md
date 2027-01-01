@@ -19,8 +19,9 @@ from your copy.
 
 Each update brings a list of what changed in what an extension may use: `docs/extension-development/changes/<update>.md`,
 from update 47 on. The top says how many things stop working, and in which domain. **Change your code** holds those, with before and
-after. **New** holds what you can now use, and **New options** what takes more than before while every call still works. Read it before you move to a newer commit. `composer extension:check` names each changed door your extension
-uses, with its line in the newest list.
+after. **New** holds what you can now use, and **New options** what takes more than before while every call still works. A type that changed so that all you did before still works is not listed, such as a component's prop
+that takes one more kind of value. Read it before you move to a newer commit. `composer extension:check` names each changed door
+your extension uses, with its line in the newest list.
 
 Whoever prepares an update makes the list from the code and commits it with that update:
 

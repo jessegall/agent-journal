@@ -1,5 +1,4 @@
-use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use sha2::{Digest, Sha256};
+use artifact_viewer::token::{digest, random};
 use std::collections::HashMap;
 use std::io;
 use std::time::{Duration, Instant};
@@ -14,6 +13,8 @@ pub struct Binding {
     pub position: i32,
     /// What the password given with the open gives; none without one.
     pub password: Option<String>,
+    /// Whether the ticket is for a comment; such a one shows no screen.
+    pub comment: bool,
 }
 
 #[derive(Default)]
@@ -34,9 +35,10 @@ impl Tickets {
         Ok(Some(ticket))
     }
 
-    pub fn consume(&mut self, now: Instant, ticket: &str, origin: &str, door: &str) -> Option<Binding> {
+    pub fn consume(&mut self, now: Instant, ticket: &str, origin: &str, door: &str, comment: bool) -> Option<Binding> {
         let (expires, binding) = self.entries.remove(&digest(ticket.as_bytes()))?;
-        (expires > now && binding.origin == origin && binding.door == door).then_some(binding)
+        (expires > now && binding.origin == origin && binding.door == door && binding.comment == comment)
+            .then_some(binding)
     }
 }
 
@@ -47,26 +49,10 @@ impl Tickets {
     }
 }
 
-pub fn random() -> io::Result<String> {
-    let mut bytes = [0; 32];
-    getrandom::fill(&mut bytes).map_err(|_| io::Error::other("randomness unavailable"))?;
-    Ok(URL_SAFE_NO_PAD.encode(bytes))
-}
-
-/// How many characters a secret or a ticket has.
-pub const TOKEN_LENGTH: usize = 43;
-
-pub fn valid_token(token: &str) -> bool {
-    token.len() == TOKEN_LENGTH && URL_SAFE_NO_PAD.decode(token).is_ok_and(|bytes| bytes.len() == 32)
-}
-
-pub fn digest(bytes: &[u8]) -> String {
-    Sha256::digest(bytes).iter().map(|byte| format!("{byte:02x}")).collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use artifact_viewer::token::valid_token;
 
     fn binding() -> Binding {
         Binding {
@@ -77,6 +63,7 @@ mod tests {
             release: "01abcdefghjkmnpqrstvwxyz01".into(),
             position: 2,
             password: None,
+            comment: false,
         }
     }
 
@@ -99,13 +86,21 @@ mod tests {
         let now = Instant::now();
         let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
         assert!(valid_token(&ticket));
-        assert_eq!(tickets.consume(now, &ticket, "https://journal.example", "direct").map(|b| b.position), Some(2));
-        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct").is_none());
+        assert_eq!(
+            tickets.consume(now, &ticket, "https://journal.example", "direct", false).map(|b| b.position),
+            Some(2)
+        );
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", false).is_none());
         let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
         let later = now + Duration::from_secs(30);
-        assert!(tickets.consume(later, &ticket, "https://journal.example", "direct").is_none());
+        assert!(tickets.consume(later, &ticket, "https://journal.example", "direct", false).is_none());
         let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
-        assert!(tickets.consume(now, &ticket, "https://other.example", "direct").is_none());
+        assert!(tickets.consume(now, &ticket, "https://other.example", "direct", false).is_none());
+        let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", true).is_none());
+        let for_comment = Binding { comment: true, ..binding() };
+        let ticket = tickets.issue(now, for_comment)?.ok_or(io::ErrorKind::Other)?;
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", false).is_none());
         Ok(())
     }
 }

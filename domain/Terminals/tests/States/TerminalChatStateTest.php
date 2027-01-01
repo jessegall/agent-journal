@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\States;
 
+use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -80,6 +81,29 @@ final class TerminalChatStateTest extends EngineTestCase
             [],
             $actual,
         );
+    }
+
+    public function test_only_a_prompt_the_user_typed_between_turns_empties_what_the_turn_counted_for(): void
+    {
+        $run = $this->startedClaudeChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
+        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::TASK_NOTIFICATION]);
+        $this->receivedHook($run->id, $chat, 'Stop', []);
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => JournalPrompt::of('A process ended.')]);
+        $this->receivedHook($run->id, $chat, 'Stop', []);
+
+        $this->assertCount(2, DriverRun::query()->findOrFail($run->id)->subjects());
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::TYPED]);
+
+        $this->assertCount(1, DriverRun::query()->findOrFail($run->id)->subjects());
+
+        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::TYPED]);
+
+        $this->assertCount(2, DriverRun::query()->findOrFail($run->id)->subjects());
     }
 
     public function test_the_line_the_journal_typed_to_wake_the_driver_is_not_written(): void

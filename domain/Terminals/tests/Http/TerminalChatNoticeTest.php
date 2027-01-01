@@ -427,6 +427,7 @@ final class TerminalChatNoticeTest extends EngineTestCase
 
         $this->assertSame(__('terminals.chat_notice.starting'), $asked->text);
         $this->assertTrue($asked->isBusy);
+        $this->assertTrue($asked->command->isEmpty());
     }
 
     public function test_the_place_of_the_button_says_why_it_is_not_there(): void

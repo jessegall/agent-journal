@@ -95,7 +95,7 @@ final readonly class BusyTurnChoices
     {
         return $this->access->accountsFor($agent->actorId, $provider)
             ->filter(fn (Account $account): bool => $account->id !== $agent->accountId
-                && $this->chooser->hasUsageLeft($account->asResource()))
+                && $this->chooser->canTakeTurn($account->asResource()))
             ->values()
             ->all();
     }

@@ -84,6 +84,16 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start on an image whose build was interrupted again after the start had it queued once more.
+     */
+    public static function buildInterrupted(string $toolkits): self
+    {
+        $message = __('toolkits.refused.build_interrupted', ['toolkits' => $toolkits]);
+
+        return new self('toolkit.build_interrupted', $message);
+    }
+
+    /**
      * Refuses to archive an entry kits or tools still name, naming the first of them.
      *
      * @param  int  $count

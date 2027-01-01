@@ -55,4 +55,8 @@ return [
     // ----------[ Words Are Kept ]----------
 
     'words_are_kept' => 'The user gets what you just wrote: do not repeat it, and do not write about this request. Add only what is new.',
+
+    // ----------[ Outsider ]----------
+
+    'outsider' => ':name, of :journal, outside this journal',
 ];

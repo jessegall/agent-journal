@@ -35,25 +35,30 @@ final readonly class ToolkitImageSource implements AgentImageSource
             return new None();
         }
 
-        return $this->imageFromChoice($chosen->get(), $provider, $pin);
+        return $this->imageFromChoice($chosen->get(), $actor->actorId(), $provider, $pin);
     }
 
     /**
      * The checked build of the choice, keeping the previous image if there is no good build to use yet.
      *
      * @param  ToolkitImage  $image
+     * @param  string  $actorId
      * @param  AccountProvider  $provider
      * @param  Option<DriverImageData>  $pin
      * @return Option<DriverImageData>
      */
-    private function imageFromChoice(ToolkitImage $image, AccountProvider $provider, Option $pin = new None()): Option
-    {
+    private function imageFromChoice(
+        ToolkitImage $image,
+        string $actorId,
+        AccountProvider $provider,
+        Option $pin = new None(),
+    ): Option {
         if (! $image->isLive()) {
             return $pin;
         }
 
         try {
-            return $this->programs->imageOf($image->live_pins, $provider);
+            return $this->programs->imageOf($image->live_pins, $provider, $actorId);
         } catch (ToolkitBuildPending|ToolkitRefused $refusal) {
             if ($pin->isEmpty()) {
                 throw $refusal;

@@ -6,7 +6,9 @@ namespace Domain\TestExtension\Tests;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\IntegrationsDomain;
@@ -18,7 +20,9 @@ use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsDomain;
 use Domain\TestExtension\Http\Pages\NotesWaitingPage;
 use Domain\TestExtension\TestExtensionDomain;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -95,6 +99,32 @@ final class NotesWaitingPageTest extends EngineTestCase
         $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($this->chatId)->last(1));
 
         $this->assertStringContainsString('Not yet', $messages->last()->body);
+    }
+
+    public function test_a_question_that_shows_a_file_stands_on_the_page_with_it(): void
+    {
+        Storage::fake('uploads');
+
+        $file = UploadedFile::fake()->createWithContent('plan.txt', 'Read me');
+
+        $change = $this->preparedChange();
+        $upload = $this->dispatch(new CreateUploadCommand($this->chatId, CreateUploadData::new($file)));
+        $data = CreateQuestionData::new(
+            title: 'Use this plan?',
+            context: 'Ready.',
+            shows: [['record' => "upload:{$upload->id}", 'name' => 'Plan']],
+        );
+        $questionId = $this->dispatch(new CreateQuestionCommand($data))->id;
+
+        $url = route('test-notes.waiting', [
+            'first' => RecordReference::of(Question::query()->findOrFail($questionId))->toText(),
+            'second' => RecordReference::of($change)->toText(),
+        ]);
+
+        $card = $this->openWhole($url)['props']['firstCards'][0];
+
+        $this->assertTrue($card['question']['isJudged']);
+        $this->assertSame(route('questions.shown', [$questionId, 1, 0]), $card['question']['shows'][0]['href']);
     }
 
     /**

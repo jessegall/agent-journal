@@ -30,4 +30,13 @@ final readonly class OutsiderReader implements Contracts\OutsiderReader
 
         return $this->origins->originsOf($memberIds) !== [];
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isOutsider(string $actorId): bool
+    {
+        return $this->origins->originsOf([$actorId]) !== [];
+    }
 }

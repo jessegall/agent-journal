@@ -8,7 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Artifacts\Enums\ArtifactType;
-use Domain\Artifacts\Enums\LinkDoor;
+use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
 use Illuminate\Support\Carbon;

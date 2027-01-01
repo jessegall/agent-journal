@@ -67,11 +67,13 @@ trait TakesStarts
     }
 
     /**
+     * The headers of a program of the machine with the current Journal CLI.
+     *
      * @param  string  $mark
      * @return array<string, string>
      */
     private function machineHeader(string $mark = self::MARK): array
     {
-        return ['Journal-Machine-Mark' => $mark];
+        return ['Journal-Machine-Mark' => $mark, 'Journal-Start-Level' => '2'];
     }
 }

@@ -122,5 +122,9 @@
     {
         "arguments": ["compose", "cp", ".docker/web/artifact-view.html", "web:/srv/artifact-view/artifact-view.html"],
         "output": "", "error": "", "exit": 0
+    },
+    {
+        "arguments": ["compose", "cp", ".docker/web/guest-chat.html", "web:/srv/artifact-view/guest-chat.html"],
+        "output": "", "error": "", "exit": 0
     }
 ]

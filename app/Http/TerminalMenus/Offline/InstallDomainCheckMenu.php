@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Engine\Attributes\KeyedByName;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Attributes\TerminalKey;
@@ -39,6 +41,16 @@ final class InstallDomainCheckMenu extends ValueChoiceMenu
             'again' => 'again',
             'anyway' => 'anyway',
         ];
+    }
+
+    #[Override]
+    protected function choiceOf(string $key, string $value): TerminalMenuItemData
+    {
+        if ($key === 'again') {
+            return $this->item($key)->onSelect(MenuAction::setValue($this->field(), $value));
+        }
+
+        return parent::choiceOf($key, $value);
     }
 
     #[Override]

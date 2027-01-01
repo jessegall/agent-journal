@@ -33,9 +33,7 @@ final readonly class AddressUseReader
         ];
 
         if ($chats->joined !== []) {
-            $line = self::namesOf($chats->joined).' · '.__('journal-links.tunnels.uses.joined.needs_none');
-
-            $uses[] = self::working('joined', $line);
+            $uses[] = self::working('joined', self::namesOf($chats->joined));
         }
 
         return $uses;

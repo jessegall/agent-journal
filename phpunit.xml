@@ -5,7 +5,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Machines,Terminals,App,Toolkits,Delegation,Plugins,Books,Code,Tags,Artifacts,Screenshots,Metrics"
+         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,JournalLinks,Memory,Notes,Notifications,Plans,Profiles,Projects,Questions,Secrets,Scripts,Skills,Tasks,Machines,Terminals,App,Toolkits,Delegation,Plugins,Books,Code,Tags,Artifacts,Screenshots,Metrics,Demos"
 >
     <extensions>
         <bootstrap class="Tests\Support\Subjects\TestSubjectExtension"/>
@@ -150,6 +150,9 @@
         <testsuite name="Metrics">
             <directory>domain/Metrics/tests</directory>
         </testsuite>
+        <testsuite name="Demos">
+            <directory>domain/Demos/tests</directory>
+        </testsuite>
     </testsuites>
     <!-- Tests on a real Docker run only when asked for: composer test:docker. -->
     <groups>
@@ -205,6 +208,7 @@
         <env name="SIGNIN_QUEUE_DRIVER" value="sync"/>
         <env name="LONG_QUEUE_DRIVER" value="sync"/>
         <env name="FILES_QUEUE_DRIVER" value="sync"/>
+        <env name="DEMO_QUEUE_DRIVER" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

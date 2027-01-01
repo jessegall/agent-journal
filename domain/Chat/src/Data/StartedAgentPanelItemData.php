@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
@@ -34,6 +36,7 @@ final class StartedAgentPanelItemData extends PanelItemData
      * @param  DriverMarkData  $driver
      * @param  string  $href
      * @param  Option<string>  $awaitedHref
+     * @param  Option<class-string<Driver>>  $lastRunDriver
      * @return PanelItemData
      */
     public static function ofChild(
@@ -42,6 +45,7 @@ final class StartedAgentPanelItemData extends PanelItemData
         DriverMarkData $driver,
         string $href,
         Option $awaitedHref,
+        Option $lastRunDriver = new None(),
     ): PanelItemData {
         $item = self::of($agent->id, $agent->name, Icon::Agents, $href)
             ->withIconStatus($progress->iconStatus(), $progress->label())
@@ -52,7 +56,7 @@ final class StartedAgentPanelItemData extends PanelItemData
             ->withLine(self::lineOf($progress))
             ->withLineHref($awaitedHref)
             ->withContextMenu(StartedAgentMenu::reference($agent->id))
-            ->withNoteLine(StartedAgentFactWriter::ofModel($agent));
+            ->withNoteLine(StartedAgentFactWriter::ofModel($agent, $lastRunDriver));
 
         // One that is starting did not work yet, so it has no time to show.
         if ($progress->status->is(WorkStatus::Starting)) {

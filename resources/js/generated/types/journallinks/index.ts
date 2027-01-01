@@ -1,4 +1,4 @@
-import { StateTone, PageActionData, SignInOrigin, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
+import { StateTone, PageActionData, PageComponentData, SignInOrigin, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
 import { Reaction } from '../inboxes';
 export type AcceptRequestData = {
 readonly code: string,
@@ -90,6 +90,80 @@ export type FoundSignInData = {
 readonly line: string,
 readonly answers: Record<string, string>,
 readonly use: PageActionData,
+};
+export type GuestInvitationData = {
+readonly inboxId: string,
+readonly inviterActorId: string,
+readonly handle: string,
+readonly inviteDigest: string,
+readonly operationId: string,
+readonly minutes: number,
+readonly withEarlier: boolean,
+readonly host: string,
+readonly door: string,
+readonly chatSlot: number,
+readonly journalSlot: number,
+};
+export type GuestLeaseResource = {
+readonly id: string,
+};
+export type GuestLineResource = {
+readonly id: string,
+};
+export type GuestLinkReceiptData = {
+readonly operationId: string,
+readonly handle: string,
+readonly origin: string,
+readonly minutes: number,
+};
+export type GuestLinkResource = {
+readonly id: string,
+};
+export type GuestListData = {
+readonly guests: GuestRowData[],
+readonly canEnd: boolean,
+readonly notices: string[],
+};
+export type GuestMomentData = {
+readonly name: string,
+readonly line: string,
+readonly component: PageComponentData,
+readonly about: string,
+readonly label: string,
+};
+export type GuestRequestResource = {
+readonly id: string,
+};
+export type GuestRequestState = 'waiting' | 'joined' | 'refused' | 'done';
+export type GuestRequestType = 'join' | 'leave' | 'presence';
+export type GuestResource = {
+readonly id: string,
+};
+export type GuestRowData = {
+readonly id: string,
+readonly name: string,
+readonly isJoined: boolean,
+readonly isOnline: boolean,
+readonly role: string,
+readonly until: string,
+readonly end: PageActionData,
+};
+export type GuestShareData = {
+readonly createHref: string,
+readonly guests: GuestRowData[],
+readonly places: number,
+readonly isTunnel: boolean,
+readonly address: string | null,
+readonly agentName: string | null,
+readonly setUpHref: string | null,
+readonly restriction: string | null,
+};
+export type GuestVisitData = {
+readonly sessionDigest: string,
+readonly guestActorId: string,
+readonly afterNumber: number,
+readonly joinedNumber: number,
+readonly agentName: string | null,
 };
 export type IncomingMark = {
 readonly sharedId: string,
@@ -270,6 +344,18 @@ readonly id: string,
 readonly name: string,
 readonly kind: string,
 };
+export type NewGuestLine = {
+readonly inboxId: string,
+readonly messageId: string,
+readonly number: number,
+readonly originalMessageId: string,
+readonly originalNumber: number,
+readonly name: string,
+readonly body: string,
+readonly sentAt: string,
+readonly seenIds: string[],
+readonly sentMicros: number,
+};
 export type NewGuestLink = {
 readonly address: string,
 readonly journalName: string,
@@ -355,6 +441,7 @@ readonly endsAt: string | null,
 readonly leave: PageActionData | null,
 readonly again: PageActionData | null,
 };
+export type SharedChatState = 'ended' | 'connected' | 'offline';
 export type SharedChatsData = {
 readonly isReachable: boolean,
 readonly tunnelsHref: string | null,
@@ -362,6 +449,11 @@ readonly join: PageActionData,
 readonly invite: PageActionData,
 readonly chats: SharedChatData[],
 readonly invites: JournalInviteItemData[],
+};
+export type StandingAddress = {
+readonly host: string,
+readonly isTunnel: boolean,
+readonly seenAt: undefined | null,
 };
 export type TunlerLogin = {
 readonly server: string,

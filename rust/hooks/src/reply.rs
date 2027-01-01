@@ -21,6 +21,8 @@ pub struct Reply {
     #[serde(skip_serializing_if = "Option::is_none")]
     stderr: Option<String>,
     exit_code: u8,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    held: bool,
     /// The files the tool may change, which the script keeps as they are now and compares afterwards.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     follows: Vec<String>,
@@ -43,6 +45,13 @@ impl Reply {
             Decision::Allow | Decision::Neutral => output_of(hook, response, shell_line)
                 .map_or_else(Self::default, |output| Self::printing(&json!({ "hookSpecificOutput": output }))),
         }
+    }
+
+    /// The same reply, marked when it refuses a tool of an agent held to talking: a panic never drops that one.
+    pub fn marked_held(self, hook: &Hook, is_held: bool) -> Self {
+        let held = is_held && hook.event == Event::ToolRequested && self.exit_code == REFUSED;
+
+        Self { held, ..self }
     }
 
     /// The same reply with its lines also for the user, in the terminal of the agent. Only Claude has a way to show them.

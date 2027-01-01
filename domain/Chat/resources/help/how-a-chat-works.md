@@ -21,6 +21,12 @@ You choose where it works: in Docker, or in a terminal on your own machine. In a
 - **The chat shows what it does:** the files it changes, the processes it runs and the subagents it starts.
 - **The chat also shows what it writes to other agents.** A message to several agents appears as one card with the number of agents; press that line to see each of them.
 
+## Find an old message
+
+Press **⌘K**, or **Ctrl+K**, and type. A message you find opens at its place in the chat.
+
+To narrow the search, press **⌘K** again or the filter button. **In** looks in one chat, **Exact phrase** can change to **All words** or **Any word**, **From** takes a person or an agent, and **Date** a period. **Backspace** removes a filter.
+
 ## Charts
 
 Numbers in a message can show as a chart. Agents draw them by themselves, and you can ask for one. It works in documents and reports too.

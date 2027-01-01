@@ -9,6 +9,7 @@ use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Contracts\ToolIndex;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Settings\Settings;
+use App\Engine\States\Contracts\HeldToTalk;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Data\ToolFrameData;
@@ -54,6 +55,7 @@ final readonly class ToolCardBuilder
             'showsLines' => $caller->isInTerminal && $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT),
             'refusalsTitle' => __('core.prompts.refusals'),
             'catchingUp' => __('core.prompts.catching_up'),
+            'isHeld' => array_any($states, self::isHolding(...)),
         ]);
     }
 
@@ -73,6 +75,14 @@ final readonly class ToolCardBuilder
         }
 
         return $types;
+    }
+
+    /**
+     * Whether the state holds the agent to talking.
+     */
+    private static function isHolding(ActorState $state): bool
+    {
+        return $state instanceof HeldToTalk && $state->isHeldToTalk();
     }
 
     /**

@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Engine\Domains\QueryLimit;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Sessions\TurnLock;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Jobs\StartForHeldNotices;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -20,18 +21,18 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
-use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(StartForHeldNotices::class)]
 final class StartForHeldNoticesTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsAssignments;
     use SeedsInbox;
-    use CountsDatabaseQueries;
 
     public function test_only_a_notice_the_agent_is_to_be_started_for_is_tried_again(): void
     {
@@ -58,6 +59,26 @@ final class StartForHeldNoticesTest extends EngineTestCase
             $rounds[0]->inboxId,
             $rounds[0]->source,
         ]);
+    }
+
+    public function test_the_round_shows_the_start_of_news_that_has_none_and_writes_it_once(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('task:1', 'Held.')));
+        $this->dispatch(new StartWithNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('plan:1', 'Go.')));
+        $this->openInbox('Talk', $user, $agent);
+
+        $this->assertSame(0, AgentStart::query()->count());
+
+        $first = $this->queriesOn('agent_starts', fn () => $this->app->call([new StartForHeldNotices(), 'handle']));
+        $second = $this->queriesOn('agent_starts', fn () => $this->app->call([new StartForHeldNotices(), 'handle']));
+
+        $this->assertSame(1, AgentStart::query()->count());
+        $this->assertCount(1, preg_grep('/^insert/', $first));
+        $this->assertSame([], preg_grep('/^(insert|update)/', $second));
     }
 
     #[WritesRecords('more held notices than a test has time to create one by one')]
@@ -97,10 +118,8 @@ final class StartForHeldNoticesTest extends EngineTestCase
             $lock->release($busy->actorId());
         }
 
-        Queue::assertPushed(StartWithNotice::class, static fn (StartWithNotice $job): bool =>
-            $job->isRetriedByRound && $job->actorId === $waiting->actorId() && $job->inboxId === $inbox->id);
-        Queue::assertNotPushed(StartWithNotice::class, static fn (StartWithNotice $job): bool =>
-            $job->isRetriedByRound && $job->actorId === $busy->actorId());
+        Queue::assertPushed(StartWithNotice::class, static fn (StartWithNotice $job): bool => $job->isRetriedByRound && $job->actorId === $waiting->actorId() && $job->inboxId === $inbox->id);
+        Queue::assertNotPushed(StartWithNotice::class, static fn (StartWithNotice $job): bool => $job->isRetriedByRound && $job->actorId === $busy->actorId());
     }
 
     public function test_inboxes_are_read_together_for_a_batch_of_holders(): void

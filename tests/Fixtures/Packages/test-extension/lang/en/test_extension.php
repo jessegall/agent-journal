@@ -146,6 +146,7 @@ return [
     // ----------[ Question Closed ]----------
 
     'question_closed' => 'The note it was about is done.',
+    'review_context' => 'Made for a note.',
 
     // ----------[ Refused ]----------
 

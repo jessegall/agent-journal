@@ -33,7 +33,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(ChatFileEditsRequest::class)]
 #[PanelComponent('components/display/ChatFileEditPanel')]
 #[ChildScreen('file-edits', 'chats.file-edits', 'chat.pages.file_edits.label', Icon::File, 90)]
-#[EmptyNotice('chat.pages.file_edits.empty_notice.title', 'chat.pages.file_edits.empty_notice.text')]
+#[EmptyNotice('chat.pages.file_edits.empty_notice.title')]
 final class ChatFileEditsPage extends ChatPanelPageLayout
 {
     /**

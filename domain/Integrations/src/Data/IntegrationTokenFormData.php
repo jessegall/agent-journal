@@ -18,7 +18,6 @@ final class IntegrationTokenFormData extends JournalData
     /**
      * @param  string  $line
      * @param  list<ReaderLineData>  $reads  each read with its purpose
-     * @param  string  $note
      * @param  string  $tokenLabel
      * @param  string  $tokenHint
      * @param  string  $submit
@@ -29,7 +28,6 @@ final class IntegrationTokenFormData extends JournalData
         public readonly string $line,
         #[DataCollectionOf(ReaderLineData::class)]
         public readonly array $reads,
-        public readonly string $note,
         public readonly string $tokenLabel,
         public readonly string $tokenHint,
         public readonly string $submit,
@@ -43,7 +41,6 @@ final class IntegrationTokenFormData extends JournalData
     public static function of(
         IntegrationManifestData $service,
         string $line,
-        string $note,
         string $tokenLabel,
         string $tokenHint,
         string $submit,
@@ -52,7 +49,6 @@ final class IntegrationTokenFormData extends JournalData
         return self::from([
             'line' => $line,
             'reads' => $service->readLines(),
-            'note' => $note,
             'tokenLabel' => $tokenLabel,
             'tokenHint' => $tokenHint,
             'submit' => $submit,

@@ -167,6 +167,7 @@ use Override;
  * @property ClearableOption<UsedChoiceData> $previous_choice
  * @property ClearableOption<string> $stopped_with_actor_id
  * @property array<string, string> $stopped_processes
+ * @property class-string<Driver> $last_run_driver
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
@@ -195,6 +196,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forStandings()
  * @method static \App\Engine\Domains\ModelQuery<static> givenWorkBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> givenWorkIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> largestCopyFirst()
@@ -296,10 +298,11 @@ final class Agent extends RootModel implements
      *
      * @var list<string>
      */
-    protected $hidden = ['is_kept', 'copy_bytes'];
+    protected $hidden = ['is_kept', 'copy_bytes', 'last_run_driver'];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
+     * @column last_run_driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column model \App\Engine\Drivers\Contracts\DriverModel
      * @column effort \App\Engine\Drivers\Contracts\DriverEffort
      * @column start_type \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Enums\AgentStartType>
@@ -312,6 +315,7 @@ final class Agent extends RootModel implements
     {
         return [
             'driver' => DriverCast::class,
+            'last_run_driver' => DriverCast::class,
             'model' => DriverModelCast::class,
             'effort' => DriverEffortCast::class,
             'owner_actor_id' => ClearableOption::class,
@@ -541,6 +545,14 @@ final class Agent extends RootModel implements
         if ($this->wasChanged('compact_window')) {
             $this->announceSizeBelow();
         }
+    }
+
+    /**
+     * Writes the row before anything is granted to the agent, so of two grants for it only one can commit.
+     */
+    public function beginGrant(): void
+    {
+        self::query()->whereKey($this->id)->touch();
     }
 
     /**
@@ -996,6 +1008,23 @@ final class Agent extends RootModel implements
         ));
 
         return $deleted;
+    }
+
+    /**
+     * The driver of its newest run; none before its first. A list that shows it selects it with its rows.
+     *
+     * @return Option<class-string<Driver>>
+     */
+    public function lastRunDriver(): Option
+    {
+        if (! array_key_exists('last_run_driver', $this->attributes)) {
+            $newest = $this->runs()->orderByDesc('created_at')->orderByDesc('id')->first();
+
+            return Option::fromValue($newest)->map(static fn (DriverRun $run): string => $run->driver);
+        }
+
+        return Option::fromValue($this->attributes['last_run_driver'])
+            ->map(fn (): string => $this->last_run_driver);
     }
 
     /**
@@ -2474,6 +2503,10 @@ final class Agent extends RootModel implements
             'openRuns as is_working' => self::inTurn(...),
             'openRuns as is_connected',
             'account as has_held_account' => self::onHeldAccount(...),
+        ])->addSelect([
+            'last_run_driver' => DriverRun::query()->select('driver')
+                ->whereColumn('driver_runs.actor_id', 'agents.actor_id')
+                ->orderByDesc('created_at')->orderByDesc('id')->limit(1),
         ]);
 
         $bindings = [
@@ -2485,7 +2518,7 @@ final class Agent extends RootModel implements
         ];
 
         $query->joinSub($states, 'states', 'states.agent_id', '=', 'agents.id')
-            ->select('agents.*')
+            ->select('agents.*', 'states.last_run_driver')
             ->selectRaw(<<<'SQL'
                 case
                     when states.is_working then ?

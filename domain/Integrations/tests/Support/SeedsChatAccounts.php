@@ -74,9 +74,17 @@ trait SeedsChatAccounts
      */
     private function connectProject(string $repository): void
     {
-        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Garden planner')));
+        $this->connectProjectWith($this->account, $repository);
+    }
 
-        $this->seedAsCommand(fn () => ProjectGithubAccount::create($this->account, $project->id, $repository));
+    /**
+     * Connects a new project with the account for the repository.
+     */
+    private function connectProjectWith(IntegrationAccount $account, string $repository): void
+    {
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: $repository)));
+
+        $this->seedAsCommand(fn () => ProjectGithubAccount::create($account, $project->id, $repository));
     }
 
     /**

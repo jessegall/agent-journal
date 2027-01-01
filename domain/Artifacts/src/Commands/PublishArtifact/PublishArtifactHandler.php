@@ -12,6 +12,7 @@ use Domain\Artifacts\Data\ArtifactTieData;
 use Domain\Artifacts\Data\NextVersionData;
 use Domain\Artifacts\Dto\SystemSwitch;
 use Domain\Artifacts\Jobs\DockNewArtifact;
+use Domain\Artifacts\Jobs\MakeArtifactRelease;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
@@ -19,6 +20,7 @@ use Domain\Artifacts\Support\ArtifactVersionFiles;
 use Domain\Artifacts\Support\ArtifactVersionWriter;
 use Domain\Artifacts\Support\InteractionFinder;
 use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\Support\WaitingReleases;
 use Generator;
 
 #[Handles(PublishArtifactCommand::class)]
@@ -29,6 +31,7 @@ final readonly class PublishArtifactHandler extends CommandHandler
         private ArtifactVersionFiles $files,
         private StillRules $rules,
         private InteractionFinder $interactions,
+        private WaitingReleases $releases,
     ) {}
 
     /**
@@ -38,7 +41,7 @@ final readonly class PublishArtifactHandler extends CommandHandler
      * @param  PublishArtifactCommand  $command
      * @param  Artifact  $artifact
      * @param  Actor  $actor
-     * @return Generator<int, DockNewArtifact|MakeStillScreens, mixed, Artifact>
+     * @return Generator<int, DockNewArtifact|MakeStillScreens|MakeArtifactRelease, mixed, Artifact>
      */
     public function handle(PublishArtifactCommand $command, Artifact $artifact, Actor $actor): Generator
     {
@@ -77,6 +80,8 @@ final readonly class PublishArtifactHandler extends CommandHandler
         $screens = $version->screenNames();
 
         $version->noteInteractions($this->interactions->searched($artifact->type, $digests, $screens));
+
+        yield from $this->releases->ofArtifact($artifact->id);
 
         if ($makesScreens) {
             yield new MakeStillScreens($version->actor_id);

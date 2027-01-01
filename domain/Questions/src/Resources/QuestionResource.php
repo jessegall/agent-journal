@@ -11,6 +11,7 @@ use Domain\Questions\Contracts\QuestionContract;
 use Domain\Questions\Enums\AnswererType;
 use Domain\Questions\Enums\QuestionAnswerer;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Enums\QuestionVerdict;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -38,6 +39,9 @@ final class QuestionResource extends JournalResource implements QuestionContract
      * @param  QuestionAnswerer  $answerer
      * @param  Option<Carbon>  $answeredAt
      * @param  Option<AnswererType>  $answeredByType
+     * @param  int  $version
+     * @param  Option<QuestionVerdict>  $verdict
+     * @param  Option<string>  $reason
      */
     public function __construct(
         public readonly string $id,
@@ -55,5 +59,8 @@ final class QuestionResource extends JournalResource implements QuestionContract
         public readonly QuestionAnswerer $answerer,
         public readonly Option $answeredAt,
         public readonly Option $answeredByType,
+        public readonly int $version,
+        public readonly Option $verdict,
+        public readonly Option $reason,
     ) {}
 }

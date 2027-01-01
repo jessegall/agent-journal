@@ -2,7 +2,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import type { FormDataConvertible, ReloadOptions } from "@inertiajs/core";
 import { ref, shallowRef } from "vue";
 import type { DialogReferenceData, OpenedAsData } from "@generated/types/core";
-import { isExampleOpen, showHint, wouldOpen } from "@shared/examplePage";
+import { isExampleOpen, showUnavailable } from "@shared/examplePage";
 import { translate } from "@shared/translate";
 
 /**
@@ -60,7 +60,7 @@ export function useDialog() {
  * it shows until the new one is read, and stays when that one is refused.
  */
 function open(reference: DialogReferenceData, opening: DialogOpening = {}): void {
-    if (isExampleOpen()) return showHint(wouldOpen(opening.title ?? ""));
+    if (isExampleOpen()) return showUnavailable();
 
     const isNextStep = opened.value?.reference.component?.path === reference.component?.path;
 

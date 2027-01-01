@@ -19,7 +19,6 @@ use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
 use App\Engine\Drivers\Subagents\NativeSubagentMessage;
 use App\Engine\Drivers\Subagents\NativeSubagentSighting;
@@ -421,7 +420,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             }
 
             $this->is_stop_requested = $this->staysStopped($call) || $call->endsInterrupted();
-            $this->added_subjects = $this->isPromptOfUser($call) ? [] : $this->added_subjects;
             $this->is_in_turn = $this->turn()->isOpenAfter($observed);
 
             $this->is_cut_short = $this->is_cut_short
@@ -1714,14 +1712,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         }
 
         return None::create();
-    }
-
-    /**
-     * Whether a user typed the prompt in the terminal. One of the journal goes on with the work of the turn before.
-     */
-    private function isPromptOfUser(HookCall $call): bool
-    {
-        return $this->isNewTerminalTurn($call) && ! JournalPrompt::isGiven($call->promptWords());
     }
 
     /**

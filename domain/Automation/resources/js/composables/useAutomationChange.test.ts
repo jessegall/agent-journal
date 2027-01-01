@@ -1,3 +1,4 @@
+import { translate } from "@shared/translate";
 // @vitest-environment happy-dom
 import { nextTick, reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -99,5 +100,5 @@ it("sends nothing from an example, and says that it would save", () => {
     useAutomationChange(() => automationOf(3)).change({ limit: "daily" });
 
     expect(sent).not.toHaveBeenCalled();
-    expect(shownHint.value?.text).toBe("Would save");
+    expect(shownHint.value?.text).toBe(translate("core.frontend.example.unavailable"));
 });

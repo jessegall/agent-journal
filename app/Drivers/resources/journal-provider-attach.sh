@@ -12,29 +12,55 @@ KEEP_LINE='{"journal":"keep"}'
 KEPT=10
 
 main() {
-    local folder=$1 reader writer code=0
+    folder=$1
+    group=
+    reader=
+    writer=
+    code=0
     # Held until this turn is gone, however it ends, so the provider is seen in use.
     exec 5> "$folder/turn.lock"
     flock 5
-    kill -0 "$(cat "$folder/provider.group")" 2> /dev/null || exit 0
+    group=$(cat "$folder/provider.group")
+    kill -0 "$group" 2> /dev/null || exit 0
     printf '%s\n' "$OPEN_LINE"
     # A stop of the turn ends the group named here, which another driver's turn may have changed.
     mkdir -p "$(dirname "$folder")/processes"
     cp "$folder/provider.group" "$(dirname "$folder")/processes/turn.group"
     # A command behind & reads nothing of its own accord, so the turn's input is passed on by name.
     exec 6<&0
+    # A turn that is stopped from outside ends the provider as one whose connection ends does.
+    trap end_writer TERM HUP
     sed -u "/^$KEEP_LINE\$/Q $KEPT" <&6 > "$folder/in" 5>&- 6<&- &
     writer=$!
     bring_words "$folder/out" "$writer" 5>&- 6<&- &
     reader=$!
     wait "$writer" || code=$?
+    # A wait that a signal broke off says nothing of the writer yet, which is waited for once more.
+    if [ "$code" -gt 128 ]; then
+        code=0
+        wait "$writer" || code=$?
+    fi
+    finish
+}
+
+# Has the one that passes the lines on end within a second, when this script is told to end. By then it has mostly read
+# that the connection closed, and ends by itself with whether the provider stays.
+end_writer() {
+    { sleep 1 && kill -s KILL "$writer"; } 5>&- 6<&- > /dev/null 2>&1 &
+}
+
+# Ends the reader, and the provider too unless the turn asked to keep it.
+finish() {
+    # A provider that stays is not ended by a stop that comes now.
+    trap '' TERM HUP
+    if [ "$code" -ne "$KEPT" ]; then
+        kill -s TERM -- "-$group" 2> /dev/null || :
+    fi
     # The reader is gone before the next turn comes, as it would take the words of that one.
     kill "$reader" 2> /dev/null || :
     wait "$reader" || :
     if [ "$code" -eq "$KEPT" ]; then
         : > "$folder/turn.lock"
-    else
-        kill -s TERM -- "-$(cat "$folder/provider.group")" 2> /dev/null || :
     fi
 }
 

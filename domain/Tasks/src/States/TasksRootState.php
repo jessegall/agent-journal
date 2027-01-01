@@ -22,8 +22,6 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Core\Agents\Events\AgentAssigned;
-use Domain\Core\Agents\Events\AgentLinked;
 use Domain\Tasks\Commands\NoteTaskWake\NoteTaskWakeCommand;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
@@ -93,11 +91,6 @@ final class TasksRootState extends ActorState
      */
     public bool $isWakePending = false;
 
-    /**
-     * Whether the agent ever started another agent, so a stop looks whether one is at work.
-     */
-    public bool $startsAgents = false;
-
     public function __construct(
         private readonly Settings $settings,
         private readonly StateBuilder $states,
@@ -166,30 +159,6 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Notes that the agent gave work to an agent it started.
-     *
-     * @param  AgentAssigned  $event
-     * @return list<never>
-     */
-    #[ForActor('parentActorId')]
-    public function onAgentAssigned(AgentAssigned $event): array
-    {
-        return $this->noteStarted($event->parentActorId);
-    }
-
-    /**
-     * Notes that another agent became one the agent started.
-     *
-     * @param  AgentLinked  $event
-     * @return list<never>
-     */
-    #[ForActor('parentActorId')]
-    public function onAgentLinked(AgentLinked $event): array
-    {
-        return $this->noteStarted($event->parentActorId);
-    }
-
-    /**
      * Starts the next-task state when an agent's task ends.
      *
      * @param  TaskEnded  $event
@@ -220,7 +189,7 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Has the agent read the task it was given within a few tool uses.
+     * Has the agent read the task it was given within a few tool uses, while it still has the task started.
      *
      * @param  TaskHandedOut  $event
      * @return Generator<mixed, ActorState>
@@ -228,7 +197,7 @@ final class TasksRootState extends ActorState
     #[ForActor('holderId')]
     public function onTaskHandedOut(TaskHandedOut $event): Generator
     {
-        if ($event->holderId === $this->actorId) {
+        if ($event->holderId === $this->actorId && $this->hasStarted($event->taskId)) {
             yield $this->states->build(ReadTaskState::class, ['taskId' => $event->taskId], $this->actorId);
         }
     }
@@ -251,6 +220,14 @@ final class TasksRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent has the task and it is started.
+     */
+    private function hasStarted(string $taskId): bool
+    {
+        return Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Started)->whereKey($taskId)->exists();
+    }
 
     /**
      * The tasks the agent works on after the change, the one started last first.
@@ -287,19 +264,6 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Notes that the agent started another, when it is the parent named.
-     *
-     * @param  string  $parentActorId
-     * @return list<never>
-     */
-    private function noteStarted(string $parentActorId): array
-    {
-        $this->startsAgents = $this->startsAgents || $parentActorId === $this->actorId;
-
-        return [];
-    }
-
-    /**
      * Whether the child state is on the agent's stack.
      *
      * @param  class-string<ActorState>  $child
@@ -329,9 +293,7 @@ final class TasksRootState extends ActorState
     private function startUnlessFollowed(string $child): Generator
     {
         if (! $this->isFollowing($child)) {
-            $values = $child === NextTaskState::class ? ['startsAgents' => $this->startsAgents] : [];
-
-            yield new StartWithHook($this->states->build($child, $values, $this->actorId));
+            yield new StartWithHook($this->states->build($child, [], $this->actorId));
         }
     }
 

@@ -49,16 +49,10 @@ enum AgentLocation
     }
 
     /**
-     * The badge beside an agent, with a hint that says it in full.
+     * The badge beside an agent.
      */
     public function badge(): BadgeData
     {
-        return BadgeData::from([
-            'label' => $this->label(),
-            'hint' => match ($this) {
-                self::Machine => __('agents.facts.local_hint'),
-                self::Container => __('agents.facts.container_hint'),
-            },
-        ]);
+        return BadgeData::from(['label' => $this->label()]);
     }
 }

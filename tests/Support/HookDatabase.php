@@ -120,7 +120,7 @@ final class HookDatabase
             $files,
         );
 
-        return hash('sha256', implode("\n", ['journal-test-migrations-v2', ...$entries]));
+        return hash('sha256', implode("\n", ['journal-test-migrations-v3', ...$entries]));
     }
 
     /** Whether the last completed migration used these files. */

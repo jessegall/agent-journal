@@ -33,8 +33,8 @@ use Tests\Support\HoldsDeferredWork;
 #[TestSubject(CreateChatController::class)]
 final class CreateChatControllerOfDomainsTest extends EngineTestCase
 {
-    use CountsDatabaseQueries;
     use ConnectsMachines;
+    use CountsDatabaseQueries;
     use HoldsDeferredWork;
     use SeedsAccounts;
     use SeedsStorage;
@@ -44,7 +44,7 @@ final class CreateChatControllerOfDomainsTest extends EngineTestCase
     /**
      * The queries of a new chat in a project, which goes up only for new work.
      */
-    private const int QUERIES = 97;
+    private const int QUERIES = 98;
 
     public function test_a_chat_on_a_machine_uses_its_local_codex_sign_in(): void
     {

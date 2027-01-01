@@ -99,6 +99,7 @@ final class TakeStartsScriptTest extends EngineTestCase
         $mark = substr(hash('sha256', "{$secret} journal.test"), 0, 32);
 
         $this->assertStringContainsString("Journal-Machine-Mark: {$mark}", File::get("{$this->root}/headers"));
+        $this->assertStringContainsString('Journal-Start-Level: 2', File::get("{$this->root}/headers"));
         $this->assertStringNotContainsString($secret, File::get("{$this->root}/headers"));
     }
 
@@ -241,6 +242,18 @@ final class TakeStartsScriptTest extends EngineTestCase
         $this->assertStringContainsString('JOURNAL_KEEPS_RUN=yes', File::get("{$this->root}/environment"));
     }
 
+    public function test_a_take_without_an_answer_leaves_one_line_in_the_log_and_no_key(): void
+    {
+        File::put("{$this->root}/lost", '');
+
+        $this->assertSame('', $this->takeStarts(expectsStart: false));
+
+        $log = File::get("{$this->root}/project/.journal/localhost/subagents.log");
+
+        $this->assertSame(1, substr_count($log, "\n"));
+        $this->assertStringNotContainsString(str_repeat('a', 64), $log);
+    }
+
     /**
      * Runs the script as the waiter does, with the number of the newest asked start.
      */
@@ -300,7 +313,8 @@ final class TakeStartsScriptTest extends EngineTestCase
             cat >> '{$this->root}/headers'
             printf '%s\\n' "\$*" >> '{$this->root}/requests'
             case "\$*" in
-                */terminal/starts/*) printf '{"session":"s","skipFlag":"--skip","token":""}' ;;
+                */terminal/starts/*) [ -f '{$this->root}/lost' ] && printf '\\n500' && exit 22
+                    printf '{"session":"s","skipFlag":"--skip","token":""}\\n200' ;;
                 */terminal/starts) printf '{"starts":[{"chat":"c1","previousRun":"{$previous}","version":1}]}' ;;
             esac
             SH);

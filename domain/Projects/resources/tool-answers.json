@@ -303,6 +303,9 @@
                 "hasGitSettings": {
                     "type": "boolean"
                 },
+                "measureDueAt": {
+                    "type": "string"
+                },
                 "isReadOnly": {
                     "type": "boolean"
                 }
@@ -321,6 +324,7 @@
                 "chosenAt",
                 "isRemoteUnread",
                 "hasGitSettings",
+                "measureDueAt",
                 "isReadOnly"
             ]
         },

@@ -119,8 +119,30 @@ final class AgentLoginScriptTest extends EngineTestCase
     {
         $seen = $this->turnWith($this->login(), isRefused: true);
 
-        $this->assertSame('failure=Work is signed out.', array_last($seen));
+        $this->assertSame(['refused account=01JACCOUNT', 'failure=Work is signed out.'], array_slice($seen, -2));
         $this->assertSame(['/terminal/sessions/context-window', '/terminal/sessions/login'], $this->requests());
+    }
+
+    #[TestWith(['workspace routing discovery unauthorized (401)', 'refused'])]
+    #[TestWith(['unexpected status 401 Unauthorized', 'refused'])]
+    #[TestWith(['Your refresh token was already used.', 'refused'])]
+    #[TestWith(['You have hit your usage limit.', 'other'])]
+    public function test_codex_reads_a_refused_login_from_the_end_of_its_turn(string $answer, string $expected): void
+    {
+        $folder = sys_get_temp_dir().'/codex-refused-'.Str::random(8);
+        $script = 'JOURNAL_BUNDLE=$2; mkdir -p "$2/lib/sign-ins"; for name in project-tools-commands project-skills '
+            .'session-folder newest-script sign-ins/codex; do : > "$2/lib/$name.sh"; done; '
+            .'. "$1/resources/terminal-drivers/codex/lib/drivers/codex.sh"; '
+            .'is_login_refused "$2" && echo refused || echo other';
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/turn.jsonl", json_encode(['type' => 'turn.failed', 'error' => ['message' => $answer]])."\n");
+
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(), $folder]);
+
+        $this->assertSame($expected, trim($result->output()), $result->errorOutput());
+
+        File::deleteDirectory($folder);
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
@@ -254,6 +276,7 @@ final class AgentLoginScriptTest extends EngineTestCase
         return json_encode([
             'token' => $token,
             'refusal' => 'Work is signed out.',
+            'account' => '01JACCOUNT',
         ], JSON_THROW_ON_ERROR);
     }
 

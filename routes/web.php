@@ -20,6 +20,12 @@ use App\Http\Controllers\Passwords\ConfirmPasswordController;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use App\Http\Controllers\ReadTabController;
 use App\Http\Controllers\Records\DownloadRecordController;
+use App\Http\Controllers\Records\EndShareController;
+use App\Http\Controllers\Records\IssueShareController;
+use App\Http\Controllers\Records\ShowShareController;
+use App\Http\Controllers\Records\UpdateShareController;
+use App\Http\Controllers\Records\OpenShareRecordController;
+use App\Http\Controllers\Records\PreviewShareController;
 use App\Http\Controllers\Records\ReturnToShareController;
 use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\ApplyResourcesController;
@@ -57,12 +63,14 @@ use App\Http\Controllers\Users\DeleteUserController;
 use App\Http\Controllers\Users\JoinAsUserController;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\AnswerBeforeDisplays;
+use App\Http\Middleware\AnswerOwnPageOnly;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Middleware\HandleWaitingHooks;
 use App\Http\Middleware\HookTimeRecorder;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Middleware\PolledRoute;
 use App\Http\Middleware\RunConfirmedRequest;
+use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Middleware\SettingGuard;
 use App\Http\Middleware\SignInThrottle;
 use App\Http\Middleware\TwoStepSetupGuard;
@@ -207,6 +215,36 @@ Route::withoutMiddleware([
 
 Route::get('/records/{type}/{id}/download', DownloadRecordController::class)->middleware('auth')->name('records.download');
 Route::get('/records/{type}/{id}/share-return', ReturnToShareController::class)->middleware('auth')->name('records.share-return');
+Route::post('/share', OpenShareRecordController::class)
+    ->middleware(['auth', AnswerOwnPageOnly::class])
+    ->withoutMiddleware(ServedRequestRecorder::class)
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('records.share');
+Route::post('/share/preview', PreviewShareController::class)
+    ->middleware(['auth', AnswerOwnPageOnly::class])
+    ->withoutMiddleware(ServedRequestRecorder::class)
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('records.share.preview');
+Route::post('/share/issue', IssueShareController::class)
+    ->middleware(['auth', AnswerOwnPageOnly::class])
+    ->withoutMiddleware(ServedRequestRecorder::class)
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('records.share.issue');
+Route::post('/share/show', ShowShareController::class)
+    ->middleware(['auth', AnswerOwnPageOnly::class])
+    ->withoutMiddleware(ServedRequestRecorder::class)
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('records.share.show');
+Route::post('/share/update', UpdateShareController::class)
+    ->middleware(['auth', AnswerOwnPageOnly::class])
+    ->withoutMiddleware(ServedRequestRecorder::class)
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('records.share.update');
+// Ending carries no secret, so it is not held back while an update runs.
+Route::post('/share/end', EndShareController::class)
+    ->middleware(['auth', AnswerOwnPageOnly::class])
+    ->withoutMiddleware(ServedRequestRecorder::class)
+    ->name('records.share.end');
 
 Route::prefix('/uploads/texts/{type}/{record}')->middleware('auth')->group(function (): void {
     Route::post('/', AddTextFileController::class)->name('texts.files.add');

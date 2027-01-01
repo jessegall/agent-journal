@@ -67,6 +67,6 @@ final readonly class RecordOwnerAccess
     {
         return $agentActorId === $ownerId
             || $this->users->userIdOf($agentActorId) === $ownerId
-            || in_array($ownerId, $this->startedAgents->idsBelow($agentActorId), true);
+            || in_array($agentActorId, $this->startedAgents->idsAbove($ownerId), true);
     }
 }

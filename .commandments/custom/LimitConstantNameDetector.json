@@ -2,7 +2,7 @@
     "$schema": "commandments:neutral-rule/v2",
     "engine": "php",
     "sin": {
-        "description": "A constant that holds a limit is named without the word limit.",
+        "description": "A constant that holds a limit written out as a number is named without the word limit.",
         "name": "limit-constant-name",
         "rule": "A constant that holds a maximum or minimum is named for what it is, a limit: TITLE_CHARACTER_LIMIT, PASS_LIMIT, never TITLE_CHARACTERS (users 10226, 10227).",
         "skill": "limit-constant-name"
@@ -30,40 +30,34 @@
                 ]
             ],
             [
-                "or",
+                "some",
                 [
-                    "some",
-                    [
-                        "commentsOf",
-                        "$k"
-                    ],
-                    "m",
-                    [
-                        "matchesText",
-                        "$m.text",
-                        "(?i)\\bthe (most|longest|largest|highest|fewest|least)\\b"
-                    ]
+                    "descendants",
+                    "$k",
+                    "literal"
                 ],
+                "n",
                 [
-                    "some",
+                    "matchesText",
                     [
-                        "descendants",
-                        "$k",
-                        "reference"
+                        "coalesce",
+                        "$n.text",
+                        ""
                     ],
-                    "r",
-                    [
-                        "endsWith",
-                        [
-                            "coalesce",
-                            [
-                                "symbolOf",
-                                "$r"
-                            ],
-                            ""
-                        ],
-                        "Limit"
-                    ]
+                    "^[0-9][0-9_.]*$"
+                ]
+            ],
+            [
+                "some",
+                [
+                    "commentsOf",
+                    "$k"
+                ],
+                "m",
+                [
+                    "matchesText",
+                    "$m.text",
+                    "(?i)\\bthe (most|longest|largest|highest|fewest|least)\\b"
                 ]
             ]
         ],

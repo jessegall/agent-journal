@@ -8,10 +8,13 @@ use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Core\Agents\CleanUp\AgentRetirer;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Cleans up after all child agents nobody needs any more at once, for the user who chose that.
  */
+#[Queue('long'), Connection('long')]
 final class FreeAgentRetirement implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     /**

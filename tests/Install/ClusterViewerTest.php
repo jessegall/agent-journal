@@ -71,8 +71,15 @@ final class ClusterViewerTest extends EngineTestCase
 
         $this->assertIsResource($viewer);
 
+        $guests = stream_socket_server('tcp://127.0.0.1:0');
+        $guestPort = Str::afterLast((string) stream_socket_get_name($guests, false), ':');
+
+        fclose($guests);
+
         $this->startDoor('ViewerDoorCaddyfile', [
             'VIEWER_DOOR_PORT' => $port,
+            'GUEST_DOOR_PORT' => $guestPort,
+            'GUEST_SOCKET' => "unix/{$this->folder}/guest.sock",
             'VIEWER_KEYS' => $this->folder,
             'VIEWER_SOCKET' => "unix/{$this->folder}/viewer.sock",
         ]);
@@ -81,6 +88,8 @@ final class ClusterViewerTest extends EngineTestCase
             'VIEWER_KEYS' => $this->folder,
             'VIEWER_SOCKET' => "unix/{$this->folder}/link.sock|0666",
             'VIEWER_DOOR' => "https://127.0.0.1:{$port}",
+            'GUEST_SOCKET' => "unix/{$this->folder}/guest-link.sock|0666",
+            'GUEST_DOOR' => "https://127.0.0.1:{$guestPort}",
         ]);
 
         $asked = new Component\Process\Process([
@@ -153,7 +162,7 @@ final class ClusterViewerTest extends EngineTestCase
             static fn (string $edge): bool => str_contains($edge, 'artifact-viewer'),
         ));
 
-        $this->assertSame(['web>artifact-viewer:54718', 'artifact-viewer>postgres:5432'], $viewer);
+        $this->assertSame(['web>artifact-viewer:54718', 'web>artifact-viewer:54719', 'artifact-viewer>postgres:5432'], $viewer);
     }
 
     public function test_one_viewer_runs_with_its_own_password_and_no_key_of_the_journal(): void

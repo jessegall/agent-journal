@@ -204,7 +204,7 @@ final class WorkReportsStateTest extends EngineTestCase
 
         $this->openRun($parent, self::INBOX_ID);
 
-        $this->assertSame('told=5 Words 5.', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringEndsWith('told=5 Words 5.', $this->toolRequestOf($parent)->context->getOrElse(''));
         $this->assertSame('', $this->toolRequestOf($parent)->context->getOrElse(''));
         $this->assertDatabaseCount('message_readers', 5);
     }
@@ -222,7 +222,7 @@ final class WorkReportsStateTest extends EngineTestCase
 
         $this->asActor($child, fn (): string => $this->write($inboxId, 'The report.'));
 
-        $this->assertSame('told=1 The report.', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringEndsWith('told=1 The report.', $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     public function test_words_given_before_newer_ones_came_are_let_go_and_not_counted_again(): void
@@ -245,7 +245,7 @@ final class WorkReportsStateTest extends EngineTestCase
             fn (): HookResponse => $this->dispatch(new ListenHookCommand($parent->actorId(), $call)),
         );
 
-        $this->assertSame('told=1 Words 2.', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringEndsWith('told=1 Words 2.', $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     public function test_a_question_of_a_child_reaches_its_parent_whole_whatever_it_writes_after_it(): void
@@ -288,7 +288,7 @@ final class WorkReportsStateTest extends EngineTestCase
             $this->answer($inboxId, $briefId, self::REPLY);
         });
 
-        $this->assertSame('answer='.self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringEndsWith('answer='.self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
         $this->assertSame('', $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 

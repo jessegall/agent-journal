@@ -145,7 +145,7 @@ describe("The page a friend opens", () => {
         expect(element("version").textContent).toBe("Version 3");
         expect(element("type").textContent).toBe("Design");
         expect(element("lock").hidden).toBe(true);
-        expect(document.querySelectorAll("input:not(#password)")).toHaveLength(0);
+        expect(document.querySelectorAll("input:not(#password, #name-field)")).toHaveLength(0);
         expect(submitted).toEqual([{ action: expect.stringContaining("/view/screen"), ticket: "t" }]);
     });
 
@@ -190,6 +190,29 @@ describe("The page a friend opens", () => {
         expect(element("pager").hidden).toBe(true);
         expect(element("strip").hidden).toBe(true);
         expect(element("type").textContent).toBe("Report");
+    });
+
+    it("gives a page to read the whole stage, with no zoom or pages, and says no agent made it", async () => {
+        answers({ kind: "reader", title: "Friday delivery", screens: [{ position: 1, caption: "Friday delivery" }] });
+
+        await arrive(secret, 1440);
+        element("actual").click();
+        press("+");
+
+        const frame = openFrame();
+
+        expect(document.body.classList.contains("is-reader")).toBe(true);
+        expect([frame.getAttribute("width"), frame.getAttribute("height"), frame.style.transform]).toEqual([
+            "100%",
+            "100%",
+            "",
+        ]);
+        expect(frame.getAttribute("sandbox")).toBe("");
+        expect([element("tools").hidden, element("full").hidden, element("strip").hidden]).toEqual([true, true, true]);
+        expect(element("type").textContent).toBe("Document");
+        expect(element("number").hidden).toBe(true);
+        expect(element("warning").textContent).toBe("Never enter passwords");
+        expect(element("comment-switch").hidden).toBe(true);
     });
 
     it.each([
@@ -295,6 +318,60 @@ describe("The page a friend opens", () => {
 
         expect(document.querySelector("iframe")).toBeNull();
         expect(element("status").textContent).toBe("Link unavailable");
+    });
+
+    it("offers a comment only on a link that takes them, and sends it with a ticket of its own", async () => {
+        answers({ screens: [screen(1)] });
+        await arrive();
+
+        expect(element("comment-switch").hidden).toBe(true);
+
+        answers({ screens: [screen(1)], comments: true });
+        hide("hidden");
+        hide("visible");
+        await settle();
+        element("comment-switch").click();
+
+        expect(element("note").hidden).toBe(false);
+
+        (element("name-field") as HTMLInputElement).value = "Noa";
+        (element("words") as HTMLTextAreaElement).value = "Nice";
+        fetched.mockClear();
+        fetched.mockImplementation(async (path) => ({
+            ok: true,
+            status: 200,
+            json: async () => (path === "/view/open" ? { ticket: "c" } : { sent: true }),
+        }));
+
+        element("send").click();
+        await settle();
+
+        const sent = fetched.mock.calls.map(([path, options]) => [path, JSON.parse(options.body)]);
+
+        expect(sent).toEqual([
+            ["/view/open", { secret, position: 1, comment: true }],
+            ["/view/comment", { ticket: "c", name: "Noa", text: "Nice" }],
+        ]);
+        expect(element("sent").textContent).toBe("Sent");
+        expect((element("words") as HTMLTextAreaElement).value).toBe("");
+    });
+
+    it.each([
+        [{ closed: true }, 200, "Comments are closed"],
+        [{}, 429, "Try again later"],
+        [{}, 503, "Couldn’t send"],
+    ])("keeps the words that were not sent (%#)", async (answer, status, words) => {
+        answers({ screens: [screen(1)], comments: true });
+        await arrive();
+        (element("name-field") as HTMLInputElement).value = "Noa";
+        (element("words") as HTMLTextAreaElement).value = "Nice";
+        fetched.mockImplementation(async () => ({ ok: status === 200, status, json: async () => answer }));
+
+        element("send").click();
+        await settle();
+
+        expect(element("sent").textContent).toBe(words);
+        expect((element("words") as HTMLTextAreaElement).value).toBe("Nice");
     });
 
     it("forgets the earlier link when another is pasted into the tab, also when its reply comes late", async () => {

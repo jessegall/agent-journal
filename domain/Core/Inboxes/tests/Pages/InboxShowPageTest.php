@@ -122,6 +122,16 @@ final class InboxShowPageTest extends EngineTestCase
         $this->assertSame('Crew', $this->domain(InboxesApi::class)->findOrFailById($inbox->id)->label);
     }
 
+    public function test_deleting_the_inbox_asks_with_its_name(): void
+    {
+        $inbox = $this->openInbox('Team', [$this->actor()]);
+
+        $menu = $this->menuOn($this->get(route('inboxes.show', $inbox->id)));
+        $delete = array_last($menu['groups'])['items'][0]['action']['page'];
+
+        $this->assertSame(__('inboxes.inbox_actions.delete_question', ['name' => 'Team']), $delete['confirm']);
+    }
+
     public function test_an_unknown_inbox_is_not_found(): void
     {
         $this->actor();

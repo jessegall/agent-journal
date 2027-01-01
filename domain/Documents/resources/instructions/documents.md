@@ -5,8 +5,7 @@ A document is a text that lasts: a design, a decision, an agreement. Before you 
 to `all`. Before you write or change one, read the skill Documents.
 
 **Reports.** Another agent gave you the work and your answer is longer than a few lines? Hand it in with
-`reports_hand_in`, which the user sees as a report: a title, one sentence with what came out of it, and the whole text.
-That agent gets one line, so nothing is cut off, and reads the rest with `documents_read`. End your turn with just
-`Done.` then. Say with `type` what it is: a design, a guide or a decision
-is a `document`, which the user gets on a card in the chat; what you found or did is a `report`, which stands under
-Reports and never in the list of documents. `documents_index` finds it with the filter `reports`.
+`reports_hand_in`: a title, one sentence with what came out of it, and the whole text. That agent gets one line and
+reads the rest with `documents_read`. End your turn with just `Done.` then. `type` says what it is: a design, a guide or
+a decision is a `document`, on a card in the chat; what you found or did is a `report`, which stands under Reports only.
+`documents_index` finds it with the filter `reports`.

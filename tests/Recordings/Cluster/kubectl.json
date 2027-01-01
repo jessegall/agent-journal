@@ -85,6 +85,22 @@
       "--request-timeout=15s",
       "-n",
       "agent-journal",
+      "create",
+      "secret",
+      "generic",
+      "journal-guest",
+      "@ANY@"
+    ],
+    "output": "secret/journal-guest created\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "kubectl",
+      "--request-timeout=15s",
+      "-n",
+      "agent-journal",
       "delete",
       "secret",
       "--ignore-not-found",

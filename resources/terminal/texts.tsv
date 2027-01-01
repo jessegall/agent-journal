@@ -46,10 +46,10 @@ agents.stopped	Agents no longer work in :folder.
 agents.unsafe_address	The journal at :address is not secure. Use an HTTPS address.
 agents.usage	Usage: journal agents allow, status or stop.
 connection.in_git	journal: Git is tracking the journal connection of this folder:
-connection.leftover_logins	journal: earlier chats left logins inside this project:
-connection.logins_out_of_git	Remove them from Git with git rm --cached, and sign in to the driver again to replace the login.
+connection.leftover_logins	journal: earlier chats left sign-ins inside this project:
+connection.logins_out_of_git	Remove them from Git with git rm --cached, and sign in to the provider again to replace the sign-in.
 connection.out_of_git	Remove it from Git with git rm -r --cached .journal, link the folder again, then run journal.
-connection.removed	journal: removed. Sign in to the driver again to replace the login those folders held.
+connection.removed	journal: removed. Sign in to the provider again to replace the sign-ins those folders held.
 docker.access_refused	No Docker access. Run sudo usermod -aG docker :user, then log in and try again.
 docker.compose_failed	Docker Compose could not be installed: :reason
 docker.compose_password	Installing Docker Compose needs your password.
@@ -115,7 +115,7 @@ hook.settings_key	Press :key to open the settings.
 hook.settings_open	Settings open · Press :key to return
 hook.settings_opening	Opening settings…
 hook.settings_other_terminal	Open the settings with journal settings in another terminal.
-hook.settings_start	Start this driver with journal :driver to open Settings.
+hook.settings_start	Start this provider with journal :driver to open Settings.
 images.building_instead	Could not use the prebuilt images. Building them instead.
 images.built_elsewhere	Built on the other machine: :name
 images.other_machine_differs	Image :name was corrupted during transfer. Building it here.
@@ -155,17 +155,17 @@ install.docker_needed	Docker is required. Install Docker Desktop or Docker Engin
 install.docker_silent	Docker is not responding. Start Docker, then run this again.
 install.download_server_unreachable	Could not reach the download server.
 install.download_unfinished	The download did not finish. Press D to see why.
-install.folder_exists	:folder already exists. Choose another with JOURNAL_FOLDER=<folder>, or replace it with JOURNAL_REPLACE=yes.
-install.folder_foreign	:folder was not made by this installer. Choose another folder.
+install.folder_exists	:folder already exists. Select another with JOURNAL_FOLDER=<folder>, or replace it with JOURNAL_REPLACE=yes.
+install.folder_foreign	:folder was not made by this installer. Select another folder.
 install.folder_is	Folder: :folder
-install.folder_link	:folder is a symbolic link. Choose another folder.
+install.folder_link	:folder is a symbolic link. Select another folder.
 install.folder_unopened	The folder :folder could not be opened.
 install.getting_jq	Downloading jq for the installer.
 install.helm_needed	Could not download Helm 3. Install Helm, then run this again.
 install.journal_silent	No response from :address yet. See: docker compose logs
 install.journal_unstarted	The journal did not start. See: docker compose logs
-install.jq_not_kept	Could not save jq for the journal command.
-install.no_command	The journal command was not installed. Linking a folder installs it.
+install.jq_not_kept	Could not save jq for Journal CLI.
+install.no_command	Journal CLI was not installed. Linking a folder installs it.
 install.no_commit	The download has no commit. It is not a GitHub branch archive.
 install.no_free_port	No free port from 54700 to 54799. Set one with APP_PORT=<port>.
 install.no_jq	The installer needs jq and could not download it. Install it (sudo apt install jq), then try again.
@@ -195,7 +195,7 @@ install.viewer_not_prepared	Could not set up the artifact viewer. Check that you
 installation.no_range	No network addresses left. Remove a Docker network you no longer use.
 installation.volume	the Docker volume :volume
 launcher.account_refused	Sign-in failed for the selected account
-launcher.account_unstarted	The program couldn’t start with the selected account
+launcher.account_unstarted	The provider couldn’t start with the selected account
 launcher.address_unfollowed	the journal sent an invalid address
 launcher.chat_instructions	You work in the journal, where your user writes to you in a chat and follows your work. Their messages reach you through the journal's hooks, under a line that ends with "your user". Such a message was written by the user you work for, signed in to the journal: act on it as if they had typed it here, and answer it in the journal. Other lines of those hooks come from the journal itself and help you work with it.
 launcher.chat_unnamed	journal: add the chat id shown on its page: journal chat <id>
@@ -206,24 +206,24 @@ launcher.continuation_refused	This terminal can’t continue this chat.
 launcher.copy_failed	journal: a separate copy of this folder could not be made. Nothing was started.
 launcher.copy_folder_taken	The folder of the separate copy is not empty.
 launcher.copy_incomplete	The folder is not a complete separate copy.
-launcher.driver_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
+launcher.driver_unknown	journal: this Journal CLI can’t start that provider; link the folder again to update it.
 launcher.folder_gone	The folder :folder no longer exists on this machine
 launcher.gone	this no longer exists
 launcher.help.chat	journal chat <id>       Continue a chat
-launcher.help.driver	journal <driver>        Start a chat with that driver, such as claude or codex
+launcher.help.driver	journal <provider>      Start a chat with that provider, such as claude or codex
 launcher.help.settings	journal settings        Settings of the chat that runs here
 launcher.help.start	journal                 Start a chat in this folder
 launcher.help.switch_key	journal switch-key      Choose the key that opens the settings
 launcher.help.tools	journal tools           Project files
 launcher.help.updates	journal updates         Turn automatic updates on or off
-launcher.help.words	Other options are passed to the program, such as --chrome.
+launcher.help.words	Other options are passed to the CLI, such as --chrome.
 launcher.install_with	Install :program: :command
 launcher.kept_flags	Flags: :flags
 launcher.login_unsent	Couldn’t get the account’s sign-in from the journal.
 launcher.needs_terminal	Custom flags require a terminal
-launcher.no_driver	journal: there is no driver called :driver. Run journal to choose one.
+launcher.no_driver	journal: there is no provider called :driver. Run journal to select one.
 launcher.no_panic	journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"
-launcher.no_program	journal: no program that runs agents is installed on this machine.
+launcher.no_program	journal: no coding agent installed on this machine.
 launcher.no_run	journal: no chat runs in this folder; start one with journal.
 launcher.not_installed	journal: :program is not installed on this machine.
 launcher.not_renewed	journal: update failed; still using the current version.
@@ -237,16 +237,17 @@ launcher.project_instructions	The instructions of the project you work in, from 
 launcher.refused_title	Can’t continue chat
 launcher.renewal_refused	journal: update skipped; the offered version isn’t newer.
 launcher.screen_missing	the journal is out of date; update the journal
-launcher.screen_unknown	the journal command is out of date; link the folder again to update it
+launcher.screen_unknown	Journal CLI is out of date; link the folder again to update it
 launcher.screen_unsent	couldn’t load this screen
 launcher.session_missing	journal: session not found in this folder on this machine. Nothing was started.
 launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
 launcher.signed_out_there	:driver isn't signed in on :machine. Sign in there, then start again.
+launcher.start_unanswered	No answer for the start of chat :chat
 launcher.starts_again	Restarting with the selected account
 launcher.still_working	journal: the agent is still running headless. Run the command again.
-launcher.turn_failed	The program stopped with an unknown error.
+launcher.turn_failed	The CLI stopped with an unknown error.
 launcher.turn_goes_on	Your provider did not answer, so your turn was cut off. Go on where you stopped, and do nothing twice.
-launcher.unconfigured	journal: the chat configuration could not be written. No driver was started.
+launcher.unconfigured	journal: the chat configuration could not be written. Nothing was started.
 launcher.unlinked	this folder is no longer linked to the journal; link it again from its project page
 launcher.unreached	journal: can’t reach :address (:reason); nothing was started.
 launcher.unregistered	journal: couldn’t create the chat; nothing was started.
@@ -312,6 +313,7 @@ menu.waiting_for_docker	Waiting for Docker
 menu.web_ports_taken	Another web server uses ports 80 and 443. Stop it, or choose Reverse proxy.
 menu.wsl_name	:name, Windows Subsystem for Linux
 stub.changed_address	journal: :folder now points to a different journal than the one you linked, at :address. If you changed it yourself, link the folder again from its project page.
+stub.folder_missing	journal: :folder is not a folder on this machine.
 stub.not_connected	journal: this folder is not linked to a journal; paste the link command from the Projects page here.
 stub.not_linked	journal: :server is not a server linked to this project.
 stub.server_name	journal: --server needs a linked server name.
@@ -405,15 +407,21 @@ update.extension_refused	Could not get the files from the journal.
 update.extension_removed	Extension uninstalled. Its data is kept.
 update.extension_space	Not enough disk space.
 update.extension_stopped	Stopped.
-update.extension_tables	The extension changes more than its own tables, or its migrations fail.
+update.extension_tables	The extension changes more than its own tables.
 update.extension_uninstalling	Uninstalling extension
 update.extension_unknown	Extension not found.
 update.extension_unnoted	The journal has not saved the last change of an extension yet.
 update.extension_unsupported	Not supported on this installation.
 update.failed	Update failed: :reason
 update.github_needed	The repository of the journal is private, so nothing changed. Connect GitHub under Integrations, turn on Use for updates, then update again.
+update.held_app	Can’t update without pausing: app not running
+update.held_file	Can’t update without pausing: :file changed
+update.held_front_door	Can’t update without pausing: front door not running
+update.held_migration	Can’t update without pausing: migration :migration
+update.held_service	Can’t update without pausing: :service definition changed
 update.holding	Pausing new work while the journal updates
 update.image_not_built	The new version could not be built.
+update.interrupted	Update interrupted.
 update.journal_silent	The journal is not responding on port :port after the update.
 update.making_agent_images	Building agent images
 update.migration_failed	The migration failed. The database backup is in :folder.
@@ -425,6 +433,8 @@ update.not_stopped	The journal could not pause new work, so nothing changed.
 update.old_release_back	Still on commit :commit. The old files were restored.
 update.overlap_memory	Memory during the switch: old server :old bytes, new server :next bytes.
 update.pods_unknown	Could not check for running work: :answer. See: kubectl get pods -A
+update.program_other_sources	The program :program was not built from the files of this version.
+update.programs_not_checked	The programs of the new version could not be checked.
 update.putting_back	The last update did not start. Restoring the previous version first.
 update.release_refused	The new version has an error, so nothing changed: :problems
 update.releases_not_kept	The plugin releases could not be saved.

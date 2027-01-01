@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Integrations;
 
+use Domain\Projects\Events\ProjectGivenToChat;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Integrations\Listeners\ListProjectOfChat;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
@@ -220,7 +224,6 @@ final class ServicesBelowAChatTest extends EngineTestCase
     {
         return [
             'another user' => ['user'],
-            'an agent that is not below' => ['agent'],
             'an agent of another user' => ['stranger'],
         ];
     }
@@ -237,6 +240,60 @@ final class ServicesBelowAChatTest extends EngineTestCase
 
         $this->assertLimitedBy([$below]);
         $this->assertNotContains($github, $this->readableBy($this->agent));
+    }
+
+    /**
+     * Whether the user set something in their chat with another of their agents, and whether it then limits.
+     *
+     * @return array<string, array{bool}>
+     */
+    public static function settings(): array
+    {
+        return [
+            'nothing set there' => ['nothing', false],
+            'the account turned off there' => ['off', true],
+            'a repository listed there' => ['listed', true],
+            'theirs was started in a project' => ['project', false],
+            'somebody who may only read is in theirs' => ['reader', true],
+        ];
+    }
+
+    #[DataProvider('settings')]
+    public function test_a_chat_of_the_user_with_another_of_their_agents_limits_only_once_set(
+        string $setting,
+        bool $isSet,
+    ): void
+    {
+        $github = $this->githubOpenInChat();
+        $inboxes = $this->domain(InboxesApi::class);
+        $other = $this->agentOn($this->accountId);
+        $theirs = $this->openInbox('Other', [$this->user, $other])->id;
+        $shared = $inboxes->createFor($this->user, 'Both', [$this->actorOf($this->agent), $this->actorOf($other)])->id;
+
+        if ($setting === 'reader') {
+            $this->dispatch(new AddInboxMemberCommand($theirs, $this->newActor()->actorId(), InboxAccess::Read));
+        }
+
+        if ($setting === 'project') {
+            $this->startInProject($theirs);
+        }
+
+        if ($setting === 'off') {
+            $this->setAccess($github, $theirs, ChatAccountAccess::Off);
+        }
+
+        if ($setting === 'listed') {
+            $address = RepositoryAddress::on('github.com', 'acme/shop')->get();
+
+            $this->seedAsCommand(fn () => ChatRepository::create($theirs, $this->user->actorId(), $address));
+        }
+
+        $this->runIn($other, $theirs, DriverRunType::Turn);
+        $id = $this->asActor($this->actorOf($other), static fn (): string => $inboxes->send($shared, 'Hello.')->id);
+        $this->runIn($this->agent, $this->chatId, DriverRunType::Turn);
+        $this->asActor($this->actorOf($this->agent), static fn () => $inboxes->read($shared, [$id => 1]));
+
+        $this->assertLimitedBy($isSet ? [$theirs] : []);
     }
 
     public function test_a_chat_another_journal_takes_part_in_still_limits(): void
@@ -411,6 +468,46 @@ final class ServicesBelowAChatTest extends EngineTestCase
         $asking = array_filter($offers, static fn (OfferedAction $offer): bool => $offer->needsApproval);
 
         $this->assertNotSame([], $asking);
+    }
+
+    public function test_an_action_still_asks_for_approval_after_a_message_from_another_agent_of_the_user(): void
+    {
+        $weather = $this->weatherAccount($this->user);
+
+        $this->setAccess($weather->id, $this->chatId, ChatAccountAccess::AtOnce);
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $other = $this->agentOn($this->accountId);
+        $theirs = $this->openInbox('Other', [$this->user, $other])->id;
+        $shared = $inboxes->createFor($this->user, 'Both', [$this->actorOf($this->agent), $this->actorOf($other)])->id;
+
+        $this->runIn($other, $theirs, DriverRunType::Turn);
+        $id = $this->asActor($this->actorOf($other), static fn (): string => $inboxes->send($shared, 'Hello.')->id);
+        $this->runIn($this->agent, $this->chatId, DriverRunType::Turn);
+        $this->asActor($this->actorOf($this->agent), static fn () => $inboxes->read($shared, [$id => 1]));
+
+        $offers = $this->app->make(OfferedActionReader::class)->all($this->agent->actorId);
+        $asking = array_filter($offers, static fn (OfferedAction $offer): bool => $offer->needsApproval);
+
+        $this->assertLimitedBy([]);
+        $this->assertNotSame([], $asking);
+    }
+
+    /**
+     * Gives the chat a project with a repository, as starting a chat in one does.
+     */
+    private function startInProject(string $chatId): void
+    {
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Shop')));
+        $given = new ProjectGivenToChat(
+            $project->id,
+            $project->number,
+            $chatId,
+            $this->user->actorId(),
+            new Some('https://github.com/acme/shop.git'),
+        );
+
+        $this->app->make(ListProjectOfChat::class)->handle($given);
     }
 
     /**
@@ -657,7 +754,6 @@ final class ServicesBelowAChatTest extends EngineTestCase
     {
         return match ($other) {
             'user' => $this->newActor()->actorId(),
-            'agent' => $this->agentOn($this->accountId)->actorId,
             'stranger' => $this->asActor($this->newActor(), fn (): string => $this->agentActor()->actorId()),
         };
     }

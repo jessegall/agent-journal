@@ -218,8 +218,9 @@ final readonly class RecordOwnerFilter
             return;
         }
 
-        $ownerIds = [$actor->actorId(), ...$this->startedAgents->idsBelow($actor->actorId())];
-        $isOwned = $query->whereIn($listed->column, $ownerIds)->exists();
+        $this->startedAgents->keepBelow($query, $listed->column, $actor->actorId(), $actor->actorId());
+
+        $isOwned = $query->exists();
 
         if (! $isOwned) {
             throw ShareRefused::notYours($record->toText());

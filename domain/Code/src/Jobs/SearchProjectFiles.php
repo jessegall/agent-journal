@@ -14,7 +14,6 @@ use Domain\Code\Support\AnswerSender;
 use Domain\Code\Support\ProjectSearches;
 use Domain\Projects\Contracts\ProjectFileReader;
 use Domain\Projects\Data\ProjectNamesData;
-use Domain\Projects\Data\ProjectTextData;
 use Domain\Projects\Dto\FilesPlace;
 use Domain\Projects\Dto\ProjectAnswer;
 use Domain\Projects\Dto\ProjectQuestion;
@@ -23,7 +22,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Searches the names or the text of the files for the person who asked. It asks again while there is more, and stops as soon
+ * Searches the names, the text or the usages in the files for the person who asked. It asks again while there is more, and stops as soon
  * as the person searches something else or gives up. What was typed is never in the queue.
  */
 final class SearchProjectFiles implements BusMessage, ShouldQueue
@@ -31,6 +30,8 @@ final class SearchProjectFiles implements BusMessage, ShouldQueue
     use WaitsForReader;
 
     private const int TEXT_MATCHES_ENOUGH = 50;
+
+    private const int USAGES_ENOUGH = 200;
 
     public function __construct(
         public readonly FilesPlace $place,
@@ -102,7 +103,15 @@ final class SearchProjectFiles implements BusMessage, ShouldQueue
         $sender->send($this->viewerId, $this->place, $question, $answer);
 
         foreach ($answer->text as $text) {
-            return $this->restOfText($sought, $text);
+            $found = $sought->found + count($text->matches);
+
+            return $this->rest($sought, $found, self::TEXT_MATCHES_ENOUGH, $text->isReading, $text->next);
+        }
+
+        foreach ($answer->usages as $usages) {
+            $found = $sought->found + count($usages->rows);
+
+            return $this->rest($sought, $found, self::USAGES_ENOUGH, $usages->isReading, $usages->next);
         }
 
         return Option::when(
@@ -112,25 +121,31 @@ final class SearchProjectFiles implements BusMessage, ShouldQueue
     }
 
     /**
-     * The search for text where the slice ended, until it has enough matching lines or no file is left.
+     * The search where the slice ended, until it has found enough or no file is left.
      *
      * @param  CodeSearchData  $sought
-     * @param  ProjectTextData  $text
+     * @param  int  $found
+     * @param  int  $enough
+     * @param  bool  $isReading
+     * @param  Option<string>  $next
      * @return Option<CodeSearchData>
      */
-    private function restOfText(CodeSearchData $sought, ProjectTextData $text): Option
-    {
-        $found = $sought->found + count($text->matches);
-
-        if ($found >= self::TEXT_MATCHES_ENOUGH) {
+    private function rest(
+        CodeSearchData $sought,
+        int $found,
+        int $enough,
+        bool $isReading,
+        Option $next = new None(),
+    ): Option {
+        if ($found >= $enough) {
             return new None();
         }
 
-        if ($text->isReading) {
+        if ($isReading) {
             return new Some($sought->goingOn());
         }
 
-        return $text->next->map($sought->goingOnAt(?, $found));
+        return $next->map($sought->goingOnAt(?, $found));
     }
 
     /**

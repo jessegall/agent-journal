@@ -444,6 +444,16 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
+     * Whether the failure is a conflict with another transaction, after which the whole command is done again.
+     */
+    public static function isConflict(Throwable $failure): bool
+    {
+        // Laravel no longer goes back to the savepoint after a deadlock, whatever caused it.
+        return $failure instanceof DeadlockException
+            || ($failure instanceof PDOException && self::isMetByAnother($failure));
+    }
+
+    /**
      * Whether the command failed on what another did meanwhile: it changed what this one read, added the same row, such
      * as a message with that number, or each waited for a row of the other.
      */

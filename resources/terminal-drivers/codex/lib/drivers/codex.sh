@@ -251,6 +251,13 @@ run_turn() {
         JOURNAL_SESSION_FILE="$config/session" codex exec "$@"
 }
 
+# Whether the turn ended as the login was refused: is_login_refused <chat folder>
+is_login_refused() {
+    tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -eRn '[inputs | fromjson? | objects | select(.type == "turn.failed")]
+        | last | (.error.message // "") | ascii_downcase
+        | test("401 unauthorized|unauthorized \\(401\\)|token expired|token has expired|refresh token")' > /dev/null
+}
+
 # Whether nobody is signed in to Codex on this machine: is_signed_out <chat folder>
 is_signed_out() {
     ! CODEX_HOME=$1 codex login status < /dev/null > /dev/null 2>&1

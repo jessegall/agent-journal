@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -52,6 +53,7 @@ use Override;
  * @property ClearableOption<string> $agents_key_digest
  * @property ClearableOption<string> $agents_key_issued_at
  * @property ClearableOption<string> $programs_missing_at
+ * @property ClearableOption<string> $linked_by_id
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forKeyDigest(string $digest)
@@ -90,6 +92,7 @@ final class ProjectLink extends ChildModel
         'key_digest' => Option::NONE,
         'key_issued_at' => Option::NONE,
         'keeps_files' => false,
+        'linked_by_id' => Option::NONE,
         'machine' => Option::NONE,
         'programs_missing_at' => Option::NONE,
         'remote' => Option::NONE,
@@ -112,6 +115,7 @@ final class ProjectLink extends ChildModel
             'remote' => ClearableOption::class,
             'key_digest' => ClearableOption::class,
             'machine' => ClearableOption::class,
+            'linked_by_id' => ClearableOption::class,
             'programs_missing_at' => ClearableOption::class,
             'keeps_files' => 'boolean',
             'key_issued_at' => ClearableOption::class,
@@ -156,6 +160,16 @@ final class ProjectLink extends ChildModel
     }
 
     /**
+     * Keeps which user asked for the code, whose machine the folder is then linked on.
+     */
+    public function noteAskedBy(Actor $user): void
+    {
+        $this->linked_by_id = new Some($user->actorId());
+
+        $this->save();
+    }
+
+    /**
      * Links the folder the script reported, once the code it came with holds: the user who got the code chose the folder
      * in their terminal. Gives the folder its key and raises the event for it.
      */
@@ -170,6 +184,7 @@ final class ProjectLink extends ChildModel
         $this->status = ProjectLinkStatus::Linked;
         $this->folder = $data->folder;
         $this->machine = $data->machine;
+        $this->linked_by_id = $pending->linked_by_id;
         $this->remote = $data->remote;
 
         $this->key_issued_at = now()->startOfSecond();

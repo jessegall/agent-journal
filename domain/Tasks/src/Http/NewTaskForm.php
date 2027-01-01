@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http;
 
+use App\Engine\Goals\Priority;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -12,7 +13,6 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Support\TaskChoiceReader;
 
 /**
@@ -37,8 +37,8 @@ final readonly class NewTaskForm
         Option $words = new None(),
         Option $chosen = new None(),
     ): CreationFormData {
-        $priorities = array_map(self::optionOf(...), array_reverse(TaskPriority::cases()));
-        $normal = new Some((string) TaskPriority::Normal->value);
+        $priorities = array_map(self::optionOf(...), array_reverse(Priority::cases()));
+        $normal = new Some((string) Priority::Normal->value);
         $chosenHolder = $holder->orElse(new Some($this->choices->viewerId()));
         $chosenProject = $project->orElse(new Some(ProjectRecords::NO_PROJECT));
         $offered = $chosen->orElse($chosenHolder);
@@ -86,7 +86,7 @@ final readonly class NewTaskForm
     /**
      * A named priority as an option of the new task.
      */
-    private static function optionOf(TaskPriority $priority): CreationOptionData
+    private static function optionOf(Priority $priority): CreationOptionData
     {
         return CreationOptionData::from([
             'value' => (string) $priority->value,

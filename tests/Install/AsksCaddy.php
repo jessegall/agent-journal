@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 
@@ -13,6 +14,11 @@ use Illuminate\Support\Str;
 trait AsksCaddy
 {
     private const string OWN_NAME = 'journal.example';
+
+    /**
+     * @var array<string, array<string, array<string, mixed>>>
+     */
+    private array $adapted = [];
 
     /**
      * What answers the request at the door on the port, or through the check it passes on the way: the address it is
@@ -153,15 +159,16 @@ trait AsksCaddy
      */
     private function serversOf(string $file): array
     {
-        $settings = [
-            'JOURNAL_SITE' => self::OWN_NAME.':54443',
-            'JOURNAL_HOST' => self::OWN_NAME,
-            'JOURNAL_REDIRECTED_SCHEME' => 'http',
-            'JOURNAL_ARTIFACT_VIEWER_RULES' => base_path('.docker/web/ArtifactViewCaddyfile'),
-        ];
+        return $this->adapted[$file] ??= $this->adaptedServersOf($file);
+    }
 
-        $adapted = Process::env($settings)
-            ->run(['frankenphp', 'adapt', '--config', base_path($file), '--adapter', 'caddyfile']);
+    /**
+     * @param  string  $file
+     * @return array<string, array<string, mixed>>
+     */
+    private function adaptedServersOf(string $file): array
+    {
+        $adapted = $this->adaptationOf($file);
 
         $this->assertTrue($adapted->successful(), $adapted->errorOutput());
 
@@ -249,5 +256,28 @@ trait AsksCaddy
             'vars' => in_array('on', array_merge(...array_values($value)), true),
             default => true,
         };
+    }
+
+    /**
+     * What Caddy makes of the file, with the settings every one of the journal's files needs.
+     */
+    private function adaptationOf(string $file): ProcessResult
+    {
+        $settings = [
+            'JOURNAL_SITE' => self::OWN_NAME.':54443',
+            'JOURNAL_HOST' => self::OWN_NAME,
+            'JOURNAL_REDIRECTED_SCHEME' => 'http',
+            'JOURNAL_ARTIFACT_VIEWER_RULES' => base_path('.docker/web/ArtifactViewCaddyfile'),
+            'JOURNAL_GUEST_RULES' => base_path('.docker/web/GuestChatCaddyfile'),
+            'CADDY_SERVER_ADMIN_HOST' => 'localhost',
+            'CADDY_SERVER_ADMIN_PORT' => '2019',
+            'CADDY_SERVER_SERVER_NAME' => ':8000',
+            'CADDY_SERVER_LOGGER' => 'json',
+            'CADDY_SERVER_LOG_LEVEL' => 'info',
+            'APP_PUBLIC_PATH' => base_path('public'),
+        ];
+
+        return Process::env($settings)
+            ->run(['frankenphp', 'adapt', '--config', base_path($file), '--adapter', 'caddyfile']);
     }
 }

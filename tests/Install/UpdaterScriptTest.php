@@ -241,6 +241,38 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertSame($isTried, File::exists("{$folder}/ran"));
     }
 
+    #[TestWith([false, true])]
+    #[TestWith([true, false])]
+    public function test_a_round_recovers_an_update_that_never_ended_only_when_nothing_holds_the_lock(bool $isHeld, bool $isRecovered): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
+
+        $folder = $this->installation();
+
+        $this->world()->respond(['info']);
+
+        File::put("{$folder}/storage/installation/reports/status", "running=no\nresult=running\n");
+        File::put("{$folder}/update.sh", "echo \"\$JOURNAL_EXTENSION_CHANGE\" > ran\n");
+
+        if ($isHeld) {
+            $this->holdUpdateLock($folder);
+        }
+
+        $this->round();
+
+        $this->assertSame($isRecovered, File::exists("{$folder}/ran"));
+    }
+
+    public function test_a_round_with_nothing_cut_off_asks_docker_nothing_about_it(): void
+    {
+        $folder = $this->installation();
+
+        $this->round();
+
+        $this->assertNotContains('info', $this->world()->calls());
+        $this->assertFileDoesNotExist("{$folder}/ran");
+    }
+
     public function test_what_the_journal_has_yet_to_note_is_noted_in_a_round(): void
     {
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/build-cache-cleared.json');
@@ -405,8 +437,9 @@ final class UpdaterScriptTest extends EngineTestCase
         $folder = $this->installation();
         $updates = "{$folder}/storage/installation/reports";
 
-        // An installed journal has the password of the viewer of shared artifacts, which a reset keeps.
+        // An installed journal has the passwords of the viewer and of the guest program, which a reset keeps.
         File::put("{$folder}/storage/installation/artifact-viewer-password", 'a-password-of-the-viewer');
+        File::put("{$folder}/storage/installation/guest-chat-password", 'a-password-of-the-guests');
 
         file_put_contents("{$folder}/storage/installation/requests/factory-reset", "yes\n");
         file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");

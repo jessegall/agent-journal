@@ -13,6 +13,7 @@ use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Data\AgentWaitData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Dto\StartObservation;
@@ -60,6 +61,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> overlappingStatuses(list<\Domain\Core\Agents\Enums\AgentStartStatus> $statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> unchangedFor(int $seconds)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Core\Agents\Enums\AgentStartStatus $status)
  *
@@ -148,6 +150,14 @@ final class AgentStart extends RootModel
     public function resume(): void
     {
         $this->moveTo(StartObservation::running($this->stepsThatAre(StartStepStatus::Failed)));
+    }
+
+    /**
+     * Has the start wait for the answer of its provider.
+     */
+    public function waitForProvider(AgentWaitData $wait): void
+    {
+        $this->moveTo(StartObservation::waitingForProvider($wait));
     }
 
     /**
@@ -330,6 +340,18 @@ final class AgentStart extends RootModel
     {
         $query->where('status', AgentStartStatus::Running)
             ->where('began_at', '<=', now()->subMinutes(self::MINUTES_TO_BEGIN));
+    }
+
+    /**
+     * Limits the starts to those that run and did not change for the seconds, found on their index.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $seconds
+     */
+    #[Scope]
+    protected function unchangedFor(Builder $query, int $seconds): void
+    {
+        $query->where('status', AgentStartStatus::Running)->where('updated_at', '<=', now()->subSeconds($seconds));
     }
 
     /**

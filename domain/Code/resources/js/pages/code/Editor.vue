@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Link, usePage } from "@inertiajs/vue3";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch, shallowRef } from "vue";
 import { ChatChooser } from "@domain/chat/exports/ChatChooser";
 import { offerToChat } from "@domain/chat/exports/offerToChat";
-import type { CodePlace } from "@components/code/codePlace";
+import type { CodeLookup, CodePlace } from "@components/code/codePlace";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -17,6 +17,7 @@ import type { CodePageLayout, CodeTabChoice } from "@generated/types/code";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { linesInAddress } from "../../codeLines";
 import CodeSearch from "../../components/search/CodeSearch.vue";
+import UsagesCard from "../../components/usages/UsagesCard.vue";
 import type { SearchAction } from "../../components/search/searchAction";
 import EditorChatName from "../../components/chat/EditorChatName.vue";
 import EditorChatPanel from "../../components/chat/EditorChatPanel.vue";
@@ -30,6 +31,7 @@ import OpenFile from "../../components/file/OpenFile.vue";
 import FileTree from "../../components/files/FileTree.vue";
 import { useEditorChat } from "../../composables/useEditorChat";
 import { useEditorLayout } from "../../composables/useEditorLayout";
+import type { AskedName } from "../../composables/useUsages";
 import { useOpenFiles } from "../../composables/useOpenFiles";
 import { useProjectFiles } from "../../composables/useProjectFiles";
 import { useRecentFiles } from "../../composables/useRecentFiles";
@@ -81,6 +83,7 @@ const cursor = ref(FIRST_PLACE);
 const focusRequest = ref(0);
 const isSearchOpen = ref(false);
 const searchTab = ref<SearchTab>("all");
+const lookedUp = shallowRef<(AskedName & { x: number; y: number }) | null>(null);
 
 // ----------[ Composables ]----------
 
@@ -168,6 +171,10 @@ function knownFiles(): string[] {
     const inTree = read.flatMap((line) => (line.type === "file" && !line.isPrivate ? [line.path] : []));
 
     return [...new Set([...tabs.value, ...inTree])];
+}
+
+function lookUp({ line, column, x, y }: CodeLookup): void {
+    if (/\.(php|[cm]?[jt]s|[jt]sx|vue|cs|py|go|java|rs)$/.test(current.value ?? "")) lookedUp.value = { path: current.value!, line, column, x, y };
 }
 
 function openFound(path: string, line: number | null): void {
@@ -380,6 +387,7 @@ function foldOnPhone(panel: string): void {
                         :with-chat="withChat"
                         :say="say"
                         @place="(place) => (cursor = place)"
+                        @lookup="lookUp"
                         @retry="retryCurrent"
                     />
                 </template>
@@ -410,5 +418,6 @@ function foldOnPhone(panel: string): void {
             :actions="searchActions"
             @open="openFound"
         />
+        <UsagesCard :files-key="FILES_KEY" :asked="lookedUp" @open="openFound" @close="lookedUp = null" />
     </template>
 </template>

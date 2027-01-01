@@ -97,6 +97,7 @@ resources:
   fileEdits: {requests: {cpu: 5m, memory: 32Mi}, limits: {cpu: "1", memory: 512Mi}}
   connections: {requests: {cpu: 5m, memory: 32Mi}, limits: {memory: 512Mi}}
   viewer: {requests: {cpu: 0m, memory: 16Mi}, limits: {cpu: "1", memory: 512Mi}}
+  guestChat: {requests: {cpu: 0m, memory: 16Mi}, limits: {cpu: "1", memory: 256Mi}}
   viewerDoor: {requests: {cpu: 0m, memory: 16Mi}, limits: {memory: 512Mi}}
   reverb: {requests: {cpu: 25m, memory: 96Mi}}
   postgres: {requests: {cpu: 100m, memory: 256Mi}}

@@ -9,7 +9,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\TurnLock;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
@@ -139,6 +141,29 @@ final class FailEachLostStartTest extends EngineTestCase
         $this->assertSame(AgentStartStatus::Failed, $this->startOf($agent)->status);
     }
 
+    public function test_the_start_of_news_waits_for_a_place_while_its_job_stands_in_line(): void
+    {
+        $user = $this->actor();
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
+        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $inboxId = $this->openInbox('Talk', [$user, $agent])->id;
+        $line = new CountedQueue();
+        $queues = $this->createStub(Factory::class);
+
+        $line->pending = 1;
+        $queues->method('connection')->willReturn($line);
+        $this->app->instance(Factory::class, $queues);
+
+        $this->dispatch(new StartWithNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('plan:1', 'Go.')));
+        $this->travel(5)->minutes();
+        $this->failLostStarts();
+
+        $start = AgentStart::query()->forActor($agent)->inInbox($inboxId)->sole();
+
+        $this->assertSame(AgentStartStatus::Running, $start->status);
+        $this->assertSame([StartStep::WaitForPlace], $start->stepsThatAre(StartStepStatus::Running));
+    }
+
     public function test_a_start_whose_message_is_gone_ends(): void
     {
         $agent = $this->agentStartingAt(StartStep::MakeContainer, $this->actor());
@@ -171,6 +196,27 @@ final class FailEachLostStartTest extends EngineTestCase
         $statuses = AgentStart::query()->forActor($agent)->pluck('status')->unique()->all();
 
         $this->assertSame([AgentStartStatus::Finished], $statuses);
+    }
+
+    public function test_fresh_starts_are_not_read_and_the_runners_are_asked_once_for_all_that_stand_still(): void
+    {
+        $user = $this->actor();
+
+        $this->claimedAgentsStartingAt(StartStep::MakeContainer, $user, 1);
+        $this->travel(2)->minutes();
+
+        $one = count($this->questionsOf($this->failLostStarts(...)));
+
+        $this->claimedAgentsStartingAt(StartStep::MakeContainer, $user, 9);
+        $this->travel(2)->minutes();
+        $this->claimedAgentsStartingAt(StartStep::MakeContainer, $user, 5);
+
+        $read = $this->recordsReadFrom('agent_starts', function () use (&$ten): void {
+            $ten = count($this->questionsOf($this->failLostStarts(...)));
+        });
+
+        $this->assertSame($one, $ten);
+        $this->assertLessThanOrEqual(10, $read);
     }
 
     /**

@@ -32,6 +32,7 @@ use Tests\Architecture\Validators\Architecture\KeptServiceValidator;
 use Tests\Architecture\Validators\Architecture\ListenerRecordWriteValidator;
 use Tests\Architecture\Validators\Architecture\LockFreeValidator;
 use Tests\Architecture\Validators\Architecture\MenuActionParityValidator;
+use Tests\Architecture\Validators\Architecture\MessageLineValidator;
 use Tests\Architecture\Validators\Architecture\MethodEffectScan;
 use Tests\Architecture\Validators\Architecture\ParserMakingScan;
 use Tests\Architecture\Validators\Architecture\QueuedListenerValidator;
@@ -279,6 +280,7 @@ use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
 use Tests\Architecture\Validators\Infrastructure\PublishedPortValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellFunctionCallValidator;
 use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
+use Tests\Architecture\Validators\Infrastructure\MigrationBesideOldVersionValidator;
 use Tests\Architecture\Validators\Infrastructure\ShippedMigrationValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
@@ -473,6 +475,7 @@ final class CodeValidatorRegistry
     private const array EXTENSION_EXCLUSIONS = [
         DeadCodeValidator::class => 'Consumers of a published extension may live in other repositories.',
         ShippedMigrationValidator::class => 'The journal migration list does not track migrations published by a package.',
+        MigrationBesideOldVersionValidator::class => 'The last pushed version of the journal says nothing of a package.',
         DomainTestSuiteValidator::class => 'An extension runs its own suite without an entry in the journal PHPUnit file.',
         DomainListValidator::class => 'Each installation lists the packages it enables in its own configuration.',
         TableModelValidator::class => 'The migrated schema check depends on which packages the test installation enables.',
@@ -712,6 +715,7 @@ final class CodeValidatorRegistry
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
         ShippedMigrationValidator::class,
+        MigrationBesideOldVersionValidator::class,
         AwkUseValidator::class,
         HandBuiltRequestValidator::class,
         TerminalMenuComponentValidator::class,
@@ -778,6 +782,7 @@ final class CodeValidatorRegistry
         QueuedListenerValidator::class,
         ListenerRecordWriteValidator::class,
         TurnLineValidator::class,
+        MessageLineValidator::class,
         UniqueJobValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
@@ -1937,7 +1942,8 @@ final class CodeValidatorRegistry
      */
     private static function withoutShipped(CodeValidator $validator, array $files): array
     {
-        if (! in_array($validator::class, self::VALIDATORS, true) || ! self::judgesFilesApart($validator::class)) {
+        if ($validator->judgesShippedMigrations() || ! in_array($validator::class, self::VALIDATORS, true)
+            || ! self::judgesFilesApart($validator::class)) {
             return $files;
         }
 

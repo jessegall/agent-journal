@@ -1,0 +1,85 @@
+{
+    "answers": {
+        "test_library_loans_add": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "test_library_loans_index": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "loan": {
+                                "type": "string",
+                                "examples": [
+                                    "01J…"
+                                ]
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "priority": {
+                                "type": "integer"
+                            },
+                            "holder": {
+                                "type": "string"
+                            },
+                            "isRequested": {
+                                "type": "boolean"
+                            },
+                            "isReturned": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "loan",
+                            "title",
+                            "priority",
+                            "holder",
+                            "isRequested",
+                            "isReturned"
+                        ]
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "items",
+                "page",
+                "pageSize",
+                "total"
+            ]
+        },
+        "test_library_loans_pause": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "test_library_loans_request": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        },
+        "test_library_loans_return": {
+            "type": "string",
+            "examples": [
+                "Done."
+            ]
+        }
+    }
+}

@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Turns;
 
+use Illuminate\Support\Facades\DB;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -22,18 +28,23 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Exceptions\TurnFailed;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\TryTurnAgain;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxFilters;
@@ -199,6 +210,84 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertTrue($runner->hasFailedStart($agent->actorId(), $inboxId));
     }
 
+    #[TestWith(['typed', false])]
+    #[TestWith(['written in their name', true])]
+    #[TestWith(['of an agent', true])]
+    public function test_only_a_message_a_user_typed_starts_a_turn_without_the_chats_of_the_one_before(
+        string $message,
+        bool $goesOn,
+    ): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inboxId = $this->sharedInbox($user, $agent)->id;
+        $other = $this->agentActor();
+        $writer = $message === 'of an agent' ? $other : $user;
+
+        $this->domain(InboxesApi::class)->addMember($inboxId, $other->actorId());
+
+        $send = new CreateMessageCommand($inboxId, CreateMessageData::new('Go.'), isFromPage: $message === 'typed');
+        $messageId = $this->asActor($writer, fn (): string => $this->dispatch($send)->id);
+        $before = $this->workInRun($agent, $inboxId);
+
+        $this->dispatch(new AddRunSubjectCommand($before->id, 'another chat'));
+
+        $added = [];
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willReturnCallback(
+            static function (Actor $actor, SessionSettings $settings) use (&$added): Option {
+                $added = $settings->addedSubjects;
+
+                return new None();
+            },
+        );
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+
+        $runner->run($agent->actorId(), $inboxId, $settings, 'Go.', [$messageId => 1]);
+
+        $this->assertSame($goesOn, in_array('another chat', $added, true));
+    }
+
+    public function test_a_refused_sign_in_has_the_turn_run_again_on_an_account_that_works(): void
+    {
+        Queue::fake([ReplyToMessage::class, TryTurnAgain::class]);
+
+        $user = $this->actor();
+        $spare = $this->codexAccount('Spare');
+        $own = $this->codexAccount('Own');
+        $agent = Agent::query()->findOrFail($this->agentOn($own)->id);
+        $inboxId = $this->sharedInbox($user, $agent->actor)->id;
+        $messageId = $this->domain(InboxesApi::class)->send($inboxId, 'Which port?')->id;
+        $origin = $this->runOf($agent->actor, $inboxId, AppServerDriver::class);
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willReturnCallback(function () use ($own, $origin): never {
+            $this->dispatch(new RecordRefusedSignInCommand($own));
+
+            throw new TurnFailed($origin, refusedAccountId: new Some($own));
+        });
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actor_id, $inboxId);
+
+        $runner->run($agent->actor_id, $inboxId, $settings, 'Which port?', [$messageId => 1]);
+
+        $refusal = __('core.engine.drivers.accounts.refused.sign_in_refused', ['provider' => 'Codex', 'label' => 'Own']);
+
+        $this->assertSame($spare, $agent->refresh()->account_id);
+        $this->assertContains($refusal, $this->bodiesIn($inboxId));
+        Queue::assertPushed(TryTurnAgain::class, 1);
+    }
+
     public function test_an_answer_stands_whole_above_the_messages_that_came_while_the_agent_wrote_it(): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -254,6 +343,49 @@ final class InboxTurnRunnerTest extends EngineTestCase
             ['Which port?', 'Port 8080.', 'Or is it closed?', 'Tell me soon.'],
             $this->bodiesIn($inboxId),
         );
+    }
+
+    public function test_where_someone_from_outside_reads_the_answer_keeps_what_came_during_the_turn(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $this->sharedInbox($this->outsider(), $user, $agent)->id;
+        $origin = $this->runOf($agent, $inboxId);
+        $askedId = $this->asActor($user, static fn (): string => $inboxes->send($inboxId, 'Make the contract.')->id);
+        $laterId = '';
+
+        $sessions = $this->createStub(SessionRunner::class);
+        $sessions->method('request')->willReturnCallback(
+            function () use ($agent, $user, $inboxes, $inboxId, $askedId, $origin, &$laterId): Option {
+                $prompt = "[inbox={$inboxId}, message={$askedId}, from=Ada]\nMake the contract.";
+                $call = new HookCall('UserPromptSubmit', ['prompt' => $prompt], ToolType::Other);
+                $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+
+                $laterId = $this->asActor($user, static fn (): string => $inboxes->send($inboxId, '4,200.')->id);
+                $this->asActor($agent, static fn () => $inboxes->read([$inboxId], [$laterId => 1]));
+
+                return new Some(new TurnReply($origin, ['The contract is ready.'], new Some('The contract is ready.')));
+            },
+        );
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+
+        $this->asActor($agent, static fn () => $runner->run(
+            $agent->actorId(),
+            $inboxId,
+            $settings,
+            'Make the contract.',
+            [$askedId => 1],
+        ));
+
+        $turnIds = (string) DB::table('messages')->where('body', 'The contract is ready.')->value('turn_ids');
+
+        $this->assertEqualsCanonicalizing([$askedId, $laterId], json_decode($turnIds, true));
     }
 
     public function test_a_line_of_a_subagent_read_during_the_turn_gets_no_answer(): void

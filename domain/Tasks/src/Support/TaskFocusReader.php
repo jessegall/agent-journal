@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Overview\ShortList;
 use App\Engine\States\Contracts\CurrentWalk;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Tasks\Enums\TaskStatus;
@@ -22,6 +23,11 @@ use Illuminate\Support\Collection;
 #[Scoped]
 final readonly class TaskFocusReader
 {
+    /**
+     * The most started tasks a first look gives: the one in focus and a whole list of the overview beside it.
+     */
+    public const int FIRST_LIMIT = ShortList::LIMIT + 1;
+
     public function __construct(private KnownFrameReader $frames, private CurrentWalk $walk) {}
 
     /**
@@ -34,7 +40,7 @@ final readonly class TaskFocusReader
      */
     public function focusOf(Actor $actor, Option $projectId = new None()): Option
     {
-        $started = $this->startedBy($actor);
+        $started = $this->firstStartedBy($actor);
 
         if ($started->isNotEmpty()) {
             return Option::fromValue($started->first());
@@ -95,17 +101,59 @@ final readonly class TaskFocusReader
     }
 
     /**
-     * The tasks the agent works on as they stand now, the one it started last first.
+     * The first of the tasks the agent works on: the one in focus and as many as a list of the overview names.
+     *
+     * @param  Actor  $actor
+     * @return Collection<int, covariant Task>
+     */
+    public function firstStartedBy(Actor $actor): Collection
+    {
+        return $this->walk->remember(
+            "first-started-tasks:{$actor->actorId()}",
+            fn (): Collection => $this->startedQueryOf($actor)->limit(self::FIRST_LIMIT)->get()->toBase(),
+        );
+    }
+
+    /**
+     * The query of the tasks the agent works on, in the order its state keeps them.
+     *
+     * @param  Actor  $actor
+     * @return ModelQuery<Task>
+     */
+    public function startedQueryOf(Actor $actor): ModelQuery
+    {
+        return Task::query()->heldBy($actor->actorId())->startedInOrderOf($this->startedIdsOf($actor));
+    }
+
+    /**
+     * Every task the agent works on, read in parts when there are more than its first.
      *
      * @param  Actor  $actor
      * @return Collection<int, covariant Task>
      */
     private function readStartedBy(Actor $actor): Collection
     {
-        $places = array_flip($this->startedIdsOf($actor));
-        $started = Task::query()->heldBy($actor->actorId())->startedLastFirst()->get()->toBase();
+        $first = $this->firstStartedBy($actor);
 
-        return $started->sortBy(static fn (Task $task): int => $places[$task->id] ?? count($places))->values();
+        if ($first->count() < self::FIRST_LIMIT) {
+            return $first;
+        }
+
+        return $this->startedQueryOf($actor)->orderBy('id')->inParts()->collect();
+    }
+
+    /**
+     * The tasks in the order the state of the agent keeps them, the rest after those in the order they came.
+     *
+     * @param  Actor  $actor
+     * @param  Collection<array-key, covariant Task>  $tasks
+     * @return Collection<int, covariant Task>
+     */
+    public function inFocusOrder(Actor $actor, Collection $tasks): Collection
+    {
+        $places = array_flip($this->startedIdsOf($actor));
+
+        return $tasks->sortBy(static fn (Task $task): int => $places[$task->id] ?? count($places))->values();
     }
 
     /**

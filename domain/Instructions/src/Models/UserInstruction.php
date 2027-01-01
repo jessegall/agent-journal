@@ -25,6 +25,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Texts\MarkdownFileName;
@@ -95,6 +96,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> followed()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inReadingOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -124,6 +126,7 @@ use Override;
     'name' => ColumnMatch::CloseText,
     'number' => ColumnMatch::Number,
 ])]
+#[WrittenBy('text_actor_id')]
 final class UserInstruction extends RootModel implements
     ActionableRecord,
     DownloadableRecord,

@@ -6,6 +6,8 @@ namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorOriginReader;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\PageViewerReader;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\Data\EventRouteData;
@@ -19,6 +21,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchedPart;
 use App\Engine\Search\Dto\SearchPart;
 use App\Engine\Sessions\Models\DriverRun;
@@ -81,6 +84,9 @@ use Override;
  * @property ClearableOption<string> $written_for_actor_id
  * @property bool $is_important
  * @property bool $is_narration
+ * @property bool $is_from_page
+ * @property list<string> $seen_ids
+ * @property list<string> $turn_ids
  * @property-read Collection<int, AwaitedReader> $awaitedReaders
  * @property-read int $awaited_readers_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -111,6 +117,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> fromPage()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string|list<string> $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
@@ -149,6 +157,7 @@ use Override;
  */
 #[Table('messages')]
 #[SequenceNumber('number')]
+#[WrittenBy]
 final class Message extends ChildModel implements ApiRecordProvider, SearchedPart
 {
     use BelongsToInbox;
@@ -167,13 +176,16 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     protected $dateFormat = 'Y-m-d H:i:s.u';
 
     /**
-     * @var array<string, bool|int>
+     * @var array<string, bool|int|string>
      */
     protected $attributes = [
         'version' => 1,
         'requests_answer' => false,
         'is_important' => false,
         'is_narration' => false,
+        'is_from_page' => false,
+        'seen_ids' => '[]',
+        'turn_ids' => '[]',
     ];
 
     /**
@@ -185,6 +197,9 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     protected $hidden = ['send_key', 'send_revision', 'chain', 'work_subjects'];
 
     /**
+     * @column seen_ids list<string>
+     * @column turn_ids list<string>
+     *
      * @return array<string, string>
      */
     #[Override]
@@ -202,6 +217,9 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             'written_for_actor_id' => ClearableOption::class,
             'is_important' => 'boolean',
             'is_narration' => 'boolean',
+            'is_from_page' => 'boolean',
+            'seen_ids' => 'array',
+            'turn_ids' => 'array',
         ];
     }
 
@@ -242,6 +260,13 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $isNarrationByAgent = $origin->isNarration && app(AgentMessageGate::class)->isAgent($actor->actorId());
 
         $message->is_narration = $isNarrationByAgent && ! $message->is_important;
+        $message->is_from_page = $origin->isFromPage && ! app(AgentMessageGate::class)->isAgent($actor->actorId());
+
+        if ($message->is_from_page) {
+            $message->seen_ids = $origin->seenIds;
+        }
+
+        $message->turn_ids = $origin->turnIds;
 
         foreach ($origin->number as $number) {
             $message->number = $number;
@@ -262,6 +287,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         $message->save();
 
+        Upload::keepNamedIn($message->body);
+
         $message->awaitReaders($inbox->memberActorIds());
 
         $writerId = $actor->actorId();
@@ -277,6 +304,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
             self::isViewer($writerId),
             $repliesToMessageId,
             $message->is_narration,
+            app(CurrentActor::class)->isStandingIn(),
             $origin->bulkId,
         ));
 
@@ -308,6 +336,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $isNewVersion = $this->isDirty('version');
 
         $this->save();
+
+        Upload::keepNamedIn($this->body);
 
         $memberActorIds = $this->root->memberActorIds();
 
@@ -400,6 +430,8 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
 
         $this->save();
 
+        Upload::keepNamedIn($this->body);
+
         $memberActorIds = $this->root->memberActorIds();
 
         if ($isNowImportant) {
@@ -465,7 +497,7 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
         $this->receiptOf($actor);
 
         if ($this->isReadBy($actor)) {
-            $this->raise(new MessageReopened($this->inbox_id, $this->id, $actor->actorId()));
+            $this->raiseReopened($actor->actorId());
 
             return;
         }
@@ -867,6 +899,17 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     // ----------[ Internals ]----------
 
     /**
+     * Records that the actor opened the message once more, naming it apart when the words came from outside.
+     */
+    private function raiseReopened(string $readerId): void
+    {
+        $isFromOutside = app(ActorOriginReader::class)->originsOf([$this->actor_id]) !== [];
+        $outsideWordsReaderIds = $isFromOutside ? [$readerId] : [];
+
+        $this->raise(new MessageReopened($this->inbox_id, $this->id, $readerId, $outsideWordsReaderIds));
+    }
+
+    /**
      * Whether the narration calls itself important.
      */
     private function isImportantNarration(): bool
@@ -1214,6 +1257,17 @@ final class Message extends ChildModel implements ApiRecordProvider, SearchedPar
     protected function narration(Builder $query): void
     {
         $query->where('is_narration', true);
+    }
+
+    /**
+     * Limits the messages to those a person typed on a page of the journal.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function fromPage(Builder $query): void
+    {
+        $query->where('is_from_page', true);
     }
 
     /**

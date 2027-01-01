@@ -26,15 +26,33 @@ final class StreamJsonRun extends JsonLinesRun
     private const string INITIALIZE = 'initialize';
 
     /**
+     * The words of the last result the driver ended as failed.
+     *
+     * @var Option<string>
+     */
+    private Option $errorWords;
+
+    /**
      * Requests the driver's initialization and reads until it answers.
      */
     public function initialize(string $sessionId): bool
     {
         $this->sessionId = Some::create($sessionId);
+        $this->errorWords = None::create();
 
         $this->writeJson(self::initializeRequest());
 
         return $this->readUntil(StreamJsonEventType::ControlResponse);
+    }
+
+    /**
+     * The words of the last result the driver ended as failed; none when it ended none so.
+     *
+     * @return Option<string>
+     */
+    public function errorWords(): Option
+    {
+        return $this->errorWords;
     }
 
     /**
@@ -124,6 +142,8 @@ final class StreamJsonRun extends JsonLinesRun
             }
 
             if ($event->isResult() && $event->isError()) {
+                $this->errorWords = $event->resultText();
+
                 $lastRefusal->forAll($this->events->patience()->giveUp(...));
             }
 
@@ -208,7 +228,11 @@ final class StreamJsonRun extends JsonLinesRun
      */
     private function deliverResult(StreamJsonEvent $event, Option $newestMessage = new None()): void
     {
-        $type = $event->isError() ? DriverOutputType::TurnFailed : DriverOutputType::TurnCompleted;
+        $type = match (true) {
+            $event->isSignInRefused() => DriverOutputType::SignInRefused,
+            $event->isError() => DriverOutputType::TurnFailed,
+            default => DriverOutputType::TurnCompleted,
+        };
 
         $this->notifyTokens($event->usedTokens());
 

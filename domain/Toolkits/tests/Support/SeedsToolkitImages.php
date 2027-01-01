@@ -14,6 +14,7 @@ use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Illuminate\Database\Eloquent\Collection;
+use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Makes, changes and builds images through their commands, and reads them and their builds back.
@@ -71,6 +72,28 @@ trait SeedsToolkitImages
         $stored->save();
 
         return $stored;
+    }
+
+    /**
+     * Copies the built image as it is stored, so many images share its build.
+     *
+     * @param  ToolkitImageResource  $image
+     * @param  int  $count
+     * @return list<ToolkitImage> the copies
+     */
+    #[WritesRecords('more built images than a test has time to make through commands')]
+    protected function seedCopiesOf(ToolkitImageResource $image, int $count): array
+    {
+        $stored = $this->storedImage($image);
+
+        return array_map(static function (int $number) use ($stored): ToolkitImage {
+            $copy = $stored->replicate();
+            $copy->name = "{$stored->name} {$number}";
+
+            $copy->save();
+
+            return $copy;
+        }, range(2, $count + 1));
     }
 
     /**

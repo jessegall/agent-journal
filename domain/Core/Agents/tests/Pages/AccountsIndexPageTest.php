@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignInCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\RecordProviderBusy\RecordProviderBusyCommand;
@@ -156,6 +157,17 @@ final class AccountsIndexPageTest extends EngineTestCase
         $accountId = $this->signedOutAccount();
 
         $this->assertSignInShown('signed_out', StateTone::Warn, 'sign_in', $accountId);
+    }
+
+    public function test_an_account_whose_sign_in_is_refused_offers_to_sign_in_again(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $this->dispatch(new RecordRefusedSignInCommand($accountId));
+
+        $this->assertSignInShown('refused', StateTone::Danger, 'sign_in_again', $accountId);
     }
 
     public function test_a_running_sign_in_is_shown_and_can_be_continued(): void

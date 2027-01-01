@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Engine\Options\Some;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -56,6 +57,14 @@ final class LinkProjectFolderTest extends EngineTestCase
         $this->assertSame($first->id, $second->refresh()->joined_project_id);
         $this->assertSame($first->id, $projects->findMany(ProjectFilters::holdingFolderOf($secondKey))->sole()->id);
         $this->assertSame([$first->id], Project::query()->listable()->pluck('id')->all());
+
+        $filters = ProjectFilters::holdingFolderOf($secondKey)->withConnectionFor($secondKey)->withFolderLinks();
+        $held = $projects->findMany($filters)->sole();
+
+        $this->assertSame('/Users/someone/journal', $held->linkedFolder()->get());
+        $this->assertSame($actor->actorId(), $held->keyUser());
+        $this->assertTrue($held->isLinkedTo('/Users/someone/journal', $actor->actorId(), new Some('laptop.home')));
+        $this->assertFalse($held->isLinkedTo('/Users/someone/journal', $this->actor()->actorId()));
     }
 
     public function test_another_folder_on_the_same_machine_keeps_its_own_project(): void

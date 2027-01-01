@@ -17,13 +17,34 @@
         ],
         "as": "d",
         "where": [
-            "matchesText",
+            "and",
             [
-                "coalesce",
-                "$d.name",
-                ""
+                "matchesText",
+                [
+                    "coalesce",
+                    "$d.name",
+                    ""
+                ],
+                "Kind|(^|_)(?i:kind)"
             ],
-            "Kind|(^|_)(?i:kind)"
+            [
+                "or",
+                [
+                    "not",
+                    [
+                        "is",
+                        "$d",
+                        "reference"
+                    ]
+                ],
+                [
+                    "exists",
+                    [
+                        "declarationOf",
+                        "$d"
+                    ]
+                ]
+            ]
         ],
         "emit": "$d"
     }

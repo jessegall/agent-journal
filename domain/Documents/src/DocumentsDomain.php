@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Documents;
 
+use Domain\Documents\Support\ShownDocumentSource;
+use Domain\Questions\QuestionsDomain;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -83,6 +85,7 @@ use Override;
         ChatDocumentPage::class,
     ],
     extensions: [
+        ShownDocumentSource::class,
         NewDocumentSpotlight::class,
         DocumentCard::class,
         CreatedDocumentMark::class,
@@ -110,7 +113,7 @@ final readonly class DocumentsDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class, TagsDomain::class],
+            optional: [QuestionsDomain::class, ChatDomain::class, CommentsDomain::class, TagsDomain::class],
         );
     }
 

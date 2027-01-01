@@ -50,15 +50,18 @@ main() {
     write_setup_code
     write_front_door_ipv6
     prepare_viewer || abort_update "$work" "$(print_text update.viewer_not_prepared)"
+    switch_demos_on
     PATH=$(add_tools "$(provide_jq "$work")")
     fit_service_memory
     docker compose config > /dev/null || abort_update "$work" "$(print_text update.compose_rejected)"
     mark_phase "$lock" "build $tip"
     build_images "$work"
+    check_built_programs "$work"
     mark_phase "$lock" "check $tip"
     verify_release "$work"
     keep_plugin_releases . || abort_update "$work" "$(print_text update.releases_not_kept)"
     prepare_viewer_login || abort_update "$work" "$(print_text update.viewer_no_login)"
+    prepare_demo_sockets docker compose || abort_update "$work" "$(print_text update.services_not_started)"
     if can_roll_release "$work"; then
         print_text update.rolling
         [ ! -f "$work/migrates-beside" ] || migrate_beside_release "$work" "$lock" "$folder/backups" "$installed" "$tip"
@@ -249,8 +252,8 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings random artifact-viewer installation github-key release lock docker-removal image-cleanup disk-room dumps build \
-        image-inputs pull-images cluster-journal cluster-update rolling-release connected-services service-memory jq folder-access try-containers \
+    for library in settings random artifact-viewer ports demos installation github-key release lock docker-removal image-cleanup disk-room dumps build \
+        image-inputs pull-images program-sources cluster-journal cluster-update rolling-release connected-services service-memory jq folder-access try-containers \
         extension-files extension-copy extension-tables extension-change extension-cluster journal-records; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
@@ -326,6 +329,8 @@ recover_interrupted_update() {
     fi
     target=$(cat "$1/target" 2>/dev/null || true)
     if [ -n "$target" ] && [ "$target" = "$2" ]; then
+        mark_phase "$(dirname "$1")/lock" "start $2"
+        PATH=$(add_tools "$(provide_jq "$1")")
         [ ! -f "$1/rolling-app" ] || finish_rolling_release "$1"
         [ ! -f "$1/held" ] || finish_release "$1"
         return 0
@@ -465,6 +470,20 @@ build_images() {
     print_text update.building
     key=$(read_github_key) || key=
     JOURNAL_GITHUB_KEY=$key build_compose_images "$1/images" || abort_update "$1" "$(print_text update.image_not_built)"
+}
+
+# Ends the update while the old release still runs when a new image holds a program that was built from other files.
+check_built_programs() {
+    local service image status
+    while read -r service image; do
+        status=0
+        check_program_sources . "$service" "$image" run_in_docker_image || status=$?
+        case $status in
+            0) ;;
+            1) abort_update "$1" "$(print_text update.program_other_sources program "$OTHER_PROGRAM")" ;;
+            *) abort_update "$1" "$(print_text update.programs_not_checked)" ;;
+        esac
+    done < "$1/images"
 }
 
 # A packed database dump of what the old release left, kept in the backups folder.

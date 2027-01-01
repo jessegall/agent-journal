@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
+use App\Engine\Health\Commands\RecordAgentActivity\RecordAgentActivityCommand;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
+use App\Engine\Health\CommandStartCounter;
 use App\Engine\Health\Data\HealthCauseData;
+use App\Engine\Health\Dto\CommandPlace;
+use App\Engine\Health\Dto\CountedStart;
 use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
@@ -14,6 +18,7 @@ use App\Engine\Health\Events\HealthMeasureEvent;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Live\LiveGroup;
 use App\Http\Pages\Settings\HealthSettingsPage;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -66,6 +71,7 @@ final class HealthSettingsPageTest extends EngineTestCase
     public function test_a_measure_that_allows_none_says_so_in_words(): void
     {
         $this->actingOwner();
+
         $this->dispatch(new RecordHealthCommand([new HealthReading(HealthMeasure::SecondJournal, 0, 0)]));
 
         $this->get(route('settings.health'))->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
@@ -100,6 +106,44 @@ final class HealthSettingsPageTest extends EngineTestCase
             ->where('healthMeasures.groups.0.measures.0.ignoredUntil', $alert->refresh()->ignored_until->get())
             ->where('health.alerts', [])
             ->etc());
+    }
+
+    public function test_the_section_lists_the_agents_by_the_commands_they_started_forty_to_a_page(): void
+    {
+        $this->travelTo('2026-12-31 12:00:01');
+
+        $owner = $this->actingOwner()->actorId();
+        $counter = $this->app->make(CommandStartCounter::class);
+
+        foreach (range(1, 41) as $number) {
+            $agent = (string) Str::ulid();
+            $at = (float) now()->getTimestamp();
+
+            $counter->keepActorPlace($agent, new CommandPlace(isOnJournal: true));
+
+            $counter->count([new CountedStart((string) Str::ulid(), $agent, $at, (string) $number)]);
+        }
+
+        $counter->keepActorPlace($owner, new CommandPlace(isOnJournal: true));
+
+        $counter->count(array_map(
+            static fn (int $time): CountedStart => new CountedStart((string) Str::ulid(), $owner, now()->getTimestamp(), "{$time}"),
+            range(1, 3),
+        ));
+
+        $this->travelTo('2026-12-31 12:01:01');
+
+        $this->dispatch(new RecordAgentActivityCommand());
+
+        $this->get(route('settings.health'))->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->has('agentActivity.items', 40)
+            ->where('agentActivity.items.0.key', $owner)
+            ->where('agentActivity.items.0.starts', 3)
+            ->etc());
+
+        $this->get(route('settings.health', ['activity' => 2]))->assertInertia(
+            static fn (AssertableInertia $page): AssertableInertia => $page->has('agentActivity.items', 2)->etc(),
+        );
     }
 
     public function test_only_an_owner_of_the_journal_opens_it(): void

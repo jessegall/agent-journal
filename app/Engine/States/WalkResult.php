@@ -34,6 +34,11 @@ final class WalkResult
     public array $context = [];
 
     /**
+     * Whether one of the states holds the agent to talking.
+     */
+    public bool $isHeld = false;
+
+    /**
      * The states each frame yielded, by the frame's place from the top.
      *
      * @var array<int, list<ActorState>>
@@ -259,7 +264,7 @@ final class WalkResult
         $shellCommand = $this->shellCommand->filterNot(static fn (): bool => $decision->isRefusal());
         $context = Option::fromValue($this->context)->map(self::joinedLines(...));
 
-        return new HookResponse($decision, $reason, $shellCommand, $context);
+        return new HookResponse($decision, $reason, $shellCommand, $context, isHeld: $this->isHeld);
     }
 
     /**

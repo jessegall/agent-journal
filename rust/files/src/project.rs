@@ -14,6 +14,7 @@ use rustix::io::Errno;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+use crate::parser::ParserProgram;
 use crate::content::is_private_text;
 use crate::picture::{can_be_shown, media_of};
 use crate::place::GIT;
@@ -102,6 +103,9 @@ pub struct Project {
     pub(crate) lists: Mutex<Lists>,
     pub(crate) stamp: Stamp,
     opened: AtomicUsize,
+    pub(crate) parser: Option<ParserProgram>,
+    pub(crate) parsers: AtomicUsize,
+    pub(crate) files_parsed: AtomicUsize,
 }
 
 impl Project {
@@ -110,9 +114,10 @@ impl Project {
     pub fn open(folder: &Path, private_names: Vec<String>) -> Result<Self, Refusal> {
         let root = open(folder, FOLDER, Mode::empty()).map_err(refusal_of)?;
 
-        let (lists, stamp, opened) = Default::default();
+        let (lists, stamp, opened, parsers, files_parsed) = Default::default();
+        let parser = ParserProgram::own();
 
-        Ok(Self { root, private_names, lists, stamp, opened })
+        Ok(Self { root, private_names, lists, stamp, opened, parser, parsers, files_parsed })
     }
 
     /// What is in the folder at this path, itself alone and none of what its folders hold.
@@ -157,6 +162,17 @@ impl Project {
         });
 
         Ok(Listed { entries, is_cut })
+    }
+
+    /// Has this program parse in place of the one running.
+    pub fn parsing_with(mut self, program: ParserProgram) -> Self {
+        self.parser = Some(program);
+        self
+    }
+
+    /// How many programs were started to parse, and how many files they were sent.
+    pub fn parsed_so_far(&self) -> (usize, usize) {
+        (self.parsers.load(Ordering::Relaxed), self.files_parsed.load(Ordering::Relaxed))
     }
 
     /// How many files were opened.

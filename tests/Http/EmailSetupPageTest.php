@@ -19,6 +19,6 @@ final class EmailSetupPageTest extends EngineTestCase
         $this->get('/setup/email')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Email')
             ->where('header.stage', 2)
-            ->where('layout.title', str_ends_with(?, 'Ada')));
+            ->where('layout.title', __('core.pages.setups.first_account.email.title')));
     }
 }

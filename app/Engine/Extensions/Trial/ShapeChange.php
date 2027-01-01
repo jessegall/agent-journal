@@ -30,24 +30,34 @@ final readonly class ShapeChange
      */
     public function refusals(): array
     {
-        $refusals = [];
+        return array_keys($this->refused());
+    }
+
+    /**
+     * Each object whose change is not allowed, by the line that says so.
+     *
+     * @return array<string, ShapeObject>
+     */
+    public function refused(): array
+    {
+        $refused = [];
 
         foreach ($this->after as $key => $object) {
             $kept = isset($this->before[$key]) && $object->isSame($this->before[$key]);
 
             if (! $kept && ! $this->isAllowed($object)) {
-                $refusals[] = $key;
+                $refused[$key] = $object;
             }
         }
 
         // What goes, or changes its name, has to be its own by the same test as what comes.
         foreach (array_diff_key($this->before, $this->after) as $key => $object) {
             if (! $this->isAllowed($object)) {
-                $refusals[] = __('core.engine.extensions.trial.shape_change.refusals', ['key' => $key]);
+                $refused[__('core.engine.extensions.trial.shape_change.refusals', ['key' => $key])] = $object;
             }
         }
 
-        return $refusals;
+        return $refused;
     }
 
     /**

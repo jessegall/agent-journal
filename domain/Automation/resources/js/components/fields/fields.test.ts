@@ -265,7 +265,7 @@ describe("the integrations of an automation", () => {
                 .findComponent(Select)
                 .exists(),
         ).toBe(false);
-        expect(draw([integration({ hasChanges: false })]).text()).toContain("Read only");
+        expect(draw([integration({ hasChanges: false })]).text()).toContain("Read-only");
     });
 
     it("shows what helps one that cannot be used yet", async () => {

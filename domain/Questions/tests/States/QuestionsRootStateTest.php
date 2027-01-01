@@ -4,28 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\States;
 
+use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Commands\SwitchAgentAbilities\SwitchAgentAbilitiesCommand;
 use Domain\Core\Agents\Data\SwitchAgentAbilitiesData;
+use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Jobs\StartWithNotice;
-use App\Engine\Actors\Contracts\Actor;
-use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
-use Domain\Questions\Data\CreateQuestionData;
-use Domain\Questions\Enums\QuestionAnswerer;
-use Domain\Questions\Models\Question;
-use Domain\Questions\Exceptions\QuestionRefused;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Enums\QuestionAnswerer;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\AnswerUnwritten;
+use Domain\Questions\Events\QuestionAnswered;
+use Domain\Questions\Exceptions\QuestionRefused;
+use Domain\Questions\Models\Question;
 use Domain\Questions\Resources\QuestionResource;
 use Domain\Questions\States\QuestionsRootState;
 use Domain\Questions\Tests\Support\SeedsChildQuestions;
 use Illuminate\Support\Facades\Event;
-use Domain\Questions\Events\QuestionAnswered;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\TestSubject;
@@ -296,6 +298,17 @@ final class QuestionsRootStateTest extends EngineTestCase
         event(new AnswerUnwritten($actorId, 'question:1', 'The line.', $actorId));
 
         $this->assertContains([$actorId, 'The line.'], $held);
+    }
+
+    public function test_an_answer_to_an_idle_agent_shows_its_start_at_once(): void
+    {
+        $actorId = $this->parent->actorId;
+
+        event(new AnswerUnwritten($actorId, 'question:1', 'The line.', $actorId));
+
+        $start = AgentStart::query()->forActorId($actorId)->sole();
+
+        $this->assertSame(AgentStartStatus::Running, $start->status);
     }
 
     /**

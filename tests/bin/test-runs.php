@@ -213,6 +213,9 @@ function testDatabase(): string
  */
 function prepareWorkerDatabases(string $root, array $environment, int $processes): PDO
 {
+    // As phpunit.xml gives it to the tests: the tables of the shell stand in the test database itself.
+    $environment['SHELL_DB_CONNECTION'] ??= 'pgsql';
+
     $database = testDatabase();
     $template = "{$database}_template";
     $server = holdRunDatabases($root, $database);

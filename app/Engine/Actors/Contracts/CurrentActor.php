@@ -49,6 +49,22 @@ interface CurrentActor
     public function actingAs(string $actorId, Closure $work): mixed;
 
     /**
+     * Does the work in the actor's name while the actor is not there, such as writing what an agent answered for a user.
+     *
+     * @template TResult
+     *
+     * @param  string  $actorId
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function standingInFor(string $actorId, Closure $work): mixed;
+
+    /**
+     * Whether the work is done in the name of an actor that is not there.
+     */
+    public function isStandingIn(): bool;
+
+    /**
      * Does the work as the journal itself, such as the message of an automation, and acts as before once it is done.
      *
      * @template TResult

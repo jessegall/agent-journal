@@ -39,6 +39,17 @@ final class DriverStartRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start while the agent's earlier program still runs and cannot be ended.
+     */
+    public static function driverNotEnded(): self
+    {
+        return new self(
+            'driver_start.driver_not_ended',
+            __('core.engine.drivers.driver_start_refused.driver_not_ended'),
+        );
+    }
+
+    /**
      * Refuses to forget a session that changed since it was shown.
      */
     public static function sessionChanged(): self

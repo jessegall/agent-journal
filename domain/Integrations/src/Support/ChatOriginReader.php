@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Domains\ActorIds;
+use App\Engine\Actors\Contracts\UserReader;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\KeptWork;
 use Domain\Core\Inboxes\LeftUsers;
 use Domain\Integrations\Enums\RepositoryAnswer;
@@ -23,7 +22,12 @@ use Domain\Integrations\Models\RepositoryRequest;
  */
 final readonly class ChatOriginReader
 {
-    public function __construct(private UserChats $chats, private InboxesApi $inboxes) {}
+    public function __construct(
+        private UserChats $chats,
+        private InboxesApi $inboxes,
+        private UserReader $users,
+        private ChatMemberMemory $members,
+    ) {}
 
     /**
      * Whether a user takes part in the chat.
@@ -98,7 +102,7 @@ final readonly class ChatOriginReader
      */
     public function membersOf(string $chatId): array
     {
-        return $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
+        return $this->members->idsOf($chatId);
     }
 
     /**
@@ -113,16 +117,34 @@ final readonly class ChatOriginReader
     }
 
     /**
-     * Whether a user set an account in the chat, took a repository off its list or refused a request made there.
+     * Whether a user set an account in the chat, put a repository on its list, took one off or refused a request made
+     * there.
      */
     public function hasUserSetting(string $chatId): bool
     {
         return $this->hasChosenService($chatId)
+            || $this->hasListedByUser($chatId)
             || ChatRepository::query()->removedIn($chatId)->exists()
             || RepositoryRequest::query()->forChat($chatId)->get()->contains(
                 static fn (RepositoryRequest $request): bool => $request
                     ->repositoriesWith(RepositoryAnswer::Denied) !== [],
             );
+    }
+
+    /**
+     * Whether a user put a repository on the list of the chat by itself; one that came with a project is no setting.
+     */
+    private function hasListedByUser(string $chatId): bool
+    {
+        $adderIds = ChatRepository::query()
+            ->listedIn($chatId)
+            ->whereNull('project_id')
+            ->pluck('actor_id')
+            ->unique()
+            ->values()
+            ->all();
+
+        return $adderIds !== [] && $this->users->among($adderIds) !== [];
     }
 
     /**

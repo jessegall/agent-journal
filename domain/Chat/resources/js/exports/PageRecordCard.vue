@@ -19,5 +19,5 @@ defineEmits<{
 </script>
 
 <template>
-    <RecordCard :card="card" @changed="$emit('changed')" />
+    <RecordCard class="min-h-fit" :card="card" @changed="$emit('changed')" />
 </template>

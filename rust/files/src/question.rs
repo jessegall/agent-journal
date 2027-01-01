@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{FileRead, Found, Listed, Matched, Project, Refusal, Sought, SoughtText};
+use crate::{FileRead, Found, Listed, Matched, Project, Refusal, Sought, SoughtText, SoughtUsages, Usages};
 
 /// The most bytes of a question.
 pub const QUESTION_BYTES_MOST: usize = 8_192;
@@ -67,6 +67,26 @@ pub enum Question {
         /// Whether dependencies and what is built are searched too.
         #[serde(default)]
         with_built: bool,
+        /// How the names of the files end.
+        #[serde(default)]
+        ending: String,
+    },
+    /// Where the name at a place of a file is declared and used.
+    Usages {
+        /// The version of this question.
+        version: u32,
+        /// The file the name stands in.
+        path: String,
+        /// Its line, counted from one.
+        line: usize,
+        /// Its place in the line, counted as a browser counts a text.
+        column: usize,
+        /// Which of the meanings is asked, when the name has more than one.
+        #[serde(default)]
+        choice: usize,
+        /// Where an earlier answer ended.
+        #[serde(default)]
+        cursor: Option<String>,
     },
     /// That these paths were written, renamed or removed.
     Changed {
@@ -90,6 +110,8 @@ pub enum Answer {
     Names(Found),
     /// The lines that hold a text.
     Text(Matched),
+    /// Where a name is declared and used.
+    Usages(Usages),
     /// That the changes are taken in.
     Noted,
     /// Why nothing is given.
@@ -110,10 +132,15 @@ pub fn answer(project: &Project, question: &[u8]) -> Answer {
 
             project.names(&sought).map(Answer::Names)
         }
-        Ok(Question::Text { version, query, folder, match_case, whole_words, cursor, with_built }) => {
-            let sought = SoughtText { version, query, folder, match_case, whole_words, cursor, with_built };
+        Ok(Question::Text { version, query, folder, match_case, whole_words, cursor, with_built, ending }) => {
+            let sought = SoughtText { version, query, folder, match_case, whole_words, cursor, with_built, ending };
 
             project.text(&sought).map(Answer::Text)
+        }
+        Ok(Question::Usages { version, path, line, column, choice, cursor }) => {
+            let sought = SoughtUsages { version, path, line, column, choice, cursor };
+
+            project.usages(&sought).map(Answer::Usages)
         }
         Ok(Question::Changed { paths, is_lost }) => {
             if is_lost {

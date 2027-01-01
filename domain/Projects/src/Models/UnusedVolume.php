@@ -47,11 +47,13 @@ use Override;
  * @property ClearableOption<string> $agent_name
  * @property ClearableOption<string> $installation_id
  * @property ClearableOption<int> $size_bytes
+ * @property CarbonImmutable $look_due_at
  * @property-read Project|null $project
  * @property-read ScratchVolume|null $scratchVolume
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byName()
  * @method static \App\Engine\Domains\ModelQuery<static> deletableTogether()
+ * @method static \App\Engine\Domains\ModelQuery<static> dueForLook()
  * @method static \App\Engine\Domains\ModelQuery<static> forInstalls(list<string> $installKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> forSameInstall(self $volume)
  * @method static \App\Engine\Domains\ModelQuery<static> inListOrder()
@@ -91,6 +93,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
     {
         return [
             'fault' => VolumeFault::class,
+            'look_due_at' => 'immutable_datetime',
             'inspection' => ClearableOption::asCast(VolumeInspectionData::class),
             'project_id' => ClearableOption::class,
             'scratch_volume_id' => ClearableOption::class,
@@ -110,6 +113,10 @@ final class UnusedVolume extends RootModel implements ListedRecord
         $volume = self::query()->named($data->name)->firstOrNew();
 
         $volume->fillFromData($data);
+
+        if (! $volume->exists) {
+            $volume->look_due_at = CarbonImmutable::now();
+        }
 
         $volume->save();
 
@@ -142,6 +149,17 @@ final class UnusedVolume extends RootModel implements ListedRecord
                 $volume->save();
             }
         }
+    }
+
+    /**
+     * Sets when the folders of the volumes are looked in again.
+     *
+     * @param  list<string>  $volumeIds
+     * @param  CarbonInterface  $dueAt
+     */
+    public static function lookAgainAt(array $volumeIds, CarbonInterface $dueAt): void
+    {
+        self::query()->havingOneOf('id', $volumeIds)->toBase()->update(['look_due_at' => $dueAt]);
     }
 
     // ----------[ Relations ]----------
@@ -373,6 +391,17 @@ final class UnusedVolume extends RootModel implements ListedRecord
     protected function notNamed(Builder $query, array $names): void
     {
         $query->whereNotIn('name', $names);
+    }
+
+    /**
+     * Keeps the volumes whose folder is due to be looked in, the longest waiting first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function dueForLook(Builder $query): void
+    {
+        $query->where('look_due_at', '<=', CarbonImmutable::now())->orderBy('look_due_at');
     }
 
     /**

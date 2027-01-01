@@ -13,14 +13,15 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Tasks\Data\BlockTaskData;
-use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
+use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -28,6 +29,7 @@ use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\States\ReadTaskState;
 use Domain\Tasks\States\TasksRootState;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -144,6 +146,9 @@ final class ReadTaskStateTest extends EngineTestCase
      */
     private function nextTaskOf(Actor $agent): TaskResource
     {
+        Queue::fake([StartWithNotice::class]);
+        $this->workInRun($agent, 'turn');
+
         $first = $this->taskOf($agent, 'Fix the socket');
         $next = $this->taskOf($agent, 'Write the guide');
 

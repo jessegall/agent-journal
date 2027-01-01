@@ -11,7 +11,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Dto\OwnerChoice;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Enums\SearchMatching;
 use App\Engine\Search\Exceptions\SearchRefused;
+use Carbon\CarbonImmutable;
 
 /**
  * What to look for, and where: everywhere, in one type of record, in one attribute of it or inside one record.
@@ -26,6 +28,11 @@ final class SearchQuery extends JournalDto
      * @param  Option<string>  $recordId  the one record of the type to look inside
      * @param  Option<Actor>  $viewer  the user who looks, who finds no record that belongs to others; none to look in all
      * @param  Option<OwnerChoice>  $owner  the owners the viewer looks for; none for everybody
+     * @param  SearchMatching  $matching  how the words have to stand in a text
+     * @param  Option<list<string>>  $writerIds  the actors whose texts count; none for everybody
+     * @param  Option<CarbonImmutable>  $after  the first moment whose texts count
+     * @param  Option<CarbonImmutable>  $before  the last moment whose texts count
+     * @param  Option<list<string>>  $leftOutWriterIds  the actors whose texts do not count
      */
     public function __construct(
         public readonly string $words,
@@ -35,7 +42,27 @@ final class SearchQuery extends JournalDto
         public readonly Option $recordId = new None(),
         public readonly Option $viewer = new None(),
         public readonly Option $owner = new None(),
+        public readonly SearchMatching $matching = SearchMatching::Phrase,
+        public readonly Option $writerIds = new None(),
+        public readonly Option $after = new None(),
+        public readonly Option $before = new None(),
+        public readonly Option $leftOutWriterIds = new None(),
     ) {}
+
+    /**
+     * What is looked for, and whose texts of which period count.
+     */
+    public function terms(): SearchTerms
+    {
+        return new SearchTerms(
+            $this->words,
+            $this->matching,
+            $this->writerIds,
+            $this->after,
+            $this->before,
+            $this->leftOutWriterIds,
+        );
+    }
 
     /**
      * The same search inside one record.
@@ -47,6 +74,14 @@ final class SearchQuery extends JournalDto
             'recordId' => new Some($record->id),
             'owner' => new None(),
         ]);
+    }
+
+    /**
+     * The same search with that many hits at most.
+     */
+    public function atMost(int $limit): self
+    {
+        return clone ($this, ['limit' => $limit]);
     }
 
     /**

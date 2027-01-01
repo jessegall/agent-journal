@@ -10,6 +10,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Code\CodeDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Delegation\DelegationDomain;
+use Domain\Demos\DemosDomain;
 use Domain\Documents\DocumentsDomain;
 use Domain\Instructions\InstructionsDomain;
 use Domain\Integrations\IntegrationsDomain;
@@ -115,6 +116,7 @@ return [
         NotesDomain::class,
         MetricsDomain::class,
         ScreenshotsDomain::class,
+        DemosDomain::class,
         TagsDomain::class,
         SecretsDomain::class,
         NotificationsDomain::class,
@@ -181,6 +183,20 @@ return [
     'connection_service' => [
         'address' => env('JOURNAL_CONNECTIONS_ADDRESS', 'http://connections:54714'),
         'secrets' => env('JOURNAL_CONNECTIONS_SECRETS', '/run/connections'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Guests
+    |--------------------------------------------------------------------------
+    |
+    | The number of the guest program this release runs, which alone is leased
+    | the address guests reach the journal at.
+    |
+    */
+
+    'guests' => [
+        'build' => env('JOURNAL_ARTIFACT_VIEWER_BUILD', 'compose-fixture'),
     ],
 
     'hooks' => [
@@ -271,9 +287,7 @@ return [
     |
     */
 
-    'engine' => [
-        'connection' => env('JOURNAL_ENGINE_CONNECTION', 'engine'),
-    ],
+    'engine' => ['connection' => env('JOURNAL_ENGINE_CONNECTION', 'engine')],
 
     /*
     |--------------------------------------------------------------------------
@@ -417,5 +431,17 @@ return [
         'hot_reload' => env('JOURNAL_HOT_RELOAD', 'no') === 'yes',
         'source_folder' => (string) env('JOURNAL_SOURCE_FOLDER', ''),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Viewer build
+    |--------------------------------------------------------------------------
+    |
+    | The number of the viewer of shared pages that runs beside this journal.
+    | A lease names it, so a viewer of another build reads nothing.
+    |
+    */
+
+    'viewer_build' => env('JOURNAL_ARTIFACT_VIEWER_BUILD', 'compose-fixture'),
 
 ];

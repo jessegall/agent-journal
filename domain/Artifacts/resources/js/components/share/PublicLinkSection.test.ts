@@ -20,7 +20,7 @@ vi.mock("@shared/useDialog", () => ({
     useDialog: () => ({ opened: shallowRef({ reference: { recordId: "artifact:7" } }), close: vi.fn(), reload }),
 }));
 vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: (event: string) => listened.push(event) }));
-vi.mock("../../composables/useIssueLink", () => ({
+vi.mock("@shared/useIssueLink", () => ({
     useIssueLink: () => ({
         status: shallowRef("idle"),
         refusal: shallowRef(""),
@@ -56,6 +56,7 @@ const ACTIONS = {
     turnOn: { href: "/artifacts/7/links/turn-on" },
     issueHref: "/artifacts/7/links",
     showHref: "/artifacts/7/links/show",
+    comments: { href: "/actions/SwitchVisitorCommentsCommand/7?isOpen=1" },
     endHref: "/artifacts/7/links/end",
 };
 
@@ -114,7 +115,7 @@ describe("The public link of an artifact in Share", () => {
         await section.setProps({ content: content({ copy: copy("ready") }) } as never);
 
         expect(create).toHaveBeenCalledWith(
-            expect.objectContaining({ releaseId: "release-1", manifestHash: "manifest-1", lifetime: 7 }),
+            expect.objectContaining({ reviewed: { releaseId: "release-1" }, manifestHash: "manifest-1", lifetime: 7 }),
         );
     });
 
@@ -188,14 +189,22 @@ describe("The public link of an artifact in Share", () => {
     });
 
     it("shows the open link again, or says to replace one whose secret was not kept", () => {
-        const kept = mounted({ sharing: sharing({ link: { version: 3, canBeShown: true } }) });
+        const kept = mounted({ sharing: sharing({ link: { version: 3, canBeShown: true, takesComments: false } }) });
 
         expect(ask).toHaveBeenCalledWith("/artifacts/7/links/show");
         expect(kept.find("[data-link-replace-to-see]").exists()).toBe(false);
 
-        const old = mounted({ sharing: sharing({ link: { version: 3, canBeShown: false } }) });
+        const old = mounted({ sharing: sharing({ link: { version: 3, canBeShown: false, takesComments: false } }) });
 
         expect(old.find("[data-link-replace-to-see]").exists()).toBe(true);
+    });
+
+    it("turns comments of visitors on from the open link", async () => {
+        const section = mounted({ sharing: sharing({ link: { version: 3, canBeShown: false, takesComments: false } }) });
+
+        await section.find("[data-link-comments]").trigger("click");
+
+        expect(post.mock.calls[0][0]).toBe(ACTIONS.comments.href);
     });
 
     it("asks for a version first", () => {

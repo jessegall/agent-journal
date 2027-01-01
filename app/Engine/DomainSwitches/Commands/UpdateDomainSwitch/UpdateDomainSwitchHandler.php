@@ -16,6 +16,7 @@ use App\Engine\DomainSwitches\Dto\SwitchedDomain;
 use App\Engine\DomainSwitches\Exceptions\DomainSwitchRefused;
 use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Engine\DomainSwitches\Models\DomainSwitch;
+use App\Engine\Sharing\SharedTypeCloser;
 use Generator;
 
 #[Handles(UpdateDomainSwitchCommand::class)]
@@ -24,6 +25,7 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
     public function __construct(
         private DomainRegistry $domains,
         private RunningWorkReader $work,
+        private SharedTypeCloser $shared,
     ) {}
 
     /**
@@ -47,6 +49,10 @@ final readonly class UpdateDomainSwitchHandler extends CommandHandler
         $switch = $existing->getOrCall(static fn (): DomainSwitch => DomainSwitch::create($created));
 
         $switch->updateWith($switched, $data);
+
+        if (! $data->isOn) {
+            $this->shared->close([$domain, ...$this->domains->dependantsOf($domain)]);
+        }
 
         yield new ReloadServer();
 

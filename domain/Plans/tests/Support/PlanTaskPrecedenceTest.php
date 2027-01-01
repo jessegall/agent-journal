@@ -7,6 +7,7 @@ namespace Domain\Plans\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Goals\Priority;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -25,10 +26,9 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\NextTaskReader;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
@@ -45,8 +45,8 @@ final class PlanTaskPrecedenceTest extends EngineTestCase
     public function test_a_low_task_of_a_started_plan_goes_before_a_high_one_and_after_a_critical_one(): void
     {
         $agent = $this->newAgent();
-        $high = $this->taskOf($agent, 'Fix the socket', TaskPriority::Critical->value - 1);
-        $planned = $this->taskOf($agent, 'Fix the footer', TaskPriority::Low->value);
+        $high = $this->taskOf($agent, 'Fix the socket', Priority::Critical->value - 1);
+        $planned = $this->taskOf($agent, 'Fix the footer', Priority::Low->value);
 
         $this->startPlan($this->planOf($planned)->id);
 
@@ -58,7 +58,7 @@ final class PlanTaskPrecedenceTest extends EngineTestCase
     {
         $agent = $this->newAgent();
         $planned = $this->taskOf($agent, 'Fix the footer');
-        $critical = $this->taskOf($agent, 'Fix the login', TaskPriority::Critical->value);
+        $critical = $this->taskOf($agent, 'Fix the login', Priority::Critical->value);
 
         $this->startPlan($this->planOf($planned)->id);
 
@@ -68,8 +68,8 @@ final class PlanTaskPrecedenceTest extends EngineTestCase
     public function test_the_plan_is_walked_in_the_order_of_its_phases_whatever_the_priorities(): void
     {
         $agent = $this->newAgent();
-        $later = $this->taskOf($agent, 'Write the docs', TaskPriority::Critical->value);
-        $sooner = $this->taskOf($agent, 'Fix the socket', TaskPriority::Low->value);
+        $later = $this->taskOf($agent, 'Write the docs', Priority::Critical->value);
+        $sooner = $this->taskOf($agent, 'Fix the socket', Priority::Low->value);
         $plan = $this->planOf($sooner);
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $this->phaseOf($plan)->id, $later->id));
@@ -81,9 +81,9 @@ final class PlanTaskPrecedenceTest extends EngineTestCase
     public function test_the_tasks_of_a_plan_that_has_not_started_keep_their_priority(): void
     {
         $agent = $this->newAgent();
-        $urgent = $this->taskOf($agent, 'Fix the login', TaskPriority::High->value);
-        $approved = $this->taskOf($agent, 'Fix the footer', TaskPriority::Low->value);
-        $draft = $this->taskOf($agent, 'Write the docs', TaskPriority::Low->value);
+        $urgent = $this->taskOf($agent, 'Fix the login', Priority::High->value);
+        $approved = $this->taskOf($agent, 'Fix the footer', Priority::Low->value);
+        $draft = $this->taskOf($agent, 'Write the docs', Priority::Low->value);
 
         $this->approvePlan($this->planOf($approved)->id);
         $this->planOf($draft);
@@ -95,8 +95,8 @@ final class PlanTaskPrecedenceTest extends EngineTestCase
     {
         $agent = $this->newAgent();
         $done = $this->taskOf($agent, 'Fix the socket');
-        $focused = $this->taskOf($agent, 'Fix the footer', TaskPriority::Low->value);
-        $other = $this->taskOf($agent, 'Fix the login', TaskPriority::High->value);
+        $focused = $this->taskOf($agent, 'Fix the footer', Priority::Low->value);
+        $other = $this->taskOf($agent, 'Fix the login', Priority::High->value);
 
         $first = $this->planOf($done, $focused);
         $this->startPlan($first->id);
@@ -110,8 +110,8 @@ final class PlanTaskPrecedenceTest extends EngineTestCase
     public function test_a_blocked_task_of_a_started_plan_is_passed_over(): void
     {
         $agent = $this->newAgent();
-        $blocked = $this->taskOf($agent, 'Fix the socket', TaskPriority::High->value);
-        $planned = $this->taskOf($agent, 'Fix the footer', TaskPriority::Low->value);
+        $blocked = $this->taskOf($agent, 'Fix the socket', Priority::High->value);
+        $planned = $this->taskOf($agent, 'Fix the footer', Priority::Low->value);
 
         $this->startPlan($this->planOf($blocked, $planned)->id);
         $this->dispatch(new BlockTaskCommand($blocked->id, BlockTaskData::new('Waits for the parts.')));
@@ -124,6 +124,7 @@ final class PlanTaskPrecedenceTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
 
         $agent = $this->newAgent();
+        $this->workInRun($agent, 'turn');
         $first = $this->taskOf($agent, 'Fix the socket');
         $planned = $this->taskOf($agent, 'Fix the footer');
         $plan = $this->planOf($planned);

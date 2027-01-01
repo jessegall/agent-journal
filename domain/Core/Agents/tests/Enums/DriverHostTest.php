@@ -28,6 +28,8 @@ final class DriverHostTest extends EngineTestCase
     #[TestWith([Codex\ExecDriver::class, false, []])]
     #[TestWith([Claude\StreamJsonDriver::class, false, []])]
     #[TestWith([Codex\AppServerDriver::class, false, []])]
+    #[TestWith([Claude\RelayDriver::class, false, [DriverHost::Headless]])]
+    #[TestWith([Codex\RelayDriver::class, false, [DriverHost::Headless]])]
     #[TestWith([Claude\NativeDriver::class, true, [DriverHost::MainAgent]])]
     #[TestWith([Codex\NativeDriver::class, true, [DriverHost::MainAgent]])]
     public function test_an_agent_runs_in_its_main_agent_a_terminal_or_neither(

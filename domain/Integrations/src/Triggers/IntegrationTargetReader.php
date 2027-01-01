@@ -7,6 +7,7 @@ namespace Domain\Integrations\Triggers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -26,6 +27,13 @@ final class IntegrationTargetReader
      * @var array<string, Option<DescribedService>>
      */
     private array $services = [];
+
+    /**
+     * The accounts read so far that an actor may choose, by the id of the actor.
+     *
+     * @var array<string, Collection<int, DescribedService>>
+     */
+    private array $choosable = [];
 
     public function __construct(private readonly ChatOwnerAccountReader $chats) {}
 
@@ -48,16 +56,7 @@ final class IntegrationTargetReader
      */
     public function choosableBy(Actor $actor): Collection
     {
-        $accounts = new UserActorType()->includes($actor)
-            ? IntegrationAccount::query()->visibleTo($actor)->loadingDescribedService()->get()
-            : $this->chats->readableNowBy($actor);
-
-        return $accounts
-            ->toBase()
-            ->filter(static fn (IntegrationAccount $account): bool => self::isUsable($account))
-            ->map(static fn (IntegrationAccount $account): DescribedService => $account->describedService
-                ->setRelation('account', $account))
-            ->values();
+        return $this->choosable[$actor->actorId()] ??= $this->readChoosableBy($actor);
     }
 
     /**
@@ -67,6 +66,32 @@ final class IntegrationTargetReader
     {
         return $this->choosableBy($actor)
             ->contains(static fn (DescribedService $service): bool => $service->account_id === $accountId);
+    }
+
+    /**
+     * Reads the accounts the actor may choose, and keeps each service for the conditions that name it.
+     *
+     * @param  Actor  $actor
+     * @return Collection<int, DescribedService>
+     */
+    private function readChoosableBy(Actor $actor): Collection
+    {
+        $accounts = new UserActorType()->includes($actor)
+            ? IntegrationAccount::query()->visibleTo($actor)->loadingDescribedService()->inParts()->collect()
+            : $this->chats->readableNowBy($actor);
+
+        $services = $accounts
+            ->toBase()
+            ->filter(self::isUsable(...))
+            ->map(static fn (IntegrationAccount $account): DescribedService => $account->describedService
+                ->setRelation('account', $account))
+            ->values();
+
+        foreach ($services as $service) {
+            $this->services[$service->account_id] = new Some($service);
+        }
+
+        return $services;
     }
 
     /**

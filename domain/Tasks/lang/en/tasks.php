@@ -18,6 +18,11 @@ return [
 
     'addressed_record.open_label' => 'Open task',
 
+    // ----------[ Goal ]----------
+
+    'goal.label' => 'Task :number · ":title"',
+    'goal.read_brief' => 'Read its brief with task_overview.',
+
     // ----------[ Agent Tasks ]----------
 
     'agent_tasks.show_tasks' => 'Show tasks',
@@ -40,7 +45,7 @@ return [
     'automation.in' => 'in',
     'automation.made' => 'Task created',
     'automation.make' => 'Create task',
-    'automation.needs_chat' => 'Choose a chat.',
+    'automation.needs_chat' => 'Select a chat.',
     'automation.open_on_check' => 'Unblock task',
     'automation.opened_on_check' => 'Task unblocked',
     'automation.outside' => 'Creates a task in another project',
@@ -55,7 +60,7 @@ return [
     'block_dialog.submit' => 'Block',
     'block_dialog.title' => 'Block task :task',
     'block_dialog.until' => 'Blocked until',
-    'block_dialog.waits_for' => 'Waiting for',
+    'block_dialog.waits_for' => 'Blocked by',
 
     // ----------[ Card ]----------
 
@@ -65,7 +70,6 @@ return [
 
     'chat_panel.empty_notice.text' => 'Tasks from this chat appear here',
     'chat_panel.empty_notice.title' => 'No tasks yet',
-    'chat_panel.ended_notice.text' => 'New tasks appear here',
     'chat_panel.ended_notice.title' => 'All tasks done',
     'chat_panel.in_focus' => 'Current',
     'chat_panel.label' => 'Tasks',
@@ -85,7 +89,7 @@ return [
 
     // ----------[ Creation Forms ]----------
 
-    'creation_forms.label.brief' => 'Brief',
+    'creation_forms.label.brief' => 'Description',
     'creation_forms.label.holder' => 'Assignee',
     'creation_forms.label.project' => 'Project',
     'creation_forms.label.title' => 'Title',
@@ -156,7 +160,7 @@ return [
     'frontend.model_levels.hint' => 'Task complexity range for each model. Agents must give a reason to use a model for simpler tasks.',
     'frontend.model_levels.level_of' => ':word level of :model',
     'frontend.model_levels.range' => ':from – :upTo',
-    'frontend.model_levels.title' => 'Model levels',
+    'frontend.model_levels.title' => 'Model complexity range',
     'frontend.model_levels.up_to' => 'Up to',
     'frontend.words.from' => 'From :record',
     'frontend.words.task' => 'Task',
@@ -279,7 +283,7 @@ return [
 
     'old_tasks.choose' => 'Set projects',
     'old_tasks.chosen' => '{1} Project set for :count task|[2,*] Project set for :count tasks',
-    'old_tasks.later' => 'Choose later',
+    'old_tasks.later' => 'Later',
     'old_tasks.none_chosen' => 'No task selected',
     'old_tasks.others' => 'Other tasks',
     'old_tasks.project' => 'Project for other tasks',
@@ -307,17 +311,10 @@ return [
     'overview.of_started_agents' => '{1} - Your subagents still have one task: read it with tasks_index and owner:subagents.|[2,*] - Your subagents still have :count tasks: read them with tasks_index and owner:subagents.',
     'overview.task' => '- Task :number (task::id), :status: :title',
 
-    // ----------[ Priority ]----------
-
-    'priority.label.critical' => 'Critical',
-    'priority.label.high' => 'High',
-    'priority.label.low' => 'Low',
-    'priority.label.normal' => 'Normal',
-
     // ----------[ Project ]----------
 
     'project.none' => 'No project',
-    'project.unknown' => 'Choose a project',
+    'project.unknown' => 'Select a project',
 
     // ----------[ Project Part ]----------
 
@@ -331,7 +328,7 @@ return [
     // ----------[ Reader ]----------
 
     'reader.added' => 'Created',
-    'reader.brief' => 'Brief',
+    'reader.brief' => 'Description',
     'reader.changed' => 'Updated',
     'reader.complexity' => 'Complexity',
     'reader.empty_log' => 'No log entries yet',
@@ -339,7 +336,7 @@ return [
     'reader.important_only' => 'Important only',
     'reader.messages' => 'Related messages',
     'reader.priority' => 'Priority',
-    'reader.waits' => 'Waiting for',
+    'reader.waits' => 'Blocked by',
 
     // ----------[ Reader Cancel Reason ]----------
 

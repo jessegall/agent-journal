@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,7 +20,7 @@ final class SetupStepLayoutData extends JournalData
 {
     /**
      * @param  string  $title
-     * @param  string  $line
+     * @param  Option<string>  $line
      * @param  SetupActionData|Optional  $back
      * @param  SetupActionData|Optional  $primary
      * @param  list<SetupOptionData>  $options
@@ -28,7 +30,7 @@ final class SetupStepLayoutData extends JournalData
      */
     public function __construct(
         public readonly string $title,
-        public readonly string $line,
+        public readonly Option $line,
         public readonly SetupActionData|Optional $back,
         public readonly SetupActionData|Optional $primary,
         #[DataCollectionOf(SetupOptionData::class)]
@@ -42,7 +44,7 @@ final class SetupStepLayoutData extends JournalData
      * A step with its heading and line, its way back and its way on, its cards, and how it stands.
      *
      * @param  string  $title
-     * @param  string  $line
+     * @param  Option<string>  $line
      * @param  SetupActionData|Optional  $back
      * @param  SetupActionData|Optional  $primary
      * @param  list<SetupOptionData>  $options
@@ -53,7 +55,7 @@ final class SetupStepLayoutData extends JournalData
      */
     public static function ofStep(
         string $title,
-        string $line,
+        Option $line,
         SetupActionData|Optional $back,
         SetupActionData|Optional $primary,
         array $options,
@@ -80,7 +82,7 @@ final class SetupStepLayoutData extends JournalData
     {
         return new self(
             $title,
-            $line,
+            new Some($line),
             Optional::create(),
             Optional::create(),
             [],

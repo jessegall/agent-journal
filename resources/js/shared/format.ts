@@ -191,6 +191,18 @@ export function timeAgo(at: string, now: Date): string {
     return dayTime(at, now);
 }
 
+/** The days from the first to the last, such as 1 – 30 Nov or one day as 30 Nov, with their years when they help. */
+export function dateRange(first: Date, last: Date, now: Date): string {
+    const isOneMonth = first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear();
+
+    if (isOneMonth && first.getDate() === last.getDate()) return dateOf(last, now);
+    if (isOneMonth) return `${first.getDate()} – ${dateOf(last, now)}`;
+
+    const from = first.getFullYear() === last.getFullYear() ? now : new Date(0);
+
+    return `${dateOf(first, from)} – ${dateOf(last, from)}`;
+}
+
 /** How many days of the viewer's calendar lie from the first date to the last one. */
 export function calendarDaysBetween(first: Date, last: Date): number {
     const start = new Date(first.getFullYear(), first.getMonth(), first.getDate());
@@ -206,7 +218,7 @@ function weekdayOf(date: Date): string {
 }
 
 /** The moment's day and month, such as 12 Dec, with its year only when that is not the year of now. */
-function dateOf(date: Date, now: Date): string {
+export function dateOf(date: Date, now: Date): string {
     const isCurrentYear = date.getFullYear() === now.getFullYear();
     const options: Intl.DateTimeFormatOptions = isCurrentYear
         ? { day: "numeric", month: "short" }

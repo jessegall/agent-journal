@@ -34,8 +34,9 @@ final readonly class MessageCreated implements AddressedLineEvent, ChoosesItsGro
      * @param  string  $originalBody  the text at creation, including an empty body
      * @param  bool  $isByViewer  whether its writer looks at pages
      * @param  Option<string>  $repliesToMessageId  the message it answers; none when it answers none
-     * @param  Option<string>  $bulkId  the same for each message of one that went to several agents; none for one alone
      * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
+     * @param  bool  $isStandIn  whether it was written in its writer's name while the writer was not there
+     * @param  Option<string>  $bulkId  the same for each message of one that went to several agents; none for one alone
      */
     public function __construct(
         public string $inboxId,
@@ -47,6 +48,7 @@ final readonly class MessageCreated implements AddressedLineEvent, ChoosesItsGro
         public bool $isByViewer = false,
         public Option $repliesToMessageId = new None(),
         public bool $isNarration = false,
+        public bool $isStandIn = false,
         public Option $bulkId = new None(),
     ) {
         $this->readerActorIds = $isNarration ? [] : array_values(array_diff($memberActorIds, [$writerId]));

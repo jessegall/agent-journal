@@ -181,6 +181,9 @@ readonly bulkId: string | null,
 readonly writtenForActorId: string | null,
 readonly isNarration: boolean,
 readonly workSubjects: string[],
+readonly isFromPage: boolean,
+readonly seenIds: string[],
+readonly turnIds: string[],
 };
 export type MessageHeaderData = {
 readonly id: string,
@@ -189,6 +192,8 @@ readonly actorId: string,
 readonly number: number,
 readonly createdAt: string,
 readonly version: number,
+readonly isFromPage: boolean,
+readonly requestsAnswer: boolean,
 };
 export type MessageListFilter = 'all' | 'replies' | 'narration';
 export type MessageOrigin = {
@@ -202,6 +207,9 @@ readonly guarding: undefined,
 readonly writtenForActorId: string | null,
 readonly number: number | null,
 readonly isNarration: boolean,
+readonly isFromPage: boolean,
+readonly seenIds: string[],
+readonly turnIds: string[],
 };
 export type MessageReactionData = {
 readonly reaction: Reaction,

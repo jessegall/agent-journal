@@ -31,7 +31,7 @@ final class BusyProviderScriptTest extends EngineTestCase
         $second = 'second in a new session < the work';
 
         foreach (['claude', 'codex'] as $driver) {
-            yield "{$driver} that waits long" => [$driver, 'waits', [$first, $second, 'answered', $told]];
+            yield "{$driver} that waits long" => [$driver, 'waits', [$first, $second, 'answered', $stays, $told]];
             yield "{$driver} that gives up" => [$driver, 'ends', [$first, $second, 'answered', $told]];
 
             yield "{$driver} that did something" => [$driver, 'worked', [
@@ -46,6 +46,7 @@ final class BusyProviderScriptTest extends EngineTestCase
                 $second,
                 $first,
                 'answered',
+                $stays,
                 $told,
                 $secondStays,
             ]];

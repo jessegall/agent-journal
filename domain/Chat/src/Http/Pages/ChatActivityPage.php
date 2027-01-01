@@ -27,7 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[PageRequest(ChatActivityRequest::class)]
 #[PanelComponent('components/display/ChatActivityPanel')]
-#[EmptyNotice('chat.pages.activity.empty_notice.title', 'chat.pages.activity.empty_notice.text')]
+#[EmptyNotice('chat.pages.activity.empty_notice.title')]
 #[ChildScreen('activity', 'chats.activity', 'chat.pages.activity.label', Icon::Activity, 10, isTab: false)]
 final class ChatActivityPage extends ChatPanelPageLayout
 {

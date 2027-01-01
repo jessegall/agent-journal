@@ -3,6 +3,7 @@ import { computed, nextTick, useTemplateRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
+import type { BodyHeight } from "@components/dialog/dialogSizes";
 import FadeSwap from "@components/feedback/FadeSwap.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
@@ -24,11 +25,13 @@ withDefaults(
         title?: string;
         closeLabel?: string;
         keepsBar?: boolean;
+        bodyHeight?: BodyHeight;
     }>(),
     {
         title: undefined,
         closeLabel: undefined,
         keepsBar: false,
+        bodyHeight: "middle",
     },
 );
 
@@ -79,7 +82,7 @@ function openingLeft(): number {
 </script>
 
 <template>
-    <Dialog open :title="title || opened?.title || WAITING" body-height="middle" @close="close">
+    <Dialog open :title="title || opened?.title || WAITING" :body-height="bodyHeight" @close="close">
         <template v-if="$slots.header" #header><slot name="header" /></template>
         <FadeSwap class="h-full grid-rows-[minmax(0,1fr)]" :swap-key="status" :delay="restOfOpening">
             <SwitchCase :value="status">

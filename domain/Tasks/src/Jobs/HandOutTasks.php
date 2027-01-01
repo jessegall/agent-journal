@@ -10,24 +10,19 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Settings\Contracts\Settings;
-use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\FreeAgentActorIds;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\TasksRootState;
-use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Queues a hand-out for each free agent a task may wait for: the holder of the one task it is for, or else the agents of
- * its project. The model of the least reach comes first, and then the one with nothing to do the longest.
+ * Has the agents a task may wait for offered their next goal: the holder of the one task it is for, or else the agents
+ * of its project.
  */
 final readonly class HandOutTasks implements Job, ShouldQueue
 {
-    private const int AGENTS_LIMIT = 100;
-
     /**
      * @param  Option<string>  $projectId  none for a task outside every project, which any agent may do
      * @param  Option<string>  $holderId  who has the task it is for; none asks every agent of the project
@@ -51,15 +46,13 @@ final readonly class HandOutTasks implements Job, ShouldQueue
     }
 
     /**
-     * Queues one hand-out for each agent that can take work.
+     * Offers the agents a task may wait for, and that work where it belongs, their next goal.
      */
     public function handle(
         Settings $settings,
         AgentsApi $agents,
-        FreeAgentActorIds $free,
         PresenceReader $presence,
         WorkingProjectReader $projects,
-        Dispatcher $jobs,
     ): void {
         if ($settings->isOn(TasksRootState::AGENTS_CHOOSE)) {
             return;
@@ -68,55 +61,7 @@ final readonly class HandOutTasks implements Job, ShouldQueue
         $actorIds = $this->holderId->map(static fn (string $holderId): array => [$holderId])
             ->getOrCall(static fn (): array => self::actorIdsWithWork($presence->onlineActorIds()));
 
-        if ($actorIds === []) {
-            return;
-        }
-
-        $filters = AgentFilters::forActors($actorIds)->listed()->undismissed()->takingNewTasks();
-        $handOuts = [];
-
-        $freeIds = $agents->findMany($filters->limit(self::AGENTS_LIMIT), $free);
-        $working = $this->workingProjects($projects, $freeIds);
-
-        foreach (self::cheapestFirst($agents, $freeIds, $settings) as $actorId) {
-            $isElsewhere = ! $this->projectId->isSameAs(Option::fromArraysValue($working, $actorId));
-
-            if ($this->projectId->isDefined() && $isElsewhere) {
-                continue;
-            }
-
-            $handOuts[] = new HandOutNextTask($actorId);
-        }
-
-        // One after another, so a stronger model is offered only what a cheaper one left.
-        if ($handOuts !== []) {
-            $jobs->chain($handOuts)->dispatch();
-        }
-    }
-
-    /**
-     * The free agents with the model of the least reach first; equal ones stay in their order.
-     *
-     * @param  AgentsApi  $agents
-     * @param  list<string>  $actorIds
-     * @param  Settings  $settings
-     * @return list<string>
-     */
-    private static function cheapestFirst(AgentsApi $agents, array $actorIds, Settings $settings): array
-    {
-        if ($actorIds === []) {
-            return [];
-        }
-
-        $reaches = [];
-
-        foreach ($agents->findMany(AgentFilters::forActors($actorIds)->limit(self::AGENTS_LIMIT)) as $agent) {
-            $reaches[$agent->actorId] = $agent->model->reach($settings);
-        }
-
-        usort($actorIds, static fn (string $one, string $other): int => $reaches[$one] <=> $reaches[$other]);
-
-        return $actorIds;
+        $agents->handOutGoals($this->thereAmong($actorIds, $projects));
     }
 
     /**
@@ -149,19 +94,24 @@ final readonly class HandOutTasks implements Job, ShouldQueue
     }
 
     /**
-     * The projects the free agents work in.
+     * Those of the actors that work in the project of the hand-out; all of them for one outside every project.
      *
+     * @param  list<string>  $actorIds
      * @param  WorkingProjectReader  $projects
-     * @param  list<string>  $freeIds
-     * @return array<string, string>
+     * @return list<string>
      */
-    private function workingProjects(WorkingProjectReader $projects, array $freeIds): array
+    private function thereAmong(array $actorIds, WorkingProjectReader $projects): array
     {
-        if (! $this->projectId->isDefined()) {
-            return [];
+        if ($this->projectId->isEmpty() || $actorIds === []) {
+            return $actorIds;
         }
 
-        return $projects->projectsOf($freeIds);
+        $working = $projects->projectsOf($actorIds);
+
+        return array_values(array_filter(
+            $actorIds,
+            fn (string $actorId): bool => $this->projectId->isSameAs(Option::fromArraysValue($working, $actorId)),
+        ));
     }
 
     /**

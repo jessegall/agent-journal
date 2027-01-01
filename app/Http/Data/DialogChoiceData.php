@@ -7,6 +7,7 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -43,7 +44,7 @@ final class DialogChoiceData extends JournalData
 
         $layout = SetupStepLayoutData::ofStep(
             $heading,
-            $line,
+            new Some($line),
             $none,
             $none,
             $options,

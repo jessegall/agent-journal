@@ -12,13 +12,33 @@ use App\Engine\Drivers\Accounts\Providers\ProviderSignIn;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Support\Str;
 use Override;
+use SensitiveParameter;
+use stdClass;
 
 /**
  * How a user signs in to Codex.
  */
 final readonly class CodexSignIn extends ProviderSignIn
 {
+    /**
+     * What a lent copy of the sign-in file holds where the renewal key stood: Codex reads the file only with the field.
+     */
+    private const string EMPTY_TEXT = '';
+
+    /**
+     * What Codex writes in a turn's error when it refuses the sign-in.
+     */
+    private const array REFUSAL_WORDS = [
+        '401 unauthorized',
+        'unauthorized (401)',
+        'token expired',
+        'token has expired',
+        'refresh token',
+        'access token could not be refreshed',
+    ];
+
     /**
      * {@inheritDoc}
      */
@@ -44,6 +64,14 @@ final readonly class CodexSignIn extends ProviderSignIn
     public function accountNameIn(string $login): Option
     {
         return CodexLogin::from(json_decode($login, true))->identityToken()->flatMap(self::emailOf(...));
+    }
+
+    /**
+     * Whether the words of a failed turn say that Codex refused the sign-in.
+     */
+    public static function isRefusalIn(string $words): bool
+    {
+        return Str::contains($words, self::REFUSAL_WORDS, ignoreCase: true);
     }
 
     /**
@@ -143,6 +171,36 @@ final readonly class CodexSignIn extends ProviderSignIn
     public function loginOf(string $output, Option $writtenLogin = new None()): Option
     {
         return $writtenLogin;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function lendsCopy(): bool
+    {
+        return true;
+    }
+
+    /**
+     * The sign-in with an empty renewal key: Codex gets each key once, and a container cannot save the next one.
+     */
+    #[Override]
+    public function lentCopyOf(#[SensitiveParameter] string $login): Option
+    {
+        $signIn = json_decode($login);
+
+        if (! $signIn instanceof stdClass) {
+            return new None();
+        }
+
+        if (isset($signIn->tokens->refresh_token)) {
+            $signIn->tokens->refresh_token = self::EMPTY_TEXT;
+        }
+
+        $copy = json_encode($signIn, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
+        return new Some($copy);
     }
 
     /**

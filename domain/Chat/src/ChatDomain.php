@@ -63,11 +63,11 @@ use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecordCards\ShowRecordCardsCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Domain\Chat\Commands\TurnCompactionMark\TurnCompactionMarkCommand;
 use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockRecord\UndockRecordCommand;
 use Domain\Chat\Commands\UnpinChat\UnpinChatCommand;
-use Domain\Chat\Commands\TurnCompactionMark\TurnCompactionMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
@@ -78,6 +78,7 @@ use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Http\ChatNameSource;
+use Domain\Chat\Http\ChatSearchedChats;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Extensions\NewChatSpotlight;
 use Domain\Chat\Http\Extensions\UntakenNewsChatNotice;
@@ -145,6 +146,7 @@ use Domain\Chat\Listeners\ShowBulkDelivery;
 use Domain\Chat\Listeners\ShowChatMessage;
 use Domain\Chat\Listeners\ShowChatTabCount;
 use Domain\Chat\Listeners\ShowChatTabStanding;
+use Domain\Chat\Listeners\ShowCompletedBrief;
 use Domain\Chat\Listeners\ShowLostSession;
 use Domain\Chat\Listeners\ShowMessageDelivery;
 use Domain\Chat\Listeners\ShowStartedAgentNarration;
@@ -174,14 +176,15 @@ use Domain\Chat\Support\ChatCopyLagRule;
 use Domain\Chat\Support\ChatOwnerGroupSource;
 use Domain\Chat\Support\ChatReachRule;
 use Domain\Chat\Support\ChatReplyWriter;
-use Domain\Core\Agents\Events\AgentRestarted;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
-use Domain\Core\Agents\Events\BusyTurnMoved;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentLinked;
+use Domain\Core\Agents\Events\AgentRestarted;
 use Domain\Core\Agents\Events\AgentStartEvent;
+use Domain\Core\Agents\Events\BriefCompleted;
+use Domain\Core\Agents\Events\BusyTurnMoved;
 use Domain\Core\Agents\Events\WorkMessageCreated;
 use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 use Domain\Core\Inboxes\Events\BulkDeliveryChanged;
@@ -286,6 +289,7 @@ use Override;
         CommandCard::class,
         Http\ChatProcessAddress::class,
         ChatNameSource::class,
+        ChatSearchedChats::class,
         Http\ChatTriedPage::class,
         ChatMenu::class,
         MessageMenu::class,
@@ -374,6 +378,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             DriverRunCutOff::class => [MarkCutOffRun::class],
             AgentRestarted::class => [MarkCutOffRun::class],
+            BriefCompleted::class => [ShowCompletedBrief::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
             WorkMessageCreated::class => [ShowWorkMessage::class],
             AgentChoiceTaken::class => [ShowAgentChange::class],

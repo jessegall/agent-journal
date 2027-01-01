@@ -426,7 +426,7 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
     {
         $run = $this->startedChat(self::TOKEN);
         $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
-        $this->report($run->id, 'Stop', []);
+        $this->report($run->id, 'Stop', ['last_assistant_message' => 'I went on.']);
         $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
         $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
 

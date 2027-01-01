@@ -7,6 +7,7 @@ namespace Domain\Plugins\Jobs;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Queue\Enums\WorkerLine;
 use Domain\Plugins\Dto\PendingCopy;
 use Domain\Plugins\Enums\MissingToolAnswer;
 use Domain\Plugins\Models\Plugin;
@@ -20,10 +21,16 @@ use Domain\Plugins\Support\PluginToolRunner;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\SnapshotVolume;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\Tries;
 
 /**
  * Runs a tool on the files a machine sent of an agent's copy, and hands the agent what it printed.
  */
+#[Tries(3), Backoff(5)]
+#[Queue(WorkerLine::AWAITED_QUEUE), Connection('copies')]
 final class RunCopiedTool implements BusMessage, ShouldQueue
 {
     public int $timeout = 900;

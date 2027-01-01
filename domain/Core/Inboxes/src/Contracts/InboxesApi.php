@@ -15,6 +15,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\InboxListing;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
@@ -172,6 +173,7 @@ interface InboxesApi extends ResourceApi
      * @param  string  $inboxId
      * @param  string  $words
      * @param  string  $runId
+     * @param  list<string>  $turnIds  the messages the turn took
      * @param  Option<CarbonInterface>  $writtenAt  when the actor began them, where they then stand; none for now
      * @param  Option<string>  $key  the same each time they are sent, so they are written once
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the rest opens
@@ -181,6 +183,7 @@ interface InboxesApi extends ResourceApi
         string $inboxId,
         string $words,
         string $runId,
+        array $turnIds = [],
         Option $writtenAt = new None(),
         Option $key = new None(),
         Option $writtenForActorId = new None(),
@@ -192,9 +195,9 @@ interface InboxesApi extends ResourceApi
     public function keepUpload(string $inboxId, UploadedFile $file): UploadContract;
 
     /**
-     * Adds the actor to the inbox as a member with full access.
+     * Adds the actor to the inbox as a member with the access.
      */
-    public function addMember(string $inboxId, string $memberId): void;
+    public function addMember(string $inboxId, string $memberId, InboxAccess $access = InboxAccess::Full): void;
 
     /**
      * Gives the inbox to the actor, who becomes its owner and takes part in it.
@@ -249,4 +252,11 @@ interface InboxesApi extends ResourceApi
         UploadFilters $filters,
         ResultFormat $format = new ById(),
     ): Collection|LengthAwarePaginator|array;
+
+    /**
+     * Keeps files an agent sent for good, as a record of the caller names them.
+     *
+     * @param  list<string>  $uploadIds
+     */
+    public function keepUploads(array $uploadIds): void;
 }

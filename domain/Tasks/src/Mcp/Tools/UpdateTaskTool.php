@@ -8,6 +8,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -25,7 +26,6 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Enums\OpensWhen;
 use Domain\Tasks\Enums\TaskComplexity;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskRead;
 use Domain\Tasks\Resources\TaskResource;
@@ -107,8 +107,8 @@ final class UpdateTaskTool extends CommandTool implements KeepsAnswer
                 ->description(__('tasks.mcp.tools.update.status.description')),
             'outcome' => $schema->string()->description(__('tasks.mcp.tools.update.outcome.description')),
             'priority' => $schema->integer()
-                ->min(TaskPriority::LOWEST)
-                ->max(TaskPriority::PRIORITY_MAX)
+                ->min(Priority::LOWEST)
+                ->max(Priority::PRIORITY_MAX)
                 ->description(__('tasks.mcp.tools.create.priority.description')),
             'complexity' => $schema->integer()
                 ->min(TaskComplexity::LOWEST)

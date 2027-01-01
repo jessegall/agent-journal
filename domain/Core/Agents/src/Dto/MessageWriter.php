@@ -14,10 +14,17 @@ use Domain\Core\Agents\Messages\OutsideText;
  */
 final class MessageWriter extends JournalDto
 {
+    /**
+     * @param  string  $name
+     * @param  string  $label
+     * @param  MessageSender  $sender
+     * @param  list<string>  $warnings  the lines that say which words from outside an agent that wrote got
+     */
     public function __construct(
         public readonly string $name,
         public readonly string $label,
         public readonly MessageSender $sender,
+        public readonly array $warnings = [],
     ) {}
 
     /**

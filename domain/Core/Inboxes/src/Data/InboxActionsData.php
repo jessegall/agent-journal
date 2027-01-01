@@ -32,7 +32,7 @@ final class InboxActionsData extends RecordActionsData
             ->withDelete(
                 DeleteInboxCommand::class,
                 $inbox->id,
-                __('inboxes.inbox_actions.delete_question'),
+                __('inboxes.inbox_actions.delete_question', ['name' => $inbox->label]),
                 __('inboxes.inbox_actions.deleted'),
             );
     }

@@ -8,11 +8,11 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Artifacts\Contracts\ArtifactContract;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -21,7 +21,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class ArtifactResource extends JournalResource
+final class ArtifactResource extends JournalResource implements ArtifactContract
 {
     /**
      * @param  string  $id
@@ -38,7 +38,7 @@ final class ArtifactResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  bool  $holdsChatFile
      * @param  Option<int>  $systemVersion
-     * @param  Collection<int, ArtifactVersionResource>  $versions
+     * @param  Option<Collection<int, ArtifactVersionResource>>  $versions
      */
     public function __construct(
         public readonly string $id,
@@ -56,7 +56,6 @@ final class ArtifactResource extends JournalResource
         public readonly bool $holdsChatFile,
         public readonly Option $systemVersion,
         #[RelatedResourceOf(ArtifactVersion::class)]
-        #[DataCollectionOf(ArtifactVersionResource::class)]
-        public readonly Collection $versions,
+        public readonly Option $versions,
     ) {}
 }

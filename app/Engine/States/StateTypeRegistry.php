@@ -6,6 +6,7 @@ namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorType;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
@@ -20,13 +21,13 @@ use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\StaleAfter;
-use App\Engine\Triggers\Contracts\Trigger;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Concerns\HasNoToolRules;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
+use App\Engine\Triggers\Contracts\Trigger;
 use Illuminate\Container\Container;
 
 /**
@@ -249,6 +250,17 @@ final class StateTypeRegistry
     }
 
     /**
+     * Those of the named states that a user can hold: all but the roots of another type of actor.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    public function namesUsersCanHold(array $names): array
+    {
+        return array_values(array_filter($names, $this->canUserHold(...)));
+    }
+
+    /**
      * Whether the state answers the hook, with a method marked for it on the state or on one of its behaviours.
      */
     public function answers(ActorState $state, HookType $hook): bool
@@ -296,6 +308,17 @@ final class StateTypeRegistry
             $this->staleEventNames(),
             Reflector::matchesType($event, ?),
         );
+    }
+
+    /**
+     * Whether a user can hold the state stored under the name.
+     */
+    private function canUserHold(string $name): bool
+    {
+        $declaration = $this->declarationOf($this->classOf($name));
+        $isForNamedType = Reflector::isStrictSubtype($declaration->actorType, ActorType::class);
+
+        return ! $declaration->isRoot || ! $isForNamedType || $declaration->actorType === UserActorType::class;
     }
 
     /**

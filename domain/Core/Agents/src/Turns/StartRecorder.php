@@ -9,6 +9,8 @@ use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Data\AgentWaitData;
 use Domain\Core\Agents\Data\StartFailureData;
@@ -28,10 +30,11 @@ final readonly class StartRecorder
     public function __construct(
         private CommandBus $commands,
         private StartCauseReader $causes,
+        private DriverRunStore $runs,
     ) {}
 
     /**
-     * The start goes through these steps and is at the first of them; without any, the agent has nothing to start.
+     * The start goes through these steps and is at the first of them; without any, a running one goes on as it is.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
@@ -41,8 +44,6 @@ final readonly class StartRecorder
     public function begin(string $actorId, string $inboxId, array $steps): void
     {
         if ($steps === []) {
-            $this->finish($actorId, $inboxId);
-
             return;
         }
 
@@ -144,15 +145,22 @@ final readonly class StartRecorder
      */
     public function finishAll(string $actorId): void
     {
-        $this->endAll($actorId, StartObservation::finished());
+        $this->end($this->runningOf($actorId), StartObservation::finished());
     }
 
     /**
-     * Each start of the agent that runs ends without an answer, as its turn ended with no worker left to answer.
+     * Each start of the agent that runs ends without an answer, unless another run of the agent goes on with it, as when
+     * a machine takes a start.
      */
     public function abandonAll(string $actorId): void
     {
-        $this->endAll($actorId, StartObservation::abandoned());
+        $starts = $this->runningOf($actorId);
+
+        if ($starts === [] || $this->runs->exists(DriverRunFilters::byActors($actorId)->open())) {
+            return;
+        }
+
+        $this->end($starts, StartObservation::abandoned());
     }
 
     /**
@@ -221,12 +229,16 @@ final readonly class StartRecorder
     }
 
     /**
-     * Records the end that was seen for each start of the agent that runs.
+     * Records the end that was seen for each of the starts.
+     *
+     * @param  list<AgentStart>  $starts
+     * @param  StartObservation  $observation
+     * @return void
      */
-    private function endAll(string $actorId, StartObservation $observation): void
+    private function end(array $starts, StartObservation $observation): void
     {
-        foreach ($this->runningOf($actorId) as $start) {
-            $this->record($actorId, $start->inbox_id, $observation);
+        foreach ($starts as $start) {
+            $this->record($start->actor_id, $start->inbox_id, $observation);
         }
     }
 

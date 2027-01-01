@@ -43,9 +43,14 @@ final class AgentStartStepData extends JournalData
         $seconds = Option::when($isRunning, static fn (): int => (int) $progress->changedAt->diffInSeconds());
         $duration = Option::when($isLong, static fn (): string => __('agents.starts.few_minutes'));
 
+        $machine = StartProgressData::machineAmong([$progress]);
+
         return new self(
             $progress->step->value,
-            __("agents.starts.steps.{$progress->step->value}", ['name' => $name]),
+            __("agents.starts.steps.{$progress->step->value}", [
+                'name' => $name,
+                'machine' => $machine,
+            ]),
             $progress->status,
             $seconds,
             $duration,

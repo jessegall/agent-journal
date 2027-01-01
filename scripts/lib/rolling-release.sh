@@ -6,13 +6,15 @@ FRONT_DOOR_SOCKET=/run/journal-caddy.sock
 # Checks whether the candidate can start alongside the installed app on the current database and services; notes in the
 # work folder when it has migrations to run beside that app first.
 can_roll_release() {
-    local old
-    docker compose exec -T web test -S "$FRONT_DOOR_SOCKET" >/dev/null 2>&1 || return 1
-    old=$(docker compose ps -q app) || return 1
-    case $old in ''|*[!0-9a-f]*) return 1 ;; esac
+    local old migration
+    docker compose exec -T web test -S "$FRONT_DOOR_SOCKET" >/dev/null 2>&1 ||
+        { print_text update.held_front_door; return 1; }
+    old=$(docker compose ps -q app) || old=
+    case $old in ''|*[!0-9a-f]*) print_text update.held_app; return 1 ;; esac
     keeps_held_services "$1" || return 1
     if ! docker compose run --rm --no-deps -T app php artisan migrate:status --pending=1 >/dev/null 2>&1; then
-        docker compose run --rm --no-deps -T app php artisan journal:migrations-can-roll >/dev/null 2>&1 || return 1
+        migration=$(docker compose run --rm --no-deps -T app php artisan journal:migrations-can-roll 2>/dev/null) ||
+            { print_text update.held_migration migration "$migration"; return 1; }
         touch "$1/migrates-beside" || return 1
     fi
     printf '%s\n' "$old" > "$1/rolling-app"
@@ -36,22 +38,25 @@ signal-listener a second would record a signal twice
 scheduler a second would start the same scheduled work
 machine-connect it holds a port of its own
 network-door it holds ports of its own
+demos it holds a port of its own: it is made anew when it changed, and the page of a demo loads again
 LIST
 }
 
 # The services a rolling update starts a second copy of, before the old one goes, when they changed.
-ROLLED_WHEN_CHANGED='hooks file-edits artifact-viewer tunnel'
+ROLLED_WHEN_CHANGED='hooks file-edits artifact-viewer guest-chat tunnel'
 # The workers a second copy of runs beside the old one during an update: each takes its work from a queue that gives a
 # job to one of them alone.
 WORKERS_BESIDE='background queue turns signins checks copies images long'
 
-# Whether the services that can only be replaced while requests are held stay as they are.
+# Whether the services that can only be replaced while requests are held stay as they are; says which one does not.
 keeps_held_services() {
-    local service
-    are_files_alike "$1" .docker/agent/dockerd.sh .docker/agent/subuid .docker/agent/subgid \
-        installer/helm/journal/files/lib/agents-network.sh || return 1
+    local file service
+    for file in .docker/agent/dockerd.sh .docker/agent/subuid .docker/agent/subgid \
+        installer/helm/journal/files/lib/agents-network.sh; do
+        are_files_alike "$1" "$file" || { print_text update.held_file file "$file"; return 1; }
+    done
     for service in postgres redis agent-docker; do
-        is_defined_alike "$1" "$service" || return 1
+        is_defined_alike "$1" "$service" || { print_text update.held_service service "$service"; return 1; }
     done
 }
 
@@ -109,8 +114,9 @@ is_image_alike() {
 has_changed() {
     is_defined_alike "$1" "$2" || return 0
     case $2 in
-        hooks|file-edits) ! is_image_alike "$1" hooks ;;
+        hooks|file-edits|demos) ! is_image_alike "$1" hooks ;;
         artifact-viewer|tunnel) ! is_image_alike "$1" "$2" ;;
+        guest-chat) ! is_image_alike "$1" artifact-viewer ;;
         reverb) ! are_files_alike "$1" composer.lock config/reverb.php routes/channels.php ;;
         *) return 1 ;;
     esac
@@ -201,7 +207,8 @@ roll_changed_services() {
 #   open_front_door <work folder> <app host> " <services> "
 open_front_door() {
     ! is_door_unchanged "$1" || { load_front_door "$1" "$2"; return; }
-    docker compose up -d --no-deps --wait --wait-timeout "${JOURNAL_UPDATE_WAIT:-600}" web || return 1
+    # The old door refuses every request from the moment it is told to stop, so it gets two seconds and not ten.
+    docker compose up -d --no-deps --timeout 2 --wait --wait-timeout "${JOURNAL_UPDATE_WAIT:-600}" web || return 1
     # The signals share the network of the door that went.
     case $3 in *' signals '*) docker compose up -d --no-deps --force-recreate signals || return 1 ;; esac
     point_front_door "$2"
@@ -213,10 +220,10 @@ is_door_unchanged() {
 }
 
 # Whether the running front door has every page its Dockerfile puts in its image: one of an older image lacks a new one,
-# and takes no copy of it into a folder it does not have.
+# and takes no copy of it into a folder it does not have. door_has_release_pages [release folder]
 door_has_release_pages() {
     local tests
-    tests=$(print_page_tests .)
+    tests=$(print_page_tests "${1:-.}")
     # The options and paths of test are words of their own.
     # shellcheck disable=SC2086
     [ -z "$tests" ] || docker compose exec -T web test $tests < /dev/null
@@ -225,20 +232,23 @@ door_has_release_pages() {
 # Prints what test asks of a front door for the pages the Dockerfile of a release copies into its image:
 #   print_page_tests <release folder>
 print_page_tests() {
-    local line joined=
+    local line target page joined=
     while IFS= read -r line; do
-        case $line in
-            'COPY '*' /srv/'*)
-                printf '%s-f %s ' "$joined" "${line##* }"
-                joined='-a '
-                ;;
-        esac
+        case $line in 'COPY '*' /srv/'*) ;; *) continue ;; esac
+        target=${line##* }
+        line=${line#COPY }
+        for page in ${line% *}; do
+            case $target in */) page=$target${page##*/} ;; *) page=$target ;; esac
+            printf '%s-f %s ' "$joined" "$page"
+            joined='-a '
+        done
     done < "$1/.docker/web/Dockerfile"
 }
 
 # Loads the new release's settings and files into the running front door: load_front_door <work folder> <app host>
 load_front_door() {
     docker compose cp .docker/web/artifact-view.html web:/srv/artifact-view/artifact-view.html || return 1
+    docker compose cp .docker/web/guest-chat.html web:/srv/artifact-view/guest-chat.html || return 1
     point_front_door "$2"
 }
 
@@ -272,6 +282,9 @@ start_behind_front_door() {
 replace_other_services() {
     case $2 in
         *' reverb '*) ! has_changed "$1" reverb || docker compose up -d --no-deps reverb || return 1 ;;
+    esac
+    case $2 in
+        *' demos '*) ! has_changed "$1" demos || docker compose up -d --no-deps demos || return 1 ;;
     esac
     case $2 in
         *' connections '*) docker compose up -d --no-deps connections || return 1 ;;

@@ -7,7 +7,7 @@ namespace Domain\Artifacts\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Artifacts\Enums\LinkDoor;
+use App\Engine\Sharing\Enums\LinkDoor;
 use Illuminate\Support\Carbon;
 
 #[Generated('resource-shapes')]

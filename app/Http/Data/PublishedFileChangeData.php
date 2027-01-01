@@ -8,16 +8,16 @@ use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One file an agent would get differently after publishing: its path, whether it is new, changed or gone, its size and
- * the lines that change.
+ * One file an agent would get differently after publishing: where it goes, its path, whether it is new, changed or gone
+ * and its size.
  */
 #[TypeScript]
 final class PublishedFileChangeData extends JournalData
 {
     public function __construct(
+        public readonly string $key,
         public readonly string $path,
         public readonly string $change,
         public readonly string $size,
-        public readonly string $lines,
     ) {}
 }

@@ -11,7 +11,7 @@ use Illuminate\Filesystem\Filesystem;
 use Override;
 
 /**
- * Determines whether the development updater must hold requests to run pending migrations.
+ * Determines whether an update must hold requests to run pending migrations, and names the first that needs it.
  */
 final class MigrationHoldCheck extends Command
 {
@@ -40,8 +40,10 @@ final class MigrationHoldCheck extends Command
         $applied = array_fill_keys($migrator->getRepository()->getRan(), true);
         $pending = array_diff_key($migrations, $applied);
 
-        foreach ($pending as $file) {
+        foreach ($pending as $name => $file) {
             if (! $compatibility->allowsOldVersion($files->get($file))) {
+                $this->line($name);
+
                 return self::FAILURE;
             }
         }

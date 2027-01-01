@@ -18,7 +18,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Illuminate\Contracts\Queue\Factory;
-use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\ConnectionException;
 
@@ -57,7 +56,7 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
     /**
      * Starts the login's driver and queues its first look, or looks again later while Docker or its image is missing.
      */
-    public function handle(LoginLauncher $launcher, Queue $queue, CommandBus $commands, Factory $queues): void
+    public function handle(LoginLauncher $launcher, CommandBus $commands, Factory $queues): void
     {
         $login = AccountLogin::query()->findOrFail($this->loginId);
 
@@ -83,7 +82,9 @@ final class RunAccountLogin implements BusMessage, ShouldQueue
 
         $deadline = now()->addSeconds(self::LOGIN_TIME_LIMIT_SECONDS)->getTimestamp();
 
-        $queue->push(new WatchAccountLogin($login->id, $containerId, $deadline));
+        $watch = new WatchAccountLogin($login->id, $containerId, $deadline);
+
+        $queues->connection($watch->connection)->push($watch);
     }
 
     /**

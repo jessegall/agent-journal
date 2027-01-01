@@ -11,11 +11,13 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * Reads the page a record reference points to, so a record about another one can open it.
  */
+#[Scoped]
 final readonly class RecordAddressReader
 {
     public function __construct(private RecordTypeRegistry $records) {}

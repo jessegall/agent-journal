@@ -7,13 +7,13 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\StartObservation;
-use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
@@ -41,39 +41,51 @@ final class FailEachLostStart implements BusMessage, ShouldQueue
         CommandBus $commands,
         AgentRunnerResolver $runners,
     ): void {
+        $still = AgentStart::query()->unchangedFor(self::LOST_AFTER_SECONDS)->inPartsById()
+            ->reject(self::isPreparing(...))
+            ->collect();
+
+        if ($still->isEmpty()) {
+            return;
+        }
+
         $isLineBusy = $turns->isLineBusy();
         $failure = StartFailureData::from(['reason' => __('agents.starts.failure.not_taken')]);
 
-        foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->inPartsById() as $start) {
+        foreach ($still->chunk(QueryLimit::RECORD_LIMIT) as $part) {
             // No worker takes the start of an agent that runs in a place of its own: its own time to begin ends it.
-            $isWorkers = self::standsStill($start) && $runners->claimingRunnerOf($start->actor_id)->isEmpty();
+            $claimed = $runners->claimedAmong($part->pluck('actor_id')->values()->all());
 
-            if (! $isWorkers || $lock->isTaken($start->actor_id)) {
-                continue;
+            $unclaimed = $part->reject(
+                static fn (AgentStart $start): bool => in_array($start->actor_id, $claimed, true),
+            );
+
+            foreach ($unclaimed as $start) {
+                if ($lock->isTaken($start->actor_id)) {
+                    continue;
+                }
+
+                if ($isLineBusy && $start->isToBegin()) {
+                    $observation = StartObservation::running([StartStep::WaitForPlace], $start->cause);
+
+                    $commands->dispatch(new RecordAgentStartCommand($start->actor_id, $start->inbox_id, $observation));
+
+                    continue;
+                }
+
+                $failer->fail($start, $failure);
             }
-
-            if ($isLineBusy && $start->isToBegin()) {
-                $observation = StartObservation::running([StartStep::WaitForPlace], $start->cause);
-
-                $commands->dispatch(new RecordAgentStartCommand($start->actor_id, $start->inbox_id, $observation));
-
-                continue;
-            }
-
-            $failer->fail($start, $failure);
         }
     }
 
     /**
-     * Whether nothing changed on the start for too long, while it waits for no folder or image, whose event wakes it.
+     * Whether the start waits for a folder or an image, whose event wakes it.
      */
-    private static function standsStill(AgentStart $start): bool
+    private static function isPreparing(AgentStart $start): bool
     {
-        $isPreparing = array_any(
+        return array_any(
             $start->stepsThatAre(StartStepStatus::Running),
             static fn (StartStep $step): bool => $step->isPreparation() && $step->isNot(StartStep::WaitForPlace),
         );
-
-        return ! $isPreparing && $start->updated_at?->diffInSeconds() >= self::LOST_AFTER_SECONDS;
     }
 }

@@ -20,6 +20,7 @@ final class ProjectTextSought extends JournalDto
      * @param  bool  $matchCase
      * @param  bool  $wholeWords
      * @param  bool  $withBuilt
+     * @param  Option<string>  $ending  how the names of the files end
      */
     public function __construct(
         public readonly string $query,
@@ -28,5 +29,6 @@ final class ProjectTextSought extends JournalDto
         public readonly bool $matchCase = false,
         public readonly bool $wholeWords = false,
         public readonly bool $withBuilt = false,
+        public readonly Option $ending = new None(),
     ) {}
 }

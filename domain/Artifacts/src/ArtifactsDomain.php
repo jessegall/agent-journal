@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Engine\Settings\Events\SettingUpdated;
 use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
@@ -32,13 +33,16 @@ use Domain\Artifacts\Commands\ForgetLinkSecret\ForgetLinkSecretCommand;
 use Domain\Artifacts\Commands\GiveBackStillScreens\GiveBackStillScreensCommand;
 use Domain\Artifacts\Commands\ImportDesignSystem\ImportDesignSystemCommand;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
+use Domain\Artifacts\Commands\MarkVisitorCommentsNoticed\MarkVisitorCommentsNoticedCommand;
 use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Commands\RecordPlayingFile\RecordPlayingFileCommand;
 use Domain\Artifacts\Commands\RecordStillScreens\RecordStillScreensCommand;
-use Domain\Artifacts\Commands\RemakeStillScreen\RemakeStillScreenCommand;
+use Domain\Artifacts\Commands\RemakeStillScreens\RemakeStillScreensCommand;
+use Domain\Artifacts\Commands\RemoveAllVisitorComments\RemoveAllVisitorCommentsCommand;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
+use Domain\Artifacts\Commands\RemoveVisitorComment\RemoveVisitorCommentCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Commands\ReportBrokenScreens\ReportBrokenScreensCommand;
@@ -46,8 +50,10 @@ use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
 use Domain\Artifacts\Commands\ReserveImportedFiles\ReserveImportedFilesCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Commands\SearchForInteractions\SearchForInteractionsCommand;
+use Domain\Artifacts\Commands\SendVisitorComment\SendVisitorCommentCommand;
 use Domain\Artifacts\Commands\SettleArtifactFileRemovals\SettleArtifactFileRemovalsCommand;
 use Domain\Artifacts\Commands\SweepArtifactLinks\SweepArtifactLinksCommand;
+use Domain\Artifacts\Commands\SwitchVisitorComments\SwitchVisitorCommentsCommand;
 use Domain\Artifacts\Commands\TakePlayTicket\TakePlayTicketCommand;
 use Domain\Artifacts\Commands\TryStillScreenAgain\TryStillScreenAgainCommand;
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
@@ -68,11 +74,14 @@ use Domain\Artifacts\Http\Pages\SystemStylesPage;
 use Domain\Artifacts\Http\Projects\ProjectDesignSystemPart;
 use Domain\Artifacts\Http\Settings\DesignSystemSettingsBlock;
 use Domain\Artifacts\Http\Support\ArtifactShareSection;
+use Domain\Artifacts\Jobs\NoticeVisitorComments;
 use Domain\Artifacts\Jobs\ResumeInteractionSearches;
 use Domain\Artifacts\Jobs\ResumeStillScreens;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
 use Domain\Artifacts\Jobs\SweepArtifactLinks;
 use Domain\Artifacts\Listeners\EndLinksOfDepartedUser;
+use Domain\Artifacts\Support\ArtifactOtherLinks;
+use Domain\Artifacts\Listeners\PauseLinksWhenPublicLinksGoOff;
 use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
 use Domain\Artifacts\Mcp\Tools\IndexArtifactsTool;
 use Domain\Artifacts\Mcp\Tools\IndexDesignSystemsTool;
@@ -81,7 +90,6 @@ use Domain\Artifacts\Mcp\Tools\ReadArtifactTool;
 use Domain\Artifacts\Mcp\Tools\SearchDesignSystemsTool;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactFile;
-use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\States\ArtifactsRootState;
 use Domain\Artifacts\States\RepairScreensState;
@@ -89,6 +97,7 @@ use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
 use Domain\Artifacts\Support\ProjectNames;
 use Domain\Artifacts\Support\ScreenPages;
 use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\Support\VisitorOriginReader;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -133,7 +142,7 @@ use Override;
         ImportDesignSystemCommand::class,
         PublishArtifactCommand::class,
         RestoreArtifactVersionCommand::class,
-        RemakeStillScreenCommand::class,
+        RemakeStillScreensCommand::class,
         TryStillScreenAgainCommand::class,
         ReportBrokenScreensCommand::class,
         RemoveArtifactFilesCommand::class,
@@ -161,6 +170,11 @@ use Override;
         RecordPlayingFileCommand::class,
         TakePlayTicketCommand::class,
         SearchForInteractionsCommand::class,
+        SwitchVisitorCommentsCommand::class,
+        SendVisitorCommentCommand::class,
+        RemoveVisitorCommentCommand::class,
+        RemoveAllVisitorCommentsCommand::class,
+        MarkVisitorCommentsNoticedCommand::class,
     ],
     states: [ArtifactsRootState::class, RepairScreensState::class],
     extensions: [
@@ -175,8 +189,11 @@ use Override;
         ArtifactCard::class,
         ArtifactCommentsLink::class,
         ArtifactShareSection::class,
+        ArtifactOtherLinks::class,
         ArtifactLinkLeaseKeeper::class,
         SweepArtifactLinks::class,
+        NoticeVisitorComments::class,
+        VisitorOriginReader::class,
         ScreenPages::class,
     ],
 )]
@@ -212,7 +229,10 @@ final readonly class ArtifactsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function listeners(): array
     {
-        return [ActorLeft::class => [EndLinksOfDepartedUser::class]];
+        return [
+            ActorLeft::class => [EndLinksOfDepartedUser::class],
+            SettingUpdated::class => [PauseLinksWhenPublicLinksGoOff::class],
+        ];
     }
 
     #[Override]
@@ -231,12 +251,6 @@ final readonly class ArtifactsDomain implements Domain, SharedPropsProvider
     public function settings(): array
     {
         return [
-            SettingDeclaration::switch(
-                ArtifactLink::ON_SETTING,
-                __('artifacts.settings.label.public_links'),
-                __('artifacts.settings.description.public_links'),
-                SettingGroup::Domain,
-            ),
             SettingDeclaration::number(
                 ArtifactFile::ROOM_SETTING,
                 __('artifacts.settings.label.room'),

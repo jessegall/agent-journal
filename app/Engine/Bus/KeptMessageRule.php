@@ -41,9 +41,10 @@ final class KeptMessageRule
      * Whether a message of the class has to be kept until it was sent.
      *
      * @param  class-string<BusMessage>  $message
+     * @param  list<class-string>  $passedBy  the listeners that do nothing with this one
      * @return bool
      */
-    public function mustSurvive(string $message): bool
+    public function mustSurvive(string $message, array $passedBy = []): bool
     {
         if ($this->isDisplay($message)) {
             return false;
@@ -54,16 +55,17 @@ final class KeptMessageRule
             is_subclass_of($message, ?),
         );
 
-        return $isWork || $this->isActedOn($message);
+        return $isWork || $this->isActedOn($message, $passedBy);
     }
 
     /**
      * Whether a listener does more with events of this class than show them.
      *
      * @param  class-string<BusMessage>  $event
+     * @param  list<class-string>  $passedBy
      * @return bool
      */
-    private function isActedOn(string $event): bool
+    private function isActedOn(string $event, array $passedBy): bool
     {
         $receivers = $this->receivers[$event] ??= $this->receiversOf($event);
 
@@ -72,7 +74,7 @@ final class KeptMessageRule
         }
 
         return array_any(
-            $receivers,
+            array_diff($receivers, $passedBy),
             static fn (string $listener): bool => Container::getInstance()->make($listener)->actsOn($event),
         );
     }

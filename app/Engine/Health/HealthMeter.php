@@ -7,6 +7,7 @@ namespace App\Engine\Health;
 use App\Engine\Background\Contracts\BackgroundWork;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Health\Commands\RecordAgentActivity\RecordAgentActivityCommand;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
 use App\Engine\Health\Contracts\HealthGauge;
 use App\Engine\Health\Dto\HealthReading;
@@ -65,6 +66,7 @@ final class HealthMeter implements BackgroundWork
         }
 
         $this->commands->dispatch(new RecordHealthCommand($readings));
+        $this->commands->dispatch(new RecordAgentActivityCommand());
     }
 
     /**

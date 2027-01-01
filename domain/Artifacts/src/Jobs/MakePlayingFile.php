@@ -11,7 +11,7 @@ use Domain\Artifacts\Commands\RecordPlayingFile\RecordPlayingFileCommand;
 use Domain\Artifacts\Models\ArtifactPlaying;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Support\ArtifactLimits;
-use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\Support\PlayRules;
 use Domain\Artifacts\Support\StillScreenMaker;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Str;
@@ -30,7 +30,7 @@ final class MakePlayingFile implements Job, ShouldQueue
     /**
      * Claims it, writes it and records what came back.
      */
-    public function handle(CommandBus $commands, StillScreenMaker $maker, StillRules $rules): void
+    public function handle(CommandBus $commands, StillScreenMaker $maker, PlayRules $rules): void
     {
         $claimId = (string) Str::ulid();
 

@@ -24,7 +24,7 @@ defineOptions({
 <template>
     <div data-system-summary>
         <VersionSummary :version="version" />
-        <SettingsSection :title="setups.title" :line="setups.note" data-setups>
+        <SettingsSection :title="setups.title" data-setups>
             <template v-for="item in setups.items" :key="item.key">
                 <SetupItem :item="item" />
             </template>

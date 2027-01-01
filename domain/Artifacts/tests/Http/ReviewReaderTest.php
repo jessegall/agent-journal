@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Http;
 
+use App\Engine\Sharing\Dto\LinkAddress;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Models\User;
 use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
-use Domain\Artifacts\Dto\LinkAddress;
-use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Http\Data\ReleaseReviewData;
 use Domain\Artifacts\Http\Resolvers\ReviewReader;
 use Domain\Artifacts\Models\Artifact;
@@ -58,6 +58,7 @@ final class ReviewReaderTest extends EngineTestCase
     public function test_any_person_sees_where_sharing_stands_and_no_digest(): void
     {
         $this->sharedLink($this->artifactId);
+
         $this->signIn($this->newActor());
 
         $review = $this->review();
@@ -166,6 +167,7 @@ final class ReviewReaderTest extends EngineTestCase
     public function test_a_viewer_that_runs_is_offered_whatever_an_install_said(): void
     {
         $this->makeOwner($this->person);
+
         $this->writeReport('building-artifact-viewer', now()->getTimestamp()."\n");
         $this->writeServices(['artifact-viewer' => ['1.00%', '10MiB']]);
 

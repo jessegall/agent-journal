@@ -1,4 +1,4 @@
-import { TriggerConditionData, PageActionData, CreationFormData, ShippedPartData, EditorTextData, EditorFieldsData, EditorAddressData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, TriggerFormData, ToolRuleData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, TriggerChipData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { EditedText, TriggerConditionData, PageActionData, CreationFormData, ShippedPartData, EditorTextData, EditorFieldsData, EditorAddressData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, TriggerFormData, ToolRuleData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, TriggerChipData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { CommentPanelData } from '../comments';
 export type CreateSkillData = {
 readonly name: string,
@@ -6,6 +6,12 @@ readonly description: string,
 readonly body: string,
 readonly isRequired: boolean,
 readonly triggers: Record<string, any>[],
+};
+export type OfferedSkillFile = {
+readonly folder: string,
+readonly shippedKey: string | null,
+readonly path: string,
+readonly text: EditedText,
 };
 export type SavedTrigger = {
 readonly condition: TriggerConditionData,

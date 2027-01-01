@@ -23,6 +23,7 @@ use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentDismissed;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
@@ -128,6 +129,7 @@ use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Jobs\StopIdleProjectDocker;
 use Domain\Projects\Jobs\WorktreeMeasurement;
+use Domain\Projects\Listeners\CleanUpWorktreesOfGoneAgent;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Listeners\EndCheckoutsOfDeletedAgent;
@@ -365,7 +367,8 @@ final readonly class ProjectsDomain implements Domain
     {
         return [
             ChatStartedInProject::class => [CreateCheckoutOfNewAgent::class],
-            AgentDeleted::class => [EndCheckoutsOfDeletedAgent::class],
+            AgentDeleted::class => [EndCheckoutsOfDeletedAgent::class, CleanUpWorktreesOfGoneAgent::class],
+            AgentDismissed::class => [CleanUpWorktreesOfGoneAgent::class],
             DriverRunStarted::class => [LockFolderOfTerminal::class],
             NativeOccurrenceChanged::class => [ShareNativeCheckout::class, EndNativeCheckout::class],
             DriverRunEnded::class => [DeleteStorageLockOfIdleActor::class, NoteDockerUseOfActor::class],

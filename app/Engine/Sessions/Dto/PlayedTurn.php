@@ -6,6 +6,8 @@ namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\TurnCollector;
 
 /**
@@ -13,11 +15,19 @@ use App\Engine\Sessions\TurnCollector;
  */
 final readonly class PlayedTurn
 {
+    /**
+     * @param  RequestedTurn  $request
+     * @param  DriverStartOptions  $start
+     * @param  RunOrigin  $origin
+     * @param  TurnCollector  $collector
+     * @param  Option<string>  $signInDigest  that of the saved login as the run started; none when it is lent no copy
+     */
     public function __construct(
         public RequestedTurn $request,
         public DriverStartOptions $start,
         public RunOrigin $origin,
         public TurnCollector $collector,
+        public Option $signInDigest = new None(),
     ) {}
 
     /**

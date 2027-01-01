@@ -12,12 +12,15 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Reflection\Reflector;
+use App\Engine\States\Contracts\OneStackEvent;
 use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Dto\NewChild;
 use App\Engine\States\Dto\NewFrame;
 use App\Engine\States\Dto\ReadStack;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
+use App\Engine\States\Exceptions\WalkNeedsOwnCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\Models\ToolCard;
 use Generator;
@@ -37,6 +40,8 @@ abstract readonly class StateStackHandler extends CommandHandler
         protected KnownFrameReader $knownFrames,
         private ToolCardReader $cards,
         protected QuietWalk $quiet,
+        private OwnEventRule $ownEvents,
+        private StackMemory $memory,
         private LoggerInterface $log,
     ) {}
 
@@ -89,6 +94,169 @@ abstract readonly class StateStackHandler extends CommandHandler
     protected function hasOpenRun(Actor $actor): bool
     {
         return $this->cards->callerOf($actor)->isDefined();
+    }
+
+    /**
+     * An empty queue for what the states of the actor yield in this command.
+     *
+     * @param  Actor  $actor
+     * @param  list<class-string>  $walked  the kind of the event the command itself walks, when it walks one
+     * @return OwnEventQueue
+     */
+    protected function queueFor(Actor $actor, array $walked = []): OwnEventQueue
+    {
+        return new OwnEventQueue($actor->actorId(), $this->ownEvents, $walked);
+    }
+
+    /**
+     * Runs the steps with what they yield taken by the queue, and gives what they return.
+     *
+     * @template TReturn
+     *
+     * @param  OwnEventQueue  $queue
+     * @param  Generator<int, BusMessage|AtomicCommandBatch, mixed, TReturn>  $steps
+     * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, TReturn>
+     */
+    protected function queued(OwnEventQueue $queue, Generator $steps): Generator
+    {
+        while ($steps->valid()) {
+            $answer = null;
+
+            foreach ($queue->take($steps->current()) as $message) {
+                $answer = yield $message;
+            }
+
+            $steps->send($answer);
+        }
+
+        return $steps->getReturn();
+    }
+
+    /**
+     * Walks the stack for the events that wait in the queue and sends on what was yielded after them, then writes the
+     * card of the stack once.
+     *
+     * @param  Actor  $actor
+     * @param  OwnEventQueue  $queue
+     * @param  WalkResult  $last  what the last walk of the command itself gave
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
+     */
+    protected function finishWalk(Actor $actor, OwnEventQueue $queue, WalkResult $last): Generator
+    {
+        yield from $this->walkQueued($actor, $queue);
+
+        if ($queue->hasWalked) {
+            $this->keepCard($actor);
+        } else {
+            $this->keepCardAfter($actor, $last);
+        }
+    }
+
+    /**
+     * Walks the stack for each event that waits and sends on the rest in its order. An event behind something sent, or
+     * whose walk failed, goes out for a walk of its own; one raised again while its kind was walked never does.
+     *
+     * @param  Actor  $actor
+     * @param  OwnEventQueue  $queue
+     * @return Generator<int, BusMessage>
+     */
+    protected function walkQueued(Actor $actor, OwnEventQueue $queue): Generator
+    {
+        foreach ($queue->takeHeld() as $message) {
+            if ($queue->canWalk($message)) {
+                foreach ($this->walkOwnEvent($actor, $queue, $message) as $messages) {
+                    yield $message->walked();
+
+                    yield from $messages;
+
+                    continue 2;
+                }
+            }
+
+            $queue->noteSent($message);
+
+            yield $message;
+        }
+
+        foreach ($queue->takeRepeated() as $event) {
+            foreach ($this->walkOwnEvent($actor, $queue, $event) as $messages) {
+                yield from $messages;
+            }
+        }
+    }
+
+    /**
+     * Walks the stack for an event one of its own states raised, in the transaction of that walk, and gives what goes
+     * out for it; none when it could not be walked there.
+     *
+     * @param  Actor  $actor
+     * @param  OwnEventQueue  $queue
+     * @param  OneStackEvent  $event
+     * @return Option<list<BusMessage>>
+     */
+    private function walkOwnEvent(Actor $actor, OwnEventQueue $queue, OneStackEvent $event): Option
+    {
+        $during = $queue->during($event);
+
+        $yielded = $this->memory->attempt(
+            fn (): array => self::messagesIn($this->stepsOfOwnEvent($actor, $during, $event)),
+        );
+
+        if ($yielded->isDefined()) {
+            $queue->noteWalked($during);
+        }
+
+        return $yielded;
+    }
+
+    /**
+     * Gives the event to the states of the stack as it stands now, and then the events those raise about it.
+     *
+     * @param  Actor  $actor
+     * @param  OwnEventQueue  $queue  the one for what this walk yields
+     * @param  OneStackEvent  $event
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
+     */
+    private function stepsOfOwnEvent(Actor $actor, OwnEventQueue $queue, OneStackEvent $event): Generator
+    {
+        $stack = $this->knownFrames->stackOf($actor);
+        $states = array_map($this->stateOf(...), $stack->frames);
+        $result = $this->walk->requestStates($states, self::eventMethodOf($event), $event);
+
+        $this->saveStates($stack, $states);
+
+        yield from $this->queued($queue, $this->applyYields($actor, $stack, $result));
+
+        yield from $this->walkQueued($actor, $queue);
+    }
+
+    /**
+     * What the steps yield, in their order; refused for commands that run at once.
+     *
+     * @param  Generator<int, BusMessage|AtomicCommandBatch>  $steps
+     * @return list<BusMessage>
+     */
+    private static function messagesIn(Generator $steps): array
+    {
+        $messages = [];
+
+        foreach ($steps as $yielded) {
+            if ($yielded instanceof AtomicCommandBatch) {
+                throw new WalkNeedsOwnCommand();
+            }
+
+            $messages[] = $yielded;
+        }
+
+        return $messages;
+    }
+
+    /**
+     * The name of the method with which a state takes the event.
+     */
+    protected static function eventMethodOf(BusMessage $event): string
+    {
+        return 'on'.Reflector::of($event)->shortName();
     }
 
     /**

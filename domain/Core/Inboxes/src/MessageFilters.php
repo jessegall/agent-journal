@@ -102,6 +102,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages a person typed on a page of the journal.
+     */
+    public function fromPage(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->fromPage());
+    }
+
+    /**
      * Leaves the narration out.
      */
     public function withoutNarration(): self

@@ -131,7 +131,6 @@ final readonly class MachineRows
 
         return MachineAllowedData::from([
             'allowed' => $allowed->map($machine->withAnswers(...)),
-            'walls' => $machine->wallsNotice(),
             'asks' => Option::when($isAsking, $machine->moreRoomLine(...)),
             'allow' => Option::when($isAsking, fn (): PageActionData => $this->allowOf($machine)),
         ]);

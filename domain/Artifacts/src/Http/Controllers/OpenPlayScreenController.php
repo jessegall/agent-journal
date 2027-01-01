@@ -13,14 +13,14 @@ use Domain\Artifacts\Http\Play\PlayHeaders;
 use Domain\Artifacts\Http\Requests\OpenPlayScreenRequest;
 use Domain\Artifacts\Models\ArtifactPlaying;
 use Domain\Artifacts\Support\ArtifactDisk;
-use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\Support\PlayRules;
 
 /**
  * Takes the one-time code of the frame and gives the playing file behind its wall.
  */
 final readonly class OpenPlayScreenController
 {
-    public function __construct(private CommandBus $commands, private StillRules $rules, private ArtifactDisk $disk) {}
+    public function __construct(private CommandBus $commands, private PlayRules $rules, private ArtifactDisk $disk) {}
 
     /**
      * @param  OpenPlayScreenRequest  $request

@@ -58,6 +58,17 @@ const steps = {
         await enter(page, password);
         await shows(page, "the right password shows the screen");
     },
+    async updated() {
+        const page = await opened(secret);
+        await says(page, /Password (needed|required)/, "after an update the same link asks for the same password");
+        await enter(page, password);
+        try {
+            await page.frameLocator("#stage iframe").locator("p", { hasText: "Second version" }).waitFor({ timeout: 15000 });
+            report(true, "and shows the new text");
+        } catch {
+            report(false, `the new text is not shown (the page says "${await page.locator("#status").textContent()}")`);
+        }
+    },
     async limited() {
         const page = await opened("A".repeat(43));
         await says(page, /unavailable/, "a made-up link is unavailable");

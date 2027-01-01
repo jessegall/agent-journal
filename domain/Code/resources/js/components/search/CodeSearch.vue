@@ -16,6 +16,7 @@ import { fileIconOf, folderOf, nameOf } from "../../fileTree";
 import { refusalWords } from "../../refusalWords";
 import { fileParts, filesAmong, partsBetween, typedAndLine, type FoundFile } from "../../searchMarks";
 import type { SearchAction } from "./searchAction";
+import SearchEnding from "./SearchEnding.vue";
 import SearchFooter from "./SearchFooter.vue";
 import SearchNotice from "./SearchNotice.vue";
 import SearchOption from "./SearchOption.vue";
@@ -64,6 +65,7 @@ const words = ref("");
 const isInFolder = ref(false);
 const matchCase = ref(false);
 const wholeWords = ref(false);
+const ending = ref("");
 const activeId = ref<string | null>(null);
 
 // ----------[ Composables ]----------
@@ -168,6 +170,7 @@ const sections = computed<SearchSection[]>(() => {
     return [
         titled(translate("code.frontend.search.files"), rows.slice(0, MOST_PER_TYPE), hidden),
         titled(translate("code.frontend.search.actions"), actionRows.value.slice(0, MOST_PER_TYPE)),
+        unlabelled([findRow()]),
     ];
 });
 
@@ -203,7 +206,7 @@ const status = computed(() => {
 
 // ----------[ Watchers ]----------
 
-watch([words, tab, scope, isOpen, matchCase, wholeWords], ask);
+watch([words, tab, scope, isOpen, matchCase, wholeWords, ending], ask);
 watch([words, tab, () => rows.value[0]?.path], () => void nextTick(activateFirst));
 
 watch(isOpen, (open) => {
@@ -211,6 +214,7 @@ watch(isOpen, (open) => {
 
     words.value = "";
     isInFolder.value = false;
+    ending.value = "";
 });
 
 // ----------[ Methods ]----------
@@ -223,9 +227,27 @@ function ask(): void {
     }
 
     const wanted = { query: query.value, folder: scope.value, near: near.value, recent: props.recent };
-    const asText = { ...wanted, text: true, matchCase: matchCase.value, wholeWords: wholeWords.value };
+    const asText = {
+        ...wanted,
+        text: true,
+        matchCase: matchCase.value,
+        wholeWords: wholeWords.value,
+        ending: ending.value,
+    };
 
     search(tab.value === "text" ? asText : wanted);
+}
+
+function findRow(): SearchRow {
+    const typedWords = words.value.trim();
+
+    return {
+        name: translate("code.frontend.search.find_words", { words: typedWords }),
+        icon: "search",
+        keys: props.actions.find((action) => action.in === "text")?.keys,
+        path: null,
+        choose: () => (tab.value = "text"),
+    };
 }
 
 function fileRow(file: FoundFile): SearchRow {
@@ -364,6 +386,9 @@ function moveTab(event: KeyboardEvent): void {
                     </template>
                 </SegmentedControl>
                 <span class="flex-1" />
+                <template v-if="tab === 'text'">
+                    <SearchEnding v-model="ending" />
+                </template>
                 <template v-if="hasScope">
                     <SearchScope v-model="isInFolder" />
                 </template>

@@ -14,9 +14,9 @@ use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseComma
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Data\ChooseSystemData;
 use Domain\Artifacts\Data\RenameArtifactData;
-use Domain\Artifacts\Dto\LinkAddress;
+use App\Engine\Sharing\Dto\LinkAddress;
 use Domain\Artifacts\Dto\LinkIssue;
-use Domain\Artifacts\Enums\LinkDoor;
+use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkLifetime;
 use Domain\Artifacts\Jobs\MakeArtifactRelease;
 use Domain\Artifacts\Jobs\MakeStillScreens;

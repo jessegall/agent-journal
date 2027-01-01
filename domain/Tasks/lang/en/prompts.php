@@ -107,6 +107,10 @@ return [
 
     'still_testing' => ':named is still in testing. Check what works, then use tasks_update to complete it with an outcome. If somebody else must check it, ask once and block the task on that answer.',
 
+    // ----------[ Goal Task ]----------
+
+    'goal_task' => 'task :number :title (task::id)',
+
     // ----------[ Task ]----------
 
     'task' => 'task :number ":title" (task::id)',

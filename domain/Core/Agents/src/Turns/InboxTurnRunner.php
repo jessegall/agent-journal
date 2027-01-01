@@ -9,6 +9,8 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Drivers\PromptDelivery;
@@ -53,6 +55,7 @@ use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\TurnMessagesReader;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\MessageFilters;
@@ -93,6 +96,8 @@ final readonly class InboxTurnRunner
         private PatientTurnRunner $patient,
         private Dispatcher $jobs,
         private ReplyTriggerResolver $triggers,
+        private TurnMessagesReader $turnMessages,
+        private AccountsApi $accounts,
     ) {}
 
     /**
@@ -243,7 +248,7 @@ final readonly class InboxTurnRunner
      * @param  string  $prompt
      * @param  array<string, int>  $versions  the version of each message the prompt holds, by its id; none for a turn
      *                                        about something else, whose reply is a message on its own
-     * @param  bool  $goesOn  whether it goes on with the turn before, which one without messages always does
+     * @param  bool  $goesOn  whether it goes on with the turn before, as one does that no user typed a message of
      * @param  bool  $isAgain  whether no provider answered the turn before
      */
     public function run(
@@ -263,8 +268,10 @@ final readonly class InboxTurnRunner
         $beganAt = CarbonImmutable::now();
 
         try {
+            $continues = $goesOn || ! $this->triggers->isAnyTypedByWriterOf(array_keys($versions), $inboxId);
+
             $counted = $settings->countingFor(
-                $this->work->addedFor($actorId, $inboxId, array_keys($versions), $goesOn),
+                $this->work->addedFor($actorId, $inboxId, array_keys($versions), $continues),
             );
 
             $reaching = $counted->reaching($this->gitServers->serversFor($actorId, $counted));
@@ -293,6 +300,12 @@ final readonly class InboxTurnRunner
             report($failed);
 
             $this->texts->keep($failed->origin);
+
+            foreach ($failed->refusedAccountId as $accountId) {
+                $this->showRefused($turn, $accountId);
+
+                return;
+            }
 
             $this->showFailed($actorId, $inboxId, array_keys($versions), StartFailureData::ofTurn($failed));
 
@@ -325,6 +338,7 @@ final readonly class InboxTurnRunner
             }
 
             $origin = new Some($reply->origin);
+            $turnIds = $goesOn ? [] : $this->takenWith($actorId, $inboxId, $versions);
             $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
 
             if ($reply->hasNothingNew()) {
@@ -338,7 +352,9 @@ final readonly class InboxTurnRunner
                     $answered = $awaitingId === $inboxId ? $newestId : new None();
 
                     foreach ($this->wordsFor($awaitingId, $reply) as $words) {
-                        $send = $this->inboxes->send($awaitingId, self::bodyOf($words), $answered, $origin, ...);
+                        $copy = new Some(MessageCopy::placedAt()->ofTurn($turnIds));
+
+                        $send = $this->inboxes->send($awaitingId, self::bodyOf($words), $answered, $origin, $copy, ...);
 
                         HeldBackMessages::unlessHeldBack($send);
                     }
@@ -355,7 +371,7 @@ final readonly class InboxTurnRunner
 
             foreach ($this->replyIn($inboxId, $reply) as $words) {
                 $writtenAt = $this->texts->writtenAtOf($reply);
-                $copy = new Some(MessageCopy::placedAt($writtenAt));
+                $copy = new Some(MessageCopy::placedAt($writtenAt)->ofTurn($turnIds));
 
                 $send = $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin, $copy, ...);
 
@@ -368,6 +384,22 @@ final readonly class InboxTurnRunner
 
             $this->texts->withdraw($reply->origin);
         }
+    }
+
+    /**
+     * Every message the turn took: those its prompt held, and those that came while it ran; none when that cannot be
+     * told.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  array<string, int>  $versions  the version of each message the prompt holds, by its id
+     * @return list<string>
+     */
+    private function takenWith(string $actorId, string $inboxId, array $versions): array
+    {
+        return $this->turnMessages->takenBy($inboxId, $actorId)
+            ->map(static fn (array $taken): array => array_values(array_unique([...array_keys($versions), ...$taken])))
+            ->getOrElse([]);
     }
 
     /**
@@ -421,6 +453,32 @@ final readonly class InboxTurnRunner
         $this->starts->finish($actorId, $inboxId);
 
         $this->writeNotice($inboxId, $failure->reason);
+    }
+
+    /**
+     * Says that the sign-in was refused. An agent that moved to another account runs the turn there, and one that did not
+     * keeps its messages waiting.
+     */
+    private function showRefused(TurnInInbox $turn, string $accountId): void
+    {
+        foreach ($this->accounts->findById($accountId) as $account) {
+            $refusal = AccountRefused::signInRefused($account->provider->label(), $account->label);
+            $failure = StartFailureData::ofRefusal($refusal);
+
+            if (Agent::query()->forActorId($turn->actorId)->onAccount($accountId)->exists()) {
+                $this->showFailed($turn->actorId, $turn->inboxId, $turn->messageIds, $failure);
+
+                return;
+            }
+
+            $this->starts->finish($turn->actorId, $turn->inboxId);
+
+            $this->writeNotice($turn->inboxId, $failure->reason);
+
+            $again = new TryTurnAgain($turn)->startingFirstWhen($this->triggers->isAnyFromUser($turn->messageIds));
+
+            $this->jobs->dispatch($again);
+        }
     }
 
     /**

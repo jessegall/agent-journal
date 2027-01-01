@@ -37,6 +37,17 @@ final readonly class AgentFileGatherer
     }
 
     /**
+     * The files of each of the agents, in the order of the requests, with what is the same for all of them read once.
+     *
+     * @param  list<PublicationRequest>  $requests
+     * @return list<list<AgentFile>>
+     */
+    public function filesForEach(array $requests): array
+    {
+        return $this->walk->alone(fn (): array => array_map($this->gather(...), $requests));
+    }
+
+    /**
      * The files of every source for the request.
      *
      * @param  PublicationRequest  $request

@@ -26,19 +26,26 @@ final readonly class DockCreatedQuestion implements Job
     public function __construct(public string $questionId, public RunOrigin $origin) {}
 
     /**
-     * Shows the question once: in the chat of the user a child agent's work began in, or else in the chat of the run it
-     * was raised in; one raised in a run of anything else gets none.
+     * Shows the question once, and again for each later version of what it shows: in the chat of the user a child agent's
+     * work began in, or else in the chat of the run it was raised in; one raised in a run of anything else gets none.
      */
     public function handle(ChatApi $chat, InboxesApi $inboxes): void
     {
-        $inboxId = Question::findById($this->questionId)
+        $question = Question::findById($this->questionId);
+        $isShownAnew = $question->filter(static fn (Question $question): bool => $question->isShownAnew())->isDefined();
+
+        $inboxId = $question
             ->flatMap(static fn (Question $question): Option => $question->shown_inbox_id)
             ->orElse(InboxSubject::inboxIdOf($this->origin->subject));
 
         foreach ($inboxId->flatMap($inboxes->findById(...)) as $inbox) {
             $record = RecordReference::to(Question::class, $this->questionId);
 
-            $chat->dockRecord($inbox->id, $record);
+            if ($isShownAnew) {
+                $chat->createDockItem($inbox->id, $record);
+            } else {
+                $chat->dockRecord($inbox->id, $record);
+            }
         }
     }
 }

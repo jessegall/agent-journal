@@ -28,13 +28,6 @@
             "hasLinesBelow": false
         },
         {
-            "type": "text",
-            "lines": [
-                "Choose a chat"
-            ],
-            "look": "note"
-        },
-        {
             "type": "keys",
             "keys": [
                 {

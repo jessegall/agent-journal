@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Mcp\Tools;
 
+use App\Mcp\Attributes\MostQueries;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use App\Mcp\Contracts\AddsRemark;
@@ -19,6 +20,7 @@ use Override;
 #[Name('tasks_assign')]
 #[UseWords('tasks.mcp.tools.assign.done')]
 #[Description('tasks.mcp.tools.assign.description')]
+#[MostQueries(50, 'the agent that had the task and the one that gets it each work out what comes first', alike: 5)]
 final class AssignTaskTool extends CommandTool implements AddsRemark, KeepsAnswer
 {
     use AsksAboutModels;

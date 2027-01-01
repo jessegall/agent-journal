@@ -113,7 +113,7 @@ final readonly class AgentStartPlanner
 
             $accounts[] = $found;
 
-            if (array_any($found, $this->chooser->hasUsageLeft(...))) {
+            if (array_any($found, $this->chooser->canTakeTurn(...))) {
                 break;
             }
         }

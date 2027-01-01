@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Domains\ActorIds;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TurnChats;
@@ -25,7 +22,7 @@ final readonly class ChatGithubAccountReader
     public function __construct(
         private TurnChatReader $turns,
         private ChatAccountReader $chatAccounts,
-        private InboxesApi $inboxes,
+        private ChatMemberMemory $members,
     ) {}
 
     /**
@@ -144,7 +141,7 @@ final readonly class ChatGithubAccountReader
      */
     private function accountsOnIn(string $chatId): array
     {
-        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
+        $memberIds = $this->members->idsOf($chatId);
 
         $accounts = IntegrationAccount::query()
             ->forOwners($memberIds)

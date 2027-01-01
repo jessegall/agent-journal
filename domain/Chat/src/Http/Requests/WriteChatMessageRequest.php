@@ -7,8 +7,11 @@ namespace Domain\Chat\Http\Requests;
 use App\Engine\Files\FileSizeLimit;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Closure;
 use Domain\Chat\Http\Requests\Concerns\RefusesLargeFiles;
+use Domain\Chat\Support\ChatComposerTops;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 
@@ -35,7 +38,40 @@ final class WriteChatMessageRequest extends ChatRequest
             'revision' => ['nullable', 'integer', 'min:0'],
             'files' => ['array', 'max:10'],
             'files.*' => ['file', FileSizeLimit::MAX_RULE],
+            'seen' => ['array'],
+            'seen.*' => ['string', 'max:64'],
         ];
+    }
+
+    /**
+     * Refuses the message while something stands above the box that the sender has not seen.
+     *
+     * @param  ChatComposerTops  $tops
+     * @return list<Closure(Validator): void>
+     */
+    public function after(ChatComposerTops $tops): array
+    {
+        return [$this->refuseUnseen(?, $tops)];
+    }
+
+    /**
+     * What the sender saw above the box.
+     *
+     * @return list<string>
+     */
+    public function seen(): array
+    {
+        return array_values(Arr::wrap($this->input('seen')));
+    }
+
+    /**
+     * Adds what the sender still has to see.
+     */
+    private function refuseUnseen(Validator $validator, ChatComposerTops $tops): void
+    {
+        foreach ($tops->refusalsFor($this->inboxId(), $this->seen()) as $refusal) {
+            $validator->errors()->add('seen', $refusal);
+        }
     }
 
     /**

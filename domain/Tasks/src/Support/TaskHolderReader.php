@@ -26,18 +26,7 @@ final readonly class TaskHolderReader
      */
     public function tasksBelow(string $actorId): ModelQuery
     {
-        return Task::query()->heldBy(...$this->actorIdsOf(AgentFilters::below($actorId)));
-    }
-
-    /**
-     * The actor and every child agent below it, whose tasks all stand in the actor's own list.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    public function actorAndChildren(string $actorId): array
-    {
-        return [$actorId, ...$this->actorIdsOf(AgentFilters::below($actorId))];
+        return Task::query()->heldBelow($actorId);
     }
 
     /**

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CodePreview from "./CodePreview.vue";
-import ImagePreview from "./ImagePreview.vue";
+import ImagePreview from "@components/reader/ImagePreview.vue";
 import PdfPreview from "./PdfPreview.vue";
 import PreviewNotice from "./PreviewNotice.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";

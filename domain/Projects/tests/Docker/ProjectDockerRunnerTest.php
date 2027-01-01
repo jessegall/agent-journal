@@ -10,6 +10,10 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Contracts\ScratchVolumeResolver;
 use App\Engine\Projects\WorkingFolderReader;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -17,21 +21,27 @@ use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectDockerStatus;
+use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
+use Illuminate\Support\Facades\DB;
 use Mockery;
 use Override;
 use Psr\Log\LoggerInterface;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ProjectDockerRunner::class)]
 final class ProjectDockerRunnerTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+    use RecordsNativeChildren;
     use SeedsDockerWriters;
+    use StartsBackgroundProcesses;
 
     /**
      * @return void
@@ -293,6 +303,79 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->assertTrue($docker->inspectNamed($nextDaemon->name)->isDefined());
         $this->assertEquals($firstDaemon->mounts, $nextDaemon->mounts);
+    }
+
+    #[WritesRecords('more held stores than a test has time to make')]
+    public function test_many_busy_stores_are_checked_a_page_at_a_time_and_a_late_idle_one_still_stops(): void
+    {
+        $agent = $this->dockerWriter();
+        $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
+
+        $daemon = $this->startedNamed($docker, 'journal-project-docker-');
+        $store = $this->dockerStores()->firstOrFail();
+
+        $turning = $this->agentActor();
+        $this->runOf($turning->actorId(), 'claude');
+
+        $serving = $this->agentActor();
+        $this->backgroundProcessOf($serving, $this->inboxWith($serving)->id, 'shop', 'npm start');
+        $this->endRunsOf($serving);
+
+        $this->copiesOfTheStore($store, 120, [$turning->actorId(), $serving->actorId()]);
+        $this->travel(16)->minutes();
+
+        $isDaemonGone = [];
+
+        foreach (range(1, 3) as $round) {
+            $runs = [];
+            $processes = [];
+
+            $runs = $this->queriesOn('driver_runs', function () use (&$processes): void {
+                $processes = $this->queriesOn('processes', fn () => $this->runner()->stopIdle());
+            });
+
+            $this->assertLessThanOrEqual(2, count($runs), "round {$round}");
+            $this->assertCount(1, $processes, "round {$round}");
+
+            $isDaemonGone[] = $docker->inspectNamed($daemon->name)->isEmpty();
+        }
+
+        $this->assertSame([false, false, true], $isDaemonGone);
+        $this->assertSame([], $docker->removedVolumes);
+        $this->assertSame(121, $this->dockerStores()->count());
+    }
+
+    /**
+     * Writes that many stores like this one, held by the actors in turn, whose ids come before every other.
+     *
+     * @param  list<string>  $actorIds
+     */
+    #[WritesRecords('more held stores than a test has time to make')]
+    private function copiesOfTheStore(FolderDocker $store, int $count, array $actorIds): void
+    {
+        $row = (array) DB::table('project_docker_stores')->where('id', $store->id)->first();
+        $rows = [];
+
+        foreach (range(1, $count) as $number) {
+            $rows[] = [
+                ...$row,
+                'id' => sprintf('00%024d', $number),
+                'generation' => sprintf('00%024d', $number),
+                'writer_id' => "busy-{$number}",
+                'actor_id' => $actorIds[$number % count($actorIds)],
+            ];
+        }
+
+        DB::table('project_docker_stores')->insert($rows);
+    }
+
+    private function endRunsOf(Actor $agent): void
+    {
+        foreach (DriverRun::query()->forActors([$agent->actorId()])->textsOf('id') as $runId) {
+            $this->dispatch(new EndDriverRunCommand($runId));
+        }
     }
 
     public function test_a_started_docker_clears_nameless_images_and_old_build_cache_but_never_a_volume(): void

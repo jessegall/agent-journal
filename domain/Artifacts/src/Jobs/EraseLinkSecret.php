@@ -9,10 +9,13 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Artifacts\Commands\ForgetLinkSecret\ForgetLinkSecretCommand;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Erases the sealed secret of a link that no longer opens; tried again while the credentials container is away.
  */
+#[Queue('long'), Connection('long')]
 final class EraseLinkSecret implements BusMessage, ShouldQueue
 {
     /**

@@ -46,11 +46,12 @@ final readonly class StartedAgentRowSender
     public function send(AgentContract $child, WorkProgress $progress, array $subjects): void
     {
         $isBadgeNew = $this->changesBadge($child->id, $progress);
+        $drivers = $this->rows->lastRunDriversOf([$child->actorId]);
 
         foreach ($subjects as $subject) {
             foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
                 $viewerIds = $this->members->idsOf($inboxId);
-                $item = $this->rows->rowOf($child, $progress, $inboxId);
+                $item = $this->rows->rowOf($child, $progress, $inboxId, $drivers);
 
                 $this->events->dispatch(new StartedAgentRowShown($viewerIds, $inboxId, $item));
 

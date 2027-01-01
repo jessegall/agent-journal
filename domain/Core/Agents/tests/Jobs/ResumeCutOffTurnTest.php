@@ -13,12 +13,14 @@ use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurn;
 use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -96,6 +98,33 @@ final class ResumeCutOffTurnTest extends EngineTestCase
         $this->assertDatabaseCount('driver_runs', 2);
     }
 
+    public function test_the_answer_of_a_resumed_turn_keeps_no_list_of_the_messages_it_answers(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $this->domain(InboxesApi::class)->send($this->inboxId, 'What do we pay Ben?');
+        $first = $this->idOf('What do we pay Ben?');
+
+        $this->asActor($this->agent, fn () => $this->dispatch(
+            new ReadShownMessagesCommand([$this->inboxId], [$first => 1]),
+        ));
+
+        $run = $this->runCutOff();
+
+        $this->domain(InboxesApi::class)->send($this->inboxId, self::QUESTION);
+
+        $shown = self::presented($this->inboxId, $this->idOf(self::QUESTION), self::QUESTION);
+
+        $this->answerTo(__('agents.prompts.cut_off')."\n\n{$shown}");
+        $this->resume($run);
+
+        $reply = $this->messageSaying('apple');
+
+        $this->assertSame(['apple'], $this->replies());
+        $this->assertSame($this->agent->actorId(), $reply->actorId);
+        $this->assertSame([], $reply->turnIds);
+    }
+
     public function test_an_agent_whose_commands_still_run_goes_on_later(): void
     {
         $run = $this->runCutOff();
@@ -120,6 +149,25 @@ final class ResumeCutOffTurnTest extends EngineTestCase
 
         $this->assertSame([$refusal->getMessage()], $this->replies());
         $this->assertFalse($run->refresh()->is_to_go_on);
+    }
+
+    /**
+     * The id of the message of the chat with these words.
+     */
+    private function idOf(string $body): string
+    {
+        return $this->messageSaying($body)->id;
+    }
+
+    /**
+     * The message of the chat with these words.
+     */
+    private function messageSaying(string $body): MessageContract
+    {
+        return array_find(
+            $this->messagesIn($this->inboxId),
+            static fn (MessageContract $message): bool => $message->body === $body,
+        );
     }
 
     /**

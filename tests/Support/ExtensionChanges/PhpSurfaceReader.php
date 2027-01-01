@@ -191,6 +191,9 @@ final class PhpSurfaceReader
                 "{$words}{$type['full']} {$name}",
                 "{$words}{$type['short']} {$name}",
                 isProtected: $parameter->isProtected(),
+                words: $words,
+                type: $type['full'],
+                isReadonly: $parameter->isReadonly(),
             );
         }
 
@@ -213,7 +216,8 @@ final class PhpSurfaceReader
             }
 
             $parameters[] = [
-                'named' => trim("{$type['full']} {$dots}{$name}"),
+                'name' => "{$dots}{$name}",
+                'type' => $type['full'],
                 'default' => $parameter->default === null ? ($parameter->variadic ? '...' : '') : $this->expression($parameter->default, 'full'),
             ];
         }
@@ -237,7 +241,9 @@ final class PhpSurfaceReader
             isProtected: $method->isProtected(),
             isDocumented: $documented !== [],
             parameters: $parameters,
-            head: "{$words}{$name}: {$returned['full']}",
+            words: "{$words}{$name}",
+            type: $returned['full'],
+            isMethod: true,
         );
 
         return $members;
@@ -271,6 +277,9 @@ final class PhpSurfaceReader
                 "{$words}{$type['full']} {$name}",
                 "{$words}{$type['short']} {$name}",
                 isProtected: $property->isProtected(),
+                words: $words,
+                type: $type['full'],
+                isReadonly: $property->isReadonly(),
             );
         }
 

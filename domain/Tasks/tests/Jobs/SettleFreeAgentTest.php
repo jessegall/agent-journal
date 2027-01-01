@@ -9,8 +9,13 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\RestartDroppedAgent;
 use Domain\Core\Agents\Models\AgentRestart;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\UpdateTaskData;
@@ -67,6 +72,31 @@ final class SettleFreeAgentTest extends EngineTestCase
 
         $this->assertCount(0, $jobs->dispatched(NotifyTaskChange::class)->where('news', TaskNews::StillStarted));
         $this->assertSame(TaskStatus::Started, $this->taskNow($started)->status);
+        $this->assertSame(TaskStatus::Open, $this->taskNow($open)->status);
+    }
+
+    public function test_an_agent_that_still_owes_an_answer_is_woken_for_its_task_and_given_no_other(): void
+    {
+        $this->holdHandOuts();
+        Queue::fake([ReplyToMessage::class, StartWithNotice::class, DeliverNotice::class]);
+        // Faked before the first command, so the command bus hands its jobs to the fake.
+        $jobs = Bus::fake([NotifyTaskChange::class]);
+        $user = $this->actor();
+        $agent = $this->onlineAgent();
+        $started = $this->taskFor($agent)->id;
+        $command = new UpdateTaskCommand($started, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+        $this->asActor($agent, fn () => $this->dispatch($command));
+        $open = $this->taskFor($agent, 'Fix the plug')->id;
+        $inboxId = $this->openInbox('Talk', [$user, $agent])->id;
+        // The message comes in a turn that then ends, so no start of the agent is still to come.
+        $run = $this->workInRun($agent, $inboxId);
+        $messageId = $this->domain(InboxesApi::class)->send($inboxId, 'Which one?')->id;
+        $this->asActor($agent, fn () => $this->dispatch(new ReadMessagesCommand([$inboxId], [$messageId => 1])));
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $this->settle($agent);
+
+        $this->assertNotEmpty($jobs->dispatched(NotifyTaskChange::class)->where('news', TaskNews::StillStarted));
         $this->assertSame(TaskStatus::Open, $this->taskNow($open)->status);
     }
 

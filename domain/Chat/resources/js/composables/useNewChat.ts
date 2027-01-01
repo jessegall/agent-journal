@@ -6,6 +6,7 @@ import { useOwnFiles } from "@shared/ownFiles";
 import { randomName } from "@shared/randomName";
 import type {
     AgentAccountChoiceData,
+    ChatFolderData,
     ChatMachineData,
     NewAgentChoiceData,
     NewChatFormData,
@@ -181,9 +182,9 @@ export function useNewChat(form: () => NewChatForm) {
     }
 
     /** The key of what stands in the form: the one it was sent under before, so a lost answer never makes a second chat. */
-    function keyOfRequest(): string {
+    function keyOfRequest(folder: string): string {
         const files = values.files.map((file) => [file.name, file.size, file.lastModified]);
-        const content = JSON.stringify({ ...values.data(), files, requestKey: "" });
+        const content = JSON.stringify({ ...values.data(), files, linkedFolder: folder, requestKey: "" });
         const sent = readStoredJson("session", REQUEST_KEY, (decoded) => decoded as SentRequest | null);
 
         if (sent?.content === content) return sent.key;
@@ -195,9 +196,23 @@ export function useNewChat(form: () => NewChatForm) {
         return key;
     }
 
-    function send(): void {
-        values.requestKey = keyOfRequest();
-        values.post(form().sendHref, { onSuccess: forgetMessage, onError: forgetRequest });
+    /** Sends the message; with a folder of your own machine it works there, in the project of that folder. */
+    function send(folder?: ChatFolderData): void {
+        values.requestKey = keyOfRequest(folder?.id ?? "");
+        values
+            .transform((data) =>
+                folder
+                    ? {
+                          ...data,
+                          linkedFolder: folder.id,
+                          project: folder.project,
+                          folder: "",
+                          machine: "",
+                          isRepositoryOpened: true,
+                      }
+                    : data,
+            )
+            .post(form().sendHref, { onSuccess: forgetMessage, onError: forgetRequest });
     }
 
     async function takeKeptFiles(): Promise<void> {

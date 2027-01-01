@@ -272,10 +272,10 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         if ($this->filterIn(ArchiveFilter::class)->is(ArchiveFilter::Archived)) {
-            return PageNoticeData::of(Icon::Speech, __('chat.archived_notice.title'), __('chat.archived_notice.text'));
+            return PageNoticeData::titled(Icon::Speech, __('chat.archived_notice.title'));
         }
 
-        return PageNoticeData::of(Icon::Speech, __('chat.empty_notice.title'), __('chat.empty_notice.text'));
+        return PageNoticeData::titled(Icon::Speech, __('chat.empty_notice.title'));
     }
 
     /**

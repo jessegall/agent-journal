@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Commands\BlockTask\BlockTaskCommand;
@@ -14,7 +15,6 @@ use Domain\Tasks\Contracts;
 use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Jobs\HandOutTasks;
@@ -39,8 +39,8 @@ final class TasksApiTest extends EngineTestCase
         Queue::fake([HandOutTasks::class]);
 
         $agent = $this->agentActor();
-        $low = $this->taskOf($agent, TaskPriority::Low);
-        $high = $this->taskOf($agent, TaskPriority::High);
+        $low = $this->taskOf($agent, Priority::Low);
+        $high = $this->taskOf($agent, Priority::High);
         $normal = $this->taskOf($agent);
         $taskId = $this->taskOf($agent);
 
@@ -143,7 +143,7 @@ final class TasksApiTest extends EngineTestCase
     public function test_another_domain_changes_only_the_words_it_gives(): void
     {
         $agent = $this->agentActor();
-        $taskId = $this->taskOf($agent, TaskPriority::High);
+        $taskId = $this->taskOf($agent, Priority::High);
         $tasks = $this->domain(Contracts\TasksApi::class);
         $brief = new Some('Both departments agree first.');
 
@@ -152,7 +152,7 @@ final class TasksApiTest extends EngineTestCase
         $task = $tasks->findOrFailById($taskId);
 
         $this->assertSame(
-            ['Fix it', $brief->get(), TaskPriority::High->value],
+            ['Fix it', $brief->get(), Priority::High->value],
             [$task->title, $task->brief->get(), $task->priority],
         );
     }
@@ -250,10 +250,10 @@ final class TasksApiTest extends EngineTestCase
 
     /**
      * @param  Actor  $agent
-     * @param  TaskPriority  $priority
+     * @param  Priority  $priority
      * @return string
      */
-    private function taskOf(Actor $agent, TaskPriority $priority = TaskPriority::Normal): string
+    private function taskOf(Actor $agent, Priority $priority = Priority::Normal): string
     {
         $data = CreateTaskData::new(title: 'Fix it', priority: $priority->value, project: 'none');
 

@@ -23,7 +23,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Save a key or password · Use its token in chat',
+    'empty_notice.text' => 'Save a key or password · Use its reference in chat',
     'empty_notice.title' => 'No secrets yet',
 
     // ----------[ Form ]----------
@@ -49,12 +49,12 @@ return [
     // ----------[ Reader ]----------
 
     'reader.changed' => 'Updated',
-    'reader.token' => 'Token',
+    'reader.token' => 'Reference',
 
     // ----------[ Refused ]----------
 
-    'refused.name_taken' => 'You already have a secret with this name. Choose another name.',
-    'refused.value_in_name' => 'The name contains the value. Choose another name.',
+    'refused.name_taken' => 'You already have a secret with this name. Select another name.',
+    'refused.value_in_name' => 'The name contains the value. Select another name.',
 
     // ----------[ Resource ]----------
 

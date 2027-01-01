@@ -43,6 +43,7 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\AnnounceHeldRestart;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ResumeCutOffTurn;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
@@ -573,10 +574,12 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $interrupted = array_slice($lines, 0, -1);
 
         Exceptions::fake();
+        Queue::fake([ResumeCutOffTurn::class]);
 
         $this->letAgentReply(self::QUESTION, $this->driverPlaying(implode("\n", $interrupted), self::QUESTION, ?));
 
         Exceptions::assertReported(TurnBrokenOff::class);
+        Queue::assertPushed(ResumeCutOffTurn::class, 1);
 
         $this->assertSame(['apple'], $this->replies());
         $this->assertTrue(DriverRun::query()->sole()->is_to_go_on);

@@ -6,7 +6,7 @@ import FoldRegion from "@components/layout/FoldRegion.vue";
 import { isTakenOff } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import type { ChatDockData, DockItemData } from "@generated/types/chat";
-import { openDockCard, useDockFolds, useWindowDockFolds } from "../../composables/useDockFolds";
+import { openDockCard, useHostDockFolds } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
 import { useConversationHost } from "../../conversationHost";
 import DockedCard from "./DockedCard.vue";
@@ -45,7 +45,7 @@ const frontFinishedKey = ref<string>();
 // ----------[ Composables ]----------
 
 const { nameOf, isWindow } = useConversationHost();
-const folds = isWindow ? useWindowDockFolds() : useDockFolds();
+const folds = useHostDockFolds(isWindow);
 const { isFloating } = useFloatingDockItems();
 
 // ----------[ Computed ]----------
@@ -69,6 +69,7 @@ const olderItems = computed(() => {
         ({ key, close }) => !itemKeys.value.includes(key) && !isFloating(key) && !isTakenOff(close),
     );
 });
+
 const shownItems = computed(() => {
     const visible = hasFinishedLine.value
         ? listedItems.value.filter((item) => !joinsFinished(item))
@@ -93,7 +94,11 @@ watch(dockedItems, (items, previous) => {
 });
 
 watch(
-    () => openItems.value.filter((item) => !waitsForViewer(item)).map((item) => item.key).join(),
+    () =>
+        openItems.value
+            .filter((item) => !waitsForViewer(item))
+            .map((item) => item.key)
+            .join(),
     () => folds.forgetAnswered(props.dock.chatKey, openItems.value),
     { immediate: true },
 );
@@ -153,7 +158,7 @@ async function passFocusOn(leaving: Element, within = list.value): Promise<void>
                 <DockFold :is-shown="freshItems.length > 0" @leaving="passFreshFocusOn">
                     <div
                         ref="fresh"
-                        class="max-h-[50vh] overflow-x-hidden overflow-y-auto border-b border-line"
+                        class="max-h-[50vh] has-[[data-tall-card]]:max-h-[60vh] overflow-x-hidden overflow-y-auto border-b border-line"
                         data-dock-fresh
                     >
                         <DockFoldList :items="freshItems" @arrived="revealFresh" @leaving="passFreshFocusOn">
@@ -187,7 +192,11 @@ async function passFocusOn(leaving: Element, within = list.value): Promise<void>
                     </div>
                 </DockFold>
                 <FoldRegion :is-open="isOpen">
-                    <div ref="list" class="max-h-[50vh] overflow-x-hidden overflow-y-auto" data-dock-list>
+                    <div
+                        ref="list"
+                        class="max-h-[50vh] has-[[data-tall-card]]:max-h-[60vh] overflow-x-hidden overflow-y-auto"
+                        data-dock-list
+                    >
                         <DockFold :is-shown="hasFinishedLine" @leaving="passFocusOn">
                             <FinishedCardsLine
                                 class="border-b"

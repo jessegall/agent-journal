@@ -11,9 +11,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Log\Context\Repository;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Keeps who acts in Laravel's context, hidden from the logs: a job or queued listener acts as whoever queued it.
@@ -22,6 +22,8 @@ use Illuminate\Container\Attributes\Scoped;
 final readonly class CurrentActor implements Contracts\CurrentActor
 {
     private const string ACTOR_ID = 'acting_actor_id';
+
+    private const string STANDS_IN = 'acting_actor_stands_in';
 
     public function __construct(private Repository $context, private ActorResolver $actors) {}
 
@@ -72,6 +74,34 @@ final readonly class CurrentActor implements Contracts\CurrentActor
         self::assertNotJournal($actorId);
 
         return $this->during($work, new Some($actorId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function standingInFor(string $actorId, Closure $work): mixed
+    {
+        $wasStandingIn = $this->isStandingIn();
+
+        $this->context->addHidden(self::STANDS_IN, true);
+
+        try {
+            return $this->actingAs($actorId, $work);
+        } finally {
+            if (! $wasStandingIn) {
+                $this->context->forgetHidden(self::STANDS_IN);
+            }
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isStandingIn(): bool
+    {
+        return $this->context->getHidden(self::STANDS_IN) === true;
     }
 
     /**

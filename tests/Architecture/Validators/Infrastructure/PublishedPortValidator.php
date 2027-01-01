@@ -13,15 +13,20 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every port Docker opens for the journal is on loopback. Only the two doors on the home network get an address of the
- * machine, from a script that asks scripts/lib/docker-doors.sh first: an older OrbStack sends what comes in there back to
- * the same port. Each fault is "<path from the project>:<fault>".
+ * Every port Docker opens for the journal is on loopback, 127.0.0.1 or ::1. Only the two doors on the home network get
+ * an address of the machine, from a script that asks scripts/lib/docker-doors.sh first: an older OrbStack sends what
+ * comes in there back to the same port. Each fault is "<path from the project>:<fault>".
  *
  * @extends CodeValidator<string>
  */
 final readonly class PublishedPortValidator extends CodeValidator
 {
     private const string LOOPBACK = '127.0.0.1:';
+
+    /**
+     * The other loopback address, which a door that answers on both names opens too.
+     */
+    private const string LOOPBACK_SIX = '[::1]:';
 
     /**
      * What else a service may open a port on: a door after the check, and the front door of a server on every address.
@@ -165,6 +170,7 @@ final readonly class PublishedPortValidator extends CodeValidator
         $chosen = self::CHOSEN_ADDRESSES[$service] ?? self::LOOPBACK;
 
         return str_starts_with($port, self::LOOPBACK)
+            || str_starts_with($port, self::LOOPBACK_SIX)
             || str_starts_with($port, $chosen)
             || in_array("{$path}\t{$service}\t{$port}", self::DOMAIN_PORTS, true);
     }
@@ -248,6 +254,7 @@ final readonly class PublishedPortValidator extends CodeValidator
                             "{$compose}:queue opens 192.168.1.20:54719:54719",
                             "{$compose}:redis opens \${MACHINE_CONNECT_IPV4:-127.0.0.1}:6379:6379",
                             "{$compose}:reverb opens 0.0.0.0:8080:80",
+                            "{$compose}:demos opens [::]:54721:54721",
                         ],
                     ),
                     new FixtureCase(

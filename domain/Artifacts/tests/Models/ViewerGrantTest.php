@@ -8,7 +8,7 @@ use App\Engine\Options\Some;
 use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Models\ArtifactLinkLease;
-use Domain\Artifacts\Tests\Support\SharesByLink;
+use Domain\Artifacts\Tests\Support\SeedsVisitorComments;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
@@ -22,7 +22,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject('domain/Artifacts/database/migrations/2027_03_04_100000_allow_the_viewer_to_read_artifact_links.php')]
 final class ViewerGrantTest extends EngineTestCase
 {
-    use SharesByLink;
+    use SeedsVisitorComments;
 
     public function test_the_viewer_reads_the_current_grant_at_its_bound_address_and_position(): void
     {
@@ -109,15 +109,6 @@ final class ViewerGrantTest extends EngineTestCase
             'fixture',
             $password,
         ]);
-    }
-
-    /**
-     * Writes the build of the viewer that runs on the lease of the journal.
-     */
-    #[WritesRecords('the build of a running viewer, which only a started viewer writes')]
-    private function runViewerBuild(string $build): void
-    {
-        ArtifactLinkLease::query()->whereKey('journal')->update(['viewer_build' => $build]);
     }
 
     public function test_the_viewer_has_only_the_grant_function_for_artifact_data(): void
@@ -208,6 +199,9 @@ final class ViewerGrantTest extends EngineTestCase
         try {
             DB::unprepared('DROP FUNCTION artifact_viewer.read_screen(text, text, text, integer, text, bigint, text, text)');
             DB::unprepared('DROP FUNCTION artifact_viewer.asks_password(text, text, text, text)');
+            DB::unprepared('DROP FUNCTION artifact_viewer.add_comment');
+            DB::unprepared('DROP FUNCTION artifact_viewer.read_copy');
+            DB::unprepared('DROP FUNCTION artifact_viewer.asks_copy_password');
             $migration->down();
 
             $owner = DB::scalar('SELECT current_user');
@@ -264,25 +258,5 @@ final class ViewerGrantTest extends EngineTestCase
             $generation,
             $build,
         ]);
-    }
-
-    /**
-     * What the statement gives the viewer login.
-     *
-     * @param  string  $statement
-     * @param  list<mixed>  $values
-     * @return list<object>
-     */
-    private function asViewer(string $statement, array $values): array
-    {
-        return DB::transaction(static function () use ($statement, $values): array {
-            DB::statement('SET LOCAL ROLE artifact_viewer');
-
-            try {
-                return DB::select($statement, $values);
-            } finally {
-                DB::statement('RESET ROLE');
-            }
-        });
     }
 }

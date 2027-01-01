@@ -1,4 +1,4 @@
-import { PageActionData, ReaderChoiceData, Icon, DialogChoiceData, PageComponentData, StepProgressData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, RepositoryAddress, CreationFormData, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
+import { PageActionData, ReaderChoiceData, MenuItemData, Icon, DialogChoiceData, PageComponentData, StepProgressData, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, RepositoryAddress, CreationFormData, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, SavedKeyLinkData, ReaderLineData, DialogReferenceData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountActionData = {
 readonly label: string,
@@ -27,6 +27,11 @@ readonly key: string,
 readonly name: string,
 readonly line: string,
 readonly stop: PageActionData,
+};
+export type AccountListing = {
+readonly account: undefined,
+readonly items: MenuItemData[],
+readonly isPending: boolean,
 };
 export type AccountRepositoryData = {
 readonly fullName: string,
@@ -1038,7 +1043,6 @@ export type IntegrationSource = 'openapi' | 'mcp';
 export type IntegrationTokenFormData = {
 readonly line: string,
 readonly reads: ReaderLineData[],
-readonly note: string,
 readonly tokenLabel: string,
 readonly tokenHint: string,
 readonly submit: string,
@@ -1121,6 +1125,12 @@ export type KeyScope = 'read' | 'push' | 'full' | 'limited';
 export type LeftOutAction = {
 readonly key: string,
 readonly reason: string,
+};
+export type LentRepository = {
+readonly ownerActorId: string,
+readonly isOpen: boolean,
+readonly isAsked: boolean,
+readonly answer: RepositoryAnswer | null,
 };
 export type LimitChatsData = {
 readonly inboxIds: string[],

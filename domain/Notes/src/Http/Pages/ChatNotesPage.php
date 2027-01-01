@@ -23,6 +23,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ListsRecords(Note::class, 'notes.show')]
 #[PageRequest(ChatNotesRequest::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[EmptyNotice('notes.chat_panel.empty_notice.title', 'notes.chat_panel.empty_notice.text')]
+#[EmptyNotice('notes.chat_panel.empty_notice.title')]
 #[ChildScreen('notes', 'chats.notes', 'notes.chat_panel.label', Icon::Note, 55, isTab: false)]
 final class ChatNotesPage extends ChatRecordsPanelPageLayout {}

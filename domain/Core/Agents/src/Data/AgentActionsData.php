@@ -68,7 +68,7 @@ final class AgentActionsData extends RecordActionsData
         $delete = PageActionData::deleteThrough(
             DeleteAgentCommand::class,
             $agent->id,
-            __('agents.actions.delete_question'),
+            __('agents.actions.delete_question', ['name' => $agent->name]),
             __('agents.actions.deleted'),
         );
 

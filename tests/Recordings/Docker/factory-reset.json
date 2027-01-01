@@ -1,4 +1,5 @@
 [
+  {"arguments": ["compose", "run", "--rm", "--no-deps", "-T", "queue", "mkdir", "-p", "/srv/journal/driver-stdio/demo-sockets"], "output": "", "error": "", "exit": 0},
   {
     "arguments": [
       "compose",

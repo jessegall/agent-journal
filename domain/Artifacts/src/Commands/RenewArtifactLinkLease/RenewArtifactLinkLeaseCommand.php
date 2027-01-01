@@ -6,7 +6,7 @@ namespace Domain\Artifacts\Commands\RenewArtifactLinkLease;
 
 use App\Engine\Bus\Attributes\InternalCommand;
 use Domain\Artifacts\Commands\ArtifactCommand;
-use Domain\Artifacts\Dto\LinkAddress;
+use App\Engine\Sharing\Dto\LinkAddress;
 
 /**
  * Leases the address for links, and ends the links of an address it replaces.

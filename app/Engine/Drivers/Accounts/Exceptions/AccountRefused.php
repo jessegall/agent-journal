@@ -12,6 +12,11 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class AccountRefused extends DomainRefusal
 {
     /**
+     * The code of a refusal for an account whose sign-in its provider refuses.
+     */
+    private const string SIGN_IN_REFUSED = 'account.sign_in_refused';
+
+    /**
      * The code of a refusal for an account without a login.
      */
     private const string LOGIN_MISSING = 'account.login_missing';
@@ -46,11 +51,30 @@ final class AccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses an account whose sign-in its provider refused.
+     */
+    public static function signInRefused(string $provider, string $label): self
+    {
+        return new self(self::SIGN_IN_REFUSED, __('core.engine.drivers.accounts.refused.sign_in_refused', [
+            'provider' => $provider,
+            'label' => $label,
+        ]));
+    }
+
+    /**
      * Whether signing in to the account again lifts the refusal.
      */
     public function isLoginMissing(): bool
     {
         return $this->refusal === self::LOGIN_MISSING;
+    }
+
+    /**
+     * Whether the provider refused the sign-in of the account.
+     */
+    public function isSignInRefused(): bool
+    {
+        return $this->refusal === self::SIGN_IN_REFUSED;
     }
 
     /**

@@ -22,6 +22,9 @@ final class AssignmentReceiptData extends CommandData
      * @param  string|Optional  $effort
      * @param  string|Optional  $workspaceMode  where it was to work, such as in a copy of its own
      * @param  string|Optional  $placement  why it went to the machine it is on
+     * @param  string|Optional  $originType  the type of the record the work is about
+     * @param  string|Optional  $originId
+     * @param  int|Optional  $originHolderRevision  how often the holder of that record had changed
      */
     public function __construct(
         public readonly string $subject,
@@ -32,6 +35,9 @@ final class AssignmentReceiptData extends CommandData
         public readonly string|Optional $effort = new Optional(),
         public readonly string|Optional $workspaceMode = new Optional(),
         public readonly string|Optional $placement = new Optional(),
+        public readonly string|Optional $originType = new Optional(),
+        public readonly string|Optional $originId = new Optional(),
+        public readonly int|Optional $originHolderRevision = new Optional(),
     ) {}
 
     /**
@@ -46,6 +52,9 @@ final class AssignmentReceiptData extends CommandData
         string|Optional $effort = new Optional(),
         string|Optional $workspaceMode = new Optional(),
         string|Optional $placement = new Optional(),
+        string|Optional $originType = new Optional(),
+        string|Optional $originId = new Optional(),
+        int|Optional $originHolderRevision = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

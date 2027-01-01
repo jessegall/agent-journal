@@ -10,7 +10,8 @@ REPLY_FACTS='if length == 1 then .[0] else empty end
     | @sh "REPLY_CODE=\(.exitCode)",
       @sh "REPLY_FOLLOWS=\(.follows // [] | map(strings | select(startswith("/") and (contains("\n") | not))) | join("\n"))",
       @sh "REPLY_PRINTS=\(.stdout // "")",
-      @sh "REPLY_WARNS=\(.stderr // "")"'
+      @sh "REPLY_WARNS=\(.stderr // "")",
+      @sh "REPLY_HELD=\(.held == true)"'
 
 # Keeps the hook as the driver gave it, before any fact is added.
 keep_plain_hook() {
@@ -155,7 +156,9 @@ decode_text() {
 play_reply() {
     HOOK_ENDED=yes
     if [ "$IN_PANIC" = yes ] && [ "$REPLY_CODE" -ne 0 ]; then
-        exit 0
+        [ "$REPLY_HELD" = true ] || exit 0
+        # An agent held to talking gets no panic: it ends here, so a slow journal opens nothing.
+        end_panic
     fi
     printf '%s' "$REPLY_PRINTS"
     [ -z "$REPLY_WARNS" ] || printf '%s' "$REPLY_WARNS" >&2

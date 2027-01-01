@@ -1,5 +1,5 @@
 import { MenuData, TextWordsOfferData, BreadcrumbData } from '../core';
-import { ProjectQuestionType, ProjectFolderData, ProjectFileData, ProjectReadRefusal, ProjectNamesData, ProjectTextData } from '../projects';
+import { ProjectQuestionType, ProjectFolderData, ProjectFileData, ProjectReadRefusal, ProjectNamesData, ProjectTextData, ProjectUsagesData } from '../projects';
 export type ChatCodePage = {
 title: string,
 isFullScreen: boolean,
@@ -28,6 +28,7 @@ readonly file: ProjectFileData | null,
 readonly refusal: ProjectReadRefusal | null,
 readonly names: ProjectNamesData | null,
 readonly text: ProjectTextData | null,
+readonly usages: ProjectUsagesData | null,
 };
 export type CodeChatChoiceResource = {
 readonly id: string,
@@ -128,6 +129,11 @@ readonly inText: boolean,
 readonly matchCase: boolean,
 readonly wholeWords: boolean,
 readonly found: number,
+readonly usagesOf: string | null,
+readonly line: number,
+readonly column: number,
+readonly choice: number,
+readonly ending: string | null,
 };
 export type CodeTabChoice = 'close' | 'closeOthers' | 'closeLeft' | 'closeRight' | 'closeAll' | 'copyPath' | 'showInFiles';
 export type CodeTabMenuActionData = {

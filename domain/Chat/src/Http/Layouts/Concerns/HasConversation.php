@@ -14,6 +14,7 @@ use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Data\ChatAgentTurnData;
 use Domain\Chat\Data\ChatAgentUsageData;
+use Domain\Chat\Data\ChatComposerTopData;
 use Domain\Chat\Data\ChatConnectionData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
@@ -187,6 +188,18 @@ trait HasConversation
     #[TypeScriptType(Option::class.'<'.ChatConnectionData::class.'>')]
     public LiveProp|Option $connection {
         get => $this->conversationShown()->connection();
+    }
+
+    /**
+     * What stands above the message box, drawn by the domains it belongs to.
+     *
+     * @var list<ChatComposerTopData>
+     */
+    #[Computed]
+    #[DataCollectionOf(ChatComposerTopData::class)]
+    #[TypeScriptType('list<'.ChatComposerTopData::class.'>')]
+    public LiveProp|array $composerTop {
+        get => $this->conversationShown()->composerTop();
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Support;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\None;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\ActorIds;
@@ -205,7 +207,7 @@ final class WorkingAgentReader
             $name,
             self::placeOf($checkout),
             $isWriting,
-            new Some($state),
+            $state,
             new Some($review),
         );
     }
@@ -224,22 +226,26 @@ final class WorkingAgentReader
 
     /**
      * Whether a ready checkout is written in now, else its status.
+     *
+     * @param  ProjectCheckout  $checkout
+     * @param  bool  $isWriting
+     * @return Option<ReaderStateData>  none for a ready folder nobody writes in
      */
-    private static function stateOf(ProjectCheckout $checkout, bool $isWriting): ReaderStateData
+    private static function stateOf(ProjectCheckout $checkout, bool $isWriting): Option
     {
         if ($checkout->status->is(ProjectCheckoutStatus::Failed)) {
-            return ReaderStateData::of($checkout->status->label(), StateTone::Danger);
+            return new Some(ReaderStateData::of($checkout->status->label(), StateTone::Danger));
         }
 
         if ($checkout->status->isNot(ProjectCheckoutStatus::Ready)) {
-            return ReaderStateData::of($checkout->status->label(), StateTone::Busy);
+            return new Some(ReaderStateData::of($checkout->status->label(), StateTone::Busy));
         }
 
         if ($isWriting) {
-            return ReaderStateData::of(__('projects.agents_reader_extension.writing'), StateTone::Busy);
+            return new Some(ReaderStateData::of(__('projects.agents_reader_extension.writing'), StateTone::Busy));
         }
 
-        return ReaderStateData::of(__('projects.agents_reader_extension.not_writing'), StateTone::Quiet);
+        return new None();
     }
 
     /**

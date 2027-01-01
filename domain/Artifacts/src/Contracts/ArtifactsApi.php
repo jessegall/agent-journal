@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Paginated;
 use Domain\Artifacts;
+use Domain\Artifacts\ArtifactFilters;
 use Domain\Artifacts\ArtifactLinkFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
@@ -22,6 +23,20 @@ use Illuminate\Support\Collection;
 #[Bind(Artifacts\ArtifactsApi::class)]
 interface ArtifactsApi extends DomainApi
 {
+    /**
+     * The artifacts the filters keep, in the format given.
+     *
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|array<array-key, string>
+     *
+     * @param  ArtifactFilters  $filters
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant ArtifactContract> : ($format is Paginated ? LengthAwarePaginator<int, covariant ArtifactContract> : TResult))
+     */
+    public function findArtifacts(
+        ArtifactFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array;
+
     /**
      * The links the filters keep, each as the id of its artifact, in the format given.
      *

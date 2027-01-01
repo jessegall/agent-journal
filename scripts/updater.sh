@@ -113,6 +113,8 @@ run_round() {
         run_extension_change "$folder" "$reports" "$installed" "$newest"
     elif [ "$requested" = yes ]; then
         run_update "$folder" "$reports" "$installed" "$newest"
+    elif is_update_cut_off "$folder" "$reports"; then
+        run_update_recovery "$folder" "$reports" "$installed" "$newest"
     elif is_automatic "$folder" && is_time_past "$reports" 3600 && [ -n "$newest" ] && [ "$newest" != "$installed" ] &&
         ! has_just_failed "$reports" "$newest"; then
         run_update "$folder" "$reports" "$installed" "$newest"
@@ -237,19 +239,42 @@ report_status() {
 # Runs update.sh in the background, with what it prints kept for the Updates page, its step written to the status each
 # second while it runs, and its outcome and finish written when it ends.
 run_update() {
-    local folder=$1 reports=$2 installed=$3 newest=$4 result=updated started target= pid phase step= reported
-    local current=build stepped rounds=0
+    local folder=$1 reports=$2 installed=$3 newest=$4 result=updated started target= pid step=
     # Right after a push the newest commit known is still the installed one: the version shows once update.sh names it.
     [ "$newest" = "$installed" ] || target=$newest
     started=$(date +%s)
-    stepped=$started
     start_log "$folder" "$reports" "$target"
-    report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "$target" "" "stepped=$stepped"
+    report_status "$folder" "$reports" "$installed" "$newest" yes running "" "$started" "$target" "" "stepped=$started"
     drop_taken "$folder" "$reports" request
     notify_update "$folder"
     follow_log "$folder" "$reports"
     (cd "$folder" && exec sh ./update.sh) >> "$reports/last.log" 2>&1 &
     pid=$!
+    watch_update "$folder" "$reports" "$installed" "$newest" "$pid"
+    wait "$pid" || result=failed
+    step=$(read_status_value "$reports" step)
+    target=$(read_status_value "$reports" target)
+    end_log "$folder" "$reports" "$result"
+    # A request made while the update ran asked for this same update.
+    take_requests "$folder" "$reports" request
+    drop_taken "$folder" "$reports" request
+    [ "$result" = failed ] || step=
+    [ "$result" = failed ] || clear_build_cache "$folder"
+    installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
+    report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "$target" \
+        "$(date +%s)" "" "$([ "$result" = updated ] && printf yes)"
+    notify_update "$folder"
+}
+
+# Keeps the status, the log and the open pages up to date while update.sh runs as the given process; the step and the
+# target in the status follow its phases: watch_update <folder> <reports> <installed> <newest> <process>
+watch_update() {
+    local folder=$1 reports=$2 installed=$3 newest=$4 pid=$5 phase reported current rounds=0 started step target stepped
+    started=$(read_status_value "$reports" started)
+    step=$(read_status_value "$reports" step)
+    target=$(read_status_value "$reports" target)
+    stepped=$(read_status_value "$reports" stepped)
+    current=${step:-build}
     while kill -0 "$pid" 2> /dev/null; do
         follow_network_switches "$folder" "$reports"
         phase=$(read_phase "$folder")
@@ -271,14 +296,53 @@ run_update() {
         follow_log "$folder" "$reports"
         sleep 1
     done
+}
+
+# Whether an update was cut off and can be put right now: nothing holds the lock, it left something to put right, the
+# last try is a minute old, and Docker answers or the cluster was reached this round.
+is_update_cut_off() {
+    ! lock_is_held "$1/.update/lock" && has_unfinished_update "$1" "$2" &&
+        [ $(($(date +%s) - $(print_number "$(cat "$1/.update/update-recovery-tried" 2> /dev/null)"))) -ge 60 ] &&
+        { runs_in_cluster "$1" || docker info > /dev/null 2>&1; }
+}
+
+# Whether the work folder or the status says an update never ended. A change of an extension is put right by itself.
+has_unfinished_update() {
+    local work=$1/.update/work
+    [ ! -d "$work/change" ] || return 1
+    [ ! -d "$work/previous" ] && [ ! -f "$work/rolling-app" ] && [ ! -f "$work/held" ] && [ ! -f "$work/dump" ] &&
+        [ ! -s "$work/cluster-old-revision" ] || return 0
+    [ "$(read_status_value "$2" result)" = running ] && [ -z "$(read_status_value "$2" change)" ]
+}
+
+# Has update.sh finish a cut-off update that wrote its commit, or put the release before back, and reports how it ended.
+run_update_recovery() {
+    local folder=$1 reports=$2 installed=$3 newest=$4 result=updated started target pid step stepped committed=
+    target=$(cat "$folder/.update/work/target" 2> /dev/null || read_status_value "$reports" target)
+    [ "$target" != "$installed" ] || committed=yes
+    started=$(read_status_value "$reports" started)
+    stepped=$(date +%s)
+    started=${started:-$stepped}
+    step=$(read_status_value "$reports" step)
+    [ -z "$committed" ] || step=restart
+    printf '%s\n' "$stepped" > "$folder/.update/update-recovery-tried"
+    report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "$target" "" "stepped=$stepped"
+    notify_update "$folder"
+    (cd "$folder" && JOURNAL_EXTENSION_CHANGE=recover exec sh ./update.sh) >> "$reports/last.log" 2>&1 &
+    pid=$!
+    watch_update "$folder" "$reports" "$installed" "$newest" "$pid"
     wait "$pid" || result=failed
-    end_log "$folder" "$reports" "$result"
-    # A request made while the update ran asked for this same update.
-    take_requests "$folder" "$reports" request
-    drop_taken "$folder" "$reports" request
-    [ "$result" = failed ] || step=
-    [ "$result" = failed ] || clear_build_cache "$folder"
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
+    [ "$result" = failed ] || rm -f "$folder/.update/update-recovery-tried"
+    [ "$result" = failed ] || clear_build_cache "$folder"
+    # A release that was put back is an update that failed, however well that went.
+    if [ -z "$committed" ]; then
+        [ "$result" = failed ] ||
+            (cd "$folder" && print_text update.failed reason "$(print_text update.interrupted)") >> "$reports/last.log"
+        result=failed
+    fi
+    end_log "$folder" "$reports" "$result"
+    [ "$result" = failed ] || step=
     report_status "$folder" "$reports" "$installed" "$newest" no "$result" "$step" "$started" "$target" \
         "$(date +%s)" "" "$([ "$result" = updated ] && printf yes)"
     notify_update "$folder"

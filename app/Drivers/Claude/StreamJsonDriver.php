@@ -84,7 +84,7 @@ final readonly class StreamJsonDriver implements LaunchableDriver
         if ($start->resumedSessionId->isDefined() && ! $initialized) {
             $run->stop();
 
-            throw SessionNotResumed::byDriver();
+            throw SessionNotResumed::byDriver($run->errorWords());
         }
     }
 

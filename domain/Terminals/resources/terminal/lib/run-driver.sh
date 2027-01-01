@@ -279,7 +279,7 @@ run_driver() {
         forget_run "$config"
         leave_temporary_folder "$outside"
         sh "$JOURNAL_BUNDLE/end-commands.sh" --ended "$config" > /dev/null 2>&1
-        end_chat_run "$config" "$HEADLESS_FAILURE"
+        end_chat_run "$config" "$HEADLESS_FAILURE" "${HEADLESS_REFUSED_ACCOUNT:-}"
         exit 0
     fi
     if pull_turn_login; then
@@ -350,7 +350,8 @@ end_chat_run() {
     if [ -n "${2:-}" ]; then
         send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --retry 999999 --retry-delay 2 --retry-connrefused \
             --data-urlencode "failure=$2" --data-urlencode "stoppedProcesses=$stopped" \
-            ${HEADLESS_NO_ROOM:+--data-urlencode "noRoom=1"} ${usage:+--data-urlencode "usage@$usage"} --output /dev/null \
+            ${3:+--data-urlencode "refusedAccount=$3"} ${HEADLESS_NO_ROOM:+--data-urlencode "noRoom=1"} \
+            ${usage:+--data-urlencode "usage@$usage"} --output /dev/null \
             "$origin/terminal/sessions/end"
         return
     fi

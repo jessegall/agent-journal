@@ -17,6 +17,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
@@ -91,6 +92,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> global()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namingStores(list<string> $names)
@@ -106,6 +108,7 @@ use Override;
 #[ReloadSignal(ScriptEvent::class)]
 #[FoundAs(Icon::Command, 'scripts.search.script')]
 #[Mentionable(['script'], ['name' => ColumnMatch::CloseText])]
+#[WrittenBy]
 final class Script extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;

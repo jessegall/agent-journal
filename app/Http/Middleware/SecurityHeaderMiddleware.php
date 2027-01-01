@@ -32,6 +32,11 @@ final readonly class SecurityHeaderMiddleware
      */
     private const string FORMS = 'security.forms';
 
+    /**
+     * The request attribute that holds where a script of the page may also connect.
+     */
+    private const string CONNECTIONS = 'security.connections';
+
     public function __construct(
         private Vite $vite,
         private Filesystem $files,
@@ -52,6 +57,14 @@ final readonly class SecurityHeaderMiddleware
     public static function alsoSendFormsTo(Request $request, string $address): void
     {
         $request->attributes->set(self::FORMS, $address);
+    }
+
+    /**
+     * Lets a script of the page of the request connect to the address beside the journal's own.
+     */
+    public static function alsoConnectTo(Request $request, string $address): void
+    {
+        $request->attributes->set(self::CONNECTIONS, $address);
     }
 
     /**
@@ -105,13 +118,20 @@ final readonly class SecurityHeaderMiddleware
         $journal = implode(' ', ["'self'", ...$this->developmentSources()]);
         $forms = implode(' ', ["'self'", ...(array) $request->attributes->get(self::FORMS, [])]);
 
+        $connections = implode(' ', [
+            $journal,
+            "ws://{$host}",
+            "wss://{$host}",
+            ...(array) $request->attributes->get(self::CONNECTIONS, []),
+        ]);
+
         return implode('; ', [
             "default-src {$journal}",
             "script-src {$journal} {$this->firstColors->policySource()}",
             "style-src {$journal} 'unsafe-inline'",
             "img-src {$journal} data: blob:",
             "font-src {$journal} data:",
-            "connect-src {$journal} ws://{$host} wss://{$host}",
+            "connect-src {$connections}",
             "media-src 'self' blob:",
             "frame-src {$frames}",
             "object-src 'none'",

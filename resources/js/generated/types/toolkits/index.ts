@@ -768,6 +768,7 @@ readonly imageId: string,
 readonly name: string,
 readonly pins: string[],
 readonly providerKey: string,
+readonly selection: string,
 };
 export type VerifyToolkitArchiveData = {
 readonly name: string,

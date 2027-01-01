@@ -100,7 +100,6 @@ function clear(setting: string): void {
                         <SectionLine
                             icon="reset"
                             :name="translate('plugins.frontend.update.restore', { version: props.update.from })"
-                            :line="translate('plugins.frontend.update.stays_possible')"
                         />
                     </ul>
                 </PluginSection>

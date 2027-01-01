@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\RefusableCommandSource;
 use Domain\Core\Agents\Contracts\StartsOutsideDispatch;
+use Domain\Integrations\States\IntegrationsRootState;
 use Illuminate\Container\Attributes\Singleton;
 use Override;
 
@@ -23,5 +24,14 @@ final readonly class CommandsOutsideDispatch implements RefusableCommandSource
     public function isRefusable(Command $command): bool
     {
         return $command instanceof StartsOutsideDispatch && $command->startsOutsideDispatch();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function refusingState(): string
+    {
+        return IntegrationsRootState::class;
     }
 }

@@ -15,6 +15,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\FoundFirst;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -71,6 +72,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordsOfType(string $type, list<string> $recordIds)
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenFrom(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> mostUsedFirst(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
@@ -93,6 +95,7 @@ use Override;
 #[ReloadSignal(TagEvent::class)]
 #[FoundAs(Icon::Tag, 'tags.search.tag')]
 #[Dialog(RenameTagDialog::class, JoinTagDialog::class)]
+#[WrittenBy]
 final class Tag extends RootModel implements ActionableRecord, PrivateRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
@@ -134,6 +137,26 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
         $tag->save();
 
         return $tag;
+    }
+
+    /**
+     * Makes each of the names a tag, unless a tag has the name; refused for a name close to a tag the actor finds.
+     *
+     * @param  Actor  $actor
+     * @param  list<string>  $names
+     * @param  bool  $isCloseAllowed
+     */
+    public static function createNew(Actor $actor, array $names, bool $isCloseAllowed): void
+    {
+        if (! $isCloseAllowed) {
+            self::assertNoneClose($names, $actor);
+        }
+
+        foreach ($names as $name) {
+            if (self::query()->named($name)->doesntExist()) {
+                self::create($actor, CreateTagData::new($name));
+            }
+        }
     }
 
     // ----------[ Mutations ]----------
@@ -265,6 +288,21 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     {
         foreach (self::query()->named($data->name)->whereKeyNot($this->id)->get() as $namesake) {
             throw TagRefused::taken($namesake->name);
+        }
+    }
+
+    /**
+     * Refuses a name that is another form of the name of a tag the actor finds.
+     *
+     * @param  list<string>  $names
+     * @param  Actor  $actor
+     */
+    private static function assertNoneClose(array $names, Actor $actor): void
+    {
+        foreach ($names as $name) {
+            foreach (self::query()->mostUsedFirst($actor)->closeTo($name)->limit(1)->get() as $tag) {
+                throw TagRefused::closeTo($tag->name, (int) $tag->tagged_records_count);
+            }
         }
     }
 

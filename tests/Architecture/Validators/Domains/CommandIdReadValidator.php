@@ -169,16 +169,23 @@ final readonly class CommandIdReadValidator extends CodeValidator
         }
 
         $reads = [];
+        $found = [];
 
         foreach ($handle->params as $parameter) {
             $name = self::nameOf($parameter);
-
-            array_push($reads, ...self::readsOf($handle, $name, $name));
+            $places = [[$handle, $name]];
 
             foreach (self::handedTo($class, $handle, $name) as [$method, $position]) {
-                $inner = self::nameOf($method->params[$position]);
+                $places[] = [$method, self::nameOf($method->params[$position])];
+            }
 
-                array_push($reads, ...self::readsOf($method, $inner, $name));
+            foreach ($places as [$method, $variable]) {
+                // Each method is searched once, however many parameters end up in it.
+                $found[spl_object_id($method)] ??= self::idReadsByVariable($method);
+
+                foreach ($found[spl_object_id($method)][$variable] ?? [] as $node) {
+                    $reads[] = ['node' => $node, 'parameter' => $name, 'method' => $method];
+                }
             }
         }
 
@@ -186,26 +193,21 @@ final readonly class CommandIdReadValidator extends CodeValidator
     }
 
     /**
-     * The id reads of the variable in the method, as reads of the handle() parameter it stands for.
+     * The id reads in the method, by the name of the variable each reads.
      *
      * @param  ClassMethod  $method
-     * @param  string  $variable
-     * @param  string  $parameter
-     * @return list<IdRead>
+     * @return array<string, list<Node>>
      */
-    private static function readsOf(ClassMethod $method, string $variable, string $parameter): array
+    private static function idReadsByVariable(ClassMethod $method): array
     {
         $reads = [];
+        $types = [MethodCall::class, PropertyFetch::class];
 
-        foreach (NodeIndex::find($method->stmts ?? [], self::isIdRead(...)) as $node) {
-            $read = $node instanceof MethodCall ? $node->var : ($node instanceof PropertyFetch ? $node->var : null);
+        foreach (NodeIndex::findOfTypes($method->stmts ?? [], $types, self::isIdRead(...)) as $node) {
+            $read = $node instanceof MethodCall || $node instanceof PropertyFetch ? $node->var : null;
 
-            if ($read instanceof Variable && $read->name === $variable) {
-                $reads[] = [
-                    'node' => $node,
-                    'parameter' => $parameter,
-                    'method' => $method,
-                ];
+            if ($read instanceof Variable && is_string($read->name)) {
+                $reads[$read->name][] = $node;
             }
         }
 

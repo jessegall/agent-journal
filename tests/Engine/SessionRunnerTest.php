@@ -11,11 +11,13 @@ use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex;
 use App\Drivers\Codex\AppServerDriver;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\DockerDriverLauncher;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
@@ -58,6 +60,7 @@ use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Drivers\AgentContainerTestCase;
+use Tests\Drivers\Codex\RefusedRequestRecording;
 use Tests\Drivers\ContainerRecordedLauncher;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\SeenDocker;
@@ -237,6 +240,53 @@ final class SessionRunnerTest extends AgentContainerTestCase
         $this->assertTrue(DriverRun::query()->sole()->has_failed);
     }
 
+    #[TestWith(['thread'])]
+    #[TestWith(['turn'])]
+    public function test_a_request_codex_refuses_for_the_sign_in_marks_the_account_and_fails_the_turn(
+        string $request,
+    ): void {
+        $recording = RefusedRequestRecording::refusing($request, 'workspace routing discovery unauthorized (401)');
+
+        $this->app->instance(DriverLauncher::class, $this->launcherAfter($recording, static fn (): null => null));
+
+        $accountId = $this->codexAccount('Work');
+        $folder = WorkingFolderReader::SCRATCH_FOLDER;
+        $settings = new SessionSettings(AppServerDriver::class, $accountId, Codex\Model::Luna, Codex\Effort::High, $folder, 'chat');
+        $refused = new None();
+
+        try {
+            $this->app->make(SessionRunner::class)
+                ->request($this->actor(), $settings, 'Reply with exactly the word: apple', PromptDelivery::unfollowed());
+        } catch (TurnFailed $failed) {
+            $refused = $failed->refusedAccountId;
+        }
+
+        $this->assertSame($accountId, $refused->get());
+        $this->assertTrue(Account::query()->findOrFail($accountId)->sign_in_refused_at->isDefined());
+        $this->assertTrue(DriverRun::query()->sole()->has_failed);
+    }
+
+    public function test_a_run_refused_after_somebody_signed_in_again_leaves_the_account_usable(): void
+    {
+        $recording = RefusedRequestRecording::refusing('turn', 'workspace routing discovery unauthorized (401)');
+        $accountId = $this->codexAccount('Work');
+        $logins = $this->app->make(LoginFileWriter::class);
+        $signInAgain = static fn () => $logins->write($accountId, new CodexAccountProvider(), '{"token":"a-new"}');
+
+        $this->app->instance(DriverLauncher::class, $this->launcherAfter($recording, $signInAgain));
+
+        $folder = WorkingFolderReader::SCRATCH_FOLDER;
+        $settings = new SessionSettings(AppServerDriver::class, $accountId, Codex\Model::Luna, Codex\Effort::High, $folder, 'chat');
+
+        $this->assertThrows(
+            fn () => $this->app->make(SessionRunner::class)
+                ->request($this->actor(), $settings, 'Reply with exactly the word: apple', PromptDelivery::unfollowed()),
+            TurnFailed::class,
+        );
+
+        $this->assertTrue(Account::query()->findOrFail($accountId)->sign_in_refused_at->isEmpty());
+    }
+
     /**
      * The recorded turn of Claude as it goes when the turn fails at its end.
      */
@@ -409,6 +459,9 @@ final class SessionRunnerTest extends AgentContainerTestCase
             {
                 throw $this->failure;
             }
+
+            #[Override]
+            public function endOpenDrivers(string $actorId): void {}
 
             #[Override]
             public function isAgentContainerAtWork(string $actorId): bool

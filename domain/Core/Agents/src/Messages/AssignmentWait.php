@@ -42,7 +42,15 @@ final readonly class AssignmentWait implements Contracts\AssignmentWait
     #[Override]
     public function hasWorkingChild(string $actorId): bool
     {
+        if (Agent::query()->below($actorId)->busyOrAmong([])->exists()) {
+            return true;
+        }
+
         $waitingActorIds = $this->frames->allHoldersOf(WaitingState::class);
+
+        if ($waitingActorIds === []) {
+            return false;
+        }
 
         return Agent::query()->below($actorId)->busyOrAmong($waitingActorIds)->exists();
     }

@@ -21,8 +21,8 @@ final readonly class ChatNoticeReader
     public function __construct(private Journal $journal) {}
 
     /**
-     * What the chat with the agent says: the first notice the user can act on, else the first one that only tells; none
-     * when there is nothing to do.
+     * What the chat with the agent says: the first notice the user can act on, else the first one that is only for
+     * information; none when there is nothing to do.
      *
      * @param  string  $inboxId
      * @param  string  $agentActorId

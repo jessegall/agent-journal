@@ -55,6 +55,13 @@ interface AccountContract extends ApiRecord
     public array $usageLimits { get; }
 
     /**
+     * Since when the provider refuses its sign-in; none while it does not.
+     *
+     * @var Option<string>
+     */
+    public Option $signInRefusedAt { get; }
+
+    /**
      * When every limit that is used up is free again; now while none is.
      */
     public function freeAt(): CarbonImmutable;

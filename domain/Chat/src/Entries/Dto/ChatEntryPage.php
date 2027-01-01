@@ -125,6 +125,19 @@ final class ChatEntryPage extends JournalDto
     }
 
     /**
+     * The records the lines of the page report on.
+     *
+     * @return list<RecordReference>
+     */
+    public function reportedRecords(): array
+    {
+        return $this->marks()
+            ->flatMap(static fn (ChatMark $mark): array => [...$mark->reportedRecord()])
+            ->values()
+            ->all();
+    }
+
+    /**
      * The records an entry of the page shows, such as a card, so it changes with them. A line that only opens a record
      * says what happened to it once, and stays as it is.
      *

@@ -16,6 +16,7 @@ use Domain\Code\Support\KeptAnswers;
 use Domain\Code\Support\ProjectSearches;
 use Domain\Code\Tests\Support\SeedsCodeComments;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Closure;
 use Domain\Projects\Dto\FilesPlace;
 use Domain\Projects\Dto\ProjectAnswer;
 use Domain\Projects\Dto\ProjectQuestion;
@@ -62,6 +63,28 @@ final class ProjectCodePageTest extends EngineTestCase
         );
 
         Queue::assertNotPushed(ReadProjectFiles::class);
+    }
+
+    public function test_the_project_is_looked_up_once_to_let_the_person_in_and_once_to_show_it(): void
+    {
+        $project = $this->project();
+        $address = "/projects/{$project->id}/code";
+
+        $this->get($address)->assertOk();
+        $this->app->forgetScopedInstances();
+
+        $asked = $this->lookupsIn(fn (): mixed => $this->get($address)->assertOk());
+
+        $this->assertCount(2, $asked, implode("\n", $asked));
+
+        $page = $this->get($address);
+        $this->app->forgetScopedInstances();
+
+        $reloaded = $this->lookupsIn(static fn (): mixed => $page->assertInertia(
+            static fn (AssertableInertia $inertia) => $inertia->reloadOnly('project', static fn () => null),
+        ));
+
+        $this->assertCount(2, $reloaded, implode("\n", $reloaded));
     }
 
     public function test_a_person_who_may_not_use_the_project_finds_no_page(): void
@@ -133,6 +156,20 @@ final class ProjectCodePageTest extends EngineTestCase
 
         $this->assertTrue($searches->wanted($viewerId, $place, 'abc123')->isEmpty());
         Queue::assertPushed(SearchProjectFiles::class, 1);
+    }
+
+    /**
+     * The queries of the work that look one project up by its id.
+     *
+     * @param  Closure(): mixed  $work
+     * @return list<string>
+     */
+    private function lookupsIn(Closure $work): array
+    {
+        return array_values(array_filter(
+            $this->queriesOn('projects', $work),
+            static fn (string $sql): bool => str_contains($sql, 'where "projects"."id" = ?'),
+        ));
     }
 
     private function assertSearching(string $address, bool $isSearching): void

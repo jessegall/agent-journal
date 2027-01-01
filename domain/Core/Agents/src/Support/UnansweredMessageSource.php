@@ -9,6 +9,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Contracts\AgentWorkSource;
 use Domain\Core\Agents\Dto\OpenWork;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Override;
 
@@ -21,6 +22,7 @@ final readonly class UnansweredMessageSource implements AgentWorkSource
         private KnownFrameReader $frames,
         private OwnerInboxReader $ownerInboxes,
         private WaitingMessageReader $waiting,
+        private CoveredBriefReader $covered,
     ) {}
 
     /**
@@ -44,7 +46,7 @@ final readonly class UnansweredMessageSource implements AgentWorkSource
                 $messageIds = [...$messageIds, ...$this->waiting->unreadIdsIn($inboxes[$actorId], $actorId)];
             }
 
-            foreach (array_unique($messageIds) as $messageId) {
+            foreach ($this->notPaused($actorId, array_values(array_unique($messageIds))) as $messageId) {
                 $works[] = self::workOf($actorId, $messageId);
             }
         }
@@ -61,6 +63,32 @@ final readonly class UnansweredMessageSource implements AgentWorkSource
     public function takeOver(OpenWork $work): bool
     {
         return false;
+    }
+
+    /**
+     * Those of the messages that are no brief about paused work, and none a record answered.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $messageIds
+     * @return list<string>
+     */
+    private function notPaused(string $actorId, array $messageIds): array
+    {
+        if ($messageIds === []) {
+            return [];
+        }
+
+        $briefs = $this->covered->of($actorId);
+
+        $answered = AgentAssignment::query()->forChildActor($actorId)->answeredWithRecord()
+            ->whereIn('message_id', $messageIds)
+            ->textsOf('message_id');
+
+        return array_values(array_filter(
+            $messageIds,
+            static fn (string $id): bool => ! in_array($id, $answered, true)
+                && (! isset($briefs[$id]) || ! $briefs[$id]->isPaused),
+        ));
     }
 
     /**

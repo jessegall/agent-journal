@@ -4,34 +4,32 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Support;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sharing\Dto\LinkAddress;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Http\Data\PageActionData;
+use App\Http\Data\ShareAddressData;
+use App\Http\Data\ShareTunnelData;
+use App\Http\Dialogs\Contracts\ShareAddressSource;
 use App\Http\Support\OwnerCheck;
-use Carbon\CarbonImmutable;
-use Domain\Artifacts\ArtifactsDomain;
-use Domain\Artifacts\Contracts\ArtifactLinkAddress;
-use Domain\Artifacts\Dto\LinkAddress;
-use Domain\Artifacts\Enums\LinkDoor;
-use Domain\Artifacts\Http\Data\ArtifactShareData;
-use Domain\Artifacts\Http\Data\ArtifactTunnelData;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\AddressUsage;
+use Domain\JournalLinks\Dto\StandingAddress;
 use Domain\JournalLinks\Enums\TunnelServiceStatus;
 use Domain\JournalLinks\Http\Settings\TunnelsSection;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\InviteAddress;
 use Domain\JournalLinks\Support\PublicAddress;
+use Domain\JournalLinks\Support\StandingAddressReader;
 use Domain\JournalLinks\Tunnels\TunnelFinder;
 use Override;
 
 /**
- * The public address of the journal for links to artifacts.
+ * The public address of the journal: its own name when that is public, else the tunnel that serves now.
  */
-#[RequiresOptionalDomain(ArtifactsDomain::class)]
-final readonly class ArtifactAddressSource implements ArtifactLinkAddress
+final readonly class ArtifactAddressSource implements ShareAddressSource
 {
     public function __construct(
         private InviteAddress $address,
@@ -40,16 +38,17 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
         private AddressedChatReader $chats,
         private OwnerCheck $owner,
         private PublicAddress $own,
+        private StandingAddressReader $standing,
     ) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function read(): ArtifactShareData
+    public function read(): ShareAddressData
     {
         if ($this->address->isPublic()) {
-            return ArtifactShareData::from([
+            return ShareAddressData::from([
                 'address' => $this->address->written(),
                 'tunnels' => [],
                 'restriction' => new None(),
@@ -57,14 +56,14 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
         }
 
         if (! $this->owner->passes()) {
-            return ArtifactShareData::from([
+            return ShareAddressData::from([
                 'address' => new None(),
                 'tunnels' => [],
                 'restriction' => __('journal-links.tunnels.ask_owner'),
             ]);
         }
 
-        return ArtifactShareData::from([
+        return ShareAddressData::from([
             'address' => new None(),
             'tunnels' => $this->tunnels(),
             'restriction' => new None(),
@@ -78,34 +77,38 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
     #[Override]
     public function standing(): Option
     {
-        if ($this->own->isPublic()) {
-            return $this->own->host()->map(static fn (string $host): LinkAddress => new LinkAddress(
-                "https://{$host}",
-                LinkDoor::Direct,
-            ));
-        }
-
-        return $this->address->servingTunnel()->flatMap($this->addressOf(...));
+        return $this->standing->read()->map($this->linkAddressOf(...));
     }
 
     /**
-     * The address of a tunnel that serves one now, with when it was last seen.
-     *
-     * @param  JournalTunnel  $tunnel
-     * @return Option<LinkAddress>
+     * {@inheritDoc}
      */
-    private function addressOf(JournalTunnel $tunnel): Option
+    #[Override]
+    public function hosts(): array
     {
-        $seenAt = $tunnel->seen_at->map(static fn (string $at): CarbonImmutable => CarbonImmutable::parse($at));
+        $hosts = [...$this->own->host()];
 
-        return $tunnel->servingAddress()->flatMap(PublicAddress::hostOf(...))
-            ->map(static fn (string $host): LinkAddress => new LinkAddress("https://{$host}", LinkDoor::Tunnel, $seenAt));
+        foreach (JournalTunnel::byProvider() as $tunnel) {
+            array_push($hosts, ...$tunnel->printed_address->flatMap(PublicAddress::hostOf(...)));
+        }
+
+        return $hosts;
+    }
+
+    /**
+     * The same address, as public links take it.
+     */
+    private function linkAddressOf(StandingAddress $address): LinkAddress
+    {
+        $door = $address->isTunnel ? LinkDoor::Tunnel : LinkDoor::Direct;
+
+        return new LinkAddress("https://{$address->host}", $door, $address->seenAt);
     }
 
     /**
      * The services somebody signed in to and those that are off; a single one to set up while there is neither.
      *
-     * @return list<ArtifactTunnelData>
+     * @return list<ShareTunnelData>
      */
     private function tunnels(): array
     {
@@ -136,7 +139,7 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
      * @param  AddressUsage  $chats
      * @param  Option<JournalTunnel>  $tunnel
      * @param  Option<JournalTunnel>  $chosen
-     * @return ArtifactTunnelData
+     * @return ShareTunnelData
      */
     private function tunnelOf(
         Tunnel $service,
@@ -144,7 +147,7 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
         AddressUsage $chats,
         Option $tunnel = new None(),
         Option $chosen = new None(),
-    ): ArtifactTunnelData {
+    ): ShareTunnelData {
         $action = $this->offers->offer($service, $chats, $tunnel, $chosen);
         $settings = route(TunnelsSection::ROUTE);
 
@@ -152,7 +155,7 @@ final readonly class ArtifactAddressSource implements ArtifactLinkAddress
             $action = new Some(PageActionData::visit(__('journal-links.tunnels.sign_in_again'), $settings));
         }
 
-        return ArtifactTunnelData::from([
+        return ShareTunnelData::from([
             'key' => $service->key(),
             'name' => $service->name(),
             'icon' => $service->icon(),

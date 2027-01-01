@@ -79,9 +79,12 @@ final readonly class StartedAgentsDataResolver implements PageResolver
         $progress = [...$progress, ...$settled];
         $items = [];
 
-        foreach ($this->agents->findManyById($agentIds) as $agent) {
+        $agents = $this->agents->findManyById($agentIds);
+        $drivers = $this->rows->lastRunDriversOf($agents->pluck('actorId')->values()->all());
+
+        foreach ($agents as $agent) {
             if (array_key_exists($agent->id, $progress)) {
-                $items[] = $this->rows->rowOf($agent, $progress[$agent->id], $this->request->recordId());
+                $items[] = $this->rows->rowOf($agent, $progress[$agent->id], $this->request->recordId(), $drivers);
             }
         }
 

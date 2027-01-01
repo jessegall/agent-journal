@@ -88,7 +88,7 @@ final class DeliveryToHiddenAgentTest extends EngineTestCase
         $this->dispatch(new CreatePublicationVersionCommand($id, 0, $data));
         $this->dispatch(new ComparePublicationCommand($id, 'changed'));
 
-        $read = function () use ($changed, $added, $removed): void {
+        $read = function () use ($changed, $added): void {
             $reference = DialogReferenceData::to(PublicationReviewDialog::class);
             $dialog = $this->assertDialog('/skills', $reference, fn (AssertableInertia $page) => $page
                 ->has('dialog.agents', 1));
@@ -96,8 +96,6 @@ final class DeliveryToHiddenAgentTest extends EngineTestCase
 
             $this->assertSame(__('core.publishing.review.added'), $files[$added->relative]['change']);
             $this->assertSame(__('core.publishing.review.changed'), $files[$changed->relative]['change']);
-            $this->assertStringContainsString('- Earlier contents', $files[$changed->relative]['lines']);
-            $this->assertSame('- Retired contents', $files[$removed->relative]['lines']);
         };
         $versions = [];
         $countVersions = function () use ($read, &$versions): void {
@@ -108,6 +106,27 @@ final class DeliveryToHiddenAgentTest extends EngineTestCase
         $this->assertCount(1, $versions, implode("\n", $versions));
         $this->assertCount(2, $publications, implode("\n", $publications));
         $this->assertCount(1, array_unique($publications));
+        $this->assertStringContainsString('- Earlier contents', $this->openedLines($id, $changed));
+        $this->assertSame('- Retired contents', $this->openedLines($id, $removed));
+    }
+
+    /**
+     * The changed lines of the file, as the review reads them when it is opened.
+     */
+    private function openedLines(string $actorId, PublicationPath $path): string
+    {
+        $dialog = $this->assertDialog(
+            '/skills',
+            DialogReferenceData::to(PublicationReviewDialog::class),
+            static fn (AssertableInertia $opened) => $opened->has('dialog.openedFile'),
+            values: [
+                'reviewedActorId' => $actorId,
+                'reviewedFile' => $path->key(),
+            ],
+            only: 'openedFile',
+        );
+
+        return $dialog['openedFile']['lines'];
     }
 
     /**

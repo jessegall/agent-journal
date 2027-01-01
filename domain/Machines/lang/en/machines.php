@@ -161,7 +161,7 @@ return [
 
     // ----------[ Name Taken ]----------
 
-    'name_taken' => 'Name in use · Choose another',
+    'name_taken' => 'Name in use · Select another',
 
     // ----------[ Needs Terminal ]----------
 
@@ -169,7 +169,7 @@ return [
 
     // ----------[ Network ]----------
 
-    'network' => 'My network',
+    'network' => 'Local network',
 
     // ----------[ Network Description ]----------
 
@@ -201,7 +201,7 @@ return [
 
     // ----------[ No Door ]----------
 
-    'no_door' => 'Turn on My network',
+    'no_door' => 'Turn on Local network',
 
     // ----------[ Not Connected ]----------
 
@@ -352,7 +352,7 @@ return [
 
     // ----------[ Script Starts At Login ]----------
 
-    'script_starts_at_login' => 'Starts at login',
+    'script_starts_at_login' => 'Starts at sign-in',
 
     // ----------[ Script Step Check ]----------
 
@@ -425,14 +425,6 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Machines',
-
-    // ----------[ Walls Administrator ]----------
-
-    'walls_administrator' => 'Docker usually runs as root · In WSL it runs in a virtual machine',
-
-    // ----------[ Walls Virtual ]----------
-
-    'walls_virtual' => 'Runs in a virtual machine',
 
     // ----------[ Trust ]----------
 

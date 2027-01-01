@@ -49,17 +49,17 @@ final readonly class StartMenuReader
     ) {}
 
     /**
-     * What a chat of the project can start with and what is chosen of it, as it stands now.
+     * What a chat of the user can start with and what is chosen of it, as it stands now.
      */
-    public function optionsFor(ProjectContract $project, StartSelection $selection): StartOptions
+    public function optionsFor(string $userId, StartSelection $selection): StartOptions
     {
-        $present = $this->present->forActor($project->actorId);
+        $present = $this->present->forActor($userId);
         $all = $this->providers->all();
         $usable = $present === [] ? $all : $present;
         $providers = self::offeredOf($usable, $all, $selection->installedDrivers());
         $provider = $this->providerOf($providers, $selection->driver);
-        $held = $this->heldAccounts->heldSigningIn($project->actorId, $provider);
-        $local = $this->accounts->findFirst(AccountFilters::localOf($project->actorId, $provider));
+        $held = $this->heldAccounts->heldSigningIn($userId, $provider);
+        $local = $this->accounts->findFirst(AccountFilters::localOf($userId, $provider));
 
         return new StartOptions(
             $providers,
@@ -137,9 +137,9 @@ final readonly class StartMenuReader
             $item->listTitle(),
             $line,
             $offered,
-            $item->listHint(),
             self::choiceKeys(),
             $options->values(),
+            $item->listHint(),
         );
     }
 

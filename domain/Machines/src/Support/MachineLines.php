@@ -224,7 +224,7 @@ final readonly class MachineLines
             'words' => $words,
             'from' => $offer->caller,
             'allowed' => __('machines.allowed', [
-                'places' => $offer->places->getOrElse(0),
+                'places' => __('machines.places', ['places' => $offer->places->getOrElse(0)]),
                 'memory' => SizeWords::of($offer->memory_bytes->getOrElse(0)),
                 'disk' => SizeWords::of($offer->disk_bytes->getOrElse(0)),
             ]),

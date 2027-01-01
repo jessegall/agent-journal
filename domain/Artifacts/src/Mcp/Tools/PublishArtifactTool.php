@@ -10,6 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Mcp\Attributes\MostQueries;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
@@ -34,6 +35,7 @@ use Override;
 #[RequiresSkill('artifacts')]
 #[Policy(Artifact::class, Authorize::Update)]
 #[Description('artifacts.mcp.tools.publish.description')]
+#[MostQueries(62, 'it asks at the publish and once its screens are drawn whether a public link waits')]
 final class PublishArtifactTool extends CommandTool
 {
     /**

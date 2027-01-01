@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Http\Controllers;
 
+use App\Engine\Sharing\PublicLinks;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -13,7 +14,6 @@ use App\Http\Support\OwnerCheck;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Http\Requests\TurnOnLinksRequest;
 use Domain\Artifacts\Models\Artifact;
-use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
 use Illuminate\Http\RedirectResponse;
 
@@ -36,7 +36,7 @@ final readonly class TurnOnLinksController
             throw LinkRefused::ownerOnly();
         }
 
-        $this->commands->dispatch(new UpdateSettingCommand(ArtifactLink::ON_SETTING, true));
+        $this->commands->dispatch(new UpdateSettingCommand(PublicLinks::ON_SETTING, true));
 
         $this->lease->run();
 

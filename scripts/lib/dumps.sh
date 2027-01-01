@@ -7,7 +7,10 @@ DUMPS_KEPT=5
 # The tables of shared links. Every dump has them without their rows, so a copy of the database never holds a link that
 # opens.
 DUMP_WITHOUT_LINKS="--exclude-table-data=public.artifact_links --exclude-table-data=public.artifact_link_lease \
---exclude-table-data=public.artifact_releases --exclude-table-data=public.artifact_release_screens"
+--exclude-table-data=public.artifact_releases --exclude-table-data=public.artifact_release_screens \
+--exclude-table-data=public.shared_links --exclude-table-data=public.shared_copies \
+--exclude-table-data=public.journal_guest_links --exclude-table-data=public.journal_guest_requests \
+--exclude-table-data=public.journal_guest_lines --exclude-table-data=public.journal_guest_lease"
 
 # Packs the dump; one that cannot be packed stays as it is, as the update goes on with either.
 pack_dump() {
@@ -30,11 +33,11 @@ add_hooks_user() {
     ask_postgres_in "${3:-}" "$1" "DO \$\$ BEGIN CREATE ROLE \"$2_hooks\"; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$"
 }
 
-# Makes the two users of the viewer of shared artifacts where they are missing, as a dump holds what they may do and
-# own.
+# Makes the users of the viewer of shared artifacts and of the guest program where they are missing, as a dump holds
+# what they may do and own.
 add_viewer_users() {
     local role made
-    for role in artifact_viewer_owner artifact_viewer; do
+    for role in artifact_viewer_owner artifact_viewer guest_chat_owner guest_chat; do
         made="DO \$\$ BEGIN CREATE ROLE $role; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$"
         ask_postgres_in "${2:-}" "$1" "$made" || return 1
     done
@@ -50,6 +53,17 @@ DO $$ BEGIN
             public.artifact_links;
         INSERT INTO public.artifact_link_lease (id, leased_until, revision, created_at, updated_at)
             VALUES ('journal', now() - interval '1 second', 1, now(), now());
+    END IF;
+    IF to_regclass('public.journal_guests') IS NOT NULL THEN
+        DELETE FROM public.inbox_members WHERE actor_id IN (SELECT actor_id FROM public.journal_guests);
+        TRUNCATE public.journal_guest_links, public.journal_guest_requests, public.journal_guest_lines,
+            public.journal_guest_lease;
+    END IF;
+    IF to_regclass('public.shared_links') IS NOT NULL THEN
+        TRUNCATE public.shared_links, public.shared_copies;
+    END IF;
+    IF to_regclass('public.shared_link_lease') IS NOT NULL THEN
+        TRUNCATE public.shared_link_lease;
     END IF;
 END $$;
 SQL

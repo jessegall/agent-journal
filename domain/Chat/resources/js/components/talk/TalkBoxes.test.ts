@@ -29,7 +29,7 @@ function entryOf(id: string, type: string, agentId = "wren", isByAssignee = fals
             agent: author("Juniper"),
             readers: [author(isByAssignee ? "Juniper" : agentId)],
             between: `juniper ${agentId}`,
-            badge: { label: "Local", hint: "On your machine" },
+            badge: { label: "Local" },
             type,
             isByAssignee,
             title: `Work of ${agentId}`,

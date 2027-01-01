@@ -6,6 +6,7 @@ namespace Domain\Scripts\Runs;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\RefusableCommandSource;
+use Domain\Scripts\States\ScriptsRootState;
 use Override;
 
 /**
@@ -19,5 +20,11 @@ final readonly class ScriptCommandSource implements RefusableCommandSource
     public function isRefusable(Command $command): bool
     {
         return $this->scripts->isWaitedFor($command::class);
+    }
+
+    #[Override]
+    public function refusingState(): string
+    {
+        return ScriptsRootState::class;
     }
 }

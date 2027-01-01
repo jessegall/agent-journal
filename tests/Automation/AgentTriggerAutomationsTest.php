@@ -16,6 +16,7 @@ use App\Engine\Triggers\Events\WordsShown;
 use App\Engine\Triggers\SpokenWords;
 use App\Mcp\JournalServer;
 use Domain\Automation\Data\EventTriggerData;
+use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Jobs\StartMomentAutomations;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Models\AutomationRun;
@@ -32,7 +33,11 @@ use Domain\Tasks\Events\TaskHandedOut;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -42,9 +47,15 @@ use Tests\Support\EngineTestCase;
 final class AgentTriggerAutomationsTest extends EngineTestCase
 {
     use AutomatesChats;
+    use CountsDatabaseQueries;
     use ReadsAutomationsCard;
     use SeedsAccounts;
     use SeedsInbox;
+
+    /**
+     * What one read of the ids of 501 chats costs: a first look and two parts.
+     */
+    private const int QUERIES_FOR_ONE_READ = 3;
 
     public function test_a_command_of_an_agent_of_the_chat_starts_it_and_is_never_held(): void
     {
@@ -197,6 +208,124 @@ final class AgentTriggerAutomationsTest extends EngineTestCase
         $this->assertSame([], $events['tasks.completed']['inputs']);
         $this->assertArrayNotHasKey('task.completed', $events);
         $this->assertArrayNotHasKey('message.word', $events);
+    }
+
+    public function test_a_tool_of_an_agent_in_many_chats_reads_its_chats_once_for_all_waiting_keys(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+
+        Queue::fake([ReplyToMessage::class, StartWithNotice::class]);
+
+        $chat = $this->openInbox('Release', $user, $agent);
+        $unrelated = $this->openInbox('Elsewhere', $user);
+
+        foreach ([$chat->id, $unrelated->id] as $place) {
+            $this->sayingOn($this->beforeCommand('git'), 'Pushing', $place);
+            $this->sayingOn(EventTriggerData::from([
+                'key' => 'file.before',
+                'condition' => ['endings' => ['sql']],
+            ]), 'Writing', $place);
+            $this->sayingOn(EventTriggerData::from([
+                'key' => 'mcp.before',
+                'condition' => [
+                    'server' => 'mail',
+                    'tool' => 'send',
+                ],
+            ]), 'Mailing', $place);
+        }
+
+        $this->joinMoreChats($chat->id, $agent, 500);
+
+        $quiet = [];
+        $reads = $this->queriesOn('automations', function () use ($agent, &$quiet): void {
+            $quiet = $this->queriesOn('inbox_members', fn () => $this->runs($agent, 'ls'));
+        });
+
+        $this->assertSame(0, AutomationRun::query()->count());
+        $this->assertCount(self::QUERIES_FOR_ONE_READ, array_filter($quiet, self::isChatRead(...)));
+        $this->assertCount(1, array_filter($reads, self::isMomentRead(...)));
+
+        $this->runs($agent, 'git push');
+
+        $this->assertSame(1, AutomationRun::query()->count());
+    }
+
+    public function test_messages_shown_together_read_the_chats_of_their_agent_once(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+
+        Queue::fake([ReplyToMessage::class, StartWithNotice::class]);
+
+        $chat = $this->openInbox('Release', $user, $agent);
+        $unrelated = $this->openInbox('Elsewhere', $user);
+        $trigger = EventTriggerData::from([
+            'key' => 'message.shown',
+            'condition' => ['senders' => ['user']],
+        ]);
+
+        $this->sayingOn($trigger, 'Arrived', $chat->id);
+        $this->sayingOn($trigger, 'Arrived', $unrelated->id);
+        $this->joinMoreChats($chat->id, $agent, 500);
+
+        $facts = new MessageFacts($agent->actorId(), SpokenWords::of('Hello'), MessageSender::User);
+        $job = new StartMomentAutomations(new WordsShown($agent->actorId(), [$facts, $facts, $facts]));
+
+        Bus::fake([PerformAutomationRun::class]);
+
+        $reads = $this->queriesOn('inbox_members', fn () => $this->app->call([$job, 'handle']));
+
+        $this->assertSame(1, AutomationRun::query()->count());
+        $this->assertCount(self::QUERIES_FOR_ONE_READ, array_filter($reads, self::isChatRead(...)));
+    }
+
+    /**
+     * Whether the query reads which chats hold an actor.
+     */
+    private static function isChatRead(string $sql): bool
+    {
+        return str_starts_with($sql, 'select "id" from "inboxes"');
+    }
+
+    /**
+     * Whether the query reads which automations wait for a moment in some chats.
+     */
+    private static function isMomentRead(string $sql): bool
+    {
+        return str_starts_with($sql, 'select * from "automations"') && str_contains($sql, '"said_place"');
+    }
+
+    private function beforeCommand(string $program): EventTriggerData
+    {
+        return EventTriggerData::from([
+            'key' => 'command.before',
+            'condition' => ['program' => $program],
+        ]);
+    }
+
+    /**
+     * Puts the agent of the chat in that many chats more, as rows copied from it.
+     */
+    #[WritesRecords('more chats than one query may read, which takes longer than a test has')]
+    private function joinMoreChats(string $chatId, Actor $agent, int $count): void
+    {
+        $chat = (array) DB::table('inboxes')->where('id', $chatId)->first();
+        $member = (array) DB::table('inbox_members')
+            ->where('inbox_id', $chatId)->where('actor_id', $agent->actorId())->first();
+
+        foreach (range(1, $count) as $number) {
+            $id = Str::lower((string) Str::ulid());
+
+            $ownNumber = array_intersect_key(['number' => 1000 + $number], $chat);
+
+            DB::table('inboxes')->insert([...$chat, ...$ownNumber, 'id' => $id, 'label' => "Chat {$number}"]);
+            DB::table('inbox_members')->insert([
+                ...$member,
+                'id' => Str::lower((string) Str::ulid()),
+                'inbox_id' => $id,
+            ]);
+        }
     }
 
     /**

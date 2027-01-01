@@ -341,29 +341,34 @@ final class GraphqlWalker
      */
     private function readArguments(GraphqlSelection $field, string $type): void
     {
-        if ($type === GraphqlTypeRegistry::QUERY) {
-            if ($field->name === 'repository') {
-                $this->keepRepository($field->argument('owner'), $field->argument('name'));
-            }
+        $plain = self::PLAIN_ARGUMENTS;
 
-            if ($field->name === 'search') {
-                $this->readSearch($field->arguments);
-            }
+        if ($type === GraphqlTypeRegistry::QUERY) {
+            $this->readQueryField($field);
+
+            $plain = [...$plain, 'owner', 'type'];
         }
 
-        foreach ($field->arguments as $name => $value) {
-            $isRead = $type === GraphqlTypeRegistry::QUERY && in_array($name, ['owner', 'type'], true);
-            $isPlain = $isRead || in_array($name, self::PLAIN_ARGUMENTS, true);
-
-            if ($isPlain || $value === null) {
-                continue;
-            }
-
+        foreach ($field->argumentsBeside($plain) as $name => $value) {
             match ($name) {
                 'headRef' => $this->keepBranch($value),
                 'id', 'ids', 'pullRequestId' => $this->keepRecordIds($value),
                 default => throw IntegrationAccountRefused::unplaced("{$type}.{$field->name}({$name})"),
             };
+        }
+    }
+
+    /**
+     * Keeps the repository or the search a field of the query itself names.
+     */
+    private function readQueryField(GraphqlSelection $field): void
+    {
+        if ($field->name === 'repository') {
+            $this->keepRepository($field->argument('owner'), $field->argument('name'));
+        }
+
+        if ($field->name === 'search') {
+            $this->readSearch($field->arguments);
         }
     }
 

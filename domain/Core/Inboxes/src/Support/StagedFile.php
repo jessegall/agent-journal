@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Support;
 
+use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
@@ -38,8 +39,14 @@ final class StagedFile
      */
     public static function of(UploadedFile $file): self
     {
+        $name = basename($file->getClientOriginalName());
+
+        if (in_array($name, ['.', '..'], true)) {
+            throw InboxRefused::folderName($name);
+        }
+
         $folder = self::FOLDER.'/'.Str::ulid();
-        $path = (string) Upload::disk()->putFileAs($folder, $file, basename($file->getClientOriginalName()));
+        $path = (string) Upload::disk()->putFileAs($folder, $file, $name);
 
         return new self($folder, $path);
     }

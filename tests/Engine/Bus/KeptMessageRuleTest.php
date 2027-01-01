@@ -13,6 +13,8 @@ use App\Engine\Shell\Events\ProcessStarted;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
 use App\Engine\States\Jobs\RenewStaleCards;
+use App\Engine\States\Listeners\DeliverEventToStateStack;
+use Domain\Core\Agents\Events\RequiredGoalsChanged;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Notes\Events\NoteUpdated;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
@@ -56,6 +58,21 @@ final class KeptMessageRuleTest extends EngineTestCase
         foreach ([ProcessStarted::class, ShellSegmentStarted::class, NoteUpdated::class] as $event) {
             $this->assertFalse($this->isKept($event), $event);
         }
+    }
+
+    public function test_an_event_its_own_stack_had_already_is_kept_only_for_a_listener_outside_the_states(): void
+    {
+        $passedBy = [DeliverEventToStateStack::class];
+        $rule = $this->app->build(KeptMessageRule::class);
+
+        $this->assertTrue($rule->mustSurvive(RequiredGoalsChanged::class));
+        $this->assertFalse($rule->mustSurvive(RequiredGoalsChanged::class, $passedBy));
+
+        Event::listen(RequiredGoalsChanged::class, RequestContainerListener::for(RealWork::class));
+
+        $listening = $this->app->build(KeptMessageRule::class);
+
+        $this->assertTrue($listening->mustSurvive(RequiredGoalsChanged::class, $passedBy));
     }
 
     /**

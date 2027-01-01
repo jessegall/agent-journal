@@ -127,7 +127,8 @@ recover_cluster_change() {
 # The users a dump of a cluster names besides those of the copy: the journal there has one that only reads and writes rows.
 add_cluster_users() {
     ask_copy "CREATE ROLE \"$(read_database_name)\" NOLOGIN" \
-        "GRANT artifact_viewer_owner TO \"$(read_database_owner)\""
+        "GRANT artifact_viewer_owner TO \"$(read_database_owner)\"" \
+        "GRANT guest_chat_owner TO \"$(read_database_owner)\""
 }
 
 # Holds new requests and work, as an update of the journal does. The workers of the runtime pod take no job meanwhile.

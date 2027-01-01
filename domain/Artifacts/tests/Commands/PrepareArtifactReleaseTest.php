@@ -7,11 +7,11 @@ namespace Domain\Artifacts\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Some;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Models\User;
 use Domain\Artifacts\Commands\EndArtifactLinks\EndArtifactLinksCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Data\KeptVersionsData;
-use Domain\Artifacts\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Enums\ReleaseState;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
@@ -48,6 +48,7 @@ final class PrepareArtifactReleaseTest extends EngineTestCase
         Storage::fake('artifact-releases');
 
         $this->person = $this->actor();
+
         [, $this->artifactId] = $this->publishedScreen();
 
         $this->signIn($this->person);
@@ -58,6 +59,7 @@ final class PrepareArtifactReleaseTest extends EngineTestCase
         $this->assertThrows(fn () => $this->preparedRelease($this->artifactId), LinkRefused::class);
 
         $this->lease();
+
         Queue::fake([MakeArtifactRelease::class]);
 
         $release = $this->preparedRelease($this->artifactId);
@@ -66,6 +68,7 @@ final class PrepareArtifactReleaseTest extends EngineTestCase
             [self::ORIGIN, LinkDoor::Direct, ReleaseState::Preparing, 1, $this->person->actorId()],
             [$release->origin, $release->door, $release->state, $release->version, $release->reviewer_actor_id],
         );
+
         $this->assertThrows(
             fn () => $this->dispatch(new PrepareArtifactReleaseCommand($this->artifactId, 9)),
             ArtifactRefused::class,
@@ -148,6 +151,7 @@ final class PrepareArtifactReleaseTest extends EngineTestCase
             fn () => $this->preparedRelease($this->artifactId),
             LinkRefused::class,
         ));
+
         $this->assertDatabaseCount('artifact_releases', 0);
     }
 

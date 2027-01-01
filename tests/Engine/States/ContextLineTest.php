@@ -37,7 +37,10 @@ final class ContextLineTest extends EngineTestCase
 
         foreach ($files as $file) {
             foreach (require $file as $key => $text) {
-                if (mb_strlen($text) > self::LENGTH_LIMIT) {
+                // Of a text with a form for each count, an agent gets one.
+                $forms = preg_split('/\|(?=[{\[])/', $text);
+
+                if (max(array_map(mb_strlen(...), $forms)) > self::LENGTH_LIMIT) {
                     $long[] = Str::after($file, base_path().'/')." {$key}";
                 }
             }

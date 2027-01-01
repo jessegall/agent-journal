@@ -1,6 +1,6 @@
 {
     "key": "confirm-get",
-    "title": "Get files?",
+    "title": "Download files?",
     "sections": [
         {
             "type": "text",
@@ -12,7 +12,7 @@
         {
             "type": "confirm",
             "key": "confirm",
-            "prompt": "Get files?",
+            "prompt": "Download files?",
             "consequence": "Replaces files in this folder · Previous files are saved",
             "items": [
                 {
@@ -29,7 +29,7 @@
                 },
                 {
                     "key": "move",
-                    "label": "Get files",
+                    "label": "Download files",
                     "line": null,
                     "mark": null,
                     "detail": null,

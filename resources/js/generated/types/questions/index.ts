@@ -1,7 +1,9 @@
-import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, ListFactsData, ListItemGroupData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, PanelListData } from '../core';
-import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, ChildCardData, ChildCardBadgeData, PageActionData, PagePanelData, BreadcrumbData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, DriverMarkData, ListFactsData, ListItemGroupData, PanelItemMarkData, PanelItemFocusData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, PanelListData } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatMessageSearchData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatAgentTurnData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, StartedAgentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, DockItemData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatComposerTopData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type AnswerQuestionData = {
-readonly answer: string,
+readonly answer?: string,
+readonly verdict?: QuestionVerdict,
+readonly version?: number,
 };
 export type AnsweredQuestionFacts = {
 readonly actorId: string,
@@ -42,6 +44,7 @@ dockOverflow?: DockItemData[],
 agentMenu: ChatAgentMenuData | null,
 agentUsage: ChatAgentUsageData | null,
 connection: ChatConnectionData | null,
+composerTop: ChatComposerTopData[],
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -52,6 +55,14 @@ readonly context: string,
 readonly choices: QuestionChoiceData[],
 readonly takesSeveral: boolean,
 readonly answerer: QuestionAnswerer,
+readonly shows: QuestionShowData[],
+};
+export type EarlierVersionCardData = {
+readonly number: number,
+readonly label: string,
+readonly shows: ShownCardData[],
+readonly reason: string | null,
+readonly deniedBy: string | null,
 };
 export type QuestionActionsData = {
 readonly actions: PageActionData[],
@@ -68,6 +79,11 @@ readonly answerUrl: string,
 readonly isOpen: boolean,
 readonly choices: QuestionChoiceData[],
 readonly takesSeveral: boolean,
+readonly shows: ShownCardData[],
+readonly isJudged: boolean,
+readonly version: number,
+readonly versionLabel: string,
+readonly earlier: EarlierVersionCardData[],
 };
 export type QuestionAnsweredConditionData = {
 readonly key: string,
@@ -88,7 +104,7 @@ readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
 readonly isActionForWriters: boolean,
-readonly author?: PageLinkData,
+readonly author?: string | null,
 };
 export type QuestionChoiceData = {
 readonly label: string,
@@ -207,6 +223,13 @@ readonly takesSeveral: boolean,
 readonly answerer: QuestionAnswerer,
 readonly answeredAt: undefined | null,
 readonly answeredByType: AnswererType | null,
+readonly version: number,
+readonly verdict: QuestionVerdict | null,
+readonly reason: string | null,
+};
+export type QuestionShowData = {
+readonly record: string,
+readonly name: string,
 };
 export type QuestionShowPage = {
 reader: RecordReaderData,
@@ -231,6 +254,14 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
+export type QuestionVerdict = 'accepted' | 'denied';
+export type QuestionVersionData = {
+readonly number: number,
+readonly shows: ShownThingData[],
+readonly verdict: QuestionVerdict | null,
+readonly reason: string | null,
+readonly answeredByActorId: string | null,
+};
 export type QuestionsChatPage = {
 items: PanelListData,
 wordsOffers: WordsOfferData[],
@@ -259,6 +290,7 @@ dockOverflow?: DockItemData[],
 agentMenu: ChatAgentMenuData | null,
 agentUsage: ChatAgentUsageData | null,
 connection: ChatConnectionData | null,
+composerTop: ChatComposerTopData[],
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -289,22 +321,40 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ShownCardData = {
+readonly name: string,
+readonly type: ShownType,
+readonly href: string | null,
+readonly width: number | null,
+readonly height: number | null,
+};
 export type ShownQuestionAnsweredConditionData = {
 readonly subject: string | null,
 readonly key: string,
 };
+export type ShownThingData = {
+readonly record: string,
+readonly name: string,
+readonly type: ShownType,
+readonly width: number | null,
+readonly height: number | null,
+readonly revision: number | null,
+};
+export type ShownType = 'picture' | 'file' | 'document' | 'artifact';
 export type UpdateQuestionData = {
 readonly title?: string,
 readonly context?: string,
 readonly status?: QuestionStatus,
 readonly reason?: string,
+readonly shows: QuestionShowData[],
 };
 export const answerQuestionLimits = {
     "answer": 20000
 }
 export const createQuestionLimits = {
     "title": 60,
-    "choices": 20
+    "choices": 20,
+    "shows": 8
 }
 export const questionAnsweredConditionLimits = {
     "key": 80
@@ -313,11 +363,15 @@ export const questionChoiceLimits = {
     "label": 200,
     "note": 500
 }
+export const questionShowLimits = {
+    "name": 60
+}
 export const shownQuestionAnsweredConditionLimits = {
     "subject": 100,
     "key": 80
 }
 export const updateQuestionLimits = {
     "title": 60,
-    "reason": 240
+    "reason": 240,
+    "shows": 8
 }

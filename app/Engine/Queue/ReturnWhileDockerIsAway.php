@@ -11,6 +11,9 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\ReadsQueueAttributes;
 use Illuminate\Queue\SyncQueue;
 
 /**
@@ -19,6 +22,8 @@ use Illuminate\Queue\SyncQueue;
 #[Scoped]
 final readonly class ReturnWhileDockerIsAway
 {
+    use ReadsQueueAttributes;
+
     /**
      * After how many seconds the job looks again.
      */
@@ -59,14 +64,17 @@ final readonly class ReturnWhileDockerIsAway
                 throw $failure;
             }
 
-            $queue = $this->queues->connection($job->connection ?? null);
+            $connection = $this->getAttributeValue($job, Connection::class, 'connection');
+            $queue = $this->queues->connection($connection);
 
             // A job that runs at once has a caller who waits for it, and no line to go back to.
             if ($queue instanceof SyncQueue || ! $this->isStillWaitedFor()) {
                 throw $failure;
             }
 
-            $queue->later(self::SECONDS_BETWEEN, self::unstarted($job), queue: $job->queue ?? null);
+            $name = $this->getAttributeValue($job, Queue::class, 'queue');
+
+            $queue->later(self::SECONDS_BETWEEN, self::unstarted($job), queue: $name);
 
             return null;
         }

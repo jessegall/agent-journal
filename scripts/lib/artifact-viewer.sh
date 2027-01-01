@@ -1,8 +1,9 @@
 #!/bin/sh
-# What an installation gives the viewer of shared artifacts: a password of its own, its login in the database and its
-# settings. Sourced after settings.sh and random.sh.
+# What an installation gives the viewer of shared artifacts and the program for the guests of chats, which comes in the
+# same image: a password of its own each, its login in the database and its settings. Sourced after settings.sh and random.sh.
 
 VIEWER_PASSWORD_FILE=storage/installation/artifact-viewer-password
+GUEST_PASSWORD_FILE=storage/installation/guest-chat-password
 # The journal reads here that the viewer is still being built.
 VIEWER_BUILDING_FILE=storage/installation/reports/building-artifact-viewer
 
@@ -21,13 +22,18 @@ mark_viewer_building() {
     mkdir -p "$(dirname "$VIEWER_BUILDING_FILE")" && date +%s > "$VIEWER_BUILDING_FILE"
 }
 
-# A password made once, from nothing the journal holds. The viewer runs as a user of its own, which reads the file.
+# The passwords of both programs. Each runs as a user of its own, which reads its file.
 write_viewer_password() {
-    [ ! -s "$VIEWER_PASSWORD_FILE" ] || return 0
-    mkdir -p "$(dirname "$VIEWER_PASSWORD_FILE")" &&
-        random_hex 32 > "$VIEWER_PASSWORD_FILE.new" &&
-        chmod 0444 "$VIEWER_PASSWORD_FILE.new" &&
-        mv -f "$VIEWER_PASSWORD_FILE.new" "$VIEWER_PASSWORD_FILE"
+    write_password "$VIEWER_PASSWORD_FILE" && write_password "$GUEST_PASSWORD_FILE"
+}
+
+# A password made once, from nothing the journal holds: write_password <file>
+write_password() {
+    [ ! -s "$1" ] || return 0
+    mkdir -p "$(dirname "$1")" &&
+        random_hex 32 > "$1.new" &&
+        chmod 0444 "$1.new" &&
+        mv -f "$1.new" "$1"
 }
 
 # Has Compose build and start the viewer with the other services.
@@ -50,16 +56,18 @@ write_viewer_build() {
 print_viewer_build() {
     [ -d "$1/rust/artifact-viewer" ] || { echo none && return; }
     (cd "$1" && cat rust/artifact-viewer/Cargo.toml rust/artifact-viewer/src/*.rs rust/Cargo.lock \
-        .docker/hooks/Dockerfile) | cksum | tr ' ' '-'
+        .docker/hooks/Dockerfile && { [ ! -d rust/artifact-viewer/src/guest ] || cat rust/artifact-viewer/src/guest/*.rs; }) |
+        cksum | tr ' ' '-'
 }
 
-# Gives the viewer its login in the database that runs, before a migration grants it its one read. The password goes in
-# as input, so no list of processes shows it.
+# Gives both programs their logins in the database that runs, before a migration grants them their reads. The passwords
+# go in as input, so no list of processes shows them.
 prepare_viewer_login() {
-    local user password
+    local user password guest
     password=$(cat "$VIEWER_PASSWORD_FILE") || return 1
+    guest=$(cat "$GUEST_PASSWORD_FILE") || return 1
     user=$(read_setting DB_USERNAME)
-    print_viewer_login "$password" | docker compose exec -T postgres \
+    { print_viewer_login "$password" && print_guest_login "$guest"; } | docker compose exec -T postgres \
         psql -q -X -v ON_ERROR_STOP=1 -U "${user:-journal}" -d postgres > /dev/null
 }
 
@@ -70,6 +78,15 @@ print_viewer_login() {
 DO \$\$ BEGIN CREATE ROLE artifact_viewer_owner NOLOGIN; EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL; END \$\$;
 DO \$\$ BEGIN CREATE ROLE artifact_viewer; EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL; END \$\$;
 ALTER ROLE artifact_viewer LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION CONNECTION LIMIT 4 PASSWORD '$1';
+SQL
+}
+
+# The statements that make the guest program's two users where they are missing, as for the viewer.
+print_guest_login() {
+    cat << SQL
+DO \$\$ BEGIN CREATE ROLE guest_chat_owner NOLOGIN; EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL; END \$\$;
+DO \$\$ BEGIN CREATE ROLE guest_chat; EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL; END \$\$;
+ALTER ROLE guest_chat LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION CONNECTION LIMIT 8 PASSWORD '$1';
 SQL
 }
 

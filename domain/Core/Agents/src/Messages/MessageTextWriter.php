@@ -171,6 +171,7 @@ final readonly class MessageTextWriter
             ...$message->quotedMessage()->map(
                 static fn (MessageContract $quoted): string => self::quoteOf($quoted, $writers[$quoted->actorId]),
             ),
+            ...$writer->warnings,
             $writer->wordsOf($words),
             ...$fileTexts,
         ], static fn (string $text): bool => Option::fromValue($text)->isDefined());

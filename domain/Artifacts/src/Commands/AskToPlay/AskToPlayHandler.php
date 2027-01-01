@@ -18,13 +18,13 @@ use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactPlaying;
 use Domain\Artifacts\Models\ArtifactPlayTicket;
 use Domain\Artifacts\Support\LinkSharer;
-use Domain\Artifacts\Support\StillRules;
+use Domain\Artifacts\Support\PlayRules;
 use Generator;
 
 #[Handles(AskToPlayCommand::class)]
 final readonly class AskToPlayHandler extends CommandHandler
 {
-    public function __construct(private LinkSharer $sharer, private StillRules $rules) {}
+    public function __construct(private LinkSharer $sharer, private PlayRules $rules) {}
 
     /**
      * Gives a one-time code when the playing file is there; else has it made, once for all who ask.

@@ -11,8 +11,8 @@ use App\Engine\Options\Some;
 use Domain\Projects\Enums\ProjectQuestionType;
 
 /**
- * A question about the files of a project: what one folder or one file holds, which names answer a search, or that some
- * files changed.
+ * A question about the files of a project: what one folder or one file holds, which names answer a search, where a name
+ * is used, or that some files changed.
  */
 final class ProjectQuestion extends JournalDto
 {
@@ -33,6 +33,7 @@ final class ProjectQuestion extends JournalDto
      * @param  list<string>  $changed
      * @param  bool  $isLost  whether changes went unnoticed, so the list is made anew
      * @param  Option<ProjectTextSought>  $text
+     * @param  Option<ProjectUsagesSought>  $usages
      */
     private function __construct(
         public readonly ProjectQuestionType $type,
@@ -41,6 +42,7 @@ final class ProjectQuestion extends JournalDto
         public readonly array $changed = [],
         public readonly bool $isLost = false,
         public readonly Option $text = new None(),
+        public readonly Option $usages = new None(),
     ) {}
 
     /**
@@ -105,6 +107,7 @@ final class ProjectQuestion extends JournalDto
      * @param  bool  $matchCase
      * @param  bool  $wholeWords
      * @param  bool  $withBuilt
+     * @param  Option<string>  $ending
      * @return self
      */
     public static function textIn(
@@ -115,10 +118,35 @@ final class ProjectQuestion extends JournalDto
         bool $matchCase = false,
         bool $wholeWords = false,
         bool $withBuilt = false,
+        Option $ending = new None(),
     ): self {
-        $text = new ProjectTextSought($query, $folder, $cursor, $matchCase, $wholeWords, $withBuilt);
+        $text = new ProjectTextSought($query, $folder, $cursor, $matchCase, $wholeWords, $withBuilt, $ending);
 
         return new self(ProjectQuestionType::Text, $handle, text: new Some($text));
+    }
+
+    /**
+     * Where the name at a place of a file is declared and used; the handle names the search.
+     *
+     * @param  string  $handle
+     * @param  string  $file
+     * @param  int  $line
+     * @param  int  $column
+     * @param  int  $choice
+     * @param  Option<string>  $cursor
+     * @return self
+     */
+    public static function usagesAt(
+        string $handle,
+        string $file,
+        int $line,
+        int $column,
+        int $choice = 0,
+        Option $cursor = new None(),
+    ): self {
+        $usages = new ProjectUsagesSought($file, $line, $column, $choice, $cursor);
+
+        return new self(ProjectQuestionType::Usages, $handle, usages: new Some($usages));
     }
 
     /**
@@ -146,6 +174,10 @@ final class ProjectQuestion extends JournalDto
     {
         foreach ($this->text as $text) {
             return $this->textBody($text);
+        }
+
+        foreach ($this->usages as $usages) {
+            return $this->usagesBody($usages);
         }
 
         foreach ($this->sought as $sought) {
@@ -228,9 +260,37 @@ final class ProjectQuestion extends JournalDto
             'with_built' => $sought->withBuilt,
         ];
 
+        foreach ($sought->ending as $ending) {
+            $body['ending'] = $ending;
+        }
+
         foreach ($sought->folder as $folder) {
             $body['folder'] = $folder;
         }
+
+        foreach ($sought->cursor as $cursor) {
+            $body['cursor'] = $cursor;
+        }
+
+        return $body;
+    }
+
+    /**
+     * The question about usages.
+     *
+     * @param  ProjectUsagesSought  $sought
+     * @return array<string, mixed>
+     */
+    private function usagesBody(ProjectUsagesSought $sought): array
+    {
+        $body = [
+            'ask' => $this->type->value,
+            'version' => self::NAMES_VERSION,
+            'path' => $sought->file,
+            'line' => $sought->line,
+            'column' => $sought->column,
+            'choice' => $sought->choice,
+        ];
 
         foreach ($sought->cursor as $cursor) {
             $body['cursor'] = $cursor;

@@ -6,6 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
+use App\Engine\Sessions\Dto\PreparedStart;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Support\SessionMarkWriter;
@@ -23,12 +24,22 @@ final readonly class MarkSessionStart
     ) {}
 
     /**
-     * Writes the start, even for an empty reply.
+     * Writes the start, even for an empty reply. A start that follows a compaction is no start for the reader.
      */
     public function handle(SessionReplyPrepared $prepared): void
     {
-        foreach ($this->starts->get($prepared->origin, $prepared->hookId) as $start) {
+        $starts = $this->starts->get($prepared->origin, $prepared->hookId)->filter(self::isNewStart(...));
+
+        foreach ($starts as $start) {
             $this->marks->write($start, self::class, ToolMarkReader::START, new MarkContent($start->snapshot()));
         }
+    }
+
+    /**
+     * Whether the session start begins a new session, rather than going on after a compaction.
+     */
+    private static function isNewStart(PreparedStart $start): bool
+    {
+        return ! $start->isAfterCompaction;
     }
 }

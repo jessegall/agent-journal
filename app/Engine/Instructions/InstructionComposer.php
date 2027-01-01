@@ -16,6 +16,7 @@ use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\States\Contracts\CurrentWalk;
 use Closure;
 use Override;
 use Illuminate\Container\Attributes\Scoped;
@@ -32,6 +33,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
         private PlaceholderFiller $filler,
         private InstructionReader $reader,
         private RefusedKeyReader $refusedKeys,
+        private CurrentWalk $walk,
     ) {}
 
     /**
@@ -142,13 +144,24 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function piecesFor(Actor $actor): array
     {
-        $shipped = $this->reader->shippedPieces($this->journal->domains()->make());
+        // The same for every agent, so a walk over many of them reads it once.
+        $shipped = $this->walk->remember('shipped-instructions', $this->shippedNow(...));
 
         $written = $this->journal->extensions()
             ->implementing(InstructionSource::class)
             ->gather(static fn (InstructionSource $source): array => $source->instructionsFor($actor));
 
-        return [...$this->withChangedTexts($shipped), ...$written];
+        return [...$shipped, ...$written];
+    }
+
+    /**
+     * The shipped pieces as they are now.
+     *
+     * @return list<Instruction>
+     */
+    private function shippedNow(): array
+    {
+        return $this->withChangedTexts($this->reader->shippedPieces($this->journal->domains()->make()));
     }
 
     /**

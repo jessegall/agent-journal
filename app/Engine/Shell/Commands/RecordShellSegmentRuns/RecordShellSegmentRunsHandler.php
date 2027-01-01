@@ -6,6 +6,8 @@ namespace App\Engine\Shell\Commands\RecordShellSegmentRuns;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Health\CommandStartCounter;
+use App\Engine\Health\Dto\CountedStart;
 use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\ShellSegmentRunData;
 use App\Engine\Shell\Events\LineSegmentsStopped;
@@ -19,7 +21,11 @@ use Generator;
 #[Handles(RecordShellSegmentRunsCommand::class)]
 final readonly class RecordShellSegmentRunsHandler extends CommandHandler
 {
-    public function __construct(private ShellSegmentCache $segments, private ExitCodeReader $exitCodes) {}
+    public function __construct(
+        private ShellSegmentCache $segments,
+        private ExitCodeReader $exitCodes,
+        private CommandStartCounter $starts,
+    ) {}
 
     /**
      * Records what the report says that was not known yet, as a later report repeats an earlier one: the start of each
@@ -34,9 +40,16 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
         $actorIds = $this->segments->actorsOf($data->segmentIds());
         $exitCodes = [];
         $isEnding = [];
+        $started = [];
 
         foreach ($data->runs as $run) {
             foreach ($this->segments->segment($run->segment) as $known) {
+                if (! $known->isStartedSince($run) && ! $known->isOfJournal) {
+                    $actorId = $actorIds[$run->segment];
+
+                    $started[] = new CountedStart($run->segment, $actorId, $run->startedAt, (string) $run->startedAt);
+                }
+
                 yield from $this->recordStart($run, $known);
 
                 foreach ($run->stoppedAt->filterNot($known->isStoppedSince(...)) as $stoppedAt) {
@@ -51,6 +64,8 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
                 }
             }
         }
+
+        $this->starts->count($started);
 
         $endingCallIds = array_keys(array_filter($isEnding));
 

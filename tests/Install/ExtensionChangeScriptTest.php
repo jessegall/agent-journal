@@ -217,6 +217,20 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->assertTryDidNotRun($this->change(), $refusal);
     }
 
+    public function test_tables_that_cannot_be_made_in_the_copy_are_no_change_outside_them(): void
+    {
+        $this->installation();
+        $this->journalHandsOver($this->files());
+        $this->theCopyMakesItsTable(madeExit: 1);
+
+        $run = $this->change();
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertSame('load', $this->noted('reason'));
+        $this->assertSame('yes', $this->noted('back'));
+        $this->assertNothingChanged();
+    }
+
     public function test_a_load_that_cannot_start_is_no_fault_of_the_tables(): void
     {
         $this->installation();
@@ -1194,6 +1208,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         int $loadExit = 0,
         string $loaded = '0',
         string $loadError = '',
+        int $madeExit = 0,
     ): void {
         $this->record(self::CHECK_CALL);
 
@@ -1295,7 +1310,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $extension = $this->inCopy('journal-fake-app', 'journal');
 
         $this->docker()->respond([...$before, 'journal:snapshot-extension-copy'], "{}\n");
-        $this->docker()->respond([...$extension, 'journal:install-extension-tables'], "Running migrations.\n");
+        $this->docker()->respond([...$extension, 'journal:install-extension-tables'], "Running migrations.\n", $madeExit);
         $this->docker()->respond([...$after, 'journal:compare-extension-copy', self::PACKAGE], $tables, $tablesExit);
 
         $this->docker()->respond(['exec', '@ANY@', 'pg_dump', '--no-owner', '--no-privileges', '-U', 'journal', '-d',

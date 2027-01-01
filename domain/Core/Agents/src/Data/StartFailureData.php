@@ -72,9 +72,12 @@ final class StartFailureData extends JournalData
      */
     public static function ofRefusal(DomainRefusal $refusal): self
     {
-        $isSignInNeeded = $refusal instanceof AccountRefused && $refusal->isLoginMissing();
+        $isLoginMissing = $refusal instanceof AccountRefused && $refusal->isLoginMissing();
 
-        if ($isSignInNeeded) {
+        $isSignInNeeded = $isLoginMissing
+            || ($refusal instanceof AccountRefused && $refusal->isSignInRefused());
+
+        if ($isLoginMissing) {
             $reason = __('agents.starts.failure.signed_out');
         } else {
             $reason = $refusal->getMessage();

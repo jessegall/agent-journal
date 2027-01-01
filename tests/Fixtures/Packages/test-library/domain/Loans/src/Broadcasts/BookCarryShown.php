@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Acme\TestLibrary\Loans\Broadcasts;
 
 use Acme\TestLibrary\Loans\Data\BookCarryData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Live\LiveValueShown;
 use Override;
@@ -24,7 +25,7 @@ final readonly class BookCarryShown extends LiveValueShown
      * @param  string  $subject
      * @param  Option<BookCarryData>  $carry
      */
-    public function __construct(array $viewerIds, string $subject, public Option $carry)
+    public function __construct(array $viewerIds, string $subject, public Option $carry = new None())
     {
         parent::__construct($viewerIds, $subject, Option::plainValueOf($carry));
     }

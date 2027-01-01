@@ -108,7 +108,7 @@ send_signed() { printf 'the chat is told: %s %s\n' "$6" "$8" >> "$folder/told"; 
 print_text() { printf '%s' "$1"; }
 run_turn() { run_in_new_group sh "$folder/program" "$2" "$4"; }
 # The launcher waits seconds; here a moment, and the first model has no second try.
-sleep() { /bin/sleep 0.2; }
+sleep() { if [ "$1" = "$REFUSED_SECONDS" ]; then /bin/sleep 0.6; else /bin/sleep 0.2; fi; }
 BUSY_SECONDS=0
 [ "$CASE" != again ] || BUSY_SECONDS=30
 START_OTHER_MODELS=second

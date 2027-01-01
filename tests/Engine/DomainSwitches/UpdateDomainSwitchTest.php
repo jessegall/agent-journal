@@ -28,7 +28,10 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Toolkits\Images\RunningToolkitWork;
 use Domain\Toolkits\ToolkitsDomain;
 use Illuminate\Support\Facades\Bus;
+use App\Engine\Sharing\Models\SharedLinkLease;
+use Illuminate\Support\Str;
 use Override;
+use Tests\Support\SeedsSharedLinks;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsRowsOfTables;
 use Tests\Support\EngineTestCase;
@@ -39,6 +42,7 @@ final class UpdateDomainSwitchTest extends EngineTestCase
     use CountsRowsOfTables;
     use SeedsInbox;
     use SeedsNotes;
+    use SeedsSharedLinks;
 
     /**
      * {@inheritDoc}
@@ -95,6 +99,18 @@ final class UpdateDomainSwitchTest extends EngineTestCase
         $this->assertRaised(DomainSwitchUpdated::class);
 
         Bus::assertDispatched(ReloadServer::class);
+    }
+
+    public function test_switching_documents_off_ends_their_public_links_and_on_again_opens_none(): void
+    {
+        $this->leaseShared();
+        $seeded = $this->seededLink((string) Str::ulid());
+
+        $this->switch('documents', false);
+        $this->switch('documents', true);
+
+        $this->assertLinkEnded($seeded['link'], 'switched_off');
+        $this->assertSame(0, SharedLinkLease::query()->running()->count());
     }
 
     public function test_switching_a_domain_on_again_takes_it_off_the_switched_off_ones(): void

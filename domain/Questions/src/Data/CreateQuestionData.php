@@ -6,6 +6,7 @@ namespace Domain\Questions\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Domains\Attributes\ChildValue;
 use Domain\Questions\Enums\QuestionAnswerer;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -22,6 +23,7 @@ final class CreateQuestionData extends CommandData
      * @param  list<QuestionChoiceData>  $choices  the answers offered beside one in own words
      * @param  bool  $takesSeveral  whether more than one may be chosen
      * @param  QuestionAnswerer  $answerer  who may answer it
+     * @param  list<QuestionShowData>  $shows  what was made and is to be looked at
      */
     public function __construct(
         #[Trimmed]
@@ -34,6 +36,10 @@ final class CreateQuestionData extends CommandData
         public readonly array $choices = [],
         public readonly bool $takesSeveral = false,
         public readonly QuestionAnswerer $answerer = QuestionAnswerer::Anyone,
+        #[ChildValue]
+        #[Max(QuestionShowData::SHOWN_LIMIT)]
+        #[DataCollectionOf(QuestionShowData::class)]
+        public readonly array $shows = [],
     ) {}
 
     /**
@@ -44,6 +50,7 @@ final class CreateQuestionData extends CommandData
      * @param  list<array{label: string, note?: string}>  $choices
      * @param  bool  $takesSeveral
      * @param  QuestionAnswerer  $answerer
+     * @param  list<array{record: string, name: string}>  $shows
      * @return static
      */
     public static function new(
@@ -52,6 +59,7 @@ final class CreateQuestionData extends CommandData
         array $choices = [],
         bool $takesSeveral = false,
         QuestionAnswerer $answerer = QuestionAnswerer::Anyone,
+        array $shows = [],
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

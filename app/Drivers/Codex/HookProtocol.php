@@ -261,7 +261,9 @@ final readonly class HookProtocol extends JsonHookProtocol
     public function replyOf(HookCall $call, HookResponse $response): ScriptReply
     {
         if ($response->decision->is(HookDecision::Stop) && $call->isOf(HookType::ToolRequested)) {
-            return parent::replyOf($call, new HookResponse(HookDecision::Deny, $response->reason));
+            $refused = new HookResponse(HookDecision::Deny, $response->reason, isHeld: $response->isHeld);
+
+            return parent::replyOf($call, $refused);
         }
 
         return parent::replyOf($call, $response);

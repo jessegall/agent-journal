@@ -8,6 +8,7 @@ use App\Engine\Actors\AllowedSenderFilter;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\QueryLimit;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -22,7 +23,6 @@ use Domain\Tasks\Dto\NextTask;
 use Domain\Tasks\Dto\TaskGroup;
 use Domain\Tasks\Enums\TaskComplexity;
 use Domain\Tasks\Enums\TaskPlace;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -449,7 +449,7 @@ final readonly class NextTaskReader
      */
     private static function inOrder(Collection $counted, array $groups): array
     {
-        $critical = $counted->filter(static fn (int $priority): bool => $priority >= TaskPriority::Critical->value);
+        $critical = $counted->filter(static fn (int $priority): bool => $priority >= Priority::Critical->value);
         $inOrder = $critical->keys()->all();
 
         foreach ($groups as $group) {

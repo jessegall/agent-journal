@@ -14,7 +14,7 @@ use Override;
 /**
  * What the hook script of a provider plays back to its driver: what it prints and the code it ends with.
  *
- * @implements Arrayable<string, int|string>
+ * @implements Arrayable<string, bool|int|string>
  */
 final class ScriptReply extends JournalDto implements Arrayable, JsonSerializable
 {
@@ -22,11 +22,13 @@ final class ScriptReply extends JournalDto implements Arrayable, JsonSerializabl
      * @param  int  $exitCode
      * @param  Option<string>  $stdout
      * @param  Option<string>  $stderr
+     * @param  bool  $isHeld  whether it refuses a tool of an agent held to talking, which a panic never drops
      */
     public function __construct(
         public readonly int $exitCode = 0,
         public readonly Option $stdout = new None(),
         public readonly Option $stderr = new None(),
+        public readonly bool $isHeld = false,
     ) {}
 
     /**
@@ -45,16 +47,23 @@ final class ScriptReply extends JournalDto implements Arrayable, JsonSerializabl
             $printed['stderr'] = $text;
         }
 
-        return [
+        $reply = [
             ...$printed,
             'exitCode' => $this->exitCode,
         ];
+
+        // Last, as the script reads a reply without it by its end.
+        if ($this->isHeld) {
+            $reply['held'] = true;
+        }
+
+        return $reply;
     }
 
     /**
      * {@inheritDoc}
      *
-     * @return array<string, int|string>
+     * @return array<string, bool|int|string>
      */
     #[Override]
     public function jsonSerialize(): array

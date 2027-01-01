@@ -339,7 +339,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     {
         return array_values(array_filter(
             [...$hook->toolInputText(self::LISTING_PATTERN)],
-            static fn (string $pattern): bool => Str::startsWith($pattern, self::PATTERN_PLACES),
+            Str::startsWith(?, self::PATTERN_PLACES),
         ));
     }
 
@@ -544,7 +544,11 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         }
 
         if ($response->decision->is(HookDecision::Deny)) {
-            return new ScriptReply(self::REFUSED_EXIT_CODE, stderr: new Some($response->reason->get()));
+            return new ScriptReply(
+                self::REFUSED_EXIT_CODE,
+                stderr: new Some($response->reason->get()),
+                isHeld: $response->isHeld && $call->isOf(HookType::ToolRequested),
+            );
         }
 
         return $this->passedReplyOf($call, $response);

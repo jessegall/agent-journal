@@ -7,8 +7,8 @@ namespace Domain\Tasks\Overview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\Overview\RecordLines;
+use App\Engine\Overview\ShortList;
 use Domain\Projects\Contracts\WorkingProjectReader;
-use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Support\TaskLineWriter;
 use Domain\Tasks\Support\TaskOverviewReader;
@@ -54,12 +54,30 @@ final readonly class TaskInFocusSection implements OverviewSection
         $lines = [];
 
         foreach ($this->focus->focusOf($actor, $projectId) as $task) {
-            $others = $this->focus->startedBy($actor)->reject(static fn (Task $other): bool => $other->is($task));
-
             $focused = RecordLines::of($this->overviews->overviewOf($task->id));
-            $lines = [...$focused, ...$this->lines->linesOf($others)];
+            $lines = [...$focused, ...$this->linesOfOthers($actor)];
         }
 
         return $lines;
+    }
+
+    /**
+     * A line for each of the first tasks the agent started beside the one in focus, and one that counts the rest.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    private function linesOfOthers(Actor $actor): array
+    {
+        $first = $this->focus->firstStartedBy($actor);
+
+        $rest = ShortList::restOf(
+            $this->focus->startedQueryOf($actor),
+            $first->count(),
+            'tasks.overview.left_out',
+            TaskFocusReader::FIRST_LIMIT,
+        );
+
+        return [...$this->lines->linesOf($first->slice(1)->values()), ...$rest];
     }
 }

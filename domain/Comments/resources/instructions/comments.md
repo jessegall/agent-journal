@@ -1,7 +1,7 @@
 # Comments
 
-Give feedback on a record with `comments_create`, after reading the others with `comments_index`.
+Give feedback on a record with `comments_create`, after reading the others with `comments_index`. On some words of a
+document? Give them as `quote`, enough that they stand there only once.
 
-To comment on some words of a document, give them as `quote`. Quote enough words that they stand there only once.
-
-When you are told of a comment on your work, do what it asks and answer it: `comments_create` with that comment as `parentComment`. Set `isResolved` with `comments_update` once nothing is left to do or to say.
+Told of a comment on your work? Do what it asks and answer it: `comments_create` with that comment as `parentComment`.
+Set `isResolved` with `comments_update` once nothing is left to do or to say.

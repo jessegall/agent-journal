@@ -26,6 +26,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -48,11 +49,14 @@ use Domain\Questions\Data\QuestionActionsData;
 use Domain\Questions\Data\QuestionChoiceData;
 use Domain\Questions\Data\QuestionListItemData;
 use Domain\Questions\Data\QuestionReaderData;
+use Domain\Questions\Data\QuestionVersionData;
+use Domain\Questions\Data\ShownThingData;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Dto\QuestionOrigin;
 use Domain\Questions\Enums\AnswererType;
 use Domain\Questions\Enums\QuestionAnswerer;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Enums\QuestionVerdict;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Events\QuestionDeleted;
@@ -67,6 +71,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use Spatie\LaravelData\Optional;
 
 /**
  * A choice only the user can make, put with its context and answered once. The root of the Questions domain.
@@ -91,6 +96,11 @@ use Override;
  * @property QuestionAnswerer $answerer
  * @property Carbon|null $answered_at
  * @property ClearableOption<AnswererType> $answered_by_type
+ * @property DataCollection<int, ShownThingData> $shows
+ * @property DataCollection<int, QuestionVersionData> $earlier_versions
+ * @property int $version
+ * @property ClearableOption<QuestionVerdict> $verdict
+ * @property ClearableOption<string> $reason
  * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> answerableBy(\App\Engine\Actors\Contracts\Actor $actor, list<string> $actorIds)
@@ -102,6 +112,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -126,6 +137,7 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
+#[WrittenBy]
 final class Question extends RootModel implements
     ActionableRecord,
     ApiRecordProvider,
@@ -143,6 +155,11 @@ final class Question extends RootModel implements
     protected const string WORDS_COLUMN = 'title';
 
     /**
+     * The most versions what a question shows can have.
+     */
+    public const int VERSION_LIMIT = 20;
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -151,6 +168,9 @@ final class Question extends RootModel implements
         'status' => QuestionStatus::Open,
         'choices' => '[]',
         'takes_several' => false,
+        'shows' => '[]',
+        'earlier_versions' => '[]',
+        'version' => 1,
         'answerer' => QuestionAnswerer::Anyone,
     ];
 
@@ -159,7 +179,7 @@ final class Question extends RootModel implements
      *
      * @var list<string>
      */
-    protected $hidden = ['choices', 'parent_actor_id', 'answered_by_actor_id'];
+    protected $hidden = ['choices', 'shows', 'earlier_versions', 'parent_actor_id', 'answered_by_actor_id'];
 
     /**
      * The name of who answered, once it was read for many questions at once.
@@ -186,15 +206,26 @@ final class Question extends RootModel implements
             'choices' => DataCollection::asCast(QuestionChoiceData::class),
             'takes_several' => 'boolean',
             'answerer' => QuestionAnswerer::class,
+            'shows' => DataCollection::asCast(ShownThingData::class),
+            'earlier_versions' => DataCollection::asCast(QuestionVersionData::class),
+            'version' => 'integer',
+            'verdict' => ClearableOption::asCast(QuestionVerdict::class),
+            'reason' => ClearableOption::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * A new question with the next question number, from the origin given.
+     * A new question with the next question number, from the origin given, showing the records given.
+     *
+     * @param  Actor  $actor
+     * @param  QuestionOrigin  $origin
+     * @param  CreateQuestionData  $data
+     * @param  list<ShownThingData>  $shows
+     * @return self
      */
-    public static function create(Actor $actor, QuestionOrigin $origin, CreateQuestionData $data): self
+    public static function create(Actor $actor, QuestionOrigin $origin, CreateQuestionData $data, array $shows = []): self
     {
         $question = new self();
 
@@ -204,7 +235,10 @@ final class Question extends RootModel implements
 
         $question->shown_inbox_id = $origin->shownInboxId;
         $question->parent_actor_id = $origin->parentActorId;
+        $question->shows = DataCollection::of(ShownThingData::class, $shows);
         $question->inbox_id = $origin->inboxId();
+
+        $question->keepJudgementForUser();
 
         $question->save();
 
@@ -222,6 +256,23 @@ final class Question extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
+     * Which of the records shown are still there, once that was read for many questions at once.
+     *
+     * @var Option<array<string, Option<string>>>
+     */
+    private Option $shownAddresses;
+
+    /**
+     * Gives the question which of the records it shows are still there.
+     *
+     * @param  array<string, Option<string>>  $addresses
+     */
+    public function withShownAddresses(array $addresses): void
+    {
+        $this->shownAddresses = new Some($addresses);
+    }
+
+    /**
      * Gives the question the name of who answered it, when someone did.
      *
      * @param  Option<string>  $name
@@ -232,11 +283,48 @@ final class Question extends RootModel implements
     }
 
     /**
-     * Changes the question by the given values and raises its update event.
+     * Changes the question by the given values and raises its update event; records given make a new version of it.
+     *
+     * @param  Actor  $changer
+     * @param  UpdateQuestionData  $data
+     * @param  list<ShownThingData>  $shows  none when what it shows stays
+     * @return bool
      */
-    public function updateWith(Actor $changer, UpdateQuestionData $data): bool
+    public function updateWith(Actor $changer, UpdateQuestionData $data, array $shows = []): bool
     {
         $before = $this->status;
+
+        if ($shows === []) {
+            $this->assertWordsStayWithWhatIsShown($data);
+        }
+
+        if ($shows !== []) {
+            $this->assertCanShowAnew();
+
+            if ($this->shows->toCollection()->isNotEmpty()) {
+                $version = new QuestionVersionData(
+                    $this->version,
+                    array_values([...$this->shows]),
+                    $this->verdict,
+                    $this->reason,
+                    $this->answered_by_actor_id,
+                );
+
+                $earlier = [...$this->earlier_versions, $version];
+
+                $this->earlier_versions = DataCollection::of(QuestionVersionData::class, $earlier);
+            }
+
+            $this->version++;
+            $this->shows = DataCollection::of(ShownThingData::class, $shows);
+            $this->status = QuestionStatus::Open;
+
+            $this->clearAll($this->answer, $this->verdict, $this->reason, $this->answered_by_actor_id, $this->answered_by_type);
+
+            $this->answered_at = null;
+
+            $this->keepJudgementForUser();
+        }
 
         $this->fillFromData($data, $this->assertCanSet(...));
 
@@ -270,8 +358,24 @@ final class Question extends RootModel implements
     public function answer(AnswerQuestionData $data, EventOrigin $origin): void
     {
         $this->assertOpen();
+        $this->assertStillAt($data->version);
 
-        $this->fillFromData($data);
+        $words = $data->words();
+
+        if ($this->isJudged()) {
+            $verdict = $data->givenVerdict()->getOrThrow(QuestionRefused::withoutVerdict($this->number));
+
+            if ($verdict->is(QuestionVerdict::Denied) && $words->isEmpty()) {
+                throw QuestionRefused::withoutReason($this->number);
+            }
+
+            $this->verdict = new Some($verdict);
+            $this->reason = $words;
+
+            $words = new Some($this->judgementOf($verdict, $words));
+        }
+
+        $this->answer = new Some($words->getOrThrow(QuestionRefused::withoutAnswer($this->number)));
 
         $this->status = QuestionStatus::Answered;
 
@@ -340,6 +444,22 @@ final class Question extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
+     * Whether it is accepted or refused: it shows something and offers no answers to choose from.
+     */
+    public function isJudged(): bool
+    {
+        return $this->shows->toCollection()->isNotEmpty() && $this->choices->toCollection()->isEmpty();
+    }
+
+    /**
+     * Whether what it shows was refused, so a new version may follow.
+     */
+    public function isDenied(): bool
+    {
+        return $this->verdict->isSameAs(new Some(QuestionVerdict::Denied));
+    }
+
+    /**
      * Whether no agent may answer it.
      */
     public function isForUserOnly(): bool
@@ -356,6 +476,14 @@ final class Question extends RootModel implements
     }
 
     /**
+     * Whether it shows a later version than the first.
+     */
+    public function isShownAnew(): bool
+    {
+        return $this->earlier_versions->toCollection()->isNotEmpty();
+    }
+
+    /**
      * Whether the question got its answer after it stood at the status given.
      */
     private function isAnsweredSince(QuestionStatus $before): bool
@@ -364,6 +492,56 @@ final class Question extends RootModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Which of the records shown are still there, when that was read for many questions at once; none otherwise.
+     *
+     * @return Option<array<string, Option<string>>>
+     */
+    public function readShownAddresses(): Option
+    {
+        if (! isset($this->shownAddresses)) {
+            return new None();
+        }
+
+        return $this->shownAddresses;
+    }
+
+    /**
+     * What it shows now and what its earlier versions showed.
+     *
+     * @return list<ShownThingData>
+     */
+    public function everythingShown(): array
+    {
+        $things = [...$this->shows];
+
+        foreach ($this->earlier_versions as $version) {
+            $things = [...$things, ...$version->shows];
+        }
+
+        return array_values($things);
+    }
+
+    /**
+     * The record shown at the place of a version, counted from 0; none when there is no such version or place.
+     *
+     * @param  int  $version
+     * @param  int  $position
+     * @return Option<ShownThingData>
+     */
+    public function shownAt(int $version, int $position): Option
+    {
+        if ($version === $this->version) {
+            return Option::fromArraysValue(array_values([...$this->shows]), $position);
+        }
+
+        return Option::fromValue($this->earlier_versions->toCollection()->firstWhere('number', $version))
+            ->flatMap(static fn (QuestionVersionData $earlier): Option => Option::fromArraysValue(
+                $earlier->shows,
+                $position,
+            ));
+    }
 
     /**
      * The name of who answered, when it was read for many questions at once; none otherwise.
@@ -466,6 +644,54 @@ final class Question extends RootModel implements
     }
 
     /**
+     * Refuses new words for a question that shows something, which its versions are answered by.
+     */
+    private function assertWordsStayWithWhatIsShown(UpdateQuestionData $data): void
+    {
+        if ($data->givesNewWords() && $this->shows->toCollection()->isNotEmpty()) {
+            throw QuestionRefused::wordsWithoutVersion($this->number);
+        }
+    }
+
+    /**
+     * Refuses an answer to a version that a newer one has replaced, and one that names none for what is shown.
+     *
+     * @param  int|Optional  $version  the one the answer is for; left out when it names none
+     */
+    private function assertStillAt(int|Optional $version): void
+    {
+        if ($this->leavesVersionUnnamed($version)) {
+            throw QuestionRefused::withoutVersion($this->number, $this->version);
+        }
+
+        if (is_int($version) && $version !== $this->version) {
+            throw QuestionRefused::newerVersion($this->version);
+        }
+    }
+
+    /**
+     * Refuses a new version of a question that is neither open nor refused, and one past the last it can have.
+     */
+    private function assertCanShowAnew(): void
+    {
+        if ($this->status->isEnded() && ! $this->isDenied()) {
+            throw QuestionRefused::notDenied($this->number);
+        }
+
+        if ($this->version >= self::VERSION_LIMIT) {
+            throw QuestionRefused::tooManyVersions($this->number, self::VERSION_LIMIT);
+        }
+    }
+
+    /**
+     * Whether an answer names no version while something is shown.
+     */
+    private function leavesVersionUnnamed(int|Optional $version): bool
+    {
+        return $version instanceof Optional && $this->shows->toCollection()->isNotEmpty();
+    }
+
+    /**
      * Refuses the answered status for a question that has no answer.
      */
     private function assertAnsweredFor(QuestionStatus $status): void
@@ -478,6 +704,33 @@ final class Question extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The answer of a question that was accepted or refused: which, for which version, and why.
+     *
+     * @param  QuestionVerdict  $verdict
+     * @param  Option<string>  $reason
+     * @return string
+     */
+    private function judgementOf(QuestionVerdict $verdict, Option $reason = new None()): string
+    {
+        $judgement = __('questions.verdict.of_version', [
+            'verdict' => $verdict->label(),
+            'version' => $this->version,
+        ]);
+
+        return $reason->map(static fn (string $words): string => "{$judgement}: {$words}")->getOrElse($judgement);
+    }
+
+    /**
+     * Leaves what is accepted or refused to a user alone.
+     */
+    private function keepJudgementForUser(): void
+    {
+        if ($this->isJudged()) {
+            $this->answerer = QuestionAnswerer::User;
+        }
+    }
 
     /**
      * Keeps who gave the answer, whether that is a user, and when.

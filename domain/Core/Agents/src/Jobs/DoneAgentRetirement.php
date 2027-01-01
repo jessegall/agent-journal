@@ -9,11 +9,14 @@ use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Agents\CleanUp\AgentRetirer;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Cleans up after child agents nobody needs any more, once their work is merged.
  */
 #[RunEvery(5)]
+#[Queue('long'), Connection('long')]
 final class DoneAgentRetirement implements BusMessage, ShouldQueue
 {
     /**

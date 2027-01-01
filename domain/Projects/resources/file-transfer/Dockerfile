@@ -5,7 +5,7 @@ FROM alpine:3.21
 RUN apk add --no-cache git
 
 COPY transfer.sh private-paths.sh /opt/file-transfer/
-COPY lib/branch-bundle.sh lib/private-bundle.sh /opt/file-transfer/lib/
+COPY lib/branch-bundle.sh lib/private-bundle.sh lib/commit-export.sh /opt/file-transfer/lib/
 RUN chmod 0755 /opt/file-transfer/transfer.sh
 
 # The agents' own user, so the files belong to the agents as every other file of the copy does. A new volume takes the

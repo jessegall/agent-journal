@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Http\Pages;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
@@ -23,6 +24,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ListsRecords(Memory::class, 'memories.show')]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildScreen('memories', 'chats.memories', 'memory.chat_panel.label', Icon::Bulb, 30, isTab: false)]
-#[EmptyNotice('memory.chat_panel.empty_notice.title', 'memory.chat_panel.empty_notice.text')]
+#[EmptyNotice('memory.chat_panel.empty_notice.title', new Some('memory.chat_panel.empty_notice.text'))]
 #[PageRequest(ChatMemoriesRequest::class)]
 final class ChatMemoriesPage extends ChatRecordsPanelPageLayout {}

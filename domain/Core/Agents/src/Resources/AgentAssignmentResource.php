@@ -30,6 +30,9 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
      * @param  string  $inboxId
      * @param  string  $messageId
      * @param  Option<string>  $receivedMessageId
+     * @param  Option<string>  $originId
+     * @param  Option<string>  $resultId
+     * @param  Option<string>  $stoppedRunId
      * @param  string  $subject
      * @param  string  $requestDigest
      * @param  string  $inputDigest
@@ -42,6 +45,9 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
      * @param  Option<string>  $effort
      * @param  Option<string>  $workspaceMode
      * @param  Option<string>  $placement
+     * @param  Option<string>  $originType
+     * @param  Option<int>  $originHolderRevision
+     * @param  Option<string>  $resultType
      * @param  Option<AgentResource>  $child
      * @param  Option<AgentResource>  $parent
      */
@@ -54,6 +60,9 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
         public readonly string $inboxId,
         public readonly string $messageId,
         public readonly Option $receivedMessageId,
+        public readonly Option $originId,
+        public readonly Option $resultId,
+        public readonly Option $stoppedRunId,
         public readonly string $subject,
         public readonly string $requestDigest,
         public readonly string $inputDigest,
@@ -66,6 +75,9 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
         public readonly Option $effort,
         public readonly Option $workspaceMode,
         public readonly Option $placement,
+        public readonly Option $originType,
+        public readonly Option $originHolderRevision,
+        public readonly Option $resultType,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $child,
         #[RelatedResourceOf(Agent::class)]

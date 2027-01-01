@@ -42,6 +42,16 @@ return [
             'permissions' => ['dir' => ['public' => 0711]],
             'throw' => true,
         ],
+        // The page of each shared record, <copy>/1, on a volume of its own the viewer of shared pages reads. No backup
+        // takes it along. The viewer runs as another user, so its files and folders are readable.
+        'shared-copies' => [
+            'driver' => 'local',
+            'root' => env('JOURNAL_SHARED_COPIES_ROOT', '/srv/journal/shared-copies'),
+            'visibility' => 'private',
+            'permissions' => ['file' => ['private' => 0644], 'dir' => ['private' => 0755]],
+            'serve' => false,
+            'throw' => true,
+        ],
         'process-output' => [
             'driver' => 'local',
             'root' => storage_path('app/process-output'),

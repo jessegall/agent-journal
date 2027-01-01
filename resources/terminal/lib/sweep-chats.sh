@@ -6,6 +6,11 @@
 QUIET_COPY_MINUTES=1440
 # The most folders of chats one look removes, as each can hold many files.
 CHATS_LIMIT=20
+# The most copies users started a chat in that one look reads, as each read goes over every file.
+DATED_READS_LIMIT=5
+# The minutes a copy that was read and kept is left alone while git shows no change, and one git could not remove or read.
+KEPT_MINUTES=10080
+FAILED_MINUTES=1440
 
 #   sweep_chats <folder of the chats> <origin>
 sweep_chats() {
@@ -113,22 +118,28 @@ release_sign_ins() {
     return "$left"
 }
 
-# Removes unused copies that users started a chat in and reports the removals to the Journal.
+# Removes unused copies that users started a chat in and reports the removals to the Journal. One that was read and kept
+# is not read again until git shows a change, and one look reads only a few.
 #   sweep_dated_copies <folder of the chats> <origin>
 sweep_dated_copies() {
-    local copy root
-    list_left_copies "$1" | while IFS= read -r copy; do
-        root=$(print_project_of "$copy") || continue
+    local root folder head copy tab reads=0
+    tab=$(printf '\t')
+    list_quiet_copies "$1" | while IFS=$tab read -r root folder head copy; do
+        ! is_kept_still "$root" "$folder" "$head" || continue
+        [ "$reads" -lt "$DATED_READS_LIMIT" ] || break
+        reads=$((reads + 1))
+        read_copy "$copy" '' || { note_kept "$root" "$copy" failed; continue; }
+        [ -z "$COPY_FILES$COPY_COMMITS" ] || { note_kept "$root" "$copy" "$COPY_HEAD"; continue; }
         # Without force, so git looks once more itself.
-        git -C "$root" worktree remove "$copy" 2> /dev/null || continue
+        git -C "$root" worktree remove "$copy" 2> /dev/null || { note_kept "$root" "$copy" failed; continue; }
         rmdir "${copy%/*}" 2> /dev/null
         request_journal "$2" "removedFolder=${copy#"$COPIES"/}" > /dev/null
     done
 }
 
-# Those of the copies users started a chat in that go: no chat runs there, none of it changed for a day and git finds all
-# it holds in another place: list_left_copies <folder of the chats>
-list_left_copies() {
+# The copies users started a chat in that no chat runs in and that did not change for a day, each as its project folder,
+# git's own folder, its commit and itself with a tab between them: list_quiet_copies <folder of the chats>
+list_quiet_copies() {
     local chats copy root digits='[0-9][0-9][0-9][0-9][0-9][0-9]'
     chats=$(cd "$1" && pwd -P) || return 0
     # The pattern is left open for the shell to fill in.
@@ -138,9 +149,56 @@ list_left_copies() {
         [ -e "$copy/.git" ] && root=$(print_project_of "$copy") || continue
         # Those of another project are for the terminals of that project.
         case "$chats" in "$root"/*) ;; *) continue ;; esac
-        ! is_copy_used "$root" "$copy" && is_copy_quiet "$copy" || continue
+        ! is_copy_used "$root" "$copy" && read_dated_git "$copy" && is_copy_quiet "$DATED_GIT" || continue
+        printf '%s\t%s\t%s\t%s\n' "$root" "$DATED_GIT" "$DATED_HEAD" "$copy"
+    done
+}
+
+# Those of them in which git finds all they hold in another place, for the preview of the round, which changes nothing:
+# list_left_copies <folder of the chats>
+list_left_copies() {
+    local root folder head copy tab
+    tab=$(printf '\t')
+    list_quiet_copies "$1" | while IFS=$tab read -r root folder head copy; do
         read_copy "$copy" '' && [ -z "$COPY_FILES$COPY_COMMITS" ] && printf '%s\n' "$copy"
     done
+}
+
+# Reads git's own folder of the copy into DATED_GIT and the commit it stands on into DATED_HEAD: read_dated_git <copy>
+read_dated_git() {
+    local answer newline='
+'
+    answer=$(run_git_in "$1" rev-parse --absolute-git-dir HEAD)
+    DATED_GIT=${answer%%"$newline"*}
+    DATED_HEAD=${answer#*"$newline"}
+    [ -d "$DATED_GIT" ]
+}
+
+# Keeps in git's own folder of the copy that it stays, with what has to change before it is read again: the commit it
+# stands on, and the branches of the project when only commits hold it: note_kept <project folder> <copy> <head or failed>
+note_kept() {
+    local refs=files
+    [ "$3" = failed ] || [ -n "$COPY_FILES" ] || refs=$(print_refs "$1")
+    read_dated_git "$2" && printf '%s\n%s\n' "$3" "$refs" > "$DATED_GIT/journal-kept"
+}
+
+# Whether the copy was read and stays, and git shows no change since: is_kept_still <project folder> <git folder> <head>
+is_kept_still() {
+    local note="$2/journal-kept" head='' refs=''
+    [ -f "$note" ] || return 1
+    { read -r head; read -r refs; } < "$note"
+    if [ "$head" = failed ]; then
+        [ -n "$(find "$note" -prune -mmin "-$FAILED_MINUTES" 2> /dev/null)" ]
+        return
+    fi
+    [ "$head" = "$3" ] && [ -n "$(find "$note" -prune -mmin "-$KEPT_MINUTES" 2> /dev/null)" ] &&
+        [ -z "$(find "$2/index" -prune -newer "$note" 2> /dev/null)" ] || return 1
+    [ "$refs" = files ] || [ "$refs" = "$(print_refs "$1")" ]
+}
+
+# A short sum of where every branch of the project stands: print_refs <project folder>
+print_refs() {
+    run_git_in "$1" for-each-ref --format='%(objectname)' refs/heads refs/remotes | cksum
 }
 
 # Whether a chat of any journal runs in the copy: is_copy_used <project folder> <copy>
@@ -154,9 +212,7 @@ is_copy_used() {
     return 1
 }
 
-# Whether git changed nothing in the copy for a while.
+# Whether git changed nothing in the copy for a while: is_copy_quiet <git folder>
 is_copy_quiet() {
-    local index
-    index=$(run_git_in "$1" rev-parse --absolute-git-dir)/index
-    [ -n "$(find "$index" -prune -mmin "+$QUIET_COPY_MINUTES" 2> /dev/null)" ]
+    [ -n "$(find "$1/index" -prune -mmin "+$QUIET_COPY_MINUTES" 2> /dev/null)" ]
 }

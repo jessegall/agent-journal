@@ -22,11 +22,13 @@ use Override;
  * One task as an agent works from it: its brief, where it stands, all that was written about it and the next step.
  */
 #[WholeOutput]
-#[Name('task_overview')]
+#[Name(self::NAME)]
 #[UseWords('tasks.mcp.tools.overview.done')]
 #[Description('tasks.mcp.tools.overview.description')]
 final class TaskOverviewTool extends CommandTool
 {
+    public const string NAME = 'task_overview';
+
     protected string $command = ReadTaskCommand::class;
 
     public function __construct(private readonly CurrentActor $current, private readonly CommandBus $commands) {}

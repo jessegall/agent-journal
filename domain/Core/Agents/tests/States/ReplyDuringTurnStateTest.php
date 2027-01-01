@@ -25,15 +25,15 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
     public function test_a_message_during_the_turn_is_answered_within_the_allowed_tool_uses(): void
     {
         $this->replaceTranslations('agents', [
-            'prompts.reply_within' => 'message=:message limit=:limit',
-            'prompts.reply_uses_left' => 'left=:left',
+            'prompts.goal_now' => 'message=:message limit=:left',
+            'prompts.goal_uses_left' => 'left=:count',
         ]);
 
         $this->startTurn();
 
         $messageId = $this->write();
 
-        $announced = $this->listen(HookType::ToolFinished, ToolType::Shell)->context->getOrElse('');
+        $announced = $this->listen(HookType::ToolRequested, ToolType::Shell)->context->getOrElse('');
         $lines = [];
 
         foreach (range($this->limit() - 1, 0) as $left) {
@@ -44,8 +44,10 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
 
         $this->assertStringContainsString($messageId, $announced);
         $this->assertStringContainsString("limit={$this->limit()}", $announced);
-        $this->assertSame([2, 1, 0], array_keys(array_filter($lines)));
-        $this->assertStringContainsString('left=1', $lines[1]);
+        $told = array_filter($lines, static fn (string $line): bool => str_contains($line, 'Left='));
+
+        $this->assertSame([2, 1, 0], array_keys($told));
+        $this->assertStringContainsString('Left=1', $lines[1]);
         $this->assertSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
     }
 
@@ -53,7 +55,7 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
     {
         $this->startTurn();
         $this->write();
-        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->listen(HookType::ToolRequested, ToolType::Shell);
         $this->decisionsOfToolUses($this->limit());
 
         $this->assertSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
@@ -68,10 +70,10 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
         $firstId = $this->write();
         $newestId = $this->write();
 
-        $lines = $this->listen(HookType::ToolFinished, ToolType::Shell)->context->getOrElse('');
+        $lines = $this->listen(HookType::ToolRequested, ToolType::Shell)->context->getOrElse('');
 
-        $this->assertStringContainsString("repliesToMessage {$newestId}", $lines);
-        $this->assertStringNotContainsString("repliesToMessage {$firstId}", $lines);
+        $this->assertStringContainsString("message:{$newestId}", $lines);
+        $this->assertStringNotContainsString("message:{$firstId}", $lines);
     }
 
     public function test_one_answer_to_the_newest_message_releases_the_tools(): void
@@ -284,7 +286,7 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
 
         $this->assertSame(['agents.reply_to_message'], $before);
         $this->assertSame(['agents.reply_during_turn'], $this->owedTypes());
-        $this->assertContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 1));
+        $this->assertContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 2));
     }
 
     /**

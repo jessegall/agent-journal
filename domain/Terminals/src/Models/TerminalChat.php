@@ -49,6 +49,7 @@ use Domain\Terminals\Events\TerminalQuestionEnded;
 use Domain\Terminals\Events\TerminalQuestionOpened;
 use Domain\Terminals\Events\TerminalSettingsTyped;
 use Domain\Terminals\Events\TerminalStartFailed;
+use Domain\Terminals\Events\TerminalStartHeldBack;
 use Domain\Terminals\Events\TerminalStartWanted;
 use Domain\Terminals\Events\TerminalTurnCutOff;
 use Domain\Terminals\Events\TerminalWantedBack;
@@ -116,6 +117,11 @@ use Override;
  * @property ClearableOption<string> $restart_digest
  * @property ClearableOption<string> $restart_until
  * @property bool $is_start_asked
+ * @property bool $awaits_first_start
+ * @property ClearableOption<string> $linked_folder
+ * @property bool $is_started_by_program
+ * @property bool $awaits_first_sign
+ * @property int $lost_starts
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -145,11 +151,14 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
  * @method static \App\Engine\Domains\ModelQuery<static> onOwnMachine()
+ * @method static \App\Engine\Domains\ModelQuery<static> overdueForFirstStart()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> runningSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> runningWithoutTerminal()
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> silentSinceTakenAt(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForFirstStart()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOn(string $machineDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> wantingStart()
@@ -189,8 +198,33 @@ final class TerminalChat extends RootModel
     public const int REOPEN_SECONDS = 60;
 
     /**
+     * How long a run a program took has to give its first sign before its start counts as lost.
+     */
+    public const int FIRST_SIGN_SECONDS = 60;
+
+    /**
+     * After how many lost starts in a row none is made again by itself.
+     */
+    private const int LOST_START_LIMIT = 3;
+
+    /**
+     * The start level of a Journal CLI that names none.
+     */
+    public const int OLDEST_START_LEVEL = 1;
+
+    /**
+     * The start level a Journal CLI needs to start a chat that never had a program.
+     */
+    private const int NEW_CHAT_START_LEVEL = 2;
+
+    /**
      * The most characters kept of why an agent could not go on.
      */
+    /**
+     * How long a first start waits for a program.
+     */
+    private const int FIRST_START_HOURS = 24;
+
     private const int FAILURE_LIMIT = 200;
 
     /**
@@ -211,8 +245,12 @@ final class TerminalChat extends RootModel
         'runs_without_terminal' => false,
         'is_wanted_back' => false,
         'is_start_asked' => false,
+        'awaits_first_start' => false,
+        'is_started_by_program' => false,
         'needs_terminal' => false,
         'has_own_flags' => false,
+        'awaits_first_sign' => false,
+        'lost_starts' => 0,
     ];
 
     /**
@@ -241,6 +279,8 @@ final class TerminalChat extends RootModel
         'is_start_asked',
         'machine_name',
         'needs_terminal',
+        'awaits_first_sign',
+        'lost_starts',
     ];
 
     /**
@@ -302,9 +342,14 @@ final class TerminalChat extends RootModel
             'start_failure' => ClearableOption::class,
             'is_wanted_back' => 'boolean',
             'is_start_asked' => 'boolean',
+            'awaits_first_start' => 'boolean',
+            'is_started_by_program' => 'boolean',
+            'linked_folder' => ClearableOption::class,
             'machine_name' => ClearableOption::class,
             'needs_terminal' => 'boolean',
             'has_own_flags' => 'boolean',
+            'awaits_first_sign' => 'boolean',
+            'lost_starts' => 'integer',
         ];
     }
 
@@ -322,6 +367,7 @@ final class TerminalChat extends RootModel
      * @param  Option<TerminalRegistration>  $registration  none for an agent no terminal registered
      * @param  Option<string>  $machineMark  what names the machine of the terminal; none for an older one
      * @param  Option<string>  $machineName  what its user calls that machine
+     * @param  Option<string>  $linkedFolder
      * @return self
      */
     public static function create(
@@ -334,6 +380,7 @@ final class TerminalChat extends RootModel
         Option $registration = new None(),
         Option $machineMark = new None(),
         Option $machineName = new None(),
+        Option $linkedFolder = new None(),
     ): self {
         $chat = new self();
 
@@ -353,6 +400,10 @@ final class TerminalChat extends RootModel
 
         foreach ($machineName as $name) {
             $chat->machine_name = new Some($name);
+        }
+
+        foreach ($linkedFolder as $folder) {
+            $chat->linked_folder = new Some($folder);
         }
 
         foreach ($registration as $registered) {
@@ -381,6 +432,8 @@ final class TerminalChat extends RootModel
         $wasOpen = $this->isOpen();
 
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
+        $this->awaits_first_sign = false;
+        $this->lost_starts = 0;
 
         $this->save();
 
@@ -454,12 +507,18 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Marks the chat offline: its driver closed or went quiet, and the work for its agent waits.
+     * Marks the chat offline: its driver closed or went quiet, and the work for its agent waits. Nothing for one that
+     * is offline.
      */
     public function disconnect(): void
     {
+        if (! $this->is_connected) {
+            return;
+        }
+
         $this->is_connected = false;
         $this->is_wanted_back = false;
+        $this->awaits_first_sign = false;
         $this->offline_since = now()->toIso8601String();
 
         $this->open_question->clear();
@@ -598,6 +657,7 @@ final class TerminalChat extends RootModel
      * @param  ContinuationProofData  $proof
      * @param  TerminalRegistration  $registration
      * @param  Option<string>  $machineMark
+     * @param  Option<string>  $linkedFolder
      * @return void
      */
     public function reconnect(
@@ -605,6 +665,7 @@ final class TerminalChat extends RootModel
         ContinuationProofData $proof,
         TerminalRegistration $registration,
         Option $machineMark = new None(),
+        Option $linkedFolder = new None(),
     ): void {
         $this->assertOffline();
         $this->assertNotRefused($proof);
@@ -636,6 +697,12 @@ final class TerminalChat extends RootModel
             $this->machine_mark = new Some($mark);
         }
 
+        $this->linked_folder->clear();
+
+        foreach ($linkedFolder as $folder) {
+            $this->linked_folder = new Some($folder);
+        }
+
         $this->forgetTypedSettings();
 
         $this->offline_since->clear();
@@ -657,12 +724,14 @@ final class TerminalChat extends RootModel
     {
         $this->assertOffline();
 
-        // The mode its last run was seen in may only take a permission away: Codex names its freest mode in a sandbox too.
-        foreach ($this->driverRun->skips_permissions as $skips) {
-            $this->skips_permissions = $this->skips_permissions && $skips;
-        }
+        $this->skips_permissions = $this->skipsPermissionsNow();
 
         $this->switchRun($run);
+
+        // Its first run held no session that a later start could go on with.
+        if ($this->awaits_first_start) {
+            $this->held_run_id->clear();
+        }
 
         $this->is_connected = true;
         $this->runs_without_terminal = $this->parent_actor_id->isEmpty();
@@ -670,6 +739,7 @@ final class TerminalChat extends RootModel
         $this->start_wanted_since->clear();
         $this->start_stopped_since->clear();
         $this->is_start_asked = false;
+        $this->awaits_first_start = false;
 
         $this->forgetTypedSettings();
 
@@ -681,6 +751,57 @@ final class TerminalChat extends RootModel
         $this->save();
 
         $this->raise(new TerminalChatReconnected($this->id, $this->agent_actor_id, $run->id));
+    }
+
+    /**
+     * Keeps that the program which took the start has yet to give its first sign.
+     */
+    public function awaitFirstSign(): void
+    {
+        $this->awaits_first_sign = true;
+
+        $this->save();
+    }
+
+    /**
+     * Keeps that the run a program took gave a sign.
+     */
+    public function keepFirstSign(): void
+    {
+        $this->awaits_first_sign = false;
+        $this->lost_starts = 0;
+
+        $this->save();
+    }
+
+    /**
+     * Takes back a start no program made, which is wanted again until too many in a row were lost, when the reason is
+     * kept instead. Raises the event for either.
+     */
+    public function loseStart(TerminalStartFailureData $failure): void
+    {
+        // A first start holds no earlier session, and stays a first start.
+        $this->awaits_first_start = $this->held_run_id->isEmpty();
+        $this->awaits_first_sign = false;
+        $this->lost_starts += 1;
+        $this->version += 1;
+
+        if ($this->lost_starts < self::LOST_START_LIMIT) {
+            $this->start_wanted_since = new Some(now()->toIso8601String());
+
+            $this->save();
+
+            $this->raise(new TerminalStartWanted($this->id, $this->agent_actor_id, $this->inbox_id));
+
+            return;
+        }
+
+        $this->lost_starts = 0;
+        $this->start_failure = new Some($failure->reason);
+
+        $this->save();
+
+        $this->raise(new TerminalStartFailed($this->id, $this->agent_actor_id, $this->inbox_id));
     }
 
     /**
@@ -755,6 +876,14 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Raises that the Journal CLI that asked for starts on its machine is too old for this one.
+     */
+    public function holdBackStart(): void
+    {
+        $this->raise(new TerminalStartHeldBack($this->id, $this->agent_actor_id, $this->inbox_id));
+    }
+
+    /**
      * Keeps that the owner asked for the agent to go on without a terminal at once on the machine, an earlier failed
      * start forgotten; refused when it cannot. Raises the event for it.
      */
@@ -783,6 +912,42 @@ final class TerminalChat extends RootModel
     private function mayWantStart(): bool
     {
         return $this->mayStartWithoutTerminal() || $this->waitsForOneOpening();
+    }
+
+    /**
+     * Has a chat that never started wait for a program of its machine once more. Raises the event for it.
+     */
+    public function wantFirstStart(): void
+    {
+        if (! $this->awaits_first_start) {
+            return;
+        }
+
+        $this->start_failure->clear();
+        $this->start_stopped_since->clear();
+
+        $this->start_wanted_since = new Some(now()->toIso8601String());
+
+        $this->save();
+
+        $this->raise(new TerminalStartWanted($this->id, $this->agent_actor_id, $this->inbox_id));
+    }
+
+    /**
+     * Keeps that no program ran yet for its agent: a program of its machine gives it the first. Raises the event for it.
+     */
+    public function awaitFirstStart(): void
+    {
+        $this->awaits_first_start = true;
+        $this->is_started_by_program = true;
+        $this->is_connected = false;
+        $this->runs_without_terminal = true;
+        $this->offline_since = new Some(now()->toIso8601String());
+        $this->start_wanted_since = new Some(now()->toIso8601String());
+
+        $this->save();
+
+        $this->raise(new TerminalStartWanted($this->id, $this->agent_actor_id, $this->inbox_id));
     }
 
     /**
@@ -911,6 +1076,17 @@ final class TerminalChat extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether it waited longer for its first start than a start waits.
+     */
+    private function isOverdueForFirstStart(): bool
+    {
+        return $this->start_wanted_since
+            ->filter(static fn (string $since): bool => Carbon::parse($since)
+                ->lessThan(now()->subHours(self::FIRST_START_HOURS)))
+            ->isDefined();
+    }
+
+    /**
      * Whether the chat is offline and its agent can start again: beside the terminal of its parent, or for one without
      * a parent without a terminal. One that is only quiet may still come back, and a second driver beside it would write
      * in the same folder.
@@ -919,6 +1095,10 @@ final class TerminalChat extends RootModel
     {
         if ($this->is_connected || $this->worksOnMachine()) {
             return false;
+        }
+
+        if ($this->awaits_first_start) {
+            return $this->isWaitingForFirstStart() && ! $this->isOverdueForFirstStart();
         }
 
         if ($this->parent_actor_id->isEmpty()) {
@@ -1110,6 +1290,18 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * The start level a Journal CLI needs to start the agent.
+     */
+    public function neededStartLevel(): int
+    {
+        if ($this->awaits_first_start) {
+            return self::NEW_CHAT_START_LEVEL;
+        }
+
+        return self::OLDEST_START_LEVEL;
+    }
+
+    /**
      * The time in seconds from which the closed chat may start without a terminal.
      */
     public function startableFrom(): int
@@ -1171,6 +1363,24 @@ final class TerminalChat extends RootModel
     public function isOpen(): bool
     {
         return $this->is_connected && $this->connected_until->isFuture();
+    }
+
+    /**
+     * Whether a program that took its start has yet to give a sign, and gave no reason for failing.
+     */
+    public function isAwaitingFirstSign(): bool
+    {
+        return $this->awaits_first_sign && $this->start_failure->isEmpty();
+    }
+
+    /**
+     * Whether a program took its start so long before the time, and no sign of it came since.
+     */
+    public function isSilentSinceTakenAt(CarbonInterface $time): bool
+    {
+        return $this->is_connected
+            && $this->awaits_first_sign
+            && $this->connected_until->lessThan(self::latestSilentTakeAt($time));
     }
 
     /**
@@ -1332,6 +1542,47 @@ final class TerminalChat extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The key of the linked folder it works in, on its machine.
+     */
+    public function placeKey(): string
+    {
+        return implode(' ', [...$this->machine_mark, $this->project_id, ...$this->linked_folder]);
+    }
+
+    /**
+     * Whether no program ran yet for its agent and one is still waited for.
+     */
+    public function isWaitingForFirstStart(): bool
+    {
+        return $this->awaits_first_start && $this->start_wanted_since->isDefined();
+    }
+
+    /**
+     * Whether a program of the linked folder may give its agent the next run: the first runs only in the folder the user
+     * picked.
+     *
+     * @param  Option<string>  $folder
+     * @return bool
+     */
+    public function mayStartIn(Option $folder = new None()): bool
+    {
+        return ! $this->awaits_first_start || $this->linked_folder->isSameAs($folder);
+    }
+
+    /**
+     * Whether its agent skips permission questions now. The mode its last run was seen in may only take that away: Codex
+     * names its freest mode in a sandbox too.
+     */
+    public function skipsPermissionsNow(): bool
+    {
+        foreach ($this->driverRun->skips_permissions as $skips) {
+            return $this->skips_permissions && $skips;
+        }
+
+        return $this->skips_permissions;
+    }
+
+    /**
      * The run of the terminal that sends its registration again; refused for another registration, and once the chat went
      * on in another run or its terminal is gone.
      */
@@ -1442,12 +1693,13 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Whether a program without a terminal may go on for the terminal a user ran it in, on a machine that is known.
+     * Whether a program without a terminal may go on: for the terminal a user ran it in, or for one a program of the
+     * machine started, on a machine that is known.
      */
     private function isStartableWithoutTerminal(): bool
     {
         return $this->start_failure->isEmpty()
-            && $this->has_terminal_window
+            && ($this->has_terminal_window || $this->is_started_by_program)
             && $this->machine_mark->isDefined();
     }
 
@@ -1552,7 +1804,39 @@ final class TerminalChat extends RootModel
         return $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
     }
 
+    /**
+     * Until when a taken chat counts as connected when its program should have given a sign by the time.
+     */
+    private static function latestSilentTakeAt(CarbonInterface $time): CarbonInterface
+    {
+        return $time->copy()->addMinutes(self::QUIET_MINUTES)->subSeconds(self::FIRST_SIGN_SECONDS);
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the chats whose agent waits for its first run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingForFirstStart(Builder $query): void
+    {
+        $query->where('awaits_first_start', true)->wantingStart();
+    }
+
+    /**
+     * Keeps the chats whose agent waited longer for its first run than a start waits, the longest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function overdueForFirstStart(Builder $query): void
+    {
+        $query->where('awaits_first_start', true)
+            ->where('start_wanted_since', '<', now()->subHours(self::FIRST_START_HOURS)->toIso8601String())
+            ->oldest('start_wanted_since');
+    }
 
     /**
      * Limits the chats to that of the run, and those of its agent in the same folder.
@@ -1736,6 +2020,20 @@ final class TerminalChat extends RootModel
         $machineDeadline = $time->copy()->subDays(self::MACHINE_RETURN_DAYS);
 
         $query->where(self::unheardSince(?, $machineRuns, $machineDeadline, $terminalDeadline));
+    }
+
+    /**
+     * Limits the chats to those whose taken start gave no sign in time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function silentSinceTakenAt(Builder $query, CarbonInterface $time): void
+    {
+        $query->connected()
+            ->where('awaits_first_sign', true)
+            ->where('connected_until', '<', self::latestSilentTakeAt($time));
     }
 
     /**

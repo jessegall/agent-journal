@@ -16,6 +16,7 @@ use App\Engine\Domains\FoundByAny;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Health\Dto\CommandPlace;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -30,8 +31,10 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\FoundLast;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\Dto\SearchTerms;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -162,7 +165,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forDriverCalls(string $runId, list<string> $driverCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forWork(\App\Engine\Records\RecordReference $work)
- * @method static \App\Engine\Domains\ModelQuery<static> holdingText(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
@@ -230,6 +233,7 @@ use Override;
 #[SequenceNumber('number', isAutomatic: false)]
 #[SequenceNumber('queue_order', isAutomatic: false)]
 #[FoundAs(Icon::Terminal, 'core.process.search_type')]
+#[WrittenBy]
 final class Process extends RootModel implements
     AddressedRecord,
     NumberedReference,
@@ -241,7 +245,6 @@ final class Process extends RootModel implements
     use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords {
-        holdingWordsIn as protected holdingText;
         namedFirst as protected textNamedFirst;
     }
     use ProcessRelationApi;
@@ -1359,6 +1362,18 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Where the command of the process runs; none for one that no run started.
+     *
+     * @return Option<CommandPlace>
+     */
+    public function commandPlace(): Option
+    {
+        return $this->foundRun()->map(
+            fn (DriverRun $run): CommandPlace => CommandPlace::ofRun($this->execution_host, $run->type),
+        );
+    }
+
+    /**
      * What runs the process: the driver of the run it was started in, or the journal itself.
      *
      * @return class-string<ProcessHost>
@@ -1987,23 +2002,30 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Keeps the numbered process named by the words, or the processes whose name or command holds them.
+     * Keeps the numbered processes whose name or command holds what the terms look for, and for a plain search the one
+     * the words name by number.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $attributes
-     * @param  string  $words
+     * @param  SearchTerms  $terms
      */
     #[Scope]
-    protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
+    protected function holdingTerms(Builder $query, array $attributes, SearchTerms $terms): void
     {
         $query->whereNotNull('number')
             ->select(self::FOUND_COLUMNS)
             ->with('run');
 
-        $query->where(static function (Builder $matches) use ($attributes, $words): void {
-            $matches->scopes(['holdingText' => [$attributes, $words]]);
+        if (! $terms->isPlain()) {
+            self::keepHolding($query, $attributes, $terms);
 
-            foreach (self::numberNamedBy($words) as $number) {
+            return;
+        }
+
+        $query->where(static function (Builder $matches) use ($attributes, $terms): void {
+            self::keepHolding($matches, $attributes, $terms);
+
+            foreach (self::numberNamedBy($terms->words) as $number) {
                 $matches->orWhere('number', $number);
             }
         });

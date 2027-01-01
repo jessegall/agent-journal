@@ -238,8 +238,8 @@ final class ToolFrameDataTest extends EngineTestCase
         return new ToolCardData(
             '01jzzzzzzzzzzzzzzzzzzzzzzz',
             $made,
-            refusalsTitle: __('core.prompts.refusals'),
-            catchingUp: __('core.prompts.catching_up'),
+            refusalsTitle: new Some(__('core.prompts.refusals')),
+            catchingUp: new Some(__('core.prompts.catching_up')),
         );
     }
 

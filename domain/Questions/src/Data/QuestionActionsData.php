@@ -28,7 +28,7 @@ final class QuestionActionsData extends RecordActionsData
             ->withDelete(
                 DeleteQuestionCommand::class,
                 $question->id,
-                __('questions.actions.delete_question'),
+                __('questions.actions.delete_question', ['name' => $question->title]),
                 __('questions.actions.deleted'),
             );
     }
@@ -38,7 +38,8 @@ final class QuestionActionsData extends RecordActionsData
      */
     private static function answerOf(Question $question, self $actions): self
     {
-        if ($question->status->isNot(QuestionStatus::Open)) {
+        // What is accepted or refused is judged on the card, where it is seen.
+        if ($question->status->isNot(QuestionStatus::Open) || $question->isJudged()) {
             return $actions;
         }
 

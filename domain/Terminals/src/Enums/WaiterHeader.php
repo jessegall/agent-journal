@@ -102,6 +102,11 @@ enum WaiterHeader: string
     case StartsNoted = 'Journal-Starts-Noted';
 
     /**
+     * The start level of the program that asks for the waiting starts; an older one sends none.
+     */
+    case StartLevel = 'Journal-Start-Level';
+
+    /**
      * The answer has the program without a window end after its turn.
      */
     case Leave = 'Journal-Leave';

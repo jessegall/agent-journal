@@ -81,6 +81,8 @@ final class HostConfigData extends JournalData
         public readonly int|Optional $nanoCpus,
         #[MapOutputName('Memory')]
         public readonly int|Optional $memoryBytes,
+        #[MapOutputName('MemorySwap')]
+        public readonly int|Optional $memorySwapBytes = new Optional(),
         #[MapOutputName('CpuShares')]
         public readonly int|Optional $cpuShares = new Optional(),
         #[MapOutputName('NetworkMode')]
@@ -170,6 +172,11 @@ final class HostConfigData extends JournalData
             'nanoCpus' => $start->limit->get()->nanoCpus,
             'memoryBytes' => $start->limit->get()->memoryBytes,
         ];
+
+        // An isolated container gets no swap beside its memory, which Docker would otherwise give it.
+        if ($start->isIsolated) {
+            $limits['memorySwapBytes'] = $start->limit->get()->memoryBytes;
+        }
 
         foreach ($start->limit->get()->cpuShares as $shares) {
             $limits['cpuShares'] = $shares;

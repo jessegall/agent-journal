@@ -19,10 +19,12 @@ use Domain\Documents\Tests\Support\SeedsDocuments;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
+use Tests\Support\OpensRecordMenus;
 
 #[TestSubject(DocumentShowPage::class)]
 final class DocumentShowPageTest extends EngineTestCase
 {
+    use OpensRecordMenus;
     use SeedsDocuments;
 
     public function test_a_document_opens_on_its_full_page_with_its_panels_closed(): void
@@ -142,6 +144,18 @@ final class DocumentShowPageTest extends EngineTestCase
         $this->get(route('documents.show', $draft->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('text.authorLine', __('core.editor.draft_line'))
             ->where('text.primaryAction.label', __('core.editor.actions.publish')));
+    }
+
+    public function test_deleting_the_document_asks_with_its_title(): void
+    {
+        $this->actor();
+
+        $document = $this->document();
+
+        $menu = $this->menuOn($this->get(route('documents.show', $document->id)), 'textFields');
+        $delete = array_last($menu['groups'])['items'][0]['action']['page'];
+
+        $this->assertSame(__('documents.actions.delete_question', ['name' => $document->title]), $delete['confirm']);
     }
 
     public function test_an_unknown_document_is_not_found(): void

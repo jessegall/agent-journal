@@ -12,7 +12,7 @@ use Domain\Projects\Data\ProjectFileData;
 use Domain\Projects\Data\ProjectFolderData;
 use Domain\Projects\Data\ProjectNamesData;
 use Domain\Projects\Data\ProjectTextData;
-use Domain\Projects\Enums\ProjectQuestionType;
+use Domain\Projects\Data\ProjectUsagesData;
 use Domain\Projects\Enums\ProjectReadRefusal;
 
 /**
@@ -28,6 +28,7 @@ final class ProjectAnswer extends JournalDto
      * @param  Option<ProjectReadRefusal>  $afterWaiting  the refusal once nobody waits any longer for a preparing one
      * @param  Option<ProjectNamesData>  $names
      * @param  Option<ProjectTextData>  $text
+     * @param  Option<ProjectUsagesData>  $usages
      */
     private function __construct(
         public readonly Option $folder = new None(),
@@ -36,6 +37,7 @@ final class ProjectAnswer extends JournalDto
         public readonly Option $afterWaiting = new None(),
         public readonly Option $names = new None(),
         public readonly Option $text = new None(),
+        public readonly Option $usages = new None(),
     ) {}
 
     /**
@@ -61,6 +63,7 @@ final class ProjectAnswer extends JournalDto
             is_array($said['file'] ?? null) => new self(file: new Some(ProjectFileData::from($said['file']))),
             is_array($said['names'] ?? null) => new self(names: new Some(ProjectNamesData::from($said['names']))),
             is_array($said['text'] ?? null) => new self(text: new Some(ProjectTextData::from($said['text']))),
+            is_array($said['usages'] ?? null) => new self(usages: new Some(ProjectUsagesData::from($said['usages']))),
             default => self::refusedFor($said['refused'] ?? null),
         };
     }

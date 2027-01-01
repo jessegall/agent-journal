@@ -117,7 +117,9 @@ final class ExecRun extends OneShotRun
             $event->turnTrouble()->forAll($this->patience()->giveUp(...));
 
             if ($event->isTurnFailed()) {
-                $this->deliver(DriverOutputType::TurnFailed, $event->failureMessage());
+                $type = $event->isSignInRefused() ? DriverOutputType::SignInRefused : DriverOutputType::TurnFailed;
+
+                $this->deliver($type, $event->failureMessage());
             }
 
             if ($event->isTurnEnd()) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
@@ -18,7 +19,8 @@ use Domain\Core\Inboxes\MessageFilters;
 
 /**
  * Reads which paths outside its own folder a local child agent may read: the output its runs saved, and what its brief,
- * a later message to it or its work in another domain names.
+ * a later message to it or its work in another domain names. A message of someone from outside this journal
+ * opens nothing.
  */
 final readonly class OutsidePathReader
 {
@@ -51,6 +53,7 @@ final readonly class OutsidePathReader
         private ActorResolver $actors,
         private PrivatePathRule $private,
         private Journal $journal,
+        private ActorOriginReader $origins,
     ) {}
 
     /**
@@ -158,12 +161,17 @@ final readonly class OutsidePathReader
             ->last(self::MESSAGES_READ);
 
         $messages = $this->inboxes->findMessages($briefFilters)
-            ->concat($this->inboxes->findMessages($newestFilters))
-            ->reject(static fn (MessageContract $message): bool => $message->actorId === $actorId)
+            ->concat($this->inboxes->findMessages($newestFilters));
+
+        $writerIds = $messages->pluck('actorId')->unique()->values()->all();
+        $closedIds = [$actorId, ...array_keys($this->origins->originsOf($writerIds))];
+
+        $texts = $messages
+            ->reject(static fn (MessageContract $message): bool => in_array($message->actorId, $closedIds, true))
             ->map(static fn (MessageContract $message): string => $message->body)
             ->values()->all();
 
-        return [...$messages, ...$this->workTextsFor($actorId)];
+        return [...$texts, ...$this->workTextsFor($actorId)];
     }
 
     /**

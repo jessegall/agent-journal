@@ -38,6 +38,18 @@ final class NotificationShowPageTest extends EngineTestCase
             )));
     }
 
+    public function test_deleting_the_notification_asks_with_its_title(): void
+    {
+        $notification = $this->notificationFor($this->actor()->actorId());
+
+        $menu = $this->menuOn($this->get("/notifications/{$notification->id}"));
+        $delete = array_last($menu['groups'])['items'][0]['action']['page'];
+
+        $question = __('notifications.actions.delete_question', ['name' => $notification->title]);
+
+        $this->assertSame($question, $delete['confirm']);
+    }
+
     public function test_an_unknown_notification_is_not_found(): void
     {
         $this->actor();

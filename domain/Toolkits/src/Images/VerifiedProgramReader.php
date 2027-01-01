@@ -13,12 +13,15 @@ use App\Engine\Sessions\Contracts\DriverImageResolver;
 use App\Engine\Sessions\FittingImageFinder;
 use Domain\Toolkits\Catalogue\ToolkitManifestReader;
 use Domain\Toolkits\Data\BuildTargetData;
+use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Jobs\RepairBuild;
+use Domain\Toolkits\Jobs\RetryInterruptedBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Reads the image a new session with chosen toolkits starts on: only one whose programs were proven, built on the agent image
@@ -31,12 +34,18 @@ final readonly class VerifiedProgramReader
      */
     private const int LOOKED_AT_LIMIT = 10;
 
+    /**
+     * For how long it is remembered that an agent's start queued an interrupted build; as long as a start waits.
+     */
+    private const int RETRY_REMEMBERED_SECONDS = 35 * 60;
+
     public function __construct(
         private BuildTargetResolver $targets,
         private DriverImageResolver $images,
         private Dispatcher $jobs,
         private ToolkitManifestReader $manifests,
         private FittingImageFinder $fitting,
+        private Repository $cache,
     ) {}
 
     /**
@@ -44,12 +53,13 @@ final readonly class VerifiedProgramReader
      *
      * @param  list<string>  $pins
      * @param  AccountProvider  $provider
+     * @param  string  $actorId  the agent that starts on it
      * @return Option<DriverImageData>
      *
      * @throws ToolkitBuildPending
      * @throws ToolkitRefused
      */
-    public function imageOf(array $pins, AccountProvider $provider): Option
+    public function imageOf(array $pins, AccountProvider $provider, string $actorId): Option
     {
         $manifest = $this->manifests->manifestOf($pins);
 
@@ -57,7 +67,7 @@ final readonly class VerifiedProgramReader
             return new None();
         }
 
-        return new Some($this->imageFor($pins, $manifest->digest, $provider));
+        return new Some($this->imageFor($pins, $manifest->digest, $provider, $actorId));
     }
 
     /**
@@ -131,10 +141,15 @@ final readonly class VerifiedProgramReader
      * @param  list<string>  $pins
      * @param  string  $selectionDigest
      * @param  AccountProvider  $provider
+     * @param  string  $actorId
      * @return DriverImageData
      */
-    private function imageFor(array $pins, string $selectionDigest, AccountProvider $provider): DriverImageData
-    {
+    private function imageFor(
+        array $pins,
+        string $selectionDigest,
+        AccountProvider $provider,
+        string $actorId,
+    ): DriverImageData {
         $build = $this->targets->currentTarget($provider)->flatMap(self::buildOn($selectionDigest, ?));
 
         if ($build->isEmpty()) {
@@ -152,8 +167,13 @@ final readonly class VerifiedProgramReader
         $published = $found->publishedImage();
 
         if ($published->isEmpty()) {
-            return $this->presentImageOf($selectionDigest, $provider)
-                ->getOrThrow(ToolkitRefused::buildFailed($found->manifest->chosenLine()));
+            $present = $this->presentImageOf($selectionDigest, $provider);
+
+            if ($present->isEmpty() && $found->status->is(BuildStatus::Interrupted)) {
+                $this->retryFor($found, $actorId);
+            }
+
+            return $present->getOrThrow(ToolkitRefused::buildFailed($found->manifest->chosenLine()));
         }
 
         $image = $published->get();
@@ -165,6 +185,32 @@ final readonly class VerifiedProgramReader
         }
 
         return $image;
+    }
+
+    /**
+     * Has the interrupted build queued again and keeps the start waiting, once for each agent; one that is
+     * interrupted again after that counts as failed for the agent.
+     *
+     * @param  ToolkitBuild  $build
+     * @param  string  $actorId
+     *
+     * @throws ToolkitBuildPending
+     * @throws ToolkitRefused
+     */
+    private function retryFor(ToolkitBuild $build, string $actorId): never
+    {
+        $key = "toolkits.builds.{$build->id}.retried_for.{$actorId}";
+
+        $this->cache->add($key, $build->version, self::RETRY_REMEMBERED_SECONDS);
+
+        // The same version means the retry is still on its way; a later one means it was interrupted again.
+        if ((int) $this->cache->get($key) !== $build->version) {
+            throw ToolkitRefused::buildInterrupted($build->manifest->chosenLine());
+        }
+
+        $this->jobs->dispatch(new RetryInterruptedBuild($build->id, $build->version));
+
+        throw ToolkitBuildPending::forStart();
     }
 
     /**

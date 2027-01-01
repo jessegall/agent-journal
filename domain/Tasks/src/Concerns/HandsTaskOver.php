@@ -7,6 +7,7 @@ namespace Domain\Tasks\Concerns;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
 use Domain\Tasks\Jobs\TellWorkersOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
@@ -25,15 +26,15 @@ trait HandsTaskOver
      * comments.
      *
      * @param  Task  $task
-     * @param  Option<Actor>  $receiver  none to leave it to anyone
+     * @param  Actor  $receiver
      * @param  Option<Actor>  $giver  who gives it; none when the journal does
      * @return Generator<int, TellWorkerOfComments|TellWorkersOfComments|WithdrawTaskNotice|WithdrawTaskNotices>
      */
-    private function handOver(Task $task, Option $receiver = new None(), Option $giver = new None()): Generator
+    private function handOver(Task $task, Actor $receiver, Option $giver = new None()): Generator
     {
         $followUps = new TaskFollowUps();
 
-        $this->handOverWith($followUps, $task, $receiver, $giver);
+        $this->handOverWith($followUps, $task, new Some($receiver), $giver);
 
         yield from $followUps->jobs();
     }

@@ -1195,7 +1195,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
     }
 
-    public function test_closing_words_after_a_message_sent_to_who_gave_the_work_are_not_written_again(): void
+    public function test_closing_words_after_a_message_sent_halfway_are_still_written(): void
     {
         $chat = $this->chat();
         $child = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
@@ -1216,9 +1216,38 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->sendAnswer($chat->driver_run_id, $chat, $chat->inbox_id);
         $this->hook($chat, 'PreToolUse', ['tool_name' => 'Bash', 'tool_use_id' => 'after-the-message']);
 
-        $this->stopWith($chat, 'I told you just now.');
+        $this->stopWith($chat, 'The routes all pass.');
 
-        $this->assertSame(['A report.'], $this->bodiesOfAgentIn($chat));
+        $this->assertSame(['A report.', 'The routes all pass.'], $this->bodiesOfAgentIn($chat));
+    }
+
+    public function test_a_message_sent_to_another_chat_after_more_work_keeps_the_closing_words(): void
+    {
+        $chat = $this->chat();
+        $child = $this->domain(AgentsApi::class)->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
+        $parent = $this->agentOn($this->codexAccount('Parent'));
+        $digest = hash('sha256', $child->id);
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->addMember($chat->inbox_id, $parent->actorId());
+
+        $this->asActor($parent, fn () => $this->dispatch(
+            new AssignAgentCommand($parent->id, $child->id, $chat->inbox_id, 'Read the routes.', $data),
+        ));
+
+        $inboxes->removeMember($chat->inbox_id, $chat->owner_id);
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => JournalPrompt::of('Go on.')]);
+        $this->sendAnswer($chat->driver_run_id, $chat, $chat->inbox_id);
+        $this->hook($chat, 'PreToolUse', ['tool_name' => 'Bash', 'tool_use_id' => 'after-the-message']);
+
+        $other = $this->openInbox('Elsewhere', [$this->domain(ActorResolver::class)->actorOf($child->actorId), $parent]);
+        $this->sendAnswer($chat->driver_run_id, $chat, $other->id);
+
+        $this->stopWith($chat, 'The routes all pass.');
+
+        $this->assertSame(['A report.', 'The routes all pass.'], $this->bodiesOfAgentIn($chat));
     }
 
     #[TestWith([true])]
@@ -1470,10 +1499,7 @@ final class ClosingWordsStateTest extends EngineTestCase
             'replies_to_message_id' => $briefId,
         ]);
 
-        $report = __('agents.prompts.report_before_stop', [
-            'inbox' => $chat->inbox_id,
-            'message' => $later->id,
-        ]);
+        $report = "before stopping (inbox:{$chat->inbox_id}, message:{$later->id}).";
 
         $next = $this->receivedHook($chat->driver_run_id, $chat, 'Stop', ['last_assistant_message' => '']);
 

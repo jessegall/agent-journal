@@ -26,7 +26,7 @@ return [
 
     // ----------[ Creation Forms ]----------
 
-    'creation_forms.label.brief' => 'Brief',
+    'creation_forms.label.brief' => 'Description',
     'creation_forms.label.title' => 'Title',
     'creation_forms.placeholder.brief' => 'Goal and acceptance criteria',
     'creation_forms.placeholder.title' => 'Plan title',
@@ -191,7 +191,7 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.brief' => 'Brief',
+    'reader.brief' => 'Description',
 
     // ----------[ Refused ]----------
 

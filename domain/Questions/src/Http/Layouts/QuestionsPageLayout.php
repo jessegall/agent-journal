@@ -70,7 +70,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::of(Icon::Speech, __('questions.empty_notice.title'), __('questions.empty_notice.text'));
+        return PageNoticeData::titled(Icon::Speech, __('questions.empty_notice.title'));
     }
 
     /**

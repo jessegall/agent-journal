@@ -39,8 +39,9 @@ final class CreateChatRequest extends ChatRequest
             'model' => ['required', 'string', 'max:64'],
             'effort' => ['required', 'string', 'max:16'],
             'folder' => ['nullable', 'string', 'max:32'],
-            'project' => ['nullable', 'string', $this->offeredProject(...)],
+            'project' => ['nullable', 'string', ...$this->projectRules()],
             'machine' => ['nullable', 'string', 'max:60'],
+            'linkedFolder' => ['nullable', 'string', 'max:26'],
             'isRepositoryOpened' => ['boolean'],
             'requestKey' => ['nullable', 'string', 'max:120'],
             'choices' => ['array'],
@@ -102,6 +103,16 @@ final class CreateChatRequest extends ChatRequest
     }
 
     /**
+     * The folder on a machine of the user selected for the new conversation.
+     *
+     * @return Option<string>
+     */
+    public function linkedFolder(): Option
+    {
+        return $this->optionalString('linkedFolder');
+    }
+
+    /**
      * The key the form sends each time for the same chat.
      *
      * @return Option<string>
@@ -119,6 +130,20 @@ final class CreateChatRequest extends ChatRequest
     public function choices(): array
     {
         return array_filter($this->array('choices'), filled(...));
+    }
+
+    /**
+     * A folder on the user's own machine says which project it is, which is checked as the chat starts.
+     *
+     * @return list<Closure>
+     */
+    private function projectRules(): array
+    {
+        if ($this->linkedFolder()->isDefined()) {
+            return [];
+        }
+
+        return [$this->offeredProject(...)];
     }
 
     /**

@@ -18,4 +18,10 @@ final readonly class BoxCommandSource implements RefusableCommandSource
     {
         return $command instanceof StockBoxCommand;
     }
+
+    #[Override]
+    public function refusingState(): string
+    {
+        return BoxRootState::class;
+    }
 }

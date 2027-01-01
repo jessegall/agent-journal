@@ -70,7 +70,7 @@ final class SurfaceReader
      * @param  string  $name
      * @param  string  $path
      * @param  string  $owner
-     * @param  list<array{name: string, signature: string, isDemanded: bool}>  $members
+     * @param  list<array{name: string, signature: string, isDemanded: bool, union?: list<string>, isOptional?: bool}>  $members
      * @return Declaration
      */
     private function componentOf(string $name, string $path, string $owner, array $members): Declaration
@@ -83,6 +83,8 @@ final class SurfaceReader
                 $member['signature'],
                 $member['signature'],
                 isDemanded: $member['isDemanded'],
+                union: $member['union'] ?? [],
+                isOptional: $member['isOptional'] ?? false,
             );
         }
 
@@ -93,7 +95,7 @@ final class SurfaceReader
 
     /**
      * @param  array<string, string>  $screens
-     * @return array<string, array{members: list<array{name: string, signature: string, isDemanded: bool}>, imports: list<string>}>
+     * @return array<string, array{members: list<array{name: string, signature: string, isDemanded: bool, union?: list<string>, isOptional?: bool}>, imports: list<string>}>
      */
     private function screensIn(array $screens): array
     {

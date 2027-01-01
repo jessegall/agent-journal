@@ -18,8 +18,11 @@ use App\Http\AppContext\Resolvers\NavigationCountsResolver;
 use App\Http\AppContext\Resolvers\NavigationCurrentResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
 use App\Http\AppContext\Resolvers\NavigationRowsResolver;
+use App\Http\AppContext\Resolvers\SearchChatsResolver;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
+use App\Http\AppContext\Resolvers\SearchWritersResolver;
 use App\Http\AppContext\Resolvers\ShellDataResolver;
+use App\Http\AppContext\Resolvers\SpotlightSearchResolver;
 use App\Http\AppContext\Resolvers\SystemDataResolver;
 use App\Http\AppContext\Resolvers\UpdateBarDataResolver;
 use App\Http\AppContext\Resolvers\ViewerDataResolver;
@@ -28,7 +31,10 @@ use App\Http\Charts\ChartReplyData;
 use App\Http\Data\Health\HealthSummaryData;
 use App\Http\Data\UpdateBarData;
 use App\Http\Menus\Data\MenuReplyData;
+use App\Http\Spotlight\Data\SearchChatData;
+use App\Http\Spotlight\Data\SearchWriterData;
 use App\Http\Spotlight\Data\SpotlightItemData;
+use App\Http\Spotlight\Data\SpotlightSearchData;
 use App\Http\Spotlight\SpotlightResolver;
 use Inertia\LiveProp;
 use Inertia\OnceProp;
@@ -128,6 +134,30 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     #[DataCollectionOf(SearchResultData::class)]
     #[DataResolver(SearchResultsResolver::class)]
     public OptionalProp|array $searchResults;
+
+    /**
+     * What the search box shows for the words and filters a partial reload sends; read only when requested.
+     */
+    #[DataResolver(SpotlightSearchResolver::class)]
+    public OptionalProp|SpotlightSearchData $spotlightSearch;
+
+    /**
+     * The chats the search box can look inside, read when its list opens.
+     *
+     * @var list<SearchChatData>
+     */
+    #[DataCollectionOf(SearchChatData::class)]
+    #[DataResolver(SearchChatsResolver::class)]
+    public OptionalProp|array $searchChats;
+
+    /**
+     * The people and agents the search box can ask for, read when their list opens.
+     *
+     * @var list<SearchWriterData>
+     */
+    #[DataCollectionOf(SearchWriterData::class)]
+    #[DataResolver(SearchWritersResolver::class)]
+    public OptionalProp|array $searchWriters;
 
     /**
      * The pages, settings and actions of the Spotlight, read when it opens.

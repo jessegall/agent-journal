@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\None;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -32,7 +33,6 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
@@ -209,7 +209,7 @@ final class NextTaskStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $task = $this->taskOf($agent, 'Write the guide', TaskPriority::High);
+        $task = $this->taskOf($agent, 'Write the guide', Priority::High);
 
         $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
         $passed = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
@@ -235,7 +235,7 @@ final class NextTaskStateTest extends EngineTestCase
 
         $this->journal->dispatched([
             'first' => fn (): TaskResource => $this->taskOf($agent, 'Fix the socket'),
-            'next' => fn (): TaskResource => $this->taskOf($agent, 'Write the docs', TaskPriority::High),
+            'next' => fn (): TaskResource => $this->taskOf($agent, 'Write the docs', Priority::High),
             'last' => fn (): TaskResource => $this->taskOf($agent, 'Fix the login'),
             fn (array $earlier) => new UpdateTaskCommand($earlier['first']->id, $data),
         ], function (AgentAssertableJournal $journal) use ($agent): void {
@@ -298,8 +298,9 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_an_agent_that_finished_a_task_is_handed_the_open_one_with_the_highest_priority(): void
     {
         $agent = $this->agentWithStartedTask();
+        $this->putInTurn($agent);
         $normal = $this->taskOf($agent, 'Write the docs');
-        $high = $this->taskOf($agent, 'Fix the login', TaskPriority::High);
+        $high = $this->taskOf($agent, 'Fix the login', Priority::High);
 
         $this->finishStartedTaskOf($agent);
 
@@ -316,8 +317,9 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_a_message_that_names_a_task_changes_nothing(): void
     {
         $agent = $this->agentWithStartedTask();
+        $this->putInTurn($agent);
         $named = $this->taskOf($agent, 'Write the docs');
-        $urgent = $this->taskOf($agent, 'Fix the login', TaskPriority::High);
+        $urgent = $this->taskOf($agent, 'Fix the login', Priority::High);
 
         $this->writeTo($agent, "Next is task:{$named->id}.");
         $this->finishStartedTaskOf($agent);
@@ -330,6 +332,7 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_an_agent_with_another_task_started_or_that_chooses_itself_is_handed_none(): void
     {
         $agent = $this->agentWithStartedTask();
+        $this->putInTurn($agent);
         $other = $this->taskOf($agent, 'Write the docs');
 
         $this->dispatch(new UpdateTaskCommand($other->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
@@ -350,6 +353,7 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_a_task_given_to_another_agent_is_not_started_by_itself(): void
     {
         $agent = $this->agentWithStartedTask();
+        $this->putInTurn($agent);
         $open = $this->taskOf($agent, 'Write the docs');
         $other = $this->agentActor();
 
@@ -364,6 +368,7 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_a_change_of_a_finished_task_starts_no_other(): void
     {
         $agent = $this->agentWithStartedTask();
+        $this->putInTurn($agent);
         $finished = Task::query()->heldBy($agent->actorId())->sole();
 
         $this->finishStartedTaskOf($agent);
@@ -397,6 +402,7 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_it_comes_with_a_task_that_ended_and_leaves_once_the_next_one_is_handed_out(): void
     {
         $agent = $this->agentWithStartedTask();
+        $this->putInTurn($agent);
 
         $this->taskOf($agent, 'Write the docs');
 
@@ -428,6 +434,7 @@ final class NextTaskStateTest extends EngineTestCase
     public function test_an_agent_without_a_task_of_its_own_takes_one_nobody_has(): void
     {
         $agent = $this->agentWithStartedTask();
+        $this->putInTurn($agent);
         $free = $this->freeTask('Write the docs');
 
         $this->finishStartedTaskOf($agent);
@@ -460,9 +467,9 @@ final class NextTaskStateTest extends EngineTestCase
         $first = $this->agentActor();
         $second = $this->agentActor();
 
-        $this->taskOf($first, 'Fix the socket', TaskPriority::High);
+        $this->taskOf($first, 'Fix the socket', Priority::High);
 
-        $free = $this->freeTask('Fix the login', TaskPriority::Critical);
+        $free = $this->freeTask('Fix the login', Priority::Critical);
         $other = $this->freeTask('Write the docs');
 
         $taken = $this->dispatch(new StartNextTaskCommand($first->actorId()))->get();
@@ -486,7 +493,7 @@ final class NextTaskStateTest extends EngineTestCase
     /**
      * A task nobody has, outside every project, simple enough for every model.
      */
-    private function freeTask(string $title, TaskPriority $priority = TaskPriority::Normal): TaskResource
+    private function freeTask(string $title, Priority $priority = Priority::Normal): TaskResource
     {
         $data = CreateTaskData::new(
             title: $title,

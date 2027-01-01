@@ -7,7 +7,11 @@ namespace Domain\Artifacts\Policies;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\StartedAgentReader;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Support\LinkSharer;
 
 /**
@@ -39,7 +43,7 @@ final readonly class ArtifactPolicy
 
         return $actorId === $artifact->actor_id
             || $actorId === $artifact->user_id
-            || in_array($artifact->actor_id, $this->startedAgents->idsBelow($actorId), true);
+            || in_array($actorId, $this->startedAgents->idsAbove($artifact->actor_id), true);
     }
 
     /**
@@ -48,6 +52,24 @@ final readonly class ArtifactPolicy
     public function use(Actor $actor, Artifact $artifact): bool
     {
         return $this->sharer->isPerson($actor) && $this->users->includes($actor);
+    }
+
+    /**
+     * The actor when they may delete all comments of visitors at once: who may change the artifact, or made its link.
+     *
+     * @param  Actor  $actor
+     * @param  Artifact  $artifact
+     * @return Option<Actor>
+     */
+    public function commentRemover(Actor $actor, Artifact $artifact): Option
+    {
+        $links = ArtifactLink::query()->issuedBy($actor->actorId())->whereKey($artifact->id);
+
+        if ($this->update($actor, $artifact) || $links->exists()) {
+            return new Some($actor);
+        }
+
+        return new None();
     }
 
     /**

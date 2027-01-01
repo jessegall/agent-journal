@@ -12,14 +12,19 @@ use Illuminate\Filesystem\Filesystem;
 use Override;
 
 /**
- * The number of the writer: a digest of every file it is made of, the image with its PHP included, as recorded when the
- * journal was built, else worked out from the files.
+ * The number of the still writer: a digest of the files that draw a screen, the image with its PHP included, as recorded
+ * when the journal was built, else worked out from the files.
  */
 final class StillRules implements BuildValue
 {
     private const array FOLDERS = ['src/Still', 'resources/still'];
 
     private const string DOCKERFILE = 'still.Dockerfile';
+
+    /**
+     * What the image holds that draws no screen: how a design is played and how a public file is written.
+     */
+    private const array OTHER_PROGRAMS = ['play', 'release'];
 
     /**
      * @var Option<string>
@@ -71,7 +76,9 @@ final class StillRules implements BuildValue
 
         foreach (self::FOLDERS as $folder) {
             foreach ($this->files->allFiles($root.'/'.$folder) as $file) {
-                $paths[] = $file->getPathname();
+                if (! self::isOfAnotherProgram($file->getFilename())) {
+                    $paths[] = $file->getPathname();
+                }
             }
         }
 
@@ -86,6 +93,17 @@ final class StillRules implements BuildValue
         }
 
         return hash_final($hash);
+    }
+
+    /**
+     * Whether the file of the name belongs to a program that draws no screen.
+     */
+    private static function isOfAnotherProgram(string $name): bool
+    {
+        return array_any(
+            self::OTHER_PROGRAMS,
+            static fn (string $program): bool => str_starts_with(strtolower($name), $program),
+        );
     }
 
     /**

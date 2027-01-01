@@ -21,6 +21,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Attributes\WrittenBy;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Enums\Icon;
@@ -71,6 +72,7 @@ use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Dto\LinkedFolder;
+use Domain\Projects\Dto\MachineName;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Dto\VolumeRoom;
 use Domain\Projects\Enums\BundleSource;
@@ -153,6 +155,8 @@ use Override;
  * @property-read Collection<int, ProjectStorage> $foldersAwaitingAccess
  * @property-read int|null $folders_awaiting_access_count
  * @property-read Project|null $joinedProject
+ * @property-read Collection<int, Project> $joinedProjects
+ * @property-read int|null $joined_projects_count
  * @property-read ProjectBackup|null $lastBackup
  * @property-read StorageOperation|null $lastFill
  * @property-read StorageOperation|null $lastOperation
@@ -201,8 +205,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> havingRunningOperations()
  * @method static \App\Engine\Domains\ModelQuery<static> havingUncheckedFailedStorage()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingCheckout(string $checkoutId)
- * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId, string $userId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingLinkOfDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> leastRecentlyTriedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> linkedAt(string $folder)
@@ -247,6 +252,7 @@ use Override;
     GetFilesDialog::class,
     CloneRepositoryDialog::class,
 )]
+#[WrittenBy]
 final class Project extends RootModel implements
     ActionableRecord,
     AddressedRecord,
@@ -341,7 +347,7 @@ final class Project extends RootModel implements
         $project->raise(new ProjectCreated($project->id, $project->number));
 
         if ($data->folder->isEmpty()) {
-            $project->issueLinkCode();
+            $project->issueLinkCode($actor);
         }
 
         return $project;
@@ -424,17 +430,19 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Gives the project a link waiting on a new one-time code, or makes the link it has wait on one again.
+     * Gives the project a link waiting on a new one-time code of the user, or makes the link it has wait on one again.
      */
-    public function issueLinkCode(): void
+    public function issueLinkCode(Actor $user): void
     {
         foreach ($this->pendingLink() as $link) {
             $link->waitOnNewCode($this);
 
+            $link->noteAskedBy($user);
+
             return;
         }
 
-        $this->createLink();
+        $this->createLink()->noteAskedBy($user);
     }
 
     /**
@@ -460,8 +468,9 @@ final class Project extends RootModel implements
      */
     public function linkFolder(LinkProjectFolderData $data): ProjectLink
     {
-        $holder = self::query()->holdingFolder($data->machine, $data->folder, $this->id)->option();
         $pending = $this->pendingLink()->getOrThrow(ProjectRefused::linkCodeRefused());
+        $userId = $pending->linked_by_id->getOrElse($this->actor_id);
+        $holder = self::query()->holdingFolder($data->machine, $data->folder, $this->id, $userId)->option();
         $previous = $this->links()->where('machine', $data->machine)->option();
 
         $link = $previous->getOrElse($pending);
@@ -1154,6 +1163,16 @@ final class Project extends RootModel implements
     public function joinedProject(): BelongsTo
     {
         return $this->belongsTo(self::class, 'joined_project_id');
+    }
+
+    /**
+     * The projects made for a link that joined this one, each keeping its own link.
+     *
+     * @return HasMany<self, $this>
+     */
+    public function joinedProjects(): HasMany
+    {
+        return $this->hasMany(self::class, 'joined_project_id');
     }
 
     /**
@@ -2049,6 +2068,36 @@ final class Project extends RootModel implements
     }
 
     /**
+     * {@inheritDoc}
+     *
+     * @param  string  $folder
+     * @param  string  $userId
+     * @param  Option<string>  $machine
+     * @return bool
+     */
+    public function isLinkedTo(string $folder, string $userId, Option $machine = new None()): bool
+    {
+        $joined = $this->joinedProjects()->with('links')->get()->flatMap(
+            static fn (self $project): Collection => $project->links,
+        );
+
+        return $this->links()->get()->concat($joined)->contains(
+            fn (ProjectLink $link): bool => $link->folder->isSameAs(new Some($folder))
+                && $link->linked_by_id->getOrElse($this->actor_id) === $userId
+                && MachineName::areSame($link->machine, $machine),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function keyUser(): string
+    {
+        return $this->shownLink()->flatMap(static fn (ProjectLink $link): Option => $link->linked_by_id)
+            ->getOrElse($this->actor_id);
+    }
+
+    /**
      * The folder the project is linked to, with the key of that link; none while it is linked to none.
      *
      * @return Option<LinkedFolder>
@@ -2477,14 +2526,20 @@ final class Project extends RootModel implements
      * @param  string  $machine
      * @param  string  $folder
      * @param  string  $exceptId
+     * @param  string  $userId
      */
     #[Scope]
-    protected function holdingFolder(Builder $query, string $machine, string $folder, string $exceptId): void
-    {
+    protected function holdingFolder(
+        Builder $query,
+        string $machine,
+        string $folder,
+        string $exceptId,
+        string $userId,
+    ): void {
         $query->whereKeyNot($exceptId)
             ->whereNull('joined_project_id')
-            ->whereHas('links', static function (Builder $link) use ($machine, $folder): void {
-                $link->where('machine', $machine)->where('folder', $folder);
+            ->whereHas('links', static function (Builder $link) use ($machine, $folder, $userId): void {
+                $link->where('machine', $machine)->where('folder', $folder)->where('linked_by_id', $userId);
             })->oldest();
     }
 

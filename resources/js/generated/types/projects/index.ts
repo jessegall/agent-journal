@@ -96,6 +96,12 @@ step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
+export type CommitExport = {
+readonly outcome: CommitExportOutcome,
+readonly bytes: number,
+readonly refusedPath: string | null,
+};
+export type CommitExportOutcome = 'exported' | 'missing' | 'unsafe' | 'too-large';
 export type ConnectProjectFolderData = {
 readonly folder: string,
 };
@@ -393,6 +399,9 @@ readonly linked: LinkedFolderData | null,
 readonly component: PageComponentData,
 readonly isConnecting: boolean,
 };
+export type MachineName = {
+readonly value: string,
+};
 export type MoveProjectBranchData = {
 readonly branch: string,
 readonly fromCommit: string,
@@ -464,6 +473,7 @@ readonly refusal: ProjectReadRefusal | null,
 readonly afterWaiting: ProjectReadRefusal | null,
 readonly names: ProjectNamesData | null,
 readonly text: ProjectTextData | null,
+readonly usages: ProjectUsagesData | null,
 };
 export type ProjectBackupReport = {
 readonly values: Record<string, string>,
@@ -560,6 +570,7 @@ readonly chosenAt: string,
 readonly isRemoteUnread: boolean,
 readonly hasGitSettings: boolean,
 readonly settingsGeneration: string | null,
+readonly measureDueAt: string,
 readonly project: ProjectResource | null,
 readonly sharedFrom: ProjectCheckoutResource | null,
 readonly source: ProjectStorageResource | null,
@@ -650,6 +661,7 @@ readonly project: ProjectResource | null,
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
+readonly linkedById: string | null,
 readonly status: ProjectLinkStatus,
 readonly codeDigest: string | null,
 readonly codeExpiresAt: string,
@@ -766,8 +778,9 @@ readonly sought: ProjectNamesSought | null,
 readonly changed: string[],
 readonly isLost: boolean,
 readonly text: ProjectTextSought | null,
+readonly usages: ProjectUsagesSought | null,
 };
-export type ProjectQuestionType = 'folder' | 'file' | 'names' | 'changed' | 'text';
+export type ProjectQuestionType = 'folder' | 'file' | 'names' | 'changed' | 'text' | 'usages';
 export type ProjectReadRefusal = 'malformed' | 'private' | 'link' | 'missing' | 'too_large' | 'binary' | 'unreadable' | 'preparing' | 'not_connected' | 'without_files' | 'copy_away' | 'copy_gone' | 'program_unavailable' | 'service_unreachable' | 'not_able';
 export type ProjectResource = {
 readonly id: string,
@@ -791,6 +804,7 @@ readonly folderStorage: ProjectStorageResource | null,
 readonly folderStorages: ProjectStorageResource[] | null,
 readonly foldersAwaitingAccess: ProjectStorageResource[] | null,
 readonly joinedProject: ProjectResource | null,
+readonly joinedProjects: ProjectResource[] | null,
 readonly lastBackup: ProjectBackupResource | null,
 readonly lastFill: StorageOperationResource | null,
 readonly lastOperation: StorageOperationResource | null,
@@ -939,6 +953,7 @@ readonly cursor: string | null,
 readonly matchCase: boolean,
 readonly wholeWords: boolean,
 readonly withBuilt: boolean,
+readonly ending: string | null,
 };
 export type ProjectTransferResource = {
 readonly id: string,
@@ -960,6 +975,33 @@ readonly leftPaths: string[],
 readonly root: ProjectResource | null,
 };
 export type ProjectTransferStatus = 'completed' | 'failed' | 'incomplete' | 'previewed' | 'previewing' | 'ready' | 'sending';
+export type ProjectUsageData = {
+readonly path: string,
+readonly line: number,
+readonly text: string,
+readonly marks: number[],
+readonly role: ProjectUsageRole,
+readonly doubt: ProjectUsageDoubt | null,
+};
+export type ProjectUsageDoubt = 'ambiguous_import' | 'declared_type' | 'unknown_receiver' | 'no_namespace' | 'unresolved_import';
+export type ProjectUsageRole = 'definition' | 'import' | 'new' | 'type' | 'extends' | 'trait' | 'attribute' | 'static_call' | 'call' | 'access' | 'named';
+export type ProjectUsagesData = {
+readonly subjects: string[],
+readonly rows: ProjectUsageData[],
+readonly searched: number,
+readonly total: number,
+readonly skipped: number,
+readonly isReading: boolean,
+readonly isCut: boolean,
+readonly next: string | null,
+};
+export type ProjectUsagesSought = {
+readonly file: string,
+readonly line: number,
+readonly column: number,
+readonly choice: number,
+readonly cursor: string | null,
+};
 export type ProjectsIndexPage = {
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
@@ -1227,6 +1269,7 @@ readonly updatedAt: string,
 readonly inspection: VolumeInspectionData | null,
 readonly agentName: string | null,
 readonly sizeBytes: number | null,
+readonly lookDueAt: string,
 readonly project: ProjectResource | null,
 };
 export type UpdateProjectData = {

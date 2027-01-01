@@ -9,6 +9,8 @@ project=$(cd "$(dirname "$0")/../.." && pwd -P)
 . "$project/scripts/lib/settings.sh"
 . "$project/scripts/lib/random.sh"
 . "$project/scripts/lib/artifact-viewer.sh"
+. "$project/scripts/lib/ports.sh"
+. "$project/scripts/lib/demos.sh"
 
 main() {
     local folder releases checkout before
@@ -39,6 +41,7 @@ main() {
         docker compose up --detach --no-deps updater
         return
     fi
+    prepare_demo_sockets docker compose
     docker compose up --detach --remove-orphans
 }
 

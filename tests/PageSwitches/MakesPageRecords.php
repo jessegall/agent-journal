@@ -51,6 +51,10 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Demos\Commands\CreateDemo\CreateDemoCommand;
+use Domain\Demos\Data\MakeDemoData;
+use Domain\Demos\Jobs\RemoveDemoContainers;
+use Domain\Demos\Jobs\StartDemoRun;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -99,6 +103,7 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogues;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Override;
@@ -231,6 +236,7 @@ trait MakesPageRecords
             'tags/{tag}' => $this->tag(),
             'chats/{inbox}/tasks/{record}', 'tasks/{task}' => $this->task(),
             'comments/{comment}' => $this->comment(),
+            'demos/{slug}' => $this->demo(),
             'documents/{document}/revisions/{revision}',
             'instructions/{instruction}/revisions/{revision}',
             'books/{book}/pages/{page}/revisions/{revision}',
@@ -648,6 +654,24 @@ trait MakesPageRecords
         $batch = new MetricBatch("Visitors {$this->made}", [$point]);
 
         return $this->dispatch(new StoreMetricPointsCommand($batch))->metricId;
+    }
+
+    /**
+     * A demo of a project, by the last part of its address.
+     */
+    private function demo(): string
+    {
+        Bus::fake([StartDemoRun::class, RemoveDemoContainers::class]);
+
+        $data = MakeDemoData::from([
+            'commit' => 'b814c9e762952cfaab98b42da057897833155276',
+            'name' => "Shop {$this->made}",
+            'file' => 'Dockerfile',
+            'service' => 'web',
+            'port' => 8080,
+        ]);
+
+        return $this->dispatch(new CreateDemoCommand($this->project(), $data))->slug;
     }
 
     /**

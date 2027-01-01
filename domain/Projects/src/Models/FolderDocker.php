@@ -41,6 +41,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> afterStore(string $storeId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -238,6 +239,18 @@ final class FolderDocker extends ChildModel
     protected function heldAndUnusedSince(Builder $query, CarbonImmutable $time): void
     {
         $query->whereNotNull('writer_id')->where('used_at', '<', $time);
+    }
+
+    /**
+     * Limits the records to those that come after this one.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $storeId
+     */
+    #[Scope]
+    protected function afterStore(Builder $query, string $storeId): void
+    {
+        $query->where('id', '>', $storeId);
     }
 
     /**

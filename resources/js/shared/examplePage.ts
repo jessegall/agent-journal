@@ -1,10 +1,10 @@
 import { http, usePage } from "@inertiajs/vue3";
 import { HttpCancelledError, type HttpRequestConfig } from "@inertiajs/core";
 import { shallowRef } from "vue";
-import type { CreationFormData, ExampleFrameData, PageActionData } from "@/generated/types/core";
+import type { ExampleFrameData, PageActionData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
-// What holds while a page shows its example: nothing changes, and a press shows what it would do.
+// What holds while a page shows its example: nothing changes, and a press says it is not available.
 
 /** The header that notifies the journal that a request comes from an example. */
 export const EXAMPLE_HEADER = "Journal-Example";
@@ -21,7 +21,7 @@ const SIGN_OUT = "/logout";
 /** How long after a press a request still belongs to it, in milliseconds. */
 const PRESS_MILLISECONDS = 500;
 
-/** What a press would have done, with the place of the control that was pressed. */
+/** The words shown after a press, with the place of the control that was pressed. */
 export type ExampleHint = { text: string; place: DOMRect };
 
 /** The hint that shows now; none while none does. */
@@ -56,34 +56,16 @@ export function isWayOut(action: PageActionData): boolean {
     return action.dialog === null && action.href !== null && mayLeaveExample(action.method, action.href);
 }
 
-/** What the action would do, in the words of its own label; one that opens a dialog for something new says so. */
-export function wordsOf(action: PageActionData, form: CreationFormData | null, setting?: string): string {
-    if (setting !== undefined) {
-        return translate("core.frontend.example.would_set", { setting, value: action.label });
-    }
-
-    const isAboutRecord = MADE_UP_ID.test(JSON.stringify([action.dialog, action.href, form?.url]));
-
-    if (action.dialog !== null && !isAboutRecord) return wouldOpen(action.label);
-
-    return wouldDo(action.label);
-}
-
-/** That a dialog with the title would open. */
-export function wouldOpen(title: string): string {
-    return translate("core.frontend.example.would_open", { dialog: title });
-}
-
-/** That the action with the label would run. */
-export function wouldDo(label: string): string {
-    return translate("core.frontend.example.would", { action: label.charAt(0).toLowerCase() + label.slice(1) });
-}
-
 /** Shows the words beside the control that was pressed last. */
 export function showHint(text: string): void {
     const control = lastPress.value?.control ?? document.activeElement ?? document.body;
 
     shownHint.value = { text, place: control.getBoundingClientRect() };
+}
+
+/** Says beside the control that was pressed that it does nothing in an example. */
+export function showUnavailable(): void {
+    showHint(translate("core.frontend.example.unavailable"));
 }
 
 /** Says that the example has to be closed first, when a user pressed something; what goes by itself is held in silence. */
@@ -133,9 +115,7 @@ export function holdLink(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
 
-    const label = link.textContent.trim();
-
-    showHint(link.hasAttribute("download") ? wouldDo(label) : wouldOpen(label));
+    showUnavailable();
 }
 
 /** Holds a form the browser would send by itself. */

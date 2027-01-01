@@ -70,7 +70,10 @@ use Domain\Terminals\Commands\ReportMachine\ReportMachineCommand;
 use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\StopMachineAgent\StopMachineAgentCommand;
+use Domain\Terminals\Commands\EndFirstStart\EndFirstStartCommand;
+use Domain\Terminals\Commands\RetryFirstStart\RetryFirstStartCommand;
 use Domain\Terminals\Commands\StopTerminalStart\StopTerminalStartCommand;
+use Domain\Terminals\Commands\HoldBackTerminalStart\HoldBackTerminalStartCommand;
 use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Commands\WithdrawTerminalChatContinuation\WithdrawTerminalChatContinuationCommand;
 use Domain\Terminals\Files\ClientFilesFile;
@@ -97,6 +100,10 @@ use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Listeners\EndProgramOfOtherProvider;
 use Domain\Terminals\Listeners\FollowChosenAccount;
 use Domain\Terminals\Listeners\FollowTerminalQuestion;
+use Domain\Core\Inboxes\Events\InboxArchived;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Terminals\Jobs\EndOverdueFirstStarts;
+use Domain\Terminals\Listeners\EndFirstStartsOfClosedChat;
 use Domain\Terminals\Listeners\ForgetStartsOfUnlinkedProject;
 use Domain\Terminals\Listeners\NoteRefusedTool;
 use Domain\Terminals\Listeners\SignalSettingsChange;
@@ -137,6 +144,7 @@ use Domain\Terminals\Support\MachineCopySource;
 use Domain\Terminals\Support\MachineKeptCopies;
 use Domain\Terminals\Support\TemporarySizeGauge;
 use Domain\Terminals\Support\TerminalAccountWait;
+use Domain\Terminals\Support\TerminalChatFolders;
 use Domain\Terminals\Support\TerminalChatMachines;
 use Domain\Terminals\Support\TerminalMachineWork;
 use Domain\Terminals\Support\TerminalUpdateOffer;
@@ -181,10 +189,13 @@ use Override;
         RecordTypedSettingsCommand::class,
         RecordTerminalUpdateCommand::class,
         ContinueTerminalChatHeadlessCommand::class,
+        HoldBackTerminalStartCommand::class,
         WantTerminalStartCommand::class,
         RecordTerminalMachineCommand::class,
         RefuseTerminalStartCommand::class,
         StopTerminalStartCommand::class,
+        EndFirstStartCommand::class,
+        RetryFirstStartCommand::class,
         ForgetTerminalStartCommand::class,
         RecordStartFailureCommand::class,
         ForgetStartFailureCommand::class,
@@ -241,9 +252,11 @@ use Override;
         LoginFilesFile::class,
         SkipFlagsFile::class,
         EndQuietTerminalRun::class,
+        EndOverdueFirstStarts::class,
         ResumeMachineMoves::class,
         MoveMachineChatMenuExtension::class,
         CopyTerminalCommandChatMenuExtension::class,
+        TerminalChatFolders::class,
         TerminalChatMachines::class,
         TerminalMachineWork::class,
         TerminalWorkerFiles::class,
@@ -301,6 +314,8 @@ final readonly class TerminalsDomain implements Domain
             HookCalled::class => [FollowTerminalQuestion::class, NoteRefusedTool::class],
             ProjectLinkFolderUnlinked::class => [ForgetStartsOfUnlinkedProject::class],
             AgentStopRequested::class => [StopWaitingStart::class],
+            InboxArchived::class => [EndFirstStartsOfClosedChat::class],
+            InboxDeleted::class => [EndFirstStartsOfClosedChat::class],
         ];
     }
 

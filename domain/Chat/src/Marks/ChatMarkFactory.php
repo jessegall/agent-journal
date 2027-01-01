@@ -84,7 +84,7 @@ final readonly class ChatMarkFactory
             ),
             new PlainMark(
                 ToolMarkReader::COMPACTION_LEFT,
-                __('chat.mark.compacting'),
+                __('chat.mark.compaction_stopped'),
                 Icon::Compacted,
                 MarkStep::Lifecycle,
                 writer: new Some(CompactionLine::class),

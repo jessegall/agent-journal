@@ -16,6 +16,7 @@ use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Messages\ShownWordsReader;
+use Domain\Core\Agents\Support\OutsideHoldReader;
 use Domain\Core\Agents\Support\ReceivedWork;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -39,8 +40,9 @@ final class ElsewhereMessagesState extends NewMessagesState
         MessageTextWriter $writer,
         ActorResolver $actors,
         ShownWordsReader $shownWords,
+        OutsideHoldReader $holds,
     ) {
-        parent::__construct($inboxes, $writer, $actors, $shownWords);
+        parent::__construct($inboxes, $writer, $actors, $shownWords, $holds);
     }
 
     /**

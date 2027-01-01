@@ -81,7 +81,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
         [$tunler, $ngrok] = $this->source()->services();
 
         $this->assertSame('Turn on', $tunler->action->get()->label);
-        $this->assertSame('Tunnel · Turned off', $tunler->line);
+        $this->assertSame('Tunnel · Paused', $tunler->line);
         $this->assertSame('Use', $ngrok->action->get()->label);
         $this->assertStringContainsString('provider=ngrok', $ngrok->action->get()->href->get());
 
@@ -105,7 +105,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
 
         [$tunler] = $this->source()->services();
 
-        $this->assertSame("Tunnel · Turned off · {$opens}", $tunler->line);
+        $this->assertSame("Tunnel · Paused · {$opens}", $tunler->line);
     }
 
     #[TestWith([TunnelStatus::Refused, 'Tunnel · Needs you', true])]

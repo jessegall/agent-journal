@@ -6,6 +6,8 @@ namespace App\Engine\Sessions\Commands\HandleHookEvents;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Health\CommandStartCounter;
+use App\Engine\Health\Dto\CommandPlace;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
@@ -46,6 +48,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         private HandledHookTimer $timer,
         private HookLineCache $lines,
         private ShellSegmentCache $segments,
+        private CommandStartCounter $starts,
         private ShellSegmentTokenValidator $reporters,
         private LoggerInterface $log,
     ) {}
@@ -106,6 +109,10 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     private function listen(DriverRun $run, array $events): void
     {
         $this->currentRun->enter($run->asResource());
+
+        $place = CommandPlace::ofRun($run->execution_host, $run->type);
+
+        $this->starts->keepActorPlace($run->actor_id, $place);
 
         $observed = array_map($this->entryIn($run, ?), $events);
         $record = new RecordHookCallsCommand($run->id, $observed);

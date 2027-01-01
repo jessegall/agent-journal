@@ -21,6 +21,8 @@ enum WorkerLine: string
 
     case Files = 'files';
 
+    case Demos = 'demos';
+
     /**
      * The queue of the copy workers that goes first: what a turn or a command of an agent waits for.
      */
@@ -47,7 +49,7 @@ enum WorkerLine: string
     public function workerLimit(): int
     {
         return match ($this) {
-            self::Files => 2,
+            self::Files, self::Demos => 2,
             default => 1,
         };
     }

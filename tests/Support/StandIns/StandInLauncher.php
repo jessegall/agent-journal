@@ -46,6 +46,9 @@ final class StandInLauncher implements DriverLauncher
     }
 
     #[Override]
+    public function endOpenDrivers(string $actorId): void {}
+
+    #[Override]
     public function isAgentContainerAtWork(string $actorId): bool
     {
         return false;

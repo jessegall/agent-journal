@@ -6,8 +6,15 @@ use std::os::unix::fs::OpenOptionsExt;
 use tokio::io::{AsyncRead, AsyncSeekExt, AsyncWriteExt, BufReader, BufWriter};
 use tokio::sync::mpsc;
 
+#[path = "../../sources.rs"]
+mod sources;
+
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> io::Result<()> {
+    if sources::told() {
+        return Ok(());
+    }
+
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("serve")) {
         return serve().await;
     }

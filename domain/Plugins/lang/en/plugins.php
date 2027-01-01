@@ -57,7 +57,7 @@ return [
     // ----------[ Facts ]----------
 
     'facts.check' => 'Check',
-    'facts.checkout' => 'Copy',
+    'facts.checkout' => 'Project copy',
     'facts.commit' => 'Commit',
     'facts.digest' => 'Digest',
     'facts.digest_new' => 'New digest',
@@ -103,9 +103,9 @@ return [
     'frontend.add_git.revision' => 'Tag or branch',
     'frontend.add_git.title' => 'Repository',
     'frontend.add_included.title' => 'Built-in',
-    'frontend.add_list.address' => 'List URL',
-    'frontend.add_list.read' => 'Load list',
-    'frontend.add_list.title' => 'List',
+    'frontend.add_list.address' => 'Catalog URL',
+    'frontend.add_list.read' => 'Load catalog',
+    'frontend.add_list.title' => 'Plugin catalog',
     'frontend.dashboard.before_check' => 'Outdated',
     'frontend.dashboard.button_failed' => 'Failed',
     'frontend.dashboard.couldnt_load' => 'Couldn’t load',
@@ -209,7 +209,7 @@ return [
     'frontend.index.plugin' => 'Plugin',
     'frontend.index.projects' => 'Projects',
     'frontend.index.release' => 'Release',
-    'frontend.plugin_access.checkout' => 'Copy',
+    'frontend.plugin_access.checkout' => 'Project copy',
     'frontend.plugin_access.owner_may_update' => 'Project owner can update',
     'frontend.plugin_access.title' => 'Access',
     'frontend.plugin_add_frame.none' => 'None',
@@ -252,7 +252,7 @@ return [
     'frontend.plugin_project_release.previous' => 'Previous',
     'frontend.plugin_project_release.title' => 'Release',
     'frontend.plugin_project_release.update' => 'Update',
-    'frontend.plugin_projects.no_checkout' => 'No copy',
+    'frontend.plugin_projects.no_checkout' => 'No project copy',
     'frontend.plugin_projects.none' => 'None',
     'frontend.plugin_projects.title' => 'Projects',
     'frontend.plugin_projects.update' => 'Update',
@@ -295,7 +295,7 @@ return [
     'frontend.review.approve' => 'Approve',
     'frontend.review.origin' => 'Source',
     'frontend.review.settings' => 'Settings',
-    'frontend.run.change_checkout' => 'Change copy',
+    'frontend.run.change_checkout' => 'Change project copy',
     'frontend.run_review.high' => 'High',
     'frontend.run_review.low' => 'Low',
     'frontend.run_review.medium' => 'Medium',
@@ -317,7 +317,6 @@ return [
     'frontend.update.misfit' => ':setting isn’t compatible with :version',
     'frontend.update.projects' => 'Projects',
     'frontend.update.restore' => 'Restore :version',
-    'frontend.update.stays_possible' => 'Available after the update',
     'frontend.update.this_one' => 'This project',
 
     // ----------[ Languages ]----------
@@ -360,7 +359,7 @@ return [
     'mcp.tools.give_review.summary' => 'One or two sentences on the whole.',
     'mcp.tools.give_review.text' => 'What is wrong and what to do about it, in a sentence or two.',
     'mcp.tools.give_review.weight' => 'How much it matters.',
-    'mcp.tools.index.description' => 'Lists the plugins the journal knows, with their key and status.',
+    'mcp.tools.index.description' => 'Lists the plugins the journal knows, with their id, name, key and source.',
     'mcp.tools.index_files.description' => 'Lists the files a check run read. For those who may read the check.',
     'mcp.tools.index_files.folder' => 'Only the files in this folder, such as app/Models.',
     'mcp.tools.index_sources.description' => 'Reads a list of plugins at an https address: each entry is a Git source to stage and review. Owners only.',
@@ -655,7 +654,7 @@ return [
     // ----------[ Settings ]----------
 
     'settings.check_runs_kept.description' => 'Across all plugins. Older runs are deleted, except the last one of each plugin in a project.',
-    'settings.check_runs_kept.label' => 'Check runs kept',
+    'settings.check_runs_kept.label' => 'Check run retention',
     'settings.check_runs_kept.unit' => 'runs',
 
     // ----------[ Scan Stage ]----------
@@ -669,7 +668,7 @@ return [
     'sources.folder' => 'Folder',
     'sources.git' => 'Git',
     'sources.included' => 'Built-in',
-    'sources.list' => 'List',
+    'sources.list' => 'Plugin catalog',
 
     // ----------[ States ]----------
 

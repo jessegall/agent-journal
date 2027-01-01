@@ -13,6 +13,7 @@ use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverProcessOptions;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
@@ -50,6 +51,7 @@ final readonly class KeptDriverLauncher
         private DriverCommandWriter $writer,
         private KeptDriverStore $kept,
         private KeptDriverDigest $digests,
+        private KeptDriverEnder $ender,
         private DriverRunStore $runs,
         private CommandBus $commands,
         private Settings $settings,
@@ -81,6 +83,8 @@ final readonly class KeptDriverLauncher
      * @param  string  $containerId
      * @param  list<string>  $lastingArguments  its arguments as far as the agent's next turn has the same
      * @return DriverConnection
+     *
+     * @throws DriverStartRefused when the earlier driver still runs and could not be ended
      */
     public function start(DriverProcessOptions $start, string $containerId, array $lastingArguments): DriverConnection
     {
@@ -99,11 +103,27 @@ final readonly class KeptDriverLauncher
                 $this->waitUntilGone($start->actorId, $driver);
             }
 
+            $this->endIfRunning($start->actorId, $containerId, $driver);
+
             // The container's user empties the folder and cannot remove it.
             $this->files->deleteDirectory($this->folderOf($start->actorId, $driver));
         }
 
         return $this->startNew($start, $containerId, $digest);
+    }
+
+    /**
+     * Ends every driver held open in the agent's container, also one that is no longer remembered.
+     *
+     * @param  string  $containerId
+     *
+     * @throws DriverStartRefused when one still runs
+     */
+    public function endOpenDrivers(string $containerId): void
+    {
+        if (! $this->ender->hasEndedAll($containerId)) {
+            throw DriverStartRefused::driverNotEnded();
+        }
     }
 
     /**
@@ -123,9 +143,11 @@ final readonly class KeptDriverLauncher
 
         $openSeconds = $this->settings->numberOf(DriverLauncher::OPEN_MINUTES) * 60;
 
-        $this->writer->write($this->folderOf($start->actorId, $driver), $start);
+        $inside = self::insideOf($driver);
 
-        $command = [self::KEEP_COMMAND, Mount::DRIVER_STDIO_FOLDER."/{$name}", (string) $openSeconds];
+        $this->writer->write($this->folderOf($start->actorId, $driver), $inside, $start);
+
+        $command = [self::KEEP_COMMAND, $inside, (string) $openSeconds];
         $exec = ExecStart::inFolder($command, $start->workingFolder, $start->environment);
 
         $this->docker->runDetachedExec($this->docker->createExec($containerId, $exec));
@@ -133,6 +155,14 @@ final readonly class KeptDriverLauncher
         $connection = new SocketConnection($this->socketOf($start->actorId, $driver));
 
         return new KeptConnection($connection, $this->kept, $start->actorId, $driver, hasSaidOpen: false);
+    }
+
+    /**
+     * The folder of the kept driver as its container knows it.
+     */
+    private static function insideOf(KeptDriverData $driver): string
+    {
+        return Mount::DRIVER_STDIO_FOLDER."/{$driver->folder}";
     }
 
     /**
@@ -150,6 +180,31 @@ final readonly class KeptDriverLauncher
 
             $tries++;
         }
+    }
+
+    /**
+     * Ends a driver that still runs, so no second one starts beside it; one that stays is kept for the next try.
+     *
+     * @param  string  $actorId
+     * @param  string  $containerId
+     * @param  KeptDriverData  $driver
+     * @return void
+     *
+     * @throws DriverStartRefused
+     */
+    private function endIfRunning(string $actorId, string $containerId, KeptDriverData $driver): void
+    {
+        if (! $this->isRunning($actorId, $driver)) {
+            return;
+        }
+
+        if ($this->ender->hasEnded($containerId, self::insideOf($driver))) {
+            return;
+        }
+
+        $this->kept->put($actorId, $driver);
+
+        throw DriverStartRefused::driverNotEnded();
     }
 
     /**

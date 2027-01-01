@@ -82,10 +82,14 @@ final class JournalServer
     }
 
     /**
-     * Answers every request that waits.
+     * Answers every request that waits, and gives the method and address of each.
+     *
+     * @return list<string>
      */
-    public function respond(): void
+    public function respond(): array
     {
+        $answered = [];
+
         foreach ($this->files->glob("{$this->folder}/*.request") as $path) {
             $request = RelayedRequest::from($this->files->json($path));
             $response = ($this->application)($request);
@@ -95,7 +99,11 @@ final class JournalServer
 
             $this->files->put("{$file}.written", (string) json_encode($response));
             $this->files->move("{$file}.written", "{$file}.answer");
+
+            $answered[] = "{$request->method} {$request->address}";
         }
+
+        return $answered;
     }
 
     /**

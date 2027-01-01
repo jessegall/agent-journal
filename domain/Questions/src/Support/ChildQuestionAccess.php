@@ -56,34 +56,52 @@ final readonly class ChildQuestionAccess
     }
 
     /**
-     * Refuses a change by an agent to a question for a user alone, but for the one that asked withdrawing it, and a
-     * withdrawal with a reason by anyone but that agent or a user who may change the question.
+     * Refuses a change by an agent to a question for a user alone, but for the one that asked withdrawing it or showing
+     * a new version. A withdrawal with a reason and a new version are only for that agent or a user who may change it.
      */
     public function assertMayChange(Question $question, Actor $actor, UpdateQuestionData $data): void
     {
         if ($data->givenReason()->isDefined()) {
-            $this->assertMayWithdraw($question, $actor);
+            $this->assertIsAskerOrUser($question, $actor);
 
             return;
+        }
+
+        if ($data->shows !== []) {
+            $this->assertIsAskerOrUser($question, $actor);
         }
 
         if (! $question->isForUserOnly() || $this->users->includes($actor)) {
             return;
         }
 
-        $isWithdrawal = $data->status === QuestionStatus::Withdrawn
-            && $data->title instanceof Optional
-            && $data->context instanceof Optional;
-
-        if ($question->actor_id !== $actor->actorId() || ! $isWithdrawal) {
+        if ($question->actor_id !== $actor->actorId() || ! $this->isLeftToItsAsker($data)) {
             throw QuestionRefused::userOnly($question->number);
         }
     }
 
     /**
+     * Whether the agent that asked may make the change to a question for a user alone.
+     */
+    private function isLeftToItsAsker(UpdateQuestionData $data): bool
+    {
+        return $this->isWithdrawal($data) || $data->isNewVersion();
+    }
+
+    /**
+     * Whether the change withdraws the question and leaves its words.
+     */
+    private function isWithdrawal(UpdateQuestionData $data): bool
+    {
+        return $data->status === QuestionStatus::Withdrawn
+            && $data->title instanceof Optional
+            && $data->context instanceof Optional;
+    }
+
+    /**
      * Refuses an actor that neither asked the question nor is a user who may change it.
      */
-    private function assertMayWithdraw(Question $question, Actor $actor): void
+    private function assertIsAskerOrUser(Question $question, Actor $actor): void
     {
         if ($question->actor_id === $actor->actorId()) {
             return;

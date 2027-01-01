@@ -27,6 +27,8 @@ type SentMessage = {
     replyTo: ChatReplyData | null;
     revision?: number;
     isKept?: boolean;
+    /** What stood above the box when Send was pressed. */
+    seen?: string[];
 };
 
 type PendingMessage = Pick<SentMessage, "chat" | "body" | "files" | "replyTo">;
@@ -37,6 +39,7 @@ type MessageValues = {
     body: string;
     files: File[];
     repliesToMessageId: string | null;
+    seen: string[];
 };
 
 type RefusedMessage = {
@@ -52,6 +55,8 @@ type SendQueueOptions = {
     /** Goes on once a stop that is on its way has arrived, so the journal hears of the stop before the message. */
     afterStop: (goOn: () => void) => void;
     onSend: () => void;
+    /** What stands above the box that the viewer has seen, sent with each message. */
+    seen?: () => string[];
 };
 
 const TOO_LARGE = 413;
@@ -72,8 +77,10 @@ const leftBehind = new Set<string>();
 const openQueues = new Map<string, (sent: SentMessage, reason: string | null) => void>();
 
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
-export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afterStop, onSend }: SendQueueOptions) {
+export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afterStop, onSend, seen = () => [] }: SendQueueOptions) {
     const { nameOf } = useConversationHost();
+    // Read with a refused message, so what the viewer has not seen yet is on the screen beside it.
+    const sentOnly = [nameOf("newestEntries"), nameOf("composerTop")];
     const { reportLost } = useLostMessageReport();
     const form = useForm({
         body: "",
@@ -138,6 +145,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
             body: body.value,
             files: files.value,
             replyTo,
+            seen: seen(),
         };
 
         beforeSend(() => queueMessage(sent));
@@ -169,7 +177,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
 
     function changeUnsent(key: string, body: string): void {
         const change = (message: SentMessage): SentMessage =>
-            message.key === key ? { ...message, body, revision: (message.revision ?? 0) + 1 } : message;
+            message.key === key ? { ...message, body, revision: (message.revision ?? 0) + 1, seen: seen() } : message;
         const denied = refusedMessage(key);
 
         if (waiting.value.some((message) => message.key === key)) {
@@ -242,7 +250,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
         if (message === undefined) return;
 
         dropRefused(key);
-        queueMessage(message.sent);
+        queueMessage({ ...message.sent, seen: seen() });
     }
 
     function dropRefused(key: string): void {
@@ -326,7 +334,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
         }
 
         form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
-            only: [nameOf("newestEntries")],
+            only: sentOnly,
             async: true,
             preserveScroll: true,
             onSuccess: () => {
@@ -426,6 +434,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, afte
             body: sent.body,
             files: sent.files.map(ownFile),
             repliesToMessageId: sent.replyTo?.id ?? null,
+            seen: sent.seen ?? [],
         };
     }
 

@@ -21,6 +21,7 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\ImportantTag;
+use Domain\Core\Inboxes\Contracts\TurnMessagesReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Enums\MessageGuarding;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
@@ -54,6 +55,7 @@ final class CreateMessageTool extends CommandTool
         private readonly RunDeliveries $deliveries,
         private readonly ImportantTag $important,
         private readonly UserReader $users,
+        private readonly TurnMessagesReader $turnMessages,
     ) {}
 
     /**
@@ -106,7 +108,11 @@ final class CreateMessageTool extends CommandTool
             }
         }
 
-        unset($arguments['deliveryRequest'], $arguments['deliveryCall']);
+        unset($arguments['deliveryRequest'], $arguments['deliveryCall'], $arguments['isFromPage'], $arguments['seens']);
+
+        $writerId = $this->current->actor()->actorId();
+
+        $arguments['turns'] = $this->turnMessages->takenBy($inboxId, $writerId)->getOrElse([]);
 
         $arguments['guarding'] = MessageGuarding::Answered;
 

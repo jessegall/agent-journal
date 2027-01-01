@@ -43,6 +43,8 @@ final class RunFromScriptTest extends EngineTestCase
             'scripts/lib/settings.sh',
             'scripts/lib/random.sh',
             'scripts/lib/artifact-viewer.sh',
+            'scripts/lib/ports.sh',
+            'scripts/lib/demos.sh',
         ] as $script) {
             File::copy(base_path($script), "{$this->folder}/project/{$script}");
         }
@@ -104,7 +106,11 @@ final class RunFromScriptTest extends EngineTestCase
         $this->assertStringContainsString('page-files.sh build HEAD', $calls[0]);
 
         $this->assertSame(
-            ['compose rm --stop --force vite', 'compose up --detach --remove-orphans'],
+            [
+                'compose rm --stop --force vite',
+                'compose run --rm --no-deps -T queue mkdir -p /srv/journal/driver-stdio/demo-sockets',
+                'compose up --detach --remove-orphans',
+            ],
             array_slice($calls, 1),
         );
 

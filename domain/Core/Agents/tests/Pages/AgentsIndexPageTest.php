@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
+use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
@@ -95,6 +96,40 @@ final class AgentsIndexPageTest extends EngineTestCase
         $this->assertContains($runsOf($parent), $events);
         $this->assertNotContains($runsOf($child), $events);
         $this->assertNotContains(LiveGroup::listenedNameOf(DriverRunShownEvent::class), $events);
+    }
+
+    public function test_an_agent_says_terminal_or_headless_after_what_runs_it_now_on_the_list_and_its_page(): void
+    {
+        $this->actor();
+
+        $agent = $this->dispatch(new CreateAgentCommand(
+            $this->accountId(),
+            CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+        ));
+
+        $runs = [
+            'first' => [TerminalDriver::class, 'Terminal'],
+            'second' => [RelayDriver::class, 'Headless'],
+            'third' => [TerminalDriver::class, 'Terminal'],
+        ];
+
+        foreach ($runs as $token => [$driver, $word]) {
+            $this->travel(1)->seconds();
+            $this->dispatch(new CreateDriverRunCommand(
+                $agent->actorId,
+                '7',
+                DriverRun::hashOf($token),
+                $driver,
+                DriverRunType::Terminal,
+            ));
+
+            $says = static fn (string $line): bool => str_contains($line, " · {$word} · ");
+
+            $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('results.items.0.line', $says));
+            $this->get(route('agents.show', $agent->id))->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('reader.fields.0.value', $says));
+        }
     }
 
     public function test_no_agents_shows_the_empty_list(): void

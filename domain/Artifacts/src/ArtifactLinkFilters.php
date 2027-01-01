@@ -6,7 +6,7 @@ namespace Domain\Artifacts;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
-use Domain\Artifacts\Enums\LinkDoor;
+use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Models\ArtifactLink;
 use Override;
 

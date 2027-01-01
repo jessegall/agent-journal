@@ -320,10 +320,6 @@ final readonly class AgentStartsDataResolver implements PageResolver
         if ($starts->count() > 1 && $failures->isNotEmpty()) {
             $reasons = $failures->pluck('reason')->unique();
 
-            if ($failures->count() < $starts->count()) {
-                $reasons->push(__('agents.starts.description.others_go_on'));
-            }
-
             return new Some($reasons->implode(' · '));
         }
 

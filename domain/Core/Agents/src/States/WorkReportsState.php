@@ -22,17 +22,27 @@ use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\HookRoom;
 use App\Engine\States\OnDelivery;
+use App\Engine\States\StateResponse;
 use App\Engine\Triggers\Events\WordsShown;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\Contracts\RequiredGoals;
+use Domain\Core\Agents\Dto\RequiredGoalItem;
+use Domain\Core\Agents\Enums\RequiredAction;
 use Domain\Core\Agents\Messages\MessageRoom;
+use Domain\Core\Agents\Messages\RequiredGoalWriter;
 use Domain\Core\Agents\Messages\ShownWordsReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
+use Domain\Core\Agents\States\Concerns\RefusesStopForRequiredGoal;
+use Domain\Core\Agents\States\Contracts\RequiredGoal;
+use Domain\Core\Agents\Support\OutsideHoldReader;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use App\Engine\Drivers\JournalTool;
+use Domain\Core\Agents\Events\RequiredGoalsChanged;
 use Generator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -43,8 +53,9 @@ use Override;
  * a turn about the subject it started them in, at most 25 a hook, marking each read as it is quoted.
  */
 #[State(Actor::class, 'agents.work_reports', uniqueBy: new Some(['subject']))]
-final class WorkReportsState extends ActorState implements ToolTextSource
+final class WorkReportsState extends ActorState implements ToolTextSource, RequiredGoal
 {
+    use RefusesStopForRequiredGoal;
     use ForgetsLeftInboxes;
     use ForgetsReadMessages;
 
@@ -59,6 +70,11 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     private const string KEY_SEPARATOR = '+';
 
     /**
+     * The tool of the journal that reads one message whole.
+     */
+    private const string READ_MESSAGE_TOOL = 'messages_read';
+
+    /**
      * The subject the parent started the child agents in.
      */
     public string $subject;
@@ -70,12 +86,60 @@ final class WorkReportsState extends ActorState implements ToolTextSource
      */
     public array $replies = [];
 
+    /**
+     * The inbox of each report the agent was shown only the start of, by the report's id.
+     *
+     * @var array<string, string>
+     */
+    public array $clipped = [];
+
+    /**
+     * The reports that came while the agent was in a turn, by their ids.
+     *
+     * @var list<string>
+     */
+    public array $counted = [];
+
     public function __construct(
         private readonly WalkedAgentReader $walked,
         private readonly InboxesApi $inboxes,
         private readonly ActorResolver $actors,
         private readonly ShownWordsReader $shownWords,
+        private readonly RequiredGoals $required,
+        private readonly RequiredGoalWriter $writer,
+        private readonly OutsideHoldReader $holds,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function requiredGoals(Option $stop = new None()): array
+    {
+        // Reports held back while words from outside hold the agent are nothing to hold it to.
+        if ($this->holds->keepsNews($this->actorId)) {
+            return [];
+        }
+
+        $items = [];
+
+        foreach ($this->clippedMessages() as $message) {
+            $items[] = $this->dutyOf($message);
+        }
+
+        if ($this->replies === []) {
+            return $items;
+        }
+
+        // Words a child agent writes on the way are no report, so nothing holds the agent to them.
+        foreach ($this->messagesOf($this->page()) as $message) {
+            if (self::isAnswer($message) || self::isQuestion($message)) {
+                $items[] = $this->dutyOf($message);
+            }
+        }
+
+        return $items;
+    }
 
     /**
      * {@inheritDoc}
@@ -85,6 +149,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     {
         if ($incoming instanceof self) {
             $this->replies = [...$this->replies, ...$incoming->replies];
+            $this->counted = array_values(array_unique([...$this->counted, ...$incoming->counted]));
         }
     }
 
@@ -94,7 +159,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     #[Override]
     public function isFinished(): bool
     {
-        return $this->replies === [];
+        return $this->replies === [] && $this->clipped === [];
     }
 
     /**
@@ -106,7 +171,7 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     #[Override]
     public function toolRules(ToolCaller $caller): Generator
     {
-        if (! $this->isTurnOfSubject()) {
+        if (! $this->isTurnOfSubject() || $this->holds->keepsNews($this->actorId)) {
             return;
         }
 
@@ -137,7 +202,9 @@ final class WorkReportsState extends ActorState implements ToolTextSource
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
-        yield from $this->quotes($call->room);
+        if (! $this->holds->keepsNews($this->actorId) && ! $this->holds->isWithOutsideWords($this->actorId, $call)) {
+            yield from $this->quotes($call->room);
+        }
     }
 
     /**
@@ -158,7 +225,128 @@ final class WorkReportsState extends ActorState implements ToolTextSource
         return [];
     }
 
+    /**
+     * Keeps the agent working while a report it has to read leads.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, StateResponse|OnDelivery>
+     */
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(HookCall $call): Generator
+    {
+        if ($this->isFinished()) {
+            return;
+        }
+
+        foreach ($this->required->atStop($this->actorId, $call)->items as $lead) {
+            if ($this->holdsReport($lead->messageId)) {
+                yield from $this->refuseStopFor(
+                    $this->required,
+                    $this->writer,
+                    $lead->inboxId,
+                    $lead->messageId,
+                    $call,
+                );
+            }
+
+            return;
+        }
+    }
+
+    /**
+     * Lets go of a report the agent was shown in part once it read the whole of it.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, RequiredGoalsChanged>
+     */
+    #[Hook(HookType::ToolFinished)]
+    public function onToolFinished(HookCall $call): Generator
+    {
+        if ($this->clipped === [] || $call->isFailedTool || ! self::isReadOfMessage($call)) {
+            return;
+        }
+
+        $unread = array_filter(
+            $this->clipped,
+            static fn (string $messageId): bool => ! $call->isGivenAs('message', $messageId),
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        if (count($unread) === count($this->clipped)) {
+            return;
+        }
+
+        $this->clipped = $unread;
+
+        yield new RequiredGoalsChanged($this->actorId);
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * What the agent owes about the report: to read it, and to answer it when its writer asks that.
+     */
+    private function dutyOf(MessageContract $message): RequiredGoalItem
+    {
+        $action = $message->requestsAnswer ? RequiredAction::ReadAndAnswer : RequiredAction::Read;
+
+        $isCounted = in_array($message->id, $this->counted, true);
+
+        return new RequiredGoalItem($message->inboxId, $message->id, $action, isCounted: $isCounted);
+    }
+
+    /**
+     * Whether the agent still has to read the report.
+     */
+    private function holdsReport(string $messageId): bool
+    {
+        return isset($this->replies[$messageId]) || isset($this->clipped[$messageId]);
+    }
+
+    /**
+     * The reports shown in part that are still there.
+     *
+     * @return Collection<string, covariant MessageContract>
+     */
+    private function clippedMessages(): Collection
+    {
+        if ($this->clipped === []) {
+            return new Collection();
+        }
+
+        $messageIds = array_map(strval(...), array_keys($this->clipped));
+
+        return $this->inboxes->findMessages(MessageFilters::all()->only($messageIds));
+    }
+
+    /**
+     * Keeps each report and question of those shown that was too long to be shown whole.
+     *
+     * @param  list<string>  $messageIds
+     */
+    private function keepClipped(array $messageIds): void
+    {
+        $room = new MessageRoom();
+
+        foreach ($this->inboxes->findMessages(MessageFilters::all()->only($messageIds)) as $message) {
+            $isReport = self::isAnswer($message) || self::isQuestion($message);
+
+            if ($isReport && ! $room->isShownWhole($message)) {
+                $this->clipped[$message->id] = $message->inboxId;
+            }
+        }
+    }
+
+    /**
+     * Whether the call is of the tool that reads one message whole.
+     */
+    private static function isReadOfMessage(HookCall $call): bool
+    {
+        return $call->toolName
+            ->filter(JournalTool::isNamed(...))
+            ->filter(static fn (string $name): bool => JournalTool::nameOf($name) === self::READ_MESSAGE_TOOL)
+            ->isDefined();
+    }
 
     /**
      * The oldest answers quoted, while the agent's turn is about the subject; let go and marked read once the agent is
@@ -206,7 +394,10 @@ final class WorkReportsState extends ActorState implements ToolTextSource
             foreach (self::toldTogether($ofInbox) as $told) {
                 $writer = Option::fromValue($writers->get($told[0]->actorId));
 
-                $quotes[self::keyOf($told)] = self::quoteOf($told, $writer);
+                $warnings = $this->holds->warningsOf($told[0]->actorId);
+                $quote = self::quoteOf($told, $writer);
+
+                $quotes[self::keyOf($told)] = implode("\n", [...$warnings, $quote]);
             }
         }
 
@@ -344,6 +535,9 @@ final class WorkReportsState extends ActorState implements ToolTextSource
         $inboxIds = array_values(array_unique(array_intersect_key($this->replies, $read)));
 
         $messageIds = array_map(strval(...), array_keys($read));
+
+        $this->keepClipped($messageIds);
+
         $room = new Some(new MessageRoom());
 
         return [
@@ -433,6 +627,11 @@ final class WorkReportsState extends ActorState implements ToolTextSource
      */
     private function forgetInbox(string $inboxId): void
     {
+        $this->clipped = array_filter(
+            $this->clipped,
+            static fn (string $clippedInboxId): bool => $clippedInboxId !== $inboxId,
+        );
+
         $this->replies = array_filter(
             $this->replies,
             static fn (string $replyInboxId): bool => $replyInboxId !== $inboxId,

@@ -54,6 +54,9 @@ pub struct Card {
     /// What a refusal says while PHP has yet to handle what could lift it; empty on a card of before this was there.
     #[serde(default)]
     catching_up: String,
+    /// Whether the agent is held to talking; false on a card of before this was there.
+    #[serde(default)]
+    pub is_held: bool,
 }
 
 /// The rules of one state.

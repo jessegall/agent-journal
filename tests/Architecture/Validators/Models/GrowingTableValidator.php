@@ -45,6 +45,8 @@ final readonly class GrowingTableValidator extends CodeValidator
         self::WRITTEN => [
             'AddressRequest',
             'Artifact',
+            'ArtifactVisitor',
+            'ArtifactVisitorComment',
             'PluginProposal',
             'AutomationDraft',
             'Book',
@@ -161,11 +163,14 @@ final readonly class GrowingTableValidator extends CodeValidator
             'PluginReview',
         ],
         'rows that go by themselves once they are handled' => [
+            'AgentActivity',
+            'SharedCopy',
             'ActorFrame',
             'ArtifactFile',
             'ArtifactFileRemoval',
             'ArtifactPlayTicket',
             'ArtifactRelease',
+            'DemoTicket',
             'ToolCard',
             'DriverImageUse',
             'HealthAlert',
@@ -175,6 +180,8 @@ final readonly class GrowingTableValidator extends CodeValidator
             'StorageLock',
         ],
         'one row for each thing a user starts, which says how that thing stands now' => [
+            'SharedLinkLease',
+            'SharedLink',
             'AccountLogin',
             'AgentPublication',
             'ArtifactLink',

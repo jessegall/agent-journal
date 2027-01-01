@@ -10,8 +10,10 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Dto\MachineName;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\Enums\StorageType;
@@ -62,6 +64,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * @param  Option<Collection<int, ProjectStorageResource>>  $folderStorages
      * @param  Option<Collection<int, ProjectStorageResource>>  $foldersAwaitingAccess
      * @param  Option<ProjectResource>  $joinedProject
+     * @param  Option<Collection<int, ProjectResource>>  $joinedProjects
      * @param  Option<ProjectBackupResource>  $lastBackup
      * @param  Option<StorageOperationResource>  $lastFill
      * @param  Option<StorageOperationResource>  $lastOperation
@@ -116,6 +119,8 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
         public readonly Option $foldersAwaitingAccess,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $joinedProject,
+        #[RelatedResourceOf(Project::class)]
+        public readonly Option $joinedProjects,
         #[RelatedResourceOf(ProjectBackup::class)]
         public readonly Option $lastBackup,
         #[RelatedResourceOf(StorageOperation::class)]
@@ -170,6 +175,29 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
     public function linkedFolder(): Option
     {
         return $this->selectedLink()->flatMap(static fn (ProjectLinkResource $link): Option => $link->folder);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keyUser(): string
+    {
+        return $this->selectedLink()->flatMap(static fn (ProjectLinkResource $link): Option => $link->linkedById)
+            ->getOrElse($this->actorId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isLinkedTo(string $folder, string $userId, Option $machine = new None()): bool
+    {
+        return $this->links->getOrThrow(RelationNotSelected::named('links'))->contains(
+            fn (ProjectLinkResource $link): bool => $link->folder->isSameAs(new Some($folder))
+                && $link->linkedById->getOrElse($this->actorId) === $userId
+                && MachineName::areSame($link->machine, $machine),
+        );
     }
 
     /**

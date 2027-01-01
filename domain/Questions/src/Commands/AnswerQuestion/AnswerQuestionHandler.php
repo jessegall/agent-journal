@@ -38,7 +38,10 @@ final readonly class AnswerQuestionHandler extends CommandHandler
 
         $question->answer($data, $origin);
 
-        yield new WriteQuestionAnswer($command->questionId, $question->number, $data->answer, $question->inbox_id);
+        foreach ($question->answer as $answer) {
+            yield new WriteQuestionAnswer($command->questionId, $question->number, $answer, $question->inbox_id);
+        }
+
         yield new UndockQuestion($command->questionId);
         yield new ShowQuestionCard($command->questionId);
 

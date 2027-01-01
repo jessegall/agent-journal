@@ -18,6 +18,7 @@ use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -94,6 +95,18 @@ final class RecordTypeRegistryTest extends EngineTestCase
         $types = $this->app->make(RecordTypeRegistry::class);
 
         $this->assertTrue($types->findRecord(RecordReference::to(Profile::class, $hidden->id))->isEmpty());
+    }
+
+    public function test_only_a_shareable_record_with_a_policy_is_offered_for_sharing(): void
+    {
+        $types = $this->app->make(RecordTypeRegistry::class);
+
+        $this->assertContains('document', $types->shareableTypes());
+        $this->assertNotContains('task', $types->shareableTypes());
+
+        Gate::guessPolicyNamesUsing(static fn (): array => []);
+
+        $this->assertNotContains('document', $this->app->make(RecordTypeRegistry::class)->shareableTypes());
     }
 
     public function test_an_unknown_word_is_refused(): void

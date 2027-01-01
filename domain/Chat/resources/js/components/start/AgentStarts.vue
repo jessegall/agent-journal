@@ -31,6 +31,9 @@ let longTimer: number | undefined;
 
 const only = computed(() => (props.starts.starts.length === 1 ? props.starts.starts[0] : null));
 const failures = computed(() => props.starts.starts.filter((start) => start.failure !== null));
+const isDrawn = computed(() => !only.value?.steps.some((step) => step.key === "machine"));
+// The step of a machine names it already.
+const wait = computed(() => (only.value?.wait?.reason === "machine" ? null : only.value?.wait));
 const areStepsShown = computed(() => isLong.value || failures.value.length > 0);
 const spoken = computed(() => (only.value?.status === "running" ? `${props.starts.title}. ${only.value.line}.` : ""));
 
@@ -80,7 +83,7 @@ function waitForSteps(): void {
                     {{ starts.description }}
                 </p>
             </template>
-            <template v-if="only">
+            <template v-if="only && isDrawn">
                 <div
                     class="mt-3.5 grid max-w-140 grid-cols-[140px_minmax(0,1fr)] items-center gap-3.5 @min-[420px]:grid-cols-[168px_minmax(0,1fr)] @min-[420px]:gap-4.5 @min-[600px]:grid-cols-[212px_minmax(0,1fr)] @min-[600px]:gap-7"
                 >
@@ -89,17 +92,20 @@ function waitForSteps(): void {
                     </div>
                     <StartSteps :steps="only.steps" />
                 </div>
-                <template v-if="only.wait">
-                    <p
-                        class="mt-3 text-body text-pretty text-text-2"
-                        :data-waits-for="only.wait.reason"
-                        :data-wait-next="only.wait.next"
-                    >
-                        {{ only.wait.line }}
-                    </p>
-                </template>
             </template>
-            <template v-else>
+            <template v-if="only && !isDrawn">
+                <StartSteps class="mt-3.5" :steps="only.steps" />
+            </template>
+            <template v-if="wait">
+                <p
+                    class="mt-3 text-body text-pretty text-text-2"
+                    :data-waits-for="wait.reason"
+                    :data-wait-next="wait.next"
+                >
+                    {{ wait.line }}
+                </p>
+            </template>
+            <template v-if="!only">
                 <StartList :starts="starts.starts" />
             </template>
         </div>

@@ -30,6 +30,8 @@ spec:
       volumes:
         - {name: work-data, persistentVolumeClaim: {claimName: work-data-journal-0}}
         - {name: socket, emptyDir: {}}
+        - {name: guest-socket, emptyDir: {}}
+        - {name: guest-password, secret: {secretName: journal-guest}}
         - {name: password, secret: {secretName: journal-viewer}}
         - {name: keys, secret: {secretName: journal-viewer-door}}
         - {name: door, configMap: {name: journal-viewer}}
@@ -42,7 +44,7 @@ spec:
             - sh
             - -c
             - >-
-              mkdir -p /work/artifact-viewer /work/artifact-releases && cd /work/artifact-viewer &&
+              mkdir -p /work/artifact-viewer /work/artifact-releases /work/shared-copies && cd /work/artifact-viewer &&
               { [ -s totals ] || echo '{}' > totals; } && chown -R 65534:65534 .
           volumeMounts:
             - {name: work-data, mountPath: /work}
@@ -61,24 +63,47 @@ spec:
             - {name: VIEWER_DATABASE, value: journal}
             - {name: VIEWER_PASSWORD_FILE, value: /run/viewer/password}
             - {name: VIEWER_RELEASES, value: /srv/journal/artifact-releases}
+            - {name: VIEWER_SHARED_COPIES, value: /srv/journal/shared-copies}
             - {name: VIEWER_COUNTERS, value: /data}
             - {name: VIEWER_SOCKET, value: /run/artifact-viewer/viewer.sock}
             - {name: VIEWER_BUILD, value: {{ .Values.viewerBuild | quote }}}
           volumeMounts:
             - {name: work-data, subPath: artifact-releases, mountPath: /srv/journal/artifact-releases, readOnly: true}
+            - {name: work-data, subPath: shared-copies, mountPath: /srv/journal/shared-copies, readOnly: true}
             - {name: work-data, subPath: artifact-viewer, mountPath: /data}
             - {name: socket, mountPath: /run/artifact-viewer}
             - {name: password, mountPath: /run/viewer, readOnly: true}
+        # Answers the guests of chats: it mounts its own socket and password and no folder of the journal.
+        - name: guest-chat
+          image: {{ .Values.images.viewer | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          command: ["guest-chat"]
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{ .Values.resources.guestChat | toJson }}
+          env:
+            - {name: GUEST_DATABASE_HOST, value: postgres}
+            - {name: GUEST_DATABASE, value: journal}
+            - {name: GUEST_PASSWORD_FILE, value: /run/guest/password}
+            - {name: GUEST_SOCKET, value: /run/guest-chat/guest.sock}
+            - {name: GUEST_BUILD, value: {{ .Values.viewerBuild | quote }}}
+          volumeMounts:
+            - {name: guest-socket, mountPath: /run/guest-chat}
+            - {name: guest-password, mountPath: /run/guest, readOnly: true}
         - name: door
           image: {{ .Values.images.web | quote }}
           imagePullPolicy: {{ .Values.pullPolicy }}
           command: ["caddy", "run", "--config", "/etc/viewer/DoorCaddyfile", "--adapter", "caddyfile"]
-          ports: [{containerPort: 54718}]
+          ports: [{containerPort: 54718}, {containerPort: 54719}]
           resources: {{ .Values.resources.viewerDoor | toJson }}
           lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
           readinessProbe: {tcpSocket: {port: 54718}}
           volumeMounts:
             - {name: socket, mountPath: /run/artifact-viewer}
+            - {name: guest-socket, mountPath: /run/guest-chat}
             - {name: keys, mountPath: /run/viewer-tls, readOnly: true}
             - {name: door, mountPath: /etc/viewer, readOnly: true}
 {{- end }}

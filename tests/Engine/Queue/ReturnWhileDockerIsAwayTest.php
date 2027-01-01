@@ -9,8 +9,10 @@ use Closure;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7\Request;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Queue\Attributes;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\Facades\Queue;
@@ -66,6 +68,32 @@ final class ReturnWhileDockerIsAwayTest extends EngineTestCase
         $this->app->make(Dispatcher::class)->dispatchNow($job);
 
         $this->assertNull(Queue::pushed($job::class)->sole()->job);
+    }
+
+    public function test_a_job_marked_for_the_long_line_goes_back_to_that_line(): void
+    {
+        $fake = Queue::fake();
+        $factory = $this->mock(Factory::class);
+        $factory->shouldReceive('connection')->with('long')->once()->andReturn($fake);
+
+        $job = new
+        #[Attributes\Queue('long'), Attributes\Connection('long')]
+        class($this->lost(...)) implements ShouldQueue
+        {
+            use InteractsWithQueue;
+
+            public function __construct(private readonly Closure $failure) {}
+
+            public function handle(): void
+            {
+                throw ($this->failure)();
+            }
+        };
+
+        $returns = $this->app->make(ReturnWhileDockerIsAway::class);
+        $returns->handle($job, static fn (object $job): mixed => $job->handle());
+
+        Queue::assertPushedOn('long', $job::class);
     }
 
     /**

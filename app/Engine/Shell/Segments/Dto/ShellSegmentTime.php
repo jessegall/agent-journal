@@ -24,6 +24,7 @@ final class ShellSegmentTime extends JournalDto
      * @param  Option<float>  $stoppedAt  seconds since the epoch
      * @param  Option<int>  $exitCode
      * @param  bool  $isOfNative  whether a native child of the actor runs it
+     * @param  bool  $isOfJournal  whether the journal runs it for itself, such as to read a folder
      */
     public function __construct(
         #[Ulid]
@@ -35,6 +36,7 @@ final class ShellSegmentTime extends JournalDto
         public readonly Option $stoppedAt,
         public readonly Option $exitCode,
         public readonly bool $isOfNative = false,
+        public readonly bool $isOfJournal = false,
     ) {}
 
     /**

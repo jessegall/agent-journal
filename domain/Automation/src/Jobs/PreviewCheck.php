@@ -18,12 +18,15 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\FailOnTimeout;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Runs a trial of an unsaved check without triggering an automation.
  */
 #[FailOnTimeout]
+#[Queue('checks'), Connection('checks')]
 final readonly class PreviewCheck implements ShouldBeEncrypted, ShouldQueue
 {
     public string $connection;

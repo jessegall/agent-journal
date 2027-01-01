@@ -8,7 +8,7 @@ use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\MeasureAgentCopy;
-use Domain\Projects\Support\MeasuredCopies;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -25,26 +25,30 @@ final class MeasureAgentCopyTest extends EngineTestCase
         $project = $this->readyProject();
         $docker = $this->agentsDocker();
         [$agent] = $this->hostWithCopy($project, $docker, FolderMode::Worktree);
-        $measured = $this->app->make(MeasuredCopies::class);
 
         $this->recordEvents();
 
         $docker->exitCode = 1;
 
         $this->assertThrows(fn () => $this->measure($agent->actorId), ProjectRefused::class);
-        $this->assertTrue($measured->isDue($agent->actorId));
+        $this->assertTrue($this->isDue($agent->actorId));
 
         $docker->exitCode = 0;
         $docker->output = "size 4096\n";
 
         $this->measure($agent->actorId);
 
-        $this->assertFalse($measured->isDue($agent->actorId));
+        $this->assertFalse($this->isDue($agent->actorId));
         $this->assertRaised(
             AgentCopyMeasured::class,
             static fn (AgentCopyMeasured $event): bool => [$event->actorId, $event->bytes->get()]
                 === [$agent->actorId, 4096],
         );
+    }
+
+    private function isDue(string $actorId): bool
+    {
+        return ProjectCheckout::query()->forActor($actorId)->dueForMeasurement()->exists();
     }
 
     private function measure(string $actorId): void

@@ -25,6 +25,9 @@ final class MessageCopy extends JournalDto
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the message opens
      * @param  bool  $isNarration  whether its writer wrote it on the way, to nobody
      * @param  list<string>  $workSubjects  what whoever it is written for worked for
+     * @param  bool  $isFromPage  whether a person typed it on a page of the journal
+     * @param  list<string>  $seenIds  what the page showed the writer of one typed there
+     * @param  list<string>  $turnIds  the messages the turn that wrote it took; none outside a turn
      */
     public function __construct(
         public readonly Option $key = new None(),
@@ -36,7 +39,43 @@ final class MessageCopy extends JournalDto
         public readonly Option $writtenForActorId = new None(),
         public readonly bool $isNarration = false,
         public readonly array $workSubjects = [],
+        public readonly bool $isFromPage = false,
+        public readonly array $seenIds = [],
+        public readonly array $turnIds = [],
     ) {}
+
+    /**
+     * A message sent once that a person typed on a page of the journal.
+     */
+    public static function typedOnPage(): self
+    {
+        return new self(isFromPage: true);
+    }
+
+    /**
+     * The same, as a person typed it on a page of the journal.
+     *
+     * @param  list<string>  $seenIds  what the page showed the writer
+     * @return self
+     */
+    public function fromPage(array $seenIds = []): self
+    {
+        return clone ($this, [
+            'isFromPage' => true,
+            'seenIds' => $seenIds,
+        ]);
+    }
+
+    /**
+     * The same, as the answer of a turn that took these messages.
+     *
+     * @param  list<string>  $turnIds
+     * @return self
+     */
+    public function ofTurn(array $turnIds): self
+    {
+        return clone ($this, ['turnIds' => $turnIds]);
+    }
 
     /**
      * The version of the message with the key.

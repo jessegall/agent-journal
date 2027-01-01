@@ -971,18 +971,6 @@ final class Machine extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * What keeps its agents apart, by its system; none while it named none.
-     *
-     * @return Option<string>
-     */
-    public function wallsNotice(): Option
-    {
-        return $this->system->map(static fn (string $system): string => str_starts_with($system, 'mac')
-            ? __('machines.walls_virtual')
-            : __('machines.walls_administrator'));
-    }
-
-    /**
      * Distinguishes a dead connection from duplicate workers that must wait.
      */
     public function status(): MachineStatus

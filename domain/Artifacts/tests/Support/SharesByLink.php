@@ -12,9 +12,9 @@ use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Data\ArtifactLinkReceiptData;
-use Domain\Artifacts\Dto\LinkAddress;
+use App\Engine\Sharing\Dto\LinkAddress;
 use Domain\Artifacts\Dto\LinkIssue;
-use Domain\Artifacts\Enums\LinkDoor;
+use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkLifetime;
 use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactLinkLease;
@@ -61,12 +61,12 @@ trait SharesByLink
     /**
      * A copy of version 1 of the artifact that waits for approval, as the signed-in person starts one.
      */
-    private function preparedRelease(string $artifactId): ArtifactRelease
+    private function preparedRelease(string $artifactId, int $version = 1): ArtifactRelease
     {
         $replaces = ArtifactRelease::query()->forArtifact($artifactId)->pending()->option()
             ->map(static fn (ArtifactRelease $pending): string => $pending->id);
 
-        $release = $this->dispatch(new PrepareArtifactReleaseCommand($artifactId, 1, $replaces));
+        $release = $this->dispatch(new PrepareArtifactReleaseCommand($artifactId, $version, $replaces));
 
         return ArtifactRelease::query()->findOrFail($release->id);
     }

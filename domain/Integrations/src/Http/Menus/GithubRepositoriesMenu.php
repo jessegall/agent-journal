@@ -19,6 +19,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Integrations\Data\AccountRepositoryData;
+use Domain\Integrations\Dto\AccountListing;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\AccountRepositoryReader;
@@ -68,12 +69,14 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
             return new None();
         }
 
-        $waiting = array_values(array_filter($accounts, fn (IntegrationAccount $account): bool => $this->isStillRead(
-            $request->actor,
-            $account,
-        )));
+        $listings = array_map($this->listingFor($request->actor, ?), $accounts);
 
-        $menu = MenuData::forSubject(self::KEY, self::SUBJECT, [$this->groupOf($request->actor, $accounts)])
+        $waiting = array_values(array_map(
+            static fn (AccountListing $listing): IntegrationAccount => $listing->account,
+            array_filter($listings, static fn (AccountListing $listing): bool => $listing->isPending),
+        ));
+
+        $menu = MenuData::forSubject(self::KEY, self::SUBJECT, [self::groupOf($listings)])
             ->withGroup(self::connectGroup());
 
         if ($waiting === []) {
@@ -86,31 +89,18 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
     }
 
     /**
-     * Whether a worker still reads the repositories of the account.
-     */
-    private function isStillRead(Actor $user, IntegrationAccount $account): bool
-    {
-        try {
-            return $this->repositories->repositoriesOf($this->access->permitFor($user, $account))->isEmpty();
-        } catch (DomainRefusal) {
-            return false;
-        }
-    }
-
-    /**
      * The repositories of the one account, or each account with its repositories behind it when there are several.
      *
-     * @param  Actor  $user
-     * @param  non-empty-list<IntegrationAccount>  $accounts
+     * @param  non-empty-list<AccountListing>  $listings
      * @return MenuGroupData
      */
-    private function groupOf(Actor $user, array $accounts): MenuGroupData
+    private static function groupOf(array $listings): MenuGroupData
     {
-        if (count($accounts) === 1) {
-            return MenuGroupData::items($accounts[0]->id, $this->itemsOf($user, $accounts[0]));
+        if (count($listings) === 1) {
+            return MenuGroupData::items($listings[0]->account->id, $listings[0]->items);
         }
 
-        return MenuGroupData::items(self::ACCOUNTS, array_map($this->submenuOf($user, ?), $accounts));
+        return MenuGroupData::items(self::ACCOUNTS, array_map(self::submenuOf(...), $listings));
     }
 
     /**
@@ -127,21 +117,17 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
     /**
      * The account by its name, with its repositories behind it.
      */
-    private function submenuOf(Actor $user, IntegrationAccount $account): MenuItemData
+    private static function submenuOf(AccountListing $listing): MenuItemData
     {
-        $repositories = $this->itemsOf($user, $account);
+        $account = $listing->account;
 
-        return MenuItemData::options($account->id, $account->shortName(), $repositories, Icon::Github);
+        return MenuItemData::options($account->id, $account->shortName(), $listing->items, Icon::Github);
     }
 
     /**
      * The repositories the account reads, the last changed first; one item that says why when GitHub did not list them.
-     *
-     * @param  Actor  $user
-     * @param  IntegrationAccount  $account
-     * @return list<MenuItemData>
      */
-    private function itemsOf(Actor $user, IntegrationAccount $account): array
+    private function listingFor(Actor $user, IntegrationAccount $account): AccountListing
     {
         try {
             $repositories = $this->repositories->repositoriesOf(
@@ -150,16 +136,16 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
         } catch (DomainRefusal $refused) {
             report($refused);
 
-            return [self::refusalItemOf($account, $refused)];
+            return new AccountListing($account, [self::refusalItemOf($account, $refused)]);
         }
 
         foreach ($repositories as $listed) {
             $actions = array_map(self::choiceOf($account, ?), $listed);
 
-            return array_values(MenuItemData::collect($actions));
+            return new AccountListing($account, array_values(MenuItemData::collect($actions)));
         }
 
-        return [self::pendingItem()];
+        return new AccountListing($account, [self::pendingItem()], isPending: true);
     }
 
     /**

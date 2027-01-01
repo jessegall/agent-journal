@@ -19,6 +19,11 @@ use Throwable;
  */
 final readonly class HookEventRunner
 {
+    /**
+     * Where the context keeps whose hooks this process handles.
+     */
+    private const string HANDLED_ACTOR_ID = 'handled_hooks_actor_id';
+
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
@@ -39,7 +44,10 @@ final readonly class HookEventRunner
         $this->displays->gatherFromNow();
 
         try {
-            return $this->context->scope(fn (): int => $this->handleAs($actorId));
+            return $this->context->scope(
+                fn (): int => $this->handleAs($actorId),
+                hidden: [self::HANDLED_ACTOR_ID => $actorId],
+            );
         } catch (HookProgramAway $away) {
             // No hook is at fault: each of them is handled once the program is back.
             throw $away;
@@ -80,13 +88,14 @@ final readonly class HookEventRunner
     }
 
     /**
-     * Handles the hooks of the actor that wait, for a request that comes after them. While another handles them it does
-     * nothing, and never waits.
+     * Handles the hooks of the actor that wait, for a request that comes after them. While they are being handled it
+     * does nothing, and never waits.
      */
     public function handleWaiting(string $actorId): void
     {
         // Nearly every request finds nothing that waits, so that is looked at before the actor is taken.
-        if (! $this->events->isWaitingFor($actorId) || ! $this->lock->hasTaken($actorId)) {
+        // The lock lets its own holder in again, so hooks this process handles already are looked at first.
+        if ($this->isHandling($actorId) || ! $this->events->isWaitingFor($actorId) || ! $this->lock->hasTaken($actorId)) {
             return;
         }
 
@@ -95,5 +104,13 @@ final readonly class HookEventRunner
         } finally {
             $this->lock->release($actorId);
         }
+    }
+
+    /**
+     * Whether this process is handling the hooks of the actor now.
+     */
+    public function isHandling(string $actorId): bool
+    {
+        return $this->context->getHidden(self::HANDLED_ACTOR_ID) === $actorId;
     }
 }

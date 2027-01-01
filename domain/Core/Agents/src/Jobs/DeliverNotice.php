@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Core\Agents\Turns\ExpectedStartReader;
 use Domain\Core\Agents\Turns\NoticeHandover;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -32,10 +35,18 @@ final readonly class DeliverNotice implements BusMessage, ShouldQueue
     ) {}
 
     /**
-     * Hands the notice over, or puts the agent's turn on it in line.
+     * Shows the start the news brings, and hands the notice over or puts the agent's turn on it in line.
      */
-    public function handle(NoticeHandover $handover, Dispatcher $jobs): void
-    {
+    public function handle(
+        NoticeHandover $handover,
+        Dispatcher $jobs,
+        ExpectedStartReader $starts,
+        CommandBus $commands,
+    ): void {
+        foreach ($starts->newsStartOf($this->actorId, $this->inboxId) as $start) {
+            $commands->dispatch(new RecordAgentStartCommand($this->actorId, $this->inboxId, $start));
+        }
+
         $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice, $this->writerIds);
 
         if (! $handover->handOver($notice)) {

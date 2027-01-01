@@ -6,11 +6,23 @@ set +x
 set -u
 
 main() {
-    local project requested= server origin key machine
+    local project requested= server origin key machine driver
     PATH="${JOURNAL_BUNDLE%/*}/bin:$PATH"
     JOURNAL_TEXTS="$JOURNAL_BUNDLE/texts.tsv"
     export PATH JOURNAL_TEXTS
     load_libraries
+    # A folder named after the program is where the chat works, from wherever it is typed.
+    case "${1:-}" in
+        claude | codex)
+            case "${2:-}" in
+                /* | ./* | ../* | . | ..)
+                    JOURNAL_START_FOLDER=$(cd -P -- "$2" 2> /dev/null && pwd -P) ||
+                        { print_text stub.folder_missing folder "$2" >&2; exit 1; }
+                    driver=$1
+                    shift 2
+                    set -- "$driver" "$@" ;;
+            esac ;;
+    esac
     if ! project=$(find_linked_folder "$JOURNAL_START_FOLDER"); then
         machine="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect"
         if [ "$#" -eq 0 ] && [ -f "$machine/connect-window.sh" ]; then

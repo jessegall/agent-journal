@@ -42,6 +42,10 @@ final class ChatStartRequest extends JournalDto
             [...$command->message->map(self::textOf(...))],
         ];
 
+        foreach ($command->linkedFolder as $folder) {
+            $input[] = $folder;
+        }
+
         foreach ($command->workspace as $workspace) {
             $input[] = $workspace->isWorktree();
         }

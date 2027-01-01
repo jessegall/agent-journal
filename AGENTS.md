@@ -232,8 +232,9 @@ A map with a few known keys is no such map: it becomes a class.
 4. Prove both a fresh install and an upgrade with existing rows. Check the saved choices afterwards.
    Let it run beside the installed version, or every page waits while it runs. A column has a default or may be empty. An
    index is made `online()`, with `$withinTransaction = false`. What `MigrationCompatibility` cannot see by itself, such
-   as a new function, says so with `#[RunsBesideOldVersion('…')]`. Rename or drop in a later update than the code that
-   stops using it.
+   as a new function, says so with `#[RunsBesideOldVersion('…')]`. A code rule refuses a new migration that would hold
+   the pages. One that truly has to says why with `#[HoldsRequests('…')]`. It never writes a value to an existing column
+   that the installed version doesn't know. Rename or drop in a later update than the code that stops using it.
 5. Before committing, preview `php tools/refactor list-migrations`. Read the diff and run it with `--apply`. `ShippedMigrationValidator` checks names and contents.
 
 ### A table that grows by itself keeps only its newest rows
@@ -511,7 +512,7 @@ moves. `SettingsPageLookValidator` refuses a line, a side padding or a heading i
 
 **Choice of setting owner.** Trace the code that reads the value. After choosing, read through `Settings` and show the control in place. See `SettingsPageLayout`.
 
-1. **Does the engine read it?** Add a `SettingDeclaration` to `SettingDeclarationRegistry::engineSettings()`. For “Processes at once”, `ProcessQueue` reads `LIMIT` through `Settings::numberOf`.
+1. **Does the engine read it?** Add a `SettingDeclaration` to `SettingDeclarationRegistry::engineSettings()`. For “Long process limit”, `ProcessQueue` reads `LIMIT` through `Settings::numberOf`.
 2. **Does a domain read it?** Declare it in that domain’s `settings()`, as `ProjectsDomain` does for volume cleanup.
 
 **Choice of menu**
@@ -714,6 +715,38 @@ Capitals: only the first word and names. No exclamation marks, no “please”, 
 | Command, for what a user pastes in a terminal | line, shell line |
 | Processor | CPU |
 | Deleted, no longer available | gone |
+| Provider, for Claude or Codex as a choice | driver, program |
+| CLI, for the program on a machine; Journal CLI for ours | program, journal command, terminal |
+| Sign-in; Your machine for its own | login, this machine’s sign-in |
+| Download files, Upload files | Get files, Send files |
+| Denied, of a tool call | Refused |
+| Prompt, for a question in the terminal | menu |
+| … retention, for a setting that keeps a number of records | … kept, history limit |
+| Done, for a process that is no test | Passed |
+| Background service | folder service |
+| Queued, for an agent without a free slot | Waiting for a free slot |
+| Select, on a label, button or error | Choose |
+| Variables, in an instruction | fields, placeholders |
+| Topics, in the help | subjects |
+| Background worker, Long job worker, File edit worker, Signal worker | Background work, Long jobs, File edits, Signal reader |
+| Expires, of anything shared | ends |
+| Reference, of a secret; Token, of a service’s saved credential | token of a secret; key, secret, authtoken |
+| Project copy, as a label | Copy |
+| Plugin catalog, Catalog URL | List |
+| Blocked by, in a task’s block dialog and page | Waiting for |
+| Model complexity range | Model levels |
+| Description; Instructions on a profile | Brief |
+| Author | Writer |
+| Problems, of a script | Check |
+| Active, Paused, of an automation or instruction | On, Enabled, Disabled |
+| Read-only | Read only |
+| Latest version | Newest version |
+| Headless | without terminal |
+| Use server folder | Connect folder |
+| Folders on machines, in the copy settings | Linked folders |
+| Local network | My network, Home network |
+| Off, Paused, of a tunnel | Turned off |
+| Messages as a title; Main agent | Inboxes, parent |
 
 ## 14. Fix a finding or change code repeatedly
 

@@ -174,7 +174,7 @@ mod tests {
 
     #[test]
     fn a_restarted_viewer_keeps_the_bytes_written_and_returns_the_remainder() -> io::Result<()> {
-        let directory = std::env::temp_dir().join(crate::ticket::random()?);
+        let directory = std::env::temp_dir().join(artifact_viewer::token::random()?);
         fs::create_dir(&directory)?;
         let result = (|| {
             fs::write(directory.join("totals"), b"{}")?;
@@ -198,7 +198,7 @@ mod tests {
 
     #[test]
     fn thirty_readers_can_open_seven_screens_within_the_same_hour() -> io::Result<()> {
-        let directory = std::env::temp_dir().join(crate::ticket::random()?);
+        let directory = std::env::temp_dir().join(artifact_viewer::token::random()?);
         fs::create_dir(&directory)?;
         let result = (|| {
             fs::write(directory.join("totals"), b"{}")?;

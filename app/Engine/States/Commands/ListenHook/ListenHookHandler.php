@@ -25,17 +25,23 @@ final readonly class ListenHookHandler extends StateStackHandler
      */
     public function handle(ListenHookCommand $command, Actor $actor): Generator
     {
-        $stack = yield from $this->pushMissingRootStates($actor);
+        $queue = $this->queueFor($actor);
+
+        $stack = yield from $this->queued($queue, $this->pushMissingRootStates($actor));
 
         $hookType = HookType::tryFrom($command->call->event);
 
         if ($hookType === null) {
+            yield from $this->walkQueued($actor, $queue);
+
             return HookResponse::neutral();
         }
 
-        $result = yield from $this->walkKnownStack($actor, $stack, $hookType, $command->call);
+        $walk = $this->walkKnownStack($actor, $stack, $hookType, $command->call);
 
-        $this->keepCardAfter($actor, $result);
+        $result = yield from $this->queued($queue, $walk);
+
+        yield from $this->finishWalk($actor, $queue, $result);
 
         return $result->response();
     }

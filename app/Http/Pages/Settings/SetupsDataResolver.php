@@ -33,14 +33,13 @@ final readonly class SetupsDataResolver implements PageResolver
     ) {}
 
     /**
-     * The setups in the order the journal offers them, under their heading and note.
+     * The setups in the order the journal offers them, under their heading.
      */
     #[Override]
     public function resolve(): SetupsData
     {
         return SetupsData::from([
             'title' => __('core.pages.settings.setups_index.title'),
-            'note' => __('core.pages.settings.setups_index.note'),
             'items' => array_map($this->itemOf(...), $this->offered()),
         ]);
     }

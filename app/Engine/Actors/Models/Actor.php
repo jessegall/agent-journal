@@ -25,6 +25,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $name
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> mentionedIn(string $text)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -81,6 +82,18 @@ final class Actor extends RootModel implements Contracts\Actor
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the actors whose name stands in the text after an at sign.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $text
+     */
+    #[Scope]
+    protected function mentionedIn(Builder $query, string $text): void
+    {
+        $query->whereNotNull('name')->whereRaw("strpos(?, '@' || lower(name)) > 0", [mb_strtolower($text)]);
+    }
 
     /**
      * Limits the query to the actors that are users.

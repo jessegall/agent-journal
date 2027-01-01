@@ -9,13 +9,18 @@ use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderSettingData;
+use App\Http\Data\ShareSectionData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Chat\Contracts\AgentAccessSource;
+use Domain\Chat\Contracts\ChatShareSource;
 use Domain\Chat\Data\AgentAccessLineData;
 use Domain\Chat\Data\ChatUsersData;
 use Domain\Chat\Policies\ChatPolicy;
@@ -68,7 +73,25 @@ final readonly class ChatUsersDialog implements PageDialog
             'line' => self::lineFor($users, $mayChange),
             'users' => $users,
             'accesses' => $this->accessesIn($chatId),
+            'section' => $this->sectionFor($chatId),
         ]);
+    }
+
+    /**
+     * The second way to share the chat; none while no domain has one for it.
+     *
+     * @param  string  $chatId
+     * @return Option<ShareSectionData>
+     */
+    private function sectionFor(string $chatId): Option
+    {
+        foreach ($this->journal->extensions()->implementing(ChatShareSource::class)->make() as $source) {
+            foreach ($source->sectionFor($chatId) as $section) {
+                return new Some($section);
+            }
+        }
+
+        return new None();
     }
 
     /**

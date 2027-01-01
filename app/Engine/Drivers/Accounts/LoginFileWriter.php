@@ -10,10 +10,12 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\ShortLivedContainer;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -301,6 +303,33 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     public function loginPathOf(string $accountId, AccountProvider $provider): string
     {
         return "{$this->root}/{$accountId}/{$provider->signIn()->loginFile()}";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function lentDigestOf(string $accountId): Option
+    {
+        foreach (Account::findById($accountId) as $account) {
+            $path = $this->loginPathOf($account->id, $account->provider);
+
+            if ($this->isLentFrom($account->provider, $path)) {
+                $login = $this->files->get($path);
+
+                return new Some(hash('sha256', $login));
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Whether drivers of the provider are lent a copy of the login saved at the path.
+     */
+    private function isLentFrom(AccountProvider $provider, string $path): bool
+    {
+        return $provider->signIn()->lendsCopy() && $this->files->isFile($path);
     }
 
     /**

@@ -12,7 +12,7 @@ import { useNewestState } from "./useNewestState";
 import { useSendQueue } from "./useSendQueue";
 
 type ChatWritingOptions = {
-    props: Pick<ChatShowPage, "conversation" | "agentTurn" | "agentBar">;
+    props: Pick<ChatShowPage, "conversation" | "agentTurn" | "agentBar" | "composerTop">;
     entries: () => readonly ChatEntry[];
     changeMessage: ReturnType<typeof useChatEntries>["changeMessage"];
     focus: () => void;
@@ -36,6 +36,7 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
         editingKey: () => edits.editingKey.value,
         afterStop,
         onSend,
+        seen: () => props.composerTop.flatMap((top) => top.seen),
     });
 
     const { body, files, losesUnsent, isUploading } = queue;

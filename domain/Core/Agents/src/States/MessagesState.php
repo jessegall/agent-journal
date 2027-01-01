@@ -18,8 +18,10 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
+use Domain\Core\Agents\Contracts\ReportDueEvent;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Events\AgentAssigned;
+use Domain\Core\Agents\Events\RequiredGoalsChanged;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\DeliverNotice;
@@ -28,6 +30,7 @@ use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
+use Domain\Core\Agents\Support\OutsideHoldReader;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Agents\Turns\ExpectedStartReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -59,6 +62,7 @@ final class MessagesState extends ActorState
         private readonly ActorNameReader $names,
         private readonly ActorResolver $actors,
         private readonly ExpectedStartReader $starts,
+        private readonly OutsideHoldReader $holds,
     ) {}
 
     // ----------[ Events ]----------
@@ -68,14 +72,16 @@ final class MessagesState extends ActorState
      * first start the reply brings is recorded before it, so the chat shows it from its first moment.
      *
      * @param  MessageCreated  $event
-     * @return Generator<mixed, ActorState|DeliverMessage|RecordAgentStartCommand>
+     * @return Generator<mixed, ActorState|DeliverMessage|RecordAgentStartCommand|RequiredGoalsChanged>
      */
     #[ForActor('readerActorIds')]
     public function onMessageCreated(MessageCreated $event): Generator
     {
-        if ($event->writerId === $this->actorId || ! in_array($this->actorId, $event->memberActorIds, true)) {
+        if ($event->writerId === $this->actorId || ! in_array($this->actorId, $event->readerActorIds, true)) {
             return;
         }
+
+        yield new RequiredGoalsChanged($this->actorId);
 
         $run = $this->openRunIn($event->inboxId);
         $isWorking = $run->isDefined();
@@ -84,20 +90,21 @@ final class MessagesState extends ActorState
             yield $this->turnMessageOf($event);
         }
 
+        $isBusy = $this->isInTurnNow();
         $reader = $this->actors->actorOf($this->actorId);
-        $isTrigger = $this->triggers->isTrigger($event->messageId, $reader, $event->repliesToMessageId->isDefined());
+        $trigger = $this->triggers->triggerOf($event->messageId, $reader, $event->repliesToMessageId->isDefined());
 
         foreach ($this->assignmentWithWriterOf($event) as $assignment) {
             if (! $assignment->isGivenBy($this->actorId)) {
-                yield $this->assignmentWith($event, $assignment);
-            } elseif (! $isTrigger || ! $this->isHandedMessages()) {
-                yield $this->reportsOf($event, $assignment);
+                yield $this->assignmentWith($event, $assignment, $isBusy);
+            } elseif ($trigger->isEmpty() || ! $this->isHandedMessages()) {
+                yield $this->reportsOf($event, $assignment, $isBusy);
             }
         }
 
-        if ($isTrigger) {
+        foreach ($trigger as $message) {
             // A terminal's run stays open between its turns, and a message that comes then starts the next one.
-            yield $this->replyOwedFor($event, $run->filter(self::isInTurn(...))->isDefined());
+            yield $this->replyOwedFor($message, $event, $this->isDuringOwnTurn($run), $isBusy);
 
             if ($this->isWrittenElsewhere($event)) {
                 yield $this->elsewhereMessageOf($event);
@@ -118,12 +125,18 @@ final class MessagesState extends ActorState
      * Ends the start that was to come once the agent has the message without it.
      *
      * @param  MessageRead  $event
-     * @return Generator<mixed, RecordAgentStartCommand>
+     * @return Generator<mixed, RecordAgentStartCommand|RequiredGoalsChanged>
      */
     #[ForActor('readerId')]
     public function onMessageRead(MessageRead $event): Generator
     {
-        if ($event->readerId === $this->actorId && $this->starts->isToCome($this->actorId, $event->inboxId)) {
+        if ($event->readerId !== $this->actorId) {
+            return;
+        }
+
+        yield new RequiredGoalsChanged($this->actorId);
+
+        if ($this->starts->isToCome($this->actorId, $event->inboxId)) {
             yield new RecordAgentStartCommand($this->actorId, $event->inboxId, StartObservation::finished());
         }
     }
@@ -146,7 +159,7 @@ final class MessagesState extends ActorState
      * Pushes the assignment the agent was given, with its brief as the message to answer.
      *
      * @param  AgentAssigned  $event
-     * @return Generator<mixed, ActorState>
+     * @return Generator<mixed, ActorState|RequiredGoalsChanged>
      */
     #[ForActor('actorId')]
     public function onAgentAssigned(AgentAssigned $event): Generator
@@ -161,6 +174,40 @@ final class MessagesState extends ActorState
             ];
 
             yield $this->states->build(GivenWorkState::class, $values, $this->actorId);
+            yield new RequiredGoalsChanged($this->actorId);
+        }
+    }
+
+    /**
+     * Holds the agent that gave the work to the report its child agent handed in, until it has read all of it.
+     *
+     * @param  ReportDueEvent  $event
+     * @return Generator<mixed, ActorState|RequiredGoalsChanged>
+     */
+    #[ForActor('readerActorIds')]
+    public function onReportDue(ReportDueEvent $event): Generator
+    {
+        if ($event->lineCount === 0 || ! in_array($this->actorId, $event->readerActorIds, true)) {
+            return;
+        }
+
+        $parties = [$this->actorId, $event->writerId];
+
+        foreach ($this->assignments->activeBetween($event->inboxId, $parties) as $assignment) {
+            if (! $assignment->isGivenBy($this->actorId)) {
+                continue;
+            }
+
+            yield $this->states->build(UnreadReportState::class, [
+                'messageId' => $event->messageId,
+                'inboxId' => $event->inboxId,
+                'reportId' => $event->reportId,
+                'howToRead' => $event->howToRead,
+                'unread' => [1 => $event->lineCount],
+                'isCounted' => $this->isInTurnNow(),
+            ], $this->actorId);
+
+            yield new RequiredGoalsChanged($this->actorId);
         }
     }
 
@@ -216,40 +263,63 @@ final class MessagesState extends ActorState
     /**
      * The message as the answer of a child agent to its assignment.
      */
-    private function reportsOf(MessageCreated $event, AgentAssignment $assignment): WorkReportsState
+    private function reportsOf(MessageCreated $event, AgentAssignment $assignment, bool $isBusy): WorkReportsState
     {
+        $counted = $isBusy ? [$event->messageId] : [];
+
         return $this->states->build(WorkReportsState::class, [
             'subject' => $assignment->subject,
             'replies' => [$event->messageId => $event->inboxId],
+            'counted' => $counted,
         ], $this->actorId);
     }
 
     /**
      * The agent's assignment with the message as the one to answer.
      */
-    private function assignmentWith(MessageCreated $event, AgentAssignment $assignment): GivenWorkState
-    {
+    private function assignmentWith(
+        MessageCreated $event,
+        AgentAssignment $assignment,
+        bool $isBusy,
+    ): GivenWorkState {
         return $this->states->build(GivenWorkState::class, [
             'inboxId' => $event->inboxId,
             'parentActorId' => $event->writerId,
             'briefId' => $assignment->message_id,
             'owedMessageId' => $event->messageId,
             'owedMessageNumber' => $event->number,
+            'isCounted' => $isBusy,
         ], $this->actorId);
     }
 
     /**
      * The reply the agent owes for the message: during its turn when a user wrote it meanwhile, else at the end of one.
      */
-    private function replyOwedFor(MessageCreated $event, bool $isDuringTurn): OwedReplyState
-    {
+    private function replyOwedFor(
+        MessageHeader $message,
+        MessageCreated $event,
+        bool $isDuringTurn,
+        bool $isBusy,
+    ): OwedReplyState {
         $type = $isDuringTurn && $this->isUrgent($event) ? ReplyDuringTurnState::class : ReplyToMessageState::class;
 
-        return $this->states->build($type, [
+        $values = [
             'inboxId' => $event->inboxId,
             'messageId' => $event->messageId,
             'number' => $event->number,
-        ], $this->actorId);
+        ];
+
+        if ($type === ReplyToMessageState::class) {
+            $values['isCounted'] = $isBusy;
+        }
+
+        $owed = $this->states->build($type, $values, $this->actorId);
+
+        if ($owed instanceof ReplyToMessageState) {
+            $owed->noteWriter($message);
+        }
+
+        return $owed;
     }
 
     /**
@@ -368,6 +438,25 @@ final class MessagesState extends ActorState
         $run = $this->walkedAgents->openRunOf($this->actorId);
 
         return $run->filter(static fn (DriverRunContract $open): bool => $open->subject === $subject);
+    }
+
+    /**
+     * Whether the agent is in a turn, about anything.
+     */
+    private function isInTurnNow(): bool
+    {
+        return $this->walkedAgents->openRunOf($this->actorId)->filter(self::isInTurn(...))->isDefined();
+    }
+
+    /**
+     * Whether a turn of the run is going on that the message may enter: none on words from outside.
+     *
+     * @param  Option<DriverRunContract>  $run
+     * @return bool
+     */
+    private function isDuringOwnTurn(Option $run = new None()): bool
+    {
+        return $run->filter(self::isInTurn(...))->isDefined() && ! $this->holds->isInOutsideTurn($this->actorId);
     }
 
     /**

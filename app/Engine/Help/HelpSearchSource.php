@@ -9,6 +9,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchSource;
 use App\Engine\Search\Dto\SearchMatch;
 use App\Engine\Search\Dto\SearchQuery;
+use App\Engine\Search\Enums\SearchMatching;
 use App\Engine\Search\SearchHit;
 use Illuminate\Support\Str;
 use Override;
@@ -54,13 +55,17 @@ final readonly class HelpSearchSource implements SearchSource
         $hits = [];
 
         foreach ($this->library->pages() as $page) {
-            $matches = self::matchesIn($page, $matcher, $query);
+            $matches = self::matchesIn($page, $matcher, $this->matchersOf($query), $query);
 
             if ($matches !== []) {
                 $record = new RecordReference(self::TYPE, $page->id());
                 $hit = new SearchHit($record, $page->title, HelpAddress::of($page));
 
                 $hits[] = $hit->withMatches($matches, self::TITLE);
+            }
+
+            if (count($hits) >= $query->limit) {
+                break;
             }
         }
 
@@ -73,18 +78,23 @@ final readonly class HelpSearchSource implements SearchSource
      *
      * @param  HelpPage  $page
      * @param  WordStartMatcher  $matcher
+     * @param  list<WordStartMatcher>  $matchers  a line holds the words when one of these matches it
      * @param  SearchQuery  $query
      * @return list<SearchMatch>
      */
-    private static function matchesIn(HelpPage $page, WordStartMatcher $matcher, SearchQuery $query): array
-    {
+    private static function matchesIn(
+        HelpPage $page,
+        WordStartMatcher $matcher,
+        array $matchers,
+        SearchQuery $query,
+    ): array {
         if (! self::isSearched($page, $query)) {
             return [];
         }
 
         $matches = [];
 
-        if (self::isRequested(self::TITLE, $query) && $matcher->matches($page->title)) {
+        if (self::isRequested(self::TITLE, $query) && self::isHeld($page->title, $matchers)) {
             $matches[] = new SearchMatch(self::TITLE, 1, $page->title, new None());
         }
 
@@ -93,7 +103,7 @@ final readonly class HelpSearchSource implements SearchSource
         }
 
         foreach (explode("\n", $page->text) as $index => $line) {
-            if (! $matcher->matches($line)) {
+            if (! self::isHeld($line, $matchers)) {
                 continue;
             }
 
@@ -103,6 +113,31 @@ final readonly class HelpSearchSource implements SearchSource
         }
 
         return $matches;
+    }
+
+    /**
+     * The matchers of which one has to match a line: one for each word when any of them will do, else one for all.
+     *
+     * @param  SearchQuery  $query
+     * @return list<WordStartMatcher>
+     */
+    private function matchersOf(SearchQuery $query): array
+    {
+        $words = $query->matching->is(SearchMatching::Any) ? $query->terms()->sought() : [$query->words];
+
+        return array_map(WordStartMatcher::of(...), $words);
+    }
+
+    /**
+     * Whether one of the matchers matches the text.
+     *
+     * @param  string  $text
+     * @param  list<WordStartMatcher>  $matchers
+     * @return bool
+     */
+    private static function isHeld(string $text, array $matchers): bool
+    {
+        return array_any($matchers, static fn (WordStartMatcher $matcher): bool => $matcher->matches($text));
     }
 
     /**

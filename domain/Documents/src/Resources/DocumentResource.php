@@ -38,6 +38,7 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $drafterId
+     * @param  Option<string>  $reportMessageId
      * @param  int  $number
      * @param  string  $title
      * @param  Option<string>  $abstract
@@ -54,6 +55,7 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $drafterId,
+        public readonly Option $reportMessageId,
         public readonly int $number,
         public readonly string $title,
         public readonly Option $abstract,

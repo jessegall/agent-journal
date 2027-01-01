@@ -1,4 +1,5 @@
 [
+    {"arguments": ["compose", "--project-directory", ".", "-f", "@ANY@", "-f", "@ANY@", "run", "--rm", "--no-deps", "-T", "queue", "mkdir", "-p", "/srv/journal/driver-stdio/demo-sockets"], "output": "", "error": "", "exit": 0},
     {
         "arguments": ["compose", "exec", "-T", "postgres", "psql", "-q", "-X", "-v", "ON_ERROR_STOP=1", "-U", "journal", "-d", "postgres"],
         "output": "", "error": "", "exit": 0
@@ -33,7 +34,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["compose", "exec", "-T", "postgres", "sh", "-c", "pg_dump --username \"$POSTGRES_USER\" --dbname \"$POSTGRES_DB\" \"$@\"", "sh", "--exclude-table-data=public.artifact_links", "--exclude-table-data=public.artifact_link_lease", "--exclude-table-data=public.artifact_releases", "--exclude-table-data=public.artifact_release_screens"],
+        "arguments": ["compose", "exec", "-T", "postgres", "sh", "-c", "pg_dump --username \"$POSTGRES_USER\" --dbname \"$POSTGRES_DB\" \"$@\"", "sh", "--exclude-table-data=public.artifact_links", "--exclude-table-data=public.artifact_link_lease", "--exclude-table-data=public.artifact_releases", "--exclude-table-data=public.artifact_release_screens", "--exclude-table-data=public.shared_links", "--exclude-table-data=public.shared_copies", "--exclude-table-data=public.journal_guest_links", "--exclude-table-data=public.journal_guest_requests", "--exclude-table-data=public.journal_guest_lines", "--exclude-table-data=public.journal_guest_lease"],
         "output": "a dump of the database\n", "error": "", "exit": 0
     },
     {

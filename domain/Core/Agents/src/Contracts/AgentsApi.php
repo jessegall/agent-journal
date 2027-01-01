@@ -20,6 +20,7 @@ use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\AssignmentFilters;
+use Domain\Core\Agents\Dto\BriefOrigin;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
@@ -195,6 +196,7 @@ interface AgentsApi extends ResourceApi
      * @param  string  $effort
      * @param  string  $workspaceMode  where it was to work, such as in a copy of its own
      * @param  Option<string>  $placement  why it went to the machine it is on
+     * @param  Option<BriefOrigin>  $origin  the record the work is about, which pauses the brief while it waits
      */
     public function assign(
         string $parentId,
@@ -209,6 +211,20 @@ interface AgentsApi extends ResourceApi
         string $effort,
         string $workspaceMode,
         Option $placement = new None(),
+        Option $origin = new None(),
+    ): void;
+
+    /**
+     * Takes the record the acting agent worked on as its whole report on the brief about it.
+     *
+     * @param  string  $briefId  the assignment
+     * @param  RecordReference  $result  the record the brief is about
+     * @param  int  $holderRevision  how often its holder had changed
+     */
+    public function completeBrief(
+        string $briefId,
+        RecordReference $result,
+        int $holderRevision,
     ): void;
 
     /**
@@ -255,8 +271,29 @@ interface AgentsApi extends ResourceApi
 
     /**
      * Shows in the inbox why the agent could not go on there, until it starts again.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  string  $reason
+     * @param  Option<StartStep>  $step  the step it failed at; none when no step is known
+     * @return void
      */
-    public function reportFailedStart(string $actorId, string $inboxId, string $reason): void;
+    public function reportFailedStart(
+        string $actorId,
+        string $inboxId,
+        string $reason,
+        Option $step = new None(),
+    ): void;
+
+    /**
+     * Shows in the inbox that the first start of the agent waits for a program on a machine of its user.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  Option<string>  $machine  what the user calls the machine
+     * @return void
+     */
+    public function awaitMachineStart(string $actorId, string $inboxId, Option $machine = new None()): void;
 
     /**
      * Notifies the agent above that the provider of the agent has no room, and when the next try is.
@@ -273,4 +310,21 @@ interface AgentsApi extends ResourceApi
      * agent itself is set to stays.
      */
     public function moveBusyTurn(string $agentId, string $inboxId, string $model, string $next): void;
+
+    /**
+     * Offers each of the agents that has nothing to do its next goal, the model of the least reach first.
+     *
+     * @param  list<string>  $actorIds  the agents that may have a goal waiting
+     */
+    public function handOutGoals(array $actorIds): void;
+
+    /**
+     * Pauses the briefs about the record while its goal waits, or has them go on.
+     */
+    public function goalPauseChanged(RecordReference $record): void;
+
+    /**
+     * Offers work of a record that became free to the agents that can take it, and says so when none ever can.
+     */
+    public function freeGoalsChanged(RecordReference $record): void;
 }

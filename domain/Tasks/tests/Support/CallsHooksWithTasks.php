@@ -8,19 +8,22 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\None;
 use App\Engine\States\ActorState;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\KnownFrameReader;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * Gives a test an agent with tasks, and calls its driver's hooks.
@@ -28,6 +31,7 @@ use Domain\Tasks\Resources\TaskResource;
 trait CallsHooksWithTasks
 {
     use SeedsAssignments;
+    use SeedsInbox;
 
     /**
      * An agent that created a task and started it.
@@ -45,6 +49,16 @@ trait CallsHooksWithTasks
     }
 
     /**
+     * Gives the agent a run in a turn, and keeps a notice from starting a real one.
+     */
+    private function putInTurn(Actor $agent): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->workInRun($agent, $this->openInbox('Turn', [$this->current()->actor(), $agent])->id);
+    }
+
+    /**
      * An open task the giver made for the holder.
      */
     private function taskFrom(Actor $giver, Actor $holder, string $title): TaskResource
@@ -57,7 +71,7 @@ trait CallsHooksWithTasks
     /**
      * An open task the agent made for itself.
      */
-    private function taskOf(Actor $agent, string $title, TaskPriority $priority = TaskPriority::Normal): TaskResource
+    private function taskOf(Actor $agent, string $title, Priority $priority = Priority::Normal): TaskResource
     {
         $data = CreateTaskData::new(title: $title, brief: 'Do it well.', priority: $priority->value);
 
@@ -93,6 +107,9 @@ trait CallsHooksWithTasks
     /**
      * Sends the hook of a tool of the type.
      *
+     * @param  Actor  $agent
+     * @param  string  $event
+     * @param  ToolType  $type
      * @param  array<string, string>  $payload
      */
     private function callHook(Actor $agent, string $event, ToolType $type, array $payload = []): HookResponse

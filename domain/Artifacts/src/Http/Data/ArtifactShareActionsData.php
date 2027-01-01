@@ -20,7 +20,8 @@ final class ArtifactShareActionsData extends JournalData
      * @param  PageActionData  $turnOn  turns links on
      * @param  string  $issueHref  where a link is made or replaced
      * @param  string  $endHref  where the link is ended
-     * @param  string  $showHref  where the link is given to the dialog
+     * @param  string  $showHref  where the open link is shown again
+     * @param  PageActionData  $comments  turns comments of visitors on or off
      */
     public function __construct(
         public readonly int $version,
@@ -29,5 +30,6 @@ final class ArtifactShareActionsData extends JournalData
         public readonly string $issueHref,
         public readonly string $endHref,
         public readonly string $showHref,
+        public readonly PageActionData $comments,
     ) {}
 }

@@ -15,10 +15,12 @@ use Domain\Tasks\Data\BlockTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskHandedOut;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\LogReminderState;
 use Domain\Tasks\States\NextTaskState;
+use Domain\Tasks\States\ReadTaskState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
@@ -32,11 +34,32 @@ final class TasksRootStateTest extends EngineTestCase
 {
     use CallsHooksWithTasks;
 
+    #[TestWith([true, true])]
+    #[TestWith([true, false])]
+    #[TestWith([false, true])]
+    public function test_only_a_task_it_still_has_started_is_to_be_read(bool $isItsOwn, bool $isStarted): void
+    {
+        $this->actor();
+        $agent = $this->agentActor();
+        $holder = $isItsOwn ? $agent : $this->agentActor();
+        $task = $this->taskOf($holder, 'Write the docs');
+
+        if ($isStarted) {
+            $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
+        }
+
+        $this->linesAfter($agent, ToolType::Journal);
+        event(new TaskHandedOut($task->id, $agent->actorId()));
+
+        $this->assertSame($isItsOwn && $isStarted, $this->isOnStackOf($agent, ReadTaskState::class));
+    }
+
     public function test_an_upgrade_keeps_queued_task_work_and_log_progress(): void
     {
         $this->actor();
 
         $agent = $this->agentActor();
+        $this->putInTurn($agent);
         $task = $this->taskOf($agent, 'Write the docs');
 
         $this->linesAfter($agent, ToolType::Journal);

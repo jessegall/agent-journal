@@ -35,9 +35,7 @@ const title = computed(() => {
 });
 
 const line = computed(() =>
-    problemCount.value === 0
-        ? translate("scripts.frontend.reader.compilation_panel.saved_runs")
-        : translate("scripts.frontend.reader.compilation_panel.problem_hint"),
+    problemCount.value === 0 ? translate("scripts.frontend.reader.compilation_panel.saved_runs") : null,
 );
 </script>
 

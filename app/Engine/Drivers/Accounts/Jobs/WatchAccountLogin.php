@@ -15,7 +15,7 @@ use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Parsing\MatchRemover;
-use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -25,6 +25,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class WatchAccountLogin implements BusMessage, ShouldQueue
 {
     private const int VALIDATE_INTERVAL_SECONDS = 2;
+
+    /**
+     * A sign-in somebody waits for goes to the sign-in worker.
+     */
+    public string $connection = 'signins';
 
     public int $tries = 1;
 
@@ -37,12 +42,12 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     /**
      * Looks at the login once.
      */
-    public function handle(LoginLauncher $launcher, CommandBus $commands, Queue $queue): void
+    public function handle(LoginLauncher $launcher, CommandBus $commands, Factory $queues): void
     {
         $login = AccountLogin::query()->findOrFail($this->loginId);
 
         if ($login->status->isLive()) {
-            $this->watch($login, $launcher, $commands, $queue);
+            $this->watch($login, $launcher, $commands, $queues);
 
             return;
         }
@@ -68,7 +73,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     /**
      * Shows the challenge the driver printed, then looks again shortly or finishes the login.
      */
-    private function watch(AccountLogin $login, LoginLauncher $launcher, CommandBus $commands, Queue $queue): void
+    private function watch(AccountLogin $login, LoginLauncher $launcher, CommandBus $commands, Factory $queues): void
     {
         $output = $launcher->outputOf($this->containerId);
 
@@ -83,7 +88,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         $isRunning = $launcher->isRunning($this->containerId);
 
         if ($this->isStillWaiting($isRunning)) {
-            $queue->later(self::VALIDATE_INTERVAL_SECONDS, clone $this);
+            $queues->connection($this->connection)->later(self::VALIDATE_INTERVAL_SECONDS, clone $this);
 
             return;
         }

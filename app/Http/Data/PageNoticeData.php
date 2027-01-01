@@ -39,13 +39,21 @@ final class PageNoticeData extends JournalData
     }
 
     /**
+     * The notice with its icon and title, and no text under it.
+     */
+    public static function titled(Icon $icon, string $title): self
+    {
+        return self::from([
+            'icon' => $icon,
+            'title' => $title,
+        ]);
+    }
+
+    /**
      * The notice of a terminal, with its title and no text under it.
      */
     public static function ofTerminal(string $title): self
     {
-        return self::from([
-            'icon' => Icon::Terminal,
-            'title' => $title,
-        ]);
+        return self::titled(Icon::Terminal, $title);
     }
 }

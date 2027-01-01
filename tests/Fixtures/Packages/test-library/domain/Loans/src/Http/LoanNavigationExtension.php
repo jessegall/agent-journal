@@ -41,22 +41,38 @@ final readonly class LoanNavigationExtension implements NavigationRowAddition
     #[Override]
     public function additionsFor(Actor $viewer, array $items): NavigationRowAdditions
     {
-        $positions = array_flip(array_map(static fn (NavigationRow $item): string => $item->parameters['shelf'] ?? '', $items));
+        $positions = $this->positionsOf($items);
         $loans = Loan::query()->forActor($viewer)->onShelves(array_keys($positions))->limit(self::LOANS_LIMIT)->get();
         $under = [];
-        $counts = [];
 
         foreach ($loans as $loan) {
-            $position = $positions[$loan->shelf_id];
-            $counts[$position] = ($counts[$position] ?? 0) + 1;
-            $under[$position][] = new NavigationRow(
-                $loan->title,
-                new ExtensionIcon('test-library:shelf'),
-                'test-library.loans',
-                ['loan' => $loan->id],
-            );
+            $under[$positions[$loan->shelf_id]][] = $this->itemOf($loan);
         }
 
-        return new NavigationRowAdditions(under: $under, counts: $counts);
+        return new NavigationRowAdditions(under: $under, counts: array_map(count(...), $under));
+    }
+
+    /**
+     * The position of each row, by the shelf it shows.
+     *
+     * @param  list<NavigationRow>  $items
+     * @return array<string, int>
+     */
+    private function positionsOf(array $items): array
+    {
+        return array_flip(array_map(static fn (NavigationRow $item): string => $item->parameters['shelf'], $items));
+    }
+
+    /**
+     * The row of one loan under its shelf.
+     */
+    private function itemOf(Loan $loan): NavigationRow
+    {
+        return new NavigationRow(
+            $loan->title,
+            new ExtensionIcon('test-library:shelf'),
+            'test-library.loans',
+            ['loan' => $loan->id],
+        );
     }
 }

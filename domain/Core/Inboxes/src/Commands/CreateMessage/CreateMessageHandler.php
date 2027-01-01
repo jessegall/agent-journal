@@ -75,6 +75,9 @@ final readonly class CreateMessageHandler extends CommandHandler
             guarding: $command->guarding,
             writtenForActorId: $command->writtenForActorId,
             isNarration: $command->isNarration,
+            isFromPage: $command->isFromPage,
+            seenIds: $command->seenIds,
+            turnIds: $command->turnIds,
         );
 
         $message = $inbox->addMessage($actor, $data, $origin, $repliesToMessage);

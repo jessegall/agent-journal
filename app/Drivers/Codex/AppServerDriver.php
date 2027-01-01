@@ -52,7 +52,7 @@ final readonly class AppServerDriver implements LaunchableDriver
         if (! $run->initialize($start) && $start->resumedSessionId->isDefined()) {
             $run->stop();
 
-            throw SessionNotResumed::byDriver();
+            throw SessionNotResumed::byDriver($run->threadError());
         }
 
         return $run;

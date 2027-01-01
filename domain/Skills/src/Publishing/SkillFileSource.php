@@ -16,7 +16,9 @@ use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationRoot;
+use App\Engine\States\Contracts\CurrentWalk;
 use Domain\Skills\Journal\JournalSkill;
+use Domain\Skills\Dto\OfferedSkillFile;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 use Generator;
@@ -44,6 +46,7 @@ final readonly class SkillFileSource implements AgentFileSource
         private AgentEditReader $agentEdits,
         private JournalSkill $journal,
         private RefusedKeyReader $refusedKeys,
+        private CurrentWalk $walk,
     ) {}
 
     /**
@@ -107,27 +110,46 @@ final readonly class SkillFileSource implements AgentFileSource
      */
     private function currentTextsOf(Actor $actor, array $projectSkills): array
     {
-        $skills = Skill::offeredQuery()->readable()->oldestNumberFirst()->inParts();
         $knownKeys = $this->journal->isRequiredOf($actor) ? [] : [JournalSkill::KEY];
         $leftOutKeys = [...$knownKeys, ...$this->refusedKeys->refusedKeysFor($actor)];
         $current = [];
 
-        foreach ($skills as $skill) {
-            if (array_key_exists($skill->folder_name, $projectSkills) || in_array(
-                $skill->shipped_key,
-                $leftOutKeys,
-                true,
-            )) {
+        // The same for every agent, so a walk over many of them reads and writes them once.
+        foreach ($this->walk->remember('offered-skill-files', self::offeredFiles(...)) as $file) {
+            $isLeftOut = $file->shippedKey->filter(in_array(?, $leftOutKeys, true));
+
+            if (array_key_exists($file->folder, $projectSkills) || $isLeftOut->isDefined()) {
                 continue;
             }
 
-            $published = $skill->asResource();
-            $path = self::pathOf($published)->relative;
-
-            $current[$path] = new EditedText(self::textOf($published), $published->textActorId);
+            $current[$file->path] = $file->text;
         }
 
         return $current;
+    }
+
+    /**
+     * The file of every skill the journal offers.
+     *
+     * @return list<OfferedSkillFile>
+     */
+    private static function offeredFiles(): array
+    {
+        $files = [];
+
+        foreach (Skill::offeredQuery()->readable()->oldestNumberFirst()->inParts() as $skill) {
+            $published = $skill->asResource();
+            $text = new EditedText(self::textOf($published), $published->textActorId);
+
+            $files[] = new OfferedSkillFile(
+                $skill->folder_name,
+                Option::fromValue($skill->shipped_key),
+                self::pathOf($published)->relative,
+                $text,
+            );
+        }
+
+        return $files;
     }
 
     /**

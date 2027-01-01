@@ -42,6 +42,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRepositories(list<\App\Engine\Git\RepositoryAddress> $addresses)
  * @method static \App\Engine\Domains\ModelQuery<static> forRepository(\App\Engine\Git\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -189,6 +190,18 @@ final class ProjectGithubAccount extends RootModel
         return ProjectGithubAccountResource::from($this);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the project is at the repository, in any case at GitHub.
+     */
+    public function isAt(RepositoryAddress $address): bool
+    {
+        $name = $address->isAtGithub() ? mb_strtolower($this->repository) : $this->repository;
+
+        return $this->host === $address->host && $name === $address->fullName();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -228,5 +241,21 @@ final class ProjectGithubAccount extends RootModel
         $column = $address->isAtGithub() ? 'lower(repository)' : 'repository';
 
         $query->where('host', $address->host)->whereRaw("{$column} = ?", [$address->fullName()]);
+    }
+
+    /**
+     * Keeps the accounts of the projects at one of the repositories.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<RepositoryAddress>  $addresses
+     */
+    #[Scope]
+    protected function forRepositories(Builder $query, array $addresses): void
+    {
+        $query->where(static function (Builder $any) use ($addresses): void {
+            foreach ($addresses as $address) {
+                $any->orWhere(static fn (Builder $one) => $one->forRepository($address));
+            }
+        });
     }
 }

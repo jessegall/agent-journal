@@ -93,4 +93,12 @@ interface LoginFileWriter
      * The path of the account's login file for the provider.
      */
     public function loginPathOf(string $accountId, AccountProvider $provider): string;
+
+    /**
+     * The digest of the saved login a driver is lent a copy of; none when it is lent none or none is saved.
+     *
+     * @param  string  $accountId
+     * @return Option<string>
+     */
+    public function lentDigestOf(string $accountId): Option;
 }

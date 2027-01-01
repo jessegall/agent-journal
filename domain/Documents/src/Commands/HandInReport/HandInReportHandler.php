@@ -7,6 +7,7 @@ namespace Domain\Documents\Commands\HandInReport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\CurrentRun;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
@@ -15,6 +16,7 @@ use Domain\Documents\Data\HandInReportData;
 use Domain\Documents\Enums\DocumentType;
 use Domain\Documents\Jobs\DockNewDocument;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Support\ReportAnnouncer;
 use Generator;
 
 #[Handles(HandInReportCommand::class)]
@@ -24,6 +26,7 @@ final readonly class HandInReportHandler extends CommandHandler
         private CurrentRun $run,
         private InboxesApi $inboxes,
         private AnsweredMessageReader $answered,
+        private ReportAnnouncer $announcer,
     ) {}
 
     /**
@@ -38,7 +41,15 @@ final readonly class HandInReportHandler extends CommandHandler
             foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
                 $answeredId = $this->answered->answeredBy($inboxId, $actor->actorId());
 
-                $this->inboxes->send($inboxId, self::lineOf($report, $data), $answeredId);
+                $line = $this->inboxes->send($inboxId, self::lineOf($report, $data), $answeredId);
+
+                $report->nameInMessage($line);
+
+                yield from $this->announcer->dueOf(
+                    $report->asResource(),
+                    $report->lineCount(),
+                    new Some($actor->actorId()),
+                );
             }
         }
 

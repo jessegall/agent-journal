@@ -16,6 +16,8 @@ const queued: AgentChangeData = {
     label: "Queued",
     action: null,
     usedUpUntil: null,
+    reportedRecord: null,
+    reporter: null,
 };
 
 function draw(change: Partial<AgentChangeData> = {}) {

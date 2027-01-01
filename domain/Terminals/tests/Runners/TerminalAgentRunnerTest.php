@@ -4,43 +4,51 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Runners;
 
-use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use Domain\Terminals\Support\MachinePresence;
-use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
-use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
-use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
-use Domain\Core\Agents\Enums\RestingStatus;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\AgentStatuses;
-use Domain\Core\Agents\AgentFilters;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\RestingStatus;
+use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Jobs\EndLateStarts;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
 use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
+use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
+use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
@@ -78,6 +86,26 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->app->make(MachinePresence::class)->note(self::MARK);
 
         $this->assertSame(RestingStatus::Starting, $this->restingOf($chat));
+    }
+
+    public function test_news_for_a_connected_terminal_shows_a_start_until_it_is_late_and_keeps_the_run(): void
+    {
+        $run = $this->startedChat();
+
+        Queue::fake([StartWithNotice::class]);
+
+        $this->dispatch(new StartWithNoticeCommand($run->actorId, HoldAgentNoticeData::new('plan:1', 'Go.')));
+        $this->app->call([Queue::pushed(StartWithNotice::class)->sole(), 'handle']);
+
+        $start = AgentStart::query()->forActorId($run->actorId)->sole();
+
+        $this->assertSame([StartStep::StartDriver], $start->stepsThatAre(StartStepStatus::Running));
+
+        $this->travel(AgentStart::MINUTES_TO_BEGIN + 1)->minutes();
+        $this->app->call([new EndLateStarts(), 'handle']);
+
+        $this->assertSame(AgentStartStatus::Failed, AgentStart::query()->forActorId($run->actorId)->sole()->status);
+        $this->assertFalse(DriverRun::query()->findOrFail($run->id)->is_ended);
     }
 
     public function test_the_statuses_of_a_list_read_the_terminal_chats_as_often_for_four_agents_as_for_one(): void

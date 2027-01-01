@@ -79,14 +79,14 @@ final class ExtensionAcceptance
         $this->walkName = bin2hex(random_bytes(8));
         $summary = [];
 
-        $rules = array_map($this->check->step(...), ['Layout', 'PHP types', 'Architecture', 'Screen types']);
+        $rules = array_map($this->check->step(...), ['Layout', 'Tables', 'PHP types', 'Architecture', 'Screen types']);
 
         $summary['Code rules and types'] = ! in_array(false, $rules, true);
 
-        $present = $this->present();
+        $found = $this->found();
 
         foreach (self::WALKS as $part => $groups) {
-            $files = array_merge([], ...array_values(array_intersect_key($groups, array_filter($present))));
+            $files = array_merge([], ...array_values(array_intersect_key($groups, array_filter($found))));
 
             fwrite(STDOUT, "\n== {$part}\n");
 
@@ -106,6 +106,8 @@ final class ExtensionAcceptance
         $summary['Journals made once'] = $made <= self::MOST_WORLDS;
 
         $this->report($summary, (array) file($unreached, FILE_IGNORE_NEW_LINES));
+        $this->printWalked($found);
+        $this->check->printJudged();
 
         unlink($unreached);
         unlink($this->worlds);
@@ -118,19 +120,39 @@ final class ExtensionAcceptance
     }
 
     /**
-     * What the extension has to be walked.
+     * How much the extension has of each thing that is walked.
      *
-     * @return array<string, bool>
+     * @return array<string, int>
      */
-    private function present(): array
+    private function found(): array
     {
         return [
-            'pages' => iterator_count(EndpointList::reading()) > 0,
-            'screens' => PageTestCase::walkedPages() !== [],
-            'commands' => iterator_count(CommandList::all()) > 0,
-            'changes' => iterator_count(EndpointList::changing()) > 0,
-            'tools' => iterator_count(ToolList::all()) > 0,
+            'pages' => iterator_count(EndpointList::reading()),
+            'screens' => count(PageTestCase::walkedPages()),
+            'commands' => iterator_count(CommandList::all()),
+            'changes' => iterator_count(EndpointList::changing()),
+            'tools' => iterator_count(ToolList::all()),
         ];
+    }
+
+    /**
+     * Says how many classes of the extension the walk found, and says so when it found none.
+     *
+     * @param  array<string, int>  $found
+     */
+    private function printWalked(array $found): void
+    {
+        $classes = $found['screens'] + $found['commands'] + $found['tools'];
+
+        if ($classes === 0) {
+            fwrite(STDOUT, "Walked no class: found no page, command or tool under {$this->package->path}.\n");
+
+            return;
+        }
+
+        $line = "Walked %d classes: %d pages, %d commands, %d tools.\n";
+
+        fwrite(STDOUT, sprintf($line, $classes, $found['screens'], $found['commands'], $found['tools']));
     }
 
     /**

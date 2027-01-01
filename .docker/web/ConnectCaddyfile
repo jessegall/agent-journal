@@ -25,12 +25,19 @@
 	error @script 404
 }
 
+# A name under .localhost is that of a demo (domain/Demos), which no address of the journal answers.
+(no_demo_names) {
+	@demo header_regexp Host (?i)\.localhost\.?(:[0-9]*)?$
+	error @demo 404
+}
+
 (machine_routes) {
 	reverse_proxy web:54700
 }
 
 https://:54719 {
 	import no_worker
+	import no_demo_names
 	tls /connect/certificate.pem /connect/key.pem
 	request_header -Cookie
 	header -Set-Cookie

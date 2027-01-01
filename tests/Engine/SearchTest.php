@@ -13,6 +13,9 @@ use App\Engine\Search\SearchHit;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Data\CreateJournalProcessData;
 use App\Engine\Shell\Models\Process;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Data\CreateCommentData;
+use Domain\Comments\Models\Comment;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -23,6 +26,9 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Models\Memory;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Models\Tag;
@@ -152,15 +158,18 @@ final class SearchTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Cobalt task', brief: '')));
+
         $this->dispatch(new CreateDocumentCommand(
             CreateDocumentData::new(title: 'Notes', abstract: 'Cobalt details.', body: 'More details.'),
         ));
 
         $inbox = $this->dispatch(new CreateInboxCommand(CreateInboxData::new('Team'), [$actor->actorId()]));
+
         $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Cobalt update.')));
 
         $work = RecordReference::to(Process::class, 'cobalt-work');
         $process = CreateJournalProcessData::new($work, $actor->actorId(), 'Cobalt process', 'Run the task');
+
         $this->dispatch(new CreateJournalProcessCommand($process));
 
         $hits = $this->app->make(Search::class)->find(new SearchQuery('Cobalt', 4));
@@ -190,6 +199,7 @@ final class SearchTest extends EngineTestCase
     public function test_words_in_tasks_and_chats_are_found_without_reading_the_ones_that_do_not_hold_them(): void
     {
         $actorId = $this->actor()->actorId();
+
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Quartz', brief: '')));
         $this->dispatch(new CreateInboxCommand(CreateInboxData::new('Quartz'), [$actorId]));
 
@@ -204,22 +214,67 @@ final class SearchTest extends EngineTestCase
         $this->assertLessThanOrEqual(2, $this->rowsReadBy($chats->toSql(), $chats->getBindings()));
     }
 
+    #[WritesRecords('more memories, comments and processes than the test has time to make')]
+    public function test_words_in_memories_comments_and_processes_are_found_without_reading_the_others(): void
+    {
+        $actorId = $this->actor()->actorId();
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Work', brief: '')));
+
+        $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new(text: 'Quartz', weight: 5)));
+        $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Quartz', "task:{$task->id}")));
+
+        $work = RecordReference::to(Process::class, 'quartz-work');
+
+        $this->dispatch(new CreateJournalProcessCommand(
+            CreateJournalProcessData::new($work, $actorId, 'Quartz', 'Run it'),
+        ));
+
+        $this->addCopies('memories', ['text' => 'Plain', 'number' => true]);
+        $this->addCopies('comments', ['text' => 'Plain', 'number' => true]);
+        $this->addCopies('processes', ['name' => 'Plain', 'command' => 'Plain', 'journal_work' => null, 'number' => true]);
+
+        $finds = [
+            Memory::query()->holdingWordsIn(['text'], 'quartz'),
+            Comment::query()->holdingWordsIn(['text'], 'quartz'),
+            Process::query()->holdingWordsIn(['name', 'command'], 'quartz'),
+        ];
+
+        foreach ($finds as $find) {
+            $query = $find->toBase();
+
+            // Fetched once by the index and once more by its id.
+            $this->assertLessThanOrEqual(2, $this->rowsReadBy($query->toSql(), $query->getBindings()));
+        }
+    }
+
     /**
-     * Adds five thousand copies of the only row of the table, with the column set to the word and numbers of their own.
+     * Adds five thousand copies of the only row of the table, with these values; a true one is a number of its own.
      *
+     * @param  string  $table
      * @param  array<string, mixed>  $changes
      */
     private function addCopies(string $table, array $changes): void
     {
-        $text = array_key_first($changes);
+        $values = ["'id', lpad(n::text, 26, '0')"];
+
+        foreach ($changes as $column => $value) {
+            $written = match ($value) {
+                true => '1000000 + n',
+                null => 'null',
+                default => "'{$value}'",
+            };
+
+            $values[] = "'{$column}', {$written}";
+        }
+
+        $copied = implode(', ', $values);
 
         DB::statement(<<<SQL
             insert into {$table}
             select copy.* from {$table}, generate_series(1, 5000) as n,
-                jsonb_populate_record({$table}, jsonb_build_object(
-                    'id', lpad(n::text, 26, '0'), '{$text}', '{$changes[$text]}', 'number', 1000000 + n
-                )) as copy
+                jsonb_populate_record({$table}, jsonb_build_object({$copied})) as copy
             SQL);
+
         // New entries of an index of words wait in a list until the database cleans up, which a test never does.
         DB::select(<<<'SQL'
             select gin_clean_pending_list(pg_index.indexrelid)
@@ -228,6 +283,7 @@ final class SearchTest extends EngineTestCase
             join pg_am on pg_am.oid = pg_class.relam
             where pg_index.indrelid = ?::regclass and pg_am.amname = 'gin'
             SQL, [$table]);
+
         DB::statement("analyze {$table}");
     }
 }

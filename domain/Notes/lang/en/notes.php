@@ -7,7 +7,7 @@ return [
 
     'actions.copy_text' => 'Copy text',
     'actions.delete' => 'Delete note',
-    'actions.delete_question' => 'Delete this note?',
+    'actions.delete_question' => 'Delete “:name”?',
     'actions.deleted' => 'Note deleted',
     'actions.edit' => 'Edit note',
     'actions.label' => 'New note',
@@ -22,7 +22,6 @@ return [
 
     // ----------[ Chat Panel ]----------
 
-    'chat_panel.empty_notice.text' => 'Notes in this chat',
     'chat_panel.empty_notice.title' => 'No notes yet',
     'chat_panel.label' => 'Notes',
 
@@ -107,7 +106,7 @@ return [
     'refused.filter_against_project' => 'These notes belong to no project.',
     'refused.project_gone' => 'This project no longer exists.',
     'refused.project_in_use' => '{1} This project still has a note. Only a user can delete it, and chooses where the note goes.|[2,*] This project still has :count notes. Only a user can delete it, and chooses where they go.',
-    'refused.without_project' => 'Choose a project for the note.',
+    'refused.without_project' => 'Select a project for the note.',
 
     // ----------[ Resource ]----------
 

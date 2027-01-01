@@ -1,12 +1,12 @@
 #!/bin/sh
-# Moves the files of a transfer, by MODE: apply writes the chosen PATHS from ARCHIVE into TARGET, pack packs them from
-# SOURCE into ARCHIVE, clone makes TARGET a clone of REMOTE on BRANCH at COMMIT, branches prints the branches of REMOTE,
-# and history fetches the git bundle BUNDLE into TARGET. Each step says above it what it refuses.
+# Moves the files of a project by MODE: apply, pack, clone, branches, history, the branch bundle modes and
+# export-commit, which writes the files of COMMIT from STORE into OUT. Each step says above it what it refuses.
 set -eu
 
 . "$(dirname "$0")/private-paths.sh"
 . "$(dirname "$0")/lib/branch-bundle.sh"
 . "$(dirname "$0")/lib/private-bundle.sh"
+. "$(dirname "$0")/lib/commit-export.sh"
 
 # Where a push goes from a clone agents may not push from: nowhere, and the refusal of Git names it.
 NO_PUSH_ADDRESS=ask-your-user-before-a-push
@@ -20,6 +20,7 @@ main() {
         pack-branch) pack_project_branch ;;
         pack-private) pack_private_files "$SOURCE" "$PRIVATE_PATHS" "$BUNDLE" ;;
         check-branch) check_project_branch ;;
+        export-commit) export_commit ;;
         accept-branch) accept_branch_bundle "$BUNDLE" "$BRANCH" "$TARGET" "${PRIVATE_FILES:-}" ;;
         *) apply_files ;;
     esac

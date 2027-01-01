@@ -62,6 +62,14 @@ final class ImageInspection extends JournalDto
     }
 
     /**
+     * Whether a container of the image would get volumes of its own.
+     */
+    public function declaresVolumes(): bool
+    {
+        return isset($this->config['Volumes']) && $this->config['Volumes'] !== [];
+    }
+
+    /**
      * The platform the image runs on, such as linux/arm64.
      */
     public function platform(): string

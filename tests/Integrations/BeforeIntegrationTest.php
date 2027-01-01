@@ -15,6 +15,9 @@ use App\Engine\Options\None;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateTypeRegistry;
+use Domain\Integrations\Data\BeforeIntegrationConditionData;
+use Domain\Integrations\Triggers\IntegrationAccountChoices;
+use Domain\Integrations\Triggers\IntegrationActionChoices;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
@@ -160,6 +163,37 @@ final class BeforeIntegrationTest extends EngineTestCase
 
         $this->assertNotSame([], $one);
         $this->assertCount(count($one), $many);
+    }
+
+    public function test_both_fields_and_every_saved_condition_share_one_read_of_the_accounts(): void
+    {
+        $user = $this->actor();
+        $accounts = [$this->weatherAccount($user), $this->weatherAccount($user), $this->weatherAccount($user)];
+        $stranger = $this->actor();
+
+        $this->app->forgetScopedInstances();
+
+        $queries = $this->queriesOn('integration_accounts', function () use ($user, $accounts): void {
+            $this->asActor($user, function () use ($user, $accounts): void {
+                $this->assertCount(3, $this->app->make(IntegrationAccountChoices::class)->choices());
+                $this->app->make(IntegrationActionChoices::class)->choices();
+
+                foreach ($accounts as $account) {
+                    $condition = BeforeIntegrationConditionData::from(['account' => $account->id]);
+                    $trigger = $this->app->make(BeforeIntegration::class);
+
+                    $this->assertTrue($trigger->isChoosableBy($user, $condition));
+                    $this->assertTrue($trigger->targetOf($condition)->isDefined());
+                }
+            });
+        });
+
+        $this->assertCount(1, $queries);
+
+        $this->assertFalse($this->app->make(BeforeIntegration::class)->isChoosableBy(
+            $stranger,
+            BeforeIntegrationConditionData::from(['account' => $accounts[0]->id]),
+        ));
     }
 
     /**

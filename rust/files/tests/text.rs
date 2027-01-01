@@ -6,7 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use files::{Matched, Project, SoughtText, TEXT_FILES_SLICE, TEXT_ROWS_MOST};
+use files::{Matched, Project, SoughtText, FILES_SLICE, TEXT_ROWS_MOST};
 
 static NUMBER: AtomicU32 = AtomicU32::new(0);
 
@@ -49,6 +49,7 @@ fn sought(query: &str) -> SoughtText {
         whole_words: false,
         cursor: None,
         with_built: false,
+        ending: String::new(),
     }
 }
 
@@ -96,7 +97,7 @@ fn what_is_too_large_or_no_text_is_counted_and_what_is_private_is_not() {
 fn a_search_stops_at_its_limits_and_goes_on_from_there() {
     let world = World::new();
 
-    for number in 0..TEXT_FILES_SLICE + 1 {
+    for number in 0..FILES_SLICE + 1 {
         world.write(&format!("f{number:04}"), "nothing");
     }
 
@@ -106,7 +107,7 @@ fn a_search_stops_at_its_limits_and_goes_on_from_there() {
     let first = project.text(&sought("word")).unwrap();
 
     assert!(first.matches.is_empty());
-    assert_eq!(project.files_opened(), TEXT_FILES_SLICE);
+    assert_eq!(project.files_opened(), FILES_SLICE);
 
     let second = project.text(&SoughtText { cursor: first.next, ..sought("word") }).unwrap();
 

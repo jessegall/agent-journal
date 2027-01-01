@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\States\OutsideWordsReader;
 use App\Engine\Options\Some;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
@@ -36,7 +37,7 @@ final class ReadUploadTool extends JournalTool
      */
     private const string AUDIO_MIME_PREFIX = 'audio/';
 
-    public function __construct(private readonly UploadFetchLink $link) {}
+    public function __construct(private readonly UploadFetchLink $link, private readonly OutsideWordsReader $outside) {}
 
     /**
      * Gives the file of an inbox the agent may read.
@@ -47,10 +48,24 @@ final class ReadUploadTool extends JournalTool
             ->filter($this->allows(...));
 
         foreach ($inbox as $found) {
-            return $this->contentOf(self::uploadOf($found, $request));
+            $upload = self::uploadOf($found, $request);
+
+            if ($this->isClosed($upload)) {
+                return Response::error(__('core.mcp.closed_words'));
+            }
+
+            return $this->contentOf($upload);
         }
 
         return Response::error(__('core.policy.unavailable'));
+    }
+
+    /**
+     * Whether the file came with words from outside that are closed to the agent.
+     */
+    private function isClosed(UploadResource $upload): bool
+    {
+        return $this->outside->closedWriterOf($upload->actorId, $upload->inboxId)->isDefined();
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Overview\AwaitedAnswerSection;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -23,6 +24,7 @@ final class AwaitedAnswerSectionTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsInbox;
+    use SeedsOutsiders;
 
     protected function setUp(): void
     {
@@ -69,6 +71,19 @@ final class AwaitedAnswerSectionTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/Question 1\?.*Question 5\?/s', $text);
         $this->assertStringNotContainsString('Question 6?', $text);
         $this->assertSame(trans_choice('agents.overview.awaited_answers_left_out', 2), $lines[5]);
+    }
+
+    public function test_a_member_from_outside_this_journal_is_named_as_that(): void
+    {
+        $agent = $this->agentActor();
+        $outsider = $this->outsider('Robin, your user', journalName: 'Ada');
+        $inbox = $this->sharedInbox($outsider, $this->actor(), $agent);
+
+        $this->asked($agent, $inbox->id, 'Which fence?');
+
+        $label = __('agents.messages.text.outside_person', ['name' => 'Robin', 'journal' => 'Ada']);
+
+        $this->assertStringContainsString($label, implode("\n", $this->linesFor($agent)));
     }
 
     /**

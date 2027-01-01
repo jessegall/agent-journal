@@ -23,6 +23,8 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
+use Domain\Core\Inboxes\Commands\KeepUploads\KeepUploadsCommand;
+use Domain\Core\Inboxes\Jobs\RemoveUnnamedUploads;
 use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\LeaveInbox\LeaveInboxCommand;
@@ -58,6 +60,8 @@ use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReaderTool;
 use Domain\Core\Inboxes\Mcp\Tools\RenameInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
+use Domain\Core\Inboxes\Mcp\Tools\CreateUploadTool;
+use Domain\Core\Inboxes\Support\UploadSender;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Support\MessageCreatedSource;
@@ -76,6 +80,7 @@ use Override;
     ],
     commands: [
         DeleteUploadCommand::class,
+        KeepUploadsCommand::class,
         CreateInboxCommand::class,
         OpenDirectInboxCommand::class,
         RenameInboxCommand::class,
@@ -120,6 +125,7 @@ use Override;
         RemoveMessageReaderTool::class,
         UpdateUploadTool::class,
         ReadUploadTool::class,
+        CreateUploadTool::class,
     ],
     pages: [InboxesIndexPage::class, InboxShowPage::class],
     extensions: [
@@ -132,6 +138,8 @@ use Override;
         MessagesOverviewExtension::class,
         MessageCreatedSource::class,
         StagedFileFolderSource::class,
+        UploadSender::class,
+        RemoveUnnamedUploads::class,
     ],
 )]
 final readonly class InboxesDomain implements Domain

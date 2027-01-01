@@ -152,6 +152,30 @@ final class ArtifactVersion extends ChildModel implements Prunable
     }
 
     /**
+     * Takes over what the writer of the number already made of the same source; false when nothing was made of it.
+     */
+    public function takeOverMade(ArtifactScreen $screen, string $rules): bool
+    {
+        $made = ArtifactScreen::query()->forArtifact($this->artifact_id)
+            ->madeFrom([$screen->source_digest], $rules)->first();
+
+        if ($made === null) {
+            return false;
+        }
+
+        // The old file goes with the next sweep, as no version names it any more.
+        foreach ($screen->file_digest as $digest) {
+            ArtifactFile::detachFinished($this->id, $digest);
+        }
+
+        $screen->copyOutcomeOf($made);
+
+        $this->keepFileOf($screen);
+
+        return true;
+    }
+
+    /**
      * Keeps whether the version has anything to play.
      */
     public function noteInteractions(VersionInteractionsData $data): void

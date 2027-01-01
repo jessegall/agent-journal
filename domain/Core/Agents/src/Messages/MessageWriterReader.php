@@ -14,16 +14,20 @@ use App\Engine\Options\Option;
 use App\Engine\Triggers\Enums\MessageSender;
 use Domain\Core\Agents\Dto\MessageWriter;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\OutsideHoldReader;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads who wrote messages. Only a user reads as the agent's user; whoever is no user, agent or the journal is outside.
  */
+#[Scoped]
 final readonly class MessageWriterReader
 {
     public function __construct(
         private ActorNameReader $names,
         private UserReader $users,
         private ActorOriginReader $origins,
+        private OutsideHoldReader $holds,
     ) {}
 
     /**
@@ -43,7 +47,7 @@ final readonly class MessageWriterReader
 
         foreach ($names as $writerId => $name) {
             $writers[$writerId] = match (true) {
-                in_array($writerId, $agentIds, true) => self::agentOf($name),
+                in_array($writerId, $agentIds, true) => $this->agentOf($writerId, $name),
                 in_array($writerId, $userIds, true) => self::userOf($name),
                 JournalActor::hasId($writerId) => self::journalOf($name),
                 default => self::outsiderOf($name, Option::fromArraysValue($origins, $writerId)),
@@ -56,9 +60,11 @@ final readonly class MessageWriterReader
     /**
      * An agent here, by its name alone, without the marks that would make it read as anyone else.
      */
-    private static function agentOf(string $name): MessageWriter
+    private function agentOf(string $writerId, string $name): MessageWriter
     {
-        return new MessageWriter($name, OutsideText::nameOf($name), MessageSender::Agent);
+        $warnings = $this->holds->warningsOf($writerId);
+
+        return new MessageWriter($name, OutsideText::nameOf($name), MessageSender::Agent, $warnings);
     }
 
     /**

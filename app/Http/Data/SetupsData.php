@@ -17,12 +17,10 @@ final class SetupsData extends JournalData
 {
     /**
      * @param  string  $title
-     * @param  string  $note
      * @param  list<ListPageItemData>  $items
      */
     public function __construct(
         public readonly string $title,
-        public readonly string $note,
         #[DataCollectionOf(ListPageItemData::class)]
         public readonly array $items,
     ) {}

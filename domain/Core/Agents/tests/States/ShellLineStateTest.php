@@ -30,6 +30,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Agents\Tests\Support\StartsFolderChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
@@ -44,6 +45,7 @@ final class ShellLineStateTest extends EngineTestCase
 {
     use FindsShellSegments;
     use SeedsAccounts;
+    use SeedsOutsiders;
     use StartsFolderChildren;
 
     private const string WRAPPED_PIPELINE = '/^cd src && JOURNAL_LINE=(\w+)\.\$\$ journal-command-executor (\w+) npm start '
@@ -278,6 +280,23 @@ final class ShellLineStateTest extends EngineTestCase
         $inboxes->send($inboxId, 'Look in ~/drawings too.');
 
         $this->assertSame(['/Users/ada/plans', '/Users/ada/drawings'], $this->foldersNamedTo($child));
+    }
+
+    public function test_a_message_from_outside_this_journal_opens_nothing_on_the_card_of_a_child(): void
+    {
+        [$child, $runId] = $this->childWithRun();
+
+        $this->dispatch(new ReceiveHookCallCommand($runId, new HookCall('SessionStart', [], ToolType::Other)));
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $outsider = $this->outsider('Bolt');
+        $inboxId = $this->sharedInbox($outsider, $this->actingOwner(), $child)->id;
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->asActor($outsider, static fn (): mixed => $inboxes->send($inboxId, 'Look in ~/drawings too.'));
+
+        $this->assertSame(['/Users/ada/plans'], $this->foldersNamedTo($child));
     }
 
     public function test_the_card_of_a_child_holds_its_folder_in_a_turn_that_starts_no_session(): void

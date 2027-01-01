@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Http\Pages;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildAddress;
@@ -34,7 +35,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildAddress('plugins/{plugin}', 'chats.plugins.show')]
 #[PanelComponent('components/panel/ChatDashboardPanel', hasHeader: true)]
-#[EmptyNotice('plugins.frontend.dashboard.none', 'plugins.frontend.dashboard.none')]
+#[EmptyNotice('plugins.frontend.dashboard.none', new Some('plugins.frontend.dashboard.none'))]
 #[ChildScreen('dashboards', 'chats.plugins.show', 'plugins.dashboard.panel', Icon::Dashboard, 90, isTab: false)]
 final class ChatDashboardPage extends ChatPanelPageLayout
 {

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tries the public link of an artifact in real Docker: the journal's web server, viewer and database, and a headless
+# Tries the public link of an artifact and of a document in real Docker: the journal's web server, viewer and database, and a headless
 # browser. Each step prints yes or no; the code is 0 only when all are yes. Everything it makes is removed at the end.
 #   sh tests/Sharing/try-link.sh <commit or folder> [folder for pictures]
 set -eu
@@ -10,6 +10,7 @@ REDIS=redis:8-alpine
 CADDY=caddy:2.11.9-alpine
 PLAYWRIGHT=1.57.0
 work=''
+source=''
 
 main() {
     [ $# -ge 1 ] || { printf 'Usage: sh tests/Sharing/try-link.sh <commit or folder> [folder for pictures]\n' >&2; exit 2; }
@@ -18,23 +19,23 @@ main() {
     work=$(mktemp -d "${TMPDIR:-/tmp}/trial-link.XXXXXX")
     trap finish_run EXIT
     trap 'exit 1' INT TERM
-    take_source "$1" "$here"
+    source=$(take_source "$1" "$here")
     build_images "$here"
     start_journal "$here"
     walk_link
 }
 
-# The files to try: a folder as it stands, or a commit of the repository this script stands in.
+# Prints the folder with the files to try: a folder as it stands, or a commit of the repository this script stands in.
 take_source() {
     local from=$1 here=$2
     if [ -d "$from" ]; then
-        source=$(CDPATH='' cd -- "$from" && pwd)
+        (CDPATH='' cd -- "$from" && pwd)
         return
     fi
-    source=$work/source
-    mkdir -p "$source"
+    mkdir -p "$work/source"
     git -C "$here" archive --format=tar "$from" > "$work/source.tar"
-    tar -xf "$work/source.tar" -C "$source"
+    tar -xf "$work/source.tar" -C "$work/source"
+    printf '%s\n' "$work/source"
 }
 
 build_images() {
@@ -58,6 +59,7 @@ start_journal() {
     docker network create "${PREFIX}net" > /dev/null
     docker volume create "${PREFIX}releases" > /dev/null
     docker volume create "${PREFIX}artifacts" > /dev/null
+    docker volume create "${PREFIX}copies" > /dev/null
     docker volume create "${PREFIX}socket" > /dev/null
     start_data
     wait_for_database
@@ -91,8 +93,9 @@ in_app() {
         -e JOURNAL_SLOW_QUERY_MILLISECONDS=0 -e BROADCAST_CONNECTION=null -e CACHE_STORE=array \
         -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
         -e TURN_QUEUE_DRIVER=sync -e IMAGE_QUEUE_DRIVER=sync -e CHECK_QUEUE_DRIVER=sync \
-        -e COPY_QUEUE_DRIVER=sync -e SIGNIN_QUEUE_DRIVER=sync -e LONG_QUEUE_DRIVER=sync -e FILES_QUEUE_DRIVER=sync \
+        -e COPY_QUEUE_DRIVER=sync -e SIGNIN_QUEUE_DRIVER=sync -e LONG_QUEUE_DRIVER=sync -e FILES_QUEUE_DRIVER=sync -e DEMO_QUEUE_DRIVER=sync \
         -v "${PREFIX}releases:/srv/journal/artifact-releases" -v "${PREFIX}artifacts:/srv/journal/artifacts" \
+        -v "${PREFIX}copies:/srv/journal/shared-copies" \
         -v "$work/link.php:/trial/link.php:ro" \
         "${PREFIX}app" "$@"
 }
@@ -101,6 +104,7 @@ start_doors() {
     docker run -d --name "${PREFIX}viewer" --network "${PREFIX}net" --read-only --cap-drop ALL \
         -e VIEWER_DATABASE_HOST=postgres -e VIEWER_DATABASE=journal -e VIEWER_PASSWORD_FILE=/run/password \
         -e VIEWER_RELEASES=/srv/journal/artifact-releases -e VIEWER_COUNTERS=/data \
+        -e VIEWER_SHARED_COPIES=/srv/journal/shared-copies -v "${PREFIX}copies:/srv/journal/shared-copies:ro" \
         -e VIEWER_SOCKET=/run/artifact-viewer/viewer.sock -e VIEWER_BUILD=trial \
         -v "$work/viewer-password:/run/password:ro" -v "${PREFIX}releases:/srv/journal/artifact-releases:ro" \
         -v "${PREFIX}socket:/run/artifact-viewer" -v /data "${PREFIX}viewer" > /dev/null
@@ -129,9 +133,21 @@ walk_link() {
     walk locked "$second" "$password"
     in_app php /trial/link.php revoke
     walk gone "$second"
+    walk_document "$password"
     in_app php /trial/link.php issue "$third" "$password"
     # Last, as every wrong link is told to wait for the rest of that minute.
     walk limited "$third" "$password"
+}
+
+walk_document() {
+    local password=$1 link
+    link=$(random_words)
+    in_app php /trial/link.php document-issue "$link" "$password"
+    walk locked "$link" "$password"
+    in_app php /trial/link.php document-update
+    walk updated "$link" "$password"
+    in_app php /trial/link.php document-end
+    walk gone "$link"
 }
 
 # 32 random bytes in 43 characters, as a link's secret has them: the viewer takes no other last character.
@@ -147,7 +163,7 @@ finish_run() {
         case "$status:$name" in 0:*) ;; *:viewer | *:web) docker logs --tail 20 "${PREFIX}$name" 2>&1 || : ;; esac
         docker rm -f -v "${PREFIX}$name" > /dev/null 2>&1 || :
     done
-    docker volume rm "${PREFIX}releases" "${PREFIX}artifacts" "${PREFIX}socket" > /dev/null 2>&1 || :
+    docker volume rm "${PREFIX}releases" "${PREFIX}artifacts" "${PREFIX}copies" "${PREFIX}socket" > /dev/null 2>&1 || :
     docker network rm "${PREFIX}net" > /dev/null 2>&1 || :
     docker image rm "${PREFIX}app" "${PREFIX}viewer" "${PREFIX}web" "${PREFIX}browser" > /dev/null 2>&1 || :
     rm -rf -- "$work"

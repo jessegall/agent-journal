@@ -3,6 +3,7 @@ import { useHttp } from "@inertiajs/vue3";
 import { computed, onMounted, provide, ref, useTemplateRef, watch } from "vue";
 import { translate } from "@shared/translate";
 import IconText from "@components/text/IconText.vue";
+import PageComponent from "@components/layout/PageComponent.vue";
 import { useFileDrop } from "@shared/useFileDrop";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
@@ -44,6 +45,7 @@ const props = defineProps<
         | "agentText"
         | "agentStarts"
         | "connection"
+        | "composerTop"
         | "dock"
         | "dockOverflow"
         | "missedReplies"
@@ -220,6 +222,9 @@ defineExpose({
                 @read-all="readAll"
                 @emptied="focusMessageBox"
             />
+            <template v-for="top in composerTop" :key="top.component.path">
+                <PageComponent :named="top.component" :content="top.content" />
+            </template>
             <ChatWriting
                 ref="writingBox"
                 :writing="writing"

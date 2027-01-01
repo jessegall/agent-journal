@@ -54,7 +54,7 @@
 	}
 
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
-	@secret path /uploads/fetch/* /login /login/code /setup/code /setup/open/* /join/* /confirm-password /settings/factory-reset /settings/machines/line /machines/connect /machines/next /machines/service/state /machines/service/reports /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /line-tokens/* /terminal/starts /terminal/starts/* /terminal/sessions/login /plugins/*/checks/*/files /plugins/*/copies/*/files /journal-invites /journal-invites/* /artifacts/*/releases /artifacts/*/releases/*/labels /artifacts/*/releases/*/screens/*/file /artifacts/*/play /artifacts/*/play/follow /artifacts/*/links /artifacts/*/links/turn-on /artifacts/*/links/show /terminal/files-program/* /artifacts/*/versions/*/share /journal-links /journal-links/* /journal-tunnels/* /artifact-screens /artifact-screens/* /play /play/*
+	@secret path /uploads/fetch/* /login /login/code /setup/code /setup/open/* /join/* /confirm-password /settings/factory-reset /settings/machines/line /machines/connect /machines/next /machines/service/state /machines/service/reports /github/* /install/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /line-tokens/* /terminal/starts /terminal/starts/* /terminal/sessions/login /plugins/*/checks/*/files /plugins/*/copies/*/files /journal-invites /journal-invites/* /artifacts/*/releases /artifacts/*/releases/*/labels /artifacts/*/releases/*/screens/*/file /artifacts/*/play /artifacts/*/play/follow /artifacts/*/links /artifacts/*/links/turn-on /artifacts/*/links/show /terminal/files-program/* /artifacts/*/versions/*/share /journal-links /journal-links/* /journal-tunnels/* /artifact-screens /artifact-screens/* /play /play/* /uploads/send/* /demo-door/open /demo-door/check /demos/*/ticket /chats/*/guest-links /share /share/*
 	log_skip @secret
 	@private_release path /artifacts/*/releases/* /artifacts/*/links/end
 	log_skip @private_release
@@ -117,6 +117,15 @@
 				match /machine-tunnel/check /journal-invites/* /journal-links/* /machines/connect /machines/next /sender
 			}
 
+			# The questions of the demo proxy, which a demo's page can bring about, never take the workers of the pages.
+			worker {
+				file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
+				name demos
+				num 1
+				max_threads 2
+				match /demo-door/*
+			}
+
 			# What agents and machines call has workers of its own, so a page never stands in line behind them.
 			worker {
 				file "{$APP_PUBLIC_PATH}/frankenphp-worker.php"
@@ -133,7 +142,7 @@
 				name transfers
 				num 4
 				max_threads 4
-				match /git/* /plugins/*/checks/*/files /plugins/*/copies/*/files /uploads/fetch/*
+				match /git/* /plugins/*/checks/*/files /plugins/*/copies/*/files /uploads/fetch/* /uploads/send/*
 			}
 		}
 	}

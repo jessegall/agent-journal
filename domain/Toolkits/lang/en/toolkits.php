@@ -51,7 +51,6 @@ return [
 
     'editor.copy_note' => 'Editable copy · Not updated with the journal',
     'editor.copy_of' => 'Copy of :name',
-    'editor.edit_note' => 'Images keep their saved version until updated',
     'editor.saved' => 'Saved',
 
     // ----------[ Empty Notice ]----------
@@ -292,6 +291,7 @@ return [
     'refused.archived' => 'This toolkit was deleted. Copy it to create a new one.',
     'refused.argument' => 'A check argument of :pin is longer than 256 bytes or contains a control character.',
     'refused.build_failed' => 'The programs of :toolkits could not be installed. Build them again or turn off those toolkits.',
+    'refused.build_interrupted' => 'The build of :toolkits was interrupted again. Build it again or turn off those toolkits.',
     'refused.build_pending' => 'The programs of this agent are being installed. The message is sent once they are ready.',
     'refused.build_ready' => 'This build already succeeded. There is nothing to try again.',
     'refused.catalogue_collision' => 'This release has a built-in :key, and you already use that key. Copy yours with another key, then delete the original.',
@@ -303,10 +303,10 @@ return [
     'refused.image_in_use' => '{1} The profile :names uses this image. Choose another image there first.|[2,*] The profiles :names use this image. Choose another image there first.',
     'refused.image_not_built' => 'The image :name has no successful build yet. Build it, or choose another image.',
     'refused.in_use' => '{1} :names still uses this. Remove it there first.|[2,*] :count toolkits and tools still use this, such as :names. Remove it there first.',
-    'refused.key_taken' => 'The key :key is already in use. Choose another key.',
+    'refused.key_taken' => 'The key :key is already in use. Select another key.',
     'refused.may_not_change_agent' => 'The user who allowed this can’t change that agent.',
-    'refused.missing' => ':path is not in the catalog. Choose a version that exists.',
-    'refused.mixed_versions' => ':key is selected in two versions, :first and :second. Choose one.',
+    'refused.missing' => ':path is not in the catalog. Select a version that exists.',
+    'refused.mixed_versions' => ':key is selected in two versions, :first and :second. Select one.',
     'refused.not_allowed_by_user' => 'Needs approval from a user.',
     'refused.not_custom_tool' => 'Only custom tools made from Dockerfile lines can be edited here.',
     'refused.not_in_catalogue' => ':key is not a program of the built-in catalog.',
@@ -317,7 +317,7 @@ return [
     'refused.preview_changed' => 'The catalog changed since you reviewed this. Review it again, then save.',
     'refused.program_missing' => ':step can’t provide :program as :name. Choose a program it installs, or keep the name of one the agent already has.',
     'refused.program_name' => ':name can’t be a program name. Use lowercase letters, digits, dots, dashes or plus signs.',
-    'refused.program_taken' => ':owner already provides the program :name. Choose another name.',
+    'refused.program_taken' => ':owner already provides the program :name. Select another name.',
     'refused.program_twice' => 'The program :name comes from both :first and :second. Remove one of them.',
     'refused.release_file_digest' => 'The file :member doesn\'t match the reviewed installer. Install the release again.',
     'refused.shipped' => 'This is built-in. Copy it to change it.',
@@ -393,10 +393,10 @@ return [
     'tool_review.command_needed' => 'At least one command required',
     'tool_review.fix' => 'Fix marked fields',
     'tool_review.gives' => 'Commands: :commands',
-    'tool_review.in_base' => ':name is in the base image · Choose another command',
+    'tool_review.in_base' => ':name is in the base image · Select another command',
     'tool_review.name_needed' => 'Tool name required',
-    'tool_review.name_taken' => ':name already exists · Choose another name',
-    'tool_review.twice' => 'Duplicate command :name · Choose another command',
+    'tool_review.name_taken' => ':name already exists · Select another name',
+    'tool_review.twice' => 'Duplicate command :name · Select another command',
 
     // ----------[ Search ]----------
 

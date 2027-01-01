@@ -1,4 +1,4 @@
-import { PageActionData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData, StateTone, DomainSwitchData } from '../core';
+import { PageActionData, AgentActivityData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData, StateTone, DomainSwitchData } from '../core';
 export type ApproveMachineData = {
 readonly key: string,
 };
@@ -38,7 +38,6 @@ readonly pin: string | null,
 };
 export type MachineAllowedData = {
 readonly allowed: string | null,
-readonly walls: string | null,
 readonly asks: string | null,
 readonly allow: PageActionData | null,
 };
@@ -137,6 +136,7 @@ presence: MachinePresenceData,
 lines: MachineLinesData,
 room: MachineRoomLineData,
 allowed: MachineAllowedData,
+agentActivity: AgentActivityData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],

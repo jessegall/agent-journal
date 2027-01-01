@@ -17,12 +17,18 @@ use Domain\JournalLinks\Resources\JournalTunnelResource;
 use Domain\JournalLinks\Tunnels\TunnelFinder;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\Tries;
 use Psr\Log\LoggerInterface;
 
 /**
  * Ends a sign-in the tunnel no longer uses at its service, unless its key is used elsewhere too, and erases the key
  * here.
  */
+#[Tries(3), Backoff(5)]
+#[Queue('long'), Connection('long')]
 final readonly class EndTunnelSignIn implements BusMessage, ShouldQueue
 {
     public function __construct(

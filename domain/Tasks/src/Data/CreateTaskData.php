@@ -7,10 +7,10 @@ namespace Domain\Tasks\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
+use App\Engine\Goals\Priority;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Tasks\Enums\TaskComplexity;
-use Domain\Tasks\Enums\TaskPriority;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
@@ -33,8 +33,8 @@ final class CreateTaskData extends CommandData
         #[Max(200)]
         public readonly string $title,
         public readonly Option $brief,
-        #[Between(TaskPriority::LOWEST, TaskPriority::PRIORITY_MAX)]
-        public readonly int $priority = TaskPriority::Normal->value,
+        #[Between(Priority::LOWEST, Priority::PRIORITY_MAX)]
+        public readonly int $priority = Priority::Normal->value,
         #[Between(TaskComplexity::LOWEST, TaskComplexity::HIGHEST)]
         public readonly Option $complexity = new None(),
         #[Max(20)]
@@ -63,7 +63,7 @@ final class CreateTaskData extends CommandData
     public static function new(
         string $title,
         string|Option|null $brief = null,
-        int $priority = TaskPriority::Normal->value,
+        int $priority = Priority::Normal->value,
         int|Option|null $complexity = null,
         array $messages = [],
         string|Option|null $holder = null,

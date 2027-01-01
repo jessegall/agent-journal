@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Engine\Fixtures;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
@@ -26,6 +28,11 @@ final class BoxRootState extends ActorState implements CommandRequestReceiver
     public const string REFUSED_LABEL = 'Refused';
 
     public int $boxesSeen = 0;
+
+    /**
+     * How many boxes the actor counted.
+     */
+    public int $boxesCounted = 0;
 
     /**
      * Refuses to stock a box with the refused label.
@@ -92,5 +99,37 @@ final class BoxRootState extends ActorState implements CommandRequestReceiver
     public function onBoxShared(BoxShared $event): Generator
     {
         yield new BoxPackingState();
+    }
+
+    /**
+     * Yields the messages of the event.
+     *
+     * @param  BoxesHandedOver  $event
+     * @return list<BusMessage>
+     */
+    #[ForActor('receiverId')]
+    public function onBoxesHandedOver(BoxesHandedOver $event): array
+    {
+        return $event->yields;
+    }
+
+    /**
+     * Counts the box and yields the messages of the event, or the event itself when it is repeated.
+     *
+     * @param  BoxCounted  $event
+     * @return Generator<mixed, BusMessage|AtomicCommandBatch>
+     */
+    #[ForActor('actorId')]
+    public function onBoxCounted(BoxCounted $event): Generator
+    {
+        $this->boxesCounted++;
+
+        if ($event->isRepeated) {
+            yield $event;
+        } elseif ($event->runsBatch) {
+            yield new AtomicCommandBatch((static fn (): Generator => yield from $event->yields)());
+        } else {
+            yield from $event->yields;
+        }
     }
 }

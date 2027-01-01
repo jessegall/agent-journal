@@ -20,6 +20,8 @@ use App\Engine\Settings\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\ReplyDuringTurnState;
@@ -51,7 +53,7 @@ trait OwesReplies
     {
         parent::setUp();
 
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class, StartWithNotice::class]);
 
         $this->agent = $this->agentActor();
 

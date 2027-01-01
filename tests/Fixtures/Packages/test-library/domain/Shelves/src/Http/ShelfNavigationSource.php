@@ -18,7 +18,7 @@ final readonly class ShelfNavigationSource implements NavigationRowSource
 {
     public const string KEY = 'test-library-shelves.shelves';
 
-    public function __construct(private ShelfNavigationReader $items) {}
+    public function __construct(private ShelfNavigationBuilder $builder) {}
 
     /**
      * {@inheritDoc}
@@ -35,7 +35,7 @@ final readonly class ShelfNavigationSource implements NavigationRowSource
     #[Override]
     public function rowsFor(Actor $viewer, int $offset = 0): array
     {
-        return $this->items->read($viewer, $offset);
+        return $this->builder->after($viewer, $offset);
     }
 
     /**

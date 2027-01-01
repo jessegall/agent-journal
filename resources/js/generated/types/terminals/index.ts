@@ -20,6 +20,7 @@ readonly tokenHash: string,
 readonly proof: ContinuationProofData,
 readonly registration: TerminalRegistration,
 readonly machineMark: string | null,
+readonly linkedFolder: string | null,
 };
 export type AtPreviousHost = {
 readonly chatId: string,
@@ -82,6 +83,15 @@ readonly text: string,
 readonly deliveryMethod: string | null,
 };
 export type FinishedChatType = 'cleaned-up-subagent' | 'deleted-agent' | 'deleted-chat';
+export type FolderStart = {
+readonly ownerId: string,
+readonly project: undefined,
+readonly provider: string,
+readonly machine: string,
+readonly machineName: string | null,
+readonly folder: string,
+readonly skipsPermissions: boolean,
+};
 export type FromSnapshot = {
 readonly reservationId: string,
 readonly sourceRunId: string,
@@ -347,6 +357,9 @@ readonly worksWithoutTerminal: boolean,
 readonly runsWithoutTerminal: boolean,
 readonly hasOwnFlags: boolean,
 readonly accountChangeWait: AccountChangeWait | null,
+readonly awaitsFirstStart: boolean,
+readonly linkedFolder: string | null,
+readonly isStartedByProgram: boolean,
 };
 export type TerminalMachineData = {
 readonly machineMark: string,
@@ -399,7 +412,7 @@ readonly typesSettings: boolean,
 readonly room: LineRoom,
 };
 export type WaiterAction = 'interrupt' | 'settings';
-export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Low-Priority' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Starts-Noted' | 'Journal-Leave' | 'Journal-Restarts' | 'Journal-Change-Account' | 'Journal-Turn-Choice' | 'Journal-Started-At';
+export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Low-Priority' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Starts-Noted' | 'Journal-Start-Level' | 'Journal-Leave' | 'Journal-Restarts' | 'Journal-Change-Account' | 'Journal-Turn-Choice' | 'Journal-Started-At';
 export type WaiterReply = {
 readonly work: TerminalProcessWorkData,
 readonly headers: Record<string, string>,

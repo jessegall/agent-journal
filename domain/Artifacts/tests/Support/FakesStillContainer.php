@@ -14,6 +14,7 @@ use Domain\Artifacts\Still\PlayShell;
 use Domain\Artifacts\Still\ScreenRun;
 use Domain\Artifacts\Still\ScreenShell;
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Finder\SplFileInfo;
 
 /**
  * Stands in for the container that writes still screens: it runs the writer here on the folder of the run, counts each
@@ -25,6 +26,11 @@ trait FakesStillContainer
      * @var list<ShortLivedContainer>
      */
     private array $containers = [];
+
+    /**
+     * @var list<int> the bytes each container was handed
+     */
+    private array $handedBytes = [];
 
     /**
      * @var (callable(string): void)|null
@@ -49,6 +55,11 @@ trait FakesStillContainer
             $this->containers[] = $container;
 
             $folder = File::directories($work)[0];
+
+            $this->handedBytes[] = array_sum(array_map(
+                static fn (SplFileInfo $file): int => $file->getSize(),
+                File::allFiles($folder.'/in'),
+            ));
 
             foreach (range(1, (int) $container->start->environment->valueOf('SCREENS')->get()) as $number) {
                 $shell = new ScreenShell(File::get(__DIR__.'/../../resources/still/shell.html'));

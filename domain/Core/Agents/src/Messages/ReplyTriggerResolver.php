@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorOriginReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Actors\JournalActor;
@@ -18,6 +19,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
@@ -49,6 +51,7 @@ final class ReplyTriggerResolver
         private readonly UserReader $users,
         private readonly ActorOriginReader $origins,
         private readonly OutsiderTurnLimit $limit,
+        private readonly ActorResolver $actors,
     ) {}
 
     /**
@@ -94,6 +97,26 @@ final class ReplyTriggerResolver
     }
 
     /**
+     * Whether a user who may write in the inbox typed one of the messages on a page. What the journal writes in a
+     * user's name, such as the answer to a question, is not typed.
+     *
+     * @param  list<string>  $messageIds
+     * @param  string  $inboxId
+     * @return bool
+     */
+    public function isAnyTypedByWriterOf(array $messageIds, string $inboxId): bool
+    {
+        if ($messageIds === []) {
+            return false;
+        }
+
+        $messages = $this->inboxes->findMessages(MessageFilters::all()->only($messageIds), new MessageHeaders());
+        $typed = $messages->filter(static fn (MessageHeader $message): bool => $message->isFromPage);
+
+        return array_any(self::writerIdsOf($typed), $this->isUserWritingIn(?, $inboxId));
+    }
+
+    /**
      * Whether the actor is a user, an agent or the journal; someone of another journal and anyone who was deleted is
      * none of them, so what they write waits and holds no turn.
      */
@@ -103,14 +126,36 @@ final class ReplyTriggerResolver
     }
 
     /**
+     * Whether one of the two agents is above the other: the one that started it, the one that started that, and so on.
+     */
+    public function isFamily(string $actorId, string $otherActorId): bool
+    {
+        return Agent::query()->above($actorId)->forActorId($otherActorId)->exists()
+            || Agent::query()->above($otherActorId)->forActorId($actorId)->exists();
+    }
+
+    /**
      * Whether the message starts a reply of the reader.
      */
     public function isTrigger(string $messageId, Actor $reader, bool $canIncludeReplies = true): bool
     {
+        return $this->triggerOf($messageId, $reader, $canIncludeReplies)->isDefined();
+    }
+
+    /**
+     * The message when it starts a reply of the reader; none when it starts none.
+     *
+     * @param  string  $messageId
+     * @param  Actor  $reader
+     * @param  bool  $canIncludeReplies
+     * @return Option<MessageHeader>
+     */
+    public function triggerOf(string $messageId, Actor $reader, bool $canIncludeReplies = true): Option
+    {
         $filters = MessageFilters::all()->only($messageId);
         $message = $this->inboxes->findMessages($filters, new MessageHeaders());
 
-        return $this->triggersOn($message, $reader, $canIncludeReplies) !== [];
+        return Option::fromValue(array_first($this->triggersOn($message, $reader, $canIncludeReplies)));
     }
 
     /**
@@ -302,6 +347,20 @@ final class ReplyTriggerResolver
     private static function writerIdsOf(Collection $messages): array
     {
         return $messages->pluck('actorId')->unique()->values()->all();
+    }
+
+    /**
+     * Whether the actor is a user who may write in the inbox.
+     */
+    private function isUserWritingIn(string $actorId, string $inboxId): bool
+    {
+        if (! $this->isUser($actorId)) {
+            return false;
+        }
+
+        $filters = InboxFilters::writableBy($this->actors->actorOf($actorId))->only($inboxId);
+
+        return $this->inboxes->exists($filters);
     }
 
     /**

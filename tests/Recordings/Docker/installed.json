@@ -1,4 +1,5 @@
 [
+  {"arguments": ["compose", "run", "--rm", "--no-deps", "-T", "queue", "mkdir", "-p", "/srv/journal/driver-stdio/demo-sockets"], "output": "", "error": "", "exit": 0},
   {
     "arguments": [
       "compose",
@@ -172,7 +173,8 @@
       "up",
       "-d",
       "--no-build",
-      "artifact-viewer"
+      "artifact-viewer",
+      "guest-chat"
     ],
     "output": "",
     "error": "",

@@ -6,6 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\PageMemory;
+use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
 use Override;
@@ -15,8 +16,14 @@ use Illuminate\Container\Attributes\Scoped;
  * The names of actors, as the actors themselves carry them.
  */
 #[Scoped]
+#[ReadsWholeTable('a name is any number of words, so only the stored names say where one ends', ['actors'])]
 final readonly class ActorNameReader implements Contracts\ActorNameReader
 {
+    /**
+     * The most names one text is read for.
+     */
+    private const int MENTION_LIMIT = 500;
+
     public function __construct(private PageMemory $page) {}
 
     /**
@@ -26,6 +33,15 @@ final readonly class ActorNameReader implements Contracts\ActorNameReader
     public function namesOf(array $actorIds): array
     {
         return $this->page->rememberEach(self::class, $actorIds, self::readNames(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function mentionedIn(string $text): array
+    {
+        return Actor::query()->mentionedIn($text)->limit(self::MENTION_LIMIT)->textsOf('name');
     }
 
     /**

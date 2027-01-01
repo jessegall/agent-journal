@@ -293,6 +293,49 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertCount($isRenewed ? 1 : 0, $starts);
     }
 
+    /**
+     * @param  list<string>  $networks
+     */
+    #[TestWith([['default'], true], 'a front door without a network of the release')]
+    #[TestWith([['default', 'tunnel-egress'], false], 'a front door without a page of the release')]
+    #[TestWith([['default', 'tunnel-egress'], true], 'a complete front door')]
+    public function test_a_development_release_ends_by_giving_the_front_door_what_it_lacks(
+        array $networks,
+        bool $hasPages,
+    ): void {
+        $target = "{$this->releases}/".self::NEW_COMMIT;
+        $compose = [
+            'compose', '--project-directory', '.', '-f', "{$target}/compose.yaml",
+            '-f', "{$target}/compose.override.yaml",
+        ];
+
+        File::put("{$target}/.docker/web/Dockerfile", "FROM caddy:2.11\nCOPY page.html /srv/artifact-view/\n");
+        File::ensureDirectoryExists("{$this->docker->home}/scripts/lib");
+        File::copy(base_path('scripts/lib/connected-services.jq'), "{$this->docker->home}/scripts/lib/connected-services.jq");
+
+        $this->docker->respond([...$compose, 'ps', '-q'], "id-web\n");
+        $this->docker->respond(['inspect', 'id-web'], $this->inspectedDoor($networks));
+        $this->docker->respond([...$compose, 'config', '--format', 'json'], $this->describedDoor());
+        $this->docker->respond(
+            ['compose', 'exec', '-T', 'web', 'test', '-f', '/srv/artifact-view/page.html'],
+            exit: $hasPages ? 0 : 1,
+        );
+        $this->docker->respond(['network', 'connect', '--alias', 'web', 'journal_tunnel-egress', 'journal-web-1']);
+        $this->docker->respond(
+            [...$compose, 'up', '-d', '--no-deps', '--force-recreate', '--timeout', '2', '--wait', '--wait-timeout', '600', 'web'],
+        );
+
+        $run = $this->runRelease();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+
+        $calls = $this->docker->calls();
+        $isConnected = in_array('tunnel-egress', $networks, true);
+
+        $this->assertCount($isConnected ? 0 : 1, preg_grep('/^network connect /', $calls));
+        $this->assertCount($hasPages ? 0 : 1, preg_grep('/ up .*--force-recreate .*web$/', $calls));
+    }
+
     public function test_a_new_service_with_an_image_of_its_own_waits_for_the_step_that_builds_it(): void
     {
         $run = $this->docker->run(base_path('tests/Fixtures/Development/start-added-services.sh'), [
@@ -311,6 +354,42 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame("-rw-r--r--\n-rw-------\n0077\n", $run->output);
+    }
+
+    /**
+     * The running front door as docker inspect gives it, on the networks named.
+     *
+     * @param  list<string>  $networks
+     */
+    private function inspectedDoor(array $networks): string
+    {
+        $joined = [];
+
+        foreach ($networks as $network) {
+            $joined["journal_{$network}"] = ['Aliases' => ['web']];
+        }
+
+        return json_encode([[
+            'Name' => '/journal-web-1',
+            'State' => ['Running' => true],
+            'Config' => ['Labels' => ['com.docker.compose.service' => 'web']],
+            'NetworkSettings' => ['Networks' => $joined],
+            'Mounts' => [],
+        ]], JSON_THROW_ON_ERROR)."\n";
+    }
+
+    /**
+     * What Compose describes for the release: a front door on two networks.
+     */
+    private function describedDoor(): string
+    {
+        return json_encode([
+            'networks' => [
+                'default' => ['name' => 'journal_default'],
+                'tunnel-egress' => ['name' => 'journal_tunnel-egress'],
+            ],
+            'services' => ['web' => ['networks' => ['default' => null, 'tunnel-egress' => null]]],
+        ], JSON_THROW_ON_ERROR)."\n";
     }
 
     /**

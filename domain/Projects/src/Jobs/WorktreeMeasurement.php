@@ -22,6 +22,11 @@ final class WorktreeMeasurement implements BusMessage, ShouldQueue
      */
     private const int LIMIT = 5;
 
+    /**
+     * How many due checkouts one round reads, as one agent can have several.
+     */
+    private const int CHECKOUT_LIMIT = 50;
+
     public int $tries = 1;
 
     /**
@@ -29,10 +34,10 @@ final class WorktreeMeasurement implements BusMessage, ShouldQueue
      */
     public function handle(MeasuredCopies $measured, Dispatcher $jobs): void
     {
-        $actorIds = array_unique(ProjectCheckout::query()->agentWorktrees()->notEnded()->textsOf('actor_id'));
-        $dueActorIds = array_filter($actorIds, $measured->isDue(...));
+        $due = ProjectCheckout::query()->agentWorktrees()->notEnded()->dueForMeasurement();
+        $actorIds = array_unique($due->limit(self::CHECKOUT_LIMIT)->textsOf('actor_id'));
 
-        foreach (array_slice($dueActorIds, 0, self::LIMIT) as $actorId) {
+        foreach (array_slice($actorIds, 0, self::LIMIT) as $actorId) {
             $measured->noteQueued($actorId);
 
             $jobs->dispatch(new MeasureAgentCopy($actorId));

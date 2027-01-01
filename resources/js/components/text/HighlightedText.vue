@@ -4,7 +4,7 @@ import { escapedPattern, wordStartPattern } from "@shared/wordStart";
 
 /**
  * A text with every place that holds the words searched for marked, case ignored; the text alone while no words are
- * given. With the place at the start of a word, each of the words is marked by itself, only where a word starts with it.
+ * given. Words given as a list are marked each by itself, as one text as one phrase. With the place at the start of a word, each of the words is marked by itself, only where a word starts with it.
  * The marks have a filled ground, or in a quiet list only stand out by being bright.
  */
 
@@ -20,7 +20,7 @@ interface TextSegment {
 const props = withDefaults(
     defineProps<{
         text: string;
-        words?: string;
+        words?: string | readonly string[];
         match?: "anywhere" | "word-start";
         look?: "filled" | "bright";
     }>(),
@@ -33,7 +33,7 @@ const props = withDefaults(
 
 // ----------[ Computed ]----------
 
-const pattern = computed(() => patternOf(props.words.trim()));
+const pattern = computed(() => (typeof props.words === "string" ? patternOf(props.words.trim()) : patternOfEach()));
 
 const segments = computed(() => {
     if (pattern.value === null) return [{ text: props.text, isHit: false }];
@@ -50,6 +50,12 @@ function patternOf(words: string): RegExp | null {
     if (words === "") return null;
 
     return props.match === "anywhere" ? new RegExp(`(${escapedPattern(words)})`, "gi") : wordStartPattern(words);
+}
+
+function patternOfEach(): RegExp | null {
+    const listed = [...props.words].filter((word) => word !== "").sort((one, other) => other.length - one.length);
+
+    return listed.length === 0 ? null : new RegExp(`(${listed.map(escapedPattern).join("|")})`, "gi");
 }
 
 function hasText(segment: TextSegment): boolean {

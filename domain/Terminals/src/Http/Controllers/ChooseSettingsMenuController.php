@@ -44,7 +44,8 @@ final readonly class ChooseSettingsMenuController
     {
         $run = ActAsDriverRun::runOf($request);
         $project = $this->settings->projectOf($run);
-        $options = $this->start->optionsFor($project, $request->selection());
+        $ownerId = $this->settings->ownerOfRun($run);
+        $options = $this->start->optionsFor($ownerId, $request->selection());
 
         if ($options->revision() !== $request->revision()) {
             throw StartChoiceRefused::changed();
@@ -89,10 +90,11 @@ final readonly class ChooseSettingsMenuController
             throw StartChoiceRefused::notOffered("values.{$item->value}");
         }
 
-        $chosen = $this->start->optionsFor($project, $options->given->with([$item->value => $option]));
+        $ownerId = $this->settings->ownerOfRun($run);
+        $chosen = $this->start->optionsFor($ownerId, $options->given->with([$item->value => $option]));
 
         if ($item->is(StartItem::Wake)) {
-            $this->keepDeliveryMethod($project, $chosen);
+            $this->keepDeliveryMethod($ownerId, $chosen);
         } else {
             $this->commands->dispatch($this->settingsIn($chosen->chosen, $this->settings->agentOfRun($run)));
         }
@@ -124,9 +126,9 @@ final readonly class ChooseSettingsMenuController
     /**
      * Keeps the chosen way to reach the driver on the owner's local account of it.
      */
-    private function keepDeliveryMethod(ProjectContract $project, StartOptions $options): void
+    private function keepDeliveryMethod(string $ownerId, StartOptions $options): void
     {
-        $accountId = $this->localAccounts->idFor($project->actorId, $options->provider);
+        $accountId = $this->localAccounts->idFor($ownerId, $options->provider);
         $data = UpdateAccountData::fromDeliveryMethod($options->deliveryMethod());
 
         $this->commands->dispatch(new UpdateAccountCommand($accountId, $data));

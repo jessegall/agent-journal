@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import IconButton from "@components/button/IconButton.vue";
-import PreviewBar from "./PreviewBar.vue";
+import PreviewBar from "@components/reader/PreviewBar.vue";
 import { translate } from "@shared/translate";
 
 /**

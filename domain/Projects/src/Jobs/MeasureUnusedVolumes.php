@@ -11,11 +11,14 @@ use Domain\Projects\Commands\RecordVolumeSizes\RecordVolumeSizesCommand;
 use Domain\Projects\Data\RecordVolumeSizesData;
 use Domain\Projects\Models\UnusedVolume;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Measures the volumes of earlier installs that have no size yet. Docker measures all volumes at once, which may take
  * minutes on a full disk, so it is asked only while one is missing.
  */
+#[Queue('long'), Connection('long')]
 final class MeasureUnusedVolumes implements BusMessage, ShouldQueue
 {
     public int $tries = 1;

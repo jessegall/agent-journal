@@ -10,6 +10,7 @@ use RuntimeException;
 use Symfony\Component\Process\Process;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Support\ExtensionChanges\ChangedDoorNotes;
+use Tests\Support\Extensions\ExtensionMigrations;
 use Tests\Support\ScanCache\DomainFileReader;
 
 /**
@@ -23,6 +24,7 @@ final class ExtensionCheck
     private const array STEPS = [
         'Layout',
         'Screenshots',
+        'Tables',
         'PHP types',
         'Architecture',
         'Screen types',
@@ -81,9 +83,7 @@ final class ExtensionCheck
             fwrite(STDOUT, "{$rule} · {$count}\n");
         }
 
-        if ($this->judgedFiles !== null) {
-            fwrite(STDOUT, sprintf("Judged %d extension files.\n", $this->judgedFiles));
-        }
+        $this->printJudged();
 
         foreach (ChangedDoorNotes::of($this->root, $this->files) as $note) {
             fwrite(STDOUT, "{$note}\n");
@@ -97,6 +97,16 @@ final class ExtensionCheck
     }
 
     /**
+     * Says how many files of the extension the architecture rules judged, once they ran.
+     */
+    public function printJudged(): void
+    {
+        if ($this->judgedFiles !== null) {
+            fwrite(STDOUT, sprintf("Judged %d extension files.\n", $this->judgedFiles));
+        }
+    }
+
+    /**
      * Streams the check with the name and gives how it ended; none for one with nothing to check.
      */
     public function step(string $name): bool|null
@@ -107,6 +117,7 @@ final class ExtensionCheck
             return match ($name) {
                 'Layout' => $this->layout(),
                 'Screenshots' => $this->screenshots(),
+                'Tables' => $this->tables(),
                 'PHP types' => $this->phpTypes(),
                 'Architecture' => $this->architecture(),
                 'Screen types' => $this->screenTypes(),
@@ -167,6 +178,20 @@ final class ExtensionCheck
         }
 
         return $wrong === [];
+    }
+
+    /**
+     * Runs every migration of the extension on the test database and names each change the install's trial refuses;
+     * none for a package without migrations.
+     */
+    private function tables(): bool|null
+    {
+        if (ExtensionMigrations::of($this->package) === []) {
+            return null;
+        }
+
+        // Without the installed extensions, so the database holds none of their tables before the migrations run.
+        return $this->phpunit(['tests/Extension/ExtensionTablesTest.php'], ['JOURNAL_EXTENSIONS_OFF' => 'all']);
     }
 
     /**
@@ -361,6 +386,18 @@ final class ExtensionCheck
             return null;
         }
 
+        return $this->phpunit(array_values($files));
+    }
+
+    /**
+     * Runs the PHPUnit files with the extension's classes loadable and shows what failed.
+     *
+     * @param  list<string>  $files
+     * @param  array<string, string>  $environment  what the run has besides the invoking shell's values
+     * @return bool
+     */
+    private function phpunit(array $files, array $environment = []): bool
+    {
         $key = config('app.key');
 
         if (! is_string($key) || $key === '') {
@@ -372,7 +409,7 @@ final class ExtensionCheck
         try {
             $bootstrap = 'auto_prepend_file='.$this->root.'/tests/bin/extension-autoload.php';
             $command = [PHP_BINARY, '-d', $bootstrap, 'vendor/bin/phpunit', '--no-results', '--log-junit', $log];
-            $passed = $this->process([...$command, ...$files], $this->testEnvironment);
+            $passed = $this->process([...$command, ...$files], [...$this->testEnvironment, ...$environment]);
 
             if (! $passed) {
                 $this->printTestFailures($log);

@@ -25,7 +25,7 @@ final class StartProgressData extends JournalData
      * @param  StartStep  $step
      * @param  StartStepStatus  $status
      * @param  CarbonImmutable  $changedAt
-     * @param  Option<string>  $holderName  who works in the folder the step waits for
+     * @param  Option<string>  $holderName  who works in the folder the step waits for, or the machine it waits for
      * @param  Option<AgentWaitData>  $providerWait  why the provider does not answer; none for any other step
      */
     public function __construct(
@@ -93,6 +93,7 @@ final class StartProgressData extends JournalData
         return match ($this->step) {
             StartStep::WaitForPlace => new Some(AgentWaitData::for(AgentWaitReason::Place)),
             StartStep::WaitForFolder => new Some($this->folderWait()),
+            StartStep::WaitForMachine => new Some($this->machineWait()),
             StartStep::WaitForProvider => $this->providerWait->orElse(new Some(self::silentWait())),
             StartStep::CopyProject,
             StartStep::BuildImage,
@@ -120,6 +121,14 @@ final class StartProgressData extends JournalData
         $name = $this->holderName->getOrCall(static fn (): string => __('agents.waits.the_folder'));
 
         return AgentWaitData::for(AgentWaitReason::Folder, new Some($name));
+    }
+
+    /**
+     * The wait for the machine the agent starts on, by the name its user gave it.
+     */
+    private function machineWait(): AgentWaitData
+    {
+        return AgentWaitData::for(AgentWaitReason::Machine, new Some(self::machineAmong([$this])));
     }
 
     /**
@@ -181,9 +190,26 @@ final class StartProgressData extends JournalData
             return __("agents.starts.failed.{$step->value}");
         }
 
+        $machine = self::machineAmong($steps);
+
         return self::waitAmong($steps)
             ->map(static fn (AgentWaitData $wait): string => $wait->line)
-            ->getOrCall(static fn (): string => __("agents.starts.doing.{$step->value}"));
+            ->getOrCall(static fn (): string => __("agents.starts.doing.{$step->value}", ['machine' => $machine]));
+    }
+
+    /**
+     * What the user calls the machine the start waits for, as a sentence names it.
+     *
+     * @param  list<self>  $steps
+     * @return string
+     */
+    public static function machineAmong(array $steps): string
+    {
+        $waiting = array_find($steps, static fn (self $progress): bool => $progress->step->is(StartStep::WaitForMachine));
+
+        return Option::fromValue($waiting)
+            ->flatMap(static fn (self $progress): Option => $progress->holderName)
+            ->getOrCall(static fn (): string => __('agents.starts.your_machine'));
     }
 
     /**

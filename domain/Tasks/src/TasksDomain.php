@@ -32,6 +32,7 @@ use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentTakesTasksAgain;
+use Domain\Core\Agents\Events\GoalDecided;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
@@ -104,6 +105,7 @@ use Domain\Tasks\Jobs\EndTaskChecks;
 use Domain\Tasks\Jobs\ReleaseTasksOfAwayHolders;
 use Domain\Tasks\Jobs\ReleaseTasksOfOfflineAgent;
 use Domain\Tasks\Jobs\StartTaskChecks;
+use Domain\Tasks\Listeners\FollowGoalDecision;
 use Domain\Tasks\Listeners\FollowTaskCheck;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\OpenTasksWaitingForAgent;
@@ -136,12 +138,13 @@ use Domain\Tasks\States\NextTaskState;
 use Domain\Tasks\States\ReadTaskState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
+use Domain\Tasks\Support\HeldTaskGoals;
 use Domain\Tasks\Support\OpenTaskSource;
-use Domain\Tasks\Support\StartedTaskSource;
 use Domain\Tasks\Support\ProfileOwnModels;
 use Domain\Tasks\Support\ProjectTasks;
 use Domain\Tasks\Support\TaskBriefSource;
 use Domain\Tasks\Support\TaskEndedSource;
+use Domain\Tasks\Support\TaskGoals;
 use Domain\Tasks\Support\TaskWorkers;
 use Domain\Tasks\Support\Waits\AgentWaitSource;
 use Domain\Tasks\Support\Waits\ApprovedTaskChecks;
@@ -214,6 +217,8 @@ use Override;
     ],
     extensions: [
         TaskWords::class,
+        TaskGoals::class,
+        HeldTaskGoals::class,
         TasksExample::class,
         TaskMade::class,
         NewTaskSpotlight::class,
@@ -235,7 +240,6 @@ use Override;
         AgentTasksMenuExtension::class,
         DispatchedTasks::class,
         OpenTaskSource::class,
-        StartedTaskSource::class,
         TaskBriefSource::class,
         ProjectTasks::class,
         ProjectTasksMenuExtension::class,
@@ -338,6 +342,7 @@ final readonly class TasksDomain implements Domain
             HookCalled::class => [SettleAgentAtTurnEnd::class],
             ActorPresenceSigned::class => [SettleAgentAtTurnEnd::class],
             AgentTakesTasksAgain::class => [SettleAgentAtTurnEnd::class],
+            GoalDecided::class => [FollowGoalDecision::class],
             RecordSettledEvent::class => [OpenTasksWaitingForRecord::class],
             RecordDeletedEvent::class => [OpenTasksWaitingForRecord::class],
             RecordsDeletedEvent::class => [OpenTasksWaitingForRecord::class],

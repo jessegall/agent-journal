@@ -7,6 +7,8 @@ import { translate } from "@/shared/translate";
 
 const router = { post: vi.fn() };
 
+vi.mock("@shared/useViewerEvent", () => ({ useViewerEvent: () => {} }));
+
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {} }),
     router,
@@ -102,6 +104,8 @@ function panel(over: Partial<HealthMeasurePanelData> = {}): HealthMeasurePanelDa
     };
 }
 
+const activity = { items: [] };
+
 beforeEach(() => {
     vi.useFakeTimers({ now: new Date("2026-12-24T01:54:00Z") });
     router.post.mockClear();
@@ -109,7 +113,7 @@ beforeEach(() => {
 
 describe("the health of the journal in the settings", () => {
     it("groups the measures by their state and names since when one is over its limit", () => {
-        const view = mount(Health, { props: { healthMeasures: health() } });
+        const view = mount(Health, { props: { healthMeasures: health(), agentActivity: activity } });
         const items = view.findAll("[data-health-measure]");
 
         expect(view.findAll("[data-health-group]").map((group) => group.text())).toEqual([
@@ -119,14 +123,16 @@ describe("the health of the journal in the settings", () => {
 
         expect(items).toHaveLength(3);
         expect(items[0].get("[data-health-value]").text()).toBe("23.1 GB");
-        expect(items[0].text()).toContain(translate("core.frontend.pages.settings.health.journal_share", { value: "8.2 GB" }));
+        expect(items[0].text()).toContain(
+            translate("core.frontend.pages.settings.health.journal_share", { value: "8.2 GB" }),
+        );
         expect(items[0].get("[data-health-since]").text()).toContain("42 min");
         expect(items[2].get("[data-health-since]").text()).toBe("");
         expect(view.get("[data-health-solved-item]").text()).toContain("18 min");
     });
 
     it("opens a measure in the panel and closes the open one", () => {
-        const view = mount(Health, { props: { healthMeasures: health() } });
+        const view = mount(Health, { props: { healthMeasures: health(), agentActivity: activity } });
         const [open, closed] = view.findAll("[data-health-measure]");
 
         expect(open.attributes("href")).toBe("/settings/health");
@@ -135,17 +141,22 @@ describe("the health of the journal in the settings", () => {
 
     it("says that all is fine and when the last alert was", () => {
         const groups: HealthData["groups"] = [{ state: "fine", label: "Fine", count: 1, measures: [measure()] }];
-        const view = mount(Health, { props: { healthMeasures: health({ isWell: true, groups }) } });
+        const view = mount(Health, {
+            props: { healthMeasures: health({ isWell: true, groups }), agentActivity: activity },
+        });
 
-        expect(view.get("[data-health-well]").text()).toContain(translate("core.frontend.pages.settings.health.all_fine"));
+        expect(view.get("[data-health-well]").text()).toContain(
+            translate("core.frontend.pages.settings.health.all_fine"),
+        );
         expect(view.get("[data-health-well]").text()).toContain("Last alert");
         expect(view.find("[data-health-group]").exists()).toBe(false);
     });
 
     it("says so when nothing was measured yet", () => {
-        const view = mount(Health, { props: { healthMeasures: health({ measuredAt: null, groups: [], solved: [] }) } });
+        const healthMeasures = health({ measuredAt: null, groups: [], solved: [] });
+        const view = mount(Health, { props: { healthMeasures, agentActivity: activity } });
 
-        expect(view.text()).toBe("Not measured yet");
+        expect(view.text()).toContain("Not measured yet");
     });
 });
 

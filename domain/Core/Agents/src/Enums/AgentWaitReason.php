@@ -20,6 +20,7 @@ enum AgentWaitReason: string
     case ToBegin = 'to_begin';
     case Place = 'place';
     case Folder = 'folder';
+    case Machine = 'machine';
     case ProviderBusy = 'provider_busy';
     case ProviderUnreachable = 'provider_unreachable';
     case ProviderSilent = 'provider_silent';
@@ -47,7 +48,7 @@ enum AgentWaitReason: string
     public function next(): WaitNext
     {
         return match ($this) {
-            self::ToBegin, self::Place, self::Folder => WaitNext::StartsByItself,
+            self::ToBegin, self::Place, self::Folder, self::Machine => WaitNext::StartsByItself,
             self::ProviderBusy, self::ProviderUnreachable => WaitNext::TriesAgain,
             self::ProviderSilent => WaitNext::KeepsWaiting,
             self::AllBusy => WaitNext::TriesEachHalfMinute,

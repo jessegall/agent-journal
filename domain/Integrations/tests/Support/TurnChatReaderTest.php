@@ -61,6 +61,17 @@ final class TurnChatReaderTest extends EngineTestCase
         $this->assertChats($this->madeId, [$this->chatId], [$this->madeId]);
     }
 
+    public function test_a_chat_the_agent_made_for_its_user_alone_does_not_limit_its_own_turn(): void
+    {
+        $this->workInRun($this->agent, $this->madeId);
+
+        $chats = $this->app->make(TurnChatReader::class)->chatsOf($this->agent->actorId());
+
+        $this->assertSame([$this->chatId], $chats->offeringIds);
+        $this->assertSame([], $chats->limitingIds);
+        $this->assertSame([$this->madeId], $chats->approvalOnlyIds);
+    }
+
     public function test_a_chat_made_in_a_made_chat_goes_back_to_the_chat_of_the_user(): void
     {
         $this->workInRun($this->agent, $this->madeId);
@@ -190,11 +201,8 @@ final class TurnChatReaderTest extends EngineTestCase
      */
     private function assertChats(string $chatId, array $offeringIds, array $limitingIds): void
     {
-        $this->workInRun($this->agent, $chatId);
-
-        $chats = $this->app->make(TurnChatReader::class)->chatsOf($this->agent->actorId());
+        $chats = $this->app->make(TurnChatReader::class)->chatsIn($chatId);
 
         $this->assertSame([$offeringIds, $limitingIds], [$chats->offeringIds, $chats->limitingIds]);
-        $this->assertEquals($chats, $this->app->make(TurnChatReader::class)->chatsIn($chatId));
     }
 }

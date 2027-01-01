@@ -115,7 +115,8 @@ final class AgentShowPageTest extends EngineTestCase
                     ->where('groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete')
                     ->where(
                         'groups',
-                        fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm'] !== null,
+                        fn (Collection $groups): bool => $groups->last()['items'][0]['action']['page']['confirm']
+                            === __('agents.actions.delete_question', ['name' => $agent->name]),
                     )
             )));
     }

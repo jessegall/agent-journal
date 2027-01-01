@@ -12,6 +12,7 @@ use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -39,6 +40,22 @@ trait SeedsStarts
         $this->startFor($agent, $inbox->id, StartObservation::running([$step], StartCause::First));
 
         return $agent;
+    }
+
+    /**
+     * Agents their driver started itself, which a runner claims, each at the step for a chat with the user.
+     *
+     * @return list<AgentResource>
+     */
+    #[WritesRecords('only a recorded hook of a driver makes a native agent, one at a time')]
+    protected function claimedAgentsStartingAt(StartStep $step, Actor $user, int $count): array
+    {
+        $agents = array_map(fn (): AgentResource => $this->agentStartingAt($step, $user), range(1, $count));
+        $ids = array_map(static fn (AgentResource $agent): string => $agent->actorId(), $agents);
+
+        DB::table('agents')->whereIn('actor_id', $ids)->update(['start_type' => AgentStartType::Native->value]);
+
+        return $agents;
     }
 
     /**

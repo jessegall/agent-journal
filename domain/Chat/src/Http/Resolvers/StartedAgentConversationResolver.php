@@ -32,7 +32,9 @@ final readonly class StartedAgentConversationResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        return $this->work->talkIn($this->chat->record(), $this->child->record()->id);
+        $child = $this->child->record();
+
+        return $this->work->talkIn($child, [$this->chat->record()], $this->work->inboxesWithParentOf($child));
     }
 
     /**

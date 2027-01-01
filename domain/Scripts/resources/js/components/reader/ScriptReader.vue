@@ -71,7 +71,6 @@ const {
 });
 
 const { installation } = useAppContext();
-
 const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]);
 const start = useStartingCopy(props.script);
 
@@ -92,10 +91,12 @@ const { isSaving, isChanged, isKeptHere, offeredText, taken, takeOver } = copy;
 const record = computed(() => shownRecordOf(props.reader, props));
 const problemCount = computed(() => problems.value.length);
 const isUnsavable = computed(() => !isChanged.value || isEmpty.value);
+
 const schemeKey = computed({
     get: () => installation.value.codeTheme,
     set: saveCodeTheme,
 });
+
 const scheme = computed(() => colorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
 
@@ -235,7 +236,6 @@ async function goToLine(line: number): Promise<void> {
                             }}
                         </span>
                         <span>{{ translate("scripts.frontend.reader.ctrl_space_completes") }}</span>
-                        <span>{{ translate("scripts.frontend.reader.check_hint") }}</span>
                     </footer>
                 </div>
             </section>

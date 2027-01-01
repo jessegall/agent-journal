@@ -37,12 +37,12 @@ final readonly class ProgramImageChoiceSource implements ToolkitChoiceSource
      * {@inheritDoc}
      */
     #[Override]
-    public function driversOfImage(string $imageId): array
+    public function driversOfImages(array $imageIds): array
     {
-        $drivers = [];
+        $drivers = array_fill_keys($imageIds, []);
 
-        foreach (ToolkitImage::findById($imageId) as $image) {
-            $drivers = [...$image->program_driver];
+        foreach (ToolkitImage::query()->whereKey($imageIds)->get(['id', 'program_driver']) as $image) {
+            $drivers[$image->id] = [...$image->program_driver];
         }
 
         return $drivers;

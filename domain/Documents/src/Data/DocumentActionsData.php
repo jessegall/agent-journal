@@ -31,7 +31,7 @@ final class DocumentActionsData extends RecordActionsData
             ->withDelete(
                 DeleteDocumentCommand::class,
                 $document->id,
-                __('documents.actions.delete_question'),
+                __('documents.actions.delete_question', ['name' => $document->title]),
                 __('documents.actions.deleted'),
             );
     }

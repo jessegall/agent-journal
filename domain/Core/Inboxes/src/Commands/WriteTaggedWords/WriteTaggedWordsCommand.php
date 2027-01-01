@@ -34,6 +34,7 @@ final readonly class WriteTaggedWordsCommand extends MessageCommand implements A
      * @param  string  $inboxId
      * @param  string  $runId  the run whose turn wrote the words
      * @param  CreateMessageData  $data
+     * @param  list<string>  $turnIds  the messages the turn took
      * @param  Option<CarbonInterface>  $writtenAt  when the agent began them, where they then stand; none for now
      * @param  Option<string>  $key  the key they are sent under, the same each time, so they are written once
      * @param  Option<string>  $writtenForActorId  the agent whose message started the turn the rest opens
@@ -44,6 +45,7 @@ final readonly class WriteTaggedWordsCommand extends MessageCommand implements A
         #[Target(DriverRun::class)]
         public string $runId,
         public CreateMessageData $data,
+        public array $turnIds = [],
         public Option $writtenAt = new None(),
         public Option $key = new None(),
         public Option $writtenForActorId = new None(),

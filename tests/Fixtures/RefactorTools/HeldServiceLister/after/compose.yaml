@@ -1,0 +1,12 @@
+x-often: &often 3
+services:
+    postgres:
+        image: postgres
+        cpus: *often
+    redis:
+        image: redis
+    agent-docker:
+        volumes: [b, a]
+        image: docker
+    app:
+        image: app

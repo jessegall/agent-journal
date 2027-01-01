@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Enums;
 
+use App\Engine\Options\Some;
+use App\Engine\Options\Option;
+use App\Engine\Options\None;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
@@ -54,18 +57,19 @@ enum StartItem: string
     }
 
     /**
-     * The line under its list about what follows from the choice.
+     * The line under its list about what follows from the choice; none when the list says it all.
+     *
+     * @return Option<string>
      */
-    public function listHint(): string
+    public function listHint(): Option
     {
         return match ($this) {
-            self::Driver => __('terminals.menus.choice.driver.hint'),
-            self::Account => __('terminals.menus.choice.account.hint'),
-            self::Model => __('terminals.menus.choice.model.hint'),
-            self::Effort => __('terminals.menus.choice.effort.hint'),
-            self::Wake => __('terminals.menus.choice.wake.hint'),
-            self::Skip => __('terminals.menus.choice.skip.hint'),
-            self::Folder => __('terminals.menus.choice.folder.hint'),
+            self::Driver, self::Account => new None(),
+            self::Model => new Some(__('terminals.menus.choice.model.hint')),
+            self::Effort => new Some(__('terminals.menus.choice.effort.hint')),
+            self::Wake => new Some(__('terminals.menus.choice.wake.hint')),
+            self::Skip => new Some(__('terminals.menus.choice.skip.hint')),
+            self::Folder => new Some(__('terminals.menus.choice.folder.hint')),
         };
     }
 }

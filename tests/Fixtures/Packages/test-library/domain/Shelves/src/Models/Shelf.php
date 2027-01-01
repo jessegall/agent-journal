@@ -97,7 +97,7 @@ final class Shelf extends RootModel implements ListedRecord
     #[Override]
     public function toListItem(): ListPageItemData
     {
-        return ShelfListItemData::fromShelf($this);
+        return ShelfListItemData::from($this);
     }
 
     // ----------[ Scopes ]----------

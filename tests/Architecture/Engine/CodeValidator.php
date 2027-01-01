@@ -113,6 +113,14 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
     }
 
     /**
+     * Whether a rule that judges files apart reads a migration the list of shipped ones already names.
+     */
+    public function judgesShippedMigrations(): bool
+    {
+        return false;
+    }
+
+    /**
      * Judges the facts of every walked file together; a rule of one file alone reports its facts as they are.
      *
      * @param  array<string, list<TFact>>  $facts  by absolute file path

@@ -389,8 +389,8 @@ $this->current->actingAs($agentActorId, fn () => $this->projects->createCheckout
   of its own, `ProjectFolder` the project's folder. A project without files is refused.
 - **It takes effect from the agent's next turn.** The agents it starts from then on get the project too.
 - **For an agent in Docker.** An agent on a user's machine stays in its own folder.
-- **`giveToChat` makes no folder,** and does nothing when an agent acts. Guard your own button: the door does not ask
-  who may write in the chat.
+- **`giveToChat` makes no folder:** only `createCheckout` gives one. `giveToChat` does nothing when an agent acts.
+  Guard your own button: the door does not ask who may write in the chat.
 - **The command that calls them needs `#[Atomic]`**, as for every door that changes something.
 
 [`ProjectWork`](../../tests/Fixtures/Packages/test-extension/src/Support/ProjectWork.php) of the small extension does
@@ -408,6 +408,30 @@ $answers = $this->questions->findMany($filters);                           // Do
 - **You get only what whoever acts may read.**
 - **Each question** has `actorId`, `title`, `context` and `answer`, the words as they were written. `answeredByType` says
   `AnswererType::User` or `::Agent`, and `answeredAt` when. A question answered before these were kept has neither.
+
+[`QuestionWork`](../../tests/Fixtures/Packages/test-extension/src/Support/QuestionWork.php) of the small extension does
+it.
+
+### Ask to accept or deny what was made
+
+```php
+$shows = [['record' => "upload:{$uploadId}", 'name' => 'Logo']];
+
+$question = $this->questions->askAbout($title, $context, $shows);   // Domain\Questions\Contracts\QuestionsApi
+$this->questions->showAgain($question->id, $newShows);              // a new version after a denial
+```
+
+- **What it shows** is up to eight records by `type:id`: an upload, a document or an artifact that whoever acts may
+  read. A picture is at most 10 MB.
+- **Without choices a user alone accepts or denies it.**
+- **`showAgain` is for the agent that asked, or a user who may change the question,** while it is open or denied. A
+  question takes at most twenty versions. A new title or context comes only together with a new version.
+- **A file an agent sent with `uploads_create`** goes after a day unless a message or a question names it.
+- **The answer** comes with `Domain\Questions\Events\QuestionAnswered`, as for any question. Read the question with
+  `findById`: `verdict` says `Accepted` or `Denied`, `reason` why, and `version` which one was looked at.
+- **On your own page** its card is the card of any record: read it with `RecordCardReader` and draw it with
+  `PageRecordCard`.
+- **The command that calls it needs `#[Atomic]`**, as for every door that changes something.
 
 [`QuestionWork`](../../tests/Fixtures/Packages/test-extension/src/Support/QuestionWork.php) of the small extension does
 it.
@@ -437,8 +461,10 @@ $this->links->link(RecordReference::to(BoxLabel::class, $labelId), RecordReferen
 ```
 
 - **For any two records,** of your domain or another. Name a model of another domain only as an address, as here.
-- **Whoever acts must be allowed to change the first and see the second,** by their policies. A record without a policy,
-  or one that is gone, is refused.
+- **Whoever acts must be allowed to change the first and read the second.** A second record without a policy, such as a
+  task, is read by everyone who finds it in search. One that is gone is refused, and so is a first record without a
+  policy.
+- **A terminal chat** is read by whoever sees its chat.
 - **A link they have is kept,** so linking twice is no error.
 - **Read them** with `App\Engine\Records\Contracts\LinkReader`.
 - **The command that calls it needs `#[Atomic]`**, as for every door that changes something.

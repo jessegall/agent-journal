@@ -298,9 +298,7 @@ final readonly class StillScreenMaker
         $tookMs = $this->tookMilliseconds($result);
 
         if (is_array($result) && is_string($result['reason'] ?? null)) {
-            $reason = NotShownReason::tryFrom($result['reason']);
-
-            return $this->failed($id, $reason->value ?? ScreenFault::NotChecked->value, $tookMs, $this->circleOf($result));
+            return $this->failed($id, $this->reasonOf($result['reason']), $tookMs, $this->circleOf($result));
         }
 
         $html = "{$folder}/out/{$number}.html";
@@ -396,6 +394,18 @@ final readonly class StillScreenMaker
     private function failed(string $id, string $reason, int $tookMs, array $notes = []): ScreenOutcome
     {
         return new ScreenOutcome($id, $tookMs, leftOut: $notes, reason: new Some($reason));
+    }
+
+    /**
+     * The reason the writer gave, when it is one it may give.
+     */
+    private function reasonOf(string $given): string
+    {
+        if ($given === ScreenFault::TookTooLong->value) {
+            return $given;
+        }
+
+        return NotShownReason::tryFrom($given)->value ?? ScreenFault::NotChecked->value;
     }
 
     /**

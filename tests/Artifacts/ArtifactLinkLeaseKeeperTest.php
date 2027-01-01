@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Artifacts;
 
+use App\Engine\Sharing\PublicLinks;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Support\ArtifactLinkLeaseKeeper;
 use Override;
@@ -32,7 +32,7 @@ final class ArtifactLinkLeaseKeeperTest extends EngineTestCase
 
         $this->assertTrue(ArtifactLinkLease::runningAddress()->isEmpty());
 
-        $this->dispatch(new UpdateSettingCommand(ArtifactLink::ON_SETTING, true));
+        $this->dispatch(new UpdateSettingCommand(PublicLinks::ON_SETTING, true));
         $this->app->make(ArtifactLinkLeaseKeeper::class)->run();
 
         $this->assertSame('https://journal.example.com', ArtifactLinkLease::runningAddress()->get()->origin);

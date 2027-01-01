@@ -1,0 +1,11 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "config"
+        ],
+        "output": "name: journal-fake\nservices:\n  app:\n    build:\n      context: @FOLDER@/services/app\n      dockerfile: Dockerfile\n    image: journal-fake-app\n    networks:\n      default: null\n  hooks:\n    build:\n      context: @FOLDER@\n      dockerfile: .docker/hooks/Dockerfile\n    image: journal-fake-hooks\n  postgres:\n    image: postgres:17\n    networks:\n      default: null\n  web:\n    build:\n      context: @FOLDER@/services/web\n      dockerfile: Dockerfile\n    depends_on:\n      app:\n        condition: service_started\n        required: true\n    image: journal-fake-web\n    networks:\n      default: null\nnetworks:\n  default:\n    name: journal-fake_default\n",
+        "error": "",
+        "exit": 0
+    }
+]

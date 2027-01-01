@@ -51,17 +51,16 @@ final class NoteActionsData extends RecordActionsData
     }
 
     /**
-     * Deleting the note, which its title confirms.
+     * Deleting the note, once a question that names it is confirmed.
      */
     private static function deletionOf(Note $note): PageActionData
     {
-        $question = __('notes.actions.delete_question');
+        $question = __('notes.actions.delete_question', ['name' => $note->title]);
         $notice = __('notes.actions.deleted');
         $action = PageActionData::deleteThrough(DeleteNoteCommand::class, $note->id, $question, $notice);
 
         return $action->named(__('notes.actions.delete'))
             ->withIcon(Icon::Delete)
-            ->withConfirmLine($note->title)
             ->withConfirmLabel(__('core.frontend.words.delete'));
     }
 }

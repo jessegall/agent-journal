@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Questions\Enums\QuestionStatus;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
@@ -25,6 +26,13 @@ final class UpdateQuestionData extends CommandData
      */
     public const int REASON_LIMIT = 240;
 
+    /**
+     * @param  string|Optional  $title
+     * @param  string|Optional  $context
+     * @param  QuestionStatus|Optional  $status
+     * @param  string|Optional  $reason
+     * @param  list<QuestionShowData>  $shows  a new version of what is shown
+     */
     public function __construct(
         #[Trimmed]
         #[Filled, Max(60)]
@@ -35,16 +43,28 @@ final class UpdateQuestionData extends CommandData
         #[ChildValue]
         #[Filled, Max(self::REASON_LIMIT)]
         public readonly string|Optional $reason = new Optional(),
+        #[ChildValue]
+        #[Max(QuestionShowData::SHOWN_LIMIT)]
+        #[DataCollectionOf(QuestionShowData::class)]
+        public readonly array $shows = [],
     ) {}
 
     /**
      * The values, checked by their rules.
+     *
+     * @param  string|Optional  $title
+     * @param  string|Optional  $context
+     * @param  QuestionStatus|Optional  $status
+     * @param  string|Optional  $reason
+     * @param  list<array{record: string, name: string}>  $shows
+     * @return static
      */
     public static function new(
         string|Optional $title = new Optional(),
         string|Optional $context = new Optional(),
         QuestionStatus|Optional $status = new Optional(),
         string|Optional $reason = new Optional(),
+        array $shows = [],
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -55,6 +75,22 @@ final class UpdateQuestionData extends CommandData
     public static function fromQuestionStatus(QuestionStatus $status): self
     {
         return self::new(status: $status);
+    }
+
+    /**
+     * Whether it gives a new title or context.
+     */
+    public function givesNewWords(): bool
+    {
+        return is_string($this->title) || is_string($this->context);
+    }
+
+    /**
+     * Whether it shows a new version that is judged again, with or without new words.
+     */
+    public function isNewVersion(): bool
+    {
+        return $this->shows !== [] && ($this->status instanceof Optional || $this->status->is(QuestionStatus::Open));
     }
 
     /**

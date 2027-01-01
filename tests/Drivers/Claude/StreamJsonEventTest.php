@@ -7,6 +7,7 @@ namespace Tests\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonEvent;
 use App\Drivers\JsonLine;
 use App\Engine\Options\Option;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -76,5 +77,16 @@ final class StreamJsonEventTest extends EngineTestCase
     private function modelOf(array $fields): Option
     {
         return new StreamJsonEvent(JsonLine::fromArray($fields))->runningModel();
+    }
+
+    #[TestWith([['is_error' => true, 'api_error_status' => 401, 'result' => 'API Error: 401'], true])]
+    #[TestWith([['is_error' => true, 'result' => 'Failed to authenticate. OAuth token has expired.'], true])]
+    #[TestWith([['is_error' => true, 'api_error_status' => 529, 'result' => 'Overloaded'], false])]
+    #[TestWith([['is_error' => false, 'result' => 'Failed to authenticate is what the log says.'], false])]
+    public function test_a_result_says_whether_the_sign_in_was_refused(array $result, bool $isRefused): void
+    {
+        $event = StreamJsonEvent::of(JsonLine::fromArray(['type' => 'result', ...$result]));
+
+        $this->assertSame($isRefused, $event->isSignInRefused());
     }
 }

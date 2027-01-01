@@ -30,7 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[PageRequest(ChatTerminalRequest::class)]
 #[PanelComponent('components/display/ChatTerminalPanel')]
-#[EmptyNotice('chat.pages.terminal.empty_notice.title', 'chat.pages.terminal.empty_notice.text')]
+#[EmptyNotice('chat.pages.terminal.empty_notice.title')]
 #[ChildScreen('terminal', 'chats.terminal', 'chat.pages.terminal.label', Icon::Terminal, 20, isTab: false)]
 final class ChatTerminalPage extends ChatPanelPageLayout
 {

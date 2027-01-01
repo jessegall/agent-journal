@@ -304,10 +304,13 @@ final class SettingsPageTest extends EngineTestCase
 
         $href = ReaderActionAddress::withoutRecord(ResetSettingsCommand::class, $values);
         $off = __('core.engine.settings.declaration.off');
+        $resetLabel = __('core.engine.settings.data.reset_label', ['default' => $off]);
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('section.settings.1.isChanged', true)
-            ->where('section.settings.1.resetLabel', __('core.engine.settings.data.reset_label', ['default' => $off]))
+            ->where('section.settings', static fn (Collection $settings): bool => $settings
+                ->firstWhere('key', UpdateFolder::AUTOMATIC)['isChanged'])
+            ->where('section.settings', static fn (Collection $settings): bool => $settings
+                ->firstWhere('key', UpdateFolder::AUTOMATIC)['resetLabel'] === $resetLabel)
             ->where('danger.actions.0.action.href', $href)
             ->where('danger.actions.0.action.method', 'post')
             ->where('danger.actions.0.action.confirm', __('core.pages.settings.danger.reset_settings.confirm'))
@@ -356,8 +359,9 @@ final class SettingsPageTest extends EngineTestCase
                 ->where('searchSections.0.groupLabel', __('core.pages.settings.search.journal_label'))
                 ->where('searchSections.0.href', route('settings'))
                 ->missing('searchSections.0.domainSwitch')
-                ->where('searchSections.0.settings.0.key', InstallationName::SETTING)
-                ->where('searchSections.0.settings.1.key', UpdateFolder::AUTOMATIC)
+                ->where('searchSections.0.settings', static fn (Collection $settings): bool => $settings->pluck('key')
+                    ->intersect([InstallationName::SETTING, UpdateFolder::AUTOMATIC])
+                    ->count() === 2)
                 ->where('searchSections', self::holdsAgentsSection(...))));
     }
 

@@ -19,6 +19,7 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Core\Agents\Jobs\HandOutNextGoal;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
@@ -33,7 +34,6 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Jobs\HandOutNextTask;
 use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\TasksRootState;
@@ -183,7 +183,7 @@ final class HandOutTasksTest extends EngineTestCase
         $this->onlineAgent();
         $task = $this->taskFor($holder);
         $this->unassignedTask();
-        Queue::fake([HandOutNextTask::class]);
+        Queue::fake([HandOutNextGoal::class]);
 
         $this->app->call([HandOutTasks::of($this->taskNow($task->id)), 'handle']);
 
@@ -197,7 +197,7 @@ final class HandOutTasksTest extends EngineTestCase
         $holder = $this->onlineAgent();
         $this->onlineAgent();
         $this->taskFor($holder);
-        Queue::fake([HandOutNextTask::class]);
+        Queue::fake([HandOutNextGoal::class]);
 
         $this->handOut();
 
@@ -211,14 +211,14 @@ final class HandOutTasksTest extends EngineTestCase
         $this->onlineAgent();
         $this->onlineAgent();
         $this->unassignedTask();
-        Queue::fake([HandOutNextTask::class]);
+        Queue::fake([HandOutNextGoal::class]);
 
         $this->handOut();
 
-        Queue::assertPushedTimes(HandOutNextTask::class, 1);
+        Queue::assertPushedTimes(HandOutNextGoal::class, 1);
         Queue::assertPushed(
-            HandOutNextTask::class,
-            static fn (HandOutNextTask $job): bool => count($job->chained) === 1,
+            HandOutNextGoal::class,
+            static fn (HandOutNextGoal $job): bool => count($job->chained) === 1,
         );
     }
 
@@ -370,7 +370,7 @@ final class HandOutTasksTest extends EngineTestCase
         $this->onlineAgent();
         $this->onlineAgent();
         $this->unassignedTask();
-        Queue::fake([HandOutTasks::class, HandOutNextTask::class]);
+        Queue::fake([HandOutTasks::class, HandOutNextGoal::class]);
         $few = $this->questionsOfRound();
 
         foreach (range(1, 18) as $number) {
@@ -387,7 +387,7 @@ final class HandOutTasksTest extends EngineTestCase
         $first = $this->agentIn($project);
         $this->agentIn($project);
         $this->taskIn($project, $first);
-        Queue::fake([HandOutTasks::class, HandOutNextTask::class]);
+        Queue::fake([HandOutTasks::class, HandOutNextGoal::class]);
         $projectId = new Some($project->id);
         $few = $this->questionsOfRound($projectId);
 
@@ -396,7 +396,7 @@ final class HandOutTasksTest extends EngineTestCase
         }
 
         $this->assertSame($few, $this->questionsOfRound($projectId));
-        Queue::assertPushed(HandOutNextTask::class);
+        Queue::assertPushed(HandOutNextGoal::class);
     }
 
     /**
@@ -446,10 +446,10 @@ final class HandOutTasksTest extends EngineTestCase
      */
     private function assertOnlyAsked(Actor $agent): void
     {
-        Queue::assertPushedTimes(HandOutNextTask::class, 1);
+        Queue::assertPushedTimes(HandOutNextGoal::class, 1);
         Queue::assertPushed(
-            HandOutNextTask::class,
-            static fn (HandOutNextTask $job): bool => $job->actorId === $agent->actorId(),
+            HandOutNextGoal::class,
+            static fn (HandOutNextGoal $job): bool => $job->actorId === $agent->actorId(),
         );
     }
 
@@ -481,6 +481,7 @@ final class HandOutTasksTest extends EngineTestCase
      * Gives the agents so many open tasks, one after another.
      *
      * @param  list<Actor>  $holders
+     * @param  int  $count
      */
     #[WritesRecords('a hundred open tasks as an upgrade finds them, more than commands make in the time of a test')]
     private function fillWithTasks(array $holders, int $count): void
