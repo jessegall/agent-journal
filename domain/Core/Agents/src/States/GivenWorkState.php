@@ -93,11 +93,6 @@ final class GivenWorkState extends ActorState implements ReplyOwingState, Requir
     public bool $hasWaited = false;
 
     /**
-     * Whether the newest message of the giver came while the agent was in a turn.
-     */
-    public bool $isCounted = false;
-
-    /**
      * Whether a message the agent sent in this turn ended the work, which more work shows was sent on the way.
      */
     public bool $isDoneByMessage = false;
@@ -134,7 +129,7 @@ final class GivenWorkState extends ActorState implements ReplyOwingState, Requir
             return [];
         }
 
-        // Only a stop passes while the child waits: the duty stays, and with it the tools spent on it.
+        // Only a stop passes while the child waits: the duty stays.
         foreach ($stop as $call) {
             if ($this->isWaiting() || ! $this->owesReport(trim((string) $call->closingWords()), $this->openRunInInbox())) {
                 return [];
@@ -145,7 +140,8 @@ final class GivenWorkState extends ActorState implements ReplyOwingState, Requir
             $this->inboxId,
             $this->owedMessageId,
             RequiredAction::Report,
-            isCounted: $this->isCounted,
+            // Work takes the tools it takes: a count would have the agent report before it is done.
+            isCounted: false,
         )];
     }
 
@@ -159,7 +155,6 @@ final class GivenWorkState extends ActorState implements ReplyOwingState, Requir
             $this->owedMessageId = $incoming->owedMessageId;
             $this->owedMessageNumber = $incoming->owedMessageNumber;
             $this->isDone = false;
-            $this->isCounted = $incoming->isCounted;
             // What was sent before this message is no report on it.
             $this->isDoneByMessage = false;
             $this->isReopened = false;
@@ -231,8 +226,6 @@ final class GivenWorkState extends ActorState implements ReplyOwingState, Requir
             $this->isDone = false;
             $this->isDoneByMessage = false;
             $this->isReopened = true;
-            // What follows the report is more of the same work, so it counts no tools again.
-            $this->isCounted = false;
 
             yield new RequiredGoalsChanged($this->actorId);
         }

@@ -4,49 +4,49 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\States\Enums\HookType;
-use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
-use Domain\Core\Agents\Events\RequiredGoalsChanged;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Contracts\RequiredGoals;
+use Domain\Core\Agents\Events\RequiredGoalsChanged;
 use Domain\Core\Agents\Events\UnansweredStopsPassed;
+use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\GoalDirectionState;
 use Domain\Core\Agents\Tests\Support\OwesReplies;
-use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
-use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\TestSubject;
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Options\Some;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
-use Tests\Support\CountsDatabaseQueries;
-use Domain\Core\Agents\Tests\Support\ReadsOverview;
-use App\Engine\States\Models\ActorFrame;
-use Domain\Core\Agents\Jobs\DeliverNotice;
-use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Illuminate\Support\Facades\Queue;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(GoalDirectionState::class)]
 final class GoalDirectionStateTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
-    use ReadsOverview;
     use OwesReplies, SeedsAssignments {
         OwesReplies::write insteadof SeedsAssignments;
         SeedsAssignments::write as writeIn;
     }
+    use ReadsOverview;
     use SeedsOutsiders;
     use StartsBackgroundProcesses;
 
@@ -234,10 +234,33 @@ final class GoalDirectionStateTest extends EngineTestCase
         $this->asActor($child, fn (): string => $this->writeIn($other->id, 'I checked them.'));
         $stop = $this->stopAs($child);
 
-        $this->assertStringContainsString('Your goal is now: report to', $told);
+        $this->assertStringContainsString('Your goal is now: finish the work', $told);
         $this->assertStringContainsString("message:{$briefId}", $told);
         $this->assertSame(HookDecision::Deny, $stop->decision);
         $this->assertStringContainsString("message:{$briefId}", $stop->reason->getOrElse(''));
+    }
+
+    public function test_more_work_during_a_turn_never_asks_a_report_before_it_is_done(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $this->openRun($child, $inboxId);
+        $this->readAs($child, $inboxId, $briefId);
+        $this->toolRequestOf($child);
+
+        $write = fn (): string => $this->replyTo($inboxId, 'Build the second part too.', $briefId, true);
+        $moreId = $this->asActor($parent, $write);
+        $this->readAs($child, $inboxId, $moreId);
+
+        $answers = array_map(fn (): HookResponse => $this->toolRequestOf($child), range(0, $this->limit() + 1));
+        $decisions = array_map(static fn (HookResponse $answer): HookDecision => $answer->decision, $answers);
+        $told = array_map(static fn (HookResponse $answer): string => $answer->context->getOrElse(''), $answers);
+
+        $this->assertNotContains(HookDecision::Deny, $decisions);
+        $this->assertStringContainsString(
+            __('agents.prompts.how_report', ['message' => $moreId]),
+            implode("\n", $told),
+        );
+        $this->assertStringNotContainsString('Within', implode("\n", $told));
     }
 
     public function test_a_report_is_done_once_it_was_read_whole(): void

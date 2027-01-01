@@ -302,7 +302,7 @@ return [
 
     // ----------[ Required Report ]----------
 
-    'required_report' => 'report to :writer in ":chat"',
+    'required_report' => 'finish the work :writer gave you in ":chat"',
 
     // ----------[ Required Read ]----------
 
@@ -334,7 +334,7 @@ return [
 
     // ----------[ How Report ]----------
 
-    'how_report' => 'Report with messages_create, repliesToMessage :message.',
+    'how_report' => 'Do all of it first. Report only once it is done, with messages_create, repliesToMessage :message.',
 
     // ----------[ How Read ]----------
 

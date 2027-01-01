@@ -96,7 +96,7 @@ final class MessagesState extends ActorState
 
         foreach ($this->assignmentWithWriterOf($event) as $assignment) {
             if (! $assignment->isGivenBy($this->actorId)) {
-                yield $this->assignmentWith($event, $assignment, $isBusy);
+                yield $this->assignmentWith($event, $assignment);
             } elseif ($trigger->isEmpty() || ! $this->isHandedMessages()) {
                 yield $this->reportsOf($event, $assignment, $isBusy);
             }
@@ -277,18 +277,14 @@ final class MessagesState extends ActorState
     /**
      * The agent's assignment with the message as the one to answer.
      */
-    private function assignmentWith(
-        MessageCreated $event,
-        AgentAssignment $assignment,
-        bool $isBusy,
-    ): GivenWorkState {
+    private function assignmentWith(MessageCreated $event, AgentAssignment $assignment): GivenWorkState
+    {
         return $this->states->build(GivenWorkState::class, [
             'inboxId' => $event->inboxId,
             'parentActorId' => $event->writerId,
             'briefId' => $assignment->message_id,
             'owedMessageId' => $event->messageId,
             'owedMessageNumber' => $event->number,
-            'isCounted' => $isBusy,
         ], $this->actorId);
     }
 

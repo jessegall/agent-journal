@@ -162,7 +162,7 @@ return [
     'goal_doing.answer' => 'answering :writer in ":chat"',
     'goal_doing.read' => 'reading :writer’s report in ":chat"',
     'goal_doing.read_and_answer' => 'reading and answering :writer in ":chat"',
-    'goal_doing.report' => 'reporting to :writer in ":chat"',
+    'goal_doing.report' => 'working for :writer in ":chat"',
     'goal_doing.work' => 'working on :name',
 
     // ----------[ Goal Targets ]----------
