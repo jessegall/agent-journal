@@ -239,7 +239,7 @@ return [
     'messages.takeover_text.left_out' => '{1} One earlier message is left out: read it with messages_index.|[2,*] :count earlier messages are left out: read them with messages_index.',
     'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this conversation. You wrote the lines under your own name yourself. Go on from here:',
     'messages.text.about' => ', about=:records',
-    'messages.text.answer_requested' => 'An answer is requested, in this inbox.',
+    'messages.text.answer_requested' => 'Do what this message asks, then answer it in this inbox.',
     'messages.text.changed' => ', changed since you may have read it',
     'messages.text.for_your_user' => 'This answers you. What you write goes to your user: tell them what came back. The agent itself reads only messages_create.',
     'messages.text.goes_on' => 'This message goes on: read it whole with messages_read, inbox :inbox, message :message.',

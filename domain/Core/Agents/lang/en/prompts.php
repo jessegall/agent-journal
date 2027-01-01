@@ -112,7 +112,7 @@ return [
 
     // ----------[ Message Waiting ]----------
 
-    'message_waiting' => 'A message from the journal comes with this line. Answer it.',
+    'message_waiting' => 'A message from the journal comes with this line. Do what it asks, then answer it.',
 
     // ----------[ Message While Working ]----------
 
