@@ -295,6 +295,7 @@ services:
         labels:
             journal.role: Machine connections
         image: ${COMPOSE_PROJECT_NAME}-web
+        pull_policy: never
         restart: unless-stopped
         # The folder and not the one file: a checkout puts a new file in its place, which a mounted file never shows.
         # update.sh puts a new folder in its place, so the round on the host then makes the door anew.
@@ -322,6 +323,7 @@ services:
         labels:
             journal.role: Home network
         image: ${COMPOSE_PROJECT_NAME}-web
+        pull_policy: never
         restart: unless-stopped
         command: [caddy, run, --config, /etc/caddy/NetworkCaddyfile, --adapter, caddyfile, --watch]
         ports:
@@ -414,6 +416,7 @@ services:
             journal.role: Demos
         restart: unless-stopped
         image: ${COMPOSE_PROJECT_NAME}-hooks
+        pull_policy: never
         command: ["demos"]
         read_only: true
         cap_drop: [ALL]
