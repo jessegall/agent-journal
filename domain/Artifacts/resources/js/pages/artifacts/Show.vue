@@ -142,6 +142,7 @@ function visitScreen(href: string | null): void {
                         :play="shown.play"
                         :version="shown.line.version"
                         :position="shownSheet.position"
+                        :update="shownSheet"
                         @still="stage?.enter()"
                     />
                 </template>

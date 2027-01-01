@@ -238,8 +238,73 @@ describe("The Play button", () => {
         const shown = mounted();
         await pressAndAccept(shown);
 
-        expect(shown.get("[data-play-line]").text()).toBe("Getting ready");
+        expect(shown.get("[data-play]").attributes("disabled")).toBeDefined();
+        expect(shown.find("[data-play-line]").exists()).toBe(false);
         expect(shown.emitted("still")).toBeUndefined();
+        shown.unmount();
+    });
+
+    it("lets Escape cancel a pending press", async () => {
+        answers({ ticket: null, line: "Preparing…" });
+        const shown = mounted();
+        await pressAndAccept(shown);
+
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        await flushPromises();
+
+        expect(shown.get("[data-play]").attributes("disabled")).toBeUndefined();
+        shown.unmount();
+    });
+
+    it("asks for a ticket when the page receives an update", async () => {
+        answers({ ticket: null, line: "Preparing…" });
+        const shown = mounted();
+        await pressAndAccept(shown);
+        answers({ ticket: "ready", line: null });
+
+        await shown.setProps({ update: {} } as never);
+        await flushPromises();
+
+        expect(shown.get("[data-screen-of]").text()).toContain("ready");
+        shown.unmount();
+    });
+
+    it("does not miss an update that arrives before the first answer", async () => {
+        const replies: ((page: unknown) => void)[] = [];
+        post.mockImplementation((_href, _data, options) => replies.push(options.onSuccess));
+        const shown = mounted();
+        await pressAndAccept(shown);
+        await shown.setProps({ update: {} } as never);
+        replies.shift()!({ flash: { play: { ticket: null, line: "Preparing…" } } });
+        replies.shift()!({ flash: { play: { ticket: "ready", line: null } } });
+        await flushPromises();
+
+        expect(shown.get("[data-screen-of]").text()).toContain("ready");
+        shown.unmount();
+    });
+
+    it("drops a pending press when the page moves to another screen", async () => {
+        answers({ ticket: null, line: "Preparing…" });
+        const shown = mounted();
+        await pressAndAccept(shown);
+        await shown.setProps({ position: 2 } as never);
+        await shown.setProps({ update: {} } as never);
+
+        expect(post).toHaveBeenCalledTimes(1);
+        expect(shown.get("[data-play]").attributes("disabled")).toBeUndefined();
+        shown.unmount();
+    });
+
+    it("shows the still picture when preparation gives up", async () => {
+        answers({ ticket: null, line: "Preparing…" });
+        const shown = mounted();
+        await pressAndAccept(shown);
+        answers({ ticket: null, line: null });
+        await shown.setProps({ update: {} } as never);
+        await flushPromises();
+
+        expect(shown.emitted("still")).toHaveLength(1);
+        expect(shown.get("[data-play]").attributes("disabled")).toBeUndefined();
         shown.unmount();
     });
 });

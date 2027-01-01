@@ -45,7 +45,7 @@ const tabs = computed(() => {
 </script>
 
 <template>
-    <PageBar class="gap-1 pr-2 pl-4 text-body" :data-context-menu="head.contextMenu?.mark">
+    <PageBar class="min-w-0 gap-1 overflow-x-auto pr-2 pl-4 text-body" :data-context-menu="head.contextMenu?.mark">
         <PagesButton />
         <Breadcrumbs :steps="line.steps" :title="line.here">
             <h1 class="m-0 truncate text-body font-medium" data-artifact-title>{{ line.here }}</h1>

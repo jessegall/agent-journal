@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { useLocalStorage } from "@vueuse/core";
-import { onUnmounted, ref } from "vue";
+import { useEventListener, useLocalStorage } from "@vueuse/core";
+import { onUnmounted, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
@@ -26,6 +26,7 @@ const props = defineProps<{
     play: PlayData;
     version: number;
     position: number;
+    update?: unknown;
 }>();
 
 const emit = defineEmits<{
@@ -40,7 +41,9 @@ const line = ref<string | null>(null);
 const here = ref<Place | null>(null);
 const trail = ref<Place[]>([]);
 const notice = ref<string | null>(null);
+const isAsking = ref(false);
 let turn = 0;
+let updates = 0;
 
 const asking = useForm({
     version: 0,
@@ -54,7 +57,26 @@ const following = useForm({
 
 const warned = useLocalStorage<string[]>("artifacts.play.warned", []);
 
+// ----------[ Watchers ]----------
+
+watch(() => props.update, () => {
+    updates += 1;
+    if (line.value !== null) start();
+});
+
+watch(() => [props.play.askHref, props.version, props.position], () => {
+    dropAnswers();
+    line.value = null;
+});
+
 // ----------[ Lifecycle ]----------
+
+useEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key === "Escape" && (line.value !== null || isAsking.value) && ticket.value === null) {
+        dropAnswers();
+        line.value = null;
+    }
+});
 
 onUnmounted(dropAnswers);
 
@@ -62,6 +84,7 @@ onUnmounted(dropAnswers);
 
 function dropAnswers(): void {
     turn += 1;
+    isAsking.value = false;
 }
 
 function close(): void {
@@ -70,6 +93,8 @@ function close(): void {
 }
 
 function press(): void {
+    if (line.value !== null || isAsking.value) return;
+
     if (warned.value.includes(shownVersion())) return start();
 
     isWarning.value = true;
@@ -101,6 +126,8 @@ function start(): void {
 
 function ask(place: Place, answered: (answer: PlayAskData) => void): void {
     const asked = turn;
+    const before = updates;
+    isAsking.value = true;
     asking.version = place.version;
     asking.post(place.play.askHref, {
         preserveState: true,
@@ -108,11 +135,20 @@ function ask(place: Place, answered: (answer: PlayAskData) => void): void {
         onSuccess: (page) => {
             if (asked !== turn) return;
 
+            isAsking.value = false;
+
             const answer = page.flash.play as PlayAskData;
+
+            if (answer.line !== null && place.play.askHref === props.play.askHref && before !== updates) {
+                return ask(place, answered);
+            }
 
             if (answer.ticket !== null) enter(place, answer.ticket);
 
             answered(answer);
+        },
+        onError: () => {
+            if (asked === turn) isAsking.value = false;
         },
     });
 }
@@ -190,8 +226,13 @@ defineExpose({
 </script>
 
 <template>
-    <span v-if="line" class="ml-1 text-body text-text-3" role="status" data-play-line>{{ line }}</span>
-    <PrimaryButton size="small" data-play @click="press">
+    <PrimaryButton
+        size="small"
+        :pending="line !== null || isAsking"
+        :pending-label="line ?? undefined"
+        data-play
+        @click="press"
+    >
         {{ translate("artifacts.frontend.play.button") }}
     </PrimaryButton>
     <PlayScreen

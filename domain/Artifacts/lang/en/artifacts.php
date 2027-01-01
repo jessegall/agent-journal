@@ -34,7 +34,7 @@ return [
     'play.address' => 'Play unavailable at this address',
     'play.browser' => 'Requires Chrome or Edge',
     'play.line' => 'Created by an agent · Never enter passwords',
-    'play.making' => 'Preparing… Try again in a moment',
+    'play.making' => 'Preparing…',
     'play.refused' => 'This screen opens only in the journal.',
     'play.stop' => 'Stop',
     'play.title' => 'Playing',
