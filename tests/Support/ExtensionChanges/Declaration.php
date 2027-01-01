@@ -16,6 +16,7 @@ final readonly class Declaration
      * @param  array<string, Member>  $members  by name
      * @param  string  $owner  the domain or package that declares it
      * @param  bool  $isFinal
+     * @param  list<string>  $reloadSignals
      */
     public function __construct(
         public string $name,
@@ -24,6 +25,7 @@ final readonly class Declaration
         public array $members,
         public string $owner,
         public bool $isFinal = false,
+        public array $reloadSignals = [],
     ) {}
 
     /**

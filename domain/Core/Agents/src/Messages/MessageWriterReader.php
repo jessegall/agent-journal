@@ -39,9 +39,10 @@ final readonly class MessageWriterReader
     public function writersOf(array $writerIds): array
     {
         $names = $this->names->namesOf($writerIds);
-        $agentIds = Agent::query()->forActorIds($writerIds)->pluck('actor_id')->all();
         $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($writerIds));
-        $outsideIds = array_values(array_diff($writerIds, $agentIds, $userIds, [JournalActor::ID]));
+        $otherIds = array_values(array_diff($writerIds, $userIds, [JournalActor::ID]));
+        $agentIds = self::agentsAmong($otherIds);
+        $outsideIds = array_values(array_diff($otherIds, $agentIds));
         $origins = $this->origins->originsOf($outsideIds);
         $writers = [];
 
@@ -55,6 +56,20 @@ final readonly class MessageWriterReader
         }
 
         return $writers;
+    }
+
+    /**
+     * The agents among the writers whose actor IDs belong to neither a user nor the journal.
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    private static function agentsAmong(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        return Agent::query()->forActorIds($actorIds)->pluck('actor_id')->map(strval(...))->values()->all();
     }
 
     /**

@@ -48,6 +48,10 @@ final class ChangeProjectDockerTest extends EngineTestCase
 
         $this->assertFalse(Project::query()->findOrFail($checkout->project_id)->is_docker_allowed);
         $this->assertTrue($docker->inspectNamed($daemonName)->isEmpty());
+        $refusals = array_filter($docker->execs, static fn (array $exec): bool =>
+            $exec['start']->environment->valueOf('JOURNAL_DOCKER_REFUSAL')->isSameAs(new \App\Engine\Options\Some('off'))
+        );
+        $this->assertNotEmpty($refusals);
         $this->assertSame(1, $this->dockerStores()->count());
         $this->assertTrue($this->app->make(ProjectDockerRunner::class)->folderFor($this->startOf($agent))->isEmpty());
         $this->assertRaised(ProjectDockerAccessChanged::class);

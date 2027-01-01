@@ -92,7 +92,7 @@ build_chats_address() {
 request_continuation() {
     local origin=$1 key=$2 chat=$3 folder=$4 status stop=0 asked=no tries=0
     while :; do
-        status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
+        status=$(print_machine_mark_line "$origin" | send_signed_lines "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
             --data-urlencode "machine=$(hostname)" --data-urlencode "stop=$stop" \
             --output "$folder/continue.json" --write-out '%{http_code}' "$origin/terminal/chats/$chat/continue") ||
             status=000

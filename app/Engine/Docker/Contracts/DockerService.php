@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Contracts;
 use Psr\Http\Message\StreamInterface;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
+use App\Engine\Docker\Dto\DockerUsage;
 use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -288,6 +289,11 @@ interface DockerService extends CleanableDocker
      * @return array<string, int>
      */
     public function volumeSizes(): array;
+
+    /**
+     * What it keeps of images, build cache and volumes. Docker measures all of it, which may take minutes.
+     */
+    public function usage(): DockerUsage;
 
     /**
      * Every volume whose name begins so, with or without a label.

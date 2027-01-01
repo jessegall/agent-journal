@@ -3,6 +3,7 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import type { ReloadOptions } from "@inertiajs/core";
+import { translate } from "@shared/translate";
 
 const reload = vi.hoisted(() => vi.fn<(options: ReloadOptions) => void>());
 const listeners = vi.hoisted(() => new Map<string, (payload?: unknown) => void>());
@@ -90,5 +91,20 @@ describe("UsagesCard", () => {
         rows()[1].click();
 
         expect(asked()).toMatchObject({ choice: 1 });
+    });
+
+    it("shows why the file reader could not be loaded", async () => {
+        const path = asked().handle;
+
+        listeners.get(".CodeAnswerShown")!({
+            type: "usages",
+            path,
+            filesKey: "p1",
+            answer: { type: "usages", path, usages: null, refusal: "program_unavailable" },
+        });
+        await nextTick();
+
+        expect(document.body.textContent).toContain(translate("code.frontend.files.program_unavailable"));
+        expect(document.body.textContent).toContain(translate("code.frontend.files.program_unavailable_text"));
     });
 });

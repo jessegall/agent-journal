@@ -27,7 +27,7 @@ final readonly class RequestToolkitImageBuild implements Job
     {
         $pins = $this->manifest->pins();
         $manifest = new Some($this->manifest);
-        $command = new RequestToolkitBuildCommand($pins, $this->providerKey, manifest: $manifest);
+        $command = new RequestToolkitBuildCommand($pins, $this->providerKey, isImageBuild: true, manifest: $manifest);
 
         $commands->dispatch($command);
     }

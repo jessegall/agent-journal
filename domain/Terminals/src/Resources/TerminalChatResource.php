@@ -51,6 +51,7 @@ final class TerminalChatResource extends JournalResource
      * @param  bool  $awaitsFirstStart
      * @param  Option<string>  $linkedFolder
      * @param  bool  $isStartedByProgram
+     * @param  Option<string>  $machineStart
      */
     public function __construct(
         public readonly string $id,
@@ -84,5 +85,6 @@ final class TerminalChatResource extends JournalResource
         public readonly bool $awaitsFirstStart,
         public readonly Option $linkedFolder,
         public readonly bool $isStartedByProgram,
+        public readonly Option $machineStart,
     ) {}
 }

@@ -813,6 +813,12 @@ readonly key: string,
 readonly recordId: string | null,
 readonly component: PageComponentData | null,
 };
+export type Disk = {
+readonly key: string,
+readonly name: string,
+readonly totalBytes: number,
+readonly freeBytes: number,
+};
 export type DiskSpace = {
 readonly totalBytes: number,
 readonly freeBytes: number,
@@ -863,6 +869,12 @@ export type DockerResizeStep = 'agents' | 'docker' | 'journal';
 export type DockerRestartData = {
 readonly href: string,
 readonly projects: string[],
+};
+export type DockerUsage = {
+readonly layersBytes: number,
+readonly images: ImageListing[],
+readonly buildCacheBytes: number,
+readonly volumeBytes: Record<string, number>,
 };
 export type DomainSettingsPage = {
 domainSwitch: DomainSwitchData,
@@ -1852,7 +1864,7 @@ export type HealthFactData = {
 readonly label: string,
 readonly value: string,
 };
-export type HealthMeasure = 'rounds' | 'stopped-services' | 'agent-images' | 'toolkit-images' | 'machine-program' | 'public-address' | 'memory' | 'service-memory' | 'blocked' | 'queue' | 'failed-jobs' | 'set-aside-hooks' | 'left-commands' | 'processor' | 'docker-priority' | 'agent-priority' | 'second-journal' | 'copies' | 'temporary-files' | 'chat-folders' | 'database' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasure = 'rounds' | 'stopped-services' | 'agent-images' | 'toolkit-images' | 'machine-program' | 'public-address' | 'disk-space' | 'memory' | 'service-memory' | 'blocked' | 'queue' | 'failed-jobs' | 'set-aside-hooks' | 'left-commands' | 'processor' | 'docker-priority' | 'agent-priority' | 'second-journal' | 'copies' | 'temporary-files' | 'chat-folders' | 'database' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
 export type HealthMeasureData = {
 readonly measure: HealthMeasure,
 readonly name: string,
@@ -4491,7 +4503,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'resources' | 'health' | 'system-log' | 'request-log' | 'processes' | 'services' | 'extensions' | 'domain' | 'disposable-agents' | 'developer' | 'appearance';
+export type SettingGroup = 'system' | 'resources' | 'storage' | 'health' | 'system-log' | 'request-log' | 'processes' | 'services' | 'extensions' | 'domain' | 'disposable-agents' | 'developer' | 'appearance';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -5025,6 +5037,46 @@ readonly pieces: string[],
 readonly isSettled: boolean,
 };
 export type StoppedWork = 'paused' | 'ended';
+export type StorageData = {
+readonly total: string,
+readonly rows: StorageRowData[],
+readonly warning: string | null,
+};
+export type StorageKind = 'agent-copies' | 'clean-copies' | 'chats' | 'images' | 'build-cache' | 'volumes' | 'backups' | 'previous-versions' | 'database';
+export type StorageRowData = {
+readonly kind: string,
+readonly label: string,
+readonly size: string,
+readonly href: string | null,
+readonly clear: PageActionData | null,
+};
+export type StorageSettingsPage = {
+storage: StorageData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionHeaderComponent: PageComponentData | null,
+sectionComponent: PageComponentData | null,
+sectionBlockComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type StorageShare = {
+readonly kind: StorageKind,
+readonly bytes: number,
+readonly measuredAt: string,
+readonly href: string | null,
+};
 export type StoredChoiceMenuActionData = {
 readonly name: string,
 readonly choice: string,

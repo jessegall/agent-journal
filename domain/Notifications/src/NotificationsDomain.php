@@ -11,6 +11,8 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Extensions\Events\ExtensionInstallEnded;
+use App\Engine\Storage\Events\DiskRanLow;
+use App\Engine\Storage\Events\StorageStayedOverLimit;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Artifacts\ArtifactsDomain;
@@ -34,6 +36,8 @@ use Domain\Notifications\Jobs\NotifyOwnersOfLeftOutExtension;
 use Domain\Notifications\Jobs\NotifyOwnersOfStoppedService;
 use Domain\Notifications\Listeners\NotifyOfBrokenScreens;
 use Domain\Notifications\Listeners\NotifyOfEndedInstall;
+use Domain\Notifications\Listeners\NotifyOfFullStorage;
+use Domain\Notifications\Listeners\NotifyOfLowDisk;
 use Domain\Notifications\Listeners\NotifyOfSharedArtifact;
 use Domain\Notifications\Listeners\NotifyOfUnansweredStops;
 use Domain\Notifications\Listeners\NotifyOfUntakenNews;
@@ -103,6 +107,8 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
             AgentNewsTakenAgain::class => [WithdrawNotificationOfUntakenNews::class],
             UnansweredStopsPassed::class => [NotifyOfUnansweredStops::class],
             ExtensionInstallEnded::class => [NotifyOfEndedInstall::class],
+            DiskRanLow::class => [NotifyOfLowDisk::class],
+            StorageStayedOverLimit::class => [NotifyOfFullStorage::class],
             ArtifactShared::class => [NotifyOfSharedArtifact::class],
             ArtifactLeftBroken::class => [NotifyOfBrokenScreens::class],
             ArtifactVisitorsCommented::class => [NotifyOfVisitorComments::class],

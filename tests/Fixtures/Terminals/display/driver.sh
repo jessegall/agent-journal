@@ -1,7 +1,8 @@
 #!/bin/sh
 # A driver that writes started, with KEYS=switch also hidden while the settings show, with KEYS=paste what is pasted,
-# with KEYS=request the request the hook leaves for the settings, with KEYS=around what was typed on both sides of the switch key once the settings are left, with KEYS=typing or editing
-# a waiting line it leaves for the display and what the display typed with it, with KEYS=escape whether the display marks an
+# with KEYS=request the request the hook leaves for the settings, with KEYS=around what was typed on both sides of the
+# switch key once the settings are left, with KEYS=typing or editing a waiting line it leaves for the display, what the
+# display typed with it and, once it took the line, the unsent text, with KEYS=escape whether the display marks an
 # interruption until it typed a line, and ends with 7 by itself.
 case "${KEYS:-none}" in paste | around | typing | editing | escape) stty raw -echo ;; esac
 printf 'started\n'
@@ -29,6 +30,8 @@ case "${KEYS:-none}" in
         printf 'A message waits.' > "$JOURNAL_DISPLAY_FOLDER/wake-line"
         while [ -e "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; do sleep 0.1; done
         dd bs=4096 count=1 2> /dev/null | tr '\177\r' '<|'
+        : > "$JOURNAL_DISPLAY_FOLDER/prompted"
+        dd bs=4096 count=1 2> /dev/null
         printf '\n'
         ;;
 esac

@@ -303,10 +303,10 @@ function act(): void {
 }
 
 function refusedNotice(reason: ProjectReadRefusal) {
-    const { title, text, icon } = refusalWords(reason, "file");
+    const { title, text, details, icon } = refusalWords(reason, "file");
     const action = reason === "preparing" ? null : translate("code.frontend.search.try_again");
 
-    return { title, text, icon, action };
+    return { title, text: text ?? details, icon, action };
 }
 
 function nothingFound() {

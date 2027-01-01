@@ -94,6 +94,22 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $log->shouldNotHaveReceived('info');
     }
 
+    public function test_an_agent_without_docker_gets_a_door_that_explains_its_profile(): void
+    {
+        $agent = $this->dockerWriter();
+        $this->refuseDockerTo($agent);
+        $docker = $this->startAgent($agent);
+        $start = $this->startedNamed($docker, 'journal-agent-');
+        $refusals = array_filter($docker->execs, static fn (array $exec): bool =>
+            $exec['start']->environment->valueOf('JOURNAL_DOCKER_REFUSAL')->isSameAs(new Some('profile'))
+        );
+
+        $this->assertNotEmpty($refusals);
+        $targets = array_map(static fn (Mount $mount): string => $mount->target, $start->mounts);
+        $this->assertNotContains('/run/project-docker', $targets);
+        $this->assertSame([], $this->startsNamed($docker, 'journal-project-docker-'));
+    }
+
     public function test_an_agent_that_starts_before_its_copy_is_ready_is_noted_with_the_copys_status(): void
     {
         $agent = $this->agentActor();

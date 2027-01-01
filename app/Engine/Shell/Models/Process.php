@@ -199,7 +199,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> queuedBefore(int $order)
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> readyForMachine(string $key, string $machineId)
- * @method static \App\Engine\Domains\ModelQuery<static> reportedStarted()
  * @method static \App\Engine\Domains\ModelQuery<static> runningBefore(list<string> $hostRunIds, \Illuminate\Support\Carbon $before)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackgroundIn(string $runId)
@@ -2447,18 +2446,6 @@ final class Process extends RootModel implements
     protected function runningInForegroundOf(Builder $query, string $runId): void
     {
         $query->where('source', ProcessSource::Shell)->where('run_id', $runId)->where('status', ProcessStatus::Running);
-    }
-
-    /**
-     * Limits the processes to those whose start the terminal reported, or that ended.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function reportedStarted(Builder $query): void
-    {
-        $query->where(static fn (Builder $reported): Builder => $reported->whereNotNull('started_at')
-            ->orWhereIn('status', [ProcessStatus::Finished, ProcessStatus::Stopped]));
     }
 
     /**

@@ -45,13 +45,13 @@ final class SweepTemporaryScriptTest extends EngineTestCase
 
         clearstatcache();
         $this->assertGreaterThan(time() - 60, filemtime($used));
-        $this->assertCount(1, preg_grep('/^chatProject=.+&chatKilobytes=\d+&temporaryKilobytes=[1-9]/', $this->requests()));
+        $this->assertCount(1, preg_grep('/^chatProject=.+&chatKilobytes=\d+&temporaryKilobytes=[1-9]\d*&diskTotalKilobytes=[1-9]\d*&diskFreeKilobytes=\d+/', $this->requests()));
 
         $launcher->stop(0);
     }
 
-    #[TestWith(['yes', false])]
     #[TestWith(['', true])]
+    #[TestWith(['yes', false])]
     public function test_the_folders_are_measured_again_until_the_journal_heard_how_much_they_hold(
         string $away,
         bool $isMeasured,

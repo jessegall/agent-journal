@@ -39,7 +39,7 @@ final class NoteBriefPauseTest extends EngineTestCase
     use SeedsAssignments;
     use SeedsInbox;
 
-    public function test_a_paused_brief_costs_no_tool_uses_and_refuses_nothing_and_goes_on_with_what_was_left(): void
+    public function test_a_paused_brief_refuses_nothing_and_goes_on_after_it(): void
     {
         $this->actor();
 
@@ -48,7 +48,6 @@ final class NoteBriefPauseTest extends EngineTestCase
 
         $this->takeTheBrief($child, $inboxId, $messageId);
 
-        // The first gives the direction, and the four after it are counted.
         foreach (range(1, 5) as $time) {
             $this->useShell($child);
         }
@@ -76,7 +75,6 @@ final class NoteBriefPauseTest extends EngineTestCase
         $this->assertSame([], $required);
         $this->assertSame([], $restartable);
         $this->assertStringContainsString('on Loan 8', $released);
-        $this->assertStringContainsString('6 tool uses', $released);
     }
 
     /**

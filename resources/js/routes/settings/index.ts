@@ -507,6 +507,46 @@ resources.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+export const storage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: storage.url(options),
+    method: 'get',
+})
+
+storage.definition = {
+    methods: ["get","head"],
+    url: '/settings/storage',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+storage.url = (options?: RouteQueryOptions) => {
+    return storage.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+storage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: storage.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+storage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: storage.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/health'
 */
 export const health = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -731,6 +771,7 @@ const settings = {
     appearance: Object.assign(appearance, appearance),
     services: Object.assign(services, services11ad26),
     resources: Object.assign(resources, resources),
+    storage: Object.assign(storage, storage),
     health: Object.assign(health, healthC4695b),
     domains: Object.assign(domains, domains),
     extensions: Object.assign(extensions, extensions47f2c8),

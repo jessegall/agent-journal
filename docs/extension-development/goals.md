@@ -128,6 +128,9 @@ public static function of(Loan $loan): self
 | `restartWords` | what an agent hears after a crash; leave it out and it is not started again |
 | `listingTool` | your tool that lists the records, named when the overview has too many to show |
 
+A goal with `isActive: false`, `restartWords` and no `waitReason` lets its agent stop, and still brings it back after a
+crash. That suits a lead that waits for the work of others: it may end its turn, and it is not lost.
+
 The words come from your language file:
 
 ```php

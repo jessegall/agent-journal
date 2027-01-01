@@ -26,9 +26,10 @@ final class ChangeList
     /**
      * @param  string  $title
      * @param  list<Change>  $changes
+     * @param  list<string>  $contributions
      * @return string
      */
-    public static function write(string $title, array $changes): string
+    public static function write(string $title, array $changes, array $contributions = []): string
     {
         $breaking = array_values(array_filter($changes, static fn (Change $change): bool => $change->isBreaking));
         $options = array_filter($changes, static fn (Change $change): bool => $change->isOption);
@@ -52,6 +53,12 @@ final class ChangeList
         }
 
         array_push($lines, ...($options === [] ? ['Nothing.'] : []));
+
+        if ($contributions !== []) {
+            array_push($lines, '', '## New behind contracts your extension may add up', '');
+            $lines[] = 'An extension that counts these must follow their reload events.';
+            array_push($lines, '', ...$contributions);
+        }
 
         return implode("\n", $lines)."\n";
     }

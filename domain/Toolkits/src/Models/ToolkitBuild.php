@@ -18,6 +18,7 @@ use Domain\Toolkits\Catalogue\ToolkitDigest;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\BuildTargetData;
 use Domain\Toolkits\Data\FrozenEntryData;
+use Domain\Toolkits\Data\ImageBuildFailureData;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
@@ -30,6 +31,7 @@ use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Dto\BuildRequest;
 use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Dto\BuildWorker;
+use Domain\Toolkits\Dto\ImageBuildOutcome;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Events\ToolkitBuildChanged;
 use Domain\Toolkits\Events\ToolkitBuildStepFinished;
@@ -42,6 +44,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -61,6 +64,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ToolkitManifestData $manifest
+ * @property list<string> $waiting_actor_ids
  * @property-read Collection<int, ToolkitAttempt> $attempts
  * @property-read int|null $attempts_count
  * @property-read Collection<int, ToolkitProbe> $probes
@@ -125,6 +129,7 @@ final class ToolkitBuild extends RootModel
         'version' => 1,
         'recoveries' => 0,
         'status' => BuildStatus::Queued,
+        'waiting_actor_ids' => '[]',
     ];
 
     /**
@@ -134,6 +139,7 @@ final class ToolkitBuild extends RootModel
      * @column active_attempt \App\Engine\Options\ClearableOption<int>
      * @column published_attempt \App\Engine\Options\ClearableOption<int>
      * @column queued_at \App\Engine\Options\ClearableOption<string>
+     * @column waiting_actor_ids list<string>
      *
      * @return array<string, string>
      */
@@ -149,6 +155,7 @@ final class ToolkitBuild extends RootModel
             'published_attempt' => ClearableOption::class,
             'recoveries' => 'integer',
             'queued_at' => ClearableOption::class,
+            'waiting_actor_ids' => 'array',
         ];
     }
 
@@ -173,6 +180,29 @@ final class ToolkitBuild extends RootModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Adds each agent that awaits this provider's build of the selection.
+     */
+    public function takeImageWaits(): void
+    {
+        $images = ToolkitImage::query()->withBuildWaits($this->selection_digest)->limit(500)->get();
+        $provider = $this->target->provider;
+        $waiting = $this->waiting_actor_ids;
+
+        foreach ($images as $image) {
+            $actors = $image->actorsAwaitingBuild($this->selection_digest, $provider);
+            $waiting = [...$waiting, ...$actors];
+        }
+
+        $this->waiting_actor_ids = array_values(array_unique($waiting));
+
+        if (! $this->status->isRunning()) {
+            $this->finishImageWaits();
+        }
+
+        $this->save();
+    }
 
     /**
      * Starts the next attempt for the worker that claims the build, while it is queued at that version and the worker
@@ -885,9 +915,56 @@ final class ToolkitBuild extends RootModel
         $this->status = $status;
         $this->version++;
 
+        if (! $status->isRunning()) {
+            $this->finishImageWaits();
+        }
+
         $this->save();
 
         $this->raise(new ToolkitBuildChanged($this->id, $this->version, $this->status));
+    }
+
+    /**
+     * Records this provider's final outcome for the images awaiting it and clears the recipients.
+     */
+    private function finishImageWaits(): void
+    {
+        if ($this->waiting_actor_ids === []) {
+            return;
+        }
+
+        $outcome = new ImageBuildOutcome(
+            $this->selection_digest,
+            $this->target->provider,
+            $this->waiting_actor_ids,
+            $this->imageWaitFailure(),
+        );
+
+        $images = ToolkitImage::query()->withBuildWaits($this->selection_digest)->limit(500)->get();
+
+        foreach ($images as $image) {
+            $image->finishBuildWaits($outcome);
+        }
+
+        $this->waiting_actor_ids = [];
+    }
+
+    /**
+     * The provider's failure for an image notice, if the build ended without a usable image.
+     *
+     * @return Option<ImageBuildFailureData>
+     */
+    private function imageWaitFailure(): Option
+    {
+        if (! $this->status->isProblem()) {
+            return new None();
+        }
+
+        $line = Str::before($this->problemText(), "\n");
+        $reason = Option::fromValue($line)->getOrCall($this->status->label(...));
+        $failure = new ImageBuildFailureData($this->target->provider, $reason);
+
+        return Option::fromValue($failure);
     }
 
     // ----------[ Scopes ]----------

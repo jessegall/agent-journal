@@ -9,6 +9,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use Illuminate\Support\Str;
+use PHPStan\PhpDocParser\Ast\AbstractNodeVisitor;
+use PHPStan\PhpDocParser\Ast\Node;
 use PHPStan\PhpDocParser\Ast\NodeTraverser;
 use PHPStan\PhpDocParser\Ast\NodeVisitor\CloningVisitor;
 use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
@@ -18,6 +20,7 @@ use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTextNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
+use PHPStan\PhpDocParser\Ast\Type\CallableTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\NullableTypeNode;
@@ -445,6 +448,58 @@ final class DocumentationComment
     }
 
     /**
+     * The type node each @param tag gives its parameter, by name without the dollar sign.
+     *
+     * @return array<string, TypeNode>
+     */
+    public static function parameterTypeNodesOf(string $comment): array
+    {
+        $types = [];
+
+        foreach (self::parse($comment)->getParamTagValues() as $tag) {
+            $types[ltrim($tag->parameterName, '$')] = $tag->type;
+        }
+
+        return $types;
+    }
+
+    /**
+     * The object types a documented value can hold.
+     *
+     * @return list<string>
+     */
+    public static function valueClassNamesIn(TypeNode $type): array
+    {
+        $names = [];
+        $record = new DocumentTypeNameVisitor(static function (string $name) use (&$names): string {
+            $names[] = $name;
+
+            return $name;
+        });
+
+        $skipNames = new class extends AbstractNodeVisitor
+        {
+            #[\Override]
+            public function enterNode(Node $node): int|null
+            {
+                if ($node instanceof CallableTypeNode || ($node instanceof GenericTypeNode && in_array(
+                    $node->type->name,
+                    ['class-string', 'interface-string', 'trait-string', 'enum-string', 'key-of', 'value-of'],
+                    true,
+                ))) {
+                    return NodeTraverser::DONT_TRAVERSE_CHILDREN;
+                }
+
+                return null;
+            }
+        };
+
+        new NodeTraverser([$skipNames, $record])->traverse([$type]);
+
+        return $names;
+    }
+
+    /**
      * The type each @param tag of the comment gives its parameter, by the parameter's name without its $.
      *
      * @param  string  $comment
@@ -452,17 +507,7 @@ final class DocumentationComment
      */
     public static function parameterTypesOf(string $comment): array
     {
-        $config = new ParserConfig([]);
-        $tokens = new TokenIterator(new Lexer($config)->tokenize($comment));
-        $constants = new ConstExprParser($config);
-        $node = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
-        $types = [];
-
-        foreach ($node->getParamTagValues() as $tag) {
-            $types[ltrim($tag->parameterName, '$')] = (string) $tag->type;
-        }
-
-        return $types;
+        return array_map(static fn (TypeNode $type): string => (string) $type, self::parameterTypeNodesOf($comment));
     }
 
     /**

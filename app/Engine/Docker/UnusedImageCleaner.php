@@ -77,6 +77,38 @@ final readonly class UnusedImageCleaner
     }
 
     /**
+     * Removes every image of the Docker of agents nothing uses, the oldest first, however short it stood unused, until at
+     * least the bytes are free.
+     *
+     * @param  int  $bytes
+     * @return int  the bytes that came back
+     */
+    public function clearNow(int $bytes): int
+    {
+        $images = $this->reachable->listed($this->docker->images(...));
+        $keptDigests = $this->keptDigests();
+        $isKept = static fn (ImageListing $image): bool => $image->isOfJournal() || $image->hasDigestIn($keptDigests);
+        $now = CarbonImmutable::now()->getTimestamp();
+        $removable = $this->removableOf($this->docker, $images, $isKept, self::UNUSED_KEY, $now);
+
+        usort($removable, static fn (ImageListing $one, ImageListing $other): int => $one->created <=> $other->created);
+
+        $freed = 0;
+
+        foreach ($removable as $image) {
+            if ($freed >= $bytes) {
+                break;
+            }
+
+            if (rescue(fn (): bool => $this->remove($this->docker, $image), false)) {
+                $freed += $image->ownBytes();
+            }
+        }
+
+        return $freed;
+    }
+
+    /**
      * Removes from the Docker the images without a name, the unused named ones it may lose and the build cache above
      * the ceiling. An image that cannot be removed holds up none of the others.
      *
@@ -90,7 +122,8 @@ final readonly class UnusedImageCleaner
     {
         $removed = 0;
         $imageBytes = 0;
-        $removable = $this->removableOf($docker, $images, $isKept, $unusedKey);
+        $expired = CarbonImmutable::now()->subDays($this->settings->numberOf(self::RETENTION))->getTimestamp();
+        $removable = $this->removableOf($docker, $images, $isKept, $unusedKey, $expired);
 
         foreach (array_slice($removable, 0, self::ROUND_LIMIT) as $image) {
             if (rescue(fn (): bool => $this->remove($docker, $image), false)) {
@@ -112,13 +145,18 @@ final readonly class UnusedImageCleaner
      * @param  array<int, ImageListing>  $images
      * @param  Closure(ImageListing): bool  $isKept
      * @param  string  $unusedKey
+     * @param  int  $expired  the moment before which an image first seen unused goes
      * @return list<ImageListing>
      */
-    private function removableOf(CleanableDocker $docker, array $images, Closure $isKept, string $unusedKey): array
-    {
+    private function removableOf(
+        CleanableDocker $docker,
+        array $images,
+        Closure $isKept,
+        string $unusedKey,
+        int $expired,
+    ): array {
         $inUse = $this->imagesInUse($docker);
         $building = CarbonImmutable::now()->subMinutes(self::BUILDING_MINUTES)->getTimestamp();
-        $expired = CarbonImmutable::now()->subDays($this->settings->numberOf(self::RETENTION))->getTimestamp();
 
         $unusedBefore = $this->cache->get($unusedKey, []);
         $unused = [];

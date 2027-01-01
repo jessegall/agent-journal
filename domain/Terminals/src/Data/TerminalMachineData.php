@@ -16,9 +16,11 @@ final class TerminalMachineData extends JournalData
     /**
      * @param  string  $machineMark
      * @param  Option<string>  $machineName  none when the terminal gave no name
+     * @param  Option<string>  $machineStart
      */
     public function __construct(
         public readonly string $machineMark,
         public readonly Option $machineName = new None(),
+        public readonly Option $machineStart = new None(),
     ) {}
 }

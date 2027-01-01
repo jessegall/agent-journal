@@ -72,7 +72,10 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
 
         $reconnectAddress = route('terminals.chats.reconnect', $chat->id);
 
-        $this->withToken($key)->postJson($reconnectAddress, $reconnect)->assertOk()->assertJson([
+        $this->withToken($key)->withHeaders([
+            'Journal-Machine-Mark' => str_repeat('a', 32),
+            'Journal-Machine-Start' => 'boot-42',
+        ])->postJson($reconnectAddress, $reconnect)->assertOk()->assertJson([
             'driverLabel' => 'Codex',
             'deliveryMethod' => DeliveryMethod::Queue->value,
         ]);
@@ -80,6 +83,7 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
         $run = DriverRun::query()->withToken(self::NEW_TOKEN)->firstOrFail();
 
         $this->assertSame($run->id, $chat->fresh()->driver_run_id);
+        $this->assertSame('boot-42', $chat->fresh()->machine_start->get());
     }
 
     public function test_a_terminal_waits_while_its_owner_has_not_allowed_it(): void

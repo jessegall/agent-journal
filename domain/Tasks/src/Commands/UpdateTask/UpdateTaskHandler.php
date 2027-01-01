@@ -107,7 +107,10 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $waits->each->delete();
         }
 
-        if ($data->status === TaskStatus::Open) {
+        $changedRank = $task->wasChanged(['priority', 'complexity']);
+        $free = $task->status->is(TaskStatus::Open) && $task->holder_actor_id->isEmpty();
+
+        if ($data->status === TaskStatus::Open || ($free && $changedRank)) {
             yield HandOutTasks::of($task);
         }
 

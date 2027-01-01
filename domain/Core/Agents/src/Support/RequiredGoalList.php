@@ -79,7 +79,8 @@ final readonly class RequiredGoalList implements Contracts\RequiredGoals
      */
     private function readStop(string $actorId, HookCall $call): RequiredStop
     {
-        $items = self::owed($this->read($actorId, new Some($call)));
+        $held = $this->readEach([$actorId], new Some($call));
+        $items = self::owed($held[$actorId]);
 
         if ($items === []) {
             return new RequiredStop();
@@ -110,12 +111,14 @@ final readonly class RequiredGoalList implements Contracts\RequiredGoals
      * One duty for each message, in the order the messages were written.
      *
      * @param  string  $actorId
-     * @param  Option<HookCall>  $stop
      * @return list<RequiredGoalItem>
      */
-    private function read(string $actorId, Option $stop = new None()): array
+    private function read(string $actorId): array
     {
-        return $this->readEach([$actorId], $stop)[$actorId];
+        return $this->walk->remember(
+            "required-goals:{$actorId}",
+            fn (): array => $this->readEach([$actorId])[$actorId],
+        );
     }
 
     /**

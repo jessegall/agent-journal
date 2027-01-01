@@ -40,6 +40,7 @@ final readonly class JournalSectionRegistry
         ];
 
         if ($this->owner->passes()) {
+            $sections['settings.storage'] = SettingGroup::Storage;
             $sections['settings.health'] = SettingGroup::Health;
         }
 

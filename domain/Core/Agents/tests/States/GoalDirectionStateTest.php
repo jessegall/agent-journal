@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\CurrentWalk;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -421,6 +422,30 @@ final class GoalDirectionStateTest extends EngineTestCase
         $again = fn () => $this->dispatch(new ListenEventCommand($actorId, new RequiredGoalsChanged($actorId)));
 
         $this->assertCount(1, $this->queriesOn('messages', $again));
+    }
+
+    public function test_a_walk_checks_for_required_goals_once_and_the_next_walk_sees_new_work(): void
+    {
+        $this->startTurn();
+        $actorId = $this->agent->actorId();
+        $walk = $this->app->make(CurrentWalk::class);
+        $required = $this->app->make(RequiredGoals::class);
+
+        $frames = $this->queriesOn('actor_frames', function () use ($walk, $required, $actorId): void {
+            $walk->during(function () use ($required, $actorId): void {
+                $this->assertSame([], $required->of($actorId));
+                $this->assertSame([], $required->withPausedOf($actorId));
+            });
+        });
+
+        $this->assertCount(1, $frames);
+
+        $messageId = $this->write();
+        $this->read($messageId);
+
+        $duties = $walk->alone(static fn (): array => $required->of($actorId));
+
+        $this->assertSame([$messageId], array_column($duties, 'messageId'));
     }
 
     public function test_a_line_written_on_the_way_changes_nothing_that_is_owed(): void

@@ -29,7 +29,7 @@ trait UsesTestCatalogues
             $folder,
         );
 
-        $this->app->instance(InstalledCatalogueReader::class, $catalogue);
+        $this->app->scoped(InstalledCatalogueReader::class, static fn (): InstalledCatalogueReader => $catalogue);
 
         $this->app->instance(
             StepRecipeReader::class,

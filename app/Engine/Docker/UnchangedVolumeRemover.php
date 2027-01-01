@@ -16,14 +16,16 @@ final readonly class UnchangedVolumeRemover
     public function __construct(private DockerService $docker) {}
 
     /**
-     * Deletes the volume of the removal when it is unchanged.
+     * Deletes the volume of the removal when it is unchanged, and says whether it did.
      */
-    public function remove(VolumeRemoval $removal): void
+    public function remove(VolumeRemoval $removal): bool
     {
         $isUnchanged = $this->docker->inspectVolume($removal->volume->name)->filter($removal->isSame(...))->isDefined();
 
         if ($isUnchanged) {
             $this->docker->removeVolume($removal);
         }
+
+        return $isUnchanged;
     }
 }

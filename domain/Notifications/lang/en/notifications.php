@@ -107,6 +107,13 @@ return [
     'status.label.read' => 'Read',
     'status.label.unread' => 'Unread',
 
+    // ----------[ Storage ]----------
+
+    'storage.full' => 'See Settings → Storage.',
+    'storage.full_title' => 'Storage over limit',
+    'storage.low_disk' => ':disk has :free GB free.',
+    'storage.low_disk_title' => 'Low disk space',
+
     // ----------[ Title ]----------
 
     'title' => 'Notifications',

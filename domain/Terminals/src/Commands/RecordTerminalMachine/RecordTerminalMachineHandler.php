@@ -25,6 +25,7 @@ final readonly class RecordTerminalMachineHandler extends CommandHandler
         $machine = TerminalMachineData::from([
             'machineMark' => $command->machineMark,
             'machineName' => $command->machineName,
+            'machineStart' => $command->machineStart,
         ]);
 
         $terminalChat->recordMachine($machine);

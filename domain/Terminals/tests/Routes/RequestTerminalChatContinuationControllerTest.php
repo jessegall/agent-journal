@@ -26,6 +26,44 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
 
     private const string TOKEN = 'a-terminal-token';
 
+    public function test_a_restarted_machine_takes_up_its_open_chat(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $mark = str_repeat('a', 32);
+
+        $this->withToken($key)->withHeaders([
+            'Journal-Machine-Mark' => $mark,
+            'Journal-Machine-Start' => 'old-1',
+        ])->postJson('/terminal/sessions', [
+            'command' => 'codex', 'name' => 'Grace', 'model' => 'gpt-6-luna', 'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN), 'start' => 'a1b2c3',
+        ])->assertOk();
+
+        $chat = self::closedChat();
+
+        $this->assertSame('old-1', $chat->machine_start->get());
+
+        $this->withExceptionHandling()->withToken($key)->withHeaders([
+            'Journal-Machine-Mark' => $mark,
+            'Journal-Machine-Start' => 'old-1',
+        ])->postJson(route('terminals.chats.continue', $chat->id), ['machine' => 'laptop'])->assertConflict();
+
+        $this->assertFalse(DriverRun::query()->findOrFail($chat->driver_run_id)->is_ended);
+
+        $this->flushHeaders();
+
+        $this->withToken($key)->postJson(route('terminals.chats.continue', $chat->id), ['machine' => 'laptop'])
+            ->assertConflict();
+
+        $this->assertFalse(DriverRun::query()->findOrFail($chat->driver_run_id)->is_ended);
+
+        $this->withToken($key)->withHeaders([
+            'Journal-Machine-Mark' => $mark,
+            'Journal-Machine-Start' => 'new-2',
+        ])->postJson(route('terminals.chats.continue', $chat->id), ['machine' => 'laptop'])
+            ->assertOk()->assertJsonPath('allowed', true);
+    }
+
     /**
      * The key of a linked folder with a chat started from it, with its permission questions skipped or asked, and closed
      * again.

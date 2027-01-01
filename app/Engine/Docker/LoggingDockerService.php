@@ -8,6 +8,7 @@ use App\Engine\Docker\Concerns\RunsTemporaryContainers;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
+use App\Engine\Docker\Dto\DockerUsage;
 use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
@@ -283,6 +284,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     public function volumesOfOthers(string $installationId): array
     {
         return $this->logged('list volumes', 'daemon', fn () => $this->docker->volumesOfOthers($installationId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function usage(): DockerUsage
+    {
+        return $this->logged('measure usage', 'daemon', $this->docker->usage(...));
     }
 
     /**

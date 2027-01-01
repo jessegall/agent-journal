@@ -8,7 +8,7 @@ import Popover from "@components/menu/Popover.vue";
 import { translate } from "@shared/translate";
 import type { ProjectUsageData } from "@generated/types/projects";
 import { useUsages, type AskedName } from "../../composables/useUsages";
-import { refusalWords } from "../../refusalWords";
+import { refusalWords, type RefusalWords } from "../../refusalWords";
 import UsageRow from "./UsageRow.vue";
 import UsageSubject from "./UsageSubject.vue";
 import { DOUBT_WORDS, ROLE_WORDS } from "./usageWords";
@@ -79,7 +79,7 @@ const choices = computed(() => (isChoosing.value ? (subjects.value ?? []) : []))
 const title = computed(() => subjects.value?.[0] ?? "");
 const active = computed(() => [...sure.value, ...unsure.value].find(({ id }) => id === activeId.value) ?? null);
 
-const notice = computed(() => {
+const notice = computed<RefusalWords | null>(() => {
     if (refusal.value !== null) return refusalWords(refusal.value, "file");
     if (isSearching.value || rows.value.length > 0) return null;
     if (subjects.value?.length === 0) return { title: translate("code.frontend.usages.no_name") };
@@ -156,7 +156,7 @@ function press(event: KeyboardEvent): void {
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto">
                 <template v-if="notice">
-                    <EmptyState :title="notice.title" />
+                    <EmptyState :title="notice.title" :text="notice.text ?? notice.details" :icon="notice.icon" />
                 </template>
                 <ListBox
                     :id="LIST_ID"

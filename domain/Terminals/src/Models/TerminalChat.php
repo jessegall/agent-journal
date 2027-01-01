@@ -123,6 +123,7 @@ use Override;
  * @property bool $is_started_by_program
  * @property bool $awaits_first_sign
  * @property int $lost_starts
+ * @property ClearableOption<string> $machine_start
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -306,6 +307,7 @@ final class TerminalChat extends RootModel
      * @column registration_digest \App\Engine\Options\ClearableOption<string>
      * @column registered_run_id \App\Engine\Options\ClearableOption<string>
      * @column machine_mark \App\Engine\Options\ClearableOption<string>
+     * @column machine_start \App\Engine\Options\ClearableOption<string>
      * @column start_wanted_since \App\Engine\Options\ClearableOption<string>
      * @column start_stopped_since \App\Engine\Options\ClearableOption<string>
      * @column held_run_id \App\Engine\Options\ClearableOption<string>
@@ -318,6 +320,7 @@ final class TerminalChat extends RootModel
         return [
             'is_connected' => 'boolean',
             'connected_until' => 'datetime',
+            'machine_start' => ClearableOption::class,
             'offline_since' => ClearableOption::class,
             'version' => 'integer',
             'continue_code' => ClearableOption::class,
@@ -580,14 +583,25 @@ final class TerminalChat extends RootModel
      *
      * @param  RequestTerminalChatContinuationData  $data
      * @param  Option<string>  $restartDigest
+     * @param  Option<string>  $machineMark
+     * @param  Option<string>  $machineStart
      */
     public function requestToContinue(
         RequestTerminalChatContinuationData $data,
         Option $restartDigest = new None(),
+        Option $machineMark = new None(),
+        Option $machineStart = new None(),
     ): void {
         $this->assertOffline();
 
         $isRestart = $this->mayRestartWith($restartDigest);
+
+        foreach ($machineMark as $mark) {
+            foreach ($machineStart as $start) {
+                $isRestart = $isRestart || ($this->machine_mark->filter(static fn (string $value): bool => $value === $mark)->isDefined()
+                    && $this->machine_start->filter(static fn (string $value): bool => $value !== $start)->isDefined());
+            }
+        }
 
         $this->clearAll($this->restart_digest, $this->restart_until);
 
@@ -690,6 +704,7 @@ final class TerminalChat extends RootModel
         $this->start_wanted_since->clear();
         $this->start_failure->clear();
         $this->machine_mark->clear();
+
         $this->is_start_asked = false;
 
         $this->needs_terminal = false;
@@ -746,6 +761,7 @@ final class TerminalChat extends RootModel
 
         $this->start_wanted_since->clear();
         $this->start_stopped_since->clear();
+
         $this->is_start_asked = false;
         $this->awaits_first_start = false;
 
@@ -834,6 +850,7 @@ final class TerminalChat extends RootModel
         $this->start_failure = new Some(Str::limit(Str::squish($failure->reason), self::FAILURE_LIMIT));
 
         $this->start_wanted_since->clear();
+
         $this->is_start_asked = false;
 
         $this->save();
@@ -847,6 +864,7 @@ final class TerminalChat extends RootModel
     public function forgetWantedStart(): void
     {
         $this->start_wanted_since->clear();
+
         $this->is_start_asked = false;
 
         $this->save();
@@ -963,11 +981,23 @@ final class TerminalChat extends RootModel
      */
     public function recordMachine(TerminalMachineData $machine): void
     {
-        if (! $this->is_connected || $this->machine_mark->isDefined()) {
+        if (! $this->is_connected || ($this->machine_mark->isDefined() && $this->machine_start->isDefined())) {
+            return;
+        }
+
+        if ($this->machine_mark->isDefined() && $machine->machineStart->isEmpty()) {
+            return;
+        }
+
+        if ($this->machine_mark->filter(static fn (string $mark): bool => $mark !== $machine->machineMark)->isDefined()) {
             return;
         }
 
         $this->machine_mark = new Some($machine->machineMark);
+
+        foreach ($machine->machineStart as $start) {
+            $this->machine_start = new Some($start);
+        }
 
         foreach ($machine->machineName as $given) {
             $this->machine_name = new Some($given);
@@ -1032,6 +1062,7 @@ final class TerminalChat extends RootModel
         $this->start_failure = new Some(Str::limit(Str::squish($failure->reason), self::FAILURE_LIMIT));
 
         $this->start_wanted_since->clear();
+
         $this->is_start_asked = false;
 
         $this->save();
@@ -1739,6 +1770,8 @@ final class TerminalChat extends RootModel
     {
         $this->held_run_id = new Some($this->sessionRunId());
         $this->driver_run_id = $run->id;
+
+        $this->machine_start->clear();
 
         $this->unsetRelation('driverRun');
     }

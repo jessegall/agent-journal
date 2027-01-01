@@ -713,6 +713,46 @@ RenderPageController3e20fa3903c2c75f5ebe9516098673fa.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+const RenderPageController981d2c3b59a61c896a52577bec230f7a = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController981d2c3b59a61c896a52577bec230f7a.url(options),
+    method: 'get',
+})
+
+RenderPageController981d2c3b59a61c896a52577bec230f7a.definition = {
+    methods: ["get","head"],
+    url: '/settings/storage',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+RenderPageController981d2c3b59a61c896a52577bec230f7a.url = (options?: RouteQueryOptions) => {
+    return RenderPageController981d2c3b59a61c896a52577bec230f7a.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+RenderPageController981d2c3b59a61c896a52577bec230f7a.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController981d2c3b59a61c896a52577bec230f7a.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/storage'
+*/
+RenderPageController981d2c3b59a61c896a52577bec230f7a.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController981d2c3b59a61c896a52577bec230f7a.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/health'
 */
 const RenderPageController926082e4143c87e48fdfdbaf89e35883 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -10405,6 +10445,7 @@ const RenderPageController = {
     '/join/{user}': RenderPageControllerf88982a8edc1d8e3318ea3df571a4e04,
     '/settings/services': RenderPageController576b9eb552441ad33548067b8fe839f1,
     '/settings/resources': RenderPageController3e20fa3903c2c75f5ebe9516098673fa,
+    '/settings/storage': RenderPageController981d2c3b59a61c896a52577bec230f7a,
     '/settings/health': RenderPageController926082e4143c87e48fdfdbaf89e35883,
     '/settings/health/{measure}': RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce,
     '/settings/services/{container}': RenderPageController9ee0978c9db311c9c9a8656f9b107ee0,

@@ -174,7 +174,7 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     {
         try {
             $this->commands->dispatch(
-                new RequestToolkitBuildCommand($used->pins, $used->providerKey, new Some($observed)),
+                new RequestToolkitBuildCommand($used->pins, $used->providerKey, observation: new Some($observed)),
             );
         } catch (
             ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused|

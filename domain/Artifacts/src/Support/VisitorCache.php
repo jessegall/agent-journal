@@ -35,7 +35,7 @@ final readonly class VisitorCache
     public function hasVisitors(): bool
     {
         $cache = $this->cache->memo();
-        $changes = (int) $cache->get(self::CHANGES_KEY, 0);
+        $changes = (int) $cache->get(self::CHANGES_KEY, fn (): int => $this->initializeChanges());
 
         return $cache->remember(
             "artifact-visitors:{$changes}",
@@ -50,5 +50,13 @@ final readonly class VisitorCache
     public function forget(): void
     {
         $this->cache->memo()->increment(self::CHANGES_KEY);
+    }
+
+    /**
+     * Keeps the initial count without overwriting a visitor change that arrived at the same time.
+     */
+    private function initializeChanges(): int
+    {
+        return (int) $this->cache->memo()->increment(self::CHANGES_KEY, 0);
     }
 }

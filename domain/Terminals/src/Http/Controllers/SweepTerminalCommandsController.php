@@ -16,6 +16,7 @@ use Domain\Terminals\Support\EndedAgentReader;
 use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Support\IdleAgentReader;
 use Domain\Terminals\Support\MachineCopyRound;
+use Domain\Terminals\Support\MachineDiskCache;
 use Domain\Terminals\Support\MachineSizeCache;
 use Domain\Terminals\Support\RestartReport;
 use Domain\Terminals\Support\SweepLog;
@@ -37,6 +38,7 @@ final readonly class SweepTerminalCommandsController
         private MachineCopyRound $copies,
         private FinishedChatReader $chats,
         private MachineSizeCache $machineSizes,
+        private MachineDiskCache $machineDisks,
         private ActorUserReader $users,
         private RestartReport $restart,
     ) {}
@@ -105,18 +107,28 @@ final readonly class SweepTerminalCommandsController
     private function recordSizes(TerminalCommandsRequest $request, string $actorId): void
     {
         foreach ($request->temporaryBytes() as $bytes) {
-            $machineId = MachineAgent::query()
-                ->forRun(ActAsDriverRun::recordOf($request)->id)
-                ->value('machine_id');
+            $this->machineSizes->record(HealthMeasure::TemporaryFiles, $this->machineOf($request, $actorId), $bytes);
+        }
 
-            $name = $machineId ?? $this->users->userIdOf($actorId);
-
-            $this->machineSizes->record(HealthMeasure::TemporaryFiles, $name, $bytes);
+        foreach ($request->diskSpace() as $space) {
+            $this->machineDisks->record($this->machineOf($request, $actorId), $space);
         }
 
         foreach ($request->chatFolderBytes() as $bytes) {
             $this->machineSizes->record(HealthMeasure::ChatFolders, $request->measuredProject(), $bytes);
         }
+    }
+
+    /**
+     * The machine that reports, or the user it belongs to while the journal does not know the machine.
+     */
+    private function machineOf(TerminalCommandsRequest $request, string $actorId): string
+    {
+        $machineId = MachineAgent::query()
+            ->forRun(ActAsDriverRun::recordOf($request)->id)
+            ->value('machine_id');
+
+        return $machineId ?? $this->users->userIdOf($actorId);
     }
 
     /**

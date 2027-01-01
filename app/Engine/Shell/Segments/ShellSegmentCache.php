@@ -254,6 +254,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
                     Option::fromValue($kept[self::startKey($segmentId)] ?? null)->map(floatval(...)),
                     $end->map(static fn (array $found): float => $found['stoppedAt']),
                     $end->map(static fn (array $found): int => $found['exitCode']),
+                    $segment['actorId'],
                     $segment['isOfNative'],
                     isset($segment['isOfJournal']),
                 );

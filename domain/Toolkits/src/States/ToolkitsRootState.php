@@ -11,19 +11,41 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\WakeLine;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Toolkits\Enums\ImageProposalStatus;
+use Domain\Toolkits\Events\ToolkitImageBuildEnded;
 use Domain\Toolkits\Events\ToolkitImageProposalDecided;
+use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Models\ToolkitImageProposal;
 use Domain\Toolkits\Resources\ToolkitImageProposalResource;
 use Generator;
+use Illuminate\Support\Str;
 
 /**
- * Notifies an agent of what became of its proposal.
+ * Notifies an agent how its image build or proposal ended.
  */
 #[State(AgentActorType::class, 'toolkits.root', isRoot: true)]
 final class ToolkitsRootState extends ActorState
 {
 
     // ----------[ Events ]----------
+
+    /**
+     * Notifies an agent that asked for an image how its builds ended.
+     *
+     * @param  ToolkitImageBuildEnded  $event
+     * @return Generator<mixed, WakeLine>
+     */
+    #[ForActor('actorIds')]
+    public function onToolkitImageBuildEnded(ToolkitImageBuildEnded $event): Generator
+    {
+        if (! in_array($this->actorId, $event->actorIds, true)) {
+            return;
+        }
+
+        $record = RecordReference::to(ToolkitImage::class, $event->imageId);
+        $line = self::buildLineOf($event);
+
+        yield WakeLine::about($record, $line);
+    }
 
     /**
      * Gives an agent that proposed a change to an image the user's answer.
@@ -46,6 +68,28 @@ final class ToolkitsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The image and its outcome as the agent reads them.
+     */
+    private static function buildLineOf(ToolkitImageBuildEnded $event): string
+    {
+        foreach ($event->failure as $failure) {
+            $name = Str::limit($event->imageName, 64);
+            $reason = Str::limit($failure->reason, 80);
+
+            return __('toolkits.prompts.build.failed', [
+                'name' => $name,
+                'provider' => $failure->provider,
+                'reason' => $reason,
+            ]);
+        }
+
+        return __('toolkits.prompts.build.ready', [
+            'name' => $event->imageName,
+            'id' => $event->imageId,
+        ]);
+    }
 
     /**
      * What the agent reads of the user's answer.

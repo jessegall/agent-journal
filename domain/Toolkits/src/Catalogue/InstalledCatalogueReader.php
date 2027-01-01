@@ -15,6 +15,7 @@ use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Generator;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Finder\SplFileInfo;
@@ -23,6 +24,7 @@ use Symfony\Component\Finder\SplFileInfo;
  * The catalogue this release of the journal ships, read from its resources and checked whole: every pin names an
  * earlier entry of the release, and every install step's reviewed folder holds exactly the files of its digest.
  */
+#[Scoped]
 final readonly class InstalledCatalogueReader
 {
     public function __construct(
@@ -40,9 +42,11 @@ final readonly class InstalledCatalogueReader
      */
     public function digest(): string
     {
-        $entries = array_map(static fn (ShippedEntry $entry): array => $entry->digestedValues(), $this->entries());
+        return once(function (): string {
+            $entries = array_map(static fn (ShippedEntry $entry): array => $entry->digestedValues(), $this->entries());
 
-        return ToolkitDigest::of($entries);
+            return ToolkitDigest::of($entries);
+        });
     }
 
     /**

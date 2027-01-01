@@ -28,12 +28,16 @@ final readonly class RequestTerminalChatContinuationCommand extends TerminalComm
      * @param  string  $terminalChatId
      * @param  RequestTerminalChatContinuationData  $data
      * @param  Option<string>  $restartDigest  of the code its own terminal starts again with
+     * @param  Option<string>  $machineMark
+     * @param  Option<string>  $machineStart
      */
     public function __construct(
         #[Target(TerminalChat::class)]
         public string $terminalChatId,
         public RequestTerminalChatContinuationData $data,
         public Option $restartDigest = new None(),
+        public Option $machineMark = new None(),
+        public Option $machineStart = new None(),
     ) {}
 
     /**
@@ -42,18 +46,22 @@ final readonly class RequestTerminalChatContinuationCommand extends TerminalComm
      * @param  string  $terminalChatId
      * @param  string  $machine
      * @param  Option<string>  $restartCode
+     * @param  Option<string>  $machineMark
+     * @param  Option<string>  $machineStart
      * @return IssuedContinuation
      */
     public static function issue(
         string $terminalChatId,
         string $machine,
         #[SensitiveParameter] Option $restartCode = new None(),
+        Option $machineMark = new None(),
+        Option $machineStart = new None(),
     ): IssuedContinuation {
         $code = Str::upper(Str::random(6));
         $secret = TerminalSecret::issue();
         $digest = TerminalSecret::digestOf($secret);
         $data = RequestTerminalChatContinuationData::new($code, $digest, $machine);
-        $command = new self($terminalChatId, $data, $restartCode->map(TerminalSecret::digestOf(...)));
+        $command = new self($terminalChatId, $data, $restartCode->map(TerminalSecret::digestOf(...)), $machineMark, $machineStart);
 
         return new IssuedContinuation($command, new SensitiveParameterValue($secret));
     }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
-use Domain\JournalLinks\Models\Guest;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use Closure;
+use Domain\JournalLinks\Models\Guest;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\RemoteMember;
 use Illuminate\Cache\CacheManager;
@@ -38,7 +38,7 @@ final readonly class LinkedJournalsCache
      */
     public function isAnyLinked(): bool
     {
-        return $this->answer('any', static fn (): bool => JournalLink::query()->exists() || Guest::query()->exists());
+        return $this->answer('any', fn (): bool => JournalLink::query()->exists() || $this->hasGuests());
     }
 
     /**
@@ -75,7 +75,11 @@ final readonly class LinkedJournalsCache
     private function answer(string $name, Closure $ask): bool
     {
         $cache = $this->cache->memo();
-        $changes = (int) $cache->get(self::CHANGES_KEY, 0);
+        // Incrementing by zero creates the counter only if no writer already did.
+        $changes = (int) $cache->get(
+            self::CHANGES_KEY,
+            static fn (): int => (int) $cache->increment(self::CHANGES_KEY, 0),
+        );
 
         return $cache->remember("linked-journals:{$name}:{$changes}", self::KEPT_SECONDS_LIMIT, $ask);
     }

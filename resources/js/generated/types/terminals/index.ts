@@ -360,10 +360,12 @@ readonly accountChangeWait: AccountChangeWait | null,
 readonly awaitsFirstStart: boolean,
 readonly linkedFolder: string | null,
 readonly isStartedByProgram: boolean,
+readonly machineStart: string | null,
 };
 export type TerminalMachineData = {
 readonly machineMark: string,
 readonly machineName: string | null,
+readonly machineStart: string | null,
 };
 export type TerminalMenuResource = {
 readonly id: string,
@@ -414,7 +416,7 @@ readonly typesSettings: boolean,
 readonly room: LineRoom,
 };
 export type WaiterAction = 'interrupt' | 'settings';
-export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Low-Priority' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Starts-Noted' | 'Journal-Start-Level' | 'Journal-Leave' | 'Journal-Restarts' | 'Journal-Change-Account' | 'Journal-Turn-Choice' | 'Journal-Turn-Waiting' | 'Journal-Started-At';
+export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Low-Priority' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Machine-Start' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Starts-Noted' | 'Journal-Start-Level' | 'Journal-Leave' | 'Journal-Restarts' | 'Journal-Change-Account' | 'Journal-Turn-Choice' | 'Journal-Turn-Waiting' | 'Journal-Started-At';
 export type WaiterReply = {
 readonly work: TerminalProcessWorkData,
 readonly headers: Record<string, string>,

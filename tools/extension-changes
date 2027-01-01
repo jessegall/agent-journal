@@ -44,7 +44,8 @@ $reader = new SurfaceReader($root);
 $old = $reader->read(VersionFiles::fromCommit($root, $from));
 $new = $reader->read($to === '.' ? VersionFiles::fromFolder($root) : VersionFiles::fromCommit($root, $to));
 $title = $update === '' ? "Changes for extensions from {$from} to {$to}" : "Changes for extensions: update {$update}";
-$list = ChangeList::write($title, new SurfaceComparison($old, $new)->changes());
+$comparison = new SurfaceComparison($old, $new);
+$list = ChangeList::write($title, $comparison->changes(), $comparison->newContributions());
 
 if ($update === '') {
     echo $list;

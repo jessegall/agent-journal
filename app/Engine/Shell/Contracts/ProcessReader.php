@@ -72,6 +72,13 @@ interface ProcessReader
     public function endsOf(array $processIds): array;
 
     /**
+     * Whether each existing process reported its start or ended, by process ID.
+     * @param  list<string>  $processIds
+     * @return array<string, bool>
+     */
+    public function reportedStartsOf(array $processIds): array;
+
+    /**
      * One process of the subject that runs or ran in the background, with what it printed; none for another.
      *
      * @param  string  $subject

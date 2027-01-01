@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Bus\Command;
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Data\JournalData;
@@ -21,6 +22,7 @@ use Closure;
 use Illuminate\Support\Uri;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -66,6 +68,7 @@ final class PageActionData extends JournalData
         public readonly string $label,
         public readonly Option $icon,
         public readonly Option $href,
+        #[WithCast(OptionCast::class, DialogReferenceData::class)]
         public readonly Option $dialog,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $options,
@@ -78,6 +81,7 @@ final class PageActionData extends JournalData
         public readonly Option $disabledReason,
         public readonly string|Optional $confirmLine,
         public readonly PageActionMethod $method = PageActionMethod::Get,
+        #[WithCast(OptionCast::class, AddedItemData::class)]
         public readonly Option $adds = new None(),
         public readonly string|Optional $confirmLabel = new Optional(),
         public readonly array|Optional $removes = new Optional(),

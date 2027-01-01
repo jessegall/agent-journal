@@ -177,6 +177,34 @@ final class DockerProgramScriptTest extends EngineTestCase
         $this->assertSame('', $this->recordedWords());
     }
 
+    public function test_a_long_argument_keeps_its_place_without_starting_another_program(): void
+    {
+        $wrapper = File::get(base_path('resources/terminal/programs/docker'));
+        File::put("{$this->folder}/wrapper", str_replace('eval "exec ', 'eval "capture ', $wrapper));
+
+        $script = <<<'SH'
+        long=x
+        while [ "${#long}" -lt 1048576 ]; do long="$long$long"; done
+        capture() {
+            [ "$#" -eq 8 ] && [ "$2" = exec ] && [ "$3" = -e ] && [ "$4" = JOURNAL_SEGMENT ] &&
+                [ "$5" = app ] && [ "$6" = printf ] && [ "$7" = "$long" ] && [ "$8" = 'last word' ] || exit 1
+            printf 'one program\n'
+        }
+        set -- exec app printf "$long" 'last word'
+        . "$WRAPPER"
+        SH;
+
+        $result = Process::env([
+            'PATH' => "{$this->folder}/bin",
+            'WRAPPER' => "{$this->folder}/wrapper",
+            'JOURNAL_SEGMENT' => self::COMMAND,
+            'JOURNAL_COMMANDS_FOLDER' => '',
+        ])->run(['/bin/sh', '-c', $script]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame("one program\n", $result->output());
+    }
+
     /**
      * Runs the line and gives the words the real docker got.
      *

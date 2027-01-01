@@ -67,6 +67,24 @@ final readonly class MachineSizeCache
     }
 
     /**
+     * When the newest report of any of the measures came in; now while there is none.
+     */
+    public function newestReportAt(HealthMeasure ...$measures): CarbonImmutable
+    {
+        $times = [];
+
+        foreach ($measures as $measure) {
+            $times = [...$times, ...array_column($this->reportsOf($measure), 'at')];
+        }
+
+        if ($times === []) {
+            return CarbonImmutable::now();
+        }
+
+        return CarbonImmutable::createFromTimestamp(max($times));
+    }
+
+    /**
      * The reports that still count, by the name of the folder.
      *
      * @param  HealthMeasure  $measure

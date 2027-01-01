@@ -859,6 +859,8 @@ services:
             - ./storage/installation/requests:/app/storage/installation/requests
             # The folders of the machine the owner approved (domain/Projects/config/projects.php).
             - ./project-exports:/app/project-exports
+            # The dumps of the database, which the long jobs count as backups.
+            - ./backups:/srv/journal/dumps:ro
             - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
             - process-output-data:/app/storage/app/process-output
             - terminal-work-data:/app/storage/app/process-output/terminal-work

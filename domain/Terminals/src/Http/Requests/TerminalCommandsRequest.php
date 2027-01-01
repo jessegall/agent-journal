@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\LeftCommand;
 use App\Http\Requests\HookRequest;
@@ -183,6 +184,21 @@ final class TerminalCommandsRequest extends HookRequest
     public function chatFolderBytes(): Option
     {
         return Option::when($this->has('chatProject'), max(0, $this->integer('chatKilobytes')) * 1024);
+    }
+
+    /**
+     * The space of the disk the chats lie on; none when the machine did not measure it.
+     *
+     * @return Option<DiskSpace>
+     */
+    public function diskSpace(): Option
+    {
+        $total = $this->integer('diskTotalKilobytes');
+
+        return Option::when(
+            $total > 0,
+            fn (): DiskSpace => new DiskSpace($total * 1024, max(0, $this->integer('diskFreeKilobytes')) * 1024),
+        );
     }
 
     /**

@@ -75,6 +75,38 @@ final class SurfaceComparison
     }
 
     /**
+     * The new contributions that have reload signals and implement extension contracts.
+     *
+     * @return list<string>
+     */
+    public function newContributions(): array
+    {
+        $lines = [];
+        $offered = $this->new->offered($this->old);
+
+        foreach (array_diff_key($this->new->declarations, $this->old->declarations) as $declaration) {
+            if ($declaration->type !== 'class' || $declaration->reloadSignals === []) {
+                continue;
+            }
+
+            $contracts = array_intersect($this->new->supertypesOf($declaration), $this->new->extensionContracts);
+
+            foreach ($contracts as $contract) {
+                if (! isset($offered[$contract])) {
+                    continue;
+                }
+
+                $events = implode('`, `', $declaration->reloadSignals);
+                $lines[] = "- `{$contract}`: `{$declaration->name}` reloads on `{$events}`.";
+            }
+        }
+
+        sort($lines);
+
+        return $lines;
+    }
+
+    /**
      * A removed class is moved when one new class has its short name, and renamed when one has exactly its members.
      *
      * @return array<string, string>

@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use App\Engine\Storage\StorageReport;
+use App\Engine\Storage\Sources\DatabaseStorage;
+use App\Engine\Storage\Commands\AnnounceStorageChange\AnnounceStorageChangeCommand;
+use App\Engine\Storage\Enums\StorageKind;
+use App\Engine\Storage\Dto\StorageShare;
 use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Health\Enums\HealthMeasure;
@@ -984,6 +989,22 @@ trait MakesRecordEvents
         $this->showAlert(HealthMeasure::Memory);
 
         yield 'an alert shows';
+    }
+
+    /**
+     * What the journal takes on the disk, measured.
+     *
+     * @return Generator<int, string>
+     */
+    private function storageEvents(): Generator
+    {
+        $share = StorageShare::measuredNow(StorageKind::Database, ++$this->made);
+
+        $this->app->make(StorageReport::class)->record(DatabaseStorage::class, [$share]);
+
+        $this->dispatch(new AnnounceStorageChangeCommand());
+
+        yield 'the disk use is measured';
     }
 
     /**

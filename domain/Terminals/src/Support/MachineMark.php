@@ -15,6 +15,18 @@ use Illuminate\Http\Request;
 final class MachineMark
 {
     /**
+     * The start named by the machine, when it has a valid identity.
+     *
+     * @param  Request  $request
+     * @return Option<string>
+     */
+    public static function startIn(Request $request): Option
+    {
+        return WaiterHeader::MachineStart->in($request)
+            ->filter(static fn (string $start): bool => preg_match('/\A[a-zA-Z0-9-]{1,100}\z/', $start) === 1);
+    }
+
+    /**
      * The digest of the mark the request carries; none without a well-formed one.
      *
      * @param  Request  $request

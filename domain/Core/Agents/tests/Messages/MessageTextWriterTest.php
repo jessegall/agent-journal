@@ -26,11 +26,13 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(MessageTextWriter::class)]
 final class MessageTextWriterTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsInbox;
     use SeedsOutsiders;
 
@@ -88,8 +90,17 @@ final class MessageTextWriterTest extends EngineTestCase
         $userLabel = __('agents.messages.text.user', ['name' => 'Journal']);
         $journalLabel = __('agents.messages.text.journal', ['name' => 'Journal']);
 
-        $text = $writer->textsOf($inbox->id, [$ofUser->id, $ofJournal->id], $reader)->text;
+        $ids = [$ofUser->id, $ofJournal->id];
+        $text = '';
+        $queries = $this->queriesOn('agents', function () use ($writer, $inbox, $ids, $reader, &$text): void {
+            $text = $writer->textsOf($inbox->id, $ids, $reader)->text;
+        });
 
+        $writerLookups = array_filter(
+            $queries,
+            static fn (string $sql): bool => str_contains($sql, 'select "actor_id"'),
+        );
+        $this->assertSame([], $writerLookups);
         $this->assertStringContainsString(__('agents.messages.text.user', ['name' => $user->name()]), $text);
         $this->assertStringContainsString("message={$ofJournal->id}, from={$journalLabel}]", $text);
         $this->assertStringNotContainsString($userLabel, $text);

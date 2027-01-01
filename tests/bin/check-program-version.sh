@@ -4,7 +4,17 @@ set -eu
 
 program_tree() {
     cargo tree --locked --manifest-path "$1/rust/Cargo.toml" --package machine \
-        --edges normal,build --target all --prefix none --charset ascii --format '{p} {f}'
+        --edges normal,build --target all --prefix none --charset ascii --format '{p} {f}' --color never
+}
+
+# The local crate folders Cargo found, relative to the journal checkout.
+program_crates() {
+    local path
+    sed -n 's/^[^ ]* v[^ ]* (\(\/[^)]*\)).*/\1/p' | LC_ALL=C sort -u | while IFS= read -r path; do
+        case "$path" in
+            "$1"/*) printf '%s\n' "${path#"$1"/}" ;;
+        esac
+    done
 }
 
 check_libraries() {
@@ -41,8 +51,23 @@ check_seal_calls() {
 }
 
 compare_tag() {
-    local tag=$1 root=$2 current previous
-    if ! git diff --quiet "$tag" HEAD -- rust/machine rust/wire rust/seal resources/machines; then
+    local tag=$1 root=$2 current previous crates crate work
+    current=$(program_tree "$root")
+    crates=$(printf '%s\n' "$current" | program_crates "$root")
+    if [ -z "$crates" ]; then
+        printf 'Cargo did not report any local crates for the machine program.\n' >&2
+        return 1
+    fi
+
+    set -- resources/machines
+    while IFS= read -r crate; do
+        [ -n "$crate" ] || continue
+        set -- "$@" ":(literal)$crate" ":(exclude,literal)$crate/tests" \
+            ":(exclude,literal)$crate/examples" ":(exclude,literal)$crate/benches"
+    done <<EOF
+$crates
+EOF
+    if ! git diff --quiet "$tag" HEAD -- "$@"; then
         printf 'The machine program changed after %s. Raise the program version.\n' "$tag" >&2
         return 1
     fi
@@ -54,8 +79,9 @@ compare_tag() {
     work=$(mktemp -d "${TMPDIR:-/tmp}/journal-program-tag.XXXXXXXX")
     trap 'git worktree remove --force "$work"; rmdir "$work" 2>/dev/null || true' EXIT
     git worktree add --quiet --detach "$work" "$tag"
-    current=$(program_tree "$root")
     previous=$(program_tree "$work")
+    git worktree remove --force "$work"
+    trap - EXIT
 
     if [ "$(printf '%s\n' "$current" | sed 's@ (/[^)]*)@@g')" != \
          "$(printf '%s\n' "$previous" | sed 's@ (/[^)]*)@@g')" ]; then

@@ -51,6 +51,9 @@ return [
      */
     'on_server' => env('JOURNAL_ON_SERVER', 'no') === 'yes',
 
+    // Where the dumps of the database an update makes are seen, read only.
+    'database_dumps_folder' => '/srv/journal/dumps',
+
     // When the web server started, in seconds, which the script that starts it sets.
     'started_at' => (int) env('JOURNAL_STARTED_AT', 0),
 

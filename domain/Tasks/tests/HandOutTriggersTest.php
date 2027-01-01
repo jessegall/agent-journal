@@ -47,6 +47,33 @@ final class HandOutTriggersTest extends EngineTestCase
         ));
     }
 
+    public function test_changing_the_priority_or_complexity_of_a_free_task_queues_a_hand_out(): void
+    {
+        Queue::fake([HandOutTasks::class, StartWithNotice::class]);
+
+        $task = $this->task();
+        $this->dispatch(new AssignTaskCommand($task->id, AssignTaskData::new('anyone')));
+
+        $this->assertHandsOut(fn () => $this->dispatch(
+            new UpdateTaskCommand($task->id, UpdateTaskData::new(complexity: 1)),
+        ));
+        $this->assertHandsOut(fn () => $this->dispatch(
+            new UpdateTaskCommand($task->id, UpdateTaskData::new(priority: 30)),
+        ));
+    }
+
+    public function test_a_change_to_an_assigned_task_does_not_queue_a_hand_out(): void
+    {
+        Queue::fake([HandOutTasks::class, StartWithNotice::class]);
+
+        $task = $this->task();
+        $before = Queue::pushed(HandOutTasks::class)->count();
+
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(complexity: 1)));
+
+        $this->assertCount($before, Queue::pushed(HandOutTasks::class));
+    }
+
     /**
      * Asserts that the change queues one hand-out more.
      */

@@ -20,6 +20,7 @@ enum HealthMeasure: string
     case ToolkitImages = 'toolkit-images';
     case MachineProgram = 'machine-program';
     case PublicAddress = 'public-address';
+    case DiskSpace = 'disk-space';
     case Memory = 'memory';
     case ServiceMemory = 'service-memory';
     case Blocked = 'blocked';
@@ -55,6 +56,7 @@ enum HealthMeasure: string
             self::ToolkitImages => __('core.engine.health.measure.toolkit_images'),
             self::MachineProgram => __('core.engine.health.measure.machine_program'),
             self::PublicAddress => __('core.engine.health.measure.public_address'),
+            self::DiskSpace => __('core.engine.health.measure.disk_space'),
             self::Memory => __('core.engine.health.measure.memory'),
             self::ServiceMemory => __('core.engine.health.measure.service_memory'),
             self::Blocked => __('core.engine.health.measure.blocked'),
@@ -90,6 +92,7 @@ enum HealthMeasure: string
             self::ToolkitImages => __('core.engine.health.alert.toolkit_images'),
             self::MachineProgram => __('core.engine.health.alert.machine_program'),
             self::PublicAddress => __('core.engine.health.alert.public_address'),
+            self::DiskSpace => __('core.engine.health.alert.disk_space'),
             self::Memory => __('core.engine.health.alert.memory'),
             self::ServiceMemory => __('core.engine.health.alert.service_memory'),
             self::Blocked => __('core.engine.health.alert.blocked'),
@@ -133,7 +136,7 @@ enum HealthMeasure: string
             self::AgentSteps,
             self::TerminalHooks,
             self::CommandWait => HealthUnit::Seconds,
-            self::Queue, self::LeftCommands, self::SetAsideHooks, self::SecondJournal, self::DockerPriority,
+            self::DiskSpace, self::Queue, self::LeftCommands, self::SetAsideHooks, self::SecondJournal, self::DockerPriority,
             self::AgentPriority, self::ServiceMemory, self::StoppedServices,
             self::AgentImages, self::ToolkitImages, self::MachineProgram, self::PublicAddress => HealthUnit::Count,
         };

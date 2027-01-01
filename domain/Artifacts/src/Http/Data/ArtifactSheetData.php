@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -37,6 +38,7 @@ final class ArtifactSheetData extends JournalData
         public readonly array $rows,
         public readonly Option $allScreensHref,
         public readonly Option $inProgress,
+        #[LiteralTypeScriptType('string | null')]
         public readonly Option $playFinishedAt,
     ) {}
 }

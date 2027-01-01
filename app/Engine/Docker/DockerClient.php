@@ -14,6 +14,7 @@ use App\Engine\Docker\Dto\BuildStep;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ContainerSummary;
+use App\Engine\Docker\Dto\DockerUsage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
@@ -793,6 +794,26 @@ final readonly class DockerClient implements TemporaryFolderSource
             ->where('UsageData.Size', '>=', 0)
             ->pluck('UsageData.Size', 'Name')
             ->all();
+    }
+
+    /**
+     * What Docker keeps of images, build cache and volumes, which it measures for the answer.
+     */
+    public function usage(): DockerUsage
+    {
+        $report = $this->endpoint()->timeout(self::MEASURE_SECONDS)->get('system/df')->throw();
+
+        $images = array_values(ImageListing::collect($report->collect('Images')->all(), 'array'));
+
+        $buildCacheBytes = (int) $report->collect('BuildCache')->where('Shared', false)->sum('Size');
+
+        $volumeBytes = $report->collect('Volumes')
+            ->whereNotNull('UsageData.Size')
+            ->where('UsageData.Size', '>=', 0)
+            ->pluck('UsageData.Size', 'Name')
+            ->all();
+
+        return new DockerUsage((int) $report->json('LayersSize', 0), $images, $buildCacheBytes, $volumeBytes);
     }
 
     /**

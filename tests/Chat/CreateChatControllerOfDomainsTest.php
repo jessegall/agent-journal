@@ -45,7 +45,7 @@ final class CreateChatControllerOfDomainsTest extends EngineTestCase
      * The queries of a new chat in a project, which goes up only for new work. Two of them ask whether anybody from outside
      * ever took part, whose answers are kept in the cache from then on.
      */
-    private const int QUERIES = 100;
+    private const int QUERIES = 99;
 
     public function test_a_chat_on_a_machine_uses_its_local_codex_sign_in(): void
     {

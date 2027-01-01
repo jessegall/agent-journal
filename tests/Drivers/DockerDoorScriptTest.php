@@ -143,10 +143,25 @@ final class DockerDoorScriptTest extends EngineTestCase
         $this->assertCount($asked, File::lines("{$this->folder}/requests")->filter());
     }
 
+    public function test_a_denied_door_answers_without_asking_the_journal(): void
+    {
+        $reason = 'Docker is off for this project.';
+        $first = $this->runDoor('connect', "HEAD /_ping HTTP/1.1\r\n\r\n", 'off')->output();
+        $next = $this->runDoor('connect', "HEAD /_ping HTTP/1.1\r\n\r\n", 'off')->output();
+
+        $this->assertStringContainsString($reason, $first);
+        $this->assertSame($first, $next);
+        $this->assertFileDoesNotExist("{$this->folder}/requests");
+
+        $profile = $this->runDoor('connect', "HEAD /_ping HTTP/1.1\r\n\r\n", 'profile')->output();
+
+        $this->assertStringContainsString("Your profile doesn't allow Docker.", $profile);
+    }
+
     /**
      * Runs the script with what a client sends, and gives how it ended.
      */
-    private function runDoor(string $mode, string $request = ''): ProcessResult
+    private function runDoor(string $mode, string $request = '', string $reason = ''): ProcessResult
     {
         return Process::env([
             'PATH' => "{$this->folder}/bin:".getenv('PATH'),
@@ -157,6 +172,7 @@ final class DockerDoorScriptTest extends EngineTestCase
             'PROJECT_DOCKER' => "{$this->folder}/docker.sock",
             'JOURNAL_DOCKER_START_SECONDS' => '0',
             'JOURNAL_TOKEN' => 'token',
+            'JOURNAL_DOCKER_REFUSAL' => $reason,
         ])->input($request)->run(['sh', base_path(self::SCRIPT), $mode]);
     }
 }

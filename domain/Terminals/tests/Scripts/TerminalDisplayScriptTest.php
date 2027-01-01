@@ -45,6 +45,95 @@ final class TerminalDisplayScriptTest extends EngineTestCase
         $this->assertStringContainsString('typed /effort high', $result->output());
     }
 
+    #[TimeLimit(seconds: 15, reason: 'The driver waits for the Enter that comes a second or two later.')]
+    public function test_enter_is_pressed_again_for_a_line_the_driver_did_not_take(): void
+    {
+        $result = $this->typedTo('lose_the_first_enter');
+
+        $this->assertTrue($result->successful(), $result->output());
+        $this->assertStringContainsString('got [work waits]', $result->output());
+        $this->assertStringContainsString('again []', $result->output());
+        $this->assertStringContainsString('back [half]', $result->output());
+    }
+
+    #[TimeLimit(seconds: 15, reason: 'The driver listens for a few seconds for an Enter that must not come.')]
+    public function test_enter_is_pressed_once_for_a_line_the_driver_takes(): void
+    {
+        $result = $this->typedTo('take_the_first_enter');
+
+        $this->assertTrue($result->successful(), $result->output());
+        $this->assertStringContainsString('back [half]', $result->output());
+    }
+
+    #[TimeLimit(seconds: 15, reason: 'The driver keeps its question open for a few seconds.')]
+    public function test_enter_is_not_pressed_again_while_the_driver_shows_a_question_of_its_own(): void
+    {
+        $result = $this->typedTo('ask_meanwhile');
+
+        $this->assertTrue($result->successful(), $result->output());
+        $this->assertStringContainsString('left alone []', $result->output());
+        $this->assertStringContainsString('again []', $result->output());
+    }
+
+    #[TimeLimit(seconds: 20, reason: 'The user types, and the terminal is left alone longer than an Enter takes.')]
+    public function test_enter_is_not_pressed_again_once_the_user_typed(): void
+    {
+        $display = base_path('domain/Terminals/resources/terminal/lib/terminal-display.sh');
+        $driver = base_path('tests/Fixtures/Terminals/typed-line-driver.sh');
+        $terminal = new TerminalSession("sh '{$display}' '{$driver}'", [
+            'PATH' => (string) getenv('PATH'),
+            'CASE' => 'be_typed_to',
+            'JOURNAL_ENTER_WAITS' => '3 3 3 3 3',
+        ]);
+
+        $terminal->waitFor('got [work waits]');
+        $terminal->press('mine');
+        $terminal->waitFor('typed [mine]');
+        $terminal->press('enter');
+
+        $screen = $terminal->waitFor('back [half]')->text();
+
+        $this->assertStringContainsString('sent []', $screen);
+        $this->assertSame(0, $terminal->waitForExit());
+    }
+
+    #[TimeLimit(seconds: 30, reason: 'Each of the five waits takes a second or two, as the watch counts them.')]
+    public function test_the_chat_says_when_a_line_is_never_taken(): void
+    {
+        $folder = sys_get_temp_dir().'/display-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/lib");
+        File::copy(base_path('resources/terminal/lib/texts.sh'), "{$folder}/lib/texts.sh");
+        File::put("{$folder}/lib/signed-request.sh", "send_signed_lines() { cat >> \"\$TOLD\"; }\n");
+        File::put("{$folder}/texts.tsv", "display.line_not_taken\tNot sent\n");
+        File::put("{$folder}/origin", "http://journal.test\n");
+
+        $result = $this->typedTo('never_take_it', [
+            'JOURNAL_BUNDLE' => $folder,
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'TOLD' => "{$folder}/told",
+        ]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertTrue($result->successful(), $result->output());
+        $this->assertStringContainsString('more [EEEE]', $result->output());
+        $this->assertStringContainsString('Journal-Screen-Question: Not sent', $result->output());
+    }
+
+    #[TimeLimit(seconds: 10, reason: 'The driver rests for a few seconds, in which the display would look.')]
+    public function test_a_display_starts_no_program_while_a_typed_line_waits(): void
+    {
+        [$folder, $environment] = $this->countedPrograms();
+
+        $result = $this->typedTo('rest', [...$environment, 'JOURNAL_ENTER_WAITS' => '60'], 'bash');
+
+        File::deleteDirectory($folder);
+
+        $this->assertTrue($result->successful(), $result->output());
+        $this->assertStringContainsString('started []', $result->output());
+    }
+
     #[TimeLimit(seconds: 10, reason: 'It starts a terminal and waits for the display to go on with other lines.')]
     public function test_a_display_goes_on_with_the_lines_of_a_newer_client_while_its_driver_runs(): void
     {
@@ -72,23 +161,10 @@ final class TerminalDisplayScriptTest extends EngineTestCase
     #[TimeLimit(seconds: 10, reason: 'The driver rests for a few seconds, in which the display would look.')]
     public function test_a_display_starts_no_program_while_nothing_changes(): void
     {
-        $folder = sys_get_temp_dir().'/display-'.Str::random(8);
-
-        File::ensureDirectoryExists("{$folder}/bin");
-
-        foreach (['cat', 'date', 'dd', 'jq', 'ps', 'sleep', 'stty'] as $program) {
-            $found = new ExecutableFinder()->find($program);
-
-            File::put("{$folder}/bin/{$program}", "#!/bin/sh\necho {$program} >> \"\$STARTED\"\nexec {$found} \"\$@\"\n");
-
-            File::chmod("{$folder}/bin/{$program}", 0755);
-        }
+        [$folder, $environment] = $this->countedPrograms();
 
         // Bash gives a read a time limit, as the sh of a Mac does.
-        $result = $this->shownDriver('resting-display-driver.sh', 'bash', [
-            'PATH' => "{$folder}/bin:".getenv('PATH'),
-            'STARTED' => "{$folder}/started",
-        ]);
+        $result = $this->shownDriver('resting-display-driver.sh', 'bash', $environment);
 
         File::deleteDirectory($folder);
 
@@ -143,6 +219,43 @@ final class TerminalDisplayScriptTest extends EngineTestCase
             ['header = "Journal-Update-Question: shown"', 'header = "Journal-Update-Question: closed"'],
             explode("\n", trim(File::get("{$folder}/told"))),
         );
+    }
+
+    /**
+     * How the driver ends that is typed a line and does with it what the case names, with an Enter again each second.
+     *
+     * @param  string  $case
+     * @param  array<string, string>  $environment
+     * @param  string  $shell
+     * @return ProcessResult
+     */
+    private function typedTo(string $case, array $environment = [], string $shell = 'sh'): ProcessResult
+    {
+        $environment += ['CASE' => $case, 'JOURNAL_ENTER_WAITS' => '1 1 1 1 1'];
+
+        return $this->shownDriver('typed-line-driver.sh', $shell, $environment);
+    }
+
+    /**
+     * A folder with programs that note their start, and the environment that has a display use them.
+     *
+     * @return array{string, array<string, string>}
+     */
+    private function countedPrograms(): array
+    {
+        $folder = sys_get_temp_dir().'/display-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/bin");
+
+        foreach (['cat', 'date', 'dd', 'jq', 'ps', 'sleep', 'stty'] as $program) {
+            $found = new ExecutableFinder()->find($program);
+
+            File::put("{$folder}/bin/{$program}", "#!/bin/sh\necho {$program} >> \"\$STARTED\"\nexec {$found} \"\$@\"\n");
+
+            File::chmod("{$folder}/bin/{$program}", 0755);
+        }
+
+        return [$folder, ['PATH' => "{$folder}/bin:".getenv('PATH'), 'STARTED' => "{$folder}/started"]];
     }
 
     /**

@@ -29,12 +29,13 @@ final readonly class EndQuietTerminalRunHandler extends CommandHandler
      * Ends the chat's run when its terminal is gone for good or its program is lost now; one renewed or reconnected
      * meanwhile goes on.
      *
+     * @param  EndQuietTerminalRunCommand  $command
      * @param  TerminalChat  $terminalChat
      * @return Generator<int, EndDriverRunCommand, mixed, TerminalChat>
      */
-    public function handle(TerminalChat $terminalChat): Generator
+    public function handle(EndQuietTerminalRunCommand $command, TerminalChat $terminalChat): Generator
     {
-        if ($terminalChat->isSilentSinceTakenAt(now())) {
+        if ($command->witnessId->isEmpty() && $command->machineStart->isEmpty() && $terminalChat->isSilentSinceTakenAt(now())) {
             // The listener of the ended run takes the start back.
             if ($this->sightings->seenAmong([$terminalChat->driver_run_id]) === []) {
                 yield new EndDriverRunCommand($terminalChat->driver_run_id);
@@ -45,7 +46,10 @@ final readonly class EndQuietTerminalRunHandler extends CommandHandler
             $terminalChat->keepFirstSign();
         }
 
-        if ($this->isGone($terminalChat) || $this->lost->isLost($terminalChat->asResource())) {
+        $isLost = $command->witnessId->map($this->lost->wasRestarted($terminalChat->id, ?))
+            ->getOrCall(fn (): bool => $this->isLostWithoutWitness($command, $terminalChat));
+
+        if ($isLost) {
             yield new EndDriverRunCommand($terminalChat->driver_run_id);
 
             $run = $terminalChat->driverRun;
@@ -67,5 +71,23 @@ final readonly class EndQuietTerminalRunHandler extends CommandHandler
     private function isGone(TerminalChat $chat): bool
     {
         return $this->clock->mayExpire($chat->worksOnMachine()) && $chat->isGoneAt(now());
+    }
+
+    /**
+     * Whether the program is lost without a witness run.
+     */
+    private function isLostWithoutWitness(EndQuietTerminalRunCommand $command, TerminalChat $chat): bool
+    {
+        foreach ($command->machineStart as $start) {
+            foreach ($command->machineMark as $mark) {
+                return $chat->is_connected
+                    && $chat->machine_mark->filter(static fn (string $value): bool => $value === $mark)->isDefined()
+                    && $chat->machine_start->filter(static fn (string $value): bool => $value !== $start)->isDefined();
+            }
+
+            return false;
+        }
+
+        return $this->isGone($chat) || $this->lost->isLost($chat->asResource());
     }
 }

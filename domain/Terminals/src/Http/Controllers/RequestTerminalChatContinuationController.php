@@ -7,10 +7,12 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Terminals\Commands\AskTerminalRunToLeave\AskTerminalRunToLeaveCommand;
-use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Http\Requests\RequestTerminalChatContinuationRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\MachineMark;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -32,6 +34,17 @@ final readonly class RequestTerminalChatContinuationController
     {
         $chat = $request->chat();
 
+        $machineStart = MachineMark::startIn($request);
+        $machineMark = MachineMark::in($request);
+
+        if ($machineStart->isDefined() && $machineMark->isDefined() && $chat->is_connected) {
+            $command = new EndQuietTerminalRunCommand($chat->id, machineMark: $machineMark, machineStart: $machineStart);
+
+            $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
+
+            $chat->refresh();
+        }
+
         // Two programs never write one session: the terminal asks again until the one without a window ended.
         if ($chat->isOpen() && $chat->runs_without_terminal) {
             return $this->askToLeave($request, $chat);
@@ -40,7 +53,7 @@ final readonly class RequestTerminalChatContinuationController
         $values = $this->chatAgents->valuesOf($chat->asResource());
 
         $machine = $request->machine();
-        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine, $request->restartCode());
+        $issued = RequestTerminalChatContinuationCommand::issue($chat->id, $machine, $request->restartCode(), $machineMark, $machineStart);
         $command = $issued->command;
 
         $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));

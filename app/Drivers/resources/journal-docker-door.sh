@@ -26,7 +26,7 @@ main() {
 # The door stays when the driver ends, as a process of the agent may go on and need the Docker then. It has a session of
 # its own, so stopping a turn leaves it.
 open_door() {
-    if is_open; then
+    if [ -z "${JOURNAL_DOCKER_REFUSAL:-}" ] && is_open; then
         lead_to_docker
         return
     fi
@@ -38,6 +38,16 @@ open_door() {
 
 connect() {
     local answer later
+    if [ -n "${JOURNAL_DOCKER_REFUSAL:-}" ]; then
+        case "$JOURNAL_DOCKER_REFUSAL" in
+            off) later="Docker is off for this project. A user turns it on on the project's page." ;;
+            profile) later="Your profile doesn't allow Docker. Start a subagent with the Builder profile, or ask your user." ;;
+            *) return 1 ;;
+        esac
+        answer=$(HOME=/dev/null jq -nc --arg message "$later" '{message: $message}')
+        refuse "$answer"
+        return 0
+    fi
     if ! is_open; then
         refused_lately && return 0
         answer=$(ask_journal)

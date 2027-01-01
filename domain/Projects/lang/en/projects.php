@@ -411,7 +411,7 @@ return [
     'page.docker.off' => 'Off',
     'page.docker.off_line' => 'Agents can’t start containers here. Existing images and data are kept.',
     'page.docker.on' => 'On',
-    'page.docker.on_line' => 'Agents can start containers, such as a database. Each separate copy has its own.',
+    'page.docker.on_line' => 'Agents with a profile that allows Docker can start containers.',
     'page.facts.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
     'page.facts.docker_off' => 'Docker off',
     'page.facts.docker_on' => 'Docker on',

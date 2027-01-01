@@ -25,6 +25,7 @@ final class SurfaceReader
         $declarations = [];
         $users = [];
         $implementations = [];
+        $extensionContracts = [];
         $screens = [];
         $aliases = self::aliasesIn($version->files[VersionFiles::ALIASES] ?? '{}');
 
@@ -32,6 +33,7 @@ final class SurfaceReader
             if (str_ends_with($path, '.php')) {
                 $owner = $this->ownerOf($path);
                 $read = $this->php->read($code, $owner);
+                array_push($extensionContracts, ...$read['extensionContracts']);
 
                 foreach ($read['names'] as $name) {
                     if (! self::isTest($path) || str_starts_with($name, 'Tests\\')) {
@@ -68,7 +70,7 @@ final class SurfaceReader
             }
         }
 
-        return new Surface($declarations, $users, $implementations);
+        return new Surface($declarations, $users, $implementations, array_values(array_unique($extensionContracts)));
     }
 
     /**

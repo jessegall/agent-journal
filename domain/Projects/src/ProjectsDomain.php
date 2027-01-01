@@ -169,12 +169,15 @@ use Domain\Projects\Models\ProjectBundle;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Overview\ProjectOverviewSection;
 use Domain\Projects\States\ProjectsRootState;
+use Domain\Projects\Support\BackupStorage;
+use Domain\Projects\Support\CleanCopyStorage;
 use Domain\Projects\Support\KnownProjectFolders;
 use Domain\Projects\Support\LinkedFolderSender;
 use Domain\Projects\Support\ProjectAudience;
 use Domain\Projects\Support\ProjectCheckRunner;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
+use Domain\Projects\Support\ProjectVolumeStorage;
 use Domain\Projects\Support\RunningStorageWork;
 use Domain\Projects\Support\WorktreeCopySource;
 use Override;
@@ -333,6 +336,9 @@ use Override;
         ProjectBundleFilesCleanup::class,
         EmptyAgentFolderCleanup::class,
         LinkedFolderSender::class,
+        ProjectVolumeStorage::class,
+        CleanCopyStorage::class,
+        BackupStorage::class,
     ],
 )]
 final readonly class ProjectsDomain implements Domain

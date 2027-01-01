@@ -16,6 +16,10 @@ PASTE_START=$(printf '\033[200~')
 PASTE_END=$(printf '\033[201~')
 ESCAPE_KEY=$(printf '\033')
 CANCEL_KEY=$(printf '\003')
+# The seconds a typed line stands before each further Enter, and last before the chat says that it was not taken.
+ENTER_WAITS=${JOURNAL_ENTER_WAITS:-2 4 8 16 4}
+ENTER_PRESSES=4
+
 
 main() {
     if [ "$1" = --go-on ]; then
@@ -274,6 +278,8 @@ start_request_watch() {
 #   watch_requests <folder> <driver process>
 watch_requests() {
     local is_timed=no reader='' ticks=0
+    TYPED_MARK=''
+    TYPED_TICKS=0
     trap - HUP INT TERM WINCH USR1
     ! { echo | read -r -t 1 _; } 2> /dev/null || is_timed=yes
     exec 8<> "$1/tick"
@@ -283,6 +289,7 @@ watch_requests() {
             ticks=0
             check_standing_screen "$1"
         fi
+        count_typed_line "$1"
         ! has_request "$1" "$2" || kill -USR1 "$$" 2> /dev/null
         if [ "$is_timed" = yes ]; then
             read -r -t 1 _ <&8 || :
@@ -300,10 +307,13 @@ has_request() {
     kill -0 "$2" 2> /dev/null || return 0
     [ ! -e "$1/open-settings" ] && [ ! -e "$1/interrupt" ] && [ ! -e "$1/disconnected" ] &&
         [ ! -e "$1/ask-updates" ] || return 0
-    [ ! -s "$1/wake-line" ] && [ ! -s "$1/newer-client" ] && [ ! -e "$1/watch-done" ] || return 0
+    { [ ! -s "$1/wake-line" ] || [ -e "$1/typed" ]; } && [ ! -s "$1/newer-client" ] && [ ! -e "$1/watch-done" ] ||
+        return 0
+    [ ! -e "$1/enter-due" ] || return 0
+    [ ! -e "$1/prompted" ] || { [ ! -e "$1/typed" ] && [ ! -e "$1/lost" ]; } || return 0
     [ ! -e "$1/woken" ] && [ ! -e "$1/look" ] && [ ! -e "$1/stood" ] || return 0
     [ ! -s "$1/menu-choice" ] || return 0
-    [ ! -s "$1/settings-line" ] || [ -e "$1/asks" ] || return 0
+    [ ! -s "$1/settings-line" ] || [ -e "$1/asks" ] || [ -e "$1/typed" ] || return 0
     # The process that shows the driver was stopped by something else.
     [ -s "$1/reader" ] || return 1
     { read -r reader < "$1/reader" || :; } 2> /dev/null
@@ -380,6 +390,8 @@ read_keys() {
             fi
         fi
         press_requested_escape "$folder"
+        take_typed_line "$folder"
+        press_enter_again "$folder"
         type_waiting_line "$folder"
         type_settings_line "$folder"
         open_requested_settings "$folder"
@@ -490,10 +502,11 @@ press_requested_escape() {
     printf '\033' >&3
 }
 
-# Types the line the waiter left for the driver, which starts a turn and so ends an interruption.
+# Types the line the waiter left for the driver, which starts a turn and so ends an interruption. It waits while the
+# line before it may still be taken.
 type_waiting_line() {
-    [ -s "$1/wake-line" ] || return 0
-    type_line "$1" "$1/wake-line"
+    [ -s "$1/wake-line" ] && [ ! -e "$1/typed" ] || return 0
+    type_line "$1" "$1/wake-line" wake
     [ -s "$1/wake-line" ] || rm -f "$1/interrupted"
 }
 
@@ -501,17 +514,20 @@ type_waiting_line() {
 # ask whether to switch, with yes chosen; on an empty line the second Enter does nothing. While the driver shows a question
 # of its own the line waits, as an Enter would answer it.
 type_settings_line() {
-    [ ! -e "$1/asks" ] || return 0
+    [ ! -e "$1/asks" ] && [ ! -e "$1/typed" ] || return 0
     type_line "$1" "$1/settings-line" confirm
 }
 
 # Types the line of the file once nobody typed for a moment: the unsent text goes, the line is sent with Enter after a
-# pause (sooner reads as a paste), and the unsent text comes back: type_line <folder> <file> [confirm]
+# pause (sooner reads as a paste), and the unsent text comes back, after a wake line only once that was taken:
+# type_line <folder> <file> <confirm or wake>
 type_line() {
     local folder=$1 line=$2 unsent
     [ -s "$line" ] && is_quiet "$folder" || return 0
     unsent=$(cat "$folder/unsent" 2>/dev/null)
     erase_text "$unsent" >&3
+    # The prompt hook makes this file once the driver takes a line.
+    [ "${3:-}" != wake ] || rm -f "$folder/prompted"
     cat "$line" >&3
     sleep 0.2
     printf '\r' >&3
@@ -520,8 +536,82 @@ type_line() {
         printf '\r' >&3
         sleep 0.2
     fi
-    printf '%s' "$unsent" >&3
+    if [ "${3:-}" = wake ]; then
+        keep_typed_line "$folder" "$unsent"
+    else
+        printf '%s' "$unsent" >&3
+    fi
     rm -f "$line"
+}
+
+# Keeps that a line was typed and holds the unsent text back: keep_typed_line <folder> <unsent text>
+keep_typed_line() {
+    printf '%s' "$2" >> "$1/held"
+    : > "$1/unsent"
+    rm -f "$1/lost" "$1/enter-due"
+    printf '%s 0\n' "$(date +%s)" > "$1/typed"
+}
+
+# Gives the held text back once the driver took the typed line, as its prompt hook shows: take_typed_line <folder>
+take_typed_line() {
+    local held
+    [ -e "$1/prompted" ] && { [ -e "$1/typed" ] || [ -e "$1/lost" ]; } || return 0
+    rm -f "$1/typed" "$1/lost" "$1/enter-due"
+    held=$(cat "$1/held" 2>/dev/null)
+    rm -f "$1/held"
+    [ -n "$held" ] || return 0
+    printf '%s' "$held" >&3
+    printf '%s' "$held" >> "$1/unsent"
+}
+
+# Counts in the watch how long the typed line stands, without starting a program: count_typed_line <folder>
+count_typed_line() {
+    local mark=''
+    if [ ! -e "$1/typed" ]; then
+        TYPED_MARK=''
+        return 0
+    fi
+    { read -r mark < "$1/typed" || :; } 2> /dev/null
+    if [ "$mark" != "$TYPED_MARK" ]; then
+        TYPED_MARK=$mark
+        TYPED_TICKS=0
+        return 0
+    fi
+    TYPED_TICKS=$((TYPED_TICKS + 1))
+    is_wait_over "$TYPED_TICKS" "${mark##* }" || return 0
+    TYPED_TICKS=0
+    : > "$1/enter-due"
+}
+
+# Whether the line stood long enough since the last Enter: is_wait_over <seconds> <presses so far>
+is_wait_over() {
+    local seconds=$1 presses=$2
+    set -- $ENTER_WAITS
+    shift "$presses"
+    [ "$seconds" -ge "${1:-0}" ]
+}
+
+# Presses Enter again on a line the driver did not take, unless the user typed since or the driver asks a question, and
+# gives up after the last time: press_enter_again <folder>
+press_enter_again() {
+    local presses=''
+    [ -e "$1/enter-due" ] || return 0
+    rm -f "$1/enter-due"
+    [ -e "$1/typed" ] && [ ! -e "$1/asks" ] && [ ! -s "$1/unsent" ] && is_quiet "$1" || return 0
+    read -r _ presses < "$1/typed"
+    if [ "$presses" -ge "$ENTER_PRESSES" ]; then
+        mv -f "$1/typed" "$1/lost"
+        tell_line_not_taken < /dev/null > /dev/null 2>&1 4>&- &
+        return 0
+    fi
+    printf '\r' >&3
+    printf '%s %s\n' "$(date +%s)" "$((presses + 1))" > "$1/typed"
+}
+
+# Notifies the chat that the typed line still waits in the terminal for an Enter of the user.
+tell_line_not_taken() {
+    . "$JOURNAL_BUNDLE/lib/texts.sh"
+    tell_screen "$(print_text display.line_not_taken)"
 }
 
 is_quiet() {

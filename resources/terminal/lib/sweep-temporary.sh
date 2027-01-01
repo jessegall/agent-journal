@@ -47,8 +47,19 @@ send_folder_sizes() {
     project=$(HOME=/dev/null jq -rn --arg folder "${1%/.journal/*}" '$folder | @uri')
     fields="chatProject=$project&chatKilobytes=$(print_kilobytes "$1")"
     [ ! -d "$root" ] || fields="$fields&temporaryKilobytes=$(print_kilobytes "$root")"
+    fields="$fields$(print_disk_fields "$1")"
     # Keep the last successful measurement when the Journal is temporarily unavailable.
     request_journal "$2" "$fields" > /dev/null && : > "$1/.temporary-measured"
+}
+
+# The size of the disk under the folder and what is free on it, as fields of the report; nothing when df says nothing.
+print_disk_fields() {
+    local header name total used free rest
+    { read -r header; read -r name total used free rest; } << DISK
+$(df -Pk "$1" 2> /dev/null)
+DISK
+    case "$total$free" in ''|*[!0-9]*) return 0 ;; esac
+    printf '&diskTotalKilobytes=%s&diskFreeKilobytes=%s' "$total" "$free"
 }
 
 # What the folder takes, with a file that stands in it under several names counted once.

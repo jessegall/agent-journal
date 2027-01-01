@@ -21,8 +21,14 @@ final readonly class Surface
      * @param  array<string, Declaration>  $declarations  by name
      * @param  array<string, array<string, true>>  $users  the domains and packages that use each name, by the name
      * @param  list<Declaration>  $implementations  classes in example packages
+     * @param  list<string>  $extensionContracts  contracts read from extensions
      */
-    public function __construct(public array $declarations, private array $users, private array $implementations = []) {}
+    public function __construct(
+        public array $declarations,
+        private array $users,
+        private array $implementations = [],
+        public array $extensionContracts = [],
+    ) {}
 
     /**
      * The declarations an extension can use, each with the members it can use.

@@ -18,6 +18,7 @@ enum SettingGroup: string
     use ComparesSelf;
     case System = 'system';
     case Resources = 'resources';
+    case Storage = 'storage';
     case Health = 'health';
     case SystemLog = 'system-log';
     case RequestLog = 'request-log';
@@ -45,6 +46,7 @@ enum SettingGroup: string
         return match ($this) {
             self::System => __('core.engine.settings.group.system.label'),
             self::Resources => __('core.engine.settings.group.resources.label'),
+            self::Storage => __('core.engine.settings.group.storage.label'),
             self::Health => __('core.engine.settings.group.health.label'),
             self::SystemLog => __('core.engine.settings.group.system_log.label'),
             self::RequestLog => __('core.engine.settings.group.request_log.label'),
@@ -66,6 +68,7 @@ enum SettingGroup: string
         return match ($this) {
             self::System => __('core.engine.settings.group.system.line'),
             self::Resources => __('core.engine.settings.group.resources.line'),
+            self::Storage => __('core.engine.settings.group.storage.line'),
             self::Health => __('core.engine.settings.group.health.line'),
             self::SystemLog => __('core.engine.settings.group.system_log.line'),
             self::RequestLog => __('core.engine.settings.group.request_log.line'),

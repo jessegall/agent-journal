@@ -30,6 +30,7 @@ Check these questions in order and stop at the first yes.
 - `toolkit_images_update` takes every toolkit the image keeps, in order: read its toolkits first and send them all.
 - On an image agents start on you only add built-in toolkits.
 - A change builds nothing. Use `toolkit_images_build` to make the new build ready.
+- If `toolkit_images_build` says it will tell you when the build ends, you can end your turn.
 - Agents follow their profile's image and its last good build when their container next starts. A running container
   keeps its image. A chat with its own image choice follows that image.
 - Agents resume their conversation when they move images. If resuming on the new image fails, the agent page gives

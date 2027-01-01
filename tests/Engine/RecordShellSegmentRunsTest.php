@@ -15,6 +15,8 @@ use App\Engine\Shell\Data\ShellSegmentRunData;
 use App\Engine\Shell\Events\LineSegmentsStopped;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
+use Illuminate\Cache\Events\CacheHit;
+use Illuminate\Support\Facades\Event;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
@@ -116,9 +118,15 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
 
         $this->record($run);
         $this->recordEvents();
-        $this->record($run);
-        $this->record(new ShellSegmentRunData(self::FIRST_ID, 100.001, new None()));
 
+        $this->record($run, new ShellSegmentRunData(self::FIRST_ID, 100.001, new None()));
+
+        $reads = Event::dispatched(
+            CacheHit::class,
+            static fn (CacheHit $event): bool => $event->key === 'shell-call-segment:'.self::FIRST_ID,
+        );
+
+        $this->assertCount(2, $reads);
         $this->assertNotRaised(ShellSegmentStarted::class);
         $this->assertNotRaised(LineSegmentsStopped::class);
         $this->assertTrue($this->runningSegmentOf($this->actorId, 'make')->isEmpty());

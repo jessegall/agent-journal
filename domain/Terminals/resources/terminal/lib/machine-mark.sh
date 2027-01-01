@@ -1,5 +1,27 @@
 # The secret this machine makes for itself once, which shows the journal that a program runs on the machine that keeps a
 # chat's session. It lies beside the installed clients, readable by its user alone.
+
+# The boot and the start of program one identify this start of a machine or container.
+print_machine_start() {
+    local proc="${1:-/proc}" boot stat
+    if [ -r "$proc/sys/kernel/random/boot_id" ] && [ -r "$proc/1/stat" ]; then
+        IFS= read -r boot < "$proc/sys/kernel/random/boot_id" || return 0
+        IFS= read -r stat < "$proc/1/stat" || return 0
+        stat=${stat##*) }
+        set -- $stat
+        [ "$#" -ge 20 ] || return 0
+        shift 19
+        case "$boot:$1" in *[!A-Za-z0-9:-]* | :* | *:) return 0 ;; esac
+        printf '%s-%s' "$boot" "$1"
+    elif command -v sysctl > /dev/null 2>&1; then
+        boot=$(sysctl -n kern.bootsessionuuid 2>/dev/null) || return 0
+        case "$boot" in '' | *[!A-Za-z0-9-]*) return 0 ;; esac
+        printf '%s' "$boot"
+    fi
+}
+
+MACHINE_START=$(print_machine_start)
+
 print_machine_mark() {
     local folder file
     folder="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
@@ -35,11 +57,13 @@ digest_of_input() {
 # The line for curl's standard input that names this machine to the journal at the address. Each journal gets a mark of
 # its own, made from the secret and the journal's host: print_machine_mark_line <address>
 print_machine_mark_line() {
-    local mark name host
+    local mark name host start
     mark=$(print_machine_mark) || return 0
     host=${1#*://}
     mark=$(printf '%s %s' "$mark" "${host%%/*}" | digest_of_input | cut -c1-32)
     printf 'header = "Journal-Machine-Mark: %s"\n' "$mark"
+    start=$MACHINE_START
+    [ -z "$start" ] || printf 'header = "Journal-Machine-Start: %s"\n' "$start"
     name=$(print_machine_name)
     [ -z "$name" ] || printf 'header = "Journal-Machine-Name: %s"\n' "$name"
 }

@@ -103,6 +103,33 @@ final class TakeStartsScriptTest extends EngineTestCase
         $this->assertStringNotContainsString($secret, File::get("{$this->root}/headers"));
     }
 
+    public function test_the_linux_machine_start_includes_the_start_of_program_one(): void
+    {
+        $proc = "{$this->root}/proc";
+
+        File::ensureDirectoryExists("{$proc}/sys/kernel/random");
+        File::ensureDirectoryExists("{$proc}/1");
+
+        File::put("{$proc}/sys/kernel/random/boot_id", "boot-identity\n");
+        File::put("{$proc}/1/stat", '1 (program one) '.implode(' ', array_fill(0, 19, '0'))." 12345\n");
+
+        $script = '. "$1"; print_machine_start "$2"';
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(self::FILES['lib/machine-mark.sh']), $proc]);
+
+        $this->assertSame('boot-identity-12345', trim($result->output()));
+    }
+
+    public function test_the_mac_machine_start_is_the_boot_session(): void
+    {
+        $script = '. "$1"; sysctl() { printf "%s\\n" boot-session; }; print_machine_start "$2"';
+
+        $result = Process::run([
+            'sh', '-c', $script, 'sh', base_path(self::FILES['lib/machine-mark.sh']), "{$this->root}/missing",
+        ]);
+
+        $this->assertSame('boot-session', trim($result->output()));
+    }
+
     public function test_the_token_of_the_run_stands_in_no_command_line(): void
     {
         $jq = trim(Process::run(['sh', '-c', 'command -v jq'])->output());

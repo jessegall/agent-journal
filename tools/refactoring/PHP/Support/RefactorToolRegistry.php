@@ -72,6 +72,7 @@ use Tools\Refactoring\PHP\Tools\Data\NullOptionWriter;
 use Tools\Refactoring\PHP\Tools\Data\OmittedValueRemover;
 use Tools\Refactoring\PHP\Tools\Data\OneValueMethodWriter;
 use Tools\Refactoring\PHP\Tools\Data\OptionCastAttributeRemover;
+use Tools\Refactoring\PHP\Tools\Data\StoredOptionCastWriter;
 use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
@@ -296,6 +297,7 @@ final class RefactorToolRegistry
         'journal-raised-assertions' => JournalRaisedAssertionWriter::class,
         'shared-services' => SharedServiceWriter::class,
         'option-cast-attributes' => OptionCastAttributeRemover::class,
+        'stored-option-casts' => StoredOptionCastWriter::class,
         'tool-commands' => ToolCommandWriter::class,
         'state-sections' => StateSectionSorter::class,
         'record-data' => RecordDataWriter::class,

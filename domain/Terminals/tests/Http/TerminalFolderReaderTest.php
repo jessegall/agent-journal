@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Http;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
+use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -26,9 +27,11 @@ use Domain\Terminals\Http\Extensions\TerminalFolderReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -90,16 +93,17 @@ final class TerminalFolderReaderTest extends EngineTestCase
 
         Http::assertSentCount(1);
 
-        $key = $this->takeKey()->get();
+        $start = $this->takeStart();
+        $request = self::keyRequestOf($start);
+        $key = $this->takeKey($request)->get();
 
         Http::assertSentCount(1);
 
-        $start = $this->app->make(TerminalProcessQueue::class)->take($this->chat->driver_run_id, [], [])->starts[0];
         $announced = Http::recorded(static fn (Request $request): bool => $request->method() === 'PUT')->sole()[0];
 
         $this->assertSame(['key' => hash('sha256', $key)], $announced->data());
         $this->assertNotSame($key, $start->key);
-        $this->assertTrue($this->takeKey()->isEmpty());
+        $this->assertTrue($this->takeKey($request)->isEmpty());
     }
 
     public function test_a_service_that_takes_no_key_starts_nothing_and_the_next_try_starts_it(): void
@@ -130,7 +134,8 @@ final class TerminalFolderReaderTest extends EngineTestCase
 
         $this->reader()->start(LinkedFolder::at($this->chat->project_id, $linkKey, '/work'));
 
-        $answer = $this->postWith($link->key()->get(), "/projects/link/files?folder={$linkKey}")->assertOk();
+        $request = self::keyRequestOf($this->takeStart());
+        $answer = $this->postWith($link->key()->get(), "/projects/link/files?folder={$request}")->assertOk();
         $announced = Http::recorded(static fn (Request $request): bool => $request->method() === 'PUT')->sole()[0];
 
         $this->assertSame(['key' => hash('sha256', trim($answer->getContent()))], $announced->data());
@@ -150,6 +155,105 @@ final class TerminalFolderReaderTest extends EngineTestCase
         $start = $this->app->make(TerminalProcessQueue::class)->take($this->chat->driver_run_id, [], [])->starts[0];
         $this->assertStringContainsString("FOLDER='/work/it'\\''s here'", $start->command);
         $this->assertStringContainsString("DIGEST_mac_arm='".str_repeat('a', 64)."'", $start->command);
+    }
+
+    #[WritesRecords('a chat whose agent was given a copy of the folder')]
+    #[TestWith([false], 'a newer reader is already available')]
+    #[TestWith([true], 'the old reader refuses before the update is available')]
+    #[TestWith([true, 'not_able'], 'the old reader knows an earlier question version')]
+    #[TestWith([false, 'malformed', true], 'the old start predates version tracking')]
+    public function test_the_search_waits_for_one_new_reader(
+        bool $asksOldReader,
+        string $refusal = 'malformed',
+        bool $hasLegacyStart = false,
+    ): void {
+        TerminalChat::query()->whereKey($this->chat->id)->update(['is_in_copy' => true]);
+        $actorId = $this->chat->agent_actor_id;
+        $folder = $this->reader()->copyOf($actorId)->get();
+        $oldConnection = hash('sha256', "{$folder->linkKey}:1.0.0");
+        $newConnection = hash('sha256', "{$folder->linkKey}:1.1.0");
+        $place = FilesPlace::ofCopy($this->chat->project_id, $actorId, new None());
+        $question = ProjectQuestion::usagesAt('search-1', 'TaskEnded.php', 4, 10);
+        $reader = $this->app->make(ProjectFileReader::class);
+        $service = 'connections:54714';
+        $reply = [
+            'usages' => [
+                'subjects' => ['TaskEnded'],
+                'rows' => [],
+                'searched' => 1,
+                'total' => 1,
+                'skipped' => 0,
+                'isReading' => false,
+                'isCut' => false,
+            ],
+        ];
+
+        Http::fake([
+            "{$service}/folders/{$oldConnection}/ask" => Http::response(['refused' => $refusal]),
+            "{$service}/folders/{$newConnection}/ask" => Http::sequence()->push('', 503)->push($reply),
+            "{$service}/folders/{$newConnection}" => Http::response('', 204),
+        ]);
+        $this->reachConnectionService();
+        $this->reader()->start($folder);
+        $old = $this->takeStart();
+        $oldRequest = self::keyRequestOf($old);
+        $this->assertTrue($this->reader()->takeKey($folder, $oldRequest)->isDefined());
+        $this->app->make(ShellSegmentCache::class)->start($old->process, now()->getTimestamp());
+
+        if ($hasLegacyStart) {
+            Cache::forget("terminals.folder-reader-version:{$old->process}");
+            Cache::forget("terminals.folder-reader-run:{$old->process}");
+        }
+
+        if ($asksOldReader) {
+            $this->holdProgram(new None());
+            $this->assertTrue($reader->read($place, $question)->isPreparing());
+            $this->assertTrue($reader->read($place, $question)->isPreparing());
+        }
+
+        $this->holdProgram(new Some($this->program('1.1.0', 'b')));
+        $this->assertTrue($reader->read($place, $question)->isPreparing());
+        $this->assertTrue($reader->read($place, $question)->isPreparing());
+
+        $work = $this->app->make(TerminalProcessQueue::class)->take($this->chat->driver_run_id, [$old->process], []);
+        $this->assertSame([$old->process], $work->stops);
+        $this->assertCount(1, $work->starts);
+        $new = $work->starts[0];
+        $this->assertStringContainsString("DIGEST_mac_arm='".str_repeat('b', 64)."'", $new->command);
+        $this->assertTrue($this->reader()->takeKey($folder, $oldRequest)->isEmpty());
+        $this->assertTrue($this->reader()->takeKey($folder, self::keyRequestOf($new))->isDefined());
+
+        $answer = $reader->read($place, $question);
+
+        $this->assertSame(['TaskEnded'], $answer->usages->get()->subjects);
+        $askedOld = Http::recorded(static fn (Request $request): bool => str_ends_with(
+            $request->url(),
+            "/folders/{$oldConnection}/ask",
+        ));
+        $this->assertCount((int) $asksOldReader, $askedOld);
+        $askedNew = Http::recorded(static fn (Request $request): bool => str_ends_with(
+            $request->url(),
+            "/folders/{$newConnection}/ask",
+        ));
+        $this->assertSame($question->body(), $askedNew->last()[0]->data());
+        $this->assertCount(1, Http::recorded(static fn (Request $request): bool => str_ends_with(
+            $request->url(),
+            "/folders/{$newConnection}",
+        )));
+    }
+
+    public function test_a_search_the_latest_reader_cannot_answer_does_not_restart_it(): void
+    {
+        Http::fake(['connections:54714/*' => Http::response('{"refused":"malformed"}')]);
+        $this->reachConnectionService();
+        $folder = $this->folder();
+        $this->reader()->start($folder);
+
+        $question = ProjectQuestion::usagesAt('search-1', 'TaskEnded.php', 4, 10);
+        $answer = $this->reader()->ask($folder, $question)->get();
+
+        $this->assertSame(ProjectReadRefusal::ProgramUnavailable, $answer->refusal->get());
+        $this->assertCount(1, $this->starts());
     }
 
     public function test_no_second_program_starts_while_the_first_still_runs_and_answers_nobody(): void
@@ -287,10 +391,11 @@ final class TerminalFolderReaderTest extends EngineTestCase
 
         foreach ([self::LINK, 'link-2'] as $linkKey) {
             $folder = LinkedFolder::at($this->chat->project_id, $linkKey, '/work');
+            $connection = hash('sha256', "{$linkKey}:1.0.0");
 
             $this->assertTrue($this->reader()->ask($folder, ProjectQuestion::folder(''))->isEmpty());
 
-            Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), "/folders/{$linkKey}/"));
+            Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), "/folders/{$connection}/"));
         }
     }
 
@@ -314,8 +419,8 @@ final class TerminalFolderReaderTest extends EngineTestCase
 
         $this->assertStringContainsString("READS_COPY='yes'", $start->command);
         $this->assertStringNotContainsString("\nFOLDER=", $start->command);
-        $this->assertStringContainsString("FOLDER_KEY='{$copy->linkKey}'", $start->command);
-        $this->assertTrue($this->reader()->takeKey($other, $copy->linkKey)->isEmpty());
+        $request = self::keyRequestOf($start);
+        $this->assertTrue($this->reader()->takeKey($other, $request)->isEmpty());
     }
 
     #[WritesRecords('a chat whose agent was given a copy of the folder')]
@@ -329,7 +434,8 @@ final class TerminalFolderReaderTest extends EngineTestCase
 
         $this->reader()->start($copy);
 
-        $this->assertTrue($this->reader()->takeKey($this->folder(), $copy->linkKey)->isDefined());
+        $request = self::keyRequestOf($this->takeStart());
+        $this->assertTrue($this->reader()->takeKey($this->folder(), $request)->isDefined());
     }
 
     #[WritesRecords('a chat whose agent was given a copy, and whose terminal is closed')]
@@ -393,9 +499,23 @@ final class TerminalFolderReaderTest extends EngineTestCase
      *
      * @return Option<string>
      */
-    private function takeKey(): Option
+    private function takeKey(string $request = self::LINK): Option
     {
-        return $this->reader()->takeKey($this->folder(), self::LINK);
+        return $this->reader()->takeKey($this->folder(), $request);
+    }
+
+    /** Takes the one process start waiting for this terminal. */
+    private function takeStart(): TerminalProcessStartData
+    {
+        return $this->app->make(TerminalProcessQueue::class)->take($this->chat->driver_run_id, [], [])->starts[0];
+    }
+
+    /** The key request embedded in the command sent to the terminal. */
+    private static function keyRequestOf(TerminalProcessStartData $start): string
+    {
+        preg_match("/^FOLDER_KEY='([a-zA-Z0-9]{64})'$/m", $start->command, $matches);
+
+        return $matches[1];
     }
 
     private function reader(): TerminalFolderReader
@@ -413,13 +533,13 @@ final class TerminalFolderReaderTest extends EngineTestCase
         return $this->app->make(TerminalProcessQueue::class)->waitingStartsOf($this->chat->driver_run_id);
     }
 
-    private function program(): SealedProgram
+    private function program(string $version = '1.0.0', string $digestLetter = 'a'): SealedProgram
     {
         $systems = array_column(ProgramSystem::cases(), 'value');
 
         return new SealedProgram(
-            '1.0.0',
-            array_fill_keys($systems, str_repeat('a', 64)),
+            $version,
+            array_fill_keys($systems, str_repeat($digestLetter, 64)),
             array_fill_keys($systems, base_path('composer.json')),
         );
     }

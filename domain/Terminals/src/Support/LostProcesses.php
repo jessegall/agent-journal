@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -47,6 +48,7 @@ final readonly class LostProcesses
         private TerminalProcessReports $reports,
         private ShellSegmentReader $segments,
         private Repository $cache,
+        private ProcessReader $processes,
     ) {}
 
     /**
@@ -110,13 +112,9 @@ final readonly class LostProcesses
      */
     public function startedAmong(array $processIds): array
     {
-        if ($processIds === []) {
-            return [];
-        }
-
-        $processes = Process::query()->whereKey($processIds);
-        $started = $processes->clone()->reportedStarted()->pluck('id')->map(strval(...))->values()->all();
-        $others = array_diff($processIds, $processes->pluck('id')->map(strval(...))->all());
+        $reported = $this->processes->reportedStartsOf($processIds);
+        $started = array_keys(array_filter($reported));
+        $others = array_diff($processIds, array_keys($reported));
 
         return [...$started, ...array_filter($others, $this->hasReportedStart(...))];
     }

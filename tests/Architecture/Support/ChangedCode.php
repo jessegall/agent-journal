@@ -11,7 +11,7 @@ namespace Tests\Architecture\Support;
 final readonly class ChangedCode
 {
     /**
-     * The environment variable with the changed lines of each file, as JSON: {"app/Foo.php": [[12, 20]]}.
+     * The environment variable naming the file with the changed lines of each file as JSON.
      */
     public const string LINES = 'ARCHITECTURE_CHANGED_LINES';
 
@@ -34,7 +34,10 @@ final readonly class ChangedCode
      */
     public static function ofRun(array $files): self
     {
-        return new self($files, (array) json_decode((string) getenv(self::LINES), true));
+        $path = (string) getenv(self::LINES);
+        $json = $path === '' ? '' : (string) file_get_contents($path);
+
+        return new self($files, (array) json_decode($json, true));
     }
 
     /**

@@ -366,6 +366,7 @@ return [
     'terminal_texts.connection.logins_out_of_git' => 'Remove them from Git with git rm --cached, and sign in to the provider again to replace the sign-in.',
     'terminal_texts.connection.out_of_git' => 'Remove it from Git with git rm -r --cached .journal, link the folder again, then run journal.',
     'terminal_texts.connection.removed' => 'journal: removed. Sign in to the provider again to replace the sign-ins those folders held.',
+    'terminal_texts.display.line_not_taken' => 'Message not sent · Press Enter',
     'terminal_texts.hook.settings_key' => 'Press :key to open the settings.',
     'terminal_texts.hook.settings_open' => 'Settings open · Press :key to return',
     'terminal_texts.hook.settings_opening' => 'Opening settings…',

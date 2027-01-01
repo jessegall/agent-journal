@@ -433,7 +433,7 @@ can_start_again() {
 is_typed_in() {
     local last=0
     is_behind_display || return 1
-    [ ! -s "$JOURNAL_DISPLAY_FOLDER/unsent" ] || return 0
+    [ ! -s "$JOURNAL_DISPLAY_FOLDER/unsent" ] && [ ! -s "$JOURNAL_DISPLAY_FOLDER/held" ] || return 0
     { read -r last < "$JOURNAL_DISPLAY_FOLDER/last-key"; } 2> /dev/null || :
     [ $(($(date +%s) - ${last:-0})) -lt "$RESTART_QUIET_SECONDS" ]
 }

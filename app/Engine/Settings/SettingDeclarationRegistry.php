@@ -34,11 +34,13 @@ use App\Engine\Sharing\PublicLinks;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
+use App\Engine\Storage\StorageLimit;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Updates\NetworkAddress;
 use App\Engine\Updates\UpdateFolder;
 use Closure;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Every setting the listed domains declare, by its key.
@@ -72,6 +74,7 @@ final class SettingDeclarationRegistry
         private readonly NetworkAddress $network,
         private readonly AccountProviderRegistry $providers,
         private readonly BuildCacheCeiling $buildCache,
+        private readonly Repository $cache,
     ) {}
 
     /**
@@ -401,6 +404,15 @@ final class SettingDeclarationRegistry
 
         return [
             ...$this->memorySettings(),
+            new SettingDeclaration(
+                StorageLimit::SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.storage_limit'),
+                __('core.engine.settings.declaration_registry.engine_settings.storage_limit_description'),
+                SettingGroup::Storage,
+                SettingType::Number,
+                default: new StorageLimit($this->cache)->defaultGigabytes(),
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.gigabytes')),
+            ),
             new SettingDeclaration(
                 BuildCacheCeiling::SETTING,
                 __('core.engine.settings.declaration_registry.engine_settings.build_cache_limit'),

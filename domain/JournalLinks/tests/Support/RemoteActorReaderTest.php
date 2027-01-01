@@ -13,7 +13,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\JournalLinks\Enums\RemoteMemberType;
+use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\RemoteActorReader;
+use Illuminate\Cache\Events\CacheMissed;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -87,6 +91,29 @@ final class RemoteActorReaderTest extends EngineTestCase
         $this->remoteMember($link);
 
         $this->assertTrue($origins->isAnyFromElsewhere());
+    }
+
+    public function test_outsider_reads_share_one_guest_query_and_warm_the_cache_for_the_next_request(): void
+    {
+        Cache::memo()->forget('linked-journals:changes');
+
+        $links = $this->app->make(LinkedJournalsCache::class);
+        $origins = $this->app->make(ActorOriginReader::class);
+        $read = function () use ($links, $origins): void {
+            $this->assertFalse($links->isAnyLinked());
+            $this->assertFalse($origins->isAnyFromElsewhere());
+        };
+
+        $this->assertCount(1, $this->queriesOn('journal_guests', $read));
+
+        $this->app->forgetScopedInstances();
+        $misses = [];
+        Event::listen(CacheMissed::class, static function (CacheMissed $event) use (&$misses): void {
+            $misses[] = $event->key;
+        });
+
+        $this->assertSame([], $this->queriesOn('journal_guests', $read));
+        $this->assertSame([], $misses);
     }
 
     public function test_a_chat_with_a_member_of_another_journal_has_an_outsider(): void

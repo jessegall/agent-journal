@@ -28,6 +28,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use App\Engine\Docker\Dto\ImageListing;
+use App\Engine\Sessions\PreviousImageStorage;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
@@ -64,6 +66,24 @@ final class ReplacedImageCleanerTest extends EngineTestCase
 
         $this->assertGone($builds[0], $builds[1]);
         $this->assertStays($builds[2], $builds[3], $other);
+    }
+
+    public function test_clearing_previous_versions_keeps_the_newest_and_what_a_container_has(): void
+    {
+        $inContainer = $this->buildOf('web', 1);
+        $old = $this->buildOf('web', 2);
+        $newest = $this->buildOf('web', 3);
+
+        $start = ContainerStart::shortLived($inContainer->image_digest->get(), new EnvironmentVariableBag(), []);
+        $this->docker->startContainer($start);
+        $this->docker->listedImages = [new ImageListing($old->image_digest->get(), 1, 40, 0)];
+        $this->letHoldsEnd();
+
+        $freed = $this->app->make(PreviousImageStorage::class)->clearOldest(PHP_INT_MAX);
+
+        $this->assertSame(40, $freed);
+        $this->assertGone($old);
+        $this->assertStays($inContainer, $newest);
     }
 
     public function test_the_number_of_builds_kept_is_a_setting_and_never_less_than_one(): void

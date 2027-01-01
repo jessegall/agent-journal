@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Enums\BuildStatus;
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class BuildToolkitImageTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
+    use SeedsAccounts;
     use SeedsToolkitImages;
     use WorksToolkitAttempts;
 
@@ -53,6 +55,53 @@ final class BuildToolkitImageTest extends EngineTestCase
         $this->assertSame(['search@1'], $stored->build_pins);
         $this->assertSame([], $stored->live_pins);
         $this->assertNotEmpty($this->buildsOfImage($image));
+    }
+
+    public function test_each_build_keeps_each_agent_that_asked_once(): void
+    {
+        $image = $this->createImage('Search', ['search']);
+        $first = $this->agentActor();
+        $second = $this->agentActor();
+        $command = new BuildToolkitImageCommand($image->id);
+
+        $this->buildImage($image);
+        $receipt = $this->asActor($first, fn () => $this->dispatch($command));
+
+        $this->assertSame(['isBuildAwaited' => true], $receipt->getAdditionalData());
+
+        foreach ([$first, $second] as $agent) {
+            $this->asActor($agent, fn () => $this->buildImage($image));
+        }
+
+        $builds = $this->buildsOfImage($image);
+
+        $this->assertCount(2, $builds);
+
+        foreach ($builds as $build) {
+            $this->assertSame([$first->actorId(), $second->actorId()], $build->waiting_actor_ids);
+        }
+    }
+
+    public function test_an_agent_does_not_wait_when_both_builds_are_already_ready(): void
+    {
+        $image = $this->createImage('Search', ['search']);
+        $agent = $this->agentActor();
+        $this->buildImage($image);
+
+        foreach ($this->buildsOfImage($image) as $build) {
+            $this->passBuild($build);
+        }
+
+        $command = new BuildToolkitImageCommand($image->id);
+        $receipt = $this->asActor($agent, fn () => $this->dispatch($command));
+
+        $this->assertSame([], $this->storedImage($image)->build_waits->items());
+        $this->assertArrayNotHasKey('isBuildAwaited', $receipt->getAdditionalData());
+        $this->assertSame(ImageStatus::Ready, $receipt->status);
+
+        foreach ($this->buildsOfImage($image) as $build) {
+            $this->assertSame([], $build->waiting_actor_ids);
+        }
     }
 
     public function test_an_image_without_toolkits_is_refused(): void

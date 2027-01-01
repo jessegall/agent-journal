@@ -9,6 +9,8 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 
@@ -19,8 +21,10 @@ use Domain\Toolkits\Resources\ToolkitImageResource;
  */
 #[PageCommand]
 #[Policy(ToolkitImage::class, Authorize::Read)]
-final readonly class BuildToolkitImageCommand extends Command
+final readonly class BuildToolkitImageCommand extends Command implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(ToolkitImage::class)]
         public string $imageId,

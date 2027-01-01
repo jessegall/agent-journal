@@ -23,6 +23,7 @@ final class ShellSegmentTime extends JournalDto
      * @param  Option<float>  $startedAt  seconds since the epoch
      * @param  Option<float>  $stoppedAt  seconds since the epoch
      * @param  Option<int>  $exitCode
+     * @param  string  $actorId  the actor that owns the segment
      * @param  bool  $isOfNative  whether a native child of the actor runs it
      * @param  bool  $isOfJournal  whether the journal runs it for itself, such as to read a folder
      */
@@ -35,9 +36,18 @@ final class ShellSegmentTime extends JournalDto
         public readonly Option $startedAt,
         public readonly Option $stoppedAt,
         public readonly Option $exitCode,
+        private readonly string $actorId,
         public readonly bool $isOfNative = false,
         public readonly bool $isOfJournal = false,
     ) {}
+
+    /**
+     * The actor that owns this segment.
+     */
+    public function actorId(): string
+    {
+        return $this->actorId;
+    }
 
     /**
      * Whether the segment started and did not stop since; the late report of an earlier round of a loop is no stop.

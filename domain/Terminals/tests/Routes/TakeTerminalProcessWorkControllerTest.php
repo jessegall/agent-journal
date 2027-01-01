@@ -325,7 +325,13 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
             ->withHeader(WaiterHeader::LiveProcesses->value, 'ids=')
             ->post(route('terminals.processes'));
 
-        foreach (range(1, 3) as $send) {
+        $report = fn (): TestResponse => $poll()->assertJsonPath('starts.0.process', $process->id);
+        $queries = $this->queriesOn('processes', $report);
+        $this->assertCount(2, $queries, implode("\n", $queries));
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
+        $this->travel(21)->seconds();
+
+        foreach (range(2, 3) as $send) {
             $poll()->assertJsonPath('starts.0.process', $process->id);
             $this->assertSame(
                 ProcessStatus::Running,

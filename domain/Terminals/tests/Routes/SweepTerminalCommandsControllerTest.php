@@ -8,7 +8,10 @@ use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
 use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Health\Models\HealthAlert;
+use App\Engine\Storage\Gauges\DiskSpaceGauge;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -352,6 +355,29 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
             'folders' => $run->id,
             'alive' => implode(',', $aliveIds),
         ])->assertOk();
+    }
+
+    public function test_a_machine_disk_that_is_nearly_full_reaches_health_until_it_has_room_again(): void
+    {
+        $this->reportDisk(freeGigabytes: 2);
+        $this->dispatch(new RecordHealthCommand([...$this->app->make(DiskSpaceGauge::class)->read()]));
+
+        $this->assertTrue(HealthAlert::isOpen(HealthMeasure::DiskSpace));
+
+        $this->reportDisk(freeGigabytes: 200);
+        $this->dispatch(new RecordHealthCommand([...$this->app->make(DiskSpaceGauge::class)->read()]));
+
+        $this->assertFalse(HealthAlert::isOpen(HealthMeasure::DiskSpace));
+    }
+
+    private function reportDisk(int $freeGigabytes): void
+    {
+        $fields = [
+            'diskTotalKilobytes' => 500 * 1048576,
+            'diskFreeKilobytes' => $freeGigabytes * 1048576,
+        ];
+
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
     }
 
     public function test_what_a_terminal_ended_stands_in_the_system_log_with_its_age_and_its_agent(): void

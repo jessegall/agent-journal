@@ -149,6 +149,7 @@ use Tests\Architecture\Validators\Data\NullableTypeValidator;
 use Tests\Architecture\Validators\Data\OmittedValueValidator;
 use Tests\Architecture\Validators\Data\OneValueBuildValidator;
 use Tests\Architecture\Validators\Data\OptionCastAttributeValidator;
+use Tests\Architecture\Validators\Data\StoredOptionCastValidator;
 use Tests\Architecture\Validators\Data\OptionUnionValidator;
 use Tests\Architecture\Validators\Data\ReferenceStringValidator;
 use Tests\Architecture\Validators\Data\TypeShapeScan;
@@ -773,6 +774,7 @@ final class CodeValidatorRegistry
         WrappedOptionValueValidator::class,
         NullableTypeValidator::class,
         OptionCastAttributeValidator::class,
+        StoredOptionCastValidator::class,
         BooleanOptionValidator::class,
         OptionUnionValidator::class,
         RelationIdsValidator::class,

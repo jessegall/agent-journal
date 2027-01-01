@@ -40,6 +40,7 @@ final class ToolkitBuildResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  ToolkitManifestData  $manifest
+     * @param  list<string>  $waitingActorIds
      * @param  Collection<int, ToolkitAttemptResource>  $attempts
      * @param  Collection<int, ToolkitProbeResource>  $probes
      */
@@ -57,6 +58,7 @@ final class ToolkitBuildResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly ToolkitManifestData $manifest,
+        public readonly array $waitingActorIds,
         #[RelatedResourceOf(ToolkitAttempt::class)]
         #[DataCollectionOf(ToolkitAttemptResource::class)]
         public readonly Collection $attempts,

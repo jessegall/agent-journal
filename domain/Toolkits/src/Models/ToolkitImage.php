@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
@@ -22,15 +23,19 @@ use App\Http\Pages\Contracts\ListedRecord;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Data\AgentProgramData;
 use Domain\Toolkits\Data\CreateToolkitImageData;
+use Domain\Toolkits\Data\ImageBuildFailureData;
+use Domain\Toolkits\Data\ImageBuildWaitData;
 use Domain\Toolkits\Data\ProgramWaitData;
 use Domain\Toolkits\Data\ToolkitImageActionsData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Data\UpdateToolkitImageData;
 use Domain\Toolkits\Dto\AgentLimit;
+use Domain\Toolkits\Dto\ImageBuildOutcome;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Events\AgentProgramAnswered;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
+use Domain\Toolkits\Events\ToolkitImageBuildEnded;
 use Domain\Toolkits\Events\ToolkitImageCreated;
 use Domain\Toolkits\Events\ToolkitImageDeleted;
 use Domain\Toolkits\Events\ToolkitImageEvent;
@@ -75,6 +80,7 @@ use Override;
  * @property ClearableOption<string> $program_driver
  * @property ClearableOption<string> $program_allowed_by
  * @property bool $is_program_awaited
+ * @property DataCollection<int, ImageBuildWaitData> $build_waits
  * @property-read Collection<int, ToolkitImageChoice> $choices
  * @property-read int|null $choices_count
  * @property bool $is_chosen_lately
@@ -100,6 +106,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usingAnyKey(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> usingKey(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> withBuildWaits(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> withChosenSince(\Carbon\CarbonImmutable $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Toolkits\Enums\ImageStatus $status)
  *
@@ -133,7 +140,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
      */
     private const int LOOKED_NAME_LIMIT = 200;
 
-    protected $hidden = ['actor_id', 'is_chosen_lately'];
+    protected $hidden = ['actor_id', 'is_chosen_lately', 'build_waits'];
 
     /**
      * @var array<string, ImageStatus|bool|int|string>
@@ -143,6 +150,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         'status' => ImageStatus::NotBuilt,
         'version' => 0,
         'build_pins' => '[]',
+        'build_waits' => '[]',
         'live_pins' => '[]',
         'live_keys' => '[]',
         'is_program_awaited' => false,
@@ -177,6 +185,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
             'status' => ImageStatus::class,
             'version' => 'integer',
             'build_pins' => 'array',
+            'build_waits' => DataCollection::asCast(ImageBuildWaitData::class),
             'build_digest' => ClearableOption::class,
             'live_pins' => 'array',
             'live_keys' => 'array',
@@ -389,6 +398,77 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     }
 
     /**
+     * Keeps one waiting request per agent and selection.
+     */
+    public function awaitBuild(ImageBuildWaitData $request): void
+    {
+        if ($request->providers === [] || $this->hasBuildWait($request->actorId, $request->selectionDigest)) {
+            return;
+        }
+
+        $waits = [...$this->build_waits->items(), $request];
+
+        $this->build_waits = DataCollection::of(ImageBuildWaitData::class, $waits);
+
+        $this->save();
+    }
+
+    /**
+     * Records the provider's outcome and notifies each agent whose last build ended.
+     */
+    public function finishBuildWaits(ImageBuildOutcome $outcome): void
+    {
+        if ($outcome->actorIds === []) {
+            return;
+        }
+
+        $pending = [];
+        $ended = [];
+        $waits = $this->build_waits->items();
+
+        foreach ($waits as $wait) {
+            if ($wait->matches($outcome)) {
+                $wait = $wait->after($outcome);
+            }
+
+            if ($wait->providers === []) {
+                $ended[] = $wait;
+            } else {
+                $pending[] = $wait;
+            }
+        }
+
+        if ($pending === $waits) {
+            return;
+        }
+
+        $this->build_waits = DataCollection::of(ImageBuildWaitData::class, $pending);
+
+        $this->save();
+
+        $outcomes = collect($ended)->groupBy(self::buildOutcomeOf(...));
+
+        foreach ($outcomes as $waits) {
+            $actorIds = $waits->map(static fn (ImageBuildWaitData $wait): string => $wait->actorId)->values()->all();
+            $failure = $waits->firstOrFail()->failure;
+
+            $this->raise(new ToolkitImageBuildEnded($this->id, $this->name, $actorIds, $failure));
+        }
+    }
+
+    /**
+     * Ends the wait for a provider whose target could not be prepared.
+     */
+    public function failBuildWaits(ImageBuildFailureData $failure, string $selectionDigest): void
+    {
+        $actorIds = $this->actorsAwaitingBuild($selectionDigest, $failure->provider);
+        $failed = Option::fromValue($failure);
+        $outcome = new ImageBuildOutcome($selectionDigest, $failure->provider, $actorIds, $failed);
+
+        $this->finishBuildWaits($outcome);
+    }
+
+    /**
      * Says a new build is needed of a ready image, one whose toolkits could not be built on a driver's new image; an image
      * that is not ready stays as it is.
      */
@@ -509,6 +589,38 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     public function isLive(): bool
     {
         return $this->live_digest->isDefined();
+    }
+
+    /**
+     * Whether the agent is waiting for this selection's builds.
+     */
+    public function hasBuildWait(string $actorId, string $selectionDigest): bool
+    {
+        return array_any(
+            $this->build_waits->items(),
+            static fn (ImageBuildWaitData $wait): bool => $wait->actorId === $actorId
+                && $wait->selectionDigest === $selectionDigest,
+        );
+    }
+
+    /**
+     * The agents still waiting for a provider's build of this selection.
+     *
+     * @param  string  $selectionDigest
+     * @param  string  $provider
+     * @return list<string>
+     */
+    public function actorsAwaitingBuild(string $selectionDigest, string $provider): array
+    {
+        $actors = [];
+
+        foreach ($this->build_waits as $wait) {
+            if ($wait->awaits($selectionDigest, $provider)) {
+                $actors[] = $wait->actorId;
+            }
+        }
+
+        return $actors;
     }
 
     /**
@@ -757,6 +869,18 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     }
 
     /**
+     * The common outcome of the requests that can share one notice.
+     */
+    private static function buildOutcomeOf(ImageBuildWaitData $wait): string
+    {
+        foreach ($wait->failure as $failure) {
+            return "{$failure->provider}:{$failure->reason}";
+        }
+
+        return 'ready';
+    }
+
+    /**
      * The newest build of the selection that failed or stopped.
      *
      * @param  string  $digest
@@ -820,6 +944,18 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $waiting = [ImageStatus::Building, ImageStatus::Failed];
 
         $query->where('build_digest', $selectionDigest)->whereIn('status', $waiting);
+    }
+
+    /**
+     * Limits images to those with a request still waiting for this selection.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $selectionDigest
+     */
+    #[Scope]
+    protected function withBuildWaits(Builder $query, string $selectionDigest): void
+    {
+        $query->whereJsonContains('build_waits', [['selectionDigest' => $selectionDigest]]);
     }
 
     /**

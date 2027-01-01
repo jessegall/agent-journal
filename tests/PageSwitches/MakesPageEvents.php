@@ -134,6 +134,7 @@ trait MakesPageEvents
             'StartedAgentWorkEvent' => $this->startedAgentEvents($event),
             'StorageLockEvent' => $this->storageLockEvents($event),
             'StorageWorkEvent' => $this->storageWorkEvents($event),
+            'StorageEvent' => $this->storageEvents(),
             'SystemLogEvent' => $this->systemLogEvents(),
             'TagEvent' => $this->tagEvents($event),
             'TaskEvent', 'TaskLogEvent', 'TaskRecordEvent' => $this->taskEvents($event),

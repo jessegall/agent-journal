@@ -9,6 +9,9 @@ use Domain\JournalLinks\Commands\EndGuestLink\EndGuestLinkCommand;
 use Domain\JournalLinks\Dto\GuestRequested;
 use Domain\JournalLinks\Models\GuestLink;
 use Domain\JournalLinks\Support\GuestChatCache;
+use Illuminate\Cache\Events\CacheMissed;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
@@ -52,5 +55,23 @@ final class GuestChatCacheTest extends EngineTestCase
         $this->dispatch(new EndGuestLinkCommand(GuestLink::query()->sole()->id));
 
         $this->assertFalse($guests->hasGuestLink($this->inboxId));
+    }
+
+    public function test_a_journal_without_guest_links_has_no_cache_miss_after_the_first_read(): void
+    {
+        $this->startGuestChat();
+        Cache::memo()->forget('guest-chats:changes');
+
+        $guests = $this->app->make(GuestChatCache::class);
+        $this->assertFalse($guests->hasGuestLink($this->inboxId));
+
+        $this->app->forgetScopedInstances();
+        $misses = [];
+        Event::listen(CacheMissed::class, static function (CacheMissed $event) use (&$misses): void {
+            $misses[] = $event->key;
+        });
+
+        $this->assertFalse($guests->hasGuestLink($this->inboxId));
+        $this->assertSame([], $misses);
     }
 }

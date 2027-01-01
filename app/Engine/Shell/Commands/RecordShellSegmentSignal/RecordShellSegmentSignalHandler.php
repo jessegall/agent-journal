@@ -72,11 +72,9 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
         $known = $this->segments->segment($segmentId)->filterNot(self::isOfJournal(...));
 
         foreach ($known as $time) {
-            foreach ($this->segments->actorOf($segmentId) as $actorId) {
-                $execution = 'after:'.$time->stoppedAt->getOrElse(0.0);
+            $execution = 'after:'.$time->stoppedAt->getOrElse(0.0);
 
-                $this->starts->count([new CountedStart($segmentId, $actorId, $at, $execution)]);
-            }
+            $this->starts->count([new CountedStart($segmentId, $time->actorId(), $at, $execution)]);
         }
     }
 

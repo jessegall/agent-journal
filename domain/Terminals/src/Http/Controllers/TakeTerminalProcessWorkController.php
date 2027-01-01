@@ -107,7 +107,8 @@ final readonly class TakeTerminalProcessWorkController
         }
 
         foreach (MachineMark::in($request) as $mark) {
-            $this->machines->keep($run->id, $mark, MachineMark::nameIn($request));
+            $this->machines->keep($run->id, $mark, MachineMark::nameIn($request), MachineMark::startIn($request));
+
             $this->presence->note($mark);
 
             if ($this->wanted->waitOn($mark)) {

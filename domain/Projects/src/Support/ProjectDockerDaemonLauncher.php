@@ -237,6 +237,18 @@ final readonly class ProjectDockerDaemonLauncher
     }
 
     /**
+     * Opens a door that explains why this container cannot use Docker.
+     */
+    public function refuseIn(string $writerId, string $reason): void
+    {
+        $environment = new EnvironmentVariableBag()->with('JOURNAL_DOCKER_REFUSAL', $reason);
+        $opening = new ExecStart(['sh', '-c', self::OPENING], $environment);
+        $execId = $this->docker->createExec($writerId, $opening);
+
+        $this->docker->runDetachedExec($execId);
+    }
+
+    /**
      * Starts the daemon on the network of the writer's container with the writer's project folder mounted where the
      * writer has it, in place of one started for an earlier writer; a daemon that already serves the writer stays.
      *

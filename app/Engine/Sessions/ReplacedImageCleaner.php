@@ -45,13 +45,51 @@ final readonly class ReplacedImageCleaner
      */
     public function __invoke(): void
     {
-        foreach ($this->removableImages()->reverse()->take(self::RUN_LIMIT) as $image) {
+        $kept = max(1, $this->settings->numberOf(DriverImage::KEPT));
+
+        foreach ($this->removableImages($kept)->reverse()->take(self::RUN_LIMIT) as $image) {
             $this->try(fn () => $this->remove($image));
         }
 
         foreach (array_slice($this->unrecordedTags(), 0, self::RUN_LIMIT) as $tag) {
             $this->try(fn () => $this->docker->removeImageTag($tag));
         }
+    }
+
+    /**
+     * The digests of the earlier builds that may go: all but the newest of each image.
+     *
+     * @return list<string>
+     */
+    public function earlierDigests(): array
+    {
+        return $this->removableImages(1)->flatMap(self::digestsOf(...))->values()->all();
+    }
+
+    /**
+     * Removes earlier builds, the one unused longest first, until at least the bytes are free.
+     *
+     * @param  int  $bytes
+     * @param  array<string, int>  $sizes  the bytes removing each image gives back, by its digest
+     * @return int  the bytes that came back
+     */
+    public function removeEarlier(int $bytes, array $sizes): int
+    {
+        $freed = 0;
+
+        foreach ($this->removableImages(1)->reverse() as $image) {
+            if ($freed >= $bytes) {
+                break;
+            }
+
+            $this->try(fn () => $this->remove($image));
+
+            if (DriverImage::query()->notRemoved()->whereKey($image->id)->doesntExist()) {
+                $freed += array_sum(array_intersect_key($sizes, array_flip(self::digestsOf($image))));
+            }
+        }
+
+        return $freed;
     }
 
     /**
@@ -114,12 +152,13 @@ final readonly class ReplacedImageCleaner
     /**
      * The old images nothing needs now, the one used last first.
      *
+     * @param  int  $kept  how many of the newest builds of each image stay
      * @return Collection<int, DriverImage>
      */
-    private function removableImages(): Collection
+    private function removableImages(int $kept): Collection
     {
         $images = DriverImage::query()->notRemoved()->lastUsedFirst();
-        $keptIds = $this->newestBuildIds($images->clone()->published()->get());
+        $keptIds = $this->newestBuildIds($images->clone()->published()->get(), $kept);
         $old = $images->notHeld()->withoutKeys($this->currentProviderKeys())->whereKeyNot($keptIds)->get();
 
         return $this->withoutNeeded($old);
@@ -130,11 +169,11 @@ final readonly class ReplacedImageCleaner
      * none, and neither do the builds without a name, which no start asks for.
      *
      * @param  Collection<int, DriverImage>  $builds
+     * @param  int  $kept
      * @return list<string>
      */
-    private function newestBuildIds(Collection $builds): array
+    private function newestBuildIds(Collection $builds, int $kept): array
     {
-        $kept = max(1, $this->settings->numberOf(DriverImage::KEPT));
         $byName = [];
 
         foreach ($builds as $build) {

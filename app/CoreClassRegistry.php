@@ -157,6 +157,8 @@ use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\HookWorkerKeeper;
+use App\Engine\Sessions\ImageStorage;
+use App\Engine\Sessions\PreviousImageStorage;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunSubject;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -206,6 +208,14 @@ use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 use App\Engine\States\GivenTextState;
 use App\Engine\States\Jobs\RenewStaleCards;
 use App\Engine\States\ToolLinesState;
+use App\Engine\Storage\Commands\AnnounceStorageChange\AnnounceStorageChangeCommand;
+use App\Engine\Storage\Commands\ClearStorage\ClearStorageCommand;
+use App\Engine\Storage\Gauges\DiskSpaceGauge;
+use App\Engine\Storage\Jobs\MeasureStorage;
+use App\Engine\Storage\Sources\BuildCacheStorage;
+use App\Engine\Storage\Sources\DatabaseDumpStorage;
+use App\Engine\Storage\Sources\DatabaseStorage;
+use App\Engine\Storage\Sources\ServerDisk;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Texts\TextFilesMount;
@@ -249,6 +259,7 @@ use App\Http\Pages\Settings\ProcessOutputPage;
 use App\Http\Pages\Settings\RequestLogEntryPage;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
 use App\Http\Pages\Settings\ResourcesSettingsPage;
+use App\Http\Pages\Settings\StorageSettingsPage;
 use App\Http\Pages\Settings\ServiceLogPage;
 use App\Http\Pages\Settings\ServicesSettingsPage;
 use App\Http\Pages\Settings\SettingsPage;
@@ -362,6 +373,13 @@ use Laravel\Mcp\Server\Tool;
         AgentImageBuilder::class,
         DisposableAgent::class,
         DockerClient::class,
+        MeasureStorage::class,
+        BuildCacheStorage::class,
+        ImageStorage::class,
+        PreviousImageStorage::class,
+        DatabaseStorage::class,
+        DatabaseDumpStorage::class,
+        ServerDisk::class,
         MessageWord::class,
         MessageShown::class,
         BeforeJournalTool::class,
@@ -419,6 +437,7 @@ final class CoreClassRegistry
         FailedJobGauge::class,
         LeftCommandGauge::class,
         SetAsideHookGauge::class,
+        DiskSpaceGauge::class,
     ];
 
     /**
@@ -427,6 +446,8 @@ final class CoreClassRegistry
      * @var list<class-string<Command>>
      */
     private const array COMMANDS = [
+        ClearStorageCommand::class,
+        AnnounceStorageChangeCommand::class,
         FetchExtensionCommand::class,
         EndExtensionLookupCommand::class,
         FetchExtensionUpdateCommand::class,
@@ -624,6 +645,7 @@ final class CoreClassRegistry
         JoinPage::class,
         ServicesSettingsPage::class,
         ResourcesSettingsPage::class,
+        StorageSettingsPage::class,
         HealthSettingsPage::class,
         HealthMeasurePage::class,
         ServiceLogPage::class,

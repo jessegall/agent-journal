@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Data\PageComponentData;
 use App\Engine\Domains\DomainFolder;
@@ -14,6 +15,7 @@ use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -37,6 +39,7 @@ final class DialogReferenceData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly Option $recordId = new None(),
+        #[WithCast(OptionCast::class, PageComponentData::class)]
         public readonly Option $component = new None(),
         #[Hidden]
         public readonly Option $class = new None(),

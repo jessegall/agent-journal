@@ -150,11 +150,15 @@ if ($files === []) {
 }
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
-// A caller outside the container names the lines too, for a container git cannot read in.
-$environment[ChangedCode::LINES] ??= (string) json_encode(
-    changedLinesOf($root, $base ?? 'HEAD', $files),
-    JSON_FORCE_OBJECT,
-);
+// The file keeps the changed lines out of every test process's argument list.
+if (! isset($environment[ChangedCode::LINES]) || str_starts_with($environment[ChangedCode::LINES], '{')) {
+    $changedLines = tempnam(sys_get_temp_dir(), 'changed-lines-');
+    $json = $environment[ChangedCode::LINES]
+        ?? json_encode(changedLinesOf($root, $base ?? 'HEAD', $files), JSON_FORCE_OBJECT);
+    file_put_contents($changedLines, $json);
+    $environment[ChangedCode::LINES] = $changedLines;
+    register_shutdown_function(static fn () => @unlink($changedLines));
+}
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
 
 $reading = CodeReading::begin(CodeScan::installed());

@@ -617,29 +617,6 @@ final class GivenWorkStateTest extends EngineTestCase
         $this->assertNotContains(HookDecision::Deny, $decisions);
     }
 
-    public function test_a_wait_gives_a_child_none_of_its_spent_tools_back(): void
-    {
-        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
-        $this->openRunOn($child, $inboxId, StreamJsonDriver::class, DriverRunType::Turn);
-        $this->readBrief($child, $inboxId, $briefId);
-        $more = $this->asActor($parent, fn (): string => $this->domain(InboxesApi::class)->send($inboxId, 'And the tests.')->id);
-        $this->readBrief($child, $inboxId, $more);
-
-        foreach (range(1, 8) as $time) {
-            $this->toolRequestOf($child);
-        }
-
-        $processId = $this->awaitedProcessOf($child, $inboxId);
-        $this->finishProcess($processId, 0);
-
-        $decisions = array_map(
-            fn (): HookDecision => $this->toolRequestOf($child)->decision,
-            range(1, 8),
-        );
-
-        $this->assertContains(HookDecision::Deny, $decisions);
-    }
-
     /**
      * Records the delivery of the assignment brief to the child.
      */

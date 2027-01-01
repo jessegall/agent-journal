@@ -211,6 +211,72 @@ final class ExtensionChangesTest extends EngineTestCase
         );
     }
 
+    public function test_the_check_matches_the_receiver_and_marks_unknown_calls(): void
+    {
+        $folder = $this->temporaryFolder();
+        $agents = 'Domain\\Agents\\Contracts\\AgentsApi::assign';
+        $tasks = 'Domain\\Tasks\\Contracts\\TasksApi::assign';
+        File::ensureDirectoryExists("{$folder}/".ChangeList::FOLDER);
+        File::put("{$folder}/".ChangeList::FOLDER.'/10.md', "# Changes\n\n## Change your code\n\n- `{$agents}`\n- `{$tasks}`\n");
+        $fixture = base_path('tests/Fixtures/ExtensionChanges/SharedMethod.php');
+
+        $notes = ChangedDoorNotes::of($folder, [$fixture]);
+
+        $this->assertCount(1, $notes);
+        $this->assertStringContainsString($tasks.' changed', $notes[0]);
+
+        File::put("{$folder}/Unknown.php", <<<'PHP'
+            <?php
+            use Domain\Agents\Contracts\AgentsApi;
+            function assign($unknown): void {
+                $unknown->assign();
+            }
+            PHP);
+        $notes = ChangedDoorNotes::of($folder, ["{$folder}/Unknown.php"]);
+
+        $this->assertCount(1, $notes);
+        $this->assertStringContainsString("maybe used in {$folder}/Unknown.php:4", $notes[0]);
+    }
+
+    public function test_new_extension_contributions_name_their_reload_events(): void
+    {
+        $before = $this->temporaryFolder();
+        $after = $this->temporaryFolder();
+        File::ensureDirectoryExists("{$before}/app");
+        File::put("{$before}/app/Source.php", <<<'PHP'
+            <?php
+            namespace App\Engine\Contracts;
+            interface Source {}
+            PHP);
+        File::put("{$before}/app/Reader.php", <<<'PHP'
+            <?php
+            namespace App\Engine;
+            use App\Engine\Contracts\Source;
+            function read($journal) { return $journal->extensions()->implementing(Source::class); }
+            PHP);
+        File::copyDirectory("{$before}/app", "{$after}/app");
+        File::put("{$after}/app/Added.php", <<<'PHP'
+            <?php
+            namespace App\Engine;
+            use App\Engine\Contracts\Source;
+            use App\Engine\Records\Attributes\ReloadSignal;
+            #[ReloadSignal(Changed::class, ChangedAgain::class)]
+            class Added implements Source {}
+            #[ReloadSignal(Changed::class)]
+            class Unrelated {}
+            PHP);
+
+        $reader = new SurfaceReader(base_path());
+        $comparison = new SurfaceComparison($reader->read(VersionFiles::fromFolder($before)), $reader->read(VersionFiles::fromFolder($after)));
+        $lines = $comparison->newContributions();
+
+        $this->assertCount(1, $lines);
+        $this->assertStringContainsString('App\\Engine\\Contracts\\Source', $lines[0]);
+        $this->assertStringContainsString('App\\Engine\\Added', $lines[0]);
+        $this->assertStringContainsString('App\\Engine\\Changed', $lines[0]);
+        $this->assertStringContainsString('App\\Engine\\ChangedAgain', $lines[0]);
+    }
+
     /**
      * A version with a contract of methods, a contract another domain implements, data classes and a card.
      *

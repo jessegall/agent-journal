@@ -10,6 +10,9 @@ use Domain\Artifacts\Models\ArtifactVisitor;
 use Domain\Artifacts\Support\VisitorCache;
 use Domain\Artifacts\Support\VisitorOriginReader;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Cache\Events\CacheMissed;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
@@ -48,5 +51,21 @@ final class VisitorOriginReaderTest extends EngineTestCase
 
         $this->assertSame([$visitor->actorId()], array_keys($found));
         $this->assertSame([$visitor->actorId()], $origins->actorIdsFromElsewhere());
+    }
+
+    public function test_a_journal_without_visitors_has_no_cache_miss_after_the_first_read(): void
+    {
+        Cache::memo()->forget('artifact-visitors:changes');
+        $visitors = $this->app->make(VisitorCache::class);
+        $this->assertFalse($visitors->hasVisitors());
+
+        $this->app->forgetScopedInstances();
+        $misses = [];
+        Event::listen(CacheMissed::class, static function (CacheMissed $event) use (&$misses): void {
+            $misses[] = $event->key;
+        });
+
+        $this->assertFalse($visitors->hasVisitors());
+        $this->assertSame([], $misses);
     }
 }

@@ -15,6 +15,7 @@ use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\AgentLoginReader;
 use Domain\Terminals\Support\MachineMark;
+use Domain\Terminals\Support\WaiterMachine;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -29,6 +30,7 @@ final readonly class StartTerminalSessionController
         private SettingsMenuReader $settings,
         private ChatApi $chats,
         private AgentLoginReader $logins,
+        private WaiterMachine $machines,
     ) {}
 
     /**
@@ -56,6 +58,10 @@ final readonly class StartTerminalSessionController
             $request->ownerId(),
             fn (): DriverRunContract => $this->commands->dispatch($command),
         );
+
+        foreach (MachineMark::in($request) as $mark) {
+            $this->machines->keep($run->id, $mark, MachineMark::nameIn($request), MachineMark::startIn($request));
+        }
 
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $deliveryMethod = $this->settings->deliveryMethodOf($run->id)->get();

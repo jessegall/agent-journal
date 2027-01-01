@@ -107,6 +107,8 @@ printf 'http://journal\n' > "$JOURNAL_ORIGIN_FILE"
 send_signed() { printf 'the chat is told: %s %s\n' "$6" "$8" >> "$folder/told"; }
 print_text() { printf '%s' "$1"; }
 run_turn() { run_in_new_group sh "$folder/program" "$2" "$4"; }
+# Codex says by its own command whether somebody is signed in; here somebody is.
+codex() { [ "$1 $2" = "login status" ]; }
 # The launcher waits seconds; here a moment, and the first model has no second try.
 sleep() { if [ "$1" = "$REFUSED_SECONDS" ]; then /bin/sleep 0.6; else /bin/sleep 0.2; fi; }
 BUSY_SECONDS=0

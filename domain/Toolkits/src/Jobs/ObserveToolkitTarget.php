@@ -15,6 +15,7 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -63,7 +64,12 @@ final class ObserveToolkitTarget implements BusMessage, ShouldBeUnique, ShouldQu
     {
         $observation = $targets->observe($this->providerKey);
 
-        $commands->dispatch(new RequestToolkitBuildCommand($this->pins, $this->providerKey, new Some($observation)));
+        $commands->dispatch(new RequestToolkitBuildCommand(
+            $this->pins,
+            $this->providerKey,
+            isImageBuild: true,
+            observation: new Some($observation),
+        ));
     }
 
     /**
@@ -71,8 +77,20 @@ final class ObserveToolkitTarget implements BusMessage, ShouldBeUnique, ShouldQu
      */
     public function failed(Throwable $error): void
     {
-        $events = Container::getInstance()->make(Dispatcher::class);
+        $container = Container::getInstance();
+        $events = $container->make(Dispatcher::class);
 
         $events->dispatch(new DriverImageBuildFailed($this->providerKey, $error->getMessage()));
+
+        $commands = $container->make(CommandBus::class);
+        $reason = Str::before($error->getMessage(), "\n");
+
+        $command = new RequestToolkitBuildCommand(
+            $this->pins,
+            $this->providerKey,
+            observationFailure: new Some($reason),
+        );
+
+        $commands->dispatch($command);
     }
 }

@@ -18,6 +18,30 @@ final readonly class LostPrograms
     public function __construct(private TerminalExpiryClock $clock, private MachinePresence $presence) {}
 
     /**
+     * Whether a newer program proves that this run was lost in a machine restart.
+     */
+    public function wasRestarted(string $chatId, string $witnessId): bool
+    {
+        $chat = TerminalChat::query()->findOrFail($chatId);
+
+        foreach (TerminalChat::query()->whereKey($witnessId)->with('driverRun')->option() as $witness) {
+            if (! $chat->is_connected || ! $witness->is_connected || $chat->owner_id !== $witness->owner_id) {
+                return false;
+            }
+
+            foreach ($chat->machine_mark as $mark) {
+                foreach ($chat->machine_start as $start) {
+                    return $witness->machine_mark->filter(static fn (string $other): bool => $other === $mark)->isDefined()
+                        && $witness->machine_start->filter(static fn (string $other): bool => $other !== $start)->isDefined()
+                        && $chat->connected_until->lessThan($witness->driverRun->created_at->copy()->addMinutes(TerminalChat::QUIET_MINUTES));
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Whether the program of the chat is lost now.
      */
     public function isLost(TerminalChatResource $chat): bool

@@ -55,6 +55,7 @@ connection.leftover_logins	journal: earlier chats left sign-ins inside this proj
 connection.logins_out_of_git	Remove them from Git with git rm --cached, and sign in to the provider again to replace the sign-in.
 connection.out_of_git	Remove it from Git with git rm -r --cached .journal, link the folder again, then run journal.
 connection.removed	journal: removed. Sign in to the provider again to replace the sign-ins those folders held.
+display.line_not_taken	Message not sent · Press Enter
 docker.access_refused	No Docker access. Run sudo usermod -aG docker :user, then log in and try again.
 docker.back	Back
 docker.compose_accept	Install Compose

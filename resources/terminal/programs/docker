@@ -26,20 +26,19 @@ CLIENT=docker
 SHELL_WORDS=
 OPTIONS=
 SERVICE_INDEX=
+PREFIX=
 
 main() {
-    local program place=docker takes_value=no is_detached=no left word memory
+    local program place=docker takes_value=no is_detached=no word memory
     program=$(find_docker) || exit 127
     [ -n "${JOURNAL_SEGMENT:-}" ] || exec "$program" "$@"
-    left=$#
-    while [ "$left" -gt 0 ]; do
+    while [ "$#" -gt 0 ]; do
         word=$1
         shift
-        left=$((left - 1))
         if [ "$takes_value" != no ]; then
             keep_value "$place" "$takes_value" "$word"
             takes_value=no
-            set -- "$@" "$word"
+            append_word "$word"
             continue
         fi
         case "$place:$word" in
@@ -54,7 +53,9 @@ main() {
                 place=compose
                 ;;
             docker:exec | compose:exec)
-                set -- "$@" "$word" -e "$MARK"
+                append_word "$word"
+                append_word -e
+                append_word "$MARK"
                 place="$place-exec"
                 continue
                 ;;
@@ -63,21 +64,31 @@ main() {
                 keep_record containers "$CLIENT"
                 forget_empty_containers
                 memory=$(read_container_memory "$@")
-                set -- "$@" "$word" --label "$LABEL=$JOURNAL_SEGMENT" --label "$MACHINE_LABEL=$(uname -n)"
-                [ -z "$memory" ] || set -- "$@" --memory "$memory" --memory-swap "$memory"
+                append_word "$word"
+                append_word --label
+                append_word "$LABEL=$JOURNAL_SEGMENT"
+                append_word --label
+                append_word "$MACHINE_LABEL=$(uname -n)"
+                if [ -n "$memory" ]; then
+                    append_word --memory
+                    append_word "$memory"
+                    append_word --memory-swap
+                    append_word "$memory"
+                fi
                 # What an agent starts goes behind the journal and leaves cores to the programs of the user.
-                case " $* " in *' --cpu-shares'* | *' -c '[0-9]*) ;; *) set -- "$@" --cpu-shares "$CONTAINER_SHARES" ;; esac
-                case " $* " in *' --oom-score-adj'*) ;; *) set -- "$@" --oom-score-adj "$CONTAINER_ENDS_AT" ;; esac
-                [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] ||
-                    set -- "$@" --label "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}" --label "$FOLDER_LABEL=$PWD"
+                case " $* " in *' --cpu-shares'* | *' -c '[0-9]*) ;; *) append_word --cpu-shares; append_word "$CONTAINER_SHARES" ;; esac
+                case " $* " in *' --oom-score-adj'*) ;; *) append_word --oom-score-adj; append_word "$CONTAINER_ENDS_AT" ;; esac
+                append_place
                 place=other
-                continue
+                break
                 ;;
             docker:network) place=network ;;
             network:create)
-                set -- "$@" "$word" --label "$FOLDER_LABEL=$PWD"
+                append_word "$word"
+                append_word --label
+                append_word "$FOLDER_LABEL=$PWD"
                 place=other
-                continue
+                break
                 ;;
             compose:run) place=compose-run ;;
             *-exec:--) ;;
@@ -95,12 +106,13 @@ main() {
                 # A container that was started to go on by itself is no part of the command.
                 if [ "$is_detached" = no ]; then
                     keep_record containers "$CLIENT"
-                    set -- "$@" --label "$LABEL=$JOURNAL_SEGMENT"
+                    append_word --label
+                    append_word "$LABEL=$JOURNAL_SEGMENT"
                 fi
                 forget_empty_containers
-                set -- "$@" --label "$MACHINE_LABEL=$(uname -n)"
-                [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] ||
-                    set -- "$@" --label "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}" --label "$FOLDER_LABEL=$PWD"
+                append_word --label
+                append_word "$MACHINE_LABEL=$(uname -n)"
+                append_place
                 place=other
                 ;;
             inside:docker)
@@ -112,9 +124,35 @@ main() {
                 ;;
             *) place=other ;;
         esac
-        set -- "$@" "$word"
+        append_word "$word"
+        [ "$place" != other ] || break
     done
-    exec "$program" "$@"
+    eval "exec \"\$program\" $PREFIX \"\$@\""
+}
+
+# Keeps one prefix word as a shell literal, including empty words and quotes.
+append_word() {
+    local rest=$1 part
+    PREFIX="$PREFIX '"
+    while :; do
+        case "$rest" in
+            *"'"*)
+                part=${rest%%\'*}
+                PREFIX="$PREFIX$part'\\''"
+                rest=${rest#*\'}
+                ;;
+            *) PREFIX="$PREFIX$rest'"; return ;;
+        esac
+    done
+}
+
+# Adds the labels that name the chat and its folder when there is a record folder.
+append_place() {
+    [ -d "${JOURNAL_COMMANDS_FOLDER:-}" ] || return 0
+    append_word --label
+    append_word "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}"
+    append_word --label
+    append_word "$FOLDER_LABEL=$PWD"
 }
 
 # The real docker: the first on the path that is not the journal's, as another version of the journal may be on it too and

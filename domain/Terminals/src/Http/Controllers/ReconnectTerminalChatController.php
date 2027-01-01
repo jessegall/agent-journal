@@ -14,6 +14,7 @@ use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\AgentLoginReader;
 use Domain\Terminals\Support\MachineMark;
+use Domain\Terminals\Support\WaiterMachine;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -28,6 +29,7 @@ final readonly class ReconnectTerminalChatController
         private ChatAgentReader $chatAgents,
         private SettingsMenuReader $settings,
         private AgentLoginReader $logins,
+        private WaiterMachine $machines,
     ) {}
 
     /**
@@ -43,6 +45,10 @@ final readonly class ReconnectTerminalChatController
         }
 
         $run = $this->reconnect($request, $chat);
+
+        foreach (MachineMark::in($request) as $mark) {
+            $this->machines->keep($run->id, $mark, MachineMark::nameIn($request), MachineMark::startIn($request));
+        }
 
         $reply = [
             'session' => strtolower($run->id),

@@ -225,6 +225,7 @@ use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentUsers;
 use Domain\Core\Agents\Support\AgentWriterMarks;
 use Domain\Core\Agents\Support\AwaitedMessageSource;
+use Domain\Core\Agents\Support\AgentCopyStorage;
 use Domain\Core\Agents\Support\CopySizeGauge;
 use Domain\Core\Agents\Support\HeldGoalWork;
 use Domain\Core\Agents\Support\NativeAgentRunner;
@@ -392,6 +393,7 @@ use Override;
         AgentDriverSource::class,
         AgentRunWork::class,
         CopySizeGauge::class,
+        AgentCopyStorage::class,
         AgentRequestActor::class,
         AgentNamePlaceholder::class,
         AgentReferencePlaceholder::class,

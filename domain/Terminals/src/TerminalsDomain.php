@@ -140,6 +140,8 @@ use Domain\Terminals\States\LostMonitorsState;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Support\AgentPriorityGauge;
 use Domain\Terminals\Support\ChatFolderSizeGauge;
+use Domain\Terminals\Support\ChatFolderStorage;
+use Domain\Terminals\Support\MachineDisks;
 use Domain\Terminals\Support\MachineCopySource;
 use Domain\Terminals\Support\MachineKeptCopies;
 use Domain\Terminals\Support\TemporarySizeGauge;
@@ -264,6 +266,8 @@ use Override;
         TemporarySizeGauge::class,
         AgentPriorityGauge::class,
         ChatFolderSizeGauge::class,
+        ChatFolderStorage::class,
+        MachineDisks::class,
         PressedMenuMark::class,
         TerminalMenu::class,
     ],

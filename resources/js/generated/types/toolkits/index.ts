@@ -206,6 +206,22 @@ readonly name: string,
 readonly origin: EntryOrigin,
 readonly definition: EntryDefinitionData,
 };
+export type ImageBuildFailureData = {
+readonly provider: string,
+readonly reason: string,
+};
+export type ImageBuildOutcome = {
+readonly selectionDigest: string,
+readonly provider: string,
+readonly actorIds: string[],
+readonly failure: ImageBuildFailureData | null,
+};
+export type ImageBuildWaitData = {
+readonly actorId: string,
+readonly selectionDigest: string,
+readonly providers: string[],
+readonly failure: ImageBuildFailureData | null,
+};
 export type ImageLinksData = {
 readonly updateHref: string,
 readonly buildHref: string,
@@ -542,6 +558,7 @@ readonly queuedAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly manifest: ToolkitManifestData,
+readonly waitingActorIds: string[],
 readonly attempts: ToolkitAttemptResource[],
 readonly probes: ToolkitProbeResource[],
 };

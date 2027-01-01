@@ -37,7 +37,6 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
      */
     public function handle(RecordShellSegmentRunsData $data): Generator
     {
-        $actorIds = $this->segments->actorsOf($data->segmentIds());
         $exitCodes = [];
         $isEnding = [];
         $started = [];
@@ -45,9 +44,9 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
         foreach ($data->runs as $run) {
             foreach ($this->segments->segment($run->segment) as $known) {
                 if (! $known->isStartedSince($run) && ! $known->isOfJournal) {
-                    $actorId = $actorIds[$run->segment];
+                    $execution = (string) $run->startedAt;
 
-                    $started[] = new CountedStart($run->segment, $actorId, $run->startedAt, (string) $run->startedAt);
+                    $started[] = new CountedStart($run->segment, $known->actorId(), $run->startedAt, $execution);
                 }
 
                 yield from $this->recordStart($run, $known);
@@ -60,7 +59,7 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
 
                     $this->segments->stop($run->segment, $stoppedAt, $exitCode);
 
-                    $exitCodes[$actorIds[$run->segment]][$run->segment] = $exitCode;
+                    $exitCodes[$known->actorId()][$run->segment] = $exitCode;
                 }
             }
         }

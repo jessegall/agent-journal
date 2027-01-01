@@ -15,6 +15,7 @@ use Domain\Toolkits\Commands\Concerns\AnswersAgentProgram;
 use Domain\Toolkits\Commands\Concerns\StartsImageBuild;
 use Domain\Toolkits\Data\AgentProgramData;
 use Domain\Toolkits\Data\ProgramWaitData;
+use Domain\Toolkits\Images\BuildTargetResolver;
 use Domain\Toolkits\Jobs\RequestToolkitImageBuild;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitImage;
@@ -37,6 +38,7 @@ final readonly class AddAgentProgramHandler extends CommandHandler
         private ActorResolver $actors,
         private AccountProviderRegistry $providers,
         private ToolkitManifestReader $manifests,
+        private BuildTargetResolver $targets,
         private AgentProgramReader $agents,
     ) {}
 
@@ -83,7 +85,7 @@ final readonly class AddAgentProgramHandler extends CommandHandler
 
         $image->awaitProgram(new ProgramWaitData($toolkits, $driver, $command->allowedByActorId));
 
-        yield from $this->startBuildOf($image, $this->manifests, $this->choices);
+        yield from $this->startBuildOf($image);
 
         $this->answerProgramOf($image, $this->agents);
     }

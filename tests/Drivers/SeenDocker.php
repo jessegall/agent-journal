@@ -15,6 +15,7 @@ use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ContainerState;
 use App\Engine\Docker\Dto\ContainerSummary;
+use App\Engine\Docker\Dto\DockerUsage;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
@@ -194,6 +195,16 @@ final class SeenDocker implements DockerService
     public array $volumeSizes = [];
 
     /**
+     * How many bytes its build cache takes.
+     */
+    public int $buildCacheBytes = 0;
+
+    /**
+     * How often it was asked what it keeps.
+     */
+    public int $usageReads = 0;
+
+    /**
      * How often the volumes were measured.
      */
     public int $volumeMeasurements = 0;
@@ -211,6 +222,13 @@ final class SeenDocker implements DockerService
      * @var list<string>
      */
     public array $volumesInUse = [];
+
+    /**
+     * The names of the volumes this Docker refuses to delete.
+     *
+     * @var list<string>
+     */
+    public array $refusedVolumes = [];
 
     /**
      * The folders this Docker does not reach, which it refuses to mount.
@@ -796,6 +814,20 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function usage(): DockerUsage
+    {
+        $this->assertReachable();
+        $this->usageReads++;
+
+        $layers = array_sum(array_map(static fn (ImageListing $image): int => $image->size, $this->listedImages));
+
+        return new DockerUsage($layers, $this->listedImages, $this->buildCacheBytes, $this->volumeSizes);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function volumeSizes(): array
     {
         $this->volumeMeasurements++;
@@ -872,6 +904,10 @@ final class SeenDocker implements DockerService
     {
         foreach ($this->inspectVolume($removal->volume->name) as $found) {
             $removal->assertSame($found);
+
+            if (in_array($found->name, $this->refusedVolumes, true)) {
+                throw new RuntimeException('volume is in use');
+            }
 
             $this->removedVolumes[] = $found->name;
 
@@ -1071,6 +1107,7 @@ final class SeenDocker implements DockerService
     /**
      * The labels of the images the recipe of the image starts from.
      *
+     * @param  DockerImage  $image
      * @return array<string, string>
      */
     private function inheritedLabelsOf(DockerImage $image): array
@@ -1091,6 +1128,7 @@ final class SeenDocker implements DockerService
     /**
      * The labels the recipe of the image writes, none for a recipe that is not on disk.
      *
+     * @param  DockerImage  $image
      * @return array<string, string>
      */
     private static function labelsOf(DockerImage $image): array

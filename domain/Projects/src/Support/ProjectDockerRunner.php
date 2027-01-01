@@ -166,6 +166,8 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     {
         foreach (ProjectCheckout::query()->activeOf($start->actorId)->option() as $checkout) {
             if (! $checkout->project->is_docker_allowed) {
+                $this->daemons->refuseIn($containerId, 'off');
+
                 return;
             }
 
@@ -176,6 +178,10 @@ final readonly class ProjectDockerRunner implements ContainerExtension
             }
 
             $this->daemons->stopWhenReachedBy($this->folderOf($checkout), $containerId);
+
+            if (! $this->isAllowed($checkout->actor_id)) {
+                $this->daemons->refuseIn($containerId, 'profile');
+            }
         }
     }
 
@@ -354,6 +360,10 @@ final readonly class ProjectDockerRunner implements ContainerExtension
 
         foreach ($stores as $store) {
             $this->daemons->stop($this->storeFolderOf($store->asResource()));
+
+            foreach ($store->writer_id as $writerId) {
+                $this->daemons->refuseIn($writerId, 'off');
+            }
         }
     }
 

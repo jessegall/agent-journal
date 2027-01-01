@@ -22,11 +22,13 @@ final readonly class RecordTerminalMachineCommand extends TerminalCommand
      * @param  string  $terminalChatId
      * @param  string  $machineMark
      * @param  Option<string>  $machineName  none when the terminal gave no name
+     * @param  Option<string>  $machineStart
      */
     public function __construct(
         #[Target(TerminalChat::class)]
         public string $terminalChatId,
         public string $machineMark,
         public Option $machineName = new None(),
+        public Option $machineStart = new None(),
     ) {}
 }

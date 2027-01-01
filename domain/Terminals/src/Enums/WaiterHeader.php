@@ -85,6 +85,8 @@ enum WaiterHeader: string
      */
     case MachineMark = 'Journal-Machine-Mark';
 
+    case MachineStart = 'Journal-Machine-Start';
+
     /**
      * What the machine of the program calls itself.
      */

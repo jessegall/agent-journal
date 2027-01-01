@@ -111,6 +111,26 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      * {@inheritDoc}
      */
     #[Override]
+    public function reportedStartsOf(array $processIds): array
+    {
+        if ($processIds === []) {
+            return [];
+        }
+
+        $processes = Process::query()->whereKey($processIds)->select(['id', 'started_at', 'status'])->inPartsById();
+        $starts = [];
+
+        foreach ($processes as $process) {
+            $starts[$process->id] = $process->started_at->isDefined() || ! $process->status->isPending();
+        }
+
+        return $starts;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function backgroundProcessOf(string $subject, string $processId): Option
     {
         $process = Process::query()->inBackgroundOf($subject)->whereKey($processId)->option();

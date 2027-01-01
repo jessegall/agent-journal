@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
@@ -11,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Enums\AgentChangeState;
+use Spatie\LaravelData\Attributes\WithCast;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -34,8 +36,10 @@ final class AgentChangeData extends JournalData
     public function __construct(
         public readonly string $text,
         public readonly AgentChangeState $state,
+        #[WithCast(OptionCast::class, DriverMarkData::class)]
         public readonly Option $mark = new None(),
         public readonly Option $label = new None(),
+        #[WithCast(OptionCast::class, PageActionData::class)]
         public readonly Option $action = new None(),
         #[LiteralTypeScriptType('string | null')]
         public readonly Option $usedUpUntil = new None(),

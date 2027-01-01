@@ -53,7 +53,7 @@ final readonly class GuestChatCache
     private function inboxIds(): array
     {
         $cache = $this->cache->memo();
-        $changes = (int) $cache->get(self::CHANGES_KEY, 0);
+        $changes = (int) $cache->get(self::CHANGES_KEY, fn (): int => $this->initializeChanges());
 
         return $cache->remember(
             "guest-chats:{$changes}",
@@ -61,5 +61,13 @@ final readonly class GuestChatCache
             static fn (): array => GuestLink::query()->notEnded()->limit(GuestPlaces::IN_JOURNAL_LIMIT)
                 ->pluck('inbox_id')->unique()->values()->all(),
         );
+    }
+
+    /**
+     * Keeps the initial count without overwriting a link change that arrived at the same time.
+     */
+    private function initializeChanges(): int
+    {
+        return (int) $this->cache->memo()->increment(self::CHANGES_KEY, 0);
     }
 }

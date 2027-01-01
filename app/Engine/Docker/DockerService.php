@@ -9,6 +9,7 @@ use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dto\Container;
+use App\Engine\Docker\Dto\DockerUsage;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
@@ -398,6 +399,15 @@ final readonly class DockerService implements Contracts\DockerService
             ->reject(static fn (VolumeInspection $volume): bool => $volume->isOfInstallation($installationId))
             ->values()
             ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function usage(): DockerUsage
+    {
+        return $this->client->usage();
     }
 
     /**

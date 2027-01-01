@@ -37,7 +37,7 @@ final class PhpSurfaceReader
     /**
      * The classes the file declares, and every class name it uses.
      *
-     * @return array{declarations: list<Declaration>, names: list<string>}
+     * @return array{declarations: list<Declaration>, names: list<string>, extensionContracts: list<string>}
      */
     public function read(string $code, string $owner): array
     {
@@ -59,7 +59,28 @@ final class PhpSurfaceReader
             $finder->findInstanceOf($statements, Name::class),
         );
 
-        return ['declarations' => $declarations, 'names' => array_values(array_unique($names))];
+        $contracts = [];
+
+        foreach ($finder->findInstanceOf($statements, Node\Expr\MethodCall::class) as $call) {
+            if (! $call->name instanceof Node\Identifier || $call->name->toString() !== 'implementing') {
+                continue;
+            }
+
+            $receiver = $call->var;
+            $argument = $call->args[0]->value ?? null;
+
+            if ($receiver instanceof Node\Expr\MethodCall && $receiver->name instanceof Node\Identifier
+                && $receiver->name->toString() === 'extensions' && $argument instanceof Node\Expr\ClassConstFetch
+                && $argument->class instanceof Name) {
+                $contracts[] = $argument->class->toString();
+            }
+        }
+
+        return [
+            'declarations' => $declarations,
+            'names' => array_values(array_unique($names)),
+            'extensionContracts' => array_values(array_unique($contracts)),
+        ];
     }
 
     /**
@@ -122,7 +143,36 @@ final class PhpSurfaceReader
             $members,
             $owner,
             $isFinal,
+            $this->reloadSignalsOf($class),
         );
+    }
+
+    /**
+     * The events that refresh this contribution.
+     *
+     * @return list<string>
+     */
+    private function reloadSignalsOf(Stmt\ClassLike $class): array
+    {
+        $signals = [];
+
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->toString() !== 'App\\Engine\\Records\\Attributes\\ReloadSignal') {
+                    continue;
+                }
+
+                foreach ($attribute->args as $argument) {
+                    $value = $argument->value;
+
+                    if ($value instanceof Node\Expr\ClassConstFetch && $value->class instanceof Name) {
+                        $signals[] = $value->class->toString();
+                    }
+                }
+            }
+        }
+
+        return $signals;
     }
 
     /**
