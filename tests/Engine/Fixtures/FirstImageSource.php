@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Exceptions\ImageAwaitsApproval;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Override;
@@ -26,6 +27,16 @@ final class FirstImageSource implements AgentImageSource
      * Whether the source still has the image a session is pinned to, and gives it back for the pin.
      */
     public static bool $keepsPins = false;
+
+    /**
+     * The image with its seal the source gives for one without, when a test set one.
+     */
+    public static DriverImageData|null $sealed = null;
+
+    /**
+     * Whether the image without a seal waits for a yes.
+     */
+    public static bool $awaitsApproval = false;
 
     #[Override]
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option
@@ -47,5 +58,18 @@ final class FirstImageSource implements AgentImageSource
     public function forgottenImages(array $names): array
     {
         return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sealedImageOf(AccountProvider $provider, DriverImageData $unsealed): Option
+    {
+        if (self::$awaitsApproval) {
+            throw ImageAwaitsApproval::refusal('approve');
+        }
+
+        return Option::fromValue(self::$sealed);
     }
 }

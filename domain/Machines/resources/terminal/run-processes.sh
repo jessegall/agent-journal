@@ -42,12 +42,12 @@ has_digest() {
 
 # Sets a value the screens read, as a text.
 set_value() {
-    jq -c --arg name "$1" --arg value "$2" '.[$name] = $value' "$values" > "$values.next" && mv "$values.next" "$values"
+    HOME=/dev/null jq -c --arg name "$1" --arg value "$2" '.[$name] = $value' "$values" > "$values.next" && mv "$values.next" "$values"
 }
 
 # Sets a value the screens read, as a number.
 set_number() {
-    jq -c --arg name "$1" --argjson value "$2" '.[$name] = $value' "$values" > "$values.next" && mv "$values.next" "$values"
+    HOME=/dev/null jq -c --arg name "$1" --argjson value "$2" '.[$name] = $value' "$values" > "$values.next" && mv "$values.next" "$values"
 }
 
 # Ends the work beside the progress screen with how it went.
@@ -58,7 +58,7 @@ finish() {
 
 # Starts the values of the progress screen with the step that runs and its name.
 start_progress() {
-    jq -nc --arg line @LINE@ --arg current "$1" --argjson started "$(date +%s)" \
+    HOME=/dev/null jq -nc --arg line @LINE@ --arg current "$1" --argjson started "$(date +%s)" \
         '{line: $line, current: $current, started: $started, done: "", total: "", words: "", note: "", finished: "",
           outcome: "", step_ready: "Done", step_program: "", step_check: "", step_connect: ""}' > "$values"
 }
@@ -71,7 +71,7 @@ show_beside() {
 }
 
 outcome_of_work() {
-    jq -r '.outcome // ""' "$values"
+    HOME=/dev/null jq -r '.outcome // ""' "$values"
 }
 
 # Downloads the program from the first address that answers, with its length so far, and checks it.
@@ -111,7 +111,7 @@ get_program() {
 
 # Shows what stopped and what to do, and gives 0 for Try again.
 stop_screen() {
-    jq -nc --arg title "$1" --arg hint "$2" --arg retry "$3" '{title: $title, hint: $hint, retry: $retry}' \
+    HOME=/dev/null jq -nc --arg title "$1" --arg hint "$2" --arg retry "$3" '{title: $title, hint: $hint, retry: $retry}' \
         > "$TMPDIR/stop.json"
     run_screen_alone "$screens/offline/machine-stop.json" "$TMPDIR/stop.json" > /dev/null
 }
@@ -139,16 +139,16 @@ end_process() {
 ask_choice() {
     local screen="$screens/offline/machine-choice.json"
     if [ "${2:-}" = yes ]; then
-        jq '.focus = "yes"' "$screen" > "$TMPDIR/machine-choice.json"
+        HOME=/dev/null jq '.focus = "yes"' "$screen" > "$TMPDIR/machine-choice.json"
         screen="$TMPDIR/machine-choice.json"
     fi
-    jq -nc --arg question "$1" '{question: $question}' > "$TMPDIR/choice.json"
+    HOME=/dev/null jq -nc --arg question "$1" '{question: $question}' > "$TMPDIR/choice.json"
     run_screen_alone "$screen" "$TMPDIR/choice.json" > /dev/null || cancel
 }
 
 # Prints yes or no for the question asked last; the given letter counts when nothing was chosen.
 chosen_answer() {
-    case "$(jq -r --arg otherwise "${1:-n}" '.answer // $otherwise' "$TMPDIR/choice.json")" in
+    case "$(HOME=/dev/null jq -r --arg otherwise "${1:-n}" '.answer // $otherwise' "$TMPDIR/choice.json")" in
         y) printf 'yes' ;;
         *) printf 'no' ;;
     esac
@@ -175,7 +175,7 @@ is_amount() {
 
 # An amount as the program shows it, in the largest unit that leaves no rest.
 shown_amount() {
-    jq -nr --argjson bytes "$1" '
+    HOME=/dev/null jq -nr --argjson bytes "$1" '
         if $bytes % 1099511627776 == 0 then "\($bytes / 1099511627776) TB"
         elif $bytes % 1073741824 == 0 then "\($bytes / 1073741824) GB"
         else "\($bytes / 1048576 | floor) MB" end'
@@ -185,14 +185,14 @@ shown_amount() {
 ask_setup() {
     local name=$1 places=$2 memory=$3 disk=$4 name_error='' places_error='' memory_error='' disk_error=''
     while :; do
-        jq -nc --arg name "$name" --arg places "$places" --arg memory "$memory" --arg disk "$disk" \
+        HOME=/dev/null jq -nc --arg name "$name" --arg places "$places" --arg memory "$memory" --arg disk "$disk" \
             --arg name_error "$name_error" --arg places_error "$places_error" --arg memory_error "$memory_error" \
             --arg disk_error "$disk_error" --arg line @LINE@ '$ARGS.named' > "$TMPDIR/setup.json"
         run_screen_alone "$screens/offline/machine-setup.json" "$TMPDIR/setup.json" > /dev/null || cancel
-        name=$(jq -r '.name // ""' "$TMPDIR/setup.json.typed")
-        places=$(jq -r '.places // ""' "$TMPDIR/setup.json.typed")
-        memory=$(jq -r '.memory // ""' "$TMPDIR/setup.json.typed")
-        disk=$(jq -r '.disk // ""' "$TMPDIR/setup.json.typed")
+        name=$(HOME=/dev/null jq -r '.name // ""' "$TMPDIR/setup.json.typed")
+        places=$(HOME=/dev/null jq -r '.places // ""' "$TMPDIR/setup.json.typed")
+        memory=$(HOME=/dev/null jq -r '.memory // ""' "$TMPDIR/setup.json.typed")
+        disk=$(HOME=/dev/null jq -r '.disk // ""' "$TMPDIR/setup.json.typed")
         name_error='' places_error='' memory_error='' disk_error=''
         is_name "$name" || name_error=@INVALID@
         is_count "$places" || places_error=@INVALID@
@@ -205,17 +205,17 @@ ask_setup() {
 # Asks what the program would ask, proposing what this machine allowed before.
 ask_meeting() {
     local served="$machine_root/journal" host question places=3 memory='4 GB' disk='20 GB'
-    if [ -f "$served/journal.json" ] && [ "$(jq -r '.journal_key' "$served/journal.json")" != @JOURNAL_KEY@ ]; then
-        host=$(jq -r '.address | sub("^[^:]*://"; "") | split("/")[0]' "$served/journal.json")
-        question=$(jq -nr --arg text @OTHER_JOURNAL@ --arg host "$host" '$text | sub(":host"; $host)')
+    if [ -f "$served/journal.json" ] && [ "$(HOME=/dev/null jq -r '.journal_key' "$served/journal.json")" != @JOURNAL_KEY@ ]; then
+        host=$(HOME=/dev/null jq -r '.address | sub("^[^:]*://"; "") | split("/")[0]' "$served/journal.json")
+        question=$(HOME=/dev/null jq -nr --arg text @OTHER_JOURNAL@ --arg host "$host" '$text | sub(":host"; $host)')
         ask_choice "$question"
         [ "$(chosen_answer)" = yes ] || cancel
         : > "$TMPDIR/other"
     fi
     if [ -f "$served/allowed.json" ]; then
-        places=$(jq -r '.places' "$served/allowed.json")
-        memory=$(shown_amount "$(jq -r '.memory_bytes' "$served/allowed.json")")
-        disk=$(shown_amount "$(jq -r '.disk_bytes' "$served/allowed.json")")
+        places=$(HOME=/dev/null jq -r '.places' "$served/allowed.json")
+        memory=$(shown_amount "$(HOME=/dev/null jq -r '.memory_bytes' "$served/allowed.json")")
+        disk=$(shown_amount "$(HOME=/dev/null jq -r '.disk_bytes' "$served/allowed.json")")
     fi
     ask_setup "${machine_name%%.*}" "$places" "$memory" "$disk"
     ask_choice @ASK_ATTENDED@ yes
@@ -251,7 +251,7 @@ read_program() {
             *@DOCKER_OFF@*) set_value note @DOCKER_OFF@ ;;
         esac
     done < "$TMPDIR/said"
-    [ "$(jq -r '.finished' "$values")" = yes ] || finish failed
+    [ "$(HOME=/dev/null jq -r '.finished' "$values")" = yes ] || finish failed
 }
 
 # Puts the program in its place and starts the first meeting with the answers, then follows it.
@@ -267,8 +267,8 @@ meet_journal() {
     set -- meet --address "wss://${address#https://}/connect" --journal-key @JOURNAL_KEY@ --order-key @ORDER_KEY@ \
         --meeting @NUMBER@
     [ -z "$pin" ] || set -- "$@" --pin "$pin"
-    set -- "$@" --answer "name=$(jq -r '.name' "$typed")" --answer "places=$(jq -r '.places' "$typed")" \
-        --answer "memory=$(jq -r '.memory' "$typed")" --answer "disk=$(jq -r '.disk' "$typed")" \
+    set -- "$@" --answer "name=$(HOME=/dev/null jq -r '.name' "$typed")" --answer "places=$(HOME=/dev/null jq -r '.places' "$typed")" \
+        --answer "memory=$(HOME=/dev/null jq -r '.memory' "$typed")" --answer "disk=$(HOME=/dev/null jq -r '.disk' "$typed")" \
         --answer "attended=$(cat "$TMPDIR/attended")" --answer "by_itself=$(cat "$TMPDIR/by_itself")" \
         --answer "login=$(cat "$TMPDIR/login")"
     [ ! -f "$TMPDIR/other" ] || set -- "$@" --answer other_journal=yes
@@ -305,7 +305,7 @@ show_connected() {
     rm -f "$TMPDIR/linked"
     if [ "$1" = started ]; then
         rm -f "$TMPDIR/meeting"
-        jq -nc --arg line @STARTED_LINE@ '{line: $line}' > "$TMPDIR/connected.json"
+        HOME=/dev/null jq -nc --arg line @STARTED_LINE@ '{line: $line}' > "$TMPDIR/connected.json"
         run_screen_alone "$screens/offline/machine-connected.json" "$TMPDIR/connected.json" > /dev/null || :
         release_menu
         printf '✓ %s · %s\n' @CONNECTED@ @STARTED_LINE@ > /dev/tty

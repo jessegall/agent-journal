@@ -40,18 +40,6 @@ trait JudgesIdleReloads
 
     private const string CHAT = 'chats/{inbox}';
 
-    private const string DELETION = 'AgentDeletionEvent';
-
-    /**
-     * Deletes the page a book is opened on, so it comes after what is done with that page.
-     */
-    private const string PAGE_DELETION = 'BookPagesEvent@book_page';
-
-    /**
-     * The group that comes first: the other happenings on a machine take away its rights.
-     */
-    private const string MACHINE_RUN = 'MachineRunEvent';
-
     /**
      * Each page this test opens, once for each test its events are divided over.
      *
@@ -218,18 +206,6 @@ trait JudgesIdleReloads
         }
 
         return $keys;
-    }
-
-    /**
-     * Where the happenings of the event stand among those of the others.
-     */
-    private static function rankOf(string $event): int
-    {
-        return match (true) {
-            str_starts_with($event, self::MACHINE_RUN) => 0,
-            str_starts_with($event, self::DELETION), str_starts_with($event, self::PAGE_DELETION) => 2,
-            default => 1,
-        };
     }
 
     /**

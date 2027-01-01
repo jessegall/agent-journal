@@ -18,6 +18,7 @@ const props = {
         offersLink: true,
     },
     accountOptions: [],
+    machineAccountOptions: [],
     choiceOptions: [],
     projectOptions: { projects: [], repositories: [] },
     startSection: null,

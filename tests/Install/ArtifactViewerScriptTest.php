@@ -7,8 +7,10 @@ namespace Tests\Install;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -63,6 +65,20 @@ final class ArtifactViewerScriptTest extends EngineTestCase
         $this->assertNotSame($password, File::get("{$this->folder}/storage/installation/guest-chat-password"));
     }
 
+    public function test_the_release_makes_each_file_compose_mounts_from_the_installation(): void
+    {
+        $this->prepare();
+
+        $compose = Yaml::parseFile(base_path('compose.yaml'), Yaml::PARSE_CUSTOM_TAGS);
+        $files = $this->mountedFiles($compose);
+
+        $this->assertNotEmpty($files);
+
+        foreach ($files as $file) {
+            $this->assertFileExists("{$this->folder}/{$file}");
+        }
+    }
+
     public function test_the_viewer_is_switched_on_once_beside_the_profiles_already_there(): void
     {
         File::append("{$this->folder}/.env", "COMPOSE_PROFILES=network-door\n");
@@ -114,6 +130,46 @@ final class ArtifactViewerScriptTest extends EngineTestCase
         $result = $this->shell('prepare_viewer');
 
         $this->assertTrue($result->successful(), $result->errorOutput());
+    }
+
+    /**
+     * The secrets and bound paths of compose.yaml in the installation's folder, but for folders, which Compose makes.
+     *
+     * @param  array<string, mixed>  $compose
+     * @return list<string>
+     */
+    private function mountedFiles(array $compose): array
+    {
+        $sources = array_column($compose['secrets'], 'file');
+
+        foreach ($compose['services'] as $service) {
+            $sources = [...$sources, ...array_filter($service['volumes'] ?? [], is_string(...))];
+        }
+
+        $paths = array_map($this->pathOf(...), $sources);
+
+        return array_values(array_filter($paths, $this->isFileOfTheInstallation(...)));
+    }
+
+    /**
+     * The path on the host of a mount or a secret, with a setting's default in place of the setting.
+     */
+    private function pathOf(string $source): string
+    {
+        $withDefaults = preg_replace('/\$\{[A-Z_]+:-([^}]*)\}/', '$1', $source);
+
+        return explode(':', $withDefaults)[0];
+    }
+
+    /**
+     * Whether the path lies in the installation's folder and is none of the folders mounted from it.
+     */
+    private function isFileOfTheInstallation(string $path): bool
+    {
+        $folders = ['', '/reset', '/resources', '/github-cli', '/requests', '/tunnel-switch', '/reports/network'];
+        $isFolder = in_array(Str::after($path, './storage/installation'), $folders, true);
+
+        return str_starts_with($path, './storage/installation') && ! $isFolder;
     }
 
     /**

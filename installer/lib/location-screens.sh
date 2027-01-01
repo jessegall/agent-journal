@@ -9,12 +9,12 @@ choose_machine() {
     write_install_location "$release" "$saved" "$2" "$3" null
     write_cluster_lines "$saved"
     run_screen_alone "$release/installer/menus/install-where.json" "$saved" || return 2
-    machine_type=$(jq -r '.place // "machine"' "$saved")
+    machine_type=$(HOME=/dev/null jq -r '.place // "machine"' "$saved")
     if [ "$machine_type" = cluster ]; then
         run_screen_alone "$release/installer/menus/install-cluster.json" "$saved" || return 1
     fi
     choose_sharing "$release" "$machine_type" "$saved" || return 1
-    jq --arg address "$(offered_host "$machine_type"):$port" '. + {address: $address}' "$saved" > "$saved.new" &&
+    HOME=/dev/null jq --arg address "$(offered_host "$machine_type"):$port" '. + {address: $address}' "$saved" > "$saved.new" &&
         mv "$saved.new" "$saved"
 }
 
@@ -23,7 +23,7 @@ choose_machine() {
 write_cluster_lines() {
     local context
     context=$(cat "$INSTALL_WORK/cluster" 2> /dev/null || :)
-    jq --arg cluster "$context" --arg cluster_line "$(print_text menu.cluster_named context "$context")" \
+    HOME=/dev/null jq --arg cluster "$context" --arg cluster_line "$(print_text menu.cluster_named context "$context")" \
         --arg namespace_line "$(print_text menu.cluster_namespace namespace "$(cluster_namespace)")" \
         '. + {cluster: $cluster, cluster_line: $cluster_line, namespace_line: $namespace_line}' "$1" > "$1.new" &&
         mv "$1.new" "$1"
@@ -36,7 +36,7 @@ choose_sharing() {
         run_screen_alone "$1/installer/menus/install-sharing.json" "$3" || return 1
         return 0
     fi
-    jq '. + {bridge: "off"}' "$3" > "$3.new" && mv "$3.new" "$3"
+    HOME=/dev/null jq '. + {bridge: "off"}' "$3" > "$3.new" && mv "$3.new" "$3"
     choose_reach "$1" "$3"
 }
 
@@ -44,7 +44,7 @@ choose_sharing() {
 choose_reach() {
     local reach
     run_screen_alone "$1/installer/menus/install-reach.json" "$2" || return 1
-    reach=$(jq -r '.reach // "address"' "$2")
+    reach=$(HOME=/dev/null jq -r '.reach // "address"' "$2")
     [ "$reach" = address ] && return 0
     choose_domain "$1" "$2" "$reach"
 }
@@ -54,17 +54,17 @@ choose_reach() {
 choose_domain() {
     local domain refusal way=$3
     # A cluster has its own entrance on those ports.
-    [ "$(jq -r '.place' "$2")" != cluster ] || way=proxy
+    [ "$(HOME=/dev/null jq -r '.place' "$2")" != cluster ] || way=proxy
     while :; do
         run_screen_alone "$1/installer/menus/install-domain.json" "$2" || return 1
-        domain=$(host_of_address "$(jq -r '.domain // ""' "$2.typed")")
+        domain=$(host_of_address "$(HOME=/dev/null jq -r '.domain // ""' "$2.typed")")
         refusal=$(print_domain_refusal "$domain" "$way")
         if [ -z "$refusal" ]; then
-            jq --arg domain "$domain" '. + {domain: $domain, domain_error: ""}' "$2" > "$2.new" && mv "$2.new" "$2"
+            HOME=/dev/null jq --arg domain "$domain" '. + {domain: $domain, domain_error: ""}' "$2" > "$2.new" && mv "$2.new" "$2"
             await_domain_here "$1" "$2" "$domain" && return 0
             continue
         fi
-        jq --arg refusal "$refusal" '. + {domain_error: $refusal}' "$2" > "$2.new" && mv "$2.new" "$2"
+        HOME=/dev/null jq --arg refusal "$refusal" '. + {domain_error: $refusal}' "$2" > "$2.new" && mv "$2.new" "$2"
     done
 }
 
@@ -75,14 +75,14 @@ await_domain_here() {
     local release=$1 state=$2 domain=$3 pointed status
     while ! domain_points_here "$domain"; do
         pointed=$(list_domain_addresses "$domain" | tr '\n' ' ' | sed 's/ $//; s/ /, /g')
-        jq --arg check "$(print_domain_check "$domain" "$pointed")" \
+        HOME=/dev/null jq --arg check "$(print_domain_check "$domain" "$pointed")" \
             --arg record "$(print_text menu.domain_record domain "$domain" address "$(list_machine_addresses | head -n 1)")" \
             '. + {domain_check: $check, domain_record: $record, domain_answer: ""}' "$state" > "$state.new" &&
             mv "$state.new" "$state"
         status=0
         run_screen_alone "$release/installer/menus/install-domain-check.json" "$state" || status=$?
         [ "$status" -eq 0 ] || return 1
-        [ "$(jq -r '.domain_answer // ""' "$state")" != anyway ] || return 0
+        [ "$(HOME=/dev/null jq -r '.domain_answer // ""' "$state")" != anyway ] || return 0
     done
 }
 
@@ -91,8 +91,8 @@ await_domain_here() {
 choose_install_location() {
     local release=$1 folder=$2 address=$3 location chosen status saved
     saved=$(print_location_file)
-    if [ "$(jq -r '.place' "$saved")" = cluster ]; then
-        jq -r -f "$release/installer/install-answers.jq" "$saved"
+    if [ "$(HOME=/dev/null jq -r '.place' "$saved")" = cluster ]; then
+        HOME=/dev/null jq -r -f "$release/installer/install-answers.jq" "$saved"
         return 0
     fi
     while :; do
@@ -124,7 +124,7 @@ read_install_location() {
     # A quit stops the installer, a subshell this was asked from included, as Ctrl+C does.
     [ "$status" -ne 130 ] || { kill -INT 0; exit 130; }
     [ "$status" -eq 0 ] || return 1
-    jq -r -f "$release/installer/install-answers.jq" "$saved"
+    HOME=/dev/null jq -r -f "$release/installer/install-answers.jq" "$saved"
 }
 
 # Checks the address typed for the journal in that folder and keeps what is wrong with it for the next showing of the screen, beside what was typed;
@@ -134,7 +134,7 @@ keep_address_error() {
     error=$(address_error_of "$1" "$2")
     [ -n "$error" ] || return 0
     saved=$(print_location_file)
-    found=$(jq -c --arg error "$error" '. + {screen: "install-location", address_error: $error}' "$saved")
+    found=$(HOME=/dev/null jq -c --arg error "$error" '. + {screen: "install-location", address_error: $error}' "$saved")
     write_findings "$saved" "$found"
     return 1
 }
@@ -145,7 +145,7 @@ keep_name_error() {
     error=$(name_error_of "$1")
     [ -n "$error" ] || return 0
     saved=$(print_location_file)
-    found=$(jq -c --arg error "$error" '. + {screen: "install-location", name_error: $error}' "$saved")
+    found=$(HOME=/dev/null jq -c --arg error "$error" '. + {screen: "install-location", name_error: $error}' "$saved")
     write_findings "$saved" "$found"
     return 1
 }
@@ -171,7 +171,7 @@ address_error_of() {
     port=${1##*:}
     host=${1%:*}
     [ "$host" = "$1" ] && host=localhost
-    machine_type=$(jq -r '.place // "machine"' "$(print_location_file)" 2> /dev/null)
+    machine_type=$(HOME=/dev/null jq -r '.place // "machine"' "$(print_location_file)" 2> /dev/null)
     case "$machine_type:$host" in
         machine:localhost | machine:127.0.0.1) ;;
         machine:*)

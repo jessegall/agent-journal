@@ -141,7 +141,7 @@ confirm_folder() {
         read -r _ < /dev/tty
         return 0
     fi
-    jq -n --arg journal "$JOURNAL_ADDRESS" --arg folder "$3" '{journal: $journal, folder: $folder}' > "$2/screen.json"
+    HOME=/dev/null jq -n --arg journal "$JOURNAL_ADDRESS" --arg folder "$3" '{journal: $journal, folder: $folder}' > "$2/screen.json"
     (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && hold_for_journal && run_one_screen "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
         status=$?
     [ "$status" -eq 0 ] || fail "{!! __('projects.link_script.not_linked') !!}"

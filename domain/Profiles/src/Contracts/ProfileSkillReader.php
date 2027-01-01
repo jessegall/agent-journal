@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Contracts;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Profiles\Data\ProfileSkillsData;
 
 /**
@@ -16,9 +18,14 @@ interface ProfileSkillReader
      *
      * @param  string  $profileId
      * @param  list<string>  $originalIds  the skills a changed profile had as it was shipped
+     * @param  Option<string>  $words  what the name of a skill to add holds; none for any
      * @return ProfileSkillsData
      */
-    public function read(string $profileId, array $originalIds = []): ProfileSkillsData;
+    public function read(
+        string $profileId,
+        array $originalIds = [],
+        Option $words = new None(),
+    ): ProfileSkillsData;
 
     /**
      * The id of the skill the journal ships under the key; none before it is written.

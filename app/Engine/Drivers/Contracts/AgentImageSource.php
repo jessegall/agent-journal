@@ -28,6 +28,16 @@ interface AgentImageSource
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option;
 
     /**
+     * An image of this source that a conversation ran on before it had its seal, as it is with one; none for an image
+     * that is not this source's. Refused while the seal is being made.
+     *
+     * @param  AccountProvider  $provider
+     * @param  DriverImageData  $unsealed
+     * @return Option<DriverImageData>
+     */
+    public function sealedImageOf(AccountProvider $provider, DriverImageData $unsealed): Option;
+
+    /**
      * Of the image digests, those this source still needs kept, such as one a saved choice or a pinned session uses.
      *
      * @param  list<string>  $digests

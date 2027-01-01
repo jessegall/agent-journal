@@ -12,4 +12,9 @@ final class WorkCounts
     public int $rounds = 0;
 
     public int $ends = 0;
+
+    /**
+     * Whether public links were on in the last round.
+     */
+    public bool $hasLinks = false;
 }

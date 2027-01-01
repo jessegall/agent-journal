@@ -141,7 +141,7 @@ final readonly class HookController
      * @param  ProviderHookProtocol  $hooks
      * @param  DriverRun  $run
      * @param  HookReply  $answered
-     * @return array<string, int|string>
+     * @return array<string, bool|int|string>
      */
     private function shownReplyOf(ProviderHookProtocol $hooks, DriverRun $run, HookReply $answered): array
     {

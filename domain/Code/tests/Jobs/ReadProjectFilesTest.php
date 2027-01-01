@@ -6,6 +6,7 @@ namespace Domain\Code\Tests\Jobs;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Code\Broadcasts\CodeAnswerShown;
 use Domain\Code\Jobs\ReadProjectFiles;
 use Domain\Code\Support\KeptAnswers;
@@ -17,6 +18,7 @@ use Domain\Projects\Enums\ProjectReadRefusal;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use RuntimeException;
@@ -174,30 +176,62 @@ final class ReadProjectFilesTest extends EngineTestCase
         Queue::fake([ReadProjectFiles::class]);
 
         $questions = array_map(ProjectQuestion::file(...), ['a.ts', 'b.ts', 'a.ts', 'b.ts', 'a.ts']);
-        $job = new ReadProjectFiles(self::place(), self::VIEWER, $questions);
+        $job = new ReadProjectFiles(self::place(), self::VIEWER, $questions, readName: new Some('r1'));
 
         $this->app->call($job->handle(...));
 
         $this->assertSame('files', $job->connection);
+        $this->assertSame('r1', $this->sent()[0]->broadcastWith()['read']);
         $this->assertCount(3, $this->sent());
         Queue::assertPushed(ReadProjectFiles::class, 1);
         Queue::assertPushed(
             static fn (ReadProjectFiles $next): bool => $next->questions == array_slice($questions, 3)
-                && $next->viewerId === self::VIEWER,
+                && $next->viewerId === self::VIEWER
+                && $next->readName->getOrElse('') === 'r1',
         );
     }
 
-    public function test_a_reader_that_breaks_leaves_nobody_waiting(): void
+    public function test_a_question_that_breaks_the_reader_is_refused_alone_and_the_rest_is_read(): void
     {
-        $this->answersWith([]);
+        Exceptions::fake();
+        $this->answersWith(['file:a.ts' => self::fileOf('a'), 'file:c.ts' => self::fileOf('c')]);
 
-        try {
-            $this->read(ProjectQuestion::file('a.ts'));
+        $this->read(ProjectQuestion::file('a.ts'), ProjectQuestion::file('b.ts'), ProjectQuestion::file('c.ts'));
 
-            $this->fail('The fault of the reader is hidden.');
-        } catch (RuntimeException) {
-            $this->assertSame([ProjectReadRefusal::Unreadable], $this->refusals());
+        $this->assertSame(['file:a.ts', 'file:b.ts', 'file:c.ts'], $this->asked);
+        $this->assertSame(['a.ts' => 'answered', 'b.ts' => 'unreadable', 'c.ts' => 'answered'], $this->outcomes());
+        Exceptions::assertReported(RuntimeException::class);
+    }
+
+    public function test_what_was_read_is_not_read_or_refused_again_while_the_rest_waits(): void
+    {
+        Queue::fake([ReadProjectFiles::class]);
+
+        foreach (['preparing', 'service_unreachable'] as $refusal) {
+            $this->answersWith(['file:a.ts' => self::fileOf('a'), 'file:b.ts' => '{"refused":"'.$refusal.'"}']);
+            Event::fake([CodeAnswerShown::class]);
+
+            $questions = array_map(ProjectQuestion::file(...), ['a.ts', 'b.ts', 'c.ts']);
+            $job = new ReadProjectFiles(self::place(), self::VIEWER, $questions, readName: new Some('r1'));
+
+            $this->app->call($job->handle(...));
+
+            $this->assertSame(['a.ts' => 'answered'], $this->outcomes());
+            Queue::assertPushed(
+                static fn (ReadProjectFiles $next): bool => $next->questions == array_slice($questions, 1)
+                    && $next->readName->getOrElse('') === 'r1',
+            );
         }
+    }
+
+    public function test_a_job_that_fails_says_so_with_the_name_of_its_read(): void
+    {
+        $job = new ReadProjectFiles(self::place(), self::VIEWER, [ProjectQuestion::file('a.ts')], readName: new Some('r1'));
+
+        $job->failed();
+
+        $this->assertSame([ProjectReadRefusal::Unreadable], $this->refusals());
+        $this->assertSame('r1', $this->sent()[0]->broadcastWith()['read']);
     }
 
     private int $fetchedAgain = 0;
@@ -238,6 +272,23 @@ final class ReadProjectFilesTest extends EngineTestCase
     private function sent(): array
     {
         return Event::dispatched(CodeAnswerShown::class)->flatten()->values()->all();
+    }
+
+    /**
+     * What each path was sent.
+     *
+     * @return array<string, string>
+     */
+    private function outcomes(): array
+    {
+        $outcomes = [];
+
+        foreach ($this->sent() as $shown) {
+            $refusal = $shown->answer->refusal->map(static fn (ProjectReadRefusal $why): string => $why->value);
+            $outcomes[$shown->answer->path] = $refusal->getOrElse('answered');
+        }
+
+        return $outcomes;
     }
 
     /**

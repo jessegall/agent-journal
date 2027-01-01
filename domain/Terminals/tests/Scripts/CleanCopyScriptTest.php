@@ -138,6 +138,47 @@ final class CleanCopyScriptTest extends EngineTestCase
         $this->assertStringContainsString('launcher.copy_folder_taken', $result->errorOutput());
     }
 
+    public function test_the_clean_copies_used_last_stay_and_a_project_without_too_many_starts_no_program(): void
+    {
+        $folder = sys_get_temp_dir().'/clean copy-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $script = <<<'SH'
+            export HOME="$1"
+            . "$2/domain/Terminals/resources/terminal/lib/clean-copy.sh"
+            for project in many few; do mkdir -p "$CLEAN_COPIES/$project"; done
+            make() {
+                mkdir "$CLEAN_COPIES/$1/$2" && : > "$CLEAN_COPIES/$1/$2.index" && : > "$CLEAN_COPIES/$1/$2.ready"
+                touch -t "$3" "$CLEAN_COPIES/$1/$2.ready"
+            }
+            for day in 1 2 3 4 5; do make many "c$day" "2026010${day}1200"; done
+            make many fresh "202601011100"
+            touch "$CLEAN_COPIES/many/fresh.ready"
+            mkdir "$CLEAN_COPIES/many/making"
+            for day in 1 2 3; do make few "c$day" "2026010${day}1200"; done
+            ls() { echo ls >> "$HOME/programs"; command ls "$@"; }
+            find() { echo find >> "$HOME/programs"; command find "$@"; }
+            rm() { echo rm >> "$HOME/programs"; command rm "$@"; }
+            trim_clean_copies "$CLEAN_COPIES/few"
+            [ ! -e "$HOME/programs" ] || exit 1
+            sweep_clean_copies
+            cd "$CLEAN_COPIES" && command ls many few
+            command sort "$HOME/programs" | uniq -c | tr -d ' '
+            SH;
+
+        $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path()]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame(0, $result->exitCode(), $result->output().$result->errorOutput());
+        $this->assertSame([
+            'few:', 'c1', 'c1.index', 'c1.ready', 'c2', 'c2.index', 'c2.ready', 'c3', 'c3.index', 'c3.ready', '',
+            'many:', 'c4', 'c4.index', 'c4.ready', 'c5', 'c5.index', 'c5.ready', 'fresh', 'fresh.index', 'fresh.ready',
+            'making', '1find', '1ls', '3rm',
+        ], explode("\n", trim($result->output())));
+    }
+
     /**
      * What the script prints, line by line.
      *

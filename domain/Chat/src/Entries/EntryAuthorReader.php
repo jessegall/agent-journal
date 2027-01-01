@@ -82,15 +82,18 @@ final readonly class EntryAuthorReader
     {
         $authors = [];
         $origins = $this->origins->originsOf($actorIds);
+        $names = $this->names->namesOf($actorIds);
 
-        foreach ($this->names->namesOf($actorIds) as $actorId => $name) {
+        foreach ($names as $actorId => $name) {
             $authors[$actorId] = Option::fromArraysValue($origins, $actorId)
                 ->map(static fn (ActorOrigin $origin): ChatAuthorData => ChatAuthorData::ofOutsider($name, $origin))
                 ->getOrCall(static fn (): ChatAuthorData => ChatAuthorData::ofName($name));
         }
 
         foreach ($this->users->among($actorIds) as $user) {
-            $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name());
+            $actorId = $user->actorId();
+
+            $authors[$actorId] = ChatAuthorData::ofUser($names[$actorId]);
         }
 
         return $authors;

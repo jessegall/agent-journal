@@ -25,4 +25,9 @@ interface ActorOriginSource
      * @return list<string>
      */
     public function actorIdsFromElsewhere(): array;
+
+    /**
+     * Whether any actor comes from elsewhere, answered without reading who.
+     */
+    public function isAnyFromElsewhere(): bool;
 }

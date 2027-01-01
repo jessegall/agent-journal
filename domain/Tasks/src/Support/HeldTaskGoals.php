@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\QueryLimit;
 use App\Engine\Options\None;
@@ -13,10 +14,12 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Contracts\GoalItemSource;
+use Domain\Core\Agents\Contracts\PositionedGoalSource;
 use Domain\Core\Agents\Dto\GoalItem;
+use Domain\Core\Agents\Support\ItemStandings;
 use Domain\Tasks\Dto\NextTask;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent;
@@ -28,7 +31,7 @@ use Override;
  * The tasks agents have as goals: testing that waits for nothing first, then the started ones in focus order, then the
  * rest.
  */
-final readonly class HeldTaskGoals implements GoalItemSource
+final readonly class HeldTaskGoals implements PositionedGoalSource
 {
     public function __construct(
         private TaskFocusReader $focus,
@@ -66,6 +69,19 @@ final readonly class HeldTaskGoals implements GoalItemSource
         }
 
         return $items;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * Every actor reads every task.
+     */
+    #[Override]
+    public function standingsOf(Actor $viewer, array $targets, array $covered): array
+    {
+        $holderIds = array_map(static fn (GoalItem $target): string => $target->actorId, $targets);
+
+        return ItemStandings::of($this->items(array_values(array_unique($holderIds))), $targets, $covered);
     }
 
     /**
@@ -256,6 +272,8 @@ final readonly class HeldTaskGoals implements GoalItemSource
                 RecordReference::to(Task::class, $task->id),
             )),
             ownerActorId: new Some($task->actor_id),
+            status: new Some($task->status->label()),
+            listingTool: new Some(IndexTasksTool::NAME),
         );
     }
 }

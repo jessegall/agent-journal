@@ -9,6 +9,8 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Toolkits\Models\ToolkitImage;
 
@@ -19,8 +21,10 @@ use Domain\Toolkits\Models\ToolkitImage;
  */
 #[PageCommand(outcome: PageOutcome::List)]
 #[Policy(ToolkitImage::class, Authorize::Delete)]
-final readonly class DeleteToolkitImageCommand extends Command
+final readonly class DeleteToolkitImageCommand extends Command implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(ToolkitImage::class)]
         public string $imageId,

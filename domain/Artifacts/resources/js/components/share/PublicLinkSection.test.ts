@@ -12,7 +12,16 @@ const listened: string[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { visit, post: vi.fn(), on: () => () => undefined },
-    useForm: () => ({ errors: {}, processing: false, post }),
+    useForm: (data: Record<string, string> = {}) => {
+        const form = {
+            ...data,
+            errors: {},
+            processing: false,
+            post: (href: string, options: unknown) => post(href, options, form),
+        };
+
+        return form;
+    },
     useHttp: () => ({ post: ask, cancel: vi.fn() }),
     usePage: () => ({ props: {} }),
 }));
@@ -57,6 +66,8 @@ const ACTIONS = {
     issueHref: "/artifacts/7/links",
     showHref: "/artifacts/7/links/show",
     comments: { href: "/actions/SwitchVisitorCommentsCommand/7?isOpen=1" },
+    plays: { href: "/actions/SwitchVisitorPlayCommand/7?plays=1" },
+    previewHref: "/artifacts/7/releases/preview",
     endHref: "/artifacts/7/links/end",
 };
 
@@ -70,6 +81,7 @@ function copy(state: string) {
         fault: state === "failed" ? "Not enough storage" : null,
         manifest: state === "ready" ? "manifest-1" : null,
         discard: { href: "/artifacts/7/releases?version=3&replaces=release-1" },
+        isPreviewed: false,
     };
 }
 
@@ -86,6 +98,7 @@ function content(values: Record<string, unknown> = {}) {
         followed: [".artifacts.review"],
         drawn: 24,
         total: 60,
+        inProgress: null,
         goesOut: "What goes out · 60 screens, 12 files",
         screenNames: ["Home"],
         fileNames: ["screens/home.html"],
@@ -101,6 +114,11 @@ describe("The public link of an artifact in Share", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         listened.length = 0;
+    });
+
+    afterEach(() => {
+        Reflect.deleteProperty(navigator, "userAgentData");
+        vi.restoreAllMocks();
     });
 
     it("prepares the copy and makes the link of it in one press", async () => {
@@ -143,6 +161,34 @@ describe("The public link of an artifact in Share", () => {
 
         expect(section.find("[data-release-preparing]").exists()).toBe(true);
         expect(section.find("[data-link-create]").exists()).toBe(false);
+    });
+
+    it("offers the last finished version beside sharing anyway while a screen is worked on", async () => {
+        const inProgress = {
+            line: "In progress: Home",
+            finishedVersion: 2,
+            shareFinished: { label: "Share version 2", href: "/artifacts/7/releases?version=2" },
+        };
+        const section = mounted({ inProgress });
+
+        expect(section.find("[data-share-in-progress]").text()).toBe("In progress: Home");
+        expect(section.find("[data-link-create]").exists()).toBe(false);
+
+        await section.find("[data-share-finished]").trigger("click");
+
+        expect(post.mock.calls[0][0]).toBe("/artifacts/7/releases?version=2");
+    });
+
+    it("shares the version with its marked screen only when asked to anyway", async () => {
+        const section = mounted({
+            inProgress: { line: "In progress: Home", finishedVersion: null, shareFinished: null },
+        });
+
+        expect(section.find("[data-share-finished]").exists()).toBe(false);
+
+        await section.find("[data-share-anyway]").trigger("click");
+
+        expect(post.mock.calls[0][0]).toBe("/artifacts/7/releases?version=3");
     });
 
     it("turns links on before anything is made", async () => {
@@ -225,5 +271,72 @@ describe("The public link of an artifact in Share", () => {
         expect(listened).toEqual([".artifacts.review"]);
         expect(reload.mock.calls.length).toBe(2);
         expect(reload).toHaveBeenCalledWith({ only: ["section"] });
+    });
+
+    it("asks for a preview of the copy before a link lets visitors play", async () => {
+        const tab = { opener: window, location: { replace: vi.fn() }, close: vi.fn() };
+        vi.spyOn(window, "open").mockReturnValue(tab as never);
+        Object.defineProperty(navigator, "userAgentData", {
+            configurable: true,
+            get: () => ({ brands: [{ brand: "Chromium", version: "158" }] }),
+        });
+        window.isSecureContext = true;
+        const section = mounted({ canPlay: true });
+
+        await section.find("[data-link-plays]").trigger("click");
+
+        expect(section.find("[data-link-create]").attributes("disabled")).toBeDefined();
+        expect(section.find("[data-share-goes-out]").text()).toContain("Includes the design’s code");
+
+        await section.find("[data-link-preview]").trigger("click");
+
+        expect(tab.opener).toBeNull();
+        expect(post.mock.calls[0][0]).toBe("/artifacts/7/releases?version=3");
+
+        await section.setProps({ content: content({ canPlay: true, copy: copy("ready") }) } as never);
+        await vi.waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+
+        const [href, options, sent] = post.mock.calls[1];
+
+        expect(href).toBe("/artifacts/7/releases/preview");
+        expect(sent.releaseId).toBe("release-1");
+        expect(sent.previewDigest).toMatch(/^[0-9a-f]{64}$/);
+
+        options.onSuccess();
+
+        expect(tab.location.replace.mock.calls[0][0]).toMatch(
+            /^https:\/\/journal\.example\/view#preview\.[A-Za-z0-9_-]{43}$/,
+        );
+        expect(create).not.toHaveBeenCalled();
+
+        await section.setProps({
+            content: content({ canPlay: true, copy: { ...copy("ready"), isPreviewed: true } }),
+        } as never);
+
+        expect(section.find("[data-link-previewed]").exists()).toBe(true);
+
+        await section.find("[data-link-create]").trigger("click");
+
+        expect(create).toHaveBeenCalledWith(expect.objectContaining({ plays: true }));
+    });
+
+    it("has no preview in another browser than Chrome or Edge", () => {
+        const section = mounted({ canPlay: true });
+
+        expect(section.find("[data-link-preview-browser]").exists()).toBe(true);
+        expect(section.find("[data-link-preview]").exists()).toBe(false);
+    });
+
+    it("switches Play of a link whose copy was previewed, and of no other", async () => {
+        const link = { version: 3, canBeShown: true, takesComments: false, canPlay: true, plays: false };
+        const unseen = mounted({ sharing: sharing({ link: { ...link, isPreviewed: false } }) });
+
+        expect(unseen.find("[data-link-plays]").attributes("disabled")).toBeDefined();
+
+        const seen = mounted({ sharing: sharing({ link: { ...link, isPreviewed: true } }) });
+
+        await seen.find("[data-link-plays]").trigger("click");
+
+        expect(post.mock.calls[0][0]).toBe("/actions/SwitchVisitorPlayCommand/7?plays=1");
     });
 });

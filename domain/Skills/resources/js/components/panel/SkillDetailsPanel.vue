@@ -2,7 +2,8 @@
 import { computed } from "vue";
 import EditorDetails from "@components/editor/EditorDetails.vue";
 import type { EditorAddressData, EditorDetailData, TriggerFormData } from "@generated/types/core";
-import type { SkillTriggersData, TriggerPluralData } from "@generated/types/skills";
+import type { TriggerPluralData } from "@generated/types/core";
+import type { SkillTriggersData } from "@generated/types/skills";
 import TriggerList from "../trigger/TriggerList.vue";
 
 /**

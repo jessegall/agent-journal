@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Acme\TestLibrary\Loans\Commands\RequestLoan;
 
+use Acme\TestLibrary\Loans\Data\RequestLoanData;
 use Acme\TestLibrary\Loans\Models\Loan;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
@@ -12,7 +13,6 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Goals\Priority;
 
 /**
  * Asks for the book of a loan to be returned at a priority.
@@ -28,6 +28,6 @@ final readonly class RequestLoanCommand extends Command implements Authenticated
     public function __construct(
         #[Target(Loan::class)]
         public string $loanId,
-        public int $priority = Priority::Normal->value,
+        public RequestLoanData $data,
     ) {}
 }

@@ -19,7 +19,7 @@ try_extensions() {
     mkdir -p bootstrap/cache
     JOURNAL_WITHOUT_DATABASE=yes php artisan list --no-ansi > /dev/null
     [ -f "$FIT_FILE" ] || printf '{}\n' > "$FIT_FILE"
-    jq -r 'to_entries[] | select(.value.fault) | .key' "$FIT_FILE" > "$FIT_FILE.unfit"
+    HOME=/dev/null jq -r 'to_entries[] | select(.value.fault) | .key' "$FIT_FILE" > "$FIT_FILE.unfit"
     while IFS= read -r package; do
         rm -rf "vendor/$package/resources" "vendor/$package/replaces" "vendor/$package"/domain/*/resources
     done < "$FIT_FILE.unfit"
@@ -28,7 +28,7 @@ try_extensions() {
 
 has_extension() {
     [ -f extensions/installed.json ] || return 1
-    jq -e 'any(.extensions[]; (.leftOut // "") == "")' extensions/installed.json > /dev/null
+    HOME=/dev/null jq -e 'any(.extensions[]; (.leftOut // "") == "")' extensions/installed.json > /dev/null
 }
 
 main "$@"

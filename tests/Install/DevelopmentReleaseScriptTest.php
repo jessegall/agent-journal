@@ -65,6 +65,9 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$target}/.docker/web");
         File::ensureDirectoryExists("{$this->updates}/development-work");
 
+        File::copyDirectory(base_path('scripts'), "{$target}/scripts");
+        File::copyDirectory(base_path('resources/terminal'), "{$target}/resources/terminal");
+
         File::put("{$home}/.env", "JOURNAL_SOURCE_FOLDER={$old}\nJOURNAL_RELEASES_FOLDER={$this->releases}\n");
         File::put("{$target}/.docker/web/Caddyfile", "candidate configuration\n");
         File::put("{$this->updates}/development-work/prepared", '');
@@ -171,7 +174,7 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertLessThan($started, array_key_first($new));
         $this->assertContains('kill -s USR1 journal-fake-turns-1', $calls);
         $this->assertNotContains('stop journal-fake-turns-1', $calls);
-        $this->assertNotContains('rm journal-fake-turns-1', $calls);
+        $this->assertNotContains('rm --volumes journal-fake-turns-1', $calls);
         $this->assertSame("journal-fake-turns-1\n", File::get("{$this->updates}/retired-turns"));
     }
 
@@ -224,7 +227,7 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
 
         $calls = $this->docker->calls();
 
-        $this->assertContains('rm '.self::CANDIDATE, $calls);
+        $this->assertContains('rm --volumes '.self::CANDIDATE, $calls);
         $this->assertNotContains('stop '.self::OLD_APP, $calls);
         $this->assertNotContains('exec '.self::CANDIDATE.' php artisan migrate --force', $calls);
     }
@@ -310,9 +313,6 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         ];
 
         File::put("{$target}/.docker/web/Dockerfile", "FROM caddy:2.11\nCOPY page.html /srv/artifact-view/\n");
-        File::ensureDirectoryExists("{$this->docker->home}/scripts/lib");
-        File::copy(base_path('scripts/lib/connected-services.jq'), "{$this->docker->home}/scripts/lib/connected-services.jq");
-
         $this->docker->respond([...$compose, 'ps', '-q'], "id-web\n");
         $this->docker->respond(['inspect', 'id-web'], $this->inspectedDoor($networks));
         $this->docker->respond([...$compose, 'config', '--format', 'json'], $this->describedDoor());
@@ -336,6 +336,73 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
         $this->assertCount($hasPages ? 0 : 1, preg_grep('/ up .*--force-recreate .*web$/', $calls));
     }
 
+    public function test_an_update_from_a_release_that_lacks_a_function_of_the_new_one_runs_the_new_ones(): void
+    {
+        $run = $this->runRelease(['OLDER_SCRIPTS' => 'yes']);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+        $this->assertNewServicesFindWhatTheyRead();
+        $this->assertStringContainsString('result=updated', File::get("{$this->updates}/status"));
+    }
+
+    public function test_an_update_an_older_script_staged_goes_on_and_makes_what_the_new_services_read(): void
+    {
+        File::put("{$this->updates}/development-work/commit", self::NEW_COMMIT."\n");
+        File::put("{$this->updates}/development-work/candidate", self::CANDIDATE."\n");
+
+        $run = $this->runRelease(['OLDER_SCRIPTS' => 'yes']);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput.$run->output);
+        $this->assertNewServicesFindWhatTheyRead();
+        $this->assertNotContains('exec '.self::CANDIDATE.' php artisan migrate --force', $this->docker->calls());
+    }
+
+    public function test_a_step_that_keeps_failing_after_the_switch_ends_the_update_with_one_set_of_workers(): void
+    {
+        $target = "{$this->releases}/".self::NEW_COMMIT;
+        $call = "compose --project-directory . -f {$target}/compose.yaml -f {$target}/compose.override.yaml"
+            .' up -d --no-deps scheduler signal-listener updater';
+
+        $this->failEachRun($call);
+
+        $this->assertFalse($this->runRelease()->hasSucceeded());
+        $this->assertFalse($this->runRelease()->hasSucceeded());
+        $this->assertFileExists("{$this->updates}/development-release");
+
+        $this->assertFalse($this->runRelease()->hasSucceeded());
+
+        $status = File::get("{$this->updates}/status");
+        $workersStarted = preg_grep('/--scale queue=2 queue$/', $this->docker->calls());
+
+        $this->assertStringContainsString('result=failed', $status);
+        $this->assertStringContainsString('installed='.self::NEW_COMMIT, $status);
+        $this->assertStringContainsString("\nreason=", $status);
+        $this->assertFileDoesNotExist("{$this->updates}/development-release");
+        $this->assertCount(1, $workersStarted);
+    }
+
+    public function test_a_step_that_keeps_failing_before_the_switch_goes_back_to_the_old_version(): void
+    {
+        $target = "{$this->releases}/".self::NEW_COMMIT;
+        $call = "compose --project-directory . -f {$target}/compose.yaml -f {$target}/compose.override.yaml"
+            .' up -d --no-deps --no-recreate --scale queue=2 queue';
+
+        $this->docker->respond(['inspect', '--format', '{{.State.Status}}', self::OLD_APP], "running\n");
+        $this->failEachRun($call);
+
+        $this->assertFalse($this->runRelease()->hasSucceeded());
+        $this->assertFalse($this->runRelease()->hasSucceeded());
+        $this->assertFalse($this->runRelease()->hasSucceeded());
+
+        $status = File::get("{$this->updates}/status");
+
+        $this->assertStringContainsString('result=failed', $status);
+        $this->assertStringContainsString('installed='.self::OLD_COMMIT, $status);
+        $this->assertFileDoesNotExist("{$this->updates}/development-release");
+        $this->assertNotContains('stop '.self::OLD_APP, $this->docker->calls());
+        $this->assertNotContains('stop journal-fake-queue-1', $this->docker->calls());
+    }
+
     public function test_a_new_service_with_an_image_of_its_own_waits_for_the_step_that_builds_it(): void
     {
         $run = $this->docker->run(base_path('tests/Fixtures/Development/start-added-services.sh'), [
@@ -354,6 +421,31 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame("-rw-r--r--\n-rw-------\n0077\n", $run->output);
+    }
+
+    /**
+     * Fails the call in each of the three runs an update gets.
+     */
+    private function failEachRun(string $call): void
+    {
+        $failure = $this->recording('app-crashed');
+        $recorded = 'compose up -d --no-deps --no-recreate --scale app=2 app';
+
+        foreach (range(1, 3) as $run) {
+            $this->docker->respondOnceAs($failure, $recorded, $call);
+        }
+    }
+
+    /**
+     * Asserts the passwords the release's services mount are there and its demos are switched on.
+     */
+    private function assertNewServicesFindWhatTheyRead(): void
+    {
+        $installation = "{$this->docker->home}/storage/installation";
+
+        $this->assertFileExists("{$installation}/artifact-viewer-password");
+        $this->assertFileExists("{$installation}/guest-chat-password");
+        $this->assertStringContainsString('demos', File::get("{$this->docker->home}/.env"));
     }
 
     /**
@@ -407,12 +499,16 @@ final class DevelopmentReleaseScriptTest extends EngineTestCase
 
     /**
      * Runs the host handover using the test project's recorded Docker replies.
+     *
+     * @param  array<string, string>  $environment
+     * @return ShellRun
      */
-    private function runRelease(): ShellRun
+    private function runRelease(array $environment = []): ShellRun
     {
         return $this->docker->run(base_path('tests/Fixtures/Development/release-round.sh'), [
             'JOURNAL_TEST_SOURCE' => base_path(),
             'UPDATER_BEAT_SECONDS' => '0.1',
+            ...$environment,
         ]);
     }
 

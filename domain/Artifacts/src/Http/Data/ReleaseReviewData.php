@@ -25,6 +25,7 @@ final class ReleaseReviewData extends JournalData
      * @param  Option<string>  $fault  why no copy was made
      * @param  Option<string>  $manifest  the hash of everything that goes out
      * @param  PageActionData  $discard  starts a review in place of this one
+     * @param  bool  $isPreviewed  whether the person who looks saw it play
      */
     public function __construct(
         public readonly string $id,
@@ -35,5 +36,6 @@ final class ReleaseReviewData extends JournalData
         public readonly Option $fault,
         public readonly Option $manifest,
         public readonly PageActionData $discard,
+        public readonly bool $isPreviewed,
     ) {}
 }

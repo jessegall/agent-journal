@@ -18,6 +18,7 @@ use Tests\Architecture\Engine\ToolFixtureCase;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\LocalWriter;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\ValueChangeReader;
 
 /**
  * Fixes the nested call the judge finds on a row read: a call made on `Model::query()->findOrFail($id)` in the same
@@ -65,7 +66,12 @@ final class RecordReadHoister extends RefactorTool
             $statement = LocalWriter::statementOf($read);
             $name = lcfirst($model);
 
-            if ($statement === null || self::isNameTaken($read, $name)) {
+            if ($statement === null || self::isConditional($read, $statement) || self::isNameTaken($read, $name) || ValueChangeReader::changesBetween(
+                $statement,
+                $read,
+                $statement->getStartFilePos(),
+                $read->getStartFilePos(),
+            )) {
                 fwrite(STDERR, "{$file->path}:{$read->getStartLine()}\tno free place for \${$name}: write it by hand\n");
 
                 continue;
@@ -75,6 +81,29 @@ final class RecordReadHoister extends RefactorTool
 
             $file->markChanged();
         }
+    }
+
+    /**
+     * Whether the read may run more than once or may be skipped.
+     */
+    private static function isConditional(Node $read, Node $statement): bool
+    {
+        if ($statement instanceof Node\Stmt\While_ || $statement instanceof Node\Stmt\For_
+            || $statement instanceof Node\Stmt\Do_ || $statement instanceof Node\Stmt\Foreach_
+            || $statement instanceof Node\Stmt\ElseIf_) {
+            return true;
+        }
+
+        for ($node = $read->getAttribute('parent'); $node instanceof Node && $node !== $statement; $node = $node->getAttribute('parent')) {
+            if ($node instanceof Node\Expr\Ternary || $node instanceof Node\Expr\Match_
+                || $node instanceof Node\Expr\BinaryOp\BooleanAnd || $node instanceof Node\Expr\BinaryOp\BooleanOr
+                || $node instanceof Node\Expr\BinaryOp\LogicalAnd || $node instanceof Node\Expr\BinaryOp\LogicalOr
+                || $node instanceof Node\Expr\BinaryOp\Coalesce) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

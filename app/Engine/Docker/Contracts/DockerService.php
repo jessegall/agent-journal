@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Contracts;
 
+use Psr\Http\Message\StreamInterface;
 use App\Engine\Docker\Data\ContainerUsageData;
 use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
-use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
@@ -30,7 +30,7 @@ use Closure;
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
  */
-interface DockerService
+interface DockerService extends CleanableDocker
 {
     /**
      * Builds the image from its Dockerfile, with the Dockerfile's folder as the build's context. One that Docker holds
@@ -58,11 +58,6 @@ interface DockerService
      * @return Option<ImageInspection>
      */
     public function inspectImage(string $reference): Option;
-
-    /**
-     * Removes one tag of an image without force; a tag that is gone counts as removed.
-     */
-    public function removeImageTag(string $tag): void;
 
     /**
      * Every image Docker holds under a tag of the repository.
@@ -120,6 +115,17 @@ interface DockerService
     public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed;
 
     /**
+     * Makes a container that is never started, hands it to the work and removes it when that finishes.
+     *
+     * @template TResult
+     *
+     * @param  ContainerStart  $start
+     * @param  Closure(string): TResult  $work  given the id of the container
+     * @return TResult
+     */
+    public function withCreatedContainer(ContainerStart $start, Closure $work): mixed;
+
+    /**
      * The container under the name, or with the id, as Docker reports it, running or not, if Docker holds one.
      *
      * @param  string  $name
@@ -131,13 +137,6 @@ interface DockerService
      * Starts a container that was made but never started.
      */
     public function startCreated(string $containerId): void;
-
-    /**
-     * Every container the daemon holds, running or not.
-     *
-     * @return list<ContainerSummary>
-     */
-    public function containers(): array;
 
     /**
      * The container's last lines of output, at most the number given.
@@ -194,9 +193,39 @@ interface DockerService
     public function removeContainer(string $containerId): void;
 
     /**
+     * What stands at the path in the container, running or not, as a tar archive Docker reads from outside; none when
+     * nothing stands there.
+     *
+     * @param  string  $containerId
+     * @param  string  $path
+     * @return Option<StreamInterface>
+     */
+    public function archiveOf(string $containerId, string $path): Option;
+
+    /**
+     * The start of the archive of the path in the container, which holds the entry of the path itself without what a
+     * folder holds; none when nothing stands there.
+     *
+     * @param  string  $containerId
+     * @param  string  $path
+     * @return Option<StreamInterface>
+     */
+    public function entryOf(string $containerId, string $path): Option;
+
+    /**
      * Prepares a command to run inside the running container, and returns the run's id.
      */
     public function createExec(string $containerId, ExecStart $start): string;
+
+    /**
+     * The text of one file of a running or stopped container, also of what is mounted there; none when there is no
+     * such file.
+     *
+     * @param  string  $containerId
+     * @param  string  $path
+     * @return Option<string>
+     */
+    public function fileOf(string $containerId, string $path): Option;
 
     /**
      * Starts the prepared run with its output attached, and returns the raw stream: frames of an eight-byte header

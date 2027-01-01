@@ -11,6 +11,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Dto\AtApprovedTerminal;
 use Domain\Terminals\Dto\TerminalRegistration;
 use Domain\Terminals\Models\TerminalChat;
@@ -19,7 +20,11 @@ use LogicException;
 #[Handles(ReconnectTerminalChatCommand::class)]
 final readonly class ReconnectTerminalChatHandler extends CommandHandler
 {
-    public function __construct(private AgentsApi $agents, private DriverRunStore $runs) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private DriverRunStore $runs,
+        private ProjectsApi $projects,
+    ) {}
 
     /**
      * The run of the terminal: the one it got before by the same registration, or a new one of the agent of the chat.
@@ -47,6 +52,8 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
     ): string {
         $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
 
+        $this->noteLinkMachine($command, $chat, $project);
+
         $place = new AtApprovedTerminal(
             $chat->id,
             $project,
@@ -59,6 +66,21 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
 
         return $this->agents->resume($place, $agent->id, $chat->inbox_id)->runId
             ->getOrThrow(new LogicException('The agent of a terminal has no run.'));
+    }
+
+    /**
+     * Notes on the project's link which machine the terminal is on, when both are known.
+     */
+    private function noteLinkMachine(
+        ReconnectTerminalChatCommand $command,
+        TerminalChat $chat,
+        ProjectContract $project,
+    ): void {
+        foreach ($command->linkedFolder as $folder) {
+            foreach ($command->machineMark as $mark) {
+                $this->projects->noteLinkMachine($project->id, $folder, $chat->owner_id, $mark, $chat->continue_machine);
+            }
+        }
     }
 
     /**

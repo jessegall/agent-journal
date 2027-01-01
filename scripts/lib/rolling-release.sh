@@ -216,7 +216,15 @@ open_front_door() {
 
 # Whether the front door of the previous release can go on in the new one: is_door_unchanged <work folder>
 is_door_unchanged() {
-    is_same_front_door . "$1/previous" && is_defined_alike "$1" web && door_has_release_pages
+    is_same_front_door . "$1/previous" && is_defined_alike "$1" web && door_has_release_pages && door_has_play_port
+}
+
+# Whether the running front door publishes the port of Play that .env names: Compose reads one .env for the old and
+# the new definition, so a port added by this update shows in neither.
+door_has_play_port() {
+    local port
+    port=$(read_setting JOURNAL_PLAY_PORT)
+    [ -z "$port" ] || [ "$(docker compose port web 54710 2> /dev/null)" = "127.0.0.1:$port" ]
 }
 
 # Whether the running front door has every page its Dockerfile puts in its image: one of an older image lacks a new one,
@@ -248,6 +256,7 @@ print_page_tests() {
 # Loads the new release's settings and files into the running front door: load_front_door <work folder> <app host>
 load_front_door() {
     docker compose cp .docker/web/artifact-view.html web:/srv/artifact-view/artifact-view.html || return 1
+    docker compose cp .docker/web/artifact-view-trial.html web:/srv/artifact-view/artifact-view-trial.html || return 1
     docker compose cp .docker/web/guest-chat.html web:/srv/artifact-view/guest-chat.html || return 1
     point_front_door "$2"
 }
@@ -413,7 +422,7 @@ finish_old_workers() {
     while read -r service container; do
         [ "$service" != turns ] || continue
         docker inspect --format '{{.Id}}' "$container" > /dev/null 2>&1 < /dev/null || continue
-        docker rm "$container" > /dev/null 2>&1 < /dev/null || remove_container "$container" < /dev/null || return 1
+        docker rm --volumes "$container" > /dev/null 2>&1 < /dev/null || remove_container "$container" < /dev/null || return 1
     done < "$work/old-workers"
     for service in $WORKERS_BESIDE; do
         case $given in *" $service "*) ;; *) continue ;; esac
@@ -434,7 +443,7 @@ remove_drained_turns() {
         state=$(docker inspect --format '{{.State.Status}}' "$container" 2> /dev/null < /dev/null) || continue
         if [ "$state" = exited ] ||
             docker exec "$container" test -f /tmp/journal-turns-drained > /dev/null 2>&1 < /dev/null; then
-            docker rm -f "$container" > /dev/null 2>&1 < /dev/null && continue
+            docker rm -f --volumes "$container" > /dev/null 2>&1 < /dev/null && continue
         fi
         left="$left $container"
     done < "$1"
@@ -555,6 +564,9 @@ add_beside() {
     printf '%s\n' "${new# }"
 }
 
+# How many seconds pass between two looks at the health of new containers.
+HEALTH_LOOK_SECONDS=3
+
 # Waits until each container is healthy, or runs when it has no health check, and fails for one that is unhealthy or has
 # ended: wait_until_healthy <seconds> <container...>
 wait_until_healthy() {
@@ -576,7 +588,7 @@ $states
 STATES
         [ -n "$is_waiting" ] || return 0
         [ $(($(date +%s) - started)) -lt "$seconds" ] || return 1
-        sleep 1
+        sleep "$HEALTH_LOOK_SECONDS"
     done
 }
 
@@ -662,5 +674,5 @@ print_front_door() { grep '^FROM \|^LABEL journal.definition=' "$1/.docker/web/D
 # Stops a container within its grace period before removing it.
 remove_container() {
     docker inspect --format '{{.Id}}' "$1" >/dev/null 2>&1 || return 0
-    docker stop "$1" >/dev/null && docker rm "$1" >/dev/null
+    docker stop "$1" >/dev/null && docker rm --volumes "$1" >/dev/null
 }

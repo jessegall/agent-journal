@@ -20,6 +20,10 @@ SEND_TRIES=6
 main() {
     local folder="$1" shell="$2" runs='' round=0 due=-1 looks=0 killed is_over is_aside=no note notes
     local segment process stopped _type _started _rest
+    HAS_PIPE=no
+    HAS_TIMED_READ=no
+    WATCHERS=''
+    WATCHED=' '
     exec 6< "$folder/notes" || return 1
     open_news "$folder/wake"
     while :; do
@@ -129,7 +133,7 @@ watch_process() {
 # Runs the program beside this one and puts the news in the pipe once it ends, a second later when it failed.
 #   tell_once_ended <news> <program> [arguments...]
 tell_once_ended() {
-    local news=$1
+    local news=$1 child
     shift
     [ "$HAS_PIPE" = yes ] || return 0
     (
@@ -159,7 +163,7 @@ end_watchers() {
 # one look are at least a millionth of a second apart. Each run is one line, with a - for what is not known yet:
 #   run <segment> <process> <started at> <stopped at> <exit code> <round of its timer> <yes once reported>
 update_runs() {
-    printf '%s\n' "$1" "$2" | jq -nrR --arg round "$3" '
+    printf '%s\n' "$1" "$2" | HOME=/dev/null jq -nrR --arg round "$3" '
         now as $now
         | reduce (inputs | split(" ")) as $line ({ended: [], running: [], moment: $now};
             .moment += 0.000001
@@ -209,7 +213,7 @@ mark_reported() {
 
 # Prints what is known of the runs, as the journal reads it.
 print_report() {
-    printf '%s\n' "$1" | jq -cnR '{runs: [
+    printf '%s\n' "$1" | HOME=/dev/null jq -cnR '{runs: [
         inputs | split(" ") | select(.[0] == "run")
         | {segment: .[1], startedAt: (.[3] | tonumber)}
             + if .[4] == "-" then {} else {stoppedAt: (.[4] | tonumber), exitCode: (.[5] | tonumber)} end

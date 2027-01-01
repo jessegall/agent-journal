@@ -24,6 +24,10 @@ final class ArtifactLinkStateData extends JournalData
      * @param  bool  $asksPassword  whether it opens only with its password
      * @param  bool  $isPaused  whether nobody can open it now, as its address is not running
      * @param  bool  $takesComments  whether visitors can comment on it
+     * @param  bool  $plays  whether visitors can play its copy
+     * @param  bool  $canPlay  whether its copy has a playing file
+     * @param  bool  $isPreviewed  whether the person who looks saw it play
+     * @param  string  $releaseId  the copy it shows
      */
     public function __construct(
         public readonly int $version,
@@ -35,5 +39,9 @@ final class ArtifactLinkStateData extends JournalData
         public readonly bool $asksPassword,
         public readonly bool $canBeShown,
         public readonly bool $takesComments,
+        public readonly bool $plays,
+        public readonly bool $canPlay,
+        public readonly bool $isPreviewed,
+        public readonly string $releaseId,
     ) {}
 }

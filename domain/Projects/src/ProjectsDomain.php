@@ -55,14 +55,17 @@ use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\EndDeletedAgentCheckouts\EndDeletedAgentCheckoutsCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
+use Domain\Projects\Commands\EndStorageLockTurns\EndStorageLockTurnsCommand;
 use Domain\Projects\Commands\FinishBundleUpload\FinishBundleUploadCommand;
 use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\KeepLinkedFiles\KeepLinkedFilesCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
-use Domain\Projects\Commands\NoteMissingPrograms\NoteMissingProgramsCommand;
 use Domain\Projects\Commands\MoveProjectBranch\MoveProjectBranchCommand;
+use Domain\Projects\Commands\NoteLinkMachine\NoteLinkMachineCommand;
+use Domain\Projects\Commands\NoteMissingPrograms\NoteMissingProgramsCommand;
+use Domain\Projects\Commands\NoteProjectDockerActor\NoteProjectDockerActorCommand;
 use Domain\Projects\Commands\NoteProjectDockerUse\NoteProjectDockerUseCommand;
 use Domain\Projects\Commands\OpenProjectBundle\OpenProjectBundleCommand;
 use Domain\Projects\Commands\PublishProjectBundle\PublishProjectBundleCommand;
@@ -120,6 +123,7 @@ use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\AbandonedWorktreeCleanup;
+use Domain\Projects\Jobs\ClearProjectDocker;
 use Domain\Projects\Jobs\EmptyAgentFolderCleanup;
 use Domain\Projects\Jobs\EndedTransferCleanup;
 use Domain\Projects\Jobs\InspectInstallationStorage;
@@ -201,6 +205,7 @@ use Override;
         CreateProjectLinkCommand::class,
         LinkProjectFolderCommand::class,
         NoteMissingProgramsCommand::class,
+        NoteLinkMachineCommand::class,
         ChangeProjectCopyCommand::class,
         OpenProjectBundleCommand::class,
         MoveProjectBranchCommand::class,
@@ -241,6 +246,8 @@ use Override;
         RetryProjectRepositoryCommand::class,
         CreateStorageLockCommand::class,
         DeleteStorageLocksCommand::class,
+        EndStorageLockTurnsCommand::class,
+        NoteProjectDockerActorCommand::class,
         NoteProjectDockerUseCommand::class,
         CreateProjectBackupCommand::class,
         CreateProjectTransferCommand::class,
@@ -318,6 +325,7 @@ use Override;
         ReadFolderAccess::class,
         InspectInstallationStorage::class,
         StopIdleProjectDocker::class,
+        ClearProjectDocker::class,
         AbandonedWorktreeCleanup::class,
         WorktreeMeasurement::class,
         WorktreeCopySource::class,

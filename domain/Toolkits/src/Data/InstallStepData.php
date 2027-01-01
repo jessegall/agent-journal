@@ -104,6 +104,7 @@ final class InstallStepData extends JournalData implements EntryDefinition
      */
     public static function ofLines(string $lines, array $commands): self
     {
+
         $inputs = [
             'lines' => $lines,
             'exports' => array_combine($commands, $commands),

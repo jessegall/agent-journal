@@ -99,7 +99,7 @@ services:
     queue:
         <<: *app
         networks: *with-hooks
-        command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
+        command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=3", "--backoff=5"]
         healthcheck: { disable: true }
 
     # Keeps the workers that handle waiting hooks.
@@ -148,7 +148,7 @@ services:
     images:
         <<: *app
         cpu_shares: 1024
-        command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "images"]
         deploy:
             replicas: 2
         healthcheck: { disable: true }
@@ -156,12 +156,12 @@ services:
     long:
         <<: *app
         cpu_shares: 1024
-        command: ["php", "artisan", "queue:work", "long", "--queue=long,screens", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "long", "files", "demos"]
         healthcheck: { disable: true }
 
     signins:
         <<: *app
-        command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "signins"]
         healthcheck: { disable: true }
 
     file-edits:

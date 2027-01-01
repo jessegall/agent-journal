@@ -431,6 +431,20 @@ final class DocumentationComment
     }
 
     /**
+     * The type the comment's @param line gives the parameter of that name, none when it has no such line.
+     */
+    public static function parameterTypeNodeOf(string $comment, string $parameter): TypeNode|null
+    {
+        foreach (self::parse($comment)->getParamTagValues() as $tag) {
+            if ($tag->parameterName === "\${$parameter}") {
+                return $tag->type;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The type each @param tag of the comment gives its parameter, by the parameter's name without its $.
      *
      * @param  string  $comment

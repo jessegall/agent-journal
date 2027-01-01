@@ -11,6 +11,8 @@ use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetakeToolkitBuild\RetakeToolkitBuildCommand;
 use Domain\Toolkits\Images\UsedToolkitImages;
 use Domain\Toolkits\Models\ToolkitBuild;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Queue;
@@ -31,11 +33,22 @@ final class ToolkitBuildRecovery implements BusMessage, ShouldQueue
     private const int INTERRUPTED_PAGE_SIZE = 10;
 
     /**
-     * Resumes each build that waits too long for a worker, or whose worker is gone or had its time, and takes up
-     * the interrupted ones that are needed.
+     * After how many seconds an image that still has no seal is queued for it again.
      */
-    public function handle(CommandBus $commands, UsedToolkitImages $used): void
+    private const int SEAL_AGAIN_SECONDS = 3600;
+
+    /**
+     * Resumes each build that waits too long for a worker, or whose worker is gone or had its time, has each image
+     * without a seal get one, and takes up the interrupted ones that are needed.
+     */
+    public function handle(CommandBus $commands, UsedToolkitImages $used, Dispatcher $jobs, Repository $cache): void
     {
+        foreach ($used->unsealedNeeded(self::PAGE_SIZE) as $build) {
+            if ($cache->add("toolkits.builds.{$build->id}.seal_queued", true, self::SEAL_AGAIN_SECONDS)) {
+                $jobs->dispatch(new SealToolkitImage($build->id));
+            }
+        }
+
         foreach (ToolkitBuild::query()->withoutWorkerAt(now())->limit(self::PAGE_SIZE)->get() as $build) {
             $commands->dispatch(new ResumeToolkitBuildCommand($build->id));
         }

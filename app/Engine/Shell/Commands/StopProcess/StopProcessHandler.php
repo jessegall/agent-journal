@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Commands\StopProcess;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -37,12 +39,14 @@ final readonly class StopProcessHandler extends CommandHandler
         private ProcessQueue $queue,
         private ShellSegmentReader $segments,
         private JournalWorkReader $works,
+        private ActorResolver $actors,
     ) {}
 
     /**
      * Stops the process with all it left running and keeps what it printed; it has its place until its machine reports
      * the end, of each segment for a command its driver moved. Without that report in the time a stop takes, and with
-     * nothing of it seen running, it ends as one whose end is unknown.
+     * nothing of it seen running, it ends as one whose end is unknown. Of a command the driver stopped whose line was not
+     * wrapped, only the reason is kept: its driver reports the end.
      *
      * @param  StopProcessCommand  $command
      * @param  Process  $process
@@ -57,8 +61,14 @@ final readonly class StopProcessHandler extends CommandHandler
 
         $this->works->assertStoppable($process, $this->actor->acting());
 
-        $process->keepStopReason($command->reason, $this->stopperFor($command->reason));
+        $process->keepStopReason($command->reason, $this->stopperFor($command, $process));
         $process->keepOutput($command->output);
+
+        $segments = $this->segments->segmentsOfCall($process->tool_call_id);
+
+        if ($command->reason->is(StopReason::Driver) && $segments->ids() === []) {
+            return $process;
+        }
 
         $withOutput = StopProcessData::from(['output' => $process->output]);
 
@@ -80,8 +90,6 @@ final readonly class StopProcessHandler extends CommandHandler
 
             return $process;
         }
-
-        $segments = $this->segments->segmentsOfCall($process->tool_call_id);
 
         if ($this->isLost($process, $segments, $machine)) {
             $output = $machine->output();
@@ -149,14 +157,20 @@ final readonly class StopProcessHandler extends CommandHandler
     }
 
     /**
-     * The actor who requests the stop; none for one the journal decides on itself.
+     * The actor who requests the stop, which is that of the process when it asked its own driver; none for one the journal
+     * or the driver decides on itself.
      *
-     * @param  StopReason  $reason
+     * @param  StopProcessCommand  $command
+     * @param  Process  $process
      * @return Option<Actor>
      */
-    private function stopperFor(StopReason $reason): Option
+    private function stopperFor(StopProcessCommand $command, Process $process): Option
     {
-        if (! $reason->isRequested()) {
+        if ($command->isAskedByAgent) {
+            return new Some($this->actors->actorOf($process->actor_id));
+        }
+
+        if (! $command->reason->isRequested()) {
             return new None();
         }
 

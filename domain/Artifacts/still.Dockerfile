@@ -15,6 +15,7 @@ COPY shared /opt/still/shared/
 COPY src/Still src/Release /opt/still/src/
 COPY resources/still/write.sh resources/still/write.php resources/still/release.php resources/still/autoload.php resources/still/shell.html /opt/still/
 COPY resources/still/play.php resources/still/play.html resources/still/play.js /opt/still/
+COPY resources/still/play-public.php resources/still/play-public.html resources/still/play-public.js /opt/still/
 RUN chmod -R a+rX /opt/still
 
 USER 10001:10001

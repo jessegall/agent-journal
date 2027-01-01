@@ -34,7 +34,7 @@ handle_copies() {
     local branch removal tab
     tab=$(printf '\t')
     # A branch holds no tab, and JSON writes one as \t: the first tab ends the branch.
-    printf '%s' "$3" | jq -r '.copyRemovals // [] | .[] | "\(.branch)\t\(tojson)"' 2> /dev/null |
+    printf '%s' "$3" | HOME=/dev/null jq -r '.copyRemovals // [] | .[] | "\(.branch)\t\(tojson)"' 2> /dev/null |
         while IFS=$tab read -r branch removal; do
             is_named_copy "$2" "$branch" && remove_copies_on "$1" "$branch" "$removal"
         done
@@ -152,7 +152,7 @@ remove_copy() {
 
 # Whether what read_copy found may be lost: is_copy_removable <removal of the journal>
 is_copy_removable() {
-    printf '%s' "$1" | jq -e --arg head "$COPY_HEAD" --arg files "$COPY_FILES" --arg commits "$COPY_COMMITS" \
+    printf '%s' "$1" | HOME=/dev/null jq -e --arg head "$COPY_HEAD" --arg files "$COPY_FILES" --arg commits "$COPY_COMMITS" \
         '.isForced or (.head == $head and $commits == "" and (($files | split("\n")) - .files - [""]) == [])' \
         > /dev/null 2>&1
 }

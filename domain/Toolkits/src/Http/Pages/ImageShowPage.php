@@ -13,13 +13,16 @@ use App\Http\Screens\Attributes\Route;
 use Domain\Toolkits\Data\CatalogueGroupData;
 use Domain\Toolkits\Data\ImageLinksData;
 use Domain\Toolkits\Data\ImagePageData;
+use Domain\Toolkits\Data\ImageProposalListData;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Events\ToolkitImageEvent;
+use Domain\Toolkits\Events\ToolkitImageProposalEvent;
 use Domain\Toolkits\Http\Layouts\ImagesPageLayout;
 use Domain\Toolkits\Http\Requests\ToolkitImageRequest;
 use Domain\Toolkits\Http\Requests\ToolkitImageShowRequest;
 use Domain\Toolkits\Http\Support\ImagePageReader;
+use Domain\Toolkits\Http\Support\ImageProposalReader;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -44,6 +47,9 @@ final class ImageShowPage extends ImagesPageLayout
     #[Hidden, FromContainer(ImagePageReader::class)]
     public ImagePageReader $images;
 
+    #[Hidden, FromContainer(ImageProposalReader::class)]
+    public ImageProposalReader $proposals;
+
     /**
      * What the page shows of the image, read again after each change of it, of a build or of the catalogue.
      */
@@ -65,6 +71,14 @@ final class ImageShowPage extends ImagesPageLayout
     #[DataCollectionOf(CatalogueGroupData::class)]
     public LiveProp|array $imageCatalogue {
         get => DataResolver::liveReadOf($this->images->readCatalogue(...), [ToolkitEntryEvent::class]);
+    }
+
+    /**
+     * The tools proposed for the image that a user can still approve.
+     */
+    #[Computed]
+    public LiveProp|ImageProposalListData $imageProposals {
+        get => DataResolver::liveReadOf($this->readProposals(...), [ToolkitImageProposalEvent::class]);
     }
 
     /**
@@ -95,6 +109,15 @@ final class ImageShowPage extends ImagesPageLayout
         return Some::create(PageComponentData::ofPage(self::class, 'components/image/ImageEditor'));
     }
 
+    /**
+     * The proposals of the image, as many pages as the address asks for.
+     */
+    private function readProposals(): ImageProposalListData
+    {
+        $pages = app(ToolkitImageShowRequest::class)->proposalPages();
+
+        return $this->proposals->approvableOn($this->request->record(), $pages);
+    }
     /**
      * What the page shows of the image.
      */

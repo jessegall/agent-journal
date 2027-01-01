@@ -26,7 +26,7 @@ final readonly class ProcessEndPrompt
     public function __construct(private ActorNameReader $names) {}
 
     /**
-     * The notice of the end; none for a stop by the agent itself or work of the journal that it does not wait for, for a
+     * The notice of the end; none for a stop by the agent itself, for work of the journal that it does not wait for, for a
      * stop of several of its processes at once, and for an end its driver reports.
      *
      * @param  BackgroundProcessEnded  $event
@@ -57,7 +57,11 @@ final readonly class ProcessEndPrompt
             return false;
         }
 
-        if ($event->isJournalWork || $event->stopperActorId->select($event->actorId)->isDefined()) {
+        if ($event->stopperActorId->select($event->actorId)->isDefined()) {
+            return false;
+        }
+
+        if ($event->isJournalWork) {
             return $isWaitedFor;
         }
 
@@ -149,7 +153,7 @@ final readonly class ProcessEndPrompt
     }
 
     /**
-     * The notice that somebody stopped the command: the agent itself, or another by name.
+     * The notice that somebody else stopped the command, by name when that is known.
      *
      * @param  BackgroundProcessEnded  $event
      * @param  array<string, int|string>  $values
@@ -158,10 +162,6 @@ final readonly class ProcessEndPrompt
     private function requestedStopPromptOf(BackgroundProcessEnded $event, array $values): string
     {
         foreach ($event->stopperActorId as $stopperId) {
-            if ($stopperId === $event->actorId) {
-                return __('agents.prompts.process_stopped.yourself', $values);
-            }
-
             $stopperName = $this->names->nameOf($stopperId);
 
             return __('agents.prompts.process_stopped.by', [

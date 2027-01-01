@@ -47,7 +47,7 @@ write_git_servers() {
 
 # Prints the command's words quoted for the shell.
 read_argv() {
-    jq -r 'map(@sh) | join(" ")' "$1"
+    HOME=/dev/null jq -r 'map(@sh) | join(" ")' "$1"
 }
 
 main "$@"

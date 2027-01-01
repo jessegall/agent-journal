@@ -638,6 +638,92 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  list<string>  $expected
+     */
+    #[TestWith(['no', ['A long turn.', 'session ends']])]
+    #[TestWith(['yes', ['A long turn.', 'The later line.', 'session ends']])]
+    #[TestWith(['', ['A long turn.', 'The later line.', 'session ends']])]
+    public function test_a_line_that_waited_out_a_turn_starts_one_only_while_something_waits(
+        string $waiting,
+        array $expected,
+    ): void {
+        $folder = sys_get_temp_dir().'/stale-'.Str::random(8);
+
+        $this->assertSame($expected, $this->restingChild($folder, 'stale', environment: ['WAITING' => $waiting]));
+    }
+
+    #[TestWith(['no', ['the line is dropped', 'no turn']])]
+    #[TestWith(['yes', ['the line is taken', 'a turn']])]
+    #[TestWith(['', ['the line is taken', 'a turn']])]
+    public function test_the_open_program_takes_a_line_only_while_something_waits(string $waiting, array $expected): void
+    {
+        $folder = sys_get_temp_dir().'/feed-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/display");
+
+        $script = <<<'SH'
+            JOURNAL_DISPLAY_FOLDER="$2/display"
+            . "$1/domain/Terminals/resources/terminal/lib/headless.sh"
+            pull_turn_settings() { TURN_WAITING=$WAITING; }
+            is_turn_choice_changed() { return 1; }
+            mark_turn_input() { :; }
+            write_turn_message() { echo 'a turn' > "$JOURNAL_DISPLAY_FOLDER/given"; }
+            printf 'A line.' > "$JOURNAL_DISPLAY_FOLDER/wake-line"
+            : > "$2/turn.jsonl"
+            TURN_MESSAGES=0 QUIET_TIMER=
+            feed_open_turn "$2" 1
+            [ -e "$2/turn-from" ] && echo 'the line is taken' || echo 'the line is dropped'
+            [ -e "$JOURNAL_DISPLAY_FOLDER/wake-line" ] && echo 'the line lies there'
+            cat "$JOURNAL_DISPLAY_FOLDER/given" 2> /dev/null || echo 'no turn'
+            SH;
+
+        $result = Process::env(['WAITING' => $waiting])->run(['sh', '-c', $script, 'sh', base_path(), $folder]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame($expected, explode("\n", trim($result->output())), $result->errorOutput());
+    }
+
+    #[TestWith(['no', 'no'])]
+    #[TestWith(['yes', 'yes'])]
+    #[TestWith(['', 'not said'])]
+    #[TestWith(['gone', 'not said'])]
+    public function test_the_launcher_reads_whether_something_waits_from_the_answer(
+        string $waiting,
+        string $expected,
+    ): void {
+        $folder = sys_get_temp_dir().'/waiting-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/login-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report",
+            'TURN_WAITING' => $waiting,
+        ]);
+
+        $address = $waiting === 'gone' ? 'http://127.0.0.1:1' : $journal->address();
+
+        File::put("{$folder}/origin", "{$address}\n");
+
+        $script = <<<'SH'
+            lib="$1/domain/Terminals/resources/terminal/lib"
+            . "$1/resources/terminal/lib/signed-request.sh"
+            . "$lib/headless.sh"
+            JOURNAL_ORIGIN_FILE="$2/origin" JOURNAL_TOKEN=token-of-the-run TURN_WAITING=no
+            [ "$3" != gone ] || send_signed() { return 7; }
+            pull_turn_settings "$2"
+            printf '%s' "${TURN_WAITING:-not said}"
+            SH;
+
+        $result = Process::run(['sh', '-c', $script, 'sh', base_path(), $folder, $waiting]);
+
+        $journal->stop();
+        File::deleteDirectory($folder);
+
+        $this->assertSame($expected, $result->output(), $result->errorOutput());
+    }
+
+    /**
      * Every driver that runs without a window on the user's machine.
      *
      * @return array<string, array{string}>
@@ -1026,6 +1112,14 @@ final class HeadlessScriptTest extends EngineTestCase
         ]);
 
         $this->assertSame($failure, array_last($turns));
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_failed_turn_beside_a_terminal_says_that_nobody_is_signed_in_there(): void
+    {
+        $turns = $this->turnsOfChild(['AFTER' => 'failure', 'SIGNED_OUT' => '1']);
+
+        $this->assertSame('failure=launcher.signed_out_there', array_last($turns));
     }
 
     /**

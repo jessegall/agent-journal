@@ -540,3 +540,304 @@ describe("The page a friend opens", () => {
         expect(asked()).toEqual([1, 2]);
     });
 });
+
+describe("Play on the page a friend opens", () => {
+    const windows = new WeakMap<Element, { postMessage: ReturnType<typeof vi.fn> }>();
+    const windowOf = (frame: Element) => {
+        const known = windows.get(frame) ?? { postMessage: vi.fn() };
+        windows.set(frame, known);
+        return known;
+    };
+    const activation = { isActive: false };
+
+    const playsIn = (...brands: [string, string][]) =>
+        Object.defineProperty(navigator, "userAgentData", {
+            configurable: true,
+            get: () => ({ brands: brands.map(([brand, version]) => ({ brand, version })) }),
+        });
+    const trialFrames = () => [...document.querySelectorAll<HTMLIFrameElement>("iframe[src^='/view/trial/']")];
+    const playFrame = () => document.querySelector<HTMLIFrameElement>(".box.playing iframe");
+    const hear = (source: unknown, data: unknown) => {
+        const event = new Event("message");
+        Object.defineProperties(event, { source: { value: source }, data: { value: data } });
+        window.dispatchEvent(event);
+    };
+    const proven = { isCalled: false, isPeered: false, origin: "null" };
+
+    const gotOut = { isCalled: true, isPeered: true, origin: "null" };
+
+    /** Answers both trial frames as given. */
+    async function trialSays(walled: Record<string, unknown> = proven, opened = gotOut): Promise<void> {
+        const [open, shut] = trialFrames();
+        hear(windowOf(open), opened);
+        hear(windowOf(shut), walled);
+        await settle();
+    }
+
+    async function offered(extra: Record<string, unknown> = {}): Promise<void> {
+        answers({ plays: true, screens: [screen(1, 960, 900), screen(2, 960, 900)], ...extra });
+        await arrive();
+    }
+
+    async function playsNow(): Promise<void> {
+        await offered();
+        element("play").click();
+        await trialSays();
+        playFrame()?.dispatchEvent(new Event("load"));
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.clearAllMocks();
+        submitted.length = 0;
+        visibility = "visible";
+        activation.isActive = false;
+        document.body.innerHTML = markup;
+        document.body.className = "";
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visibility });
+        Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 320 });
+        Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, get: () => 600 });
+        Object.defineProperty(HTMLIFrameElement.prototype, "contentWindow", {
+            configurable: true,
+            get(this: Element) {
+                return windowOf(this);
+            },
+        });
+        Object.defineProperty(navigator, "userActivation", { configurable: true, get: () => activation });
+        playsIn(["Chromium", "158"]);
+        vi.stubGlobal("fetch", fetched);
+        vi.stubGlobal("IntersectionObserver", Sight);
+        vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(function (this: HTMLFormElement) {
+            submitted.push({ action: this.action, ticket: (this.firstElementChild as HTMLInputElement).value });
+        });
+
+        const add = document.addEventListener.bind(document);
+
+        vi.spyOn(document, "addEventListener").mockImplementation((type: string, listener: unknown) => {
+            listeners.push([document, type, listener as EventListener]);
+            add(type, listener as EventListener);
+        });
+        browser.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true;
+    });
+
+    afterEach(() => {
+        for (const [target, type, listener] of listeners.splice(0)) target.removeEventListener(type, listener);
+        Reflect.deleteProperty(navigator, "userAgentData");
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+        vi.useRealTimers();
+    });
+
+    const played = () => submitted.filter(({ action }) => action.includes("/view/play"));
+
+    it("offers Play only in a Chromium from 158, and runs nothing before the press", async () => {
+        playsIn(["Chromium", "157"]);
+        await offered();
+        expect(element("play").hidden).toBe(true);
+
+        playsIn(["Chromium", "160"]);
+        await offered();
+
+        expect(element("play").hidden).toBe(false);
+        expect(element("play-note").textContent).toBe("Runs an agent’s code · May flash");
+        expect(trialFrames()).toHaveLength(0);
+        expect(played()).toHaveLength(0);
+    });
+
+    it("sends the design into a sealed frame once the trial passed and the press is over", async () => {
+        await offered();
+        activation.isActive = true;
+        element("play").click();
+        await settle();
+
+        expect(trialFrames().map((frame) => frame.getAttribute("sandbox"))).toEqual([null, null]);
+        expect(element("play-note").textContent).toBe("Loading…");
+
+        await trialSays();
+        expect(played()).toHaveLength(0);
+
+        activation.isActive = false;
+        await vi.advanceTimersByTimeAsync(200);
+
+        const frame = playFrame() as HTMLIFrameElement;
+        expect(played()).toEqual([{ action: expect.stringContaining("/view/play"), ticket: "t" }]);
+        expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
+        expect(frame.getAttribute("inert")).toBe("");
+        expect(frame.referrerPolicy).toBe("no-referrer");
+        expect(frame.hasAttribute("allow")).toBe(false);
+        expect([frame.getAttribute("width"), frame.getAttribute("height")]).toEqual(["960", "900"]);
+        expect(frame.closest(".box")?.classList.contains("scrolls")).toBe(false);
+        expect(page).toMatch(/\.box iframe \{ pointer-events: none; \}/);
+        expect(element("stop").hidden).toBe(false);
+        expect(element("warning").textContent).toBe("Created by an agent · Never enter passwords");
+        expect(document.body.classList.contains("is-playing")).toBe(true);
+    });
+
+    it("waits out a press made while the server is asked, and asks anew for a ticket kept too long", async () => {
+        await offered();
+        element("play").click();
+        await settle();
+        activation.isActive = true;
+        await trialSays();
+        expect(played()).toHaveLength(0);
+        const asked = fetched.mock.calls.length;
+
+        await vi.advanceTimersByTimeAsync(30_000);
+        expect(played()).toHaveLength(0);
+
+        activation.isActive = false;
+        await vi.advanceTimersByTimeAsync(200);
+
+        expect(fetched.mock.calls.length).toBe(asked + 1);
+        expect(played()).toHaveLength(1);
+    });
+
+    it("asks anew for a ticket whose answer was long under way", async () => {
+        await offered();
+        element("play").click();
+        await settle();
+        const answered = fetched.getMockImplementation()!;
+        fetched.mockImplementationOnce((...given) => {
+            vi.setSystemTime(Date.now() + 26_000);
+            return answered(...given);
+        });
+        const asked = fetched.mock.calls.length;
+
+        await trialSays();
+
+        expect(fetched.mock.calls.length).toBe(asked + 2);
+        expect(played()).toHaveLength(1);
+    });
+
+    it.each([
+        ["the walled frame calls out", { ...proven, isCalled: true }, gotOut],
+        ["the walled frame gets out by WebRTC", { ...proven, isPeered: true }, gotOut],
+        ["the walled frame has an origin", { ...proven, origin: "https://journal.example" }, gotOut],
+        ["the open frame could not call", proven, { ...gotOut, isCalled: false }],
+        ["the open frame got nowhere by WebRTC", proven, { ...gotOut, isPeered: false }],
+    ])("does not play when %s", async (_, walled, opened) => {
+        await offered();
+        element("play").click();
+        await settle();
+        await trialSays(walled, opened);
+
+        expect(played()).toHaveLength(0);
+        expect(element("play-note").textContent).toBe("Can’t play in this browser");
+        expect(trialFrames()).toHaveLength(0);
+    });
+
+    it("does not play when a trial frame stays silent", async () => {
+        await offered();
+        element("play").click();
+        await vi.advanceTimersByTimeAsync(8000);
+
+        expect(played()).toHaveLength(0);
+        expect(element("play-note").textContent).toBe("Can’t play in this browser");
+    });
+
+    it("stops when the design takes the keyboard, and plays on when something else does", async () => {
+        await playsNow();
+        const focused = vi.spyOn(document, "activeElement", "get").mockReturnValue(document.body);
+
+        window.dispatchEvent(new Event("blur"));
+        await vi.advanceTimersByTimeAsync(10);
+        expect(playFrame()).not.toBeNull();
+
+        focused.mockReturnValue(playFrame() as HTMLIFrameElement);
+        window.dispatchEvent(new Event("blur"));
+        await vi.advanceTimersByTimeAsync(10);
+        expect(playFrame()).toBeNull();
+    });
+
+    it("stops with Escape while a comment is typed, and leaves the other keys to the field", async () => {
+        await playsNow();
+        const typed = (key: string) =>
+            element("words").dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+
+        typed("f");
+        expect(playFrame()).not.toBeNull();
+
+        typed("Escape");
+        await settle();
+        expect(playFrame()).toBeNull();
+    });
+
+    it("stops at once when the design takes the focus, and gives it back to the field that had it", async () => {
+        await playsNow();
+        element("words").dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+        const given = vi.spyOn(element("words"), "focus");
+        vi.spyOn(document, "activeElement", "get").mockReturnValue(playFrame() as HTMLIFrameElement);
+
+        window.dispatchEvent(new Event("blur"));
+
+        expect(playFrame()).toBeNull();
+        expect(given).toHaveBeenCalled();
+    });
+
+    it("reads nothing a design sends long after a press it passed on", async () => {
+        await playsNow();
+        const read = vi.fn(() => "screen:2");
+        const sent = new MessageEvent("message");
+
+        Object.defineProperties(sent, {
+            data: { get: read },
+            source: { value: windowOf(playFrame() as HTMLIFrameElement) },
+        });
+        window.dispatchEvent(sent);
+
+        expect(read).not.toHaveBeenCalled();
+    });
+
+    it("hears only a screen of the link, from that frame, just after a press it passed on", async () => {
+        await playsNow();
+        const design = windowOf(playFrame() as HTMLIFrameElement);
+        const press = () => document.querySelector(".hands")?.dispatchEvent(new PointerEvent("pointerdown"));
+
+        hear(design, "screen:2");
+        expect(element("position").textContent).toBe("1 of 2");
+
+        press();
+        for (const word of ["screen:3", "screen:0", "closed", "artifact:x", { screen: 2 }]) hear(design, word);
+        hear({}, "screen:2");
+        expect(element("position").textContent).toBe("1 of 2");
+
+        vi.setSystemTime(Date.now() + 1100);
+        hear(design, "screen:2");
+        expect(element("position").textContent).toBe("1 of 2");
+
+        press();
+        hear(design, "screen:2");
+        expect(element("position").textContent).toBe("2 of 2");
+        expect(design.postMessage.mock.calls.map(([sent]) => Object.keys(sent).sort())).toEqual([
+            ["dx", "dy", "type", "x", "y"],
+            ["dx", "dy", "type", "x", "y"],
+        ]);
+    });
+
+    it.each([
+        ["Stop", () => element("stop").click()],
+        ["Escape", () => press("Escape")],
+        ["a hidden tab", () => hide("hidden")],
+        ["ten minutes without a visit", () => vi.advanceTimersByTimeAsync(10 * 60 * 1000)],
+    ])("takes the design away on %s and shows no design again by itself", async (_, end) => {
+        const cancel = vi.fn();
+        vi.stubGlobal("speechSynthesis", { cancel });
+        await playsNow();
+
+        await end();
+        await settle();
+        hide("visible");
+        await settle();
+
+        expect(playFrame()).toBeNull();
+        expect(document.body.classList.contains("is-playing")).toBe(false);
+        expect(element("stop").hidden).toBe(true);
+        expect(played()).toHaveLength(1);
+        expect(cancel).toHaveBeenCalled();
+    });
+
+    it("keeps the line and Stop in full screen, where the tools are never see-through", () => {
+        expect(page).toContain("body.is-full.is-playing #line { display: flex;");
+        expect(page).toContain("body.is-full.is-playing #tools { opacity: 1; }");
+    });
+});

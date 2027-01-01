@@ -69,7 +69,7 @@ take_starts_of() {
     case "$key" in *[!0-9a-f]*) return 0 ;; esac
     print_asker_lines "$origin" | send_signed_lines "$key" --fail --max-time 20 --max-filesize 65536 --request POST \
         --header 'Accept: application/json' "$origin/terminal/starts" 2> /dev/null |
-        jq -r '.starts[]? | "\(.chat) \(.previousRun) \(.version)"' | while read -r chat previous version; do
+        HOME=/dev/null jq -r '.starts[]? | "\(.chat) \(.previousRun) \(.version)"' | while read -r chat previous version; do
         take_start "$origin" "$key" "$chat" "$previous" "$version" "$1"
     done
 }
@@ -109,7 +109,7 @@ take_start() {
     }
     values=${values%???}
     # Both go on the standard input, so neither stands among the words of a program.
-    values=$(printf '%s\n"%s"\n' "$values" "$token" | jq -ecs '.[1] as $token | .[0] | .token = $token') || return 0
+    values=$(printf '%s\n"%s"\n' "$values" "$token" | HOME=/dev/null jq -ecs '.[1] as $token | .[0] | .token = $token') || return 0
     if [ ! -d "$project" ]; then
         end_start "$1" "$token" "$(print_text launcher.folder_gone folder "$project")"
         return 0
@@ -144,7 +144,7 @@ has_narrowing_flags() {
     local file
     for file in "$1"/flags-*.json; do
         [ -f "$file" ] || continue
-        jq -e 'any(.[]; IN("--dangerously-skip-permissions", "--dangerously-bypass-approvals-and-sandbox", "--yolo") | not)' \
+        HOME=/dev/null jq -e 'any(.[]; IN("--dangerously-skip-permissions", "--dangerously-bypass-approvals-and-sandbox", "--yolo") | not)' \
             "$file" > /dev/null 2>&1 && return 0
     done
     return 1
@@ -168,14 +168,14 @@ print_git_folder() (
 # Whether the settings of the chat folder hold rules its user gave with /permissions, or cannot be read.
 has_permission_rules() {
     [ -f "$1/settings.json" ] || return 1
-    ! jq -e '[.permissions.deny, .permissions.ask] | map(. // []) | add | length == 0' "$1/settings.json" > /dev/null 2>&1
+    ! HOME=/dev/null jq -e '[.permissions.deny, .permissions.ask] | map(. // []) | add | length == 0' "$1/settings.json" > /dev/null 2>&1
 }
 
 # Leaves the agent only the home, the path, the language, the user and the journal's own names, and nothing of the
 # terminal it happens to start from.
 forget_surroundings() {
     local name
-    for name in $(jq -nr 'env | keys[] | select(test("^[A-Za-z_][A-Za-z0-9_]*$"))'); do
+    for name in $(HOME=/dev/null jq -nr 'env | keys[] | select(test("^[A-Za-z_][A-Za-z0-9_]*$"))'); do
         case "$name" in
             HOME | PATH | USER | LOGNAME | SHELL | TERM | TMPDIR | LANG | LANGUAGE | LC_* | XDG_* | JOURNAL_*) ;;
             *) unset "$name" 2> /dev/null ;;

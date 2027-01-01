@@ -814,16 +814,13 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
-     * Refuses a lock while a backup of the storage is made or another actor writes near it; never to the actor that has
-     * its lock there already.
+     * Refuses a lock while another actor has a turn near the storage, and a new one while a backup of it is made.
      */
     public function assertLockableBy(Actor $actor): void
     {
-        if ($this->hasLocksOf($actor->actorId())) {
-            return;
-        }
+        $isHeldAlready = $this->hasLocksOf($actor->actorId());
 
-        if ($this->allRunningOperations()->contains(static fn (StorageOperation $work): bool => $work->isBackup())) {
+        if (! $isHeldAlready && $this->isBackupRunning()) {
             throw ProjectRefused::backupRunning();
         }
 
@@ -841,11 +838,12 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
-     * Refuses while another actor writes in the storage, in a folder around it or in one inside it, naming one that does.
+     * Refuses while another actor has a turn in the storage, in a folder around it or in one inside it, naming one that
+     * does. A command that goes on after the turn of its actor refuses nobody.
      */
     public function assertNotHeldByOthers(string $actorId): void
     {
-        $locks = StorageLock::queryUnder(Project::query())->heldNear($this)->heldByOthersThan($actorId);
+        $locks = StorageLock::queryUnder(Project::query())->heldNear($this)->heldByOthersThan($actorId)->inTurn();
 
         foreach ($locks->option() as $lock) {
             throw ProjectRefused::folderLockedBy($lock->holder_name);
@@ -853,6 +851,14 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether a backup of the storage is made.
+     */
+    private function isBackupRunning(): bool
+    {
+        return $this->allRunningOperations()->contains(static fn (StorageOperation $work): bool => $work->isBackup());
+    }
 
     /**
      * Whether the newest work that made its repository failed.

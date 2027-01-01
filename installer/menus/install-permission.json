@@ -1,10 +1,10 @@
 {
     "key": "install-permission",
-    "title": "Password required",
+    "title": "{state.question}",
     "sections": [
         {
             "type": "header",
-            "title": "Password required",
+            "title": "{state.question}",
             "line": "Installing Agent Journal",
             "isDone": false
         },
@@ -12,7 +12,7 @@
             "type": "text",
             "lines": [
                 "{state.permission_step}",
-                "The installer does not store it."
+                "The installer does not store your password."
             ],
             "look": "lead"
         },
@@ -22,7 +22,7 @@
             "items": [
                 {
                     "key": "back",
-                    "label": "Back",
+                    "label": "{state.refuse}",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -34,7 +34,7 @@
                 },
                 {
                     "key": "continue",
-                    "label": "Continue",
+                    "label": "{state.accept}",
                     "line": null,
                     "mark": null,
                     "detail": null,

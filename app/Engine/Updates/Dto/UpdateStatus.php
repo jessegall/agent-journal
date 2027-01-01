@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
 /**
  * What the host updater last wrote about the journal's version: the commit that runs, the newest commit of its branch,
  * whether an update runs now and when the updater last wrote that, the step it is in, when it started and finished, the
- * commit it goes to and how the last one went, and when an update was requested that the updater has not taken yet.
+ * commit it goes to, how the last one went and why it failed, and when an update was requested and not taken yet.
  */
 final class UpdateStatus extends JournalDto
 {
@@ -62,6 +62,7 @@ final class UpdateStatus extends JournalDto
      * @param  Option<CarbonImmutable>  $stepped  when the step began
      * @param  bool  $waitsForAgents  whether the update waits until no agent works, so no new turn may start
      * @param  Option<CarbonImmutable>  $updated  when the journal was last updated
+     * @param  Option<string>  $reason  why the last update failed, plain text from outside
      */
     public function __construct(
         public readonly Option $installed,
@@ -78,6 +79,7 @@ final class UpdateStatus extends JournalDto
         public readonly Option $stepped = new None(),
         public readonly bool $waitsForAgents = false,
         public readonly Option $updated = new None(),
+        public readonly Option $reason = new None(),
     ) {}
 
     /**
@@ -123,6 +125,9 @@ final class UpdateStatus extends JournalDto
         $stepped = $requested->isDefined() ? new None() : $steppedBefore;
         $updated = Option::fromArraysValue($values, 'updated')->flatMap(self::timeOf(...));
 
+        $reasonBefore = Option::fromArraysValue($values, 'reason');
+        $reason = $requested->isDefined() || isset($values['change']) ? new None() : $reasonBefore;
+
         if ($updated->isEmpty() && $result->select(UpdateResult::Updated)->isDefined() && ! isset($values['change'])) {
             $updated = $finished;
         }
@@ -142,6 +147,7 @@ final class UpdateStatus extends JournalDto
             $stepped,
             $requested->isEmpty() && Option::fromArraysValue($values, 'holds')->select(self::RUNNING)->isDefined(),
             $updated,
+            $reason,
         );
     }
 

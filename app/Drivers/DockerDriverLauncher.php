@@ -12,6 +12,8 @@ use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
+use App\Engine\Docker\ImageSealReader;
+use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
@@ -24,6 +26,7 @@ use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Data\HoldingProcessData;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\Enums\StartStep;
@@ -79,6 +82,11 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      */
     private const string IMAGE_LABEL = 'journal.image';
 
+    /**
+     * The label of a container whose programs gain no rights beyond those it starts with.
+     */
+    private const string RIGHTS_LABEL = 'journal.rights';
+
     private const int STOP_GRACE_SECONDS = 5;
 
     /**
@@ -130,6 +138,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         private KeptDriverLauncher $keptDrivers,
         private AgentFolderCleaner $folders,
         private MachineShares $shares,
+        private ImageSealReader $seals,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]
@@ -240,6 +249,10 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $name = new AgentContainer($start->actorId)->name();
         $existing = $this->docker->inspectNamed($name);
 
+        if ($this->runningOn($start->actorId, $existing, $wanted)->isDefined()) {
+            return $this->stepsInContainer($start->actorId);
+        }
+
         $this->assertReplaceable($start->actorId, $existing, $wanted);
 
         if ($existing->filter(self::isKeptFor($wanted, ?))->isEmpty()) {
@@ -312,6 +325,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         try {
             $this->writer->write($source, Mount::DRIVER_STDIO_FOLDER, $start);
 
+            $this->assertImageIntact($image, $start);
+
             $container = $this->docker->startContainer($this->extended($containerStart, $start));
 
             $this->prepareTurn($start, $container->id);
@@ -343,6 +358,9 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     {
         $image = $this->imageForStart($start);
 
+        // Also for a container that is kept, which may run an image made before this was asked of it.
+        $this->assertImageIntact($image, $start);
+
         $this->prepareSharedFolder(new AgentContainer($start->actorId));
 
         $name = new AgentContainer($start->actorId)->name();
@@ -351,6 +369,10 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $existing = $this->docker->inspectNamed($name);
 
         foreach ($existing->filter(self::isKeptFor($wanted, ?)) as $container) {
+            return $container->id;
+        }
+
+        foreach ($this->runningOn($start->actorId, $existing, $wanted) as $container) {
             return $container->id;
         }
 
@@ -367,6 +389,38 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $this->events->dispatch(new AgentContainerStarted($start->actorId));
 
         return $containerId;
+    }
+
+    /**
+     * Refuses the start before anything runs when the image does not hold what it was built with.
+     *
+     * @param  string  $image
+     * @param  DriverProcessOptions  $start
+     * @return void
+     *
+     * @throws DriverStartRefused
+     */
+    private function assertImageIntact(string $image, DriverProcessOptions $start): void
+    {
+        $current = $this->providers->of($start->driver)->files()->sealPaths();
+
+        // The provider image alone is the one the others are measured against.
+        foreach ($start->driverImage->filter(self::isOfSelection(...)) as $receipt) {
+            // The image is held to the paths it was sealed with, also where this version seals others.
+            $found = $this->seals->sealOf($image, $receipt->sealPaths->getOrElse($current))->digest;
+
+            if ($receipt->sealDigest->select($found)->isEmpty()) {
+                throw DriverStartRefused::changedImage();
+            }
+        }
+    }
+
+    /**
+     * Whether the receipt is of an image built for a selection.
+     */
+    private static function isOfSelection(DriverImageData $receipt): bool
+    {
+        return $receipt->selectionDigest->isDefined();
     }
 
     /**
@@ -494,7 +548,11 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             ...$start->mounts,
         ];
 
-        $labels = [self::IMAGE_LABEL => $imageId];
+        // A container made without the limit on rights lacks the label, so the next start replaces it.
+        $labels = [
+            self::IMAGE_LABEL => $imageId,
+            self::RIGHTS_LABEL => 'kept',
+        ];
 
         $container = $this->journalContainerOf($imageId, $name, self::IDLE_COMMAND, $mounts, $start)
             ->withPurpose(ContainerPurpose::Agent)
@@ -562,14 +620,41 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             return;
         }
 
-        $running = collect($this->processes->startedInBackgroundOf($actorId))
-            ->reject(static fn (ProcessResource $process): bool => $process->type->staysOn())
-            ->values()
-            ->all();
+        $running = $this->commandsRunningOf($actorId);
 
         if ($running !== []) {
             throw CommandsStillRunning::holding(array_map(self::holdingOf(...), $running));
         }
+    }
+
+    /**
+     * The commands that run in the background of the actor's container and end by themselves.
+     *
+     * @param  string  $actorId
+     * @return list<ProcessResource>
+     */
+    private function commandsRunningOf(string $actorId): array
+    {
+        return collect($this->processes->startedInBackgroundOf($actorId))
+            ->reject(static fn (ProcessResource $process): bool => $process->type->staysOn())
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The container made without the limit on rights that runs on while commands do, so no message waits for the limit.
+     *
+     * @param  string  $actorId
+     * @param  Option<ContainerInspection>  $existing
+     * @param  ContainerStart  $wanted
+     * @return Option<ContainerInspection>
+     */
+    private function runningOn(string $actorId, Option $existing, ContainerStart $wanted): Option
+    {
+        $unlimited = $wanted->withoutLabels(self::RIGHTS_LABEL, ContainerDescriptor::LABEL)->withDigestLabel();
+
+        return $existing->filter(self::isKeptFor($unlimited, ?))
+            ->filter(fn (): bool => $this->commandsRunningOf($actorId) !== []);
     }
 
     /**

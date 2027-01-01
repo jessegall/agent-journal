@@ -60,6 +60,7 @@ write_settings() {
     set_setting APP_KEY "base64:$(random_base64 32)"
     set_setting APP_URL "http://localhost:$port"
     set_setting APP_PORT "$port"
+    write_play_port
     set_setting VITE_PORT $((port + 1))
     set_setting FORWARD_DB_PORT $((port + 2))
     set_setting FORWARD_REDIS_PORT $((port + 3))

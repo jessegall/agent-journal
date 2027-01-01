@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Code\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Code\Broadcasts\CodeAnswerShown;
 use Domain\Code\Data\CodeAnswerData;
 use Domain\Projects\Dto\FilesPlace;
@@ -22,14 +24,26 @@ final readonly class AnswerSender
     ) {}
 
     /**
-     * Sends the answer to the question.
+     * Sends the answer to the question, with the name of the read that asked it.
+     *
+     * @param  string  $viewerId
+     * @param  FilesPlace  $place
+     * @param  ProjectQuestion  $question
+     * @param  ProjectAnswer  $answer
+     * @param  Option<string>  $readName
      */
-    public function send(string $viewerId, FilesPlace $place, ProjectQuestion $question, ProjectAnswer $answer): void
-    {
-        $shown = new CodeAnswerShown([$viewerId], $place->key(), CodeAnswerData::answering($question, $answer));
+    public function send(
+        string $viewerId,
+        FilesPlace $place,
+        ProjectQuestion $question,
+        ProjectAnswer $answer,
+        Option $readName = new None(),
+    ): void {
+        $data = CodeAnswerData::answering($question, $answer);
+        $shown = new CodeAnswerShown([$viewerId], $place->key(), $data, $readName);
 
         if (! $shown->isWhole()) {
-            $this->kept->keep($place, $question, $shown->answer);
+            $this->kept->keep($place, $question, $shown->answer, $readName);
         }
 
         $this->events->dispatch($shown);

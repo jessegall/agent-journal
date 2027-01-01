@@ -42,17 +42,33 @@ final readonly class NoteWaitingTasksHandler extends CommandHandler
     public function handle(NoteWaitingTasksData $data): void
     {
         $filters = TaskFilters::heldBy($data->agent)->limit(self::TASKS_LIMIT);
-        $withWaits = $filters->withWaits();
-        $positions = $this->tasks->findMany($filters, $this->positions);
-        $words = $this->tasks->findMany($filters, $this->words);
 
-        foreach ($this->tasks->findMany($withWaits) as $id => $task) {
-            $position = Option::fromValue($positions->get($id))->map(strval(...))->getOrElse('-');
-            $why = implode(', ', $words->get($id, []));
-            $line = Str::limit($this->lineOf($task, $position, $why), self::SHOWN_CHARACTERS);
-
+        foreach ($this->linesOf($filters) as $line) {
             $this->commands->dispatch(new CreateTestNoteCommand(CreateNoteData::new($line)));
         }
+    }
+
+    /**
+     * The line of each task, cut to what a note shows.
+     *
+     * @param  TaskFilters  $filters
+     * @return list<string>
+     */
+    private function linesOf(TaskFilters $filters): array
+    {
+        $withFilters = $filters->withWaits();
+        $positions = $this->tasks->findMany($filters, $this->positions);
+        $words = $this->tasks->findMany($filters, $this->words);
+        $lines = [];
+
+        foreach ($this->tasks->findMany($withFilters) as $id => $task) {
+            $position = Option::fromValue($positions->get($id))->map(strval(...))->getOrElse('-');
+            $why = implode(', ', $words->get($id, []));
+
+            $lines[] = Str::limit($this->lineOf($task, $position, $why), self::SHOWN_CHARACTERS);
+        }
+
+        return $lines;
     }
 
     /**
@@ -78,8 +94,8 @@ final readonly class NoteWaitingTasksHandler extends CommandHandler
     private static function waitLineOf(TaskWaitContract $wait): string
     {
         $named = $wait->recordId->orElse($wait->until)->map(static fn (string $value): string => ":{$value}");
-        $asksYou = $wait->needsUser ? '!' : '';
+        $needsUser = $wait->needsUser ? '!' : '';
 
-        return $wait->type.$named->getOrElse('').$asksYou;
+        return $wait->type.$named->getOrElse('').$needsUser;
     }
 }

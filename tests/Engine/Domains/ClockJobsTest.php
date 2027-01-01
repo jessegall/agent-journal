@@ -16,7 +16,7 @@ final class ClockJobsTest extends EngineTestCase
 {
     public function test_every_job_of_the_clock_runs_while_nobody_acts(): void
     {
-        Http::fake();
+        Http::fake(['docker/*' => Http::response([]), '*' => Http::response()]);
         Process::fake();
         $this->actingOwner();
         $jobs = $this->app->make(Journal::class)->extensions()->withAttribute(RunEvery::class)->all();

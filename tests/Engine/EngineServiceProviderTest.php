@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Domains\EngineServiceProvider;
+use App\Engine\Files\Jobs\TemporaryFolderCleaner;
+use Domain\Artifacts\Jobs\SweepArtifactFolders;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -63,6 +65,36 @@ final class EngineServiceProviderTest extends EngineTestCase
         $event->run($this->app);
 
         Queue::assertPushed(ReadFolderAccess::class);
+    }
+
+    #[TestWith([TemporaryFolderCleaner::class, '0 * * * *'])]
+    #[TestWith([SweepArtifactFolders::class, '0 * * * *'])]
+    #[TestWith([ReadFolderAccess::class, '*/1 * * * *'])]
+    public function test_a_job_of_the_clock_comes_round_as_often_as_it_says(string $job, string $expression): void
+    {
+        $this->assertSame($expression, $this->scheduledEventNamed($job)->expression);
+    }
+
+    public function test_a_daily_job_runs_at_the_first_hour_after_a_day_asleep_and_not_again_within_the_day(): void
+    {
+        $this->travelTo('2027-01-01 10:00:00');
+
+        $event = $this->scheduledEventNamed(SweepArtifactFolders::class);
+
+        $this->assertTrue($event->filtersPass($this->app));
+
+        $this->travelTo('2027-01-01 11:00:00');
+        $this->assertFalse($event->filtersPass($this->app));
+
+        $this->travelTo('2027-01-03 03:00:00');
+        $this->assertTrue($event->isDue($this->app));
+        $this->assertTrue($event->filtersPass($this->app));
+
+        $this->travelTo('2027-01-04 02:00:00');
+        $this->assertFalse($event->filtersPass($this->app));
+
+        $this->travelTo('2027-01-04 03:00:00');
+        $this->assertTrue($event->filtersPass($this->app));
     }
 
     #[TestWith(['delete-old-hook-receipts'])]

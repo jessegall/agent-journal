@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Sessions\AddedRunSubjects;
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -28,7 +29,11 @@ final readonly class FetchKeyKeeper
 
     private const int KEY_LENGTH = 64;
 
-    public function __construct(private Repository $cache, private DriverRunStore $runs) {}
+    public function __construct(
+        private Repository $cache,
+        private DriverRunStore $runs,
+        private AddedRunSubjects $added,
+    ) {}
 
     /**
      * A new key that reads the one repository for the actor: with the accounts of a user, and for an agent as far as the
@@ -82,6 +87,8 @@ final readonly class FetchKeyKeeper
     private function callerOf(array $entry): ContainerCaller
     {
         $subjects = $entry['subjects'];
+
+        $this->added->readMany($entry['runIds']);
 
         foreach ($this->runs->findManyById($entry['runIds']) as $run) {
             $subjects = [...$subjects, ...$run->subjects()];

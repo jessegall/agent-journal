@@ -27,6 +27,7 @@ use App\Engine\Bus\RefusableCommandRegistry;
 use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Dispatching\Console\EngineRunner;
 use App\Engine\Docker\EndedContainerCleaner;
+use App\Engine\Docker\UnusedImageCleaner;
 use App\Engine\Domains;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Domains\Contracts\Domain;
@@ -138,6 +139,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -169,6 +171,11 @@ use PDO;
  */
 final class EngineServiceProvider extends ServiceProvider
 {
+    /**
+     * Just under a day, so the look at the same hour of the next day runs a daily job again.
+     */
+    private const int DAILY_SECONDS = 86_100;
+
     /**
      * The middleware every command passes on its way to its handler, in order.
      *
@@ -572,6 +579,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(SetStaleActorsOffline::class)->everyMinute()->name('set-stale-actors-offline');
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
+        $schedule->call(UnusedImageCleaner::class)->hourly()->name('remove-unused-images');
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
 
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
@@ -605,9 +613,13 @@ final class EngineServiceProvider extends ServiceProvider
         foreach ($extensions->withAttribute(RunEvery::class)->all() as $job) {
             $minutes = $job->attribute(RunEvery::class)->minutes;
 
-            $schedule->call($this->dispatchScheduledJob(...), ['job' => $job->name])
-                ->cron("*/{$minutes} * * * *")
-                ->name($job->name);
+            $event = $schedule->call($this->dispatchScheduledJob(...), ['job' => $job->name])->name($job->name);
+
+            match ($minutes) {
+                60 => $event->hourly(),
+                1440 => $event->hourly()->when($this->claimDailyRun(?, $job->name)),
+                default => $event->cron("*/{$minutes} * * * *"),
+            };
         }
     }
 
@@ -621,6 +633,14 @@ final class EngineServiceProvider extends ServiceProvider
     private function dispatchScheduledJob(QueueingDispatcher $jobs, string $job): void
     {
         $jobs->dispatch($this->app->make($job));
+    }
+
+    /**
+     * Whether a day passed since the last run of a daily job; yes counts as its run, for every scheduler.
+     */
+    private function claimDailyRun(Repository $cache, string $job): bool
+    {
+        return $cache->add("daily-job:{$job}", true, self::DAILY_SECONDS);
     }
 
     /**

@@ -37,7 +37,7 @@ return [
 
     // ----------[ Left To Choice ]----------
 
-    'left_to_choice' => '{1} One open task starts only when you choose: see tasks_index. Of a plan not approved? Ask your user first.|[2,*] :count open tasks start only when you choose: see tasks_index. Of a plan not approved? Ask your user first.',
+    'left_to_choice' => '{1} One open task starts only when you choose: see tasks_index. Of an unapproved plan? Ask your user first.|[2,*] :count open tasks start only when you choose: see tasks_index. Of an unapproved plan? Ask your user first.',
 
     // ----------[ Log Before Edit ]----------
 

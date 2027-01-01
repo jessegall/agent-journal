@@ -14,8 +14,8 @@ main() {
 handle_requests() {
     local line method id
     while IFS= read -r line; do
-        method=$(printf '%s' "$line" | jq -r '.method // ""')
-        id=$(printf '%s' "$line" | jq -c '.id // null')
+        method=$(printf '%s' "$line" | HOME=/dev/null jq -r '.method // ""')
+        id=$(printf '%s' "$line" | HOME=/dev/null jq -c '.id // null')
         case "$method" in
             initialize) send_initialize_result "$id" ;;
             notifications/initialized) touch "$1/channel-open" ;;
@@ -28,19 +28,19 @@ handle_requests() {
 }
 
 send_initialize_result() {
-    jq -c --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: .}' "$(dirname "$0")/claude-channel.json"
+    HOME=/dev/null jq -c --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: .}' "$(dirname "$0")/claude-channel.json"
 }
 
 send_ping_result() {
-    jq -nc --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: {}}'
+    HOME=/dev/null jq -nc --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: {}}'
 }
 
 send_empty_tools() {
-    jq -nc --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: {tools: []}}'
+    HOME=/dev/null jq -nc --argjson id "$1" '{jsonrpc: "2.0", id: $id, result: {tools: []}}'
 }
 
 refuse() {
-    jq -nc --argjson id "$1" '{jsonrpc: "2.0", id: $id, error: {code: -32601, message: "Method not found"}}'
+    HOME=/dev/null jq -nc --argjson id "$1" '{jsonrpc: "2.0", id: $id, error: {code: -32601, message: "Method not found"}}'
 }
 
 # Each line the waiter leaves goes to the driver as one channel event, while the channel lives.
@@ -48,7 +48,7 @@ pass_lines() {
     while kill -0 "$2" 2> /dev/null; do
         if [ -s "$1/channel-line" ]; then
             mv "$1/channel-line" "$1/channel-line.sending"
-            jq -Rsc '{jsonrpc: "2.0", method: "notifications/claude/channel", params: {content: .}}' "$1/channel-line.sending"
+            HOME=/dev/null jq -Rsc '{jsonrpc: "2.0", method: "notifications/claude/channel", params: {content: .}}' "$1/channel-line.sending"
             rm -f "$1/channel-line.sending"
         fi
         sleep 1

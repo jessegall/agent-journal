@@ -49,11 +49,18 @@ final readonly class RequiredGoalList implements Contracts\RequiredGoals
      * {@inheritDoc}
      */
     #[Override]
-    public function pausedInboxesOf(string $actorId): array
+    public function ofEach(array $actorIds): array
     {
-        $paused = array_filter($this->read($actorId), static fn (RequiredGoalItem $item): bool => $item->isPaused);
+        return array_map(self::owed(...), $this->readEach($actorIds));
+    }
 
-        return array_values(array_map(static fn (RequiredGoalItem $item): string => $item->inboxId, $paused));
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withPausedOf(string $actorId): array
+    {
+        return $this->read($actorId);
     }
 
     /**
@@ -108,21 +115,62 @@ final readonly class RequiredGoalList implements Contracts\RequiredGoals
      */
     private function read(string $actorId, Option $stop = new None()): array
     {
+        return $this->readEach([$actorId], $stop)[$actorId];
+    }
+
+    /**
+     * The duties of each of the actors, looked up for all of them at once.
+     *
+     * @param  list<string>  $actorIds
+     * @param  Option<HookCall>  $stop
+     * @return array<string, list<RequiredGoalItem>>
+     */
+    private function readEach(array $actorIds, Option $stop = new None()): array
+    {
+        $found = array_fill_keys($actorIds, []);
+
+        foreach ($this->frames->statesLikeEach($actorIds, RequiredGoal::class) as $actorId => $states) {
+            $found[$actorId] = self::dutiesOf($states, $stop);
+        }
+
+        $there = $this->stillThere(array_merge([], ...array_values($found)));
+        $kept = array_fill_keys(array_map(static fn (RequiredGoalItem $item): string => $item->messageId, $there), true);
+        $duties = [];
+
+        foreach ($found as $actorId => $items) {
+            $present = array_values(array_filter(
+                $items,
+                static fn (RequiredGoalItem $item): bool => isset($kept[$item->messageId]),
+            ));
+
+            $duties[$actorId] = $this->aboutRecords((string) $actorId, $present);
+        }
+
+        return $duties;
+    }
+
+    /**
+     * The duties the states hold, one for each message.
+     *
+     * @param  list<ActorState>  $states
+     * @param  Option<HookCall>  $stop
+     * @return list<RequiredGoalItem>
+     */
+    private static function dutiesOf(array $states, Option $stop = new None()): array
+    {
         $items = [];
 
-        foreach ($this->frames->statesLikeEach([$actorId], RequiredGoal::class) as $states) {
-            foreach (self::givenWorkFirst($states) as $state) {
-                foreach ($state->requiredGoals($stop) as $item) {
-                    $place = "{$item->messageId}:{$item->inboxId}";
+        foreach (self::givenWorkFirst($states) as $state) {
+            foreach ($state->requiredGoals($stop) as $item) {
+                $place = "{$item->messageId}:{$item->inboxId}";
 
-                    $items[$place] = isset($items[$place]) ? self::joined($items[$place], $item) : $item;
-                }
+                $items[$place] = isset($items[$place]) ? self::joined($items[$place], $item) : $item;
             }
         }
 
         ksort($items);
 
-        return $this->aboutRecords($actorId, $this->stillThere(array_values($items)));
+        return array_values($items);
     }
 
     /**

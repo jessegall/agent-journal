@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Data;
 
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Data\JournalData;
 use App\Engine\Docker\Dto\ContainerStart;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -46,6 +47,16 @@ final class HostConfigData extends JournalData
     private const array SCRATCH = ['/tmp' => 'rw,noexec,nosuid,nodev,size=256m'];
 
     /**
+     * The most megabytes one file of a container's log holds, when the start asks for nothing tighter.
+     */
+    private const int LOG_MEGABYTE_LIMIT = 10;
+
+    /**
+     * The most files of a container's log, of which the newest stay.
+     */
+    private const int LOG_FILE_LIMIT = 3;
+
+    /**
      * The most processes an isolated container runs at once.
      */
     private const int ISOLATED_PROCESS_LIMIT = 256;
@@ -57,8 +68,8 @@ final class HostConfigData extends JournalData
      * @param  int|Optional  $nanoCpus
      * @param  int|Optional  $cpuShares
      * @param  int|Optional  $memoryBytes
+     * @param  array{Type: string, Config: array<string, string>}  $logConfig
      * @param  string|Optional  $networkMode
-     * @param  array{Type: string, Config: array<string, string>}|Optional  $logConfig
      * @param  list<array{PathOnHost: string, PathInContainer: string, CgroupPermissions: string}>|Optional  $devices
      * @param  list<string>|Optional  $securityOptions
      * @param  list<string>|Optional  $groups
@@ -81,14 +92,14 @@ final class HostConfigData extends JournalData
         public readonly int|Optional $nanoCpus,
         #[MapOutputName('Memory')]
         public readonly int|Optional $memoryBytes,
+        #[MapOutputName('LogConfig')]
+        public readonly array $logConfig,
         #[MapOutputName('MemorySwap')]
         public readonly int|Optional $memorySwapBytes = new Optional(),
         #[MapOutputName('CpuShares')]
         public readonly int|Optional $cpuShares = new Optional(),
         #[MapOutputName('NetworkMode')]
         public readonly string|Optional $networkMode = new Optional(),
-        #[MapOutputName('LogConfig')]
-        public readonly array|Optional $logConfig = new Optional(),
         #[MapOutputName('Devices')]
         public readonly array|Optional $devices = new Optional(),
         #[MapOutputName('SecurityOpt')]
@@ -122,9 +133,10 @@ final class HostConfigData extends JournalData
             'mounts' => $start->mounts,
             'groups' => $start->groups === [] ? Optional::create() : $start->groups,
             'annotations' => $start->annotations === [] ? Optional::create() : $start->annotations,
-            ...self::logOf($start),
+            'logConfig' => self::logOf($start),
             ...self::limitsOf($start),
             ...self::networkOf($start),
+            ...self::agentRightsOf($start),
             ...self::daemonAccessOf($start),
             ...self::scratchOf($start),
             ...self::isolationOf($start),
@@ -132,27 +144,25 @@ final class HostConfigData extends JournalData
     }
 
     /**
-     * A log of at most one file, for a container whose output is only read once; Docker's own choice for any other.
+     * The log Docker keeps of the container: one small file for one whose output is only read once, and the cap of
+     * every container for any other.
      *
      * @param  ContainerStart  $start
-     * @return array<string, array<string, mixed>>
+     * @return array{Type: string, Config: array<string, string>}
      */
     private static function logOf(ContainerStart $start): array
     {
-        if (! $start->hasBoundedLogs) {
-            return [];
-        }
+        $megabytes = $start->hasBoundedLogs ? $start->logMegabytesLimit : self::LOG_MEGABYTE_LIMIT;
+        $files = $start->hasBoundedLogs ? 1 : self::LOG_FILE_LIMIT;
 
         $config = [
-            'max-size' => "{$start->logMegabytesLimit}m",
-            'max-file' => '1',
+            'max-size' => "{$megabytes}m",
+            'max-file' => (string) $files,
         ];
 
         return [
-            'logConfig' => [
-                'Type' => 'json-file',
-                'Config' => $config,
-            ],
+            'Type' => 'json-file',
+            'Config' => $config,
         ];
     }
 
@@ -202,6 +212,23 @@ final class HostConfigData extends JournalData
         }
 
         return [];
+    }
+
+    /**
+     * Keeps every program of an agent's container from gaining rights; nothing for any other container.
+     *
+     * @param  ContainerStart  $start
+     * @return array<string, list<string>>
+     */
+    private static function agentRightsOf(ContainerStart $start): array
+    {
+        $purpose = $start->labels[ContainerStart::PURPOSE_LABEL] ?? null;
+
+        if (! in_array($purpose, [ContainerPurpose::Agent->value, ContainerPurpose::Driver->value], true)) {
+            return [];
+        }
+
+        return ['securityOptions' => self::NO_NEW_RIGHTS];
     }
 
     /**

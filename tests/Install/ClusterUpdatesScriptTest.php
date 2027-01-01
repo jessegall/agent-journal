@@ -6,6 +6,7 @@ namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -204,6 +205,96 @@ final class ClusterUpdatesScriptTest extends EngineTestCase
 
         $this->assertFileDoesNotExist("{$this->docker->home}/pod/requests/extension-request");
         $this->assertStringNotContainsString('change=install', File::get("{$this->docker->home}/pod/reports/status"));
+    }
+
+    /**
+     * @param  'request'|'extension-request'  $request
+     */
+    #[TestWith(['request', [
+        'cat' => 17,
+        'date' => 8,
+        'grep' => 25,
+        'head' => 9,
+        'kubectl' => 9,
+        'mkfifo' => 9,
+        'mktemp' => 9,
+        'mv' => 8,
+        'rm' => 9,
+        'sed' => 25,
+        'sleep' => 60,
+        'tail' => 9,
+        'tar' => 5,
+        'wc' => 15,
+    ]], 'an update')]
+    #[TestWith(['extension-request', [
+        'cat' => 51,
+        'date' => 6,
+        'grep' => 20,
+        'head' => 25,
+        'kubectl' => 25,
+        'mkfifo' => 25,
+        'mktemp' => 25,
+        'mv' => 6,
+        'rm' => 25,
+        'sed' => 37,
+        'sleep' => 60,
+        'tail' => 25,
+        'tar' => 5,
+        'wc' => 31,
+    ]], 'a change of an extension')]
+    public function test_an_unchanged_minute_starts_no_more_programs_than_this(string $request, array $most): void
+    {
+        $line = $request === 'request' ? 'yes' : 'install '.str_repeat('a', 26).' '.str_repeat('b', 26);
+
+        posix_mkfifo("{$this->docker->home}/release", 0600);
+
+        File::put("{$this->folder}/update.sh", "mkdir -p .update/lock .update/extension\necho 'build ' > .update/lock/phase\n"
+            ."echo build > .update/extension/step\necho building\nread -r done < \"\$HOME/release\"\n");
+        File::put("{$this->docker->home}/pod/requests/{$request}", "{$line}\n");
+
+        $this->docker->countPrograms("cp \"\$HOME/pod/reports/status\" \"\$HOME/seen\"\necho done > \"\$HOME/release\"\n");
+
+        $run = $this->round();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $counts = $this->docker->programsOfTheMinute();
+
+        foreach ($counts as $program => $count) {
+            $this->assertLessThanOrEqual($most[$program] ?? 0, $count, "{$program}: ".json_encode($counts));
+        }
+
+        preg_match('/^beat=(\d+)$/m', File::get("{$this->docker->home}/seen"), $beat);
+        preg_match('/^started=(\d+)$/m', File::get("{$this->docker->home}/seen"), $started);
+
+        // The journal takes an updater for stopped after thirty seconds without a heartbeat.
+        $this->assertGreaterThan((int) $started[1] + 40, (int) $beat[1]);
+    }
+
+    public function test_a_stop_asked_while_a_change_runs_reaches_it(): void
+    {
+        $change = str_repeat('b', 26);
+
+        File::put("{$this->folder}/update.sh", "sleep 1\necho {$change} > \"\$HOME/pod/requests/extension-stop\"\n"
+            ."for look in \$(seq 200); do [ ! -f .update/requests/extension-stop ] || { echo seen > \"\$HOME/seen\"; exit; }; "
+            ."sleep 0.1; done\n");
+        File::put("{$this->docker->home}/pod/requests/extension-request", 'install '.str_repeat('a', 26)." {$change}\n");
+
+        $this->round();
+
+        $this->assertFileExists("{$this->docker->home}/seen");
+    }
+
+    public function test_a_line_written_while_an_update_runs_reaches_the_journal_before_it_ends(): void
+    {
+        File::put("{$this->folder}/update.sh", "sleep 2\necho halfway\n"
+            ."for look in \$(seq 200); do ! grep -qx halfway \"\$HOME/pod/reports/last.log\" || "
+            ."{ echo seen > \"\$HOME/seen\"; exit; }; sleep 0.1; done\n");
+        File::put("{$this->docker->home}/pod/requests/request", "yes\n");
+
+        $this->round();
+
+        $this->assertFileExists("{$this->docker->home}/seen");
     }
 
     /**

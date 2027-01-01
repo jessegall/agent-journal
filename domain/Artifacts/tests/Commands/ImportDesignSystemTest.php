@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Commands;
 
+use App\Engine\Domains\QueryLimit;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Artifacts\Commands\ImportDesignSystem\ImportDesignSystemCommand;
 use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Artifact;
@@ -63,5 +65,20 @@ final class ImportDesignSystemTest extends EngineTestCase
 
         $this->assertSame(0, Artifact::query()->count());
         $this->assertSame(0, ArtifactSystemChoice::query()->count());
+    }
+
+    public function test_a_large_system_import_reads_reservations_in_parts(): void
+    {
+        $person = $this->actingOwner();
+        $files = [];
+
+        for ($number = 0; $number < 495; $number++) {
+            $files["part{$number}.md"] = "Part {$number}";
+        }
+
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+        $id = $this->systemOf($person, $files);
+
+        $this->assertCount(501, Artifact::query()->findOrFail($id)->filesAt(1));
     }
 }

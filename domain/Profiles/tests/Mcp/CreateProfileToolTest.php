@@ -59,4 +59,19 @@ final class CreateProfileToolTest extends EngineTestCase
 
         $this->assertDatabaseCount('profiles', 0);
     }
+
+    public function test_a_missing_image_is_refused(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateProfileTool::class, [
+            'name' => 'Worker',
+            'driver' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Write the code the task asks for.',
+            'toolkitImageId' => '01H00000000000000000000000',
+        ])->assertHasErrors()->assertSee(__('core.policy.choice_gone'));
+
+        $this->assertDatabaseCount('profiles', 0);
+    }
 }

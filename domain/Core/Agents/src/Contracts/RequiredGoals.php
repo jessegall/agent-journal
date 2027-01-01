@@ -27,15 +27,23 @@ interface RequiredGoals
     public function of(string $actorId): array;
 
     /**
+     * What each of the agents owes, the oldest first, read for all of them at once.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, list<RequiredGoalItem>>
+     */
+    public function ofEach(array $actorIds): array;
+
+    /**
      * What the agent owes when it wants to stop, read once for all states that answer the stop.
      */
     public function atStop(string $actorId, HookCall $call): RequiredStop;
 
     /**
-     * The chats in which the agent owes something whose work is paused.
+     * What the agent owes together with what waits because its work is paused, the oldest first.
      *
      * @param  string  $actorId
-     * @return list<string>
+     * @return list<RequiredGoalItem>
      */
-    public function pausedInboxesOf(string $actorId): array;
+    public function withPausedOf(string $actorId): array;
 }

@@ -13,6 +13,7 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Exceptions\RecordMissing;
+use App\Engine\Shell\Commands\ShowProcessEnd\ShowProcessEndCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessType;
@@ -59,7 +60,13 @@ final class ReadProcessTool extends JournalTool
             ->filter($this->allows(...));
 
         foreach ($process as $found) {
-            return Response::json($this->answerOf($request, $processes->observationOf($found, self::LINES_LIMIT)));
+            $answer = $this->answerOf($request, $processes->observationOf($found, self::LINES_LIMIT));
+
+            if (! $found->status->isPending()) {
+                $this->commands->dispatch(new ShowProcessEndCommand($this->current->actor()->actorId(), $found->id));
+            }
+
+            return Response::json($answer);
         }
 
         return Response::error(RecordMissing::of(Process::class)->getMessage());

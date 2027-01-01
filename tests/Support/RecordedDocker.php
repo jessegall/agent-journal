@@ -63,6 +63,7 @@ final class RecordedDocker
         'rmdir',
         'script',
         'sed',
+        'seq',
         'sh',
         'sha256sum',
         'shasum',
@@ -193,6 +194,66 @@ final class RecordedDocker
     public function removeTool(string $tool): void
     {
         $this->files->delete($this->bin.'/'.$tool);
+    }
+
+    /**
+     * Notes each program a script starts, and lets time pass only as it sleeps for up to ten seconds, which returns at once.
+     * Those of sixty such seconds, from the fifth on, are kept as the unchanged minute, after which the given code runs.
+     */
+    public function countPrograms(string $afterTheMinute): void
+    {
+        $real = $this->home.'/real-bin';
+
+        $this->files->ensureDirectoryExists($real);
+        $this->files->put($this->home.'/after-the-minute', $afterTheMinute);
+        $this->files->put($this->home.'/ticks', "0\n");
+
+        foreach (scandir($this->bin) as $name) {
+            if ($name === '.' || $name === '..') {
+                continue;
+            }
+
+            rename("{$this->bin}/{$name}", "{$real}/{$name}");
+
+            $path = $name === 'sh' || $name === 'env' ? '' : "PATH='{$real}' ";
+
+            $this->addExecutable($name, "#!/bin/sh\necho {$name} >> \"\$HOME/programs\"\n{$path}exec '{$real}/{$name}' \"\$@\"\n");
+        }
+
+        $clock = (string) time();
+
+        $this->addExecutable('date', "#!/bin/sh\necho date >> \"\$HOME/programs\"\n"
+            ."[ \"\$*\" != +%s ] || { read -r ticks < \"\$HOME/ticks\"; echo \$(({$clock} + ticks)); exit; }\n"
+            ."exec '{$real}/date' \"\$@\"\n");
+
+        // A command that is limited in time is timed by a longer sleep, which is real and not counted.
+        $this->addExecutable('sleep', <<<SH
+            #!/bin/sh
+            case \$1 in [0-9] | 10) ;; *) exec '{$real}/sleep' "\$@" ;; esac
+            echo sleep >> "\$HOME/programs"
+            read -r before < "\$HOME/ticks"
+            ticks=\$((before + \$1))
+            echo "\$ticks" > "\$HOME/ticks"
+            [ "\$before" -ge 5 ] || [ "\$ticks" -lt 5 ] || : > "\$HOME/programs"
+            [ "\$before" -ge 65 ] || [ "\$ticks" -lt 65 ] || { '{$real}/cp' "\$HOME/programs" "\$HOME/minute"; PATH='{$real}' '{$real}/sh' "\$HOME/after-the-minute"; }
+            SH);
+
+        // How often it starts depends on how far that timer came when it is stopped.
+        $this->addExecutable('pgrep', "#!/bin/sh\nPATH='{$real}' exec '{$real}/pgrep' \"\$@\"\n");
+    }
+
+    /**
+     * How often each program started in the unchanged minute.
+     *
+     * @return array<string, int>
+     */
+    public function programsOfTheMinute(): array
+    {
+        $counts = array_count_values($this->linesOf($this->home.'/minute'));
+
+        ksort($counts);
+
+        return $counts;
     }
 
     /**

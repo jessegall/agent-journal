@@ -6,6 +6,9 @@ set -eu
 
 main() {
     local folder scripts installed tip work lock service_memory_failed=
+    JOURNAL_TEXTS=${JOURNAL_TEXTS:-}
+    BACKUP_FILE=${BACKUP_FILE:-}
+    PATH=$PATH
     umask 077
     scripts=$(find_script_folder "$0")
     folder=${JOURNAL_UPDATE_FOLDER:-$scripts}
@@ -49,6 +52,8 @@ main() {
     run_as_production
     write_setup_code
     write_front_door_ipv6
+    write_play_port
+    keep_installation_id
     prepare_viewer || abort_update "$work" "$(print_text update.viewer_not_prepared)"
     switch_demos_on
     PATH=$(add_tools "$(provide_jq "$work")")
@@ -650,7 +655,7 @@ roll_app() {
     fi
     for container in $old; do
         hand_over_requests "$container"
-        docker stop "$container" >/dev/null && docker rm "$container" >/dev/null || return 1
+        docker stop "$container" >/dev/null && docker rm --volumes "$container" >/dev/null || return 1
     done
 }
 

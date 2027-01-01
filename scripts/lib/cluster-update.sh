@@ -171,7 +171,7 @@ print_images_pod() {
     local policy=IfNotPresent
     # An image with no registry named was loaded into the node, and whoever holds its name elsewhere is never asked.
     case $2 in docker.io/journal/*) policy=Never ;; esac
-    jq --arg name "$1" --arg image "$2" --arg policy "$policy" --arg wait "$(print_network_wait)" '
+    HOME=/dev/null jq --arg name "$1" --arg image "$2" --arg policy "$policy" --arg wait "$(print_network_wait)" '
         {"10.0.0.0/8": 1, "172.16.0.0/12": 1, "192.168.0.0/16": 1, "169.254.0.0/16": 1, "100.64.0.0/10": 1,
             "127.0.0.0/8": 1} as $private
         | (($private | keys) + (.network.blockedRanges // [])) as $closed
@@ -229,7 +229,7 @@ print_migrator_pod() {
     local policy=IfNotPresent
     # An image with no registry named was loaded into the node, and whoever holds its name elsewhere is never asked.
     case $2 in docker.io/journal/*) policy=Never ;; esac
-    jq --arg name "$1" --arg image "$2" --arg policy "$policy" \
+    HOME=/dev/null jq --arg name "$1" --arg image "$2" --arg policy "$policy" \
         --arg code "$(print_network_wait)$4" '
         def secret($variable; $secret; $key): {name: $variable, valueFrom: {secretKeyRef: {name: $secret, key: $key}}};
         {apiVersion: "v1", kind: "Pod", metadata: {name: $name, labels: {"journal-role": "migrate"}},
@@ -342,20 +342,21 @@ ask_cluster_database() {
 keep_cluster_service_images() {
     local images web= reverb= keep
     images=$(kubectl -n "$2" get deployments web reverb -o json 2>/dev/null) || return 0
-    keep=$(printf '%s\n' "$images" | jq -c '[.items[] | .metadata.name as $name
+    keep=$(printf '%s\n' "$images" | HOME=/dev/null jq -c '[.items[] | .metadata.name as $name
         | .spec.template.spec.containers[] | select(.name == $name) | {key: $name, value: .image}] | from_entries') || return 0
     [ -n "$keep" ] || return 0
     printf '%s\n' "$keep" > "$4"
 
     if cluster_files_match "$1" .docker/web/Dockerfile .docker/web/Caddyfile .docker/web/ArtifactViewCaddyfile \
-        .docker/web/GuestChatCaddyfile .docker/web/artifact-view.html .docker/web/guest-chat.html \
+        .docker/web/GuestChatCaddyfile .docker/web/artifact-view.html \
+        .docker/web/artifact-view-trial.html .docker/web/guest-chat.html \
         installer/helm/journal/files/Caddyfile && cluster_door_has_pages "$1" "$2"; then
-        web=$(printf '%s\n' "$keep" | jq -r '.web // empty')
+        web=$(printf '%s\n' "$keep" | HOME=/dev/null jq -r '.web // empty')
     fi
     if cluster_files_match "$1" .docker/app/Dockerfile composer.lock config/reverb.php routes/channels.php; then
-        reverb=$(printf '%s\n' "$keep" | jq -r '.reverb // empty')
+        reverb=$(printf '%s\n' "$keep" | HOME=/dev/null jq -r '.reverb // empty')
     fi
-    jq --arg web "$web" --arg reverb "$reverb" '
+    HOME=/dev/null jq --arg web "$web" --arg reverb "$reverb" '
         (if $web == "" then . else .images.web = $web end)
         | (if $reverb == "" then . else .images.reverb = $reverb end)' "$3" > "$3.new" && mv -f "$3.new" "$3"
 }
@@ -478,7 +479,7 @@ cluster_maintenance() {
     local status
     status=$(run_limited "$APP_ANSWER_SECONDS" kubectl -n "$1" exec deployment/app -c app -- php artisan about --only=environment --json) ||
         return 1
-    printf '%s\n' "$status" | jq -r '.environment.maintenance_mode'
+    printf '%s\n' "$status" | HOME=/dev/null jq -r '.environment.maintenance_mode'
 }
 
 # Has the ready release take over, and takes away what the old one leaves: finish_cluster_release <work> <commit>
@@ -574,7 +575,7 @@ rollback_cluster_candidate() {
 put_back_failed_release() {
     local before
     before=$(helm history journal --namespace "$1" -o json 2> /dev/null |
-        jq -r 'if (.[-1].status // "deployed") == "deployed" then empty
+        HOME=/dev/null jq -r 'if (.[-1].status // "deployed") == "deployed" then empty
             else [.[] | select(.status == "deployed") | .revision] | last // empty end' 2> /dev/null) || return 0
     if [ -n "$before" ]; then
         print_text update.putting_back
@@ -632,7 +633,7 @@ wait_for_release_pods() {
 read_chart_revision() {
     local status
     status=$(helm status journal --namespace "$1" -o json) || return 1
-    printf '%s\n' "$status" | jq -er '.version | numbers'
+    printf '%s\n' "$status" | HOME=/dev/null jq -er '.version | numbers'
 }
 
 # What the pods say of themselves, for the update's log, before they go.
@@ -662,7 +663,7 @@ remove_cluster_images() {
         keep_cluster_image "$tag" "${4:-}" || remove_cluster_image "$tag" "$3"
     done
     if [ -s "$previous" ]; then
-        for tag in $(jq -r '.[]' "$previous"); do
+        for tag in $(HOME=/dev/null jq -r '.[]' "$previous"); do
             case $tag in
                 "$2/app:"*|"$2/web:"*) ;;
                 *) continue ;;
@@ -675,7 +676,7 @@ remove_cluster_images() {
 
 # Whether a running service of the new release uses this image.
 keep_cluster_image() {
-    [ -n "$2" ] && jq -e --arg tag "$1" '.images | any(. == $tag)' "$2" >/dev/null
+    [ -n "$2" ] && HOME=/dev/null jq -e --arg tag "$1" '.images | any(. == $tag)' "$2" >/dev/null
 }
 
 # Removes an unused image name from the build engine and the local cluster.

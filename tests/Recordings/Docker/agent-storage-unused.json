@@ -28,6 +28,10 @@
         "arguments": [
             "run",
             "--rm",
+            "--log-driver",
+            "none",
+            "--label",
+            "@ANY@",
             "--network",
             "none",
             "--user",

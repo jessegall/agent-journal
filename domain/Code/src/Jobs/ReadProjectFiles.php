@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Code\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Code\Jobs\Concerns\WaitsForReader;
 use Domain\Code\Support\AnswerSender;
 use Domain\Projects\Contracts\ProjectFileReader;
@@ -16,8 +18,8 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Reads the folders and files an editor asked for and sends each to the person who asked. What is left after a while goes
- * on as a new job. A program still starting, or a service that is down, is tried again for a while.
+ * Reads the folders and files an editor asked for and sends each to the person who asked. What is left after a while, or
+ * has to wait, goes on as a new job. A program still starting, or a service that is down, is tried again for a while.
  */
 final class ReadProjectFiles implements BusMessage, ShouldQueue
 {
@@ -33,12 +35,14 @@ final class ReadProjectFiles implements BusMessage, ShouldQueue
      * @param  string  $viewerId
      * @param  list<ProjectQuestion>  $questions
      * @param  bool  $fetchesAgain  whether a person asked to fetch the program again
+     * @param  Option<string>  $readName  what the editor called this read
      */
     public function __construct(
         public readonly FilesPlace $place,
         public readonly string $viewerId,
         public readonly array $questions,
         public readonly bool $fetchesAgain = false,
+        public readonly Option $readName = new None(),
     ) {}
 
     /**
@@ -54,12 +58,20 @@ final class ReadProjectFiles implements BusMessage, ShouldQueue
 
         foreach ($this->questions as $number => $question) {
             if ($number > 0 && now()->greaterThanOrEqualTo($end)) {
-                $jobs->dispatch(new self($this->place, $this->viewerId, array_slice($this->questions, $number)));
+                $this->handOn($jobs, $number);
 
                 return;
             }
 
-            $answer = $files->read($this->place, $question);
+            $answer = $this->answerTo($files, $question);
+            $mustWait = $answer->isPreparing() || $answer->isServiceUnreachable();
+
+            // A job is tried again whole, so what was sent already is left out of the one that waits.
+            if ($number > 0 && $mustWait) {
+                $this->handOn($jobs, $number);
+
+                return;
+            }
 
             if ($answer->isPreparing()) {
                 $this->waitForProgram($sender, $answer->afterWaiting->getOrElse($this->place->refusalWhileAway()));
@@ -73,8 +85,28 @@ final class ReadProjectFiles implements BusMessage, ShouldQueue
                 return;
             }
 
-            $sender->send($this->viewerId, $this->place, $question, $answer);
+            $sender->send($this->viewerId, $this->place, $question, $answer, $this->readName);
         }
+    }
+
+    /**
+     * The answer to one question; a fault of the reader is reported and refuses that question alone.
+     */
+    private function answerTo(ProjectFileReader $files, ProjectQuestion $question): ProjectAnswer
+    {
+        $unreadable = ProjectAnswer::refused(ProjectReadRefusal::Unreadable);
+
+        return rescue(fn (): ProjectAnswer => $files->read($this->place, $question), $unreadable);
+    }
+
+    /**
+     * Leaves the questions from that one on to a new job.
+     */
+    private function handOn(Dispatcher $jobs, int $from): void
+    {
+        $rest = array_slice($this->questions, $from);
+
+        $jobs->dispatch(new self($this->place, $this->viewerId, $rest, readName: $this->readName));
     }
 
     /**
@@ -83,7 +115,9 @@ final class ReadProjectFiles implements BusMessage, ShouldQueue
     private function refuseAll(AnswerSender $sender, ProjectReadRefusal $refusal): void
     {
         foreach ($this->questions as $question) {
-            $sender->send($this->viewerId, $this->place, $question, ProjectAnswer::refused($refusal));
+            $refused = ProjectAnswer::refused($refusal);
+
+            $sender->send($this->viewerId, $this->place, $question, $refused, $this->readName);
         }
     }
 }

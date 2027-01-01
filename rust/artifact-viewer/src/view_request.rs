@@ -9,9 +9,10 @@ use artifact_viewer::request::{Head, Visitor, body_length, invalid};
 use artifact_viewer::token::valid_token;
 
 pub enum Input {
-    Open { secret: String, position: i32, password: Option<String>, comment: bool },
+    Open { secret: String, position: i32, password: Option<String>, comment: bool, play: bool, preview: bool },
     InvalidOpen,
     Screen(String),
+    Play(String),
     Comment { ticket: String, name: String, text: String },
 }
 
@@ -35,6 +36,10 @@ struct OpenInput {
     password: Option<String>,
     #[serde(default)]
     comment: bool,
+    #[serde(default)]
+    play: bool,
+    #[serde(default)]
+    preview: bool,
 }
 
 #[derive(Deserialize)]
@@ -62,12 +67,14 @@ impl Request {
                 if header("journal-view-open") == "1" =>
             {
                 match serde_json::from_slice::<OpenInput>(&bytes) {
-                    Ok(OpenInput { secret, position, password, comment })
+                    Ok(OpenInput { secret, position, password, comment, play, preview })
                         if valid_token(&secret)
                             && (1..=60).contains(&position)
-                            && password.as_deref().is_none_or(valid_key) =>
+                            && password.as_deref().is_none_or(valid_key)
+                            && !(comment && play)
+                            && !(preview && (comment || password.is_some())) =>
                     {
-                        Input::Open { secret, position, password, comment }
+                        Input::Open { secret, position, password, comment, play, preview }
                     }
                     _ => Input::InvalidOpen,
                 }
@@ -82,14 +89,37 @@ impl Request {
                 Input::Comment { ticket, name, text }
             }
             ("POST /view/screen HTTP/1.1", "navigate", "iframe", "application/x-www-form-urlencoded") => {
-                let form = std::str::from_utf8(&bytes).map_err(|_| invalid())?;
-                let ticket = form.strip_prefix("ticket=").filter(|ticket| valid_token(ticket)).ok_or_else(invalid)?;
-                Input::Screen(ticket.to_owned())
+                Input::Screen(form_ticket(&bytes)?)
+            }
+            ("POST /view/play HTTP/1.1", "navigate", "iframe", "application/x-www-form-urlencoded")
+                if may_play(header("sec-ch-ua")) =>
+            {
+                Input::Play(form_ticket(&bytes)?)
             }
             _ => return Err(invalid()),
         };
         Ok(Self { origin: visitor.origin, door: visitor.door, client: visitor.client, input })
     }
+}
+
+/// The ticket a posted form holds, and nothing else.
+fn form_ticket(bytes: &[u8]) -> io::Result<String> {
+    let form = std::str::from_utf8(bytes).map_err(|_| invalid())?;
+    let ticket = form.strip_prefix("ticket=").filter(|ticket| valid_token(ticket)).ok_or_else(invalid)?;
+    Ok(ticket.to_owned())
+}
+
+/// The lowest version of Chromium that closes every connection of a page, as the journal offers Play.
+const FIRST_PLAYING_CHROMIUM: u32 = 158;
+
+/// Whether the brands the browser names in `Sec-CH-UA` hold a Chromium new enough.
+fn may_play(brands: &str) -> bool {
+    brands
+        .split_once("\"Chromium\";v=\"")
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .filter(|(version, _)| (1..=5).contains(&version.len()) && version.bytes().all(|byte| byte.is_ascii_digit()))
+        .and_then(|(version, _)| version.parse::<u32>().ok())
+        .is_some_and(|version| version >= FIRST_PLAYING_CHROMIUM)
 }
 
 /// Whether the words are the key a password gives: 64 hexadecimal digits.
@@ -101,6 +131,16 @@ fn valid_key(key: &str) -> bool {
 mod tests {
     use super::*;
     use tokio::io::AsyncWriteExt;
+
+    #[test]
+    fn only_a_chromium_from_158_may_play() {
+        assert!(may_play(r#""Not?A_Brand";v="99", "Chromium";v="158""#));
+        assert!(may_play(r#""Chromium";v="160", "Google Chrome";v="160""#));
+        assert!(!may_play(r#""Chromium";v="157", "Google Chrome";v="157""#));
+        assert!(!may_play(""));
+        assert!(!may_play(r#""Firefox";v="160""#));
+        assert!(!may_play(r#""Chromium";v="1530000""#));
+    }
 
     #[tokio::test]
     async fn both_posts_require_same_origin_fetch_metadata_and_their_own_input() -> io::Result<()> {

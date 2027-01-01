@@ -54,8 +54,8 @@ use Tests\Architecture\Validators\Architecture\StatusNamedStateScan;
 use Tests\Architecture\Validators\Architecture\TableScan;
 use Tests\Architecture\Validators\Architecture\ToolRuleStateValidator;
 use Tests\Architecture\Validators\Architecture\TransactionSqlScan;
-use Tests\Architecture\Validators\Architecture\UndocumentedMutationScan;
 use Tests\Architecture\Validators\Architecture\TurnLineValidator;
+use Tests\Architecture\Validators\Architecture\UndocumentedMutationScan;
 use Tests\Architecture\Validators\Architecture\UniqueJobValidator;
 use Tests\Architecture\Validators\CodeStyle\ArrayLineValidator;
 use Tests\Architecture\Validators\CodeStyle\AttributeOrderValidator;
@@ -267,8 +267,10 @@ use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonIdRangeValida
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeCredentialValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeDevelopmentValidator;
+use Tests\Architecture\Validators\Infrastructure\ComposeDockerMarksValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeEnvironmentValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeRestartPolicyValidator;
+use Tests\Architecture\Validators\Infrastructure\DockerCreationValidator;
 use Tests\Architecture\Validators\Infrastructure\DockerfileCacheValidator;
 use Tests\Architecture\Validators\Infrastructure\DockerImportValidator;
 use Tests\Architecture\Validators\Infrastructure\DriverKeyValidator;
@@ -277,10 +279,12 @@ use Tests\Architecture\Validators\Infrastructure\GatewayDriversImageValidator;
 use Tests\Architecture\Validators\Infrastructure\HandBuiltRequestValidator;
 use Tests\Architecture\Validators\Infrastructure\HookAttributeValidator;
 use Tests\Architecture\Validators\Infrastructure\ImageInstructionValidator;
-use Tests\Architecture\Validators\Infrastructure\PublishedPortValidator;
-use Tests\Architecture\Validators\Infrastructure\ShellFunctionCallValidator;
-use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Infrastructure\MigrationBesideOldVersionValidator;
+use Tests\Architecture\Validators\Infrastructure\PublishedPortValidator;
+use Tests\Architecture\Validators\Infrastructure\ScriptDockerMarksValidator;
+use Tests\Architecture\Validators\Infrastructure\ShellFunctionCallValidator;
+use Tests\Architecture\Validators\Infrastructure\ShellJqHomeValidator;
+use Tests\Architecture\Validators\Infrastructure\ShellScriptValidator;
 use Tests\Architecture\Validators\Infrastructure\ShippedMigrationValidator;
 use Tests\Architecture\Validators\Models\AccessorReadValidator;
 use Tests\Architecture\Validators\Models\ArrayCastValidator;
@@ -505,6 +509,8 @@ final class CodeValidatorRegistry
         ComposeDevelopmentValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
         ComposeEnvironmentValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
         ComposeRestartPolicyValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        ComposeDockerMarksValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
+        ScriptDockerMarksValidator::class => 'It judges the scripts of the journal, which no package holds.',
         PublishedPortValidator::class => 'It judges the services the journal’s own setup starts, which a package does not change.',
         TerminalMenuComponentValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
         ScreenWriteValidator::class => 'It judges the terminal scripts of the journal, which no package holds.',
@@ -544,6 +550,9 @@ final class CodeValidatorRegistry
         ComposeDevelopmentValidator::class,
         ComposeEnvironmentValidator::class,
         ComposeRestartPolicyValidator::class,
+        ComposeDockerMarksValidator::class,
+        ScriptDockerMarksValidator::class,
+        DockerCreationValidator::class,
         PublishedPortValidator::class,
         ConfigKeyScan::class,
         ConstructorValidationValidator::class,
@@ -714,6 +723,7 @@ final class CodeValidatorRegistry
         TemplateDepthValidator::class,
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
+        ShellJqHomeValidator::class,
         ShippedMigrationValidator::class,
         MigrationBesideOldVersionValidator::class,
         AwkUseValidator::class,
@@ -1274,6 +1284,9 @@ final class CodeValidatorRegistry
                 .'keeps every row, give the model name and reason in extra.journal.retained-models in composer.json.',
             NameGrammarValidator::class => 'Rename at the source with php tools/refactor rename --map=<word>:<new-word>. '
                 .'Give any term the package owns and its reason in extra.journal.owned-words in composer.json.',
+            UserWordValidator::class => self::messageOf($rule)
+                .' Does the word name something else in the package? Give it and its reason in extra.journal.owned-words '
+                .'in composer.json.',
             default => self::messageOf($rule),
         };
     }

@@ -15,8 +15,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('test_library_loans_request')]
-#[Description('test_library_loans.tools.request.description')]
 #[Policy(Loan::class, Authorize::Update)]
+#[Description('test_library_loans.tools.request.description')]
 final class RequestLoanTool extends CommandTool
 {
     protected string $command = RequestLoanCommand::class;

@@ -9,4 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 /**
  * Something happened to a loan.
  */
-interface LoanEvent extends BusMessage {}
+interface LoanEvent extends BusMessage
+{
+    public string $loanId { get; }
+}

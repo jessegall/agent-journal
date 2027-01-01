@@ -22,11 +22,16 @@ x-worker-health: &worker-health
     start_period: 60s
     start_interval: 10s
 
-x-front-door-logs: &front-door-logs
+# What every container may keep of its log, and the label that says which installation made what; both on each service
+# but postgres, redis and agent-docker, whose definitions only an update that holds requests may change.
+x-logs: &logs
     driver: local
     options:
         max-size: "10m"
         max-file: "3"
+
+x-installation: &installation
+    journal.installation: ${JOURNAL_INSTALLATION:-}
 
 # When the processor is full, what answers people and agents goes before all other containers on the computer; those that
 # build or copy keep the ordinary weight of 1024, and give way to the containers agents work in.
@@ -66,13 +71,14 @@ x-with-connections: &with-connections
 
 services:
     app:
-        logging: *front-door-logs
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: ${JOURNAL_APP_MEMORY_RESERVATION:-${JOURNAL_APP_MEMORY:-${JOURNAL_MEMORY_LARGE:-512m}}}
         mem_limit: ${JOURNAL_APP_MEMORY:-3g}
         memswap_limit: ${JOURNAL_APP_MEMORY:-3g}
         labels:
+            <<: *installation
             journal.role: Web app
         restart: unless-stopped
         # A request may run 30 seconds and goes on after its answer, so an install lets it end.
@@ -85,6 +91,7 @@ services:
         # The one build of the application image; reverb and queue run the same image by its name.
         image: ${COMPOSE_PROJECT_NAME}-app
         build:
+            labels: *installation
             context: .
             dockerfile: .docker/app/Dockerfile
             target: app
@@ -156,17 +163,19 @@ services:
     # The journal's front door (.docker/web/Caddyfile): it holds the published port and passes requests to the app
     # containers, so an install can start the new app beside the old one and stop the old one with no request lost.
     web:
-        logging: *front-door-logs
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: *memory-small
         mem_limit: 512m
         memswap_limit: 512m
         labels:
+            <<: *installation
             journal.role: Front door
         restart: unless-stopped
         image: ${COMPOSE_PROJECT_NAME}-web
         build:
+            labels: *installation
             context: .
             dockerfile: .docker/web/Dockerfile
         healthcheck:
@@ -211,9 +220,12 @@ services:
             - app
 
     artifact-viewer:
+        logging: *logs
+        labels: *installation
         profiles: [artifact-sharing]
         image: ${COMPOSE_PROJECT_NAME}-artifact-viewer
         build:
+            labels: *installation
             context: .
             dockerfile: .docker/hooks/Dockerfile
             target: artifact-viewer
@@ -245,16 +257,13 @@ services:
         depends_on:
             postgres:
                 condition: service_healthy
-        logging:
-            driver: local
-            options:
-                max-size: "1m"
-                max-file: "2"
 
     # Answers the guests of chats (rust/artifact-viewer, its program guest-chat), from the image of the artifact viewer and
     # apart from it: a login of its own, no folder, and the network that reaches the database alone. It shares that
     # network with the viewer, as neither listens on it; one more network would make the database start again.
     guest-chat:
+        logging: *logs
+        labels: *installation
         profiles: [artifact-sharing]
         image: ${COMPOSE_PROJECT_NAME}-artifact-viewer
         pull_policy: never
@@ -279,20 +288,17 @@ services:
         depends_on:
             postgres:
                 condition: service_healthy
-        logging:
-            driver: local
-            options:
-                max-size: "1m"
-                max-file: "2"
 
     # Gives a local machine only the paths it needs, on a separate port with a certificate of its own.
     machine-connect:
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_limit: 512m
         memswap_limit: 512m
         profiles: [machine-connect]
         labels:
+            <<: *installation
             journal.role: Machine connections
         image: ${COMPOSE_PROJECT_NAME}-web
         pull_policy: never
@@ -315,12 +321,14 @@ services:
 
     # Opens the pages on the home network with a certificate of its own, once an owner switched that on.
     network-door:
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_limit: 512m
         memswap_limit: 512m
         profiles: [network-door]
         labels:
+            <<: *installation
             journal.role: Home network
         image: ${COMPOSE_PROJECT_NAME}-web
         pull_policy: never
@@ -337,9 +345,12 @@ services:
             - web
 
     message-center:
+        logging: *logs
+        labels: *installation
         profiles: [engine]
         image: ${COMPOSE_PROJECT_NAME}-message-center
         build:
+            labels: *installation
             context: .
             dockerfile: .docker/hooks/Dockerfile
             target: message-center
@@ -359,16 +370,19 @@ services:
     # agents send, so it gets as little as can be: no setting but the ones named here, no file to write, no right of the
     # system, and no way out of its network, which only the front door, the app and the database are on.
     hooks:
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: *memory-small
         mem_limit: 512m
         memswap_limit: 512m
         labels:
+            <<: *installation
             journal.role: Hooks of agents
         restart: unless-stopped
         image: ${COMPOSE_PROJECT_NAME}-hooks
         build:
+            labels: *installation
             context: .
             dockerfile: .docker/hooks/Dockerfile
             args:
@@ -405,6 +419,7 @@ services:
     # front door's port for it alone, and reaches the app of a run by the socket its relay made. Switched on where the
     # port of the demos is free on both loopback addresses (scripts/lib/demos.sh).
     demos:
+        logging: *logs
         profiles: [demos]
         cpu_shares: *goes-first
         oom_score_adj: *stays
@@ -413,6 +428,7 @@ services:
         memswap_limit: 256m
         cpus: 1
         labels:
+            <<: *installation
             journal.role: Demos
         restart: unless-stopped
         image: ${COMPOSE_PROJECT_NAME}-hooks
@@ -438,14 +454,15 @@ services:
             DEMOS_JOURNAL: journal-demos-relay:54722
         depends_on:
             - web
-        logging: *front-door-logs
 
     # Works out which lines of a file an agent changed (rust/file-edits), one report at a time for all agents. The front
     # door reaches it at file-edits:54712, and it hands each result to the app. It has no key and no database.
     file-edits:
+        logging: *logs
         cpu_shares: *gives-way
         oom_score_adj: *goes-soon
         labels:
+            <<: *installation
             journal.role: File edits
         restart: unless-stopped
         image: ${COMPOSE_PROJECT_NAME}-hooks
@@ -475,11 +492,13 @@ services:
     # volume and has no way out of its network. An image of the release before has no such program: the service then
     # waits until the image is built again, so no compose command fails on it.
     connections:
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_limit: 512m
         memswap_limit: 512m
         labels:
+            <<: *installation
             journal.role: Connection service
         restart: unless-stopped
         image: ${COMPOSE_PROJECT_NAME}-hooks
@@ -508,12 +527,14 @@ services:
 
     # The websocket server; the app and the queue worker publish to it at reverb:54705 (REVERB_HOST, REVERB_PORT).
     reverb:
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: *memory-small
         mem_limit: 1g
         memswap_limit: 1g
         labels:
+            <<: *installation
             journal.role: Live updates
         restart: unless-stopped
         env_file:
@@ -537,11 +558,13 @@ services:
     # Runs the jobs that go by the clock, such as taking stale actors offline every minute: the queue may be busy with an
     # agent's turn for hours.
     scheduler:
+        logging: *logs
         cpu_shares: *goes-second
         oom_score_adj: *stays
         mem_limit: ${JOURNAL_SCHEDULER_MEMORY:-768m}
         memswap_limit: ${JOURNAL_SCHEDULER_MEMORY:-768m}
         labels:
+            <<: *installation
             journal.role: Scheduler
         restart: unless-stopped
         env_file:
@@ -574,12 +597,14 @@ services:
 
     # Runs queued jobs, broadcasts among them, with the same code, environment and queue connection as the app.
     queue: &queue
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: *memory-medium
         mem_limit: 2g
         memswap_limit: 2g
         labels:
+            <<: *installation
             journal.role: Job worker
         restart: unless-stopped
         # An update stops a worker only once it ends its job, and a short job may take 90 seconds.
@@ -669,6 +694,7 @@ services:
         mem_limit: 0
         memswap_limit: 0
         labels:
+            <<: *installation
             journal.role: Turn dispatcher
         command: ["php", "artisan", "journal:dispatch-turns"]
         stop_grace_period: 60s
@@ -689,6 +715,7 @@ services:
         mem_limit: 256m
         memswap_limit: 256m
         labels:
+            <<: *installation
             journal.role: Engine
         command: ["php", "artisan", "journal:engine"]
         stop_grace_period: 20s
@@ -704,6 +731,7 @@ services:
         mem_limit: 1g
         memswap_limit: 1g
         labels:
+            <<: *installation
             journal.role: Signal listener
         command: ["php", "artisan", "journal:listen-signals"]
         volumes:
@@ -751,16 +779,20 @@ services:
             <<: *worker-environment
             JOURNAL_HOOK_WORKERS: ${JOURNAL_HOOK_WORKERS:-0}
         labels:
+            <<: *installation
             journal.role: Background work
         command: ["php", "artisan", "journal:run-background"]
 
     tunnel:
+        logging: *logs
         image: ${COMPOSE_PROJECT_NAME}-tunnel
         build:
+            labels: *installation
             context: .
             dockerfile: .docker/app/Dockerfile
             target: tunnel
         labels:
+            <<: *installation
             journal.role: Tunnel
         # It serves no page, so the check of the image it comes from says nothing about it.
         healthcheck:
@@ -790,6 +822,7 @@ services:
         mem_limit: *memory-php-worker
         memswap_limit: *memory-php-worker
         labels:
+            <<: *installation
             journal.role: Image worker
         command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "images"]
         deploy:
@@ -817,6 +850,7 @@ services:
         mem_limit: ${JOURNAL_LONG_MEMORY:-1g}
         memswap_limit: ${JOURNAL_LONG_MEMORY:-1g}
         labels:
+            <<: *installation
             journal.role: Long jobs
         command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "long", "files", "demos"]
         volumes:
@@ -864,6 +898,7 @@ services:
         mem_limit: *memory-php-worker
         memswap_limit: *memory-php-worker
         labels:
+            <<: *installation
             journal.role: Copy worker
         command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "copies"]
         deploy:
@@ -908,6 +943,7 @@ services:
         mem_limit: *memory-php-worker
         memswap_limit: *memory-php-worker
         labels:
+            <<: *installation
             journal.role: Check worker
         command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "checks"]
         deploy:
@@ -932,6 +968,7 @@ services:
         mem_limit: *memory-php-worker
         memswap_limit: *memory-php-worker
         labels:
+            <<: *installation
             journal.role: Sign-in worker
         command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "signins"]
         stop_grace_period: 1890s
@@ -940,11 +977,13 @@ services:
     # credentials' volume. The app and the workers reach it on its Unix socket, and get a token only to use it at once; they
     # are trusted with it, an agent's container never is.
     credentials:
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_limit: ${JOURNAL_CREDENTIALS_MEMORY:-512m}
         memswap_limit: ${JOURNAL_CREDENTIALS_MEMORY:-512m}
         labels:
+            <<: *installation
             journal.role: Credential service
         restart: unless-stopped
         env_file:
@@ -954,6 +993,7 @@ services:
               required: false
         image: ${COMPOSE_PROJECT_NAME}-credentials
         build:
+            labels: *installation
             context: .
             dockerfile: .docker/app/Dockerfile
             target: credentials
@@ -1049,12 +1089,14 @@ services:
     # door's network, so agents reach it at the one address they know; that port is never published. When the front door
     # started anew, this container still holds its old network: the check then stops it, and it starts on the new one.
     signals:
+        logging: *logs
         cpu_shares: *goes-first
         oom_score_adj: *stays
         mem_reservation: *memory-small
         mem_limit: 256m
         memswap_limit: 256m
         labels:
+            <<: *installation
             journal.role: Signals of agents' commands
         restart: unless-stopped
         image: redis:8-alpine

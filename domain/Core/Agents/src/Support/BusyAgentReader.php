@@ -80,7 +80,7 @@ final readonly class BusyAgentReader
                 break;
             }
 
-            $actorIds = $batch->pluck('actor_id')->values()->all();
+            $actorIds = $batch->map(static fn (Agent $child): string => $child->actor_id)->values()->all();
             $open = $this->openWork->actorIdsWithOpenWork($actorIds);
             $selected = Agent::query()->whereKey($batch->modelKeys());
             $working = array_keys($this->progress->atWorkAmong($selected, new Some($actorIds)));

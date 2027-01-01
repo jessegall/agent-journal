@@ -140,7 +140,7 @@ wait_for_end() {
 # nothing turns for a choice made by a key on another item, or on a screen without items.
 spin_chosen() {
     local pending spin tick=$6 wide
-    pending=$(printf '%s\n' "$1" | jq -c 'select(.result.key == .focus and .focus != null) | . + {pending: true}') || return 0
+    pending=$(printf '%s\n' "$1" | HOME=/dev/null jq -c 'select(.result.key == .focus and .focus != null) | . + {pending: true}') || return 0
     [ -n "$pending" ] || return 0
     wide=$(has_details "$pending") || return 0
     draw_changed_lines "$pending" "$2" "$3" "$4" "$5" "$tick" "$wide" || return 0
@@ -223,8 +223,8 @@ run_screen_alone() {
 act_on() {
     local action type
     keep_typed "$1" "${2:-}"
-    action=$(printf '%s\n' "$1" | jq -c '.on_select // {type: (if .action == "finished" then "finished" else "choose" end)}')
-    type=$(printf '%s\n' "$action" | jq -r '.type')
+    action=$(printf '%s\n' "$1" | HOME=/dev/null jq -c '.on_select // {type: (if .action == "finished" then "finished" else "choose" end)}')
+    type=$(printf '%s\n' "$action" | HOME=/dev/null jq -r '.type')
     if command -v "action_$type" > /dev/null 2>&1; then
         "action_$type" "$action" "$2"
         return
@@ -246,8 +246,8 @@ act_on() {
 # values of the screen as it was drawn when the choice was made.
 keep_typed() {
     [ -n "$2" ] || return 0
-    printf '%s\n' "$1" | jq -c '.values | if type == "object" then . else {} end' > "$2.typed" 2> /dev/null || :
-    printf '%s\n' "$1" | jq -c '.seen | if type == "object" then . else {} end' > "$2.seen" 2> /dev/null || :
+    printf '%s\n' "$1" | HOME=/dev/null jq -c '.values | if type == "object" then . else {} end' > "$2.typed" 2> /dev/null || :
+    printf '%s\n' "$1" | HOME=/dev/null jq -c '.seen | if type == "object" then . else {} end' > "$2.seen" 2> /dev/null || :
 }
 
 # Shows a page's address and opens it in the browser once the user agrees; the folder's key never goes along.
@@ -255,7 +255,7 @@ open_page() {
     local address values
     address=$(action_value "$1" address)
     values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 3
-    jq -n --arg address "$address" --arg project "$(basename "${JOURNAL_PROJECT_ROOT:-$PWD}")" \
+    HOME=/dev/null jq -n --arg address "$address" --arg project "$(basename "${JOURNAL_PROJECT_ROOT:-$PWD}")" \
         '{address: $address, project: $project}' > "$values"
     if run_one_screen "$JOURNAL_BUNDLE/browser/open-page.json" "$values" < /dev/tty > /dev/null 2> /dev/tty; then
         open_address "$address"
@@ -266,7 +266,7 @@ open_page() {
 
 # Keeps the action's value under its name in the screen's state file, and goes on.
 set_state_value() {
-    jq --arg name "$(action_value "$1" name)" --arg value "$(action_value "$1" value)" '. + {($name): $value}' "$2" \
+    HOME=/dev/null jq --arg name "$(action_value "$1" name)" --arg value "$(action_value "$1" value)" '. + {($name): $value}' "$2" \
         > "$2.set" && mv "$2.set" "$2"
 }
 
@@ -280,7 +280,7 @@ run_step() {
 # Opens the address the screen's state holds under the action's value name in the system's browser, and keeps the screen.
 open_state_address() {
     local address
-    address=$(jq -r --arg name "$(action_value "$1" value)" '.[$name] // ""' "$2")
+    address=$(HOME=/dev/null jq -r --arg name "$(action_value "$1" value)" '.[$name] // ""' "$2")
     if [ -n "$address" ] && ! open_address "$address"; then
         note_missing_browser "$2"
     fi
@@ -303,25 +303,25 @@ open_address() {
 # Writes into the screen's values that this machine has no browser, so the screen says where to open the address.
 note_missing_browser() {
     local values=$1
-    jq --arg note "$(print_text menu.no_browser)" '. + {browser_note: $note}' "$values" > "$values.new" &&
+    HOME=/dev/null jq --arg note "$(print_text menu.no_browser)" '. + {browser_note: $note}' "$values" > "$values.new" &&
         mv "$values.new" "$values"
 }
 
 # One value of an action.
 action_value() {
-    printf '%s\n' "$1" | jq -r --arg name "$2" '(.values | objects | .[$name]) // ""'
+    printf '%s\n' "$1" | HOME=/dev/null jq -r --arg name "$2" '(.values | objects | .[$name]) // ""'
 }
 
 # Answers that the work a screen shows is done, when the values say so. An empty file says nothing, which jq 1.6 would
 # end as a yes.
 is_work_finished() {
-    [ -s "$1" ] && jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"
+    [ -s "$1" ] && HOME=/dev/null jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"
 }
 
 # How the spinner of the screen turns: yes for a step whose end is not known, one with a known end not reached yet or a
 # step of a row of steps that runs, slowly for a row that runs beside others, and no.
 print_spinner_turning() {
-    printf '%s\n' "$1" | jq -r 'if any(.screen.sections[];
+    printf '%s\n' "$1" | HOME=/dev/null jq -r 'if any(.screen.sections[];
         (.type == "progress" and (.total == null or ((.done | tonumber? // 0) < (.total | tonumber? // 0))))
         or (.type == "steps" and any(.steps[]?; .state == "Running"))) then "yes"
         elif any(.screen.sections[]; .type == "list" and any(.items[]?; .mark == "running")) then "slowly"
@@ -338,9 +338,9 @@ run_screen_loop() {
         seen=$(print_screen_values "$values")
         is_work_finished "$values" && return 0
         filled=$(fill_screen "$screen" "$values" "$scratch") || return 1
-        state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$filled") || return 1
+        state=$(HOME=/dev/null jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$filled") || return 1
     else
-        state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
+        state=$(HOME=/dev/null jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
     fi
     turning=$(print_spinner_turning "$state")
     wide=$(has_details "$state") || return 1
@@ -372,7 +372,7 @@ run_screen_loop() {
                     seen=$(print_screen_values "$values")
                     is_work_finished "$values" && return 0
                     filled=$(fill_screen "$screen" "$values" "$scratch") || return 1
-                    state=$(printf '%s\n' "$state" | jq -c --arg key reload --argjson screen "$(cat "$filled")" \
+                    state=$(printf '%s\n' "$state" | HOME=/dev/null jq -c --arg key reload --argjson screen "$(cat "$filled")" \
                         -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
                     turning=$(print_spinner_turning "$state")
                     wide=$(has_details "$state") || return 1
@@ -387,9 +387,9 @@ run_screen_loop() {
         [ "$quiet" -lt "$REST_AFTER" ] || wait_for_key 1
         quiet=0
         dirty=yes
-        state=$(printf '%s\n' "$state" | jq -c --arg key "$key" -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
+        state=$(printf '%s\n' "$state" | HOME=/dev/null jq -c --arg key "$key" -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
         wide=$(has_details "$state") || return 1
-        result=$(printf '%s\n' "$state" | jq -c '.result // empty')
+        result=$(printf '%s\n' "$state" | HOME=/dev/null jq -c '.result // empty')
         if [ -n "$result" ] && is_quitting_screen "$result"; then
             printf '%s\n' "$result"
             return 130
@@ -408,12 +408,12 @@ run_screen_loop() {
 
 # Whether the screen's answer is to quit, such as Ctrl+D, which stops the script as Ctrl+C does.
 is_quitting_screen() {
-    printf '%s\n' "$1" | jq -e '.action == "leave" and .on_select.type == "quit"' > /dev/null
+    printf '%s\n' "$1" | HOME=/dev/null jq -e '.action == "leave" and .on_select.type == "quit"' > /dev/null
 }
 
 # Whether the screen's answer is to leave it, as the binding of the key pressed says.
 is_leaving_screen() {
-    printf '%s\n' "$1" | jq -e '.action == "leave"' > /dev/null
+    printf '%s\n' "$1" | HOME=/dev/null jq -e '.action == "leave"' > /dev/null
 }
 
 # A copy of the screen with its marks filled, among the loop's scratch files so it goes with them.
@@ -421,14 +421,14 @@ is_leaving_screen() {
 # the lines of the details.
 print_screen_values() {
     if [ -f "$1.more" ]; then
-        jq -c -s 'add' "$1" "$1.more" 2> /dev/null || cat "$1"
+        HOME=/dev/null jq -c -s 'add' "$1" "$1.more" 2> /dev/null || cat "$1"
     else
         cat "$1"
     fi
 }
 
 fill_screen() {
-    jq --argjson state "$(print_screen_values "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" > "$3/filled.json" || return 1
+    HOME=/dev/null jq --argjson state "$(print_screen_values "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" > "$3/filled.json" || return 1
     printf '%s\n' "$3/filled.json"
 }
 
@@ -439,7 +439,7 @@ show_screen_plainly() {
     local screen=$1 values=${2:-} shown status=0
     shown=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     if [ -n "$values" ]; then
-        jq --argjson state "$(print_screen_values "$values")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$screen" > "$shown" || status=1
+        HOME=/dev/null jq --argjson state "$(print_screen_values "$values")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$screen" > "$shown" || status=1
     else
         cp "$screen" "$shown" || status=1
     fi
@@ -450,8 +450,8 @@ show_screen_plainly() {
 
 choose_plainly() {
     local line
-    jq -r --argjson now "$(date +%s)" -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
-    case "$(jq -r -f "$JOURNAL_BUNDLE/screen-plain-input.jq" "$1")" in
+    HOME=/dev/null jq -r --argjson now "$(date +%s)" -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
+    case "$(HOME=/dev/null jq -r -f "$JOURNAL_BUNDLE/screen-plain-input.jq" "$1")" in
         fields) type_fields_plainly "$1" ;;
         enter)
             printf '%s ' "$(print_text menu.press_enter)" > /dev/tty
@@ -472,18 +472,18 @@ choose_plainly() {
 # text field among the choices is typed first, and the choices are written again with it.
 choose_number_plainly() {
     local line choice usual
-    usual=$(jq -r --arg part usual -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1") || return 1
+    usual=$(HOME=/dev/null jq -r --arg part usual -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1") || return 1
     while :; do
         [ -z "$usual" ] || print_text menu.press_enter_for choice "$usual" > /dev/tty
         printf '%s' '> ' > /dev/tty
         IFS= read -r line < /dev/tty || return 1
-        choice=$(jq -c --arg answer "$line" -f "$JOURNAL_BUNDLE/screen-plain-answer.jq" "$1") || return 1
-        case "$(printf '%s\n' "$choice" | jq -r '.action')" in
+        choice=$(HOME=/dev/null jq -c --arg answer "$line" -f "$JOURNAL_BUNDLE/screen-plain-answer.jq" "$1") || return 1
+        case "$(printf '%s\n' "$choice" | HOME=/dev/null jq -r '.action')" in
             choose) break ;;
             type) type_row_plainly "$1" "$choice" || return 1 ;;
             *) print_text menu.choose_number > /dev/tty ;;
         esac
-        jq -r --arg part choices -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
+        HOME=/dev/null jq -r --arg part choices -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
     done
     printf '%s\n' "$choice"
 }
@@ -491,10 +491,10 @@ choose_number_plainly() {
 # Asks for the text of the field that was chosen among the rows, and puts it in the screen's file; Enter keeps what it has.
 type_row_plainly() {
     local line
-    printf '%s: ' "$(printf '%s\n' "$2" | jq -r '.label')" > /dev/tty
+    printf '%s: ' "$(printf '%s\n' "$2" | HOME=/dev/null jq -r '.label')" > /dev/tty
     IFS= read -r line < /dev/tty || return 1
     [ -n "$line" ] || return 0
-    printf '%s\n' "$2" | jq -c --arg value "$line" '{(.key): $value}' > "$1.line" || return 1
+    printf '%s\n' "$2" | HOME=/dev/null jq -c --arg value "$line" '{(.key): $value}' > "$1.line" || return 1
     keep_typed_fields "$1" "$1.line"
     rm -f -- "$1.line"
 }
@@ -514,9 +514,9 @@ follow_work_plainly() {
 
 # How far the work of the screen is, on one line; work that does not say when it started counts from the time given.
 print_work_line() {
-    jq -c --argjson state "$(print_screen_values "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" |
-        jq -c --argjson begun "$3" '.sections |= map(if .type == "progress" then .started |= (numbers // $begun) else . end)' |
-        jq -r --arg part work --argjson now "$(date +%s)" -f "$JOURNAL_BUNDLE/screen-plain.jq"
+    HOME=/dev/null jq -c --argjson state "$(print_screen_values "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" |
+        HOME=/dev/null jq -c --argjson begun "$3" '.sections |= map(if .type == "progress" then .started |= (numbers // $begun) else . end)' |
+        HOME=/dev/null jq -r --arg part work --argjson now "$(date +%s)" -f "$JOURNAL_BUNDLE/screen-plain.jq"
 }
 
 # Asks for each field in turn, offering its value; Enter keeps the value shown. Gives what was typed as the screen's
@@ -528,22 +528,22 @@ type_fields_plainly() {
     while IFS=$tab read -r name label value; do
         printf '%s [%s]: ' "$label" "$value" > /dev/tty
         IFS= read -r line < /dev/tty || return 1
-        typed=$(printf '%s' "$typed" | jq -c --arg name "$name" --arg value "${line:-$value}" '. + {($name): $value}')
+        typed=$(printf '%s' "$typed" | HOME=/dev/null jq -c --arg name "$name" --arg value "${line:-$value}" '. + {($name): $value}')
     done << FIELDS
-$(jq -r '.sections[] | select(.type == "field") | [.field.name, .field.label, (.field.value // "")] | @tsv' "$1")
+$(HOME=/dev/null jq -r '.sections[] | select(.type == "field") | [.field.name, .field.label, (.field.value // "")] | @tsv' "$1")
 FIELDS
-    jq -c --argjson values "$typed" '{action: "choose", key: ([.sections[] | select(.type == "button") | .key][0] // ""), values: $values, choices: {}}' "$1"
+    HOME=/dev/null jq -c --argjson values "$typed" '{action: "choose", key: ([.sections[] | select(.type == "button") | .key][0] // ""), values: $values, choices: {}}' "$1"
 }
 
 # Whether the screen has details, shown or not: such a screen keeps the wide column, so its bars keep their width when
 # the details open or close.
 has_details() {
-    printf '%s\n' "$1" | jq '[.screen.sections[] | select(.type == "details")] | length > 0'
+    printf '%s\n' "$1" | HOME=/dev/null jq '[.screen.sections[] | select(.type == "details")] | length > 0'
 }
 
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
 draw_changed_lines() {
-    printf '%s\n' "$1" | jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
+    printf '%s\n' "$1" | HOME=/dev/null jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
         --arg glyphs "${glyphs:-unicode}" --argjson tick "$6" --argjson now "$(date +%s)" --argjson wide "$7" \
         -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
     print_changed_lines "$5/drawn" < "$5/drawing" > /dev/tty
@@ -720,7 +720,7 @@ read_paste() {
 # Puts what was typed into the fields of the screen in the file.
 keep_typed_fields() {
     [ -f "$2" ] || return 0
-    jq --slurpfile typed "$2" '($typed[0] // {}) as $given
+    HOME=/dev/null jq --slurpfile typed "$2" '($typed[0] // {}) as $given
         | .sections |= map(.field.name as $name
             | if .type == "field" and ($given | has($name)) then .field.value = $given[$name] else . end)' \
         "$1" > "$1.typed" && mv "$1.typed" "$1"
@@ -735,7 +735,7 @@ show_line() {
 show_failure() {
     local values
     values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
-    jq -n --arg title "$1" --arg message "$2" --arg project "$(basename "${JOURNAL_PROJECT_ROOT:-}")" \
+    HOME=/dev/null jq -n --arg title "$1" --arg message "$2" --arg project "$(basename "${JOURNAL_PROJECT_ROOT:-}")" \
         '{title: $title, message: $message, project: $project}' > "$values" &&
         run_one_screen "$JOURNAL_BUNDLE/offline/failure.json" "$values" < /dev/tty > /dev/null 2> /dev/tty
     rm -f -- "$values"

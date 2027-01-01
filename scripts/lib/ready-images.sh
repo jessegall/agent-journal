@@ -15,7 +15,8 @@ take_ready_images() {
         note_wait "$(print_text update.waits_other_machine services "$missing")"
         # The names of the services are words of their own.
         # shellcheck disable=SC2086
-        sh scripts/lib/build-elsewhere.sh "$machine" "$checkout" $missing || print_text images.other_machine_failed
+        sh "${JOURNAL_SCRIPTS_FOLDER:-scripts}/lib/build-elsewhere.sh" "$machine" "$checkout" $missing ||
+            print_text images.other_machine_failed
     fi
     definitions=$(print_image_definitions "$checkout" "$@") || return 0
     UNBUILT=
@@ -62,7 +63,7 @@ print_missing_images() {
 print_image_definitions() {
     local checkout=$1
     shift
-    candidate_compose "$checkout" config --format json | jq -r '
+    candidate_compose "$checkout" config --format json | HOME=/dev/null jq -r '
         .services as $services | $ARGS.positional[] as $name | $services[$name] |
         [$name, .image, .build.dockerfile, .build.target // "-"]
         + [.build.args // {} | to_entries[] | select(.key != "BUILD_JOBS" and (.value // "") != "")

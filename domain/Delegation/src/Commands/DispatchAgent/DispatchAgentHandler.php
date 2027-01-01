@@ -16,6 +16,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -33,6 +34,7 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Delegation\Dto\DispatchedRecord;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Support\AgentPlaceChooser;
@@ -155,7 +157,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
         Option $run,
     ): DispatchedAgentData {
         $extensions = $this->journal->extensions()->implementing(DispatchExtension::class)->make();
-        $texts = self::textsOf($extensions, $data, $parent);
+        $records = self::recordsOf($extensions, $data, $parent);
+        $about = Option::fromValue(array_first($records));
         $ofProfile = $profile->agentChoice();
 
         $choice = $ofProfile->with(
@@ -199,7 +202,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $parent->id,
             $child->id,
             $conversation->inbox->id,
-            implode("\n\n", [$data->work, ...$texts]),
+            implode("\n\n", [$data->work, ...array_column($records, 'text')]),
             $origin->subject,
             $request->requestDigest,
             $request->inputDigest,
@@ -208,6 +211,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $started->effort,
             $mode->value,
             $conversation->placement,
+            $about->map(static fn (DispatchedRecord $named): RecordReference => $named->record),
+            $about->map(static fn (DispatchedRecord $named): int => $named->holderRevision),
         );
 
         foreach ($extensions as $extension) {
@@ -266,26 +271,26 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * What the child agent reads below its work; refused when the input names a task and nothing takes it.
+     * The records the input names; refused when it names a task and nothing takes it.
      *
      * @param  list<DispatchExtension>  $extensions
      * @param  DispatchAgentData  $data
      * @param  AgentContract  $parent
-     * @return list<string>
+     * @return list<DispatchedRecord>
      */
-    private static function textsOf(array $extensions, DispatchAgentData $data, AgentContract $parent): array
+    private static function recordsOf(array $extensions, DispatchAgentData $data, AgentContract $parent): array
     {
-        $texts = [];
+        $records = [];
 
         foreach ($extensions as $extension) {
-            array_push($texts, ...$extension->textFor($data, $parent));
+            array_push($records, ...$extension->recordFor($data, $parent));
         }
 
-        if ($texts === [] && $data->taskName()->isDefined()) {
+        if ($records === [] && $data->taskName()->isDefined()) {
             throw DelegationRefused::noTasks();
         }
 
-        return $texts;
+        return $records;
     }
 
     /**
@@ -343,8 +348,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         ProfileContract $profile,
         Option $machine = new None(),
         Option $run = new None(),
-    ): WorkspaceMode
-    {
+    ): WorkspaceMode {
         if ($machine->isDefined()) {
             return WorkspaceMode::Worktree;
         }

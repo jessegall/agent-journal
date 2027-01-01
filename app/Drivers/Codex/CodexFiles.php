@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Engine\Docker\Dto\SealPaths;
 use App\Engine\Attributes\KeyedByName;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\ProviderFiles;
@@ -100,5 +101,14 @@ final readonly class CodexFiles extends ProviderFiles
             'codex-context-usage.jq' => "{$folder}/context-usage.jq",
             'codex-hooks.json' => "{$folder}/hooks.json",
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sealPaths(): SealPaths
+    {
+        return parent::sealPaths()->restoring('/etc/codex/', '/usr/local/bin/node');
     }
 }

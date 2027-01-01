@@ -168,14 +168,10 @@ final readonly class ArtifactDisk
     }
 
     /**
-     * Removes the kept file of the digest, unless it is named again: it moves aside first, so a file named between the
-     * look and the removal is put back.
-     *
-     * @param  string  $digest
-     * @param  Closure(string): bool  $isNamed
-     * @return void
+     * Moves the kept file of the digest aside to be removed, so one that is named meanwhile can be put back; false when
+     * there is none.
      */
-    public function remove(string $digest, Closure $isNamed): void
+    public function setAside(string $digest): bool
     {
         $kept = $this->keptPathOf($digest);
         $leaving = $this->pathOf(self::LEAVING.'/'.$digest);
@@ -183,20 +179,22 @@ final readonly class ArtifactDisk
         $this->putBack($digest);
 
         if (! $this->files->exists($kept)) {
-            return;
+            return false;
         }
 
         $this->files->ensureDirectoryExists(dirname($leaving));
 
         $this->files->move($kept, $leaving);
 
-        if ($isNamed($digest)) {
-            $this->files->move($leaving, $kept);
+        return true;
+    }
 
-            return;
-        }
-
-        $this->files->delete($leaving);
+    /**
+     * Removes the file that was set aside.
+     */
+    public function removeSetAside(string $digest): void
+    {
+        $this->files->delete($this->pathOf(self::LEAVING.'/'.$digest));
     }
 
     /**

@@ -7,6 +7,8 @@ namespace App\Engine\Extensions\Console;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Extensions\Enums\ExtensionStatus;
+use App\Engine\Extensions\ExtensionStatusReader;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Resources\ExtensionResource;
 use App\Engine\Extensions\ServerExtensionUpdate;
@@ -35,7 +37,7 @@ final class ExtensionUpdater extends Command
     /**
      * Prints each step, and fails with the reason when the extension stays as it was.
      */
-    public function handle(ServerExtensionUpdate $update, JournalOwners $owners): int
+    public function handle(ServerExtensionUpdate $update, JournalOwners $owners, ExtensionStatusReader $statuses): int
     {
         $package = (string) $this->argument('package');
         $extension = Extension::query()->forPackage($package)->whereNotNull('installed_version_id')->first();
@@ -45,6 +47,12 @@ final class ExtensionUpdater extends Command
             $this->error(__('core.engine.extensions.console.extension_updater.not_installed', ['name' => $package]));
 
             return self::FAILURE;
+        }
+
+        if ($this->isInstalling($statuses, $extension)) {
+            $this->info(__('core.engine.extensions.console.extension_updater.still_installing', ['name' => $package]));
+
+            return self::SUCCESS;
         }
 
         try {
@@ -77,11 +85,22 @@ final class ExtensionUpdater extends Command
         }
 
         $this->line(__('core.engine.extensions.console.extension_updater.installing', $words));
+        $this->line(__('core.engine.extensions.console.extension_updater.restarting'));
 
         $update->install($extension->package, $version, $owner);
 
         $this->info(__('core.engine.extensions.console.extension_updater.updated', $words));
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Whether an install of the extension is under way, as the page of extensions shows it.
+     */
+    private function isInstalling(ExtensionStatusReader $statuses, Extension $extension): bool
+    {
+        $standings = $statuses->standingsOf([$extension], $statuses->now());
+
+        return $standings[$extension->id]->status->is(ExtensionStatus::Installing);
     }
 }

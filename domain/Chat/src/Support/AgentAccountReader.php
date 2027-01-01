@@ -40,19 +40,9 @@ final readonly class AgentAccountReader
     }
 
     /**
-     * The accounts the agent can go on with in the place it works; none for one whose model is not changed here.
-     *
-     * @param  AgentContract  $agent
-     * @return Collection<string, covariant AccountContract>
-     */
-    public function accountsFor(AgentContract $agent): Collection
-    {
-        return $this->listedFor($agent)->filter(self::canUse($agent, ?));
-    }
-
-    /**
-     * The accounts the menu of the agent lists, those of its own provider first: the one it runs on, those the viewer may
-     * use, and on a machine the sign-in of that machine.
+     * The accounts the agent can go on with where it works, those of its own provider first: the one it runs on, those
+     * the viewer may use there, and on a machine the sign-in of that machine. None for one whose model is not changed
+     * here.
      *
      * @param  AgentContract  $agent
      * @return Collection<string, covariant AccountContract>
@@ -73,20 +63,13 @@ final readonly class AgentAccountReader
     }
 
     /**
-     * Whether the agent can go on with the account in the place it works now; the one it runs on always.
-     */
-    public static function canUse(AgentContract $agent, AccountContract $account): bool
-    {
-        return $account->id === $agent->accountId || $agent->driver::driverOn($account)->isDefined();
-    }
-
-    /**
-     * Whether the account is a login the journal holds, or the sign-in of the machine the agent works on.
+     * Whether the account is a login the journal holds that signs in where the agent works, or the sign-in of the machine
+     * the agent works on.
      */
     private static function isBeside(AgentContract $agent, AccountContract $account): bool
     {
         if (! $account->isLocal) {
-            return true;
+            return $agent->driver::driverOn($account)->isDefined();
         }
 
         return ! $agent->worksInAgentContainer && $agent->ownerActorId->select($account->ownerActorId)->isDefined();

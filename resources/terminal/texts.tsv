@@ -25,7 +25,9 @@ agents.allowed	Agents can now work in :folder. To stop them: journal agents stop
 agents.building	Building the image for commands. This happens once.
 agents.folder	:folder for :address, in the image :image
 agents.folder_too_wide	Agents cannot work in :folder. Link the folder of one project.
-agents.ids_password	Docker for projects needs more user IDs. Setting that up needs your password.
+agents.ids_accept	Turn on
+agents.ids_gets	Each project gets its own Docker.
+agents.ids_question	Turn on Docker for projects?
 agents.ids_skipped	Docker for projects is unavailable: too few user IDs.
 agents.journal_not_told	Could not reach the journal. Agents have stopped running here.
 agents.no_docker	Docker is not responding. Start Docker and try again.
@@ -34,10 +36,13 @@ agents.no_service	This machine has no systemd, which agents need to keep running
 agents.no_terminal	Run this in a terminal, so you can confirm.
 agents.none	Agents are not allowed in any folder here.
 agents.not_allowed	Agents are not allowed in :folder.
+agents.not_now	Not now
 agents.not_started	The service did not start. Try again.
 agents.not_stopped	Agents could not be stopped. Try again.
+agents.profile_accept	Allow
 agents.profile_failed	Could not add the system rule for Docker for agents. Nothing was installed.
-agents.profile_password	Docker for agents needs a system rule. Enter your password to add it.
+agents.profile_gets	Agents get their own Docker.
+agents.profile_question	Allow Docker for agents?
 agents.profile_refused	Nothing was installed: Docker for agents cannot start without that rule.
 agents.profile_rights	Docker for agents needs administrator permissions. Run the install as root.
 agents.project_profile_skipped	Docker for projects is unavailable: this system blocks it.
@@ -51,17 +56,20 @@ connection.logins_out_of_git	Remove them from Git with git rm --cached, and sign
 connection.out_of_git	Remove it from Git with git rm -r --cached .journal, link the folder again, then run journal.
 connection.removed	journal: removed. Sign in to the provider again to replace the sign-ins those folders held.
 docker.access_refused	No Docker access. Run sudo usermod -aG docker :user, then log in and try again.
+docker.back	Back
+docker.compose_accept	Install Compose
 docker.compose_failed	Docker Compose could not be installed: :reason
-docker.compose_password	Installing Docker Compose needs your password.
+docker.compose_question	Install Docker Compose as administrator?
 docker.compose_text	Installing Docker Compose from Docker's package repository.
 docker.compose_title	Installing Docker Compose
 docker.desktop_failed	Docker Desktop was not installed: :reason
-docker.desktop_password	Installing Docker Desktop needs your password.
+docker.desktop_gets	It goes into Applications.
+docker.desktop_question	Install Docker Desktop as administrator?
 docker.desktop_text	Downloading Docker Desktop (about 600 MB) and installing it in Applications.
 docker.desktop_title	Installing Docker Desktop
 docker.desktop_uninstaller	Docker Desktop's own uninstaller
 docker.engine_failed	Docker could not be installed: :reason
-docker.engine_password	Installing Docker needs your password.
+docker.engine_question	Install Docker as administrator?
 docker.engine_text	Installing Docker Engine and Docker Compose from Docker's package repository.
 docker.engine_title	Installing Docker
 docker.guide_linux	Install Docker Engine with the Compose plugin for your system.
@@ -69,8 +77,9 @@ docker.guide_mac	Download Docker Desktop for Mac and open it once.
 docker.guide_then	When Docker is running, choose Continue.
 docker.guide_title	Install Docker manually
 docker.guide_wsl	Install Docker Desktop on Windows, then enable this distro under Settings > Resources > WSL integration.
+docker.install_accept	Install Docker
 docker.installing	Installing
-docker.mac_password	Your Mac asks for your password to copy Docker Desktop into Applications.
+docker.needed	Your journal needs it to run.
 docker.no_sudo	This needs administrator permissions. Run the install command as root.
 docker.not_installed_yet	Docker is not installed yet.
 docker.not_running	Docker is installed but not running.
@@ -82,7 +91,8 @@ docker.removal_dnf_compose	sudo dnf remove docker-compose-plugin
 docker.removal_failed	Could not remove Docker: :reason
 docker.removal_kept	Docker stays installed. To remove it: :command
 docker.removing	Removing Docker, which the installer added.
-docker.service_password	Starting Docker needs your password.
+docker.service_question	Start Docker as administrator?
+docker.start_accept	Start Docker
 docker.start_it	Start Docker to continue.
 docker.starting_linux	Docker is starting.
 docker.starting_mac	Docker is starting. If it asks, accept its terms in the Docker window.
@@ -129,8 +139,10 @@ install.buildkit_not_started	BuildKit did not start.
 install.certificate_late	No certificate yet, so your browser shows a warning. Check again soon.
 install.certificate_limit	Let's Encrypt limit reached. Your browser shows a warning until :time.
 install.certificate_refused	The certificate of your domain was refused, so your browser warns: :reason
+install.cluster_accept	Install
 install.cluster_agent_images_failed	Could not build the agent images. Run the install again.
 install.cluster_folder_taken	:folder is not empty. Set JOURNAL_FOLDER to a free folder and run again.
+install.cluster_gets	Only administrators can reach it.
 install.cluster_images_unbuilt	The journal's images could not be built.
 install.cluster_images_unloaded	The cluster cannot get the images. Set JOURNAL_IMAGE_REGISTRY to a registry.
 install.cluster_named	Installing in the cluster :context
@@ -139,8 +151,9 @@ install.cluster_no_dns	The cluster has no kube-dns service, which the agents nee
 install.cluster_no_openssl	openssl is required for a cluster. Install it and run this again.
 install.cluster_no_room	Not enough memory in the cluster for :pod.
 install.cluster_part_stopping	:part keeps stopping. See: kubectl -n :namespace logs :pod -c :part --previous
+install.cluster_question	Install in this cluster as administrator?
 install.cluster_refused	The cluster refused namespace :namespace. Check your kubectl permissions.
-install.cluster_rights	Installing in this cluster needs administrator permissions.
+install.cluster_rights	Installing in this cluster needs administrator permissions. Run the install as root.
 install.cluster_rights_refused	Installing in this cluster needs your password.
 install.cluster_silent	No Kubernetes cluster responds. Run kubectl config use-context and try again.
 install.cluster_stage_failed	The journal did not start. See: kubectl -n :namespace get pods

@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
@@ -25,6 +26,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -75,6 +77,54 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('accountOptions', []));
     }
 
+    public function test_on_your_machine_a_sign_in_that_stays_where_it_was_made_is_that_of_the_machine(): void
+    {
+        $this->actor();
+
+        $heldIds = [];
+        $localIds = [];
+
+        foreach ($this->domain(AccountProviderRegistry::class)->all() as $provider) {
+            $localIds[$provider->key()] = (string) Str::ulid();
+            $data = CreateLocalAccountData::new($provider);
+
+            $this->dispatch(new CreateLocalAccountCommand($localIds[$provider->key()], $data));
+
+            $heldIds[$provider->key()] = $this->heldAccount($provider, "Work {$provider->label()}");
+        }
+
+        $expected = [];
+
+        foreach ($this->domain(AccountProviderRegistry::class)->all() as $provider) {
+            $expected[$provider->key()] = $provider->signIn()->worksOnOtherMachines()
+                ? [$heldIds[$provider->key()], "Work {$provider->label()}"]
+                : [$localIds[$provider->key()], __('chat.agent_menu.machine_sign_in')];
+        }
+
+        $this->assertMachineAccounts($expected);
+    }
+
+    public function test_without_a_sign_in_of_the_machine_one_account_of_the_journal_stands_for_it(): void
+    {
+        $this->actor();
+
+        $expected = [];
+
+        foreach ($this->domain(AccountProviderRegistry::class)->all() as $provider) {
+            if ($provider->signIn()->worksOnOtherMachines()) {
+                continue;
+            }
+
+            $this->heldAccount($provider, 'Older');
+            $newest = $this->heldAccount($provider, 'Newer');
+
+            $expected[$provider->key()] = [$newest, __('chat.agent_menu.machine_sign_in')];
+        }
+
+        $this->assertNotEmpty($expected);
+        $this->assertMachineAccounts($expected);
+    }
+
     public function test_an_account_added_later_is_read_by_itself_after_the_change_of_the_list(): void
     {
         $this->actor();
@@ -93,6 +143,26 @@ final class ChatNewPageTest extends EngineTestCase
             ->reloadOnly('accountOptions', fn (AssertableInertia $reload) => $reload
                 ->where('accountOptions.0.id', $account)
                 ->missing('form')));
+    }
+
+    /**
+     * Asserts the accounts offered for a chat on the viewer's own machine.
+     *
+     * @param  array<string, array{string, string}>  $expected  the id and label of the one account of each provider
+     */
+    private function assertMachineAccounts(array $expected): void
+    {
+        $this->get('/chats/new')->assertInertia(function (AssertableInertia $page) use ($expected): void {
+            $offered = [];
+
+            foreach ($page->toArray()['props']['machineAccountOptions'] as $account) {
+                $this->assertArrayNotHasKey($account['driver'], $offered);
+
+                $offered[$account['driver']] = [$account['id'], $account['label']];
+            }
+
+            $this->assertEquals($expected, $offered);
+        });
     }
 
     public function test_the_list_changes_with_an_account_and_never_with_its_use(): void

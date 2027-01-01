@@ -190,6 +190,9 @@
                 },
                 "next": {
                     "type": "string"
+                },
+                "moreComments": {
+                    "type": "string"
                 }
             },
             "required": [

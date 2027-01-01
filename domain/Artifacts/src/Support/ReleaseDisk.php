@@ -17,6 +17,11 @@ use Illuminate\Filesystem\FilesystemAdapter;
  */
 final readonly class ReleaseDisk
 {
+    /**
+     * The name of the playing file in the folder of a copy.
+     */
+    public const string PLAY = 'play';
+
     private const string DISK = 'artifact-releases';
 
     private const string STAGING = 'staging';
@@ -65,6 +70,17 @@ final readonly class ReleaseDisk
     public function read(string $releaseId, int $position): Option
     {
         return $this->fileOf($releaseId, (string) $position);
+    }
+
+    /**
+     * The bytes of the playing file of the copy; none when there is no plain file there.
+     *
+     * @param  string  $releaseId
+     * @return Option<string>
+     */
+    public function readPlay(string $releaseId): Option
+    {
+        return $this->fileOf($releaseId, self::PLAY);
     }
 
     /**

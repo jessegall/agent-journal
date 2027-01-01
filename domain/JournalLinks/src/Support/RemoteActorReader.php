@@ -35,7 +35,7 @@ final readonly class RemoteActorReader implements ActorOriginSource
     #[Override]
     public function originsOf(array $actorIds): array
     {
-        if (! $this->links->isAnyLinked()) {
+        if (! $this->isAnyFromElsewhere()) {
             return [];
         }
 
@@ -45,12 +45,7 @@ final readonly class RemoteActorReader implements ActorOriginSource
             return [];
         }
 
-        $members = RemoteMember::queryUnder(JournalLink::query())->forActorIds($askedIds)->with('root')->get();
-        $guests = Guest::query()->forActorIds($askedIds)->get();
-
-        return $members->mapWithKeys(self::originByActor(...))
-            ->union($guests->mapWithKeys(self::originOfGuest(...)))
-            ->all();
+        return $this->membersAmong($askedIds) + $this->guestsAmong($askedIds);
     }
 
     /**
@@ -59,14 +54,58 @@ final readonly class RemoteActorReader implements ActorOriginSource
     #[Override]
     public function actorIdsFromElsewhere(): array
     {
-        if (! $this->links->isAnyLinked()) {
+        $actorIds = [];
+
+        if ($this->links->hasMembers()) {
+            $actorIds = RemoteMember::queryUnder(JournalLink::query())->textsOf('actor_id');
+        }
+
+        if ($this->links->hasGuests()) {
+            array_push($actorIds, ...Guest::query()->textsOf('actor_id'));
+        }
+
+        return $actorIds;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isAnyFromElsewhere(): bool
+    {
+        return $this->links->hasMembers() || $this->links->hasGuests();
+    }
+
+    /**
+     * The origins of the members of linked journals among the actors.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, ActorOrigin>
+     */
+    private function membersAmong(array $actorIds): array
+    {
+        if (! $this->links->hasMembers()) {
             return [];
         }
 
-        return [
-            ...RemoteMember::queryUnder(JournalLink::query())->textsOf('actor_id'),
-            ...Guest::query()->textsOf('actor_id'),
-        ];
+        $members = RemoteMember::queryUnder(JournalLink::query())->forActorIds($actorIds)->with('root')->get();
+
+        return $members->mapWithKeys(self::originByActor(...))->all();
+    }
+
+    /**
+     * The origins of the guests among the actors.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, ActorOrigin>
+     */
+    private function guestsAmong(array $actorIds): array
+    {
+        if (! $this->links->hasGuests()) {
+            return [];
+        }
+
+        return Guest::query()->forActorIds($actorIds)->get()->mapWithKeys(self::originOfGuest(...))->all();
     }
 
     /**

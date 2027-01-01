@@ -9,8 +9,10 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\DockerStoreFolderData;
+use Domain\Projects\Data\NoteProjectDockerActorData;
 use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Enums\ProjectDockerStatus;
@@ -39,6 +41,8 @@ use Override;
  * @property int $grant_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $first_actor_id
+ * @property bool $has_other_actors
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> afterStore(string $storeId)
@@ -48,6 +52,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldAndUnusedSince(\Carbon\CarbonImmutable $time)
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string $containerId)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldByOneOf(list<string> $containerIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -69,6 +74,8 @@ final class FolderDocker extends ChildModel
         'grant_version' => 0,
         'writer_id' => None::class,
         'actor_id' => None::class,
+        'first_actor_id' => None::class,
+        'has_other_actors' => false,
     ];
 
     /**
@@ -81,6 +88,8 @@ final class FolderDocker extends ChildModel
             'status' => ProjectDockerStatus::class,
             'writer_id' => ClearableOption::class,
             'actor_id' => ClearableOption::class,
+            'first_actor_id' => ClearableOption::class,
+            'has_other_actors' => 'boolean',
             'used_at' => 'immutable_datetime',
         ];
     }
@@ -120,6 +129,17 @@ final class FolderDocker extends ChildModel
         $this->grant_version++;
 
         $this->changeStatus(ProjectDockerStatus::Running);
+    }
+
+    /**
+     * Keeps the first actor that used the store, and for good that another one used it or could reach it.
+     */
+    public function noteActor(NoteProjectDockerActorData $data): void
+    {
+        $this->has_other_actors = $this->has_other_actors || $this->isAnothersUse($data);
+        $this->first_actor_id = $this->first_actor_id->getOrElse($data->actorId);
+
+        $this->save();
     }
 
     /**
@@ -167,6 +187,26 @@ final class FolderDocker extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor is the first that used the store, and no other one did or could.
+     */
+    public function isOnlyUsedBy(string $actorId): bool
+    {
+        return ! $this->has_other_actors && $this->first_actor_id->isSameAs(new Some($actorId));
+    }
+
+    /**
+     * Whether another one used or can reach the store; data that is there before any actor was kept counts too.
+     */
+    private function isAnothersUse(NoteProjectDockerActorData $data): bool
+    {
+        return $data->isReachedByOthers
+            || $this->first_actor_id->getOrElse($data->actorId) !== $data->actorId
+            || ($this->first_actor_id->isEmpty() && $data->hasEarlierData);
     }
 
     // ----------[ Getters ]----------
@@ -226,6 +266,19 @@ final class FolderDocker extends ChildModel
     protected function heldBy(Builder $query, string $containerId): void
     {
         $query->where('writer_id', $containerId);
+    }
+
+    /**
+     * The stores one of the containers holds.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $containerIds
+     * @return void
+     */
+    #[Scope]
+    protected function heldByOneOf(Builder $query, array $containerIds): void
+    {
+        $query->whereIn('writer_id', $containerIds);
     }
 
     /**

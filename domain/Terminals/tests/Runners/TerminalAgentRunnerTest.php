@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Runners;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Enums\ToolType;
@@ -21,6 +23,7 @@ use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\WaitingNewsReader;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
@@ -35,11 +38,15 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
+use Domain\Core\Agents\Tests\Support\ReadsProcessEnds;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RecordTerminalMachine\RecordTerminalMachineCommand;
 use Domain\Terminals\Commands\RegisterTerminalSession\RegisterTerminalSessionCommand;
@@ -49,8 +56,9 @@ use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\Support\MachinePresence;
-use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -61,8 +69,9 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     private const string MARK = '0123456789abcdef0123456789abcdef';
 
     use CountsDatabaseQueries;
+    use DispatchesLocalAgents;
     use ReadsOverview;
-    use StartsTerminalChats;
+    use ReadsProcessEnds;
 
     /**
      * What the message says.
@@ -106,6 +115,51 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->assertSame(AgentStartStatus::Failed, AgentStart::query()->forActorId($run->actorId)->sole()->status);
         $this->assertFalse(DriverRun::query()->findOrFail($run->id)->is_ended);
+    }
+
+    public function test_a_closed_window_can_start_again_whoever_started_its_agent(): void
+    {
+        $owner = $this->actor();
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
+        $chats = [];
+
+        foreach (['a1b2c3' => null, 'd4e5f6' => $this->newActor()->actorId()] as $startCode => $startedBy) {
+            $run = $this->dispatch(new RegisterTerminalSessionCommand(
+                $project->id,
+                TerminalAgentData::new("Grace {$startCode}", 'gpt-6-luna', 'low'),
+                DriverRun::hashOf($startCode),
+                new CodexAccountProvider(),
+                CreateTerminalChatData::new($startCode, parentActorId: $startedBy),
+            ));
+            $chat = TerminalChat::query()->forRun($run->id)->sole();
+            $this->dispatch(new RecordTerminalMachineCommand($chat->id, self::MARK));
+            $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+            $this->dispatch(new EndDriverRunCommand($run->id));
+
+            $chats[] = $chat->agent_actor_id;
+        }
+
+        $runner = $this->domain(TerminalAgentRunner::class);
+
+        $this->assertSame([true, true], array_map($runner->canRestartNow(...), $chats));
+    }
+
+    public function test_an_agent_without_a_window_starts_only_while_the_terminal_that_starts_it_is_connected(): void
+    {
+        $parent = $this->startedParent();
+        $this->dispatchedBy($parent);
+        $child = TerminalChat::query()->ofChildrenOf($parent->agent_actor_id)->sole();
+        $this->dispatch(new EndDriverRunCommand($child->driver_run_id));
+        $this->dispatch(new DisconnectTerminalChatCommand($child->id));
+        $runner = $this->domain(TerminalAgentRunner::class);
+
+        $this->assertTrue($runner->canRestartNow($child->agent_actor_id));
+
+        $this->dispatch(new DisconnectTerminalChatCommand($parent->id));
+
+        $this->assertFalse($runner->canRestartNow($child->agent_actor_id));
     }
 
     public function test_the_statuses_of_a_list_read_the_terminal_chats_as_often_for_four_agents_as_for_one(): void
@@ -465,5 +519,128 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         Queue::assertNotPushed(ReplyToNotice::class);
 
         $this->assertSame($notices, array_column($held->data['heldNotices'], 'text'));
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_a_message_reaches_an_agent_on_a_machine_while_another_agent_writes_in_its_folder(
+        bool $isWithoutTerminal,
+    ): void {
+        $this->actor();
+
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
+
+        $storage = Project::query()->findOrFail($project->id)->getFolderStorage();
+        $lock = CreateStorageLockData::new('Inga');
+
+        $this->dispatch(
+            new CreateStorageLockCommand($project->id, $storage->id, $this->newActor()->actorId(), $lock),
+        );
+
+        $run = $this->dispatch(new RegisterTerminalSessionCommand(
+            $project->id,
+            TerminalAgentData::new('Grace', 'gpt-6-luna', 'low'),
+            DriverRun::hashOf('a-terminal-token'),
+            new CodexAccountProvider(),
+            CreateTerminalChatData::new('a1b2c3'),
+        ));
+
+        $chat = TerminalChat::query()->forAgent($run->actorId)->sole();
+
+        if ($isWithoutTerminal) {
+            $child = $this->dispatchedBy($chat);
+            $chat = TerminalChat::query()->where('inbox_id', $child->inboxId)->sole();
+        }
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $before = $inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id))->count();
+
+        $this->journal->dispatched([
+            fn () => $inboxes->send($chat->inbox_id, self::WORDS),
+            fn () => $this->app->call([
+                new DeliverNotice($chat->agent_actor_id, $chat->inbox_id, 'The build ended.'),
+                'handle',
+            ]),
+        ], function () use ($inboxes, $chat, $before): void {
+            $held = ActorFrame::query()
+                ->where('actor_id', $chat->agent_actor_id)
+                ->where('type', 'agents.held_notices')
+                ->sole();
+
+            $texts = implode("\n", array_column($held->data['heldNotices'], 'text'));
+
+            $this->assertStringContainsString(self::WORDS, $texts);
+            $this->assertStringContainsString('The build ended.', $texts);
+            $this->assertCount($before + 1, $inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)));
+        });
+    }
+
+    #[TestWith(['claude', false])]
+    #[TestWith(['claude', true])]
+    #[TestWith(['codex', false])]
+    #[TestWith(['codex', true])]
+    public function test_an_end_wakes_an_agent_on_a_machine_only_while_it_did_not_read_it(
+        string $provider,
+        bool $isWithoutTerminal,
+    ): void {
+        Queue::fake([DeliverNotice::class]);
+
+        $chat = $this->chatOn($provider, $isWithoutTerminal);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $run = $chat->driverRun->asResource();
+        $news = $this->app->make(WaitingNewsReader::class);
+
+        $first = $this->endedProcessIn($run, $agent);
+        $second = $this->endedProcessIn($run, $agent);
+
+        $this->deliverNotices();
+
+        $this->assertSame(2, $this->heldEndsOf($agent));
+
+        $this->readProcess($agent, $first);
+
+        $this->assertSame(1, $this->heldEndsOf($agent));
+        $this->assertTrue($news->read($agent->actorId()));
+
+        $this->readProcess($agent, $second);
+
+        $this->assertSame(0, $this->heldEndsOf($agent));
+
+        // One that another agent started still has its brief to read.
+        $this->assertSame($isWithoutTerminal, $news->read($agent->actorId()));
+    }
+
+    /**
+     * How many ends of processes are held for the agent.
+     */
+    private function heldEndsOf(Actor $agent): int
+    {
+        $frames = ActorFrame::query()->forActor($agent->actorId())->forTypes(['agents.held_notices'])->get();
+        $notices = array_merge(...$frames->map(static fn (ActorFrame $frame): array => $frame->data['heldNotices']));
+        $texts = array_column($notices, 'text');
+
+        return count(array_filter($texts, static fn (string $text): bool => str_contains($text, '"the tests"')));
+    }
+
+    /**
+     * The chat of an agent of the provider on a machine: in a terminal, or started by another agent without one.
+     */
+    private function chatOn(string $provider, bool $isWithoutTerminal): TerminalChat
+    {
+        $isClaude = $provider === 'claude';
+
+        if ($isWithoutTerminal) {
+            $child = $isClaude
+                ? $this->dispatchedBy($this->startedParent(), provider: new ClaudeAccountProvider(), model: 'haiku')
+                : $this->dispatchedBy($this->startedParent());
+
+            return TerminalChat::query()->where('inbox_id', $child->inboxId)->sole();
+        }
+
+        $run = $isClaude ? $this->startedClaudeChat() : $this->startedChat();
+
+        return TerminalChat::query()->forAgent($run->actorId)->sole();
     }
 }

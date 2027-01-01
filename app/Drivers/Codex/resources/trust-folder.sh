@@ -15,7 +15,7 @@ main() {
 
 # The folder as a quoted key: a JSON string is a valid TOML basic string.
 quote_folder() {
-    jq -n --arg folder "$1" '$folder'
+    HOME=/dev/null jq -n --arg folder "$1" '$folder'
 }
 
 # Whether the settings already name the folder.

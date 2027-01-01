@@ -18,6 +18,8 @@ export type LinkApproval = {
     generation: number;
     lifetime: number;
     withPassword: boolean;
+    /** Whether visitors can play the copy. */
+    plays?: boolean;
 };
 
 /** Stores one request to create a link and whether it has been sent again. */
@@ -105,7 +107,7 @@ export function useIssueLink(): {
 
     function send(request: LinkRequest): Promise<string | null> {
         const { approval, secret, digest, operationId, password } = request;
-        const { href, reviewed, manifestHash, generation, lifetime } = approval;
+        const { href, reviewed, manifestHash, generation, lifetime, plays } = approval;
 
         status.value = "sending";
 
@@ -127,6 +129,7 @@ export function useIssueLink(): {
                     lifetime,
                     generation,
                     operationId,
+                    ...(plays && { plays }),
                     ...(password && { passwordDigest: password.digest }),
                 },
                 {

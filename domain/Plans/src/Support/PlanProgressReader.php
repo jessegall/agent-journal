@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Support;
 
+use App\Engine\Domains\QueryLimit;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TasksApi;
@@ -52,9 +53,7 @@ final readonly class PlanProgressReader
         $places = PhaseTask::queryUnder(Plan::query())
             ->havingOneOf('plan_id', array_values($plans->modelKeys()))
             ->withAggregate('phase', 'position')
-            ->orderBy('plan_id')
-            ->orderBy('task_id')
-            ->inParts()
+            ->lazyById(QueryLimit::RECORD_LIMIT)
             ->collect()
             ->sortBy([['phase_position', 'asc'], ['position', 'asc']])
             ->groupBy('plan_id');

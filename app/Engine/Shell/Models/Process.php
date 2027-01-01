@@ -38,6 +38,7 @@ use App\Engine\Search\Dto\SearchTerms;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Shell\AddedProcessSubjects;
 use App\Engine\Shell\Commands\PruneProcesses\PruneProcessesCommand;
 use App\Engine\Shell\Contracts\ProcessAddress;
 use App\Engine\Shell\Contracts\ProcessHost;
@@ -86,6 +87,7 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -587,18 +589,23 @@ final class Process extends RootModel implements
      */
     public function addSubject(string $subject): void
     {
+        $added = Container::getInstance()->make(AddedProcessSubjects::class);
+
+        // A command that is done again reads anew: what it added before was taken back with it.
+        $added->forget($this->id);
+
         $counted = [
             ...$this->foundRun()->map(static fn (DriverRun $run): string => $run->subject),
-            ...$this->added_subjects,
+            ...$this->addedSubjects(),
         ];
 
         if (in_array($subject, $counted, strict: true)) {
             return;
         }
 
-        $this->added_subjects = [...$this->added_subjects, $subject];
+        ProcessSubject::keep($this, $subject);
 
-        $this->save();
+        $added->forget($this->id);
     }
 
     /**
@@ -1444,8 +1451,20 @@ final class Process extends RootModel implements
             ->map(fn (string $subject): ProcessOrigin => new ProcessOrigin(
                 $this->actor_id,
                 $subject,
-                $this->added_subjects,
+                $this->addedSubjects(),
             ));
+    }
+
+    /**
+     * What else had reached its turn when it was started, and what reached that turn since.
+     *
+     * @return list<string>
+     */
+    public function addedSubjects(): array
+    {
+        $added = Container::getInstance()->make(AddedProcessSubjects::class)->read($this->id);
+
+        return array_values(array_unique([...$this->added_subjects, ...$added]));
     }
 
     /**
@@ -1849,7 +1868,7 @@ final class Process extends RootModel implements
         }
 
         $this->working_folder = $run->working_folder;
-        $this->added_subjects = $run->added_subjects;
+        $this->added_subjects = array_slice($run->subjects(), 1);
         $this->turn_id = $run->turn()->id();
 
         $isInBackground = $this->isInBackground();

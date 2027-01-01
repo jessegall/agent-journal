@@ -80,6 +80,12 @@
             "examples": [
                 "Done."
             ]
+        },
+        "test_library_loans_position": {
+            "type": "string",
+            "examples": [
+                "Return “Odes” has 0 goals before it."
+            ]
         }
     }
 }

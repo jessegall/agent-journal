@@ -19,4 +19,12 @@ final class ToolkitBuildPending extends ImageNotReady
     {
         return new self('toolkit.build_pending', __('toolkits.refused.build_pending'));
     }
+
+    /**
+     * The refusal of a start on an image that is getting its seal.
+     */
+    public static function forSeal(): self
+    {
+        return new self('toolkit.image_preparing', __('toolkits.refused.image_preparing'));
+    }
 }

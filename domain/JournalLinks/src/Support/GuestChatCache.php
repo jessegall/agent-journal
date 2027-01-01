@@ -42,7 +42,7 @@ final readonly class GuestChatCache
      */
     public function forget(): void
     {
-        $this->cache->increment(self::CHANGES_KEY);
+        $this->cache->memo()->increment(self::CHANGES_KEY);
     }
 
     /**
@@ -52,9 +52,10 @@ final readonly class GuestChatCache
      */
     private function inboxIds(): array
     {
-        $changes = (int) $this->cache->get(self::CHANGES_KEY, 0);
+        $cache = $this->cache->memo();
+        $changes = (int) $cache->get(self::CHANGES_KEY, 0);
 
-        return $this->cache->remember(
+        return $cache->remember(
             "guest-chats:{$changes}",
             self::KEPT_SECONDS_LIMIT,
             static fn (): array => GuestLink::query()->notEnded()->limit(GuestPlaces::IN_JOURNAL_LIMIT)

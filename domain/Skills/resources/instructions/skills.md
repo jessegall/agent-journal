@@ -9,4 +9,4 @@
   session start on its page: ask yours.
 - You change and delete your own skills, those of your subagents and of your user. One of the agent that started you
   you only change. Something wrong in one of another agent? Ask that agent.
-- When a skill you need cannot be loaded, say which one and what failed.
+- Cannot load a skill you need? Say which one and what failed.

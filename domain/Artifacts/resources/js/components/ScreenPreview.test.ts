@@ -24,6 +24,7 @@ function preview(width: number, height: number, roomWidth = 200) {
         title: "Checkout",
         frame: { address: "/artifact-screens/01", title: "Checkout", width, height },
         line: null,
+        inProgress: null,
         href: "/artifacts/1",
     };
     const shown = mount(ScreenPreview, { props: { screen } });

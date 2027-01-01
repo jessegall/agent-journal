@@ -158,6 +158,7 @@ use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\HookWorkerKeeper;
 use App\Engine\Sessions\Models\DriverRunFileChange;
+use App\Engine\Sessions\Models\DriverRunSubject;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Sessions\Overview\ImageCommandsSection;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
@@ -186,10 +187,12 @@ use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalC
 use App\Engine\Shell\Commands\RecordSilentProcess\RecordSilentProcessCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Commands\RestartProcess\RestartProcessCommand;
+use App\Engine\Shell\Commands\ShowProcessEnd\ShowProcessEndCommand;
 use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Models\ProcessSubject;
 use App\Engine\Shell\Overview\ProcessOverviewSection;
 use App\Engine\States\Commands\ClearStates\ClearStatesCommand;
 use App\Engine\States\Commands\KeepGivenText\KeepGivenTextCommand;
@@ -385,7 +388,9 @@ final class CoreClassRegistry
         DriverRunHookCall::class,
         ExtensionVersion::class,
         DriverRunFileChange::class,
+        DriverRunSubject::class,
         Process::class,
+        ProcessSubject::class,
         RequestLogEntry::class,
         SystemLogEntry::class,
     ];
@@ -536,6 +541,7 @@ final class CoreClassRegistry
         RestartProcessCommand::class,
         RecordProcessWaitCommand::class,
         RecordFailedStopCommand::class,
+        ShowProcessEndCommand::class,
         RecordShellSegmentsCommand::class,
         RecordShellSegmentRunsCommand::class,
         RecordShellSegmentSignalCommand::class,

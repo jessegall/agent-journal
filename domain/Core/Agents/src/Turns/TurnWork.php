@@ -53,7 +53,7 @@ final readonly class TurnWork
         $filters = InboxSubject::runsOf($actorId, $inboxId);
 
         return $this->runs->findFirst($filters)
-            ->map(static fn (DriverRunContract $run): array => $run->addedSubjects)
+            ->map(static fn (DriverRunContract $run): array => array_slice($run->subjects(), 1))
             ->getOrElse([]);
     }
 }

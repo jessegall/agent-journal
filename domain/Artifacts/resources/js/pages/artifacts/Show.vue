@@ -4,6 +4,7 @@ import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
+import StateBadge from "@components/feedback/StateBadge.vue";
 import Icon from "@components/icon/Icon.vue";
 import { useReadingKeys } from "@/composables/useReadingKeys";
 import { translate } from "@shared/translate";
@@ -41,6 +42,7 @@ const props = defineProps<{
     systemHead: SystemHeadData | null;
     system: SystemOverviewData | null;
     play: PlayData | null;
+    playBlocked: string | null;
 }>();
 
 defineOptions({
@@ -49,7 +51,13 @@ defineOptions({
 
 // ----------[ State ]----------
 
-const shown = shallowRef({ line: props.line, sheet: props.sheet, play: props.play });
+const shown = shallowRef({
+    line: props.line,
+    sheet: props.sheet,
+    play: props.play,
+    playBlocked: props.playBlocked,
+});
+
 const stage = useTemplateRef<InstanceType<typeof StagedScreen>>("stage");
 const player = useTemplateRef<InstanceType<typeof PlayButton>>("player");
 
@@ -65,11 +73,11 @@ const isOverview = computed(() => shownSheet.value.rows.length > 0);
 // ----------[ Watchers ]----------
 
 watch(
-    () => [page.url, props.line, props.sheet, props.play] as const,
-    ([url, line, sheet, play], [oldUrl]) => {
+    () => [page.url, props.line, props.sheet, props.play, props.playBlocked] as const,
+    ([url, line, sheet, play, playBlocked], [oldUrl]) => {
         if (url === oldUrl && line.version !== shown.value.line.version) return;
 
-        shown.value = { line, sheet, play };
+        shown.value = { line, sheet, play, playBlocked };
     },
 );
 
@@ -137,15 +145,20 @@ function visitScreen(href: string | null): void {
                         @still="stage?.enter()"
                     />
                 </template>
-                <template v-else-if="shownSheet.screen?.frame">
-                    <IconButton
-                        icon="wide"
-                        size="lg"
-                        round
-                        :label="translate('artifacts.frontend.full_screen')"
-                        data-full-screen
-                        @click="stage?.enter()"
-                    />
+                <template v-else>
+                    <template v-if="shown.playBlocked">
+                        <StateBadge class="ml-1" tone="quiet" :label="shown.playBlocked" data-play-blocked />
+                    </template>
+                    <template v-if="shownSheet.screen?.frame">
+                        <IconButton
+                            icon="wide"
+                            size="lg"
+                            round
+                            :label="translate('artifacts.frontend.full_screen')"
+                            data-full-screen
+                            @click="stage?.enter()"
+                        />
+                    </template>
                 </template>
             </ArtifactHeader>
             <ArtifactLine :head="head" :line="shown.line" :title-extensions="titleExtensions">
@@ -181,7 +194,9 @@ function visitScreen(href: string | null): void {
                         @play="player?.press()"
                     />
                 </template>
-                <template v-else><EmptyState :title="translate('artifacts.frontend.none')" /></template>
+                <template v-else>
+                    <EmptyState :title="shownSheet.inProgress ?? translate('artifacts.frontend.none')" />
+                </template>
             </div>
         </div>
     </template>

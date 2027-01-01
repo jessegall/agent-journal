@@ -19,6 +19,7 @@ use Tools\Refactoring\PHP\Support\LocalWriter;
 use Tools\Refactoring\PHP\Support\NamedLocationList;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Support\ValueChangeReader;
 
 /**
  * Fixes what StandaloneTernaryValidator finds: writes each ternary or yield from inside a larger expression as a local
@@ -120,6 +121,10 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
      */
     private static function unsafeReason(Expr $expression, Stmt $statement): string|null
     {
+        if (ValueChangeReader::changesBetween($statement, $expression, $statement->getStartFilePos(), $expression->getStartFilePos())) {
+            return 'an earlier call or write may change it: write it by hand';
+        }
+
         $child = $expression;
 
         for ($node = $expression->getAttribute('parent'); $node !== $statement; $child = $node, $node = $node->getAttribute('parent')) {
@@ -166,6 +171,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
                             'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php:19 words',
                             'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php:27 greeting',
                             'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php:45 answer',
+                            'tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php:67 greeting',
                         ]),
                         ['tests/Fixtures/RefactorTools/TernaryLocals/Greeting.php'],
                     ),

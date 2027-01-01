@@ -51,6 +51,7 @@ use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Engine\Fixtures\BoxValidationState;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 
@@ -314,6 +315,16 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->assertSame([], $walk->messages);
     }
 
+    public function test_words_held_for_a_turn_of_their_own_are_a_reason_to_wake(): void
+    {
+        $notices = ['message:7' => new HeldNoticeData('Read it.', needsOwnTurn: true)->toArray()];
+
+        $state = $this->app->make(StateBuilder::class)
+            ->build(HeldNoticesState::class, ['heldNotices' => $notices], $this->agentActor()->actorId());
+
+        $this->assertTrue($state->hasReasonToWake());
+    }
+
     public function test_a_message_changed_while_it_was_held_stays_unread(): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -504,6 +515,20 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->assertStringNotContainsString('Own work.', $this->promptOf($agent->actorId(), $prompt));
         $this->assertStringContainsString('Own work.', $this->promptOf($agent->actorId(), 'Go on.'));
+    }
+
+    #[TestWith(['claude'])]
+    #[TestWith(['codex'])]
+    public function test_a_notice_that_stands_in_the_prompt_comes_once_and_what_else_waits_comes_beside_it(
+        string $provider,
+    ): void {
+        $actorId = $this->hostOn($provider)->actorId;
+
+        $this->dispatch(new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('process-end:1', 'It ended.')));
+        $this->dispatch(new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('task:1', 'Own work.')));
+
+        $this->assertSame('Own work.', $this->promptOf($actorId, 'It ended.'));
+        $this->assertSame('', $this->promptOf($actorId, 'Go on.'));
     }
 
     /**

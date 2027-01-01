@@ -61,7 +61,9 @@ final readonly class PlanStatusFollowUps
             $plan->status->isNot($previousStatus)
             && $plan->status->isOneOf(PlanStatus::Approved, PlanStatus::Started)
         ) {
-            yield new NotifyPlanStatus($plan->id, $plan->status);
+            $resource = $plan->asResource();
+
+            yield new NotifyPlanStatus($resource);
         }
     }
 }

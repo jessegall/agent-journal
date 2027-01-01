@@ -9,6 +9,11 @@ read_setting() {
     sed -n "s/^$1=//p" "${2:-.}/.env" 2> /dev/null | tail -n 1
 }
 
+# The label of this installation for what a script makes in Docker; its value is empty until the database gave its id.
+print_installation_label() {
+    printf 'journal.installation=%s\n' "$(read_setting JOURNAL_INSTALLATION)"
+}
+
 # Writes a setting into .env, replacing the line that sets it or adding one; the value never shows in a program's
 # arguments, and .env keeps its owner and mode.
 set_setting() {

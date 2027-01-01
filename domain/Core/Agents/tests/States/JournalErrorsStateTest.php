@@ -27,11 +27,13 @@ use Domain\Core\Agents\Tests\Support\WorksOnJournal;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(JournalErrorsState::class)]
 final class JournalErrorsStateTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use WorksOnJournal;
 
     private Actor $worker;
@@ -172,6 +174,49 @@ final class JournalErrorsStateTest extends EngineTestCase
         $this->errors(1);
 
         $this->assertSame([], $this->told);
+    }
+
+    public function test_an_error_reads_the_agents_that_hear_of_it_once_and_walks_only_those(): void
+    {
+        $this->switchErrors(true);
+
+        $alone = $this->queriesOfError();
+
+        foreach (range(1, 9) as $ignored) {
+            $this->agentActor();
+        }
+
+        $this->travel(11)->minutes();
+
+        $many = $this->queriesOfError();
+
+        $this->assertCount(1, $this->queriesMatching($many, '"hears_journal_errors"'));
+        $this->assertCount(
+            count($this->queriesMatching($alone, '"actor_frames"')),
+            $this->queriesMatching($many, '"actor_frames"'),
+        );
+    }
+
+    /**
+     * Every query one error makes.
+     *
+     * @return list<string>
+     */
+    private function queriesOfError(): array
+    {
+        return $this->questionsOf(fn () => $this->errors(1));
+    }
+
+    /**
+     * The queries that name the word, such as a table.
+     *
+     * @param  list<string>  $queries
+     * @param  string  $word
+     * @return list<string>
+     */
+    private function queriesMatching(array $queries, string $word): array
+    {
+        return array_values(array_filter($queries, static fn (string $sql): bool => str_contains($sql, $word)));
     }
 
     /**

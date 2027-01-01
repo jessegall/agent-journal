@@ -73,7 +73,7 @@ final class BuildInK3sScriptTest extends EngineTestCase
         $calls = $this->build(2, 4_000_000);
 
         $this->assertStringContainsString(
-            'systemctl set-property --runtime journalbuild.slice CPUWeight=1 IOWeight=1 CPUQuota=100% MemoryHigh=2000000K',
+            'systemctl --no-ask-password set-property --runtime journalbuild.slice CPUWeight=1 IOWeight=1 CPUQuota=100% MemoryHigh=2000000K',
             $calls,
         );
 

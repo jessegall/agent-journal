@@ -78,7 +78,7 @@ print_filled() {
 
 # Cuts a file in pieces, one a line: text after a space, an import as it stands, and an empty line where a line ends.
 split_imports() {
-    jq -Rrs '
+    HOME=/dev/null jq -Rrs '
         def words: scan("[ \t]+|[^ \t]+") | if test("^@.") then . else " " + . end;
         def outside_code: split("`") | to_entries[] | . as $part
             | (if $part.key > 0 then " `" else empty end),

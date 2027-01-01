@@ -48,6 +48,7 @@ use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\LetsAgentReply;
+use Domain\Core\Agents\Tests\Support\LosesWorkers;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -76,6 +77,7 @@ use ValueError;
 final class ReplyToMessageTest extends AgentContainerTestCase
 {
     use LetsAgentReply;
+    use LosesWorkers;
     use SeedsInbox;
 
     /**
@@ -172,6 +174,30 @@ final class ReplyToMessageTest extends AgentContainerTestCase
                 RecordsChanged $change,
             ): bool => in_array($this->user->actorId(), $change->userIds, true) && $change->group === 'MessageEvent',
         );
+    }
+
+    public function test_a_message_whose_worker_was_lost_before_the_prompt_is_answered_once(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+        $messageId = $this->messagesIn($this->inboxId)[0]->id;
+        $prompt = self::presented($this->inboxId, $messageId, self::QUESTION);
+        $recording = $this->driverShowing(self::RECORDING, self::QUESTION, $prompt);
+        $launcher = new ContainerRecordedLauncher(
+            $this->app->make(DockerDriverLauncher::class),
+            $recording,
+            static function (): void {},
+        );
+
+        $this->app->instance(DriverLauncher::class, $launcher);
+
+        Exceptions::fake();
+
+        $this->runLine($this->lineAfterLostWorker($job));
+
+        Exceptions::assertNothingReported();
+
+        $this->assertSame(['apple'], $this->replies());
+        $this->assertDatabaseCount('driver_runs', 1);
     }
 
     public function test_a_turn_that_is_stopped_writes_no_reply_and_keeps_the_container(): void

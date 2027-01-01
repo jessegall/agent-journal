@@ -34,6 +34,7 @@ final readonly class PublishArtifactCommand extends ArtifactCommand implements A
      * @param  string  $change
      * @param  list<ScreenPlan>  $screens
      * @param  Option<SystemSwitch>  $system  the design system it is drawn with from here on, when that changes
+     * @param  list<string>  $inProgress  the names of the screens the publisher still works on, or * for all
      */
     public function __construct(
         #[Target(Artifact::class)]
@@ -44,6 +45,7 @@ final readonly class PublishArtifactCommand extends ArtifactCommand implements A
         public string $change,
         public array $screens,
         public Option $system = new None(),
+        public array $inProgress = [],
     ) {}
 
     /**

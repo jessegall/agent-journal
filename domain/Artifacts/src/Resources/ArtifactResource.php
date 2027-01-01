@@ -28,6 +28,7 @@ final class ArtifactResource extends JournalResource implements ArtifactContract
      * @param  string  $actorId
      * @param  string  $userId
      * @param  Option<string>  $systemArtifactId
+     * @param  Option<string>  $inProgressActorId
      * @param  int  $number
      * @param  ArtifactType  $type
      * @param  string  $title
@@ -38,6 +39,8 @@ final class ArtifactResource extends JournalResource implements ArtifactContract
      * @param  Carbon  $updatedAt
      * @param  bool  $holdsChatFile
      * @param  Option<int>  $systemVersion
+     * @param  list<string>  $inProgressScreens
+     * @param  Option<Carbon>  $inProgressUntil
      * @param  Option<Collection<int, ArtifactVersionResource>>  $versions
      */
     public function __construct(
@@ -45,6 +48,7 @@ final class ArtifactResource extends JournalResource implements ArtifactContract
         public readonly string $actorId,
         public readonly string $userId,
         public readonly Option $systemArtifactId,
+        public readonly Option $inProgressActorId,
         public readonly int $number,
         public readonly ArtifactType $type,
         public readonly string $title,
@@ -55,6 +59,8 @@ final class ArtifactResource extends JournalResource implements ArtifactContract
         public readonly Carbon $updatedAt,
         public readonly bool $holdsChatFile,
         public readonly Option $systemVersion,
+        public readonly array $inProgressScreens,
+        public readonly Option $inProgressUntil,
         #[RelatedResourceOf(ArtifactVersion::class)]
         public readonly Option $versions,
     ) {}

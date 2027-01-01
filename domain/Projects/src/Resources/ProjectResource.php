@@ -13,7 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Dto\MachineName;
+use Domain\Projects\Dto\KnownMachine;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\ImportStatus;
 use Domain\Projects\Enums\StorageType;
@@ -191,12 +191,18 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
      * {@inheritDoc}
      */
     #[Override]
-    public function isLinkedTo(string $folder, string $userId, Option $machine = new None()): bool
-    {
+    public function isLinkedTo(
+        string $folder,
+        string $userId,
+        Option $machineName = new None(),
+        Option $machineMark = new None(),
+    ): bool {
+        $machine = new KnownMachine($machineName, $machineMark);
+
         return $this->links->getOrThrow(RelationNotSelected::named('links'))->contains(
             fn (ProjectLinkResource $link): bool => $link->folder->isSameAs(new Some($folder))
                 && $link->linkedById->getOrElse($this->actorId) === $userId
-                && MachineName::areSame($link->machine, $machine),
+                && new KnownMachine($link->machine, $link->machineMark)->isSameAs($machine),
         );
     }
 

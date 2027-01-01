@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PageHeader from "@components/reader/PageHeader.vue";
 import { AgentTalk, StartedAgentActivity } from "@domain/chat/exports/agentWork";
-import type { StartedAgentActivityData, TalkMessageData } from "@generated/types/chat";
+import type { StartedAgentActivityData, TalkMessageData } from "@domain/chat/exports/types";
 
 /** What one agent did and wrote, live. */
 
@@ -14,7 +14,9 @@ defineProps<{
     agentWaiting: string[];
 }>();
 
-defineOptions({ inheritAttrs: false });
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>

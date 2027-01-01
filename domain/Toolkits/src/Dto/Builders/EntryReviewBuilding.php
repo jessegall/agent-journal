@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Dto\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
+use App\Engine\Options\Option;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Dto\EntryReview;
 use Domain\Toolkits\Enums\EntryOrigin;
@@ -153,6 +154,17 @@ final class EntryReviewBuilding extends ValueBuilding
     public function isKeyTaken(bool $isKeyTaken): self
     {
         return $this->with('isKeyTaken', $isKeyTaken);
+    }
+
+    /**
+     * The builder with the author actor id set.
+     *
+     * @param  Option<string>|string  $authorActorId
+     * @return self
+     */
+    public function authorActorId(mixed $authorActorId): self
+    {
+        return $this->with('authorActorId', $authorActorId);
     }
 
     /**

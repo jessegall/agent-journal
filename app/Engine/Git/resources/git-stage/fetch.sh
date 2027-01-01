@@ -163,7 +163,7 @@ fetch_commit() {
 # The manifest, then each path its files field names.
 list_files() {
     printf 'manifest.json\n'
-    git_plainly cat-file blob "$COMMIT:manifest.json" | jq -r '(.files // [])[] | strings'
+    git_plainly cat-file blob "$COMMIT:manifest.json" | HOME=/dev/null jq -r '(.files // [])[] | strings'
 }
 
 # Whether the path is a plain file of the commit: no link, no submodule, no folder.

@@ -49,11 +49,11 @@ take_up_chat() {
         case "$status" in 000 | 409 | 429 | 5??) [ "$tries" -lt "$RESTART_TRIES" ] || return 1 ;; *) return 1 ;; esac
         sleep 2
     done
-    [ "$(jq -r '.allowed' "$folder/continue.json")" = true ] || return 1
+    [ "$(HOME=/dev/null jq -r '.allowed' "$folder/continue.json")" = true ] || return 1
     make_secret > "$folder/token"
     printf '{}\n' > "$folder/waiting.json"
     poll_reconnect "$origin" "$key" "$chat" "$folder"
-    [ "$(jq -r '.ended' "$folder/waiting.json")" = 0 ] && print_continued_values "$folder"
+    [ "$(HOME=/dev/null jq -r '.ended' "$folder/waiting.json")" = 0 ] && print_continued_values "$folder"
 }
 
 # Reports to the journal why the program did not start on the chosen account, which puts the agent back on the one it had and

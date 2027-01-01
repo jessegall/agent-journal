@@ -23,9 +23,11 @@ use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Jobs\StartForHeldNotices;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\States\HeldNoticesState;
+use Domain\Core\Agents\Tests\Support\LosesWorkers;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
@@ -42,6 +44,7 @@ use Tests\Support\RecordedDriver;
 #[TestSubject(StartWithNotice::class)]
 final class StartWithNoticeTest extends EngineTestCase
 {
+    use LosesWorkers;
     use ResolvesMessages;
     use SeedsAccounts;
     use SeedsAssignments;
@@ -113,6 +116,36 @@ final class StartWithNoticeTest extends EngineTestCase
         $this->app->call([$this->jobFor($agent, $inboxId), 'handle']);
 
         $this->assertCount(1, $this->messagesIn($inboxId));
+    }
+
+    public function test_work_whose_worker_was_lost_before_the_prompt_is_started_once_by_the_round(): void
+    {
+        $this->replayNewsTurn();
+
+        [$agent, $inboxId] = $this->agentInChat();
+        $queue = Queue::getFacadeRoot();
+        $job = $this->jobFor($agent, $inboxId);
+
+        Queue::swap($queue);
+
+        $line = $this->lineAfterLostWorker($job);
+
+        $this->runLine($line);
+
+        // The job that came back had its one try already.
+        $this->assertSame([], $this->messagesIn($inboxId));
+
+        $this->app->call([new StartForHeldNotices(), 'handle']);
+        $this->runLine($line);
+
+        // The recorded driver reports no hooks: the agent's next one is what shows it the work.
+        $this->toolRequestOf($agent);
+
+        $this->app->call([new StartForHeldNotices(), 'handle']);
+        $this->runLine($line);
+
+        $this->assertCount(1, $this->messagesIn($inboxId));
+        $this->assertDatabaseCount('driver_runs', 1);
     }
 
     public function test_the_start_shown_for_news_is_written_once_and_ended_once(): void

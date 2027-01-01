@@ -242,6 +242,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->stopTask($runId, 'b1');
 
         $this->assertTrue($moved->refresh()->stopping()->isRequested());
+        $this->assertSame($moved->actor_id, $moved->stopper_actor_id->get());
         $this->assertContains($segment, $this->lastExec()->command);
     }
 

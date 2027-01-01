@@ -10,6 +10,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\FoundAs;
@@ -32,7 +33,9 @@ use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitEntryActionsData;
 use Domain\Toolkits\Data\ToolkitEntryReaderData;
+use Domain\Toolkits\Dto\AgentLimit;
 use Domain\Toolkits\Dto\ArchiveReview;
+use Domain\Toolkits\Dto\EntryLink;
 use Domain\Toolkits\Dto\EntryReview;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
@@ -182,12 +185,15 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      * an older version.
      *
      * @param  EntryReview  $review
+     * @param  AgentLimit  $limit
+     * @return void
      *
      * @throws ToolkitRefused
      */
-    public function updateWith(EntryReview $review): void
+    public function updateWith(EntryReview $review, AgentLimit $limit = new AgentLimit()): void
     {
         $this->assertEditable($review);
+        $this->assertWithin($limit, $review);
 
         $this->version++;
 
@@ -378,11 +384,39 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     }
 
     /**
+     * Who wrote the version: who changed it by hand, or else, for the first one, whose entry it is. None for one the
+     * journal ships, and for a later one nobody is recorded for.
+     *
+     * @param  int  $version
+     * @return Option<string>
+     */
+    public function authorOf(int $version): Option
+    {
+        $written = $this->revisionsNumbered($version)
+            ->option()
+            ->flatMap(static fn (ToolkitRevision $revision): Option => $revision->actor_id->map(strval(...)));
+
+        if ($version > 1) {
+            return $written;
+        }
+
+        return $written->orElse($this->actor_id->map(strval(...)));
+    }
+
+    /**
      * The entry's newest revision as a manifest keeps it.
      */
     public function frozen(): FrozenEntryData
     {
         return $this->currentRevision()->frozen($this);
+    }
+
+    /**
+     * The entry's revision of the version as a manifest keeps it.
+     */
+    public function frozenAt(int $version): FrozenEntryData
+    {
+        return $this->revisionsNumbered($version)->firstOrFail()->frozen($this);
     }
 
     /**
@@ -456,6 +490,25 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         }
 
         $this->assertSameReview($review);
+    }
+
+    /**
+     * Refuses contents the limit does not allow.
+     *
+     * @param  AgentLimit  $limit
+     * @param  EntryReview  $review
+     * @return void
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertWithin(AgentLimit $limit, EntryReview $review): void
+    {
+        $before = array_keys($this->frozen()->linkedPins());
+        $after = array_map(static fn (EntryLink $link): string => $link->reference->pin(), $review->definition->links());
+
+        if (! $limit->allows($before, $after)) {
+            throw ToolkitRefused::inUseByAgents();
+        }
     }
 
     /**

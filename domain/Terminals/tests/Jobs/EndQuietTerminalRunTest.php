@@ -40,6 +40,22 @@ final class EndQuietTerminalRunTest extends EngineTestCase
         $this->assertStringContainsString('terminal_chats_connected_until_index', $plan->{'QUERY PLAN'});
     }
 
+    #[WritesRecords('A run that ended without its event reaching the chat, which no command leaves behind.')]
+    public function test_a_chat_left_connected_on_an_ended_run_is_closed_and_not_found_again(): void
+    {
+        $run = $this->startedChat();
+
+        DB::table('driver_runs')->where('id', $run->id)->update(['is_ended' => true]);
+
+        $this->travel(TerminalChat::RETURN_MINUTES + 10)->minutes();
+        $round = fn () => $this->app->call([new EndQuietTerminalRun(), 'handle']);
+        $this->passMinutesWithJournal(TerminalChat::RETURN_MINUTES);
+        $round();
+
+        $this->assertFalse(TerminalChat::query()->forRun($run->id)->connected()->exists());
+        $this->assertSame([], $this->queriesOn('driver_runs', $round));
+    }
+
     public function test_a_quiet_chat_gets_time_to_come_back_and_goes_offline_once_its_terminal_is_gone(): void
     {
         $run = $this->startedChat();

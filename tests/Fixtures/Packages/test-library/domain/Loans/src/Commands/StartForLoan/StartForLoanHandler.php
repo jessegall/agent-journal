@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Acme\TestLibrary\Loans\Commands\StartForLoan;
 
+use Acme\TestLibrary\Loans\Data\GiveLoanData;
 use Acme\TestLibrary\Loans\Models\Loan;
 use Acme\TestLibrary\Loans\Support\LoanBrief;
 use App\Engine\Actors\Contracts\Actor;
@@ -30,13 +31,15 @@ final readonly class StartForLoanHandler extends CommandHandler
         $parent = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()));
 
         $started = $this->agents
-            ->start($command->place, $command->choice, $loan->title, isChildAgent: new Some($parent->isDefined()))
+            ->start($command->location, $command->choice, $loan->title, isChildAgent: new Some($parent->isDefined()))
             ->conversation();
 
-        $loan->claim($started->agentActorId, $command->requestKey, needsWake: $parent->isEmpty());
+        $holder = GiveLoanData::new($started->agentActorId, $parent->isEmpty(), $command->requestKey);
+
+        $loan->give($holder);
 
         foreach ($parent as $giver) {
-            $this->brief->send($giver, $started, $loan, $command);
+            $this->brief->send($giver, $started, $loan->asResource(), $command);
         }
     }
 }

@@ -48,9 +48,15 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      * @param  string  $toolCallId  the id the journal saved the request under, or the background process's id
      * @param  list<WrappedSegmentData>  $segments
      * @param  bool  $isOfNative  whether a native child of the actor runs them
+     * @param  bool  $isOfJournal  whether the journal runs them for itself
      */
-    public function register(string $actorId, string $toolCallId, array $segments, bool $isOfNative = false): void
-    {
+    public function register(
+        string $actorId,
+        string $toolCallId,
+        array $segments,
+        bool $isOfNative = false,
+        bool $isOfJournal = false,
+    ): void {
         $ids = array_map(self::idOf(...), $segments);
         $actorKey = $this->actorKey($actorId);
         $recent = array_slice([...$this->cache->get($actorKey, []), ...$ids], -self::ACTOR_SEGMENTS_LIMIT);
@@ -67,6 +73,10 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
                 'text' => $segment->text,
                 'isOfNative' => $isOfNative,
             ];
+
+            if ($isOfJournal) {
+                $values[$this->segmentKey($segment->id)]['isOfJournal'] = true;
+            }
         }
 
         $this->cache->putMany($values, self::KEPT_SECONDS_LIMIT);
@@ -89,22 +99,25 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     #[Override]
     public function registerProcess(string $actorId, string $processId, string $command, string $token): void
     {
-        $this->registerAgentProcess($actorId, $processId, $command, $token);
-
-        $this->cache->put(self::journalKey($processId), true, self::KEPT_SECONDS_LIMIT);
+        $this->registerAgentProcess($actorId, $processId, $command, $token, isOfJournal: true);
     }
 
     /**
      * Keeps the segment of a background process an agent started, with the token it reports with.
      */
-    public function registerAgentProcess(string $actorId, string $processId, string $command, string $token): void
-    {
+    public function registerAgentProcess(
+        string $actorId,
+        string $processId,
+        string $command,
+        string $token,
+        bool $isOfJournal = false,
+    ): void {
         $segment = WrappedSegmentData::from([
             'id' => $processId,
             'text' => $command,
         ]);
 
-        $this->register($actorId, $processId, [$segment]);
+        $this->register($actorId, $processId, [$segment], isOfJournal: $isOfJournal);
 
         $this->cache->put(self::tokenKey($processId), self::hashOf($token), self::KEPT_SECONDS_LIMIT);
     }
@@ -220,12 +233,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     private function timesOf(array $segmentIds): array
     {
         $keys = array_map(
-            fn (string $id): array => [
-                $this->segmentKey($id),
-                self::startKey($id),
-                self::endKey($id),
-                self::journalKey($id),
-            ],
+            fn (string $id): array => [$this->segmentKey($id), self::startKey($id), self::endKey($id)],
             array_values($segmentIds),
         );
 
@@ -247,7 +255,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
                     $end->map(static fn (array $found): float => $found['stoppedAt']),
                     $end->map(static fn (array $found): int => $found['exitCode']),
                     $segment['isOfNative'],
-                    isset($kept[self::journalKey($segmentId)]),
+                    isset($segment['isOfJournal']),
                 );
             }
         }
@@ -301,14 +309,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     private static function tokenKey(string $segmentId): string
     {
         return "shell-call-segment:{$segmentId}:token";
-    }
-
-    /**
-     * The cache key of the mark of a segment the journal runs for itself.
-     */
-    private static function journalKey(string $segmentId): string
-    {
-        return "shell-call-segment:{$segmentId}:journal";
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\Engine\Background;
 
 use App\Engine\Background\Contracts\BackgroundWork;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Settings\SettingDeclarationRegistry;
 use Closure;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Throwable;
@@ -23,16 +24,21 @@ final class BackgroundWorker
      */
     private array $works;
 
-    public function __construct(Journal $journal, private readonly ExceptionHandler $failures)
-    {
+    public function __construct(
+        Journal $journal,
+        private readonly ExceptionHandler $failures,
+        private readonly SettingDeclarationRegistry $settings,
+    ) {
         $this->works = $journal->extensions()->implementing(BackgroundWork::class)->make();
     }
 
     /**
-     * One round of all work.
+     * One round of all work, with the settings as they are now.
      */
     public function run(): void
     {
+        $this->settings->forget();
+
         $this->each(static function (BackgroundWork $work): void {
             $work->run();
         });

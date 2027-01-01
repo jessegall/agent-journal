@@ -454,6 +454,43 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $this->assertSame("tells\n", $result->output(), $result->errorOutput());
         $this->assertFileExists("{$folder}/display/ask-updates");
+
+        File::put("{$folder}/headers", "HTTP/1.1 204\r\nJournal-Asks-Updates: yes\r\nJournal-Client-Digest: abc123\r\n");
+
+        Process::env(['JOURNAL_DISPLAY_FOLDER' => "{$folder}/display", 'JOURNAL_DISPLAY_ASKS_UPDATES' => 'yes'])
+            ->run(['sh', '-c', 'cd "$1/bundle"; . "$1/functions.sh"; take_update_question "$1/headers"', 'sh', $folder])
+            ->throw();
+
+        $this->assertSame("abc123\n", File::get("{$folder}/display/ask-updates"));
+    }
+
+    public function test_a_yes_once_fetches_the_version_it_was_for_and_ends_with_another(): void
+    {
+        $folder = $this->folderWithDisplay();
+        $waiter = $this->waiterIn($folder, 'codex');
+        $offered = str_repeat('a', 64);
+        $own = str_repeat('b', 64);
+        File::put("{$folder}/functions.sh", Str::beforeLast(File::get($waiter), 'main "$@"'));
+        File::put("{$folder}/headers", "HTTP/1.1 204\r\nJournal-Client-Digest: {$offered}\r\n");
+        File::put("{$folder}/display/update-once", "{$offered}\n");
+
+        File::put("{$folder}/functions.sh", File::get("{$folder}/functions.sh")
+            ."\nfetch_newer_files() { echo \"\$UPDATE_YES \$2\" > '{$folder}/fetched'; }\n");
+
+        $take = 'cd "$1/bundle"; . "$1/functions.sh"; take_sign_reply https://journal.test "$1/headers" "$2"; wait';
+        $environment = ['JOURNAL_DISPLAY_FOLDER' => "{$folder}/display"];
+
+        Process::env($environment)->run(['sh', '-c', $take, 'sh', $folder, $own])->throw();
+
+        $this->assertSame("{$offered} {$offered}\n", File::get("{$folder}/fetched"));
+
+        File::delete("{$folder}/fetched");
+        File::put("{$folder}/headers", "HTTP/1.1 204\r\nJournal-Client-Digest: {$own}\r\n");
+
+        Process::env($environment)->run(['sh', '-c', $take, 'sh', $folder, str_repeat('c', 64)])->throw();
+
+        $this->assertFileDoesNotExist("{$folder}/fetched");
+        $this->assertFileDoesNotExist("{$folder}/display/update-once");
     }
 
     public function test_a_missing_signal_returns_to_polling_without_disconnecting(): void

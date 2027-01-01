@@ -16,6 +16,6 @@ final readonly class GiveLoanHandler extends CommandHandler
      */
     public function handle(GiveLoanCommand $command, Loan $loan): void
     {
-        $loan->give($command->actorId);
+        $loan->give($command->data);
     }
 }

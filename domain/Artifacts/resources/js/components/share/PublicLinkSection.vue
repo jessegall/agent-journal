@@ -12,6 +12,7 @@ import NewLink from "@components/share/NewLink.vue";
 import ShownLink from "@components/share/ShownLink.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { ArtifactShareData, ReleaseReviewData } from "@generated/types/artifacts";
+import { digestOf, newSecret } from "@shared/secrets";
 import { rememberShare } from "@shared/shareReturn";
 import { translate } from "@shared/translate";
 import { useCopy } from "@shared/useCopy";
@@ -31,12 +32,21 @@ const props = defineProps<{
     content: ArtifactShareData;
 }>();
 
+const PLAYS_FROM = 158;
+
 // ----------[ State ]----------
 
 const lifetime = ref("7");
 const asked = ref<number | null>(null);
 const withPassword = ref(props.content.sharing?.link?.asksPassword === true);
+const wantsPlay = ref(false);
+let previewing: Window | null = null;
 const form = useForm({});
+
+const previewForm = useForm({
+    releaseId: "",
+    previewDigest: "",
+});
 
 // ----------[ Composables ]----------
 
@@ -52,10 +62,14 @@ const actions = computed(() => props.content.actions);
 const own = computed(() => {
     const copy = props.content.copy;
 
-    return copy && copy.isMine && copy.version === actions.value?.version && copy.origin === sharing.value?.address
+    const versions = [actions.value?.version, props.content.inProgress?.finishedVersion];
+
+    return copy && copy.isMine && versions.includes(copy.version) && copy.origin === sharing.value?.address
         ? copy
         : null;
 });
+
+const choice = computed(() => (own.value === null || own.value.state === "failed" ? props.content.inProgress : null));
 
 const isPreparing = computed(
     () => (asked.value !== null && own.value?.state !== "failed") || own.value?.state === "preparing",
@@ -72,7 +86,21 @@ const press = computed(() => {
     if (!props.content.address) return props.content.setUpHref ? "setUp" : "none";
     if (sharing.value?.isOff) return sharing.value.canTurnOn ? "turnOn" : "none";
 
-    return sharing.value && !isPreparing.value ? "create" : "none";
+    if (!sharing.value || isPreparing.value) return "none";
+
+    return choice.value ? "choose" : "create";
+});
+
+const playing = computed(() => (sharing.value?.link?.canPlay ? sharing.value.link : null));
+const offersPlay = computed(() => playing.value !== null || (props.content.canPlay && body.value === "open"));
+const playsNext = computed(() => !playing.value && wantsPlay.value);
+
+const preview = computed(() => {
+    const link = playing.value;
+
+    if (link ? link.isPreviewed : own.value?.isPreviewed) return "previewed";
+
+    return browserPlays() ? "button" : "browser";
 });
 
 const body = computed(() => {
@@ -117,12 +145,75 @@ function readAgain(): void {
     reload({ only: ["section"] });
 }
 
+function browserPlays(): boolean {
+    const brands = (navigator as { userAgentData?: { brands: { brand: string; version: string }[] } }).userAgentData
+        ?.brands;
+
+    return brands?.some(({ brand, version }) => brand === "Chromium" && Number(version) >= PLAYS_FROM) === true;
+}
+
+function switchPlays(isOn: boolean): void {
+    if (playing.value) send(actions.value?.plays.href ?? "");
+    else wantsPlay.value = isOn;
+}
+
+function seePlay(): void {
+    const tab = window.open("about:blank", "_blank");
+
+    if (!tab) return;
+
+    tab.opener = null;
+
+    const link = playing.value;
+
+    if (link) void openPreview({ id: link.releaseId, origin: link.origin }, tab);
+    else if (own.value?.state === "ready") void openPreview(own.value, tab);
+    else prepareFor(tab);
+}
+
+function prepareFor(tab: Window): void {
+    previewing = tab;
+
+    if (own.value?.state === "preparing") return;
+
+    const action = props.content.copy?.discard ?? actions.value?.prepare;
+
+    if (action?.href) send(action.href);
+    else closePreview();
+}
+
+function closePreview(): void {
+    previewing?.close();
+    previewing = null;
+}
+
+async function openPreview(copy: { id: string; origin: string }, tab: Window): Promise<void> {
+    const href = actions.value?.previewHref;
+
+    if (!href) return tab.close();
+
+    const key = newSecret();
+    const previewDigest = await digestOf(key);
+
+    previewForm.releaseId = copy.id;
+    previewForm.previewDigest = previewDigest;
+    previewForm.post(href, {
+        preserveState: true,
+        preserveScroll: true,
+        onSuccess: () => tab.location.replace(`${copy.origin}/view#preview.${key}`),
+        onError: () => tab.close(),
+    });
+}
+
 function send(href: string): void {
     form.post(href, {
         preserveState: true,
         preserveScroll: true,
         onSuccess: () => readAgain(),
-        onError: () => (asked.value = null),
+        onError: () => {
+            asked.value = null;
+            closePreview();
+        },
     });
 }
 
@@ -135,16 +226,31 @@ function make(): void {
         return;
     }
 
-    const action = props.content.copy?.discard ?? actions.value?.prepare;
+    start(props.content.copy?.discard.href ?? actions.value?.prepare.href);
+}
 
-    if (!action?.href) return;
+function shareFinished(): void {
+    start(choice.value?.shareFinished?.href);
+}
 
-    asked.value = days;
-    send(action.href);
+function start(href: string | null | undefined): void {
+    if (!href) return;
+
+    asked.value = Number(lifetime.value);
+    send(href);
 }
 
 function goOn(copy: ReleaseReviewData | null): void {
-    if (asked.value === null || copy === null) return;
+    if (copy === null) return;
+
+    if (previewing && copy.state === "ready") {
+        void openPreview(copy, previewing);
+        previewing = null;
+    } else if (copy.state === "failed") {
+        closePreview();
+    }
+
+    if (asked.value === null) return;
 
     if (copy.state === "ready") void issue(copy, asked.value);
     else if (copy.state === "failed") asked.value = null;
@@ -168,6 +274,7 @@ async function issue(copy: ReleaseReviewData, days: number): Promise<void> {
         generation: shown.generation,
         lifetime: days,
         withPassword: withPassword.value,
+        plays: playsNext.value,
     });
 
     if (made !== null && isReplacing) await copyToClipboard(made);
@@ -250,6 +357,11 @@ function setUp(): void {
             </template>
             <template #open>
                 <LinkOptions v-model:lifetime="lifetime" v-model:with-password="withPassword" />
+                <template v-if="content.inProgress">
+                    <p class="m-0 text-field text-text-2" role="status" data-share-in-progress>
+                        {{ content.inProgress.line }}
+                    </p>
+                </template>
                 <template v-if="own?.state === 'failed'">
                     <p class="m-0 text-field text-danger" role="alert" data-release-fault>{{ own.fault }}</p>
                 </template>
@@ -267,9 +379,43 @@ function setUp(): void {
                         />
                     </p>
                 </template>
-                <GoesOut :summary="content.goesOut" :screens="content.screenNames" :files="content.fileNames" />
+                <GoesOut
+                    :summary="content.goesOut"
+                    :screens="content.screenNames"
+                    :files="content.fileNames"
+                    :has-code="playsNext"
+                />
             </template>
         </SwitchCase>
+        <template v-if="offersPlay">
+            <div class="flex flex-col gap-1" data-link-play>
+                <SwitchLine
+                    :model-value="playing ? playing.plays : wantsPlay"
+                    :label="translate('artifacts.frontend.review.plays')"
+                    :disabled="form.processing || (playing !== null && !playing.isPreviewed && !playing.plays)"
+                    data-link-plays
+                    @update:model-value="switchPlays"
+                />
+                <p class="m-0 px-2 text-small text-text-3">{{ translate("artifacts.frontend.review.plays_note") }}</p>
+                <SwitchCase :value="preview">
+                    <template #previewed>
+                        <p class="m-0 px-2 text-small text-text-2" data-link-previewed>
+                            {{ translate("artifacts.frontend.review.previewed") }}
+                        </p>
+                    </template>
+                    <template #button>
+                        <SecondaryButton class="self-start" data-link-preview @click="seePlay">
+                            {{ translate("artifacts.frontend.review.preview") }}
+                        </SecondaryButton>
+                    </template>
+                    <template #browser>
+                        <p class="m-0 px-2 text-small text-text-3" data-link-preview-browser>
+                            {{ translate("artifacts.frontend.review.preview_browser") }}
+                        </p>
+                    </template>
+                </SwitchCase>
+            </div>
+        </template>
         <template v-if="problem">
             <p class="m-0 text-field text-danger" role="alert" data-link-problem>{{ problem }}</p>
         </template>
@@ -300,8 +446,23 @@ function setUp(): void {
                         {{ translate("artifacts.frontend.review.turn_on") }}
                     </PrimaryButton>
                 </template>
+                <template #choose>
+                    <SecondaryButton :disabled="status === 'sending'" data-share-anyway @click="make">
+                        {{ translate("artifacts.frontend.share.share_anyway") }}
+                    </SecondaryButton>
+                    <template v-if="choice?.shareFinished">
+                        <PrimaryButton :disabled="status === 'sending'" data-share-finished @click="shareFinished">
+                            {{ choice.shareFinished.label }}
+                        </PrimaryButton>
+                    </template>
+                </template>
                 <template #create>
-                    <PrimaryButton :pending="status === 'sending'" data-link-create @click="make">
+                    <PrimaryButton
+                        :pending="status === 'sending'"
+                        :disabled="playsNext && !own?.isPreviewed"
+                        data-link-create
+                        @click="make"
+                    >
                         {{ makeLabel }}
                     </PrimaryButton>
                 </template>

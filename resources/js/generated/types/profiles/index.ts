@@ -225,6 +225,7 @@ export type ProfileImageData = {
 readonly value: string,
 readonly options: ProfileImageChoiceData[],
 readonly imagesHref: string,
+readonly search: string | null,
 };
 export type ProfileListFilter = 'all' | 'main-agent' | 'changed' | 'removed';
 export type ProfileListItemData = {
@@ -251,6 +252,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type ProfileNewPage = {
 newProfile: NewProfileData,
@@ -428,6 +430,7 @@ export type ProfileSkillsData = {
 readonly chosen: ProfileSkillData[],
 readonly available: ProfileSkillData[],
 readonly everyAgent: ProfileSkillData[],
+readonly search: string | null,
 };
 export type ProfileTabData = {
 readonly label: string,

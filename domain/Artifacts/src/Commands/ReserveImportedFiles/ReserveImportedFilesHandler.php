@@ -30,13 +30,8 @@ final readonly class ReserveImportedFilesHandler extends CommandHandler
         $own = array_sum(array_map(static fn (HeldUpload $file): int => $file->held->size, $command->files));
         $others = max(0, $this->disk->bytesHeldOfZips() - $own);
 
-        return array_map(fn (HeldUpload $file): string => ArtifactFile::reserve(
-            $actor,
-            $file->held->digest,
-            $file->held->size,
-            $file->type,
-            $this->settings,
-            $others,
-        )->id, $command->files);
+        $files = ArtifactFile::reserveAll($actor, $command->files, $this->settings, $others);
+
+        return array_map(static fn (ArtifactFile $file): string => $file->id, $files);
     }
 }

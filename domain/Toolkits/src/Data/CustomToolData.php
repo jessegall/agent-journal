@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Data;
 
+use App\Engine\Data\Attributes\NoHiddenSigns;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
@@ -19,12 +23,12 @@ final class CustomToolData extends CommandData
 {
     public function __construct(
         #[Trimmed]
-        #[Filled, Max(120)]
+        #[Filled, Max(120), NoHiddenSigns]
         public readonly string $name,
-        #[Filled, Max(4000)]
+        #[Filled, Max(4000), NoHiddenSigns(isOfLines: true)]
         public readonly string $lines,
         #[Trimmed]
-        #[Filled, Max(200), Regex('/^[A-Za-z0-9][A-Za-z0-9._+-]*(\s+\S+)*$/')]
+        #[Filled, Max(200), Regex('/^[A-Za-z0-9][A-Za-z0-9._+-]*(\s+\S+)*$/'), NoHiddenSigns]
         public readonly string $check,
         #[Filled, Max(120)]
         public readonly string|Optional $toolkit = new Optional(),
@@ -48,6 +52,20 @@ final class CustomToolData extends CommandData
     public function changesToolkit(): bool
     {
         return is_string($this->toolkit);
+    }
+
+    /**
+     * The key of the custom toolkit it changes; none for a new tool.
+     *
+     * @return Option<string>
+     */
+    public function toolkitKey(): Option
+    {
+        if ($this->toolkit instanceof Optional) {
+            return new None();
+        }
+
+        return new Some($this->toolkit);
     }
 
     /**

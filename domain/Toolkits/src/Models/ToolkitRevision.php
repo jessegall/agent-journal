@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Options\ClearableOption;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\EntryReview;
@@ -29,6 +30,7 @@ use Override;
  * @property list<string> $reachable_keys
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $actor_id
  * @property-read ToolkitEntry $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -48,6 +50,7 @@ final class ToolkitRevision extends ChildModel
     /**
      * @column definition \Domain\Toolkits\Data\EntryDefinitionData
      * @column reachable_keys list<string>
+     * @column actor_id \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -58,6 +61,7 @@ final class ToolkitRevision extends ChildModel
             'number' => 'integer',
             'definition' => EntryDefinitionData::class,
             'reachable_keys' => 'array',
+            'actor_id' => ClearableOption::class,
         ];
     }
 
@@ -77,6 +81,7 @@ final class ToolkitRevision extends ChildModel
         $revision->definition = $entry->definition;
         $revision->digest = $review->digest;
         $revision->reachable_keys = $review->reachableKeys;
+        $revision->actor_id = $review->authorActorId;
 
         $revision->save();
 

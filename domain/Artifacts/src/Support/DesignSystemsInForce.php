@@ -142,16 +142,17 @@ final readonly class DesignSystemsInForce
     }
 
     /**
-     * The names of the projects by their keys; none when the journal has no projects.
+     * The names by their keys of those of the projects that there are; none when the journal has no projects.
      *
+     * @param  list<string>  $keys
      * @return array<string, string>
      */
-    public function projectNames(): array
+    public function projectNames(array $keys): array
     {
         $names = [];
 
         foreach ($this->journal->extensions()->implementing(ArtifactProjectSource::class)->make() as $source) {
-            $names += $source->names();
+            $names += $source->names($keys);
         }
 
         return $names;

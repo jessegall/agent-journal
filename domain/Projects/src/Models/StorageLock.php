@@ -11,6 +11,7 @@ use App\Engine\Options\ClearableOption;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Events\StorageLockCreated;
 use Domain\Projects\Events\StorageLockDeleted;
+use Domain\Projects\Events\StorageLockTurnChanged;
 use Domain\Projects\Models\Concerns\Api\StorageLockRelationApi;
 use Domain\Projects\Resources\StorageLockResource;
 use Domain\Projects\Utils\FolderPath;
@@ -22,7 +23,8 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * An actor that writes in a project's folder now, with the folder's path and identity as they were when it began.
+ * An actor that writes in a project's folder now, with the folder's path and identity as they were when it began. Once
+ * its turn is over only its commands still write, and another actor may begin a turn beside them.
  *
  * @property string $id
  * @property string $project_id
@@ -33,6 +35,7 @@ use Override;
  * @property ClearableOption<string> $identity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $is_turn_over
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
@@ -40,6 +43,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> heldByOthersThan(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldNear(ProjectStorage $storage)
+ * @method static \App\Engine\Domains\ModelQuery<static> inTurn()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -53,12 +57,20 @@ final class StorageLock extends ChildModel
     use StorageLockRelationApi;
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['is_turn_over' => false];
+
+    /**
      * @return array<string, string>
      */
     #[Override]
     protected function casts(): array
     {
-        return ['identity' => ClearableOption::class];
+        return [
+            'identity' => ClearableOption::class,
+            'is_turn_over' => 'boolean',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -98,6 +110,22 @@ final class StorageLock extends ChildModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps the lock for the commands of the actor alone, as its turn is over.
+     */
+    public function endTurn(): void
+    {
+        $this->setTurnOver(true);
+    }
+
+    /**
+     * Keeps every other actor from a turn in the folder again, as the actor begins one.
+     */
+    public function beginTurn(): void
+    {
+        $this->setTurnOver(false);
+    }
 
     /**
      * {@inheritDoc}
@@ -152,7 +180,36 @@ final class StorageLock extends ChildModel
         return StorageLockResource::from($this);
     }
 
+    // ----------[ Internals ]----------
+
+    /**
+     * Keeps whether the turn of the actor is over; a lock that says so already stays as it is.
+     */
+    private function setTurnOver(bool $isOver): void
+    {
+        if ($this->is_turn_over === $isOver) {
+            return;
+        }
+
+        $this->is_turn_over = $isOver;
+
+        $this->save();
+
+        $this->raise(new StorageLockTurnChanged($this->project_id, $this->id, $this->storage_id, $this->actor_id));
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the locks of actors whose turn is not over.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inTurn(Builder $query): void
+    {
+        $query->where('is_turn_over', false);
+    }
 
     /**
      * Keeps the locks of the actor.

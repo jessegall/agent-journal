@@ -32,7 +32,7 @@ final readonly class WaiterRunReader
      */
     public function isWorkingBeside(DriverRunContract $run, WaiterAbilities $waiter): bool
     {
-        if ($waiter->isFull() || ! $run->isInTurn) {
+        if ($waiter->isFull() || ! $run->mayWorkOnTurn()) {
             return false;
         }
 

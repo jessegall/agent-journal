@@ -18,6 +18,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
+use App\Engine\Docker\Dto\ImageListing;
 use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\ImageSummary;
 use App\Engine\Docker\Dto\VolumeInspection;
@@ -26,20 +27,24 @@ use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
+use App\Engine\Docker\Support\BoundedSink;
 use App\Engine\Docker\Support\BuildLineReader;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Docker\Support\DockerLogText;
+use App\Engine\Docker\Support\TarFile;
 use App\Engine\Files\Contracts\TemporaryFolderSource;
 use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Closure;
 use Generator;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Psr7\BufferStream;
 use GuzzleHttp\Psr7\LazyOpenStream;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\ConnectionException;
@@ -90,6 +95,26 @@ final readonly class DockerClient implements TemporaryFolderSource
     private const int CREATE_SECONDS = 120;
 
     /**
+     * How long, in seconds, Docker may take to clear its build cache.
+     */
+    private const int PRUNE_SECONDS = 300;
+
+    /**
+     * The most bytes the archive of one path of a container may hold.
+     */
+    private const int ARCHIVE_BYTE_LIMIT = 1024 * 1024 * 1024;
+
+    /**
+     * For how many seconds an archive may bring no byte before its transfer counts as stuck.
+     */
+    private const int SILENT_SECONDS = 60;
+
+    /**
+     * The bytes of an archive that hold the entry of the path itself.
+     */
+    private const int ENTRY_BYTE_LIMIT = 4096;
+
+    /**
      * How often a container is asked for that a busy Docker did not make or start in time.
      */
     private const int MOST_TRIES = 3;
@@ -122,6 +147,7 @@ final readonly class DockerClient implements TemporaryFolderSource
     public function __construct(
         private Factory $http,
         private Filesystem $files,
+        private InstallationId $installation,
         #[Config('journal.docker.socket')]
         private string $socket,
     ) {}
@@ -182,10 +208,13 @@ final readonly class DockerClient implements TemporaryFolderSource
         string $scratch,
         Closure $whileBuilding,
     ): StreamInterface {
+        $mark = VolumeLabel::markOf($this->installation->value());
+
         $query = [
             't' => $image->name(),
             'dockerfile' => $image->dockerfileName(),
             'forcerm' => 'true',
+            'labels' => json_encode($mark, JSON_THROW_ON_ERROR),
         ];
 
         $seconds = max(1, (int) ceil(CarbonImmutable::now()->diffInSeconds($deadline)));
@@ -209,18 +238,54 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
-     * Removes the builder's layers that go beyond the limit, the least recently used first. The folders a build keeps
-     * for its next time, such as compiled libraries, stay: Docker clears those itself.
+     * Removes the build cache above the limit, the folders a build keeps for its next time included, the least
+     * recently used first. What a build works on stays. Gives the bytes that came back.
      */
-    public function pruneBuildCache(int $keepBytes): void
+    public function pruneBuildCache(int $keepBytes): int
     {
-        $filters = json_encode(['type' => ['regular']], JSON_THROW_ON_ERROR);
+        // Docker before 28 knows the ceiling as keep-storage, a newer one as max-used-space.
+        $response = $this->endpoint()
+            ->timeout(self::PRUNE_SECONDS)
+            ->withQueryParameters([
+                'keep-storage' => $keepBytes,
+                'max-used-space' => $keepBytes,
+                'all' => 'true',
+            ])
+            ->post('build/prune')
+            ->throw();
 
-        $this->endpoint()->withQueryParameters([
-            'keep-storage' => $keepBytes,
-            'all' => 'true',
-            'filters' => $filters,
-        ])->post('build/prune')->throw();
+        return (int) $response->json('SpaceReclaimed', 0);
+    }
+
+    /**
+     * Every image Docker holds, without the layers a later one is built on, with the room each shares with others.
+     *
+     * @return list<ImageListing>
+     */
+    public function listImages(): array
+    {
+        $listed = $this->endpoint()->get('images/json', ['shared-size' => 1])->throw()->json();
+
+        return array_values(array_map(ImageListing::from(...), $listed));
+    }
+
+    /**
+     * The text of one file of a container, which Docker answers as an archive of that file; none when there is no such
+     * file.
+     *
+     * @param  string  $containerId
+     * @param  string  $path
+     * @return Option<string>
+     */
+    public function readFile(string $containerId, string $path): Option
+    {
+        $response = $this->containers()->get("{$containerId}/archive", ['path' => $path]);
+
+        if ($response->notFound()) {
+            return None::create();
+        }
+
+        return TarFile::textOf($response->throw()->body());
     }
 
     /**
@@ -256,8 +321,8 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
-     * Removes the one tag, without force, so an image a container still uses stays; a tag that is gone counts as
-     * removed.
+     * Removes one tag, digest name or id, without force, so an image a container still uses stays; one that is gone
+     * counts as removed.
      */
     public function removeImageTag(string $tag): void
     {
@@ -424,6 +489,90 @@ final readonly class DockerClient implements TemporaryFolderSource
     private static function isLost(mixed $failure): bool
     {
         return $failure instanceof ConnectionException;
+    }
+
+    /**
+     * The tar archive of the path in the container; none when nothing stands there.
+     *
+     * @param  string  $containerId
+     * @param  string  $path
+     * @return Option<StreamInterface>
+     */
+    public function containerArchive(string $containerId, string $path): Option
+    {
+        $stream = self::temporaryStream();
+        $response = $this->askArchive($containerId, $path, new BoundedSink($stream, self::ARCHIVE_BYTE_LIMIT));
+
+        if ($response->notFound()) {
+            return new None();
+        }
+
+        $response->throw();
+
+        $stream->rewind();
+
+        return new Some($stream);
+    }
+
+    /**
+     * The start of the archive of the path, which holds the entry of the path itself; none when nothing stands there.
+     * What a folder holds is not waited for.
+     *
+     * @param  string  $containerId
+     * @param  string  $path
+     * @return Option<StreamInterface>
+     */
+    public function containerArchiveEntry(string $containerId, string $path): Option
+    {
+        $stream = self::temporaryStream();
+
+        try {
+            $response = $this->askArchive($containerId, $path, new BoundedSink($stream, self::ENTRY_BYTE_LIMIT));
+
+            if ($response->notFound()) {
+                return new None();
+            }
+
+            $response->throw();
+        } catch (ConnectionException|RequestException $cut) {
+            // The sink takes no more than an entry needs, which ends the transfer of a large folder.
+            if ($stream->getSize() < self::ENTRY_BYTE_LIMIT) {
+                throw $cut;
+            }
+        }
+
+        $stream->rewind();
+
+        return new Some($stream);
+    }
+
+    /**
+     * Docker's answer to a request for the archive of the path, its bytes written into the sink. It takes as long as
+     * bytes keep coming, as the programs of an agent image are hundreds of megabytes.
+     */
+    private function askArchive(string $containerId, string $path, BoundedSink $sink): Response
+    {
+        $silence = [
+            CURLOPT_LOW_SPEED_LIMIT => 1,
+            CURLOPT_LOW_SPEED_TIME => self::SILENT_SECONDS,
+        ];
+
+        return $this->containers()
+            ->timeout(0)
+            ->withOptions([
+                'sink' => $sink,
+                'curl' => $silence,
+            ])
+            ->withQueryParameters(['path' => $path])
+            ->get("{$containerId}/archive");
+    }
+
+    /**
+     * A stream of its own that goes to disk once it grows.
+     */
+    private static function temporaryStream(): StreamInterface
+    {
+        return Utils::streamFor(Utils::tryFopen('php://temp', 'w+b'));
     }
 
     /**
@@ -879,18 +1028,18 @@ final readonly class DockerClient implements TemporaryFolderSource
      */
     private function openToReaders(PharData $packed, string $folder): void
     {
-        foreach ($this->files->allFiles($folder, hidden: true) as $file) {
-            $held = $file->getPerms() & 0o777;
+        foreach ($this->files->allFiles($folder, hidden: true) as $stream) {
+            $held = $stream->getPerms() & 0o777;
             $mode = PackedFileMode::of($held);
 
             if ($mode === $held) {
                 continue;
             }
 
-            $name = $file->getRelativePathname();
+            $name = $stream->getRelativePathname();
 
             // The rights of a file taken from the disk cannot be changed, so its content is added in its place.
-            $packed->addFromString($name, $this->files->get($file->getPathname()));
+            $packed->addFromString($name, $this->files->get($stream->getPathname()));
 
             $packed[$name]->chmod($mode);
         }

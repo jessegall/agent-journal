@@ -100,4 +100,24 @@ final class DesignSystemPageTest extends EngineTestCase
                 ->where('sheet.screen.title', 'Button'),
         );
     }
+
+    public function test_an_old_system_version_shows_its_own_screens_and_restore_action(): void
+    {
+        $person = $this->actingOwner();
+        $id = $this->systemOf($person);
+
+        $this->publishNewRules($person, $id, 1);
+        $this->publishNewRules($person, $id, 2);
+
+        foreach ([1, 2, 1] as $version) {
+            $this->get(route('artifacts.version', [$id, $version]))->assertInertia(
+                fn (AssertableInertia $page) => $page->where('system', null)
+                    ->where('systemHead', null)
+                    ->where('line.version', $version)
+                    ->where('head.newest', 3)
+                    ->where('line.bringBack.confirm', __('artifacts.actions.restore_question', ['version' => $version]))
+                    ->has('sheet.rows'),
+            );
+        }
+    }
 }

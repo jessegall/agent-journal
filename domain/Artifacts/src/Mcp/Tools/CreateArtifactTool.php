@@ -58,6 +58,8 @@ final class CreateArtifactTool extends CommandTool
             'summary' => $schema->string()->description(__('artifacts.mcp.tools.create.summary.description')),
             'project' => $schema->string()->description(__('artifacts.mcp.tools.create.project.description')),
             'system' => $schema->string()->description(__('artifacts.mcp.tools.create.system.description')),
+            'inProgress' => $schema->array()->items($schema->string())
+                ->description(__('artifacts.mcp.tools.create.in_progress.description')),
         ];
     }
 

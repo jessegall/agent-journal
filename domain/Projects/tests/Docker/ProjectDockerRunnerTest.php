@@ -6,8 +6,11 @@ namespace Domain\Projects\Tests\Docker;
 
 use App\Drivers\DockerDriverLauncher;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\ScratchVolumeResolver;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -21,14 +24,19 @@ use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\CheckoutRole;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectDockerStatus;
+use Domain\Projects\Jobs\InspectStorage;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\ProjectDockerFolder;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Mockery;
 use Override;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
@@ -184,17 +192,237 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertEquals([$this->scratchOf($agent)], $this->scratchMountsIn($daemonStart));
     }
 
-    public function test_the_docker_of_the_project_folder_has_no_scratch_folder(): void
+    public function test_the_first_agent_of_the_project_folders_docker_gets_its_scratch_folder_there_again(): void
+    {
+        $agent = $this->dockerWriter();
+
+        $this->assertEquals([$this->scratchOf($agent)], $this->scratchAfterUse($agent));
+
+        $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($agent->actorId());
+
+        $this->assertEquals([$this->scratchOf($agent)], $this->scratchAfterUse($agent));
+    }
+
+    public function test_once_a_second_agent_used_the_docker_no_agent_gets_its_scratch_folder_there(): void
+    {
+        $first = $this->dockerWriter();
+        $second = $this->writerOf(Project::query()->findOrFail($this->checkoutOf($first)->project_id));
+
+        $this->scratchAfterUse($first);
+        $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($first->actorId());
+
+        $this->assertSame([], $this->scratchAfterUse($second));
+
+        $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($second->actorId());
+
+        $this->assertSame([], $this->scratchAfterUse($first));
+    }
+
+    #[WritesRecords('a store made by a version that did not keep who used it')]
+    public function test_a_store_that_was_there_before_counts_as_used(): void
+    {
+        $agent = $this->dockerWriter();
+        $checkout = $this->checkoutOf($agent);
+
+        DB::table('project_docker_stores')->insert([
+            'id' => (string) Str::ulid(),
+            'project_id' => $checkout->project_id,
+            'storage_id' => $checkout->storage_id,
+            'generation' => $checkout->generation,
+            'status' => ProjectDockerStatus::Stopped->value,
+            'used_at' => now(),
+            'grant_version' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->assertSame([], $this->scratchAfterUse($agent));
+    }
+
+    public function test_data_that_has_no_store_counts_as_used(): void
+    {
+        $agent = $this->dockerWriter();
+
+        $this->keepDataOf($agent);
+
+        $this->assertSame([], $this->scratchAfterUse($agent));
+    }
+
+    public function test_data_that_comes_after_the_store_leaves_the_first_agent_its_scratch_folder(): void
+    {
+        $agent = $this->dockerWriter();
+
+        $this->scratchAfterUse($agent);
+        $this->keepDataOf($agent);
+        $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($agent->actorId());
+
+        $this->assertEquals([$this->scratchOf($agent)], $this->scratchAfterUse($agent));
+    }
+
+    public function test_a_container_of_another_agent_that_holds_the_socket_folder_keeps_the_scratch_folder_out(): void
+    {
+        $agent = $this->dockerWriter();
+        $other = $this->writerOf(Project::query()->findOrFail($this->checkoutOf($agent)->project_id));
+
+        $this->startAgent($other);
+        $this->refuseDockerTo($other);
+
+        $this->assertSame([], $this->scratchAfterUse($agent));
+
+        $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($other->actorId());
+        $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($agent->actorId());
+
+        $this->assertSame([], $this->scratchAfterUse($agent));
+    }
+
+    public function test_a_docker_another_agents_terminal_comes_to_reach_while_it_starts_is_stopped(): void
+    {
+        $agent = $this->dockerWriter();
+        $other = $this->writerOf(Project::query()->findOrFail($this->checkoutOf($agent)->project_id));
+        $docker = $this->startAgent($agent);
+        $isOpened = false;
+
+        $docker->observeStarts(function (ContainerStart $start) use ($other, &$isOpened): void {
+            if (str_starts_with($start->name, 'journal-project-docker-') && ! $isOpened) {
+                $isOpened = true;
+
+                $this->app->make(DockerDriverLauncher::class)->startTerminal($this->startOf($other));
+            }
+        });
+
+        $this->useDocker($agent);
+
+        $daemon = $this->startedNamed($docker, 'journal-project-docker-');
+
+        $this->assertTrue($isOpened);
+        $this->assertTrue($docker->inspectNamed($daemon->name)->isEmpty());
+
+        $this->useDocker($agent);
+
+        $this->assertSame([], $this->scratchMountsIn($this->startedNamed($docker, 'journal-project-docker-')));
+    }
+
+    public function test_a_link_key_in_the_scratch_folder_keeps_the_docker_from_starting(): void
     {
         $agent = $this->dockerWriter();
         $docker = $this->startAgent($agent);
 
+        $docker->observeStarts(static function (ContainerStart $start) use ($docker): void {
+            $looksAtScratch = $start->environment->valueOf('FOLDER')->isSameAs(
+                new Some(WorkingFolderReader::SCRATCH_FOLDER),
+            );
+
+            $docker->exitCode = $looksAtScratch ? 3 : 0;
+        });
+
         $this->useDocker($agent);
 
-        $daemonStart = $this->startedNamed($docker, 'journal-project-docker-');
+        $this->assertTrue($this->dockerStores()->firstOrFail()->status->is(ProjectDockerStatus::Refused));
+        $this->assertSame([], $this->startsNamed($docker, 'journal-project-docker-'));
+    }
 
-        $this->assertSame([], $this->scratchMountsIn($daemonStart));
-        $this->assertContainsEquals(Mount::writable('/projects/atlas', '/projects/current'), $daemonStart->mounts);
+    public function test_a_moved_folder_starts_its_docker_on_data_nobody_used(): void
+    {
+        $agent = $this->dockerWriter();
+        $projectId = $this->checkoutOf($agent)->project_id;
+        $other = $this->writerOf(Project::query()->findOrFail($projectId));
+
+        $docker = $this->startAgent($other);
+
+        $this->useDocker($other);
+
+        $used = $this->startedNamed($docker, 'journal-project-docker-')->name;
+
+        $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($other->actorId());
+
+        $this->dispatch(new UpdateProjectCommand($projectId, UpdateProjectData::new(folder: '/projects/borealis')));
+        $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($projectId));
+
+        $this->startAgent($agent);
+        $this->useDocker($agent);
+
+        $daemons = array_values($this->startsNamed($docker, 'journal-project-docker-'));
+
+        $this->assertCount(2, $daemons);
+        $this->assertNotSame($used, $daemons[1]->name);
+    }
+
+    public function test_an_error_right_after_the_start_stops_the_docker_that_has_a_scratch_folder(): void
+    {
+        $agent = $this->dockerWriter();
+        $docker = $this->startAgent($agent);
+
+        $docker->observeListings(function () use ($docker): void {
+            if ($this->startsNamed($docker, 'journal-project-docker-') !== []) {
+                throw new RuntimeException('Docker did not answer.');
+            }
+        });
+
+        try {
+            $this->useDocker($agent);
+
+            $this->fail('The start went on.');
+        } catch (RuntimeException) {
+            $daemon = $this->startedNamed($docker, 'journal-project-docker-');
+
+            $this->assertTrue($docker->inspectNamed($daemon->name)->isEmpty());
+        }
+    }
+
+    public function test_an_agent_that_came_and_went_while_the_docker_started_stops_it(): void
+    {
+        $agent = $this->dockerWriter();
+        $other = $this->writerOf(Project::query()->findOrFail($this->checkoutOf($agent)->project_id));
+        $docker = $this->startAgent($agent);
+        $hasCome = false;
+
+        $docker->observeStarts(function (ContainerStart $start) use ($other, &$hasCome): void {
+            if (str_starts_with($start->name, 'journal-link-key-check-') && ! $hasCome) {
+                $hasCome = true;
+
+                $this->startAgent($other);
+                $this->useDocker($other);
+                $this->app->make(DockerDriverLauncher::class)->stopAgentContainer($other->actorId());
+            }
+        });
+
+        $this->useDocker($agent);
+
+        $daemon = $this->startedNamed($docker, 'journal-project-docker-');
+
+        $this->assertTrue($hasCome);
+        $this->assertTrue($docker->inspectNamed($daemon->name)->isEmpty());
+    }
+
+    public function test_a_turn_of_an_agent_that_just_lost_docker_still_stops_a_docker_it_reaches(): void
+    {
+        $agent = $this->dockerWriter();
+        $other = $this->writerOf(Project::query()->findOrFail($this->checkoutOf($agent)->project_id));
+        $docker = $this->startAgent($other);
+        $otherContainerId = $this->agentContainerId($docker);
+
+        $this->startAgent($agent);
+        $this->useDocker($agent);
+
+        $daemon = $this->startedNamed($docker, 'journal-project-docker-');
+
+        $this->refuseDockerTo($other);
+        $this->runner()->prepareTurn($this->startOf($other), $otherContainerId);
+
+        $this->assertTrue($docker->inspectNamed($daemon->name)->isEmpty());
+    }
+
+    public function test_a_key_check_that_did_not_end_well_starts_no_docker(): void
+    {
+        $agent = $this->dockerWriter();
+        $docker = $this->startAgent($agent);
+
+        $docker->exitCode = 1;
+
+        $this->useDocker($agent);
+
+        $this->assertSame([], $this->startsNamed($docker, 'journal-project-docker-'));
+        $this->assertSame(0, $this->dockerStores()->where('status', ProjectDockerStatus::Refused)->count());
     }
 
     #[WritesRecords('only a delegation starts a checkout that reads')]
@@ -436,6 +664,34 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(2, $this->dockerStores()->count());
         $this->assertSame(1, $this->dockerStores()->heldBy($first)->count());
         $this->assertSame(1, $this->dockerStores()->heldBy($second)->count());
+    }
+
+    /**
+     * The scratch mounts of the Docker that serves the agent once it used it.
+     *
+     * @return array<int, Mount>
+     */
+    private function scratchAfterUse(Actor $agent): array
+    {
+        $docker = $this->startAgent($agent);
+
+        $this->useDocker($agent);
+
+        return $this->scratchMountsIn($this->startedNamed($docker, 'journal-project-docker-'));
+    }
+
+    /**
+     * Has Docker hold the data volume of the Docker of the agent's folder.
+     */
+    private function keepDataOf(Actor $agent): void
+    {
+        $checkout = $this->checkoutOf($agent);
+        $docker = $this->app->make(DockerService::class);
+        $name = ProjectDockerFolder::volumeNameOf($checkout->storage_id, $checkout->storage->generation);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $docker->volumes[] = new VolumeInspection($name, now()->toIso8601String());
     }
 
     /**

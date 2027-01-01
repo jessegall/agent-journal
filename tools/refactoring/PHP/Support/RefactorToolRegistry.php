@@ -30,6 +30,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LongStringSplitter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\MethodBodyCaller;
 use Tools\Refactoring\PHP\Tools\CodeStyle\MethodDocumentationWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\JqHomeSetter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NegatedConditionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NoneArgumentDropper;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
@@ -316,6 +317,7 @@ final class RefactorToolRegistry
         'model-reads' => RelationReadMover::class,
         'relation-api' => RelationApi::class,
         'list-migrations' => MigrationLister::class,
+        'jq-home' => JqHomeSetter::class,
         'list-held-services' => HeldServiceLister::class,
         'model-sections' => ModelSectionSorter::class,
         'model-attribute-defaults' => ModelAttributeDefaultWriter::class,

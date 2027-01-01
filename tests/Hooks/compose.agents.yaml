@@ -26,7 +26,7 @@ services:
             JOURNAL_DOCKER_JOURNAL_ADDRESS: 172.30.219.10
             REVERB_PORT: "54705"
             LOG_STACK: stderr
-        command: ["php", "artisan", "queue:work", "copies", "--tries=1", "--timeout=1830", "--sleep=0"]
+        command: ["php", "-d", "opcache.enable_cli=0", ".docker/app/watch-line.php", "copies"]
         deploy:
             replicas: 3
         healthcheck: { disable: true }

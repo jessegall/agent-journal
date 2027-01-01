@@ -26,6 +26,18 @@ trait ReadsLiveValues
     private array $raisedNames = [];
 
     /**
+     * Where an event stands among the others, with deletions last.
+     */
+    private static function rankOf(string $event): int
+    {
+        return match (true) {
+            str_starts_with($event, 'MachineRunEvent') => 0,
+            str_starts_with($event, 'AgentDeletionEvent'), str_starts_with($event, 'BookPagesEvent@book_page') => 2,
+            default => 1,
+        };
+    }
+
+    /**
      * Notes the name of each group of events as it is broadcast to the pages.
      */
     private function listenForChanges(): void

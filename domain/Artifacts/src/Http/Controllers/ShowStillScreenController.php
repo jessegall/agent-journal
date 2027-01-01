@@ -60,6 +60,10 @@ final readonly class ShowStillScreenController
             return $this->contentOf($screen, $request);
         }
 
+        if ($request->namesScreen()) {
+            return ScreenLine::Gone->answer();
+        }
+
         return ScreenLine::Refused->answer();
     }
 
@@ -101,6 +105,10 @@ final readonly class ShowStillScreenController
             $this->commands->dispatch(new RemakeStillScreensCommand([$screen->id]));
 
             return ScreenLine::GettingReady->answer();
+        }
+
+        if ($screen->isTriedAgain()) {
+            return ScreenLine::Busy->answer();
         }
 
         if ($screen->isWaiting()) {

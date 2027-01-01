@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\Http\Pages;
 
 use App\Engine\Triggers\Data\TriggerFormData;
+use App\Engine\Triggers\Data\TriggerPluralData;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorDetailData;
@@ -12,7 +13,6 @@ use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Skills\Http\Data\SkillTriggersData;
-use Domain\Skills\Http\Data\TriggerPluralData;
 use Domain\Skills\Http\Layouts\SkillPanelPageLayout;
 use Domain\Skills\Http\Requests\SkillDetailsRequest;
 use Domain\Skills\Http\Resolvers\SkillDetailsReader;

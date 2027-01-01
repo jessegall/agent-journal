@@ -17,10 +17,12 @@ use Override;
 /**
  * @extends IndexTool<Loan>
  */
-#[Name('test_library_loans_index')]
+#[Name(self::NAME)]
 #[Description('test_library_loans.tools.index.description')]
 final class IndexLoansTool extends IndexTool
 {
+    public const string NAME = 'test_library_loans_index';
+
     protected bool $isNumbered = false;
 
     #[Override]

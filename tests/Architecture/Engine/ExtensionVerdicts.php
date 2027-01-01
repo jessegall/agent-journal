@@ -54,6 +54,7 @@ use Tests\Architecture\Validators\Wording\PromptTextValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
 use Tests\Architecture\Validators\Wording\ScriptCommentValidator;
 use Tests\Architecture\Validators\Wording\SingleImplementationValidator;
+use Tests\Architecture\Validators\Wording\UserWordValidator;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tools\Refactoring\PHP\Support\CodeGenerator;
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorToolUnknown;
@@ -174,6 +175,7 @@ final class ExtensionVerdicts
             GeneratedCodeValidator::class => self::generatedCodeFaults($rule, $facts),
             ModelSectionValidator::class => ModelSectionValidator::faultsOf($facts),
             NameGrammarValidator::class => self::nameFaults($rule, $facts, $folder, $ownedWords, $nameWords),
+            UserWordValidator::class => $rule->faultsWithOwnedWords($facts, array_keys($ownedWords)),
             CommentValidator::class, ScriptCommentValidator::class => CommentProse::faultsBesides(
                 self::reported($rule, $facts),
                 $nameWords,

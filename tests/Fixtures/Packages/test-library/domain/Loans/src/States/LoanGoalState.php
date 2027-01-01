@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Acme\TestLibrary\Loans\States;
 
+use Acme\TestLibrary\Loans\Events\LoanRequestCancelled;
 use Acme\TestLibrary\Loans\Events\LoanReturned;
-use Acme\TestLibrary\Loans\Events\LoanWithdrawn;
 use Acme\TestLibrary\Loans\Models\Loan;
-use Acme\TestLibrary\Loans\Support\LoanGoals;
+use Acme\TestLibrary\Loans\Support\LoanGoalSource;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\States\Attributes\ForActor;
@@ -22,6 +22,7 @@ use Override;
 #[State(AgentActorType::class, 'test-library-loans.return', uniqueBy: new Some([]))]
 final class LoanGoalState extends GoalState
 {
+
     // ----------[ Events ]----------
 
     /**
@@ -43,11 +44,11 @@ final class LoanGoalState extends GoalState
     /**
      * Forgets a loan nobody wants back any more.
      *
-     * @param  LoanWithdrawn  $event
+     * @param  LoanRequestCancelled  $event
      * @return list<never>
      */
     #[ForActor('holderId')]
-    public function onLoanWithdrawn(LoanWithdrawn $event): array
+    public function onLoanRequestCancelled(LoanRequestCancelled $event): array
     {
         if ($event->holderId->select($this->actorId)->isDefined()) {
             $this->forgetGoal(RecordReference::to(Loan::class, $event->loanId));
@@ -64,6 +65,6 @@ final class LoanGoalState extends GoalState
     #[Override]
     protected function itemSource(): string
     {
-        return LoanGoals::class;
+        return LoanGoalSource::class;
     }
 }

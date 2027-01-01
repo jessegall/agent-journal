@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Tests\Commands;
 
 use Domain\Artifacts\Commands\SwitchVisitorComments\SwitchVisitorCommentsCommand;
 use Domain\Artifacts\Events\ArtifactVisitorCommentsChanged;
+use Domain\Artifacts\Events\ArtifactVisitorCommentEvent;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +44,13 @@ final class SwitchVisitorCommentsTest extends EngineTestCase
         $this->journal->dispatched([
             new SwitchVisitorCommentsCommand($this->artifactId, true),
         ], function (AssertableJournal $journal): void {
-            $journal->assertRaised(ArtifactVisitorCommentsChanged::class, times: 1);
+            $journal->assertRaised(
+                ArtifactVisitorCommentsChanged::class,
+                static fn (ArtifactVisitorCommentsChanged $event): bool => ! $event->isInGroup(
+                    ArtifactVisitorCommentEvent::class,
+                ),
+                times: 1,
+            );
         });
 
         $this->assertTrue($this->linkOf($this->artifactId)->comments_open);

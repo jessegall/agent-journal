@@ -40,7 +40,7 @@ read_container_memory() {
 
 # Combines the two samples and gives both the measured headroom and the services that exceeded it.
 report_service_memory() {
-    jq -n -L "$1/installer" --rawfile idle "$2" --rawfile peak "$3" -f "$1/scripts/lib/service-memory.jq"
+    HOME=/dev/null jq -n -L "$1/installer" --rawfile idle "$2" --rawfile peak "$3" -f "$1/scripts/lib/service-memory.jq"
 }
 
 # Keeps the post-update report for Health. An active journal has no idle sample for this update.
@@ -74,7 +74,7 @@ check_cluster_service_memory() {
 read_cluster_service_memory() {
     local pods entries tab id pod container
     pods=$(kubectl -n "$1" get pods --field-selector status.phase=Running -o json) || return 1
-    entries=$(printf '%s\n' "$pods" | jq -r '
+    entries=$(printf '%s\n' "$pods" | HOME=/dev/null jq -r '
         .items[]? | .metadata as $pod
         | select($pod.labels["journal-role"] != null)
         | .status.containerStatuses[]?
@@ -118,13 +118,13 @@ write_update_memory_report() {
 # Prints all violations of the installed limits and refuses to mark this update as fully healthy.
 print_update_memory_result() {
     print_service_memory_breaches "$1" || return 1
-    jq -e '.overLimit == []' "$1" >/dev/null
+    HOME=/dev/null jq -e '.overLimit == []' "$1" >/dev/null
 }
 
 # Names each service over its limit and prints the samples that were measured.
 print_service_memory_breaches() {
     local samples tab service role idle peak limit key
-    samples=$(jq -r '.overLimit[]
+    samples=$(HOME=/dev/null jq -r '.overLimit[]
         | [.service, .role, (.idleBytes // "-"), (.peakBytes // "-"), .limitBytes] | @tsv' "$1") || return 1
     [ -n "$samples" ] || return 0
     tab=$(printf '\t')

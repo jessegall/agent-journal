@@ -17,7 +17,7 @@ final class Garden
         $isHarsh = $season->isNotOneOf(Season::Winter);
         $wasPlantedInSpring = Option::fromValue($planted)->select(Season::Spring)->isDefined();
         $isOwnName = $name === self::NAME;
-        $isNextNotAutumn = Option::fromValue($this->next()?->season)->select(Season::Autumn)->isEmpty();
+        $isNextNotAutumn = $this->next()?->season?->is(Season::Autumn) !== true;
 
         return $isSummer && $isNotWinter && $isMild && ! $isHarsh && $wasPlantedInSpring && $isOwnName && $isNextNotAutumn;
     }

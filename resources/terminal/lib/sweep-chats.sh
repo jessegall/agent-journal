@@ -206,7 +206,7 @@ is_copy_used() {
     local running pid
     for running in "$1"/.journal/*/chats/*/running.json; do
         [ -f "$running" ] || continue
-        pid=$(jq -r --arg copy "$2" 'select(.folder == $copy) | .pid' "$running" 2> /dev/null)
+        pid=$(HOME=/dev/null jq -r --arg copy "$2" 'select(.folder == $copy) | .pid' "$running" 2> /dev/null)
         [ -z "$pid" ] || ! kill -0 "$pid" 2> /dev/null || return 0
     done
     return 1

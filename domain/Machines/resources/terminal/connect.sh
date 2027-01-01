@@ -18,17 +18,20 @@ ask_name() {
     local values=$1 name
     name=$(uname -n | cut -d . -f 1)
     while :; do
-        jq -nc --arg name "$name" '{name: $name}' > "$values"
+        HOME=/dev/null jq -nc --arg name "$name" '{name: $name}' > "$values"
         run_screen_alone "$JOURNAL_BUNDLE/offline/machine-connect.json" "$values" > /dev/null || return 1
-        name=$(jq -r '.name // ""' "$values.typed")
+        name=$(HOME=/dev/null jq -r '.name // ""' "$values.typed")
         [ -z "$name" ] || return 0
     done
 }
 
-# Shows a screen with what is going on and one way on; it fails when the user chooses Cancel.
+# Shows a screen with what is going on and one way on; it fails when the user refuses, which reads Cancel unless the
+# caller names it.
 ask_to_go_on() {
-    jq -nc --arg title "$1" --arg name "$machine_name" --arg consequence "$2" --arg accept "$3" \
-        '{title: $title, name: $name, consequence: $consequence, accept: $accept}' > "$TMPDIR/question.json"
+    local refuse=${4:-}
+    [ -n "$refuse" ] || refuse=@CANCEL@
+    HOME=/dev/null jq -nc --arg title "$1" --arg name "$machine_name" --arg consequence "$2" --arg accept "$3" --arg refuse "$refuse" \
+        '{title: $title, name: $name, consequence: $consequence, accept: $accept, refuse: $refuse}' > "$TMPDIR/question.json"
     run_screen_alone "$JOURNAL_BUNDLE/offline/machine-confirmation.json" "$TMPDIR/question.json" > /dev/null
 }
 
@@ -47,7 +50,7 @@ connect_machine() {
     printf '%s' "$key" > "$connection_lock/key"
     digest=$(sha256_of "$connection_lock/key")
     rm -f "$connection_lock/key"
-    body=$(jq -nc --arg code "$line" --arg name "$name" --arg keyDigest "$digest" \
+    body=$(HOME=/dev/null jq -nc --arg code "$line" --arg name "$name" --arg keyDigest "$digest" \
         '{code: $code, name: $name, keyDigest: $keyDigest, accepted: true}')
     set -- --header 'Content-Type: application/json' --header 'Accept: application/json' "$address/machines/connect"
     if [ -n "$pin" ]; then
@@ -98,12 +101,12 @@ reachable_address() {
 }
 
 # Lets this user's browser trust the page of the journal. The certificate is good for the name of the journal alone, so it
-# vouches for no other site. Without a password it goes on, and the browser asks once.
+# vouches for no other site. It asks first; refused, it goes on and the browser shows its warning.
 trust_journal_page() {
     local certificate=${1:-} keychain="$HOME/Library/Keychains/login.keychain-db"
     [ -n "$certificate" ] && [ "$(uname -s)" = Darwin ] && [ -f "$keychain" ] || return 0
     printf '%s\n' "$certificate" > "$folder/page.pem"
-    ask_to_go_on @TRUST_TITLE@ @TRUST@ @TRUST_ACCEPT@ || return 0
+    ask_to_go_on @TRUST_TITLE@ @TRUST@ @TRUST_ACCEPT@ @TRUST_REFUSE@ || return 0
     security add-trusted-cert -r trustRoot -p ssl -k "$keychain" "$folder/page.pem" < /dev/null > /dev/null 2>&1 || :
 }
 
@@ -143,7 +146,7 @@ find_journal() {
 register_machine() {
     local reply
     reply=$(connect_machine "$address" "$line" "$machine_name" "$key" "$pin") || return 1
-    printf '%s' "$reply" | jq -er '.id' > "$connection_lock/id"
+    printf '%s' "$reply" | HOME=/dev/null jq -er '.id' > "$connection_lock/id"
 }
 
 remove_connection_work() {
@@ -178,7 +181,7 @@ main() {
     trap remove_connection_work 0
 
     ask_name "$TMPDIR/connect.json" || return 0
-    machine_name=$(jq -r '.name' "$TMPDIR/connect.json.typed")
+    machine_name=$(HOME=/dev/null jq -r '.name' "$TMPDIR/connect.json.typed")
     agree_to_replace || return 0
     keep_trying @UNREACHABLE@ find_journal || return 0
     address=$(cat "$connection_lock/address")
@@ -186,7 +189,7 @@ main() {
     keep_trying @NOT_CONNECTED@ register_machine || return 0
     id=$(cat "$connection_lock/id")
 
-    printf '%s' "$key" | jq -Rs --arg id "$id" --arg address "$address" --arg name "$machine_name" --arg pin "$pin" \
+    printf '%s' "$key" | HOME=/dev/null jq -Rs --arg id "$id" --arg address "$address" --arg name "$machine_name" --arg pin "$pin" \
         '{id: $id, address: $address, name: $name, key: ., pin: $pin}' > "$connection_lock/machine.json"
     keep_connection
     command -v journal > /dev/null 2>&1 || is_command_new=yes

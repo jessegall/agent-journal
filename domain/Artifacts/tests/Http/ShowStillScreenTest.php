@@ -135,6 +135,26 @@ final class ShowStillScreenTest extends EngineTestCase
         $this->assertStringNotContainsString('Payment', (string) $missing->getContent());
     }
 
+    public function test_a_screen_that_is_gone_says_so(): void
+    {
+        $this->open(Str::lower((string) Str::ulid()))->assertNotFound()
+            ->assertSee(__('artifacts.screen.gone'), false);
+    }
+
+    #[WritesRecords('a screen a lost worker gave back waits like this')]
+    public function test_a_screen_given_back_by_a_lost_worker_says_the_server_is_busy(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+
+        ArtifactScreen::query()->whereKey($screen->id)->update([
+            'state' => ScreenState::Waiting,
+            'file_digest' => null,
+            'times_given_back' => 1,
+        ]);
+
+        $this->open($screen->id)->assertOk()->assertSee(__('artifacts.screen.busy'), false);
+    }
+
     public function test_a_fault_gives_the_fixed_line(): void
     {
         [, , $screen] = $this->publishedScreen();
@@ -184,10 +204,10 @@ final class ShowStillScreenTest extends EngineTestCase
         $this->assertWalled($response);
     }
 
-    #[TestWith([ScreenState::Unmade, null, 'Preparing…', true])]
-    #[TestWith([ScreenState::Waiting, null, 'Preparing…', false])]
-    #[TestWith([ScreenState::Shown, 'another number', 'Preparing…', true])]
-    #[TestWith([ScreenState::NotShown, 'another number', 'Preparing…', true])]
+    #[TestWith([ScreenState::Unmade, null, 'Drawing screen…', true])]
+    #[TestWith([ScreenState::Waiting, null, 'Drawing screen…', false])]
+    #[TestWith([ScreenState::Shown, 'another number', 'Drawing screen…', true])]
+    #[TestWith([ScreenState::NotShown, 'another number', 'Drawing screen…', true])]
     #[TestWith([ScreenState::NotShown, null, 'Couldn’t show this screen', false])]
     #[WritesRecords('a screen as a writer before an update, or one that gave up, leaves it')]
     public function test_the_number_is_compared_before_a_file_is_given(
@@ -230,7 +250,7 @@ final class ShowStillScreenTest extends EngineTestCase
 
         $raised = $this->raisedOfScreens();
 
-        $this->open($screen->id)->assertSee('Preparing…', false);
+        $this->open($screen->id)->assertSee('Drawing screen…', false);
 
         $this->app->call([new MakeStillScreens($agent->actorId()), 'handle']);
 
@@ -272,6 +292,30 @@ final class ShowStillScreenTest extends EngineTestCase
             ->where('sheet.screen.line', __('artifacts.screen.not_shown_because', [
                 'reason' => __("artifacts.not_shown.{$reason->value}"),
             ])));
+    }
+
+    #[WritesRecords('a screen as a writer before an update leaves it')]
+    public function test_the_waiting_page_has_the_word_and_the_mode_and_runs_and_loads_nothing(): void
+    {
+        [, , $screen] = $this->publishedScreen();
+        Queue::fake();
+
+        ArtifactScreen::query()->whereKey($screen->id)->update(['rules' => 'another number']);
+
+        $page = (string) $this->open($screen->id)->assertOk()->getContent();
+
+        $this->assertStringContainsString('<meta name="color-scheme" content="light dark">', $page);
+        $this->assertStringContainsString('@media (prefers-color-scheme: dark)', $page);
+        $this->assertStringContainsString('<body class="waiting">', $page);
+        $this->assertStringContainsString(__('artifacts.screen.getting_ready'), $page);
+        $this->assertDoesNotMatchRegularExpression('/<script|<link|<img|url\(|@import|src=/i', $page);
+
+        $this->signOut();
+
+        $refused = (string) $this->open($screen->id)->getContent();
+
+        $this->assertStringContainsString('<meta name="color-scheme" content="light dark">', $refused);
+        $this->assertStringContainsString('<body class="still">', $refused);
     }
 
     public function test_a_frame_is_no_page_to_go_back_to(): void

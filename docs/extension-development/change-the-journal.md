@@ -79,7 +79,7 @@ To replace `domain/Chat/resources/js/pages/chat/Chat.vue`, you write:
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
 import Chat from "@domain/chat/pages/chat/Chat.vue";
-import type { ChatShowPage } from "@generated/types/chat";
+import type { ChatShowPage } from "@domain/chat/exports/types";
 
 /**
  * A chat of the journal with the notes beside it. The import above gives the journal's own chat, so its tabs, pins and

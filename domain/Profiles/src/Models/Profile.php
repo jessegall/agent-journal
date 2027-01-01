@@ -500,8 +500,10 @@ final class Profile extends RootModel implements
         $this->rememberShipped();
 
         $access = $this->access;
+        $image = $this->toolkit_image_id->getOrElse(WrittenText::EMPTY_TEXT);
 
         $this->fillFromData($data, self::columnValueOf(...));
+        $this->assertKeepsOwnImage($actor, $image);
 
         $this->keepChoices($data);
 
@@ -993,6 +995,20 @@ final class Profile extends RootModel implements
             $models->modelOf($choice->model);
 
             $models->effortOf($choice->effort);
+        }
+    }
+
+    /**
+     * Refuses another image from an agent that works by the profile, as that is the image it starts on.
+     */
+    private function assertKeepsOwnImage(Actor $actor, string $before): void
+    {
+        if ($this->toolkit_image_id->getOrElse(WrittenText::EMPTY_TEXT) === $before) {
+            return;
+        }
+
+        if (self::query()->forAgent($actor->actorId())->whereKey($this->id)->exists()) {
+            throw ProfileRefused::ownImage($this->name);
         }
     }
 

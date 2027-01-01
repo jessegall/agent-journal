@@ -108,9 +108,7 @@ final readonly class ScreensReport
      */
     private function allScreensOf(string $versionId): array
     {
-        $screens = ArtifactScreen::query()->forVersion($versionId)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get();
-
-        return $screens->values()->all();
+        return iterator_to_array(ArtifactScreen::query()->forVersion($versionId)->orderBy('id')->inParts(), false);
     }
 
     /**

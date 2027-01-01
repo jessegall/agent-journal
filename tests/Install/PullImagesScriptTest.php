@@ -67,7 +67,7 @@ final class PullImagesScriptTest extends EngineTestCase
             'pull '.self::PINNED."tunnel@{$this->digest}",
             'tag '.self::PINNED."web@{$this->digest} journal-web",
             'build --file .docker/app/Dockerfile --target tunnel-with-ngrok --build-arg TUNNEL_BASE='
-                .self::PINNED."tunnel@{$this->digest} --tag journal-tunnel .",
+                .self::PINNED."tunnel@{$this->digest} --label journal.installation= --tag journal-tunnel .",
         ], $this->calls());
     }
 
@@ -151,8 +151,7 @@ final class PullImagesScriptTest extends EngineTestCase
         string $fails = 'nothing',
         string $hangs = 'nothing',
         string $seconds = '60',
-    ): Process
-    {
+    ): Process {
         $libraries = base_path('scripts/lib');
         $script = 'print_text() { echo "$1"; }'."\n"
             .". $libraries/settings.sh; . $libraries/installation.sh; . $libraries/image-inputs.sh; . $libraries/cluster-journal.sh\n"

@@ -122,6 +122,23 @@ describe("ScreenFrame", () => {
         expect(screen.classes()).toContain("pointer-events-none");
     });
 
+    it("waits over a screen that is being drawn, with its word only when it is not contained", async () => {
+        const frame = { address: ADDRESS, title: "Checkout", width: 1280, height: 800, waitingLine: "Preparing…" };
+        const open = mount(ScreenFrame, { props: { frame } });
+        const small = mount(ScreenFrame, { props: { frame, isContained: true } });
+
+        await open.get("iframe").trigger("load");
+
+        expect(open.get("[data-screen-loading]").text()).toBe("Preparing…");
+        expect(iframe(open).classList.contains("opacity-0")).toBe(true);
+        expect(small.get("[data-screen-loading]").text()).toBe("");
+
+        await open.setProps({ frame: { ...frame, address: `${ADDRESS}?made=abc`, waitingLine: null } });
+        await open.get("iframe").trigger("load");
+
+        expect(open.find("[data-screen-loading]").exists()).toBe(false);
+    });
+
     it("is not changed by a message", async () => {
         const screen = mounted();
         const before = screen.html();

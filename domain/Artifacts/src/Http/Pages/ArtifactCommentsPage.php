@@ -11,7 +11,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Artifacts\Events\ArtifactLinkEvent;
+use Domain\Artifacts\Events\ArtifactVisitorCommentEvent;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
 use Domain\Artifacts\Http\Data\VisitorCommentData;
 use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
@@ -56,7 +56,7 @@ final class ArtifactCommentsPage extends ArtifactPageLayout
     public LiveProp|ClosureLazy|array $visitorComments {
         get => $this->followed(
             fn (): array => $this->visitors->commentsOn($this->request->recordId()),
-            [ArtifactLinkEvent::class],
+            [ArtifactVisitorCommentEvent::class],
         );
     }
 

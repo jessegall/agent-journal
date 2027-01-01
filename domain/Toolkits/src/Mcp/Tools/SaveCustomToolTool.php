@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalogue\ToolkitDrafter;
-use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
+use Domain\Toolkits\Commands\ProposeImageTool\ProposeImageToolCommand;
 use Domain\Toolkits\Models\ToolkitImage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -21,11 +21,11 @@ use Override;
 
 #[RequiresSkill('toolkits')]
 #[Name('toolkit_images_add_tool')]
-#[Policy(ToolkitImage::class, Authorize::Update)]
+#[Policy(ToolkitImage::class, Authorize::Read)]
 #[Description('toolkits.mcp.tools.images_add_tool.description')]
 final class SaveCustomToolTool extends CommandTool
 {
-    protected string $command = SaveCustomToolCommand::class;
+    protected string $command = ProposeImageToolCommand::class;
 
     public function __construct(private readonly ToolkitDrafter $drafter) {}
 
@@ -40,6 +40,7 @@ final class SaveCustomToolTool extends CommandTool
             'name' => $schema->string()->description(__('toolkits.mcp.tools.images_add_tool.name'))->required(),
             'lines' => $schema->string()->description(__('toolkits.mcp.tools.images_add_tool.lines'))->required(),
             'check' => $schema->string()->description(__('toolkits.mcp.tools.images_add_tool.check'))->required(),
+            'reason' => $schema->string()->description(__('toolkits.mcp.tools.images_add_tool.reason'))->required(),
             'toolkit' => $schema->string()->description(__('toolkits.mcp.tools.images_add_tool.toolkit')),
         ];
     }
@@ -57,5 +58,14 @@ final class SaveCustomToolTool extends CommandTool
         }
 
         return parent::commandFor($request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function outputOf(mixed $result): string
+    {
+        return __('toolkits.mcp.tools.images_add_tool.proposed');
     }
 }

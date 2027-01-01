@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Tests\Jobs;
 
 use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Domain\Toolkits\Images\ToolkitImageInstaller;
@@ -56,6 +57,7 @@ final class RunToolkitBuildTest extends EngineTestCase
         $this->assertSame(['demo'], $build->publishedTools());
         $this->assertSame(['demo-files'], $attempt->steps);
         $this->assertTrue($attempt->image_digest->isDefined());
+        $this->assertTrue($attempt->seal_digest->isDefined());
         $this->assertTrue($attempt->ended_at->isDefined());
     }
 
@@ -78,6 +80,18 @@ final class RunToolkitBuildTest extends EngineTestCase
         $this->docker()->exitCode = 1;
 
         $this->requestBuild(['demo-kit@1']);
+
+        $build = $this->buildsOf(['demo-kit@1'])->sole();
+
+        $this->assertTrue($build->status->is(BuildStatus::Failed));
+        $this->assertTrue($build->published_attempt->isEmpty());
+    }
+
+    public function test_an_image_that_starts_other_than_the_driver_image_is_not_used(): void
+    {
+        $this->docker()->changesStart = true;
+
+        $this->assertThrows(fn () => $this->requestBuild(['demo-kit@1']), ImageBuildFailed::class);
 
         $build = $this->buildsOf(['demo-kit@1'])->sole();
 
@@ -122,7 +136,7 @@ final class RunToolkitBuildTest extends EngineTestCase
         $latest = $this->buildsOf(['demo-kit@1'])->sole();
 
         $this->assertSame(['demo-files'], $latest->firstAttemptsNumbered(1)->get()->steps);
-        $this->assertCount($installed + 1, $this->docker()->builtImages);
+        $this->assertCount($installed + 2, $this->docker()->builtImages);
     }
 
     public function test_files_unlike_the_reviewed_ones_fail_the_build(): void

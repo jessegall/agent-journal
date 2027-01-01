@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Toolkits\Data\FrozenEntryData;
 
 /**
  * A change to the toolkit catalogue that was refused, with what to do instead.
@@ -190,6 +191,27 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to run Dockerfile lines that no person wrote and no user approved.
+     *
+     * @param  list<FrozenEntryData>  $steps
+     * @return self
+     */
+    public static function linesUnapproved(array $steps): self
+    {
+        $names = implode(', ', array_map(static fn (FrozenEntryData $step): string => $step->name, $steps));
+
+        return new self('toolkit.lines_unapproved', __('toolkits.refused.lines_unapproved', ['tools' => $names]));
+    }
+
+    /**
+     * Refuses Dockerfile lines with an instruction that does more than add to the image.
+     */
+    public static function instruction(string $name): self
+    {
+        return new self('toolkit.instruction', __('toolkits.refused.instruction', ['instruction' => $name]));
+    }
+
+    /**
      * Refuses to retry a build whose image every check passed.
      */
     public static function buildReady(): self
@@ -350,5 +372,45 @@ final class ToolkitRefused extends DomainRefusal
     private static function pathOf(array $path): string
     {
         return implode(' > ', $path);
+    }
+
+    /**
+     * Refuses an agent's change of an image or toolkit in use, beyond adding built-in toolkits.
+     */
+    public static function inUseByAgents(): self
+    {
+        return new self('toolkit.in_use_by_agents', __('toolkits.refused.in_use_by_agents'));
+    }
+
+    /**
+     * Refuses lines of an agent that no user approved.
+     */
+    public static function needsApproval(): self
+    {
+        return new self('toolkit.needs_approval', __('toolkits.refused.needs_approval'));
+    }
+
+    /**
+     * Refuses a proposal once the agent has too many that wait.
+     */
+    public static function tooManyProposals(int $limit): self
+    {
+        return new self('toolkit.too_many_proposals', __('toolkits.refused.too_many_proposals', ['limit' => $limit]));
+    }
+
+    /**
+     * Refuses to decide a proposal again.
+     */
+    public static function proposalDecided(): self
+    {
+        return new self('toolkit.proposal_decided', __('toolkits.refused.proposal_decided'));
+    }
+
+    /**
+     * Refuses to approve a proposal whose image or toolkit changed since it was made.
+     */
+    public static function proposalChanged(): self
+    {
+        return new self('toolkit.proposal_changed', __('toolkits.refused.proposal_changed'));
     }
 }

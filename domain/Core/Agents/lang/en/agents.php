@@ -157,6 +157,18 @@ return [
     'frontend.starts.status.running' => 'in progress',
     'frontend.starts.status.waiting' => 'waiting',
 
+    // ----------[ Goal Doing ]----------
+
+    'goal_doing.answer' => 'answering :writer in ":chat"',
+    'goal_doing.read' => 'reading :writer’s report in ":chat"',
+    'goal_doing.read_and_answer' => 'reading and answering :writer in ":chat"',
+    'goal_doing.report' => 'reporting to :writer in ":chat"',
+    'goal_doing.work' => 'working on :name',
+
+    // ----------[ Goal Targets ]----------
+
+    'goal_targets.limit' => 'Ask about at most :count goals at once.',
+
     // ----------[ Gone ]----------
 
     'gone' => 'The agent of actor :actor_id was deleted before its turn started.',
@@ -198,7 +210,7 @@ return [
     'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name, model and, once their driver said it, runningModel.',
     'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.read_overview.done' => 'Read the overview',
-    'mcp.tools.read_overview.part' => 'What to read: overview for what you need to go on, which is what you get when you leave it out, or journal for how to work with the journal.',
+    'mcp.tools.read_overview.part' => 'What to read: overview (the default), what you need to go on, or journal, how to work with the journal.',
     'mcp.tools.send_messages.body.description' => 'The text of the message, the same for each.',
     'mcp.tools.send_messages.description' => 'Sends one message to several agents at once: to those you name, or to every subagent of yours that is at work or still has an open task. It says who got it and who did not. At most 20 at once.',
     'mcp.tools.send_messages.done' => 'Sent a message to several agents',
@@ -268,6 +280,13 @@ return [
     'overview.last_said_no_reply' => '  - No reply yet',
     'overview.last_said_replies' => '  - You replied :count times, the last :shown:',
     'overview.last_said_reply' => '  - You replied, :time (:message):',
+    'overview.goals' => 'Goals · :count',
+    'overview.goals_duty' => 'Required · :what (inbox::inbox, message::message)',
+    'overview.goals_heading' => 'Goals',
+    'overview.goals_left_out' => '{1} 1 more · :tools|[2,*] :count more · :tools',
+    'overview.goals_uses_left' => '{1} :duty · 1 tool use left|[0,*] :duty · :count tool uses left',
+    'overview.goals_work' => ':name (:record) · :priority',
+    'overview.goals_work_with_state' => ':name (:record) · :state · :priority',
     'overview.journal' => 'How to work with the journal',
     'overview.message' => '- Message :number (:message) in inbox :inbox',
     'overview.messages' => 'Messages you have not read',

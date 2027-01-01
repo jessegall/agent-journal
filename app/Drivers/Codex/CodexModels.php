@@ -29,7 +29,7 @@ final readonly class CodexModels extends ProviderModels
     /**
      * Prints the names of the models Codex offers, without those of a trial, each with the size of its context after it.
      */
-    private const string LIST_MODELS = 'codex debug models | jq -r \'.models[] | select(.visibility == "list")'
+    private const string LIST_MODELS = 'codex debug models | HOME=/dev/null jq -r \'.models[] | select(.visibility == "list")'
         .' | "\(.slug):\(.context_window // "")"\'';
 
     /**

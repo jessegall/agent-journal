@@ -10,6 +10,30 @@ use Spatie\LaravelData\Resource;
 
 final class Cupboard extends RootModel
 {
+    public function repeat(): void
+    {
+        $this->repeatFrom($this->doors);
+    }
+
+    private function repeatFrom(int $doors): void
+    {
+        while ($doors > 0) {
+            $this->number = $doors;
+            $this->doors = 0;
+        }
+    }
+
+    public function refresh(): void
+    {
+        $this->refreshFrom($this->doors);
+    }
+
+    private function refreshFrom(int $doors): void
+    {
+        $this->doors = 0;
+        $this->number = $doors;
+    }
+
     public static function create(string $ownerId, CupboardData $data): self
     {
         $cupboard = new self();

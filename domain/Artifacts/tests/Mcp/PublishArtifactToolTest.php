@@ -60,6 +60,48 @@ final class PublishArtifactToolTest extends EngineTestCase
         Queue::assertPushed(MakeStillScreens::class);
     }
 
+    public function test_a_named_screen_is_marked_until_a_publish_leaves_it_out(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->fakeStillContainer();
+
+        $files = [$this->index('home', 'cart'), $this->screen('<h1>Orders</h1>')];
+
+        $files[] = [
+            'path' => 'screens/cart.html',
+            'text' => '<h1>Cart</h1>',
+        ];
+
+        $this->publishThrough($agent, $id, 0, $files, ['inProgress' => ['cart']])->assertHasNoErrors();
+
+        $marked = Artifact::query()->findOrFail($id);
+
+        $this->assertSame($agent->actorId(), $marked->workerOn('cart')->get());
+        $this->assertTrue($marked->workerOn('home')->isEmpty());
+
+        $this->publishThrough($agent, $id, 1, [$this->screen('<h1>Done</h1>')])->assertHasNoErrors();
+
+        $this->assertTrue(Artifact::query()->findOrFail($id)->worker()->isEmpty());
+    }
+
+    public function test_the_star_marks_every_screen_and_a_name_the_artifact_lacks_is_refused(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+
+        $this->fakeStillContainer();
+
+        $files = [$this->index('home'), $this->screen('<h1>Orders</h1>')];
+
+        $this->publishThrough($agent, $id, 0, $files, ['inProgress' => ['cart']])->assertHasErrors([
+            __('artifacts.refused.marked_no_screen', ['screen' => 'cart', 'screens' => 'home']),
+        ]);
+
+        $this->publishThrough($agent, $id, 0, $files, ['inProgress' => ['*']])->assertHasNoErrors();
+
+        $this->assertTrue(Artifact::query()->findOrFail($id)->workerOn('home')->isDefined());
+    }
+
     public function test_only_the_words_that_change_are_sent_and_the_other_files_stay(): void
     {
         [$agent, $id] = $this->agentWithArtifact();

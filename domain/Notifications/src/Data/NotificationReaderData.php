@@ -6,6 +6,7 @@ namespace Domain\Notifications\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
+use Carbon\CarbonImmutable;
 use Domain\Notifications\Models\Notification;
 
 /**
@@ -18,9 +19,17 @@ final class NotificationReaderData extends RecordReaderData
      */
     public static function fromNotification(Notification $notification): RecordReaderData
     {
-        return self::titled($notification->title)
+        $reader = self::titled($notification->title)
             ->withIcon(Icon::Activity)
             ->withMeta(__('notifications.from_notification.with_meta', ['number' => $notification->number]))
             ->withMarkdownBody($notification->text);
+
+        foreach ($notification->since as $since) {
+            $label = __('notifications.from_notification.since_label');
+
+            $reader = $reader->withTimeField($label, CarbonImmutable::parse($since));
+        }
+
+        return $reader;
     }
 }

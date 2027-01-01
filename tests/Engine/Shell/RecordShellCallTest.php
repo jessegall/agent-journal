@@ -13,6 +13,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Str;
@@ -137,6 +138,30 @@ final class RecordShellCallTest extends EngineTestCase
         $this->assertSame(self::COMMAND, $process->name->get());
         $this->assertGreaterThan(0, $process->number->get());
         $this->assertLessThanOrEqual(Process::NAME_CHARACTERS_LIMIT, mb_strlen($process->name->get()));
+    }
+
+    public function test_a_stop_by_the_agents_own_tool_keeps_who_stopped_the_command(): void
+    {
+        $actor = $this->actor();
+        $run = $this->workInRun($actor, 'work');
+        $moved = $this->moveCommandToBackground($run->id);
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_use_id' => 'stop-call',
+            'tool_name' => 'TaskStop',
+            'tool_input' => ['task_id' => 'b1'],
+        ]);
+
+        $this->dispatch(new RecordHookCallCommand(
+            $run->id,
+            $call->withHookId((string) Str::ulid()),
+            HookResponse::neutral(),
+        ));
+
+        $moved->refresh();
+
+        $this->assertSame(StopReason::Driver, $moved->stop_reason->get());
+        $this->assertSame($actor->actorId(), $moved->stopper_actor_id->get());
     }
 
     public function test_a_command_in_the_background_ends_when_its_driver_reports_its_end(): void

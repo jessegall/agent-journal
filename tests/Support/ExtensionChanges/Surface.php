@@ -20,8 +20,9 @@ final readonly class Surface
     /**
      * @param  array<string, Declaration>  $declarations  by name
      * @param  array<string, array<string, true>>  $users  the domains and packages that use each name, by the name
+     * @param  list<Declaration>  $implementations  classes in example packages
      */
-    public function __construct(public array $declarations, private array $users) {}
+    public function __construct(public array $declarations, private array $users, private array $implementations = []) {}
 
     /**
      * The declarations an extension can use, each with the members it can use.
@@ -52,7 +53,7 @@ final readonly class Surface
         }
 
         return array_any(
-            $this->declarations,
+            [...$this->declarations, ...$this->implementations],
             fn (Declaration $other): bool => $other->owner !== $declaration->owner
                 && in_array($declaration->name, $this->supertypesOf($other), true),
         );

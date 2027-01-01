@@ -17,6 +17,8 @@ use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurn;
+use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
+use Domain\Core\Agents\Tests\Support\LosesWorkers;
 use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -33,6 +35,7 @@ use Throwable;
 #[TestSubject(ResumeCutOffTurn::class)]
 final class ResumeCutOffTurnTest extends EngineTestCase
 {
+    use LosesWorkers;
     use PlaysRecordedReplies;
     use ResolvesMessages;
     use SeedsAccounts;
@@ -68,6 +71,28 @@ final class ResumeCutOffTurnTest extends EngineTestCase
 
         $this->assertSame(['apple'], $this->replies());
         $this->assertFalse($run->refresh()->is_to_go_on);
+        $this->assertDatabaseCount('driver_runs', 2);
+    }
+
+    public function test_a_cut_off_turn_whose_worker_was_lost_goes_on_once_by_the_round(): void
+    {
+        $run = $this->runCutOff();
+
+        $this->answerTo(__('agents.prompts.cut_off'));
+
+        $line = $this->lineAfterLostWorker(new ResumeCutOffTurn($run->id));
+
+        $this->runLine($line);
+
+        // The job that came back had its one try already.
+        $this->assertSame([], $this->replies());
+
+        $this->app->call([new ResumeCutOffTurns(), 'handle']);
+        $this->runLine($line);
+        $this->app->call([new ResumeCutOffTurns(), 'handle']);
+        $this->runLine($line);
+
+        $this->assertSame(['apple'], $this->replies());
         $this->assertDatabaseCount('driver_runs', 2);
     }
 

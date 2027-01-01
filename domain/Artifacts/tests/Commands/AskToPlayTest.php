@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Commands;
 
+use App\Engine\Options\Some;
 use Domain\Artifacts\Commands\AskToPlay\AskToPlayCommand;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Jobs\MakePlayingFile;
+use Domain\Artifacts\Jobs\SweepArtifactFiles;
+use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactPlaying;
+use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactPlayTicket;
 use Domain\Artifacts\Tests\Support\PlaysArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -16,6 +20,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(AskToPlayCommand::class)]
@@ -77,5 +82,49 @@ final class AskToPlayTest extends EngineTestCase
 
         $queued->assertPushedTimes(MakePlayingFile::class, 2);
         $this->assertSame(ScreenState::Waiting, ArtifactPlaying::query()->sole()->state);
+    }
+
+    #[WritesRecords('a file made by an older writer')]
+    public function test_a_new_writer_detaches_the_old_playing_file(): void
+    {
+        [$user, $id] = $this->playableDesign();
+        Queue::fake();
+        $this->askToPlay($user, $id);
+        $playing = ArtifactPlaying::query()->sole();
+        $this->app->call([new MakePlayingFile($playing->version_id), 'handle']);
+        $playing->refresh();
+        $digest = $playing->file_digest->get();
+        $playing->rules = 'older writer';
+        $playing->save();
+
+        $this->askToPlay($user, $id);
+
+        $this->assertFalse(ArtifactFile::query()->where('version_id', $playing->version_id)
+            ->where('digest', $digest)->exists());
+    }
+
+    #[WritesRecords('a playing file made by an older writer')]
+    public function test_a_shared_playing_file_survives_the_old_allocation_being_swept(): void
+    {
+        [$user, $id] = $this->playableDesign();
+        [, $otherId] = $this->playableDesign();
+        $this->actingAs($user);
+        Queue::fake();
+        $this->askToPlay($user, $id);
+        $playing = ArtifactPlaying::query()->sole();
+        $this->app->call([new MakePlayingFile($playing->version_id), 'handle']);
+        $playing->refresh();
+        $digest = $playing->file_digest->get();
+        $other = Artifact::query()->findOrFail($otherId)->versionNumbered(1)->get();
+        ArtifactFile::finished($other->actor_id, $digest, (int) $playing->file_size, new Some($other));
+        $playing->rules = 'older writer';
+        $playing->save();
+
+        $this->askToPlay($user, $id);
+        $this->travel(61)->minutes();
+        $this->app->call([new SweepArtifactFiles(), 'handle']);
+
+        $this->assertDatabaseHas('artifact_files', ['version_id' => $other->id, 'digest' => $digest]);
+        $this->assertNotSame('', $this->app->make(\Domain\Artifacts\Support\ArtifactDisk::class)->read($digest));
     }
 }

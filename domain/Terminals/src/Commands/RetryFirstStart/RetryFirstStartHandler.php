@@ -36,6 +36,7 @@ final readonly class RetryFirstStartHandler extends CommandHandler
                 $terminalChat->linked_folder->getOrThrow(TerminalChatRefused::notConnected()),
                 $terminalChat->owner_id,
                 $terminalChat->machine_name,
+                $terminalChat->machine_mark,
             ))
             ->getOrThrow(TerminalChatRefused::notConnected());
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Acme\TestLibrary\Loans\Commands\GrantLoan;
 
+use Acme\TestLibrary\Loans\Data\GiveLoanData;
 use Acme\TestLibrary\Loans\Models\Loan;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -17,11 +18,11 @@ final readonly class GrantLoanHandler extends CommandHandler
      */
     public function handle(GrantLoanCommand $command): bool
     {
-        $offered = Loan::query()->free()->unreturned()->whereKey($command->loanId)
-            ->where('holder_revision', $command->holderRevision);
+        $offered = Loan::query()->free()->wanted()->unreturned()->whereKey($command->loanId)
+            ->asOfRevision($command->holderRevision);
 
         foreach ($offered->option()->filter(GoalCondition::isMet(...)) as $loan) {
-            $loan->give($command->actorId);
+            $loan->give(GiveLoanData::new($command->actorId));
 
             return true;
         }

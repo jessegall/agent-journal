@@ -37,6 +37,16 @@ final class TerminalSignRequest extends TerminalRequest
     public const string ANSWER_HEADER = 'Journal-Updates';
 
     /**
+     * The header with the digest its user answered Update for, this once.
+     */
+    public const string ONCE_HEADER = 'Journal-Update-Once';
+
+    /**
+     * The header with the digest its user answered Not now for.
+     */
+    public const string REFUSED_HEADER = 'Journal-Update-Refused';
+
+    /**
      * The header with why the newer files did not come.
      */
     public const string FAILURE_HEADER = 'Journal-Update-Failure';
@@ -177,6 +187,8 @@ final class TerminalSignRequest extends TerminalRequest
             'canAsk' => $this->hasHeader(__('terminals.requests.sign.question_header')),
             'answer' => UpdateAnswer::tryFrom((string) $this->header(self::ANSWER_HEADER)),
             'failure' => UpdateFailure::tryFrom((string) $this->header(self::FAILURE_HEADER)),
+            'isTakenOnce' => $this->header(self::ONCE_HEADER) === $digest,
+            'isRefused' => $this->header(self::REFUSED_HEADER) === $digest,
         ]);
     }
 }

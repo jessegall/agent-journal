@@ -9,11 +9,13 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Core\Agents\Contracts\SettledGoalSource;
 use Domain\Core\Agents\Jobs\SettleHeldGoals;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Looks on the queue for goals an agent left open once a turn of it is over.
  */
+#[Scoped]
 final readonly class SettleGoalsAtTurnEnd
 {
     public function __construct(private Journal $journal, private Dispatcher $jobs) {}

@@ -17,7 +17,8 @@ connect_running_services() {
     # shellcheck disable=SC2086
     inspected=$(docker inspect $containers) || return 1
     config=$("$@" config --format json) || return 1
-    plan=$({ printf '%s\n' "$config"; printf '%s\n' "$inspected"; } | jq -rs -f scripts/lib/connected-services.jq) ||
+    plan=$({ printf '%s\n' "$config"; printf '%s\n' "$inspected"; } |
+        HOME=/dev/null jq -rs -f "${JOURNAL_SCRIPTS_FOLDER:-scripts}/lib/connected-services.jq") ||
         return 1
     ! has_running_front_door || door_has_release_pages "$release" || door=yes
     while read -r action service name network address aliases; do

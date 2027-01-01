@@ -17,6 +17,7 @@ import type {
 export type NewChatForm = NewChatFormData &
     NewChatProjectsData & {
         readonly accounts: AgentAccountChoiceData[];
+        readonly machineAccounts: AgentAccountChoiceData[];
         readonly choices: NewAgentChoiceData[];
         readonly machines: ChatMachineData[];
     };
@@ -40,9 +41,9 @@ interface SentRequest {
 
 /**
  * What a new chat starts with: its message and files, which are there again after a reload until they are sent, and what
- * the chat runs on.
+ * the chat runs on. A chat on a machine of yours has accounts of its own to choose from.
  */
-export function useNewChat(form: () => NewChatForm) {
+export function useNewChat(form: () => NewChatForm, isOnOwnMachine: () => boolean = () => false) {
     const { start, name } = form();
 
     const values = useForm({
@@ -63,7 +64,10 @@ export function useNewChat(form: () => NewChatForm) {
     const wantedEffort = ref(values.effort);
     const isAwaitingProject = ref(false);
 
-    const account = computed(() => form().accounts.find((choice) => choice.id === values.account));
+    const accounts = computed(() =>
+        isOnOwnMachine() || values.machine !== "" ? form().machineAccounts : form().accounts,
+    );
+    const account = computed(() => accounts.value.find((choice) => choice.id === values.account));
     const project = computed(() => form().projects.find((choice) => choice.option.value === values.project));
     const repository = computed(() => form().repositories.find((offer) => offer.project === values.project));
     const refusal = computed(() => Object.values(values.errors)[0]);
@@ -79,7 +83,7 @@ export function useNewChat(form: () => NewChatForm) {
     useOwnFiles(toRef(values, "files"));
     void takeKeptFiles();
     watch(() => form().projects.map((choice) => choice.option.value), takeNewProject);
-    watch(() => form().accounts, takeAccount);
+    watch(accounts, takeAccount);
     watch(project, chooseOfferedFolder, { immediate: true });
     watch(
         () => values.project,
@@ -128,7 +132,7 @@ export function useNewChat(form: () => NewChatForm) {
         const isFitting = account.value?.driver === option.driver;
         const fitting = isFitting
             ? account.value
-            : form().accounts.find((candidate) => candidate.driver === option.driver);
+            : accounts.value.find((candidate) => candidate.driver === option.driver);
 
         if (!fitting) return;
 
@@ -148,11 +152,20 @@ export function useNewChat(form: () => NewChatForm) {
         if (isAwaitingProject.value && added) chooseProject(added);
     }
 
-    /** The first account is taken when none was chosen or the chosen one is gone, with what the chosen options bring. */
-    function takeAccount(): void {
-        const first = form().accounts[0];
+    /**
+     * When the chosen account is no longer offered, the one of its program is taken, and else the first with what the
+     * chosen options bring.
+     */
+    function takeAccount(_now?: AgentAccountChoiceData[], before: AgentAccountChoiceData[] = []): void {
+        const driver = before.find((choice) => choice.id === values.account)?.driver;
+        const same = accounts.value.find((choice) => choice.driver === driver);
+        const first = accounts.value[0];
 
-        if (!account.value && first) {
+        if (account.value) return;
+
+        if (same) {
+            chooseModel(same.id, values.model);
+        } else if (first) {
             wantedEffort.value = first.defaultEffort;
             chooseModel(first.id, first.models[0].key);
 
@@ -234,6 +247,7 @@ export function useNewChat(form: () => NewChatForm) {
 
     return {
         values,
+        accounts,
         account,
         project,
         repository,

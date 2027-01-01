@@ -4,6 +4,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import { translate } from "@shared/translate";
 import type { ShownScreenData } from "@generated/types/artifacts";
+import InProgressVeil from "./InProgressVeil.vue";
 import ScreenFrame from "./ScreenFrame.vue";
 
 /**
@@ -24,6 +25,11 @@ const emit = defineEmits<{
 </script>
 
 <template>
+    <InProgressVeil
+        :key="screen.title"
+        class="flex-1"
+        :line="screen.inProgress"
+    >
     <template v-if="screen.frame">
         <div class="relative flex flex-col" :class="{ 'min-h-0 flex-1': isFull || screen.frame.height === null }">
             <ScreenFrame :frame="screen.frame" :fills="isFull" is-picture />
@@ -50,4 +56,5 @@ const emit = defineEmits<{
             </template>
         </EmptyState>
     </template>
+    </InProgressVeil>
 </template>

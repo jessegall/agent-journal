@@ -60,7 +60,8 @@ final readonly class LinkReader implements Contracts\LinkReader
         return Link::query()
             ->endingAt($subject, new $class()->getMorphClass())
             ->oldest('id')
-            ->get()
+            ->inParts()
+            ->collect()
             ->map(static fn (Link $link): string => $link->source_id)
             ->values()
             ->all();

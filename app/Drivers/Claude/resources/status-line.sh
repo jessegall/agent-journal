@@ -26,7 +26,7 @@ REPORT='(.model.id // "" | sub("\\[.*$"; "")) as $model
 main() {
     local folder=${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context} settings=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json
     [ -f "$settings" ] || settings=/dev/null
-    jq -r --arg own "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" --rawfile settings "$settings" \
+    HOME=/dev/null jq -r --arg own "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" --rawfile settings "$settings" \
         ".session_id // \"\", ($REPORT | tojson)" | keep_report "$folder"
 }
 

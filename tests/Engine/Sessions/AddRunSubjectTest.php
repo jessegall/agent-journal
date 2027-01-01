@@ -7,15 +7,21 @@ namespace Tests\Engine\Sessions;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Models\DriverRunSubject;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
+use Closure;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsRowsRead;
 use Tests\Support\EngineTestCase;
+use Tests\Support\HookDatabase;
 
 #[TestSubject(AddRunSubjectCommand::class)]
 final class AddRunSubjectTest extends EngineTestCase
@@ -32,6 +38,55 @@ final class AddRunSubjectTest extends EngineTestCase
         }
 
         $this->assertSame([$began, 'another chat'], $run->refresh()->subjects());
+    }
+
+    #[WritesRecords('another worker changes the run on a connection of its own, as the batches of hooks do')]
+    public function test_a_subject_goes_in_at_once_while_another_worker_holds_the_row_of_the_run(): void
+    {
+        $this->besideAnotherWorker(function (Connection $other): void {
+            $run = $this->workInRun($this->actor(), 'chat');
+            $other->beginTransaction();
+            $other->table('driver_runs')->where('id', $run->id)->update(['is_in_turn' => false]);
+            DB::statement("set lock_timeout = '2s'");
+
+            DB::listen(static function (QueryExecuted $query) use ($other): void {
+                if (str_starts_with($query->sql, 'insert into "driver_run_subjects"') && $other->transactionLevel() > 0) {
+                    $other->commit();
+                }
+            });
+
+            $this->dispatch(new AddRunSubjectCommand($run->id, 'my chat'));
+
+            $this->assertSame(0, $other->transactionLevel());
+            $this->assertSame([$run->subject, 'my chat'], $run->refresh()->subjects());
+            DB::statement('set lock_timeout = 0');
+        });
+    }
+
+    public function test_a_subject_that_is_there_already_writes_nothing(): void
+    {
+        $run = $this->workInRun($this->actor(), 'chat');
+
+        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+
+        DB::enableQueryLog();
+
+        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectCommand($run->id, $run->subject));
+
+        $this->assertSame([], preg_grep('/^(insert|update|delete)/', array_column(DB::getQueryLog(), 'query')));
+    }
+
+    #[WritesRecords('a run made with a subject by the version before, which only wrote the column')]
+    public function test_what_a_run_was_made_with_and_what_was_added_since_count_together(): void
+    {
+        $run = $this->workInRun($this->actor(), 'chat');
+
+        DriverRun::query()->whereKey($run->id)->update(['added_subjects' => ['an older chat']]);
+
+        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+
+        $this->assertSame([$run->subject, 'an older chat', 'another chat'], $run->refresh()->subjects());
     }
 
     #[WritesRecords('processes of an earlier turn and in each status, which take a driver and a machine to make')]
@@ -53,10 +108,10 @@ final class AddRunSubjectTest extends EngineTestCase
 
         $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
 
-        $this->assertSame(['another chat'], $running->refresh()->added_subjects);
-        $this->assertSame(['another chat'], $waiting->refresh()->added_subjects);
-        $this->assertSame([], $outside->refresh()->added_subjects);
-        $this->assertSame([], $ended->refresh()->added_subjects);
+        $this->assertSame(['another chat'], $running->refresh()->addedSubjects());
+        $this->assertSame(['another chat'], $waiting->refresh()->addedSubjects());
+        $this->assertSame([], $outside->refresh()->addedSubjects());
+        $this->assertSame([], $ended->refresh()->addedSubjects());
     }
 
     #[WritesRecords('more ended processes than the test has time to run')]
@@ -88,6 +143,29 @@ final class AddRunSubjectTest extends EngineTestCase
         // The one that runs, found in the index of those that may still do work and then fetched by its id, and the one
         // run there is.
         $this->assertLessThanOrEqual(3, $this->rowsReadBy($find->toSql(), $find->getBindings()));
+    }
+
+    /**
+     * Does the work outside the transaction of the test, beside a second connection, and has the database made again.
+     *
+     * @param  Closure(Connection): void  $work
+     */
+    private function besideAnotherWorker(Closure $work): void
+    {
+        HookDatabase::invalidateMigrationDigest(DB::connection());
+        DB::commit();
+
+        try {
+            $other = DB::connectUsing('other_worker', DB::connection()->getConfig());
+
+            $work($other);
+
+            $other->disconnect();
+        } finally {
+            DriverRunSubject::flushEventListeners();
+            RefreshDatabaseState::$migrated = false;
+            DB::beginTransaction();
+        }
     }
 
     /**

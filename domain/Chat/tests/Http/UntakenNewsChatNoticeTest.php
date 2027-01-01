@@ -43,7 +43,7 @@ final class UntakenNewsChatNoticeTest extends EngineTestCase
 
         $this->assertTrue($this->source()->noticeOf($inboxId, $agent->actorId())->isEmpty());
 
-        $since = now()->format('H:i');
+        $since = now()->toImmutable();
 
         $this->travel(11)->minutes();
 
@@ -51,7 +51,8 @@ final class UntakenNewsChatNoticeTest extends EngineTestCase
 
         $notice = $this->source()->noticeOf($inboxId, $agent->actorId())->get();
 
-        $this->assertSame(trans_choice('chat.untaken_news.notice', 1, ['since' => $since]), $notice->text);
+        $this->assertSame(trans_choice('chat.untaken_news.notice', 1), $notice->text);
+        $this->assertEquals($since, $notice->since->get());
         $this->assertSame([$inboxId], $this->source()->waitingAmong($this->membersOf([$inboxId, $otherId])));
     }
 

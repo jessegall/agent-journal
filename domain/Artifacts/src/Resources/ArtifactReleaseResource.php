@@ -7,8 +7,8 @@ namespace Domain\Artifacts\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Artifacts\Enums\ArtifactType;
 use App\Engine\Sharing\Enums\LinkDoor;
+use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
 use Illuminate\Support\Carbon;
@@ -21,6 +21,7 @@ final class ArtifactReleaseResource extends JournalResource
      * @param  string  $artifactId
      * @param  string  $reviewerActorId
      * @param  Option<string>  $pendingArtifactId
+     * @param  Option<string>  $previewerActorId
      * @param  int  $version
      * @param  string  $origin
      * @param  LinkDoor  $door
@@ -37,6 +38,12 @@ final class ArtifactReleaseResource extends JournalResource
      * @param  bool  $holdsSystem
      * @param  Option<string>  $privateRules
      * @param  int  $safeCopyNumber
+     * @param  Option<int>  $playLength
+     * @param  Option<string>  $playDigest
+     * @param  int  $safePlayNumber
+     * @param  Option<string>  $previewDigest
+     * @param  Option<Carbon>  $previewEndsAt
+     * @param  Option<Carbon>  $previewedAt
      * @param  Option<string>  $isPending
      */
     public function __construct(
@@ -44,6 +51,7 @@ final class ArtifactReleaseResource extends JournalResource
         public readonly string $artifactId,
         public readonly string $reviewerActorId,
         public readonly Option $pendingArtifactId,
+        public readonly Option $previewerActorId,
         public readonly int $version,
         public readonly string $origin,
         public readonly LinkDoor $door,
@@ -60,6 +68,12 @@ final class ArtifactReleaseResource extends JournalResource
         public readonly bool $holdsSystem,
         public readonly Option $privateRules,
         public readonly int $safeCopyNumber,
+        public readonly Option $playLength,
+        public readonly Option $playDigest,
+        public readonly int $safePlayNumber,
+        public readonly Option $previewDigest,
+        public readonly Option $previewEndsAt,
+        public readonly Option $previewedAt,
         public readonly Option $isPending,
     ) {}
 }

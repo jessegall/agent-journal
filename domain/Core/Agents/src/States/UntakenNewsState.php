@@ -355,7 +355,7 @@ final class UntakenNewsState extends ActorState implements ToolRuleSource
         yield new NoteUntakenNewsCommand($this->actorId, false);
 
         foreach (Agent::query()->forActorId($this->actorId)->option() as $agent) {
-            yield new AgentNewsTakenAgain($agent->id, $this->actorId, $agent->number);
+            yield new AgentNewsTakenAgain($agent->id, $this->actorId, $agent->number, $agent->owner_actor_id);
         }
     }
 

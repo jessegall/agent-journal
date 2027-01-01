@@ -22,11 +22,26 @@ final readonly class ReleaseIntegrity
     {
         $screens = ArtifactReleaseScreen::screensOf($release->id);
 
-        if ($screens === [] || ! $release->isManifest($this->manifest->of($release, $screens))) {
+        if ($screens === [] || ! $release->isManifest($this->manifest->of($release->asResource(), $screens, $release->play()))) {
             return false;
         }
 
-        return array_all($screens, $this->isKept($release->id, ?));
+        return array_all($screens, $this->isKept($release->id, ?)) && $this->isPlayKept($release);
+    }
+
+    /**
+     * Whether the playing file, when the copy has one, is still the one it was made with.
+     */
+    private function isPlayKept(ArtifactRelease $release): bool
+    {
+        foreach ($release->play() as $play) {
+            return $this->disk->readPlay($release->id)
+                ->filter(static fn (string $bytes): bool => strlen($bytes) === $play->length
+                    && hash_equals($play->digest, hash('sha256', $bytes)))
+                ->isDefined();
+        }
+
+        return true;
     }
 
     /**

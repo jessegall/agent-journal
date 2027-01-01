@@ -13,7 +13,7 @@ import type { PagePanelData, RecordReaderData } from "@generated/types/core";
 
 defineProps<{
     title: string;
-    listed: { title: string; href: string }[];
+    results: { title: string; href: string }[];
     emptyTitle: string;
     openLabel: string;
     panel: PagePanelData;
@@ -21,7 +21,9 @@ defineProps<{
     documentHref?: string;
 }>();
 
-defineOptions({ inheritAttrs: false });
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>
@@ -29,8 +31,8 @@ defineOptions({ inheritAttrs: false });
         <div class="flex h-full min-h-0 flex-col">
             <PageHeader :title="title" />
             <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4" scroll-region>
-                <ul v-if="listed.length > 0" class="flex flex-col gap-1">
-                    <li v-for="line in listed" :key="line.href">
+                <ul v-if="results.length > 0" class="flex flex-col gap-1">
+                    <li v-for="line in results" :key="line.href">
                         <Link class="block py-1 hover:underline" :href="line.href" preserve-scroll>
                             {{ line.title }}
                         </Link>

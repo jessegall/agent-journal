@@ -33,7 +33,7 @@ final readonly class ChatProcessesDataResolver implements PageResolver
     public function resolve(): ProcessListData
     {
         $subject = $this->request->runSubject();
-        $childIds = $this->agents->findMany(AgentFilters::startedUnder($subject), new ActorIds());
+        $childIds = $this->agents->findMany(AgentFilters::startedUnder($subject), new ActorIds(inIdOrder: true));
 
         return $this->lists->listOfSubject($subject, $childIds);
     }

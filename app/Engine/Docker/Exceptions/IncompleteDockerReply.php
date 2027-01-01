@@ -19,4 +19,12 @@ final class IncompleteDockerReply extends RuntimeException
     {
         return new self("Docker's wait for the container {$containerId} gave no exit code.");
     }
+
+    /**
+     * Fails for an archive of files that ends too soon or holds more than can be read.
+     */
+    public static function archive(): self
+    {
+        return new self("Docker's archive of an image's files is not complete.");
+    }
 }

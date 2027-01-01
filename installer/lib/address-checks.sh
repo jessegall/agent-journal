@@ -22,7 +22,7 @@ list_domain_addresses() {
 public_domain_addresses() {
     curl -q --silent --fail --max-time 5 --header 'accept: application/dns-json' \
         "https://cloudflare-dns.com/dns-query?name=$1&type=A" 2> /dev/null |
-        jq -r '.Answer[]? | select(.type == 1) | .data' 2> /dev/null || :
+        HOME=/dev/null jq -r '.Answer[]? | select(.type == 1) | .data' 2> /dev/null || :
 }
 
 # The line that says where the domain points, or that it points nowhere yet.

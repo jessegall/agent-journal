@@ -1,0 +1,1 @@
+Kubernetes keeps the log of each container of this release at the size its kubelet is set to, so the chart sets no limit of its own.

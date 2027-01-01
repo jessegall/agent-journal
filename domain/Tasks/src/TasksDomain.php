@@ -31,6 +31,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentDismissed;
 use Domain\Core\Agents\Events\AgentTakesTasksAgain;
 use Domain\Core\Agents\Events\GoalDecided;
 use Domain\Core\Inboxes\Events\InboxArchived;
@@ -318,6 +319,7 @@ final readonly class TasksDomain implements Domain
             AutomationCheckFinished::class => [FollowTaskCheck::class],
             AutomationDeleted::class => [FollowTaskCheck::class],
             AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class, OpenTasksWaitingForAgent::class],
+            AgentDismissed::class => [ReleaseTasksOfDeletedHolder::class],
             DriverRunEnded::class => [
                 ReturnTasksOfEndedAgent::class,
                 OpenTasksWaitingForAgent::class,

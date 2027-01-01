@@ -3,14 +3,16 @@
 
 # Runs the shell command in the folder from the image, without a network, with the file as its input. The container, and
 # everything the command started, is gone at the end. The note says which repositories are there before it:
-#   run_locked <folder> <journal address> <image> <name> <command> <input> <note>
+#   run_locked <folder> <journal address> <image> <name> <command> <input> <note> [installation id]
 run_locked() {
-    local folder=$1 origin=$2 image=$3 name=$4 command=$5 input=$6 note=$7 hidden mount
+    local folder=$1 origin=$2 image=$3 name=$4 command=$5 input=$6 note=$7 installation=${8:-} hidden mount
     note_git_folders "$folder" "$note" || return 1
     set -- --rm --init --interactive --name "$name" --label "$(print_folder_label "$folder")" \
-        --label "$(print_origin_label "$origin")" --pull never --network none --read-only --tmpfs /tmp:size=512m \
+        --label "$(print_origin_label "$origin")" --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 \
+        --pull never --network none --read-only --tmpfs /tmp:size=512m \
         --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 4g \
         --user "$(id -u):$(id -g)" --env HOME=/tmp --volume "$folder:/project" --workdir /project
+    [ -z "$installation" ] || set -- "$@" --label "journal.installation=$installation"
     # The keys of the links to a journal.
     for hidden in "$folder"/.journal "$folder"/.journal.bak*; do
         [ ! -d "$hidden" ] || set -- "$@" --tmpfs "/project/${hidden##*/}"

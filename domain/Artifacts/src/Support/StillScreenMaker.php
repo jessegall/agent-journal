@@ -6,6 +6,8 @@ namespace Domain\Artifacts\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Commands\DeferArtifactFileRemoval\DeferArtifactFileRemovalCommand;
 use Domain\Artifacts\Dto\ScreenOutcome;
@@ -86,6 +88,37 @@ final readonly class StillScreenMaker
                 $screens,
                 array_keys($screens),
             );
+        } finally {
+            $this->files->deleteDirectory($folder);
+        }
+    }
+
+    /**
+     * The playing file a public copy holds; none when none could be written.
+     *
+     * @param  string  $versionId
+     * @param  list<ArtifactScreen>  $screens
+     * @return Option<string>
+     */
+    public function publicPlayingFile(string $versionId, array $screens): Option
+    {
+        $run = (string) Str::ulid();
+        $folder = $this->container->root().'/'.$run;
+
+        try {
+            $this->prepare($folder, $versionId, $screens);
+
+            $program = new EnvironmentVariableBag()->with('PROGRAM', 'play-public');
+            $html = "{$folder}/out/1.html";
+
+            if (! $this->container->runs($run, [$versionId], $program)
+                || ! $this->container->isPlainFile($html, self::FILE_LIMIT)) {
+                return new None();
+            }
+
+            $file = $this->files->get($html);
+
+            return Option::when($this->check->passesPublicPlaying($file), $file);
         } finally {
             $this->files->deleteDirectory($folder);
         }

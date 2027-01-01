@@ -8,7 +8,7 @@ use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Command;
 
 /**
- * Notes that the agent a loan waited for had its first turn.
+ * Notes that the agent had a turn with the loans it has.
  *
  * @extends Command<null>
  */

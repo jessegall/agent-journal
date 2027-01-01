@@ -469,7 +469,7 @@ $this->links->link(RecordReference::to(BoxLabel::class, $labelId), RecordReferen
 - **Read them** with `App\Engine\Records\Contracts\LinkReader`.
 - **The command that calls it needs `#[Atomic]`**, as for every door that changes something.
 
-[`NoteLinks`](../../tests/Fixtures/Packages/test-extension/src/Support/NoteLinks.php) of the small extension does it.
+[`NoteLinker`](../../tests/Fixtures/Packages/test-extension/src/Support/NoteLinker.php) of the small extension does it.
 
 ### Show the conversation of a chat on your page
 
@@ -543,7 +543,7 @@ $this->toolkits->addProgramFor($agentActorId, 'jq', $userActorId); // Domain\Too
 Keep the yes of the user yourself: a setting of yours with `SettingDeclaration::switch`, which only a user flips, and a
 listener of `SettingUpdated` that records who did. That yes is not one for everybody: before you pass it on, refuse
 whoever asks and may not change the agent, with `Domain\Core\Agents\Contracts\AgentChangeAccess`. [`KeepProgramAllowance`](../../tests/Fixtures/Packages/test-extension/src/Listeners/KeepProgramAllowance.php)
-and [`AskNotesProgram`](../../tests/Fixtures/Packages/test-extension/src/Commands/AskNotesProgram/AskNotesProgramHandler.php)
+and [`RequestNotesProgram`](../../tests/Fixtures/Packages/test-extension/src/Commands/RequestNotesProgram/RequestNotesProgramHandler.php)
 of the small extension do it. Name `ToolkitsDomain` under `dependencies()`.
 
 ### See that an agent waits for a free place

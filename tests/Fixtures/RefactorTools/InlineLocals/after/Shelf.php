@@ -8,6 +8,20 @@ use Generator;
 
 final class Shelf
 {
+    public function conditional(Shade $shade, bool $enabled): bool
+    {
+        $isDark = $shade->is(Shade::Dark);
+
+        return $enabled && $isDark;
+    }
+
+    public function changing(): array
+    {
+        $labels = [$this->labels];
+
+        return $this->combine($this->change(), $labels);
+    }
+
     public function labels(string $first, string $second): array
     {
         return [
@@ -130,6 +144,31 @@ final class Shelf
         $labels = [];
 
         return $this->fill($first, $labels);
+    }
+
+    public function placeAll(array $firsts, string $second): void
+    {
+        $label = $this->labelOf($second);
+
+        foreach ($firsts as $first) {
+            $this->place($label, $first);
+        }
+    }
+
+    public function placeWhenKnown(bool $isKnown, string $first): void
+    {
+        $label = $this->labelOf($first);
+
+        if ($isKnown) {
+            $this->place($label, $first);
+        }
+    }
+
+    public function mapped(array $firsts, string $second): array
+    {
+        $label = $this->labelOf($second);
+
+        return array_map(fn (string $first): string => $first.$label, $firsts);
     }
 
     private function with(string ...$labels): self

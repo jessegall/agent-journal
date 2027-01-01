@@ -23,6 +23,14 @@ final class DriverStartRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start on an image whose protected files or settings differ from those it was built with.
+     */
+    public static function changedImage(): self
+    {
+        return new self('driver_start.changed_image', __('core.engine.drivers.driver_start_refused.changed_image'));
+    }
+
+    /**
      * Refuses a start for which more than one domain offers an image.
      */
     public static function ambiguousImage(): self

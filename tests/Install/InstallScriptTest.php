@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -632,10 +633,10 @@ final class InstallScriptTest extends EngineTestCase
         $port = (string) $this->freePort();
 
         if ($hasIpv6) {
-            $docker->respond(['network', 'create', '--ipv6', '@ANY@'], "ipv6-check\n");
+            $docker->respond(['network', 'create', '--label', '@ANY@', '--ipv6', '@ANY@'], "ipv6-check\n");
             $docker->respond(['network', 'rm', 'ipv6-check'], "ipv6-check\n");
         } else {
-            $docker->respond(['network', 'create', '--ipv6', '@ANY@'], exit: 1);
+            $docker->respond(['network', 'create', '--label', '@ANY@', '--ipv6', '@ANY@'], exit: 1);
         }
 
         $environment = [
@@ -682,6 +683,7 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertStringContainsString('APP_URL=https://journal.example.com', $settings);
         $this->assertStringNotContainsString('compose.domain.yaml', $settings);
         $this->assertStringNotContainsString('JOURNAL_WEB_IPV6', $settings);
+        $this->assertStringNotContainsString('JOURNAL_PLAY_PORT', $settings);
     }
 
     public function test_play_at_the_journals_own_domain_is_refused_before_anything_is_written(): void
@@ -806,6 +808,44 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame((string) ($first + 1), $this->settings($docker)['APP_PORT']);
         $this->assertSame('http://localhost:'.($first + 1), $this->settings($docker)['APP_URL']);
+    }
+
+    public function test_play_on_this_machine_gets_the_first_port_nothing_listens_on(): void
+    {
+        $docker = $this->installedDocker();
+        $first = $this->findTwoAdjacentPorts();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_FIRST_PLAY_PORT' => (string) $first]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame((string) ($first + 1), $this->settings($docker)['JOURNAL_PLAY_PORT']);
+    }
+
+    public function test_play_never_gets_the_port_of_another_journal_also_one_that_is_stopped(): void
+    {
+        $docker = $this->installedDocker();
+        $first = $this->freePort();
+        $other = "{$docker->home}/other";
+
+        File::ensureDirectoryExists($other);
+        File::put("{$other}/.env", "JOURNAL_PLAY_PORT={$first}\n");
+        File::ensureDirectoryExists("{$docker->home}/.local/state/journal");
+        File::put("{$docker->home}/.local/state/journal/installations", "journal-other\t{$other}\n");
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_FIRST_PLAY_PORT' => (string) $first]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertNotSame((string) $first, $this->settings($docker)['JOURNAL_PLAY_PORT']);
+    }
+
+    public function test_play_that_is_set_empty_stays_off(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_PLAY_PORT' => '']);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame('', $this->settings($docker)['JOURNAL_PLAY_PORT']);
     }
 
     public function test_a_port_that_is_named_and_in_use_is_refused_before_anything_is_written(): void

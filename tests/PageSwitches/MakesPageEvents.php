@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use Domain\Demos\Commands\StopDemo\StopDemoCommand;
+use Domain\Demos\Models\Demo;
 use Generator;
 
 /**
@@ -51,6 +53,7 @@ trait MakesPageEvents
             'ArtifactReviewEvent',
             'ArtifactLinkEvent',
             'ArtifactChoiceEvent' => $this->artifactEvents($event),
+            'ArtifactVisitorCommentEvent' => $this->visitorCommentEvents($event),
             'AutomationDraftEvent' => $this->automationDraftEvents($event),
             'AutomationDraftsEvent' => $this->automationDraftsEvents($event),
             'AutomationEvent' => $this->automationEvents($event),
@@ -61,7 +64,9 @@ trait MakesPageEvents
             'ChatPinEvent' => $this->chatPinEvents($event),
             'ChatPreferenceEvent' => $this->chatPreferenceEvents($event),
             'ChatStepEvent' => $this->chatStepEvents($event),
+            'CodeCommentEvent' => $this->codeCommentEvents($event),
             'CommentEvent' => $this->commentEvents($event),
+            'DemoEvent' => $this->demoEvents($event),
             'DialogDraftEvent' => $this->dialogDraftEvents(),
             'DockItemEvent', 'DockWaitEvent' => $this->dockItemEvents($event),
             'DocumentEvent' => $this->documentEvents($event),
@@ -120,6 +125,7 @@ trait MakesPageEvents
             'ScriptStoreValueEvent' => $this->scriptStoreValueEvents($event),
             'SecretEvent' => $this->secretEvents($event),
             'SettingEvent' => $this->settingEvents(),
+            'SharedChatEvent' => $this->sharedChatEvents($event),
             'ShippedInstructionEvent' => $this->shippedInstructionEvents(),
             'SetupRunEvent' => $this->setupRunEvents(),
             'SkillEvent' => $this->skillEvents($event),
@@ -139,9 +145,25 @@ trait MakesPageEvents
             'ToolkitBuildEvent' => $this->toolkitBuildEvents(),
             'ToolkitEntryEvent' => $this->toolkitEntryEvents(),
             'ToolkitImageEvent' => $this->toolkitImageEvents($event),
+            'ToolkitImageProposalEvent' => $this->toolkitImageProposalEvents($event),
             'UpdateEvent' => $this->updateEvents(),
             'UploadEvent' => $this->uploadEvents($event),
             'VolumeEvent' => $this->volumeEvents(),
         };
+    }
+
+    /**
+     * A demo that is stopped.
+     *
+     * @return Generator<int, string>
+     */
+    private function demoEvents(PageEvent $event): Generator
+    {
+        $slug = $event->idOf('slug')->getOrCall($this->demo(...));
+        $demo = Demo::query()->where('slug', $slug)->firstOrFail();
+
+        $this->dispatch(new StopDemoCommand($demo->id));
+
+        yield 'a demo is stopped';
     }
 }

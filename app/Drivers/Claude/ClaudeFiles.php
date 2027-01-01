@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Engine\Docker\Dto\SealPaths;
 use App\Engine\Attributes\KeyedByName;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\ProviderFiles;
@@ -100,5 +101,14 @@ final readonly class ClaudeFiles extends ProviderFiles
             'claude-hook-facts.sh' => "{$folder}/lib/hook-facts.sh",
             'claude-status-line.sh' => "{$folder}/status-line.sh",
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sealPaths(): SealPaths
+    {
+        return parent::sealPaths()->restoring('/etc/claude-code/', '/usr/local/bin/journal-status-line');
     }
 }

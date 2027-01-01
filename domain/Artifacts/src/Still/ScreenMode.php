@@ -13,15 +13,28 @@ enum ScreenMode
     case Playing;
 
     /**
+     * The playing file of a public copy, which names no record of the journal.
+     */
+    case Published;
+
+    /**
      * Whether the screen keeps its own scripts and the attributes that run one.
      */
     public function keepsScripts(): bool
+    {
+        return $this !== self::Still;
+    }
+
+    /**
+     * Whether a field of the screen is only read, not changed.
+     */
+    public function namesArtifacts(): bool
     {
         return $this === self::Playing;
     }
 
     /**
-     * Whether a field of the screen is only read, not changed.
+     * Whether the fields of a screen are only read.
      */
     public function holdsFields(): bool
     {

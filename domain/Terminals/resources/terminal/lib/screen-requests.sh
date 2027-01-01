@@ -64,7 +64,7 @@ apply_screen_target() {
 # Puts the cursor of the screen on the row of the name when the screen has one, as when a chosen file is marked.
 keep_focus() {
     [ -n "$2" ] || return 0
-    jq --arg focus "$2" 'if [.sections[] | .items[]? | .key] | index($focus) then . + {focus: $focus} else . end' "$1" \
+    HOME=/dev/null jq --arg focus "$2" 'if [.sections[] | .items[]? | .key] | index($focus) then . + {focus: $focus} else . end' "$1" \
         > "$1.focused" && mv "$1.focused" "$1"
 }
 
@@ -98,7 +98,7 @@ fetch_screen() {
         *) return 1 ;;
     esac
     [ "$(wc -c < "$file.raw")" -le 65536 ] || return 1
-    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
+    HOME=/dev/null jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | HOME=/dev/null jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
         "$file.raw" > "$file" 2> /dev/null || return 1
     rm -f -- "$file.raw" "$file.headers"
 }
@@ -107,7 +107,7 @@ fetch_screen() {
 show_offline() {
     local values status=0
     values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
-    jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+    HOME=/dev/null jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{journal: $journal, project: $project}' > "$values"
     run_screen "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" > /dev/null || status=$?
     rm -f -- "$values"
@@ -175,7 +175,7 @@ count_choice() {
 # refusal leaves none.
 keep_refused_screen() {
     rm -f -- "$1"
-    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
+    HOME=/dev/null jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | HOME=/dev/null jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
         "$1.raw" > "$1.refused" 2> /dev/null && mv "$1.refused" "$1"
     rm -f -- "$1.raw" "$1.refused"
     return 0
@@ -187,7 +187,7 @@ keep_refused_screen() {
 post_choice() {
     local origin=$1 key=$2 address=$3 screen=$4 button=$5 made=$6 file=$7 typed=${8:-} body status
     [ -f "$typed" ] || typed=/dev/null
-    body=$(jq -c --arg screen "$screen" --arg button "$button" --slurpfile typed "$typed" \
+    body=$(HOME=/dev/null jq -c --arg screen "$screen" --arg button "$button" --slurpfile typed "$typed" \
         '[.sections[] | select(.type == "field") | .field.name] as $names
         | ($typed[0] // {}) as $given
         | {version: "1", screen: $screen, button: $button,
@@ -209,11 +209,11 @@ post_choice() {
         406) return 4 ;;
         *) return 1 ;;
     esac
-    if jq -e 'has("action")' "$file.raw" > /dev/null 2>&1; then
+    if HOME=/dev/null jq -e 'has("action")' "$file.raw" > /dev/null 2>&1; then
         mv "$file.raw" "$file"
         return 0
     fi
-    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
+    HOME=/dev/null jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | HOME=/dev/null jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
         "$file.raw" > "$file" 2> /dev/null || return 1
     rm -f -- "$file.raw"
 }

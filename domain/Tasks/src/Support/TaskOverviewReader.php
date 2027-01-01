@@ -59,7 +59,7 @@ final readonly class TaskOverviewReader
      */
     private function logsOf(Task $task): array
     {
-        $logs = $task->logsInOrder;
+        $logs = $task->logsInOrder()->orderBy('id')->inParts()->collect();
         $names = $this->names->namesOfOwners($logs);
 
         return $logs->map(static fn (TaskLog $log): array => [

@@ -17,6 +17,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
+use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
@@ -25,6 +26,7 @@ use App\Engine\Http\ExecutionLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Collection;
@@ -43,15 +45,12 @@ final readonly class DockerService implements Contracts\DockerService
      */
     private const int BUILD_SECONDS_LIMIT = 900;
 
-    /**
-     * How much the builder may keep of its cache beside the images, in bytes.
-     */
-    private const int BUILD_CACHE_BYTES_LIMIT = 10737418240;
-
     public function __construct(
         private DockerClient $client,
         private ImageBuildLog $builds,
         private LoggerInterface $log,
+        private BuildCacheCeiling $ceiling,
+        private InstallationId $installation,
     ) {}
 
     /**
@@ -94,13 +93,53 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function buildWithOutput(DockerImage $image, CarbonImmutable $deadline, Closure $receive): void
     {
-        $isComplete = $this->runBuild($image, $deadline, $receive);
+        try {
+            $isComplete = $this->runBuild($image, $deadline, $receive);
 
-        if (! $this->isBuilt($image, $isComplete)) {
-            throw ImageBuildFailed::unfinished($image->name());
+            if (! $this->isBuilt($image, $isComplete)) {
+                throw ImageBuildFailed::unfinished($image->name());
+            }
+        } finally {
+            // A build that failed leaves cache too; what clearing it meets never takes the place of that failure.
+            rescue($this->trimBuildCache(...));
         }
+    }
 
-        $this->client->pruneBuildCache(self::BUILD_CACHE_BYTES_LIMIT);
+    /**
+     * Trims the build cache to its ceiling, once that is known.
+     */
+    private function trimBuildCache(): void
+    {
+        foreach ($this->ceiling->bytes() as $bytes) {
+            $this->client->pruneBuildCache($bytes);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fileOf(string $containerId, string $path): Option
+    {
+        return $this->client->readFile($containerId, $path);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function images(): array
+    {
+        return $this->client->listImages();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pruneBuildCache(int $keepBytes): int
+    {
+        return $this->client->pruneBuildCache($keepBytes);
     }
 
     /**
@@ -215,7 +254,9 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function startContainer(ContainerStart $start): Container
     {
-        $container = new Container($this->client->createContainer($start->withDigestLabel()), $start->name);
+        $mark = VolumeLabel::markOf($this->installation->value());
+        $marked = $start->withDigestLabel()->withLabels($mark);
+        $container = new Container($this->client->createContainer($marked), $start->name);
 
         $this->assertMountsAsRequested($container, $start->mounts);
 
@@ -228,9 +269,42 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function withCreatedContainer(ContainerStart $start, Closure $work): mixed
+    {
+        $id = $this->client->createContainer($start->asTemporary()->withDigestLabel());
+
+        try {
+            return $work($id);
+        } finally {
+            $this->removeContainer($id);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function inspectNamed(string $name): Option
     {
         return $this->client->findContainer($name);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function archiveOf(string $containerId, string $path): Option
+    {
+        return $this->client->containerArchive($containerId, $path);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entryOf(string $containerId, string $path): Option
+    {
+        return $this->client->containerArchiveEntry($containerId, $path);
     }
 
     /**

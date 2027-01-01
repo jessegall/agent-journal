@@ -189,6 +189,14 @@ final class ContainerStart extends JournalDto
     }
 
     /**
+     * The same start without the labels of these names.
+     */
+    public function withoutLabels(string ...$names): self
+    {
+        return clone ($this, ['labels' => array_diff_key($this->labels, array_flip($names))]);
+    }
+
+    /**
      * The same start with a label that says what the container is for.
      */
     public function withPurpose(ContainerPurpose $purpose): self

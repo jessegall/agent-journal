@@ -52,7 +52,7 @@ final readonly class StackRefusalReader
     public function heldRefusalOf(string $name, array $arguments): Option
     {
         // Without anyone from outside nobody is held, and the states are not read.
-        if ($this->origins->actorIdsFromElsewhere() === []) {
+        if (! $this->origins->isAnyFromElsewhere()) {
             return new None();
         }
 

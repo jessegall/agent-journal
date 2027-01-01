@@ -42,6 +42,10 @@ parameters:
     level: 7
 
     ignoreErrors:
+        # A trait for the records of extensions, which are checked as packages of their own; the journal's own goals work out
+        # their priority themselves.
+        - identifier: trait.unused
+          path: app/Engine/Goals/Concerns/HasPriority.php
         # The engine's None returns what the library's None gives, so the IDE reads the inherited return type, where a body
         # that only throws would read as never and one that only calls as void.
         - message: '#^Method App\\Engine\\Options\\None::(?:get|getOrThrow)\(\) should never return but return statement found\.$#'
@@ -67,5 +71,10 @@ services:
             - phpstan.rules.rule
     -
         class: Tools\PHPStan\OptionalColumnPluckRule
+        tags:
+            - phpstan.rules.rule
+
+    -
+        class: Tools\PHPStan\OptionRejectCallableRule
         tags:
             - phpstan.rules.rule

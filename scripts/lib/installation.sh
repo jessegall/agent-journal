@@ -7,6 +7,17 @@
 # all. It opens nothing: each channel needs a signed-in session, which the installation's own secret signs.
 PUBLIC_WEBSOCKET_KEY=journal6
 
+# Writes the id of this installation to .env, where Compose reads it for the label on what it makes. The database keeps
+# the id, so .env stays as it is when the database cannot be asked.
+keep_installation_id() {
+    local name id
+    name=$(read_setting DB_DATABASE)
+    id=$(docker compose exec -T postgres psql -qtAX -U "$(read_setting DB_USERNAME)" -d "${name:-journal}" \
+        -c "SELECT value::jsonb #>> '{}' FROM setting_values WHERE key = 'installation.id'" < /dev/null 2> /dev/null) || return 0
+    case $id in '' | *[!0-9a-z]*) return 0 ;; esac
+    set_setting JOURNAL_INSTALLATION "$id"
+}
+
 # Writes .env from .env.example, with this installation's keys, database password, project name, port and address.
 write_environment() {
     local folder=$1 port=$2 host=${3:-localhost} place=${4:-machine}
@@ -23,6 +34,8 @@ write_environment() {
     set_setting APP_URL "http://$host:$port"
     write_where_it_runs "$place" "$host"
     write_reach "${JOURNAL_REACH:-address}" "${JOURNAL_DOMAIN:-}"
+    [ -z "${JOURNAL_PLAY_PORT+given}" ] || set_setting JOURNAL_PLAY_PORT "$JOURNAL_PLAY_PORT"
+    write_play_port
     set_setting DB_PASSWORD "$(random_hex 16)"
     set_setting REVERB_APP_ID "$(random_hex 4)"
     set_setting REVERB_APP_KEY "$PUBLIC_WEBSOCKET_KEY"
@@ -70,7 +83,7 @@ fit_php_service_memory() {
     [ -f installer/service-memory-budget.jq ] || return 0
     cores=$(docker info --format '{{.NCPU}}' 2>/dev/null) || return 0
     case $cores in ''|*[!0-9]*) return 0 ;; esac
-    budget=$(jq -nr -L installer --argjson cores "$cores" --argjson worker "$1" --argjson credentials "$2" '
+    budget=$(HOME=/dev/null jq -nr -L installer --argjson cores "$cores" --argjson worker "$1" --argjson credentials "$2" '
         include "service-memory-budget";
         hook_budget($cores) as $hook
         | php_service_budgets($worker; $credentials)
@@ -121,6 +134,44 @@ write_reach() {
     write_front_door_ipv6
 }
 
+# Play on this machine runs at a door with a port of its own. A line that stands in .env stays, also an empty one, which
+# keeps Play off. A journal on a server or in a cluster plays at a domain of its own instead.
+write_play_port() {
+    local port
+    [ "$(read_setting JOURNAL_ON_SERVER)" != yes ] && [ "$(read_setting JOURNAL_PLACE)" != cluster ] &&
+        [ -z "$(read_setting JOURNAL_DOMAIN)" ] && ! grep -q '^JOURNAL_PLAY_PORT=' .env || return 0
+    port=$(find_play_port) || return 0
+    set_setting JOURNAL_PLAY_PORT "$port"
+}
+
+# Prints the first port from 54710 that nothing listens on and no journal of this user has, or fails.
+find_play_port() {
+    local port=${JOURNAL_FIRST_PLAY_PORT:-54710} last
+    last=$((port + 99))
+    while [ "$port" -le "$last" ]; do
+        if ! is_journal_port "$port" && ! is_port_taken "$port"; then
+            printf '%s\n' "$port"
+            return 0
+        fi
+        port=$((port + 1))
+    done
+    return 1
+}
+
+# Whether this journal or a listed one of this user is set to the port, also one that is stopped now.
+is_journal_port() {
+    local list name folder tab
+    [ "$1" != "$(read_setting APP_PORT)" ] || return 0
+    list=$(print_installation_list)
+    [ -f "$list" ] || return 1
+    tab=$(printf '\t')
+    while IFS=$tab read -r name folder || [ -n "$name" ]; do
+        [ "$1" != "$(read_setting APP_PORT "$folder")" ] && [ "$1" != "$(read_setting JOURNAL_PLAY_PORT "$folder")" ] ||
+            return 0
+    done < "$list"
+    return 1
+}
+
 # Caddy takes each domain once, so Play never has the journal's own: has_play_domain_apart <play> <journal>
 has_play_domain_apart() {
     [ -z "$1" ] || [ "$(in_lower_case "$1")" != "$(in_lower_case "$2")" ]
@@ -136,7 +187,7 @@ write_front_door_ipv6() {
     [ -n "$(read_setting JOURNAL_DOMAIN)" ] && [ -z "$(read_setting JOURNAL_WEB_IPV6)" ] || return 0
 
     project=$(read_setting COMPOSE_PROJECT_NAME)
-    if probe=$(docker network create --ipv6 "$project-ipv6-check-$$" 2>/dev/null) &&
+    if probe=$(docker network create --label "$(print_installation_label)" --ipv6 "$project-ipv6-check-$$" 2>/dev/null) &&
         [ -n "$probe" ] && docker network rm "$probe" >/dev/null 2>&1; then
         result=true
     fi
@@ -301,7 +352,8 @@ holds_agent_folders() {
     local image names
     image=$(docker ps --all --filter "volume=$1" --format '{{.Image}}' 2> /dev/null | head -n 1)
     [ -n "$image" ] || return 0
-    names=$(docker run --rm --network none --user 0 --entrypoint ls --volume "$1:/data:ro" "$image" /data/volumes 2> /dev/null) || return 0
+    names=$(docker run --rm --log-driver none --label "$(print_installation_label)" --network none --user 0 \
+        --entrypoint ls --volume "$1:/data:ro" "$image" /data/volumes 2> /dev/null) || return 0
     printf '%s\n' "$names" | grep -q '^journal-'
 }
 

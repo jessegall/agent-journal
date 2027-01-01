@@ -39,6 +39,13 @@ final class ExtensionCheck
 
     private int|null $judgedFiles = null;
 
+    private int $programs = 0;
+
+    /**
+     * The failed tests of the checks that ran PHPUnit.
+     */
+    private TestFaults $faults;
+
     /**
      * @param  string  $root
      * @param  ExtensionPackage  $package
@@ -54,7 +61,50 @@ final class ExtensionCheck
         private readonly ExtensionGenerator $generator,
         private readonly array $testEnvironment,
         private readonly array $rules,
-    ) {}
+    ) {
+        $this->faults = TestFaults::none();
+    }
+
+    /**
+     * How many programs its checks started, Git beside them.
+     */
+    public function startedPrograms(): int
+    {
+        return $this->programs;
+    }
+
+    /**
+     * Runs the tests the filters name in these files, and fails a run that ended before all of them ran.
+     *
+     * @param  list<string>  $files
+     * @param  array<string, int>  $countsByFilter  how many tests each name filter selects
+     * @return CheckOutcome
+     */
+    public function pickedPhpTests(array $files, array $countsByFilter): CheckOutcome
+    {
+        fwrite(STDOUT, "\n== PHP tests\n");
+
+        $outcomes = [];
+
+        foreach ($countsByFilter as $filter => $count) {
+            $outcomes[] = $this->phpunit($files, options: ["--filter={$filter}"], expected: $count);
+        }
+
+        return CheckOutcome::worstOf($outcomes);
+    }
+
+    /**
+     * Runs these files of screen tests, with the screens the extension replaces in the place of the journal's.
+     *
+     * @param  list<string>  $files
+     * @return CheckOutcome
+     */
+    public function pickedFrontendTests(array $files): CheckOutcome
+    {
+        fwrite(STDOUT, "\n== Frontend tests\n");
+
+        return CheckOutcome::of($this->screenTests($files));
+    }
 
     /**
      * Streams each check and reports its result, with a nonzero exit code for a failed check.
@@ -69,14 +119,10 @@ final class ExtensionCheck
 
         fwrite(STDOUT, "\n");
 
-        foreach ($summary as $name => $passed) {
-            $label = match ($passed) {
-                true => 'Passed',
-                false => 'Failed',
-                null => 'Skipped',
-            };
+        $this->printRanOut();
 
-            fwrite(STDOUT, "{$name} · {$label}\n");
+        foreach ($summary as $name => $outcome) {
+            fwrite(STDOUT, "{$name} · {$outcome->value}\n");
         }
 
         foreach ($this->ruleCounts as $rule => $count) {
@@ -89,11 +135,21 @@ final class ExtensionCheck
             fwrite(STDOUT, "{$note}\n");
         }
 
-        if (in_array(false, $summary, true)) {
-            return 1;
+        if (array_all($summary, static fn (CheckOutcome $outcome): bool => $outcome->isGood())) {
+            return 0;
         }
 
-        return 0;
+        return 1;
+    }
+
+    /**
+     * Names each test that ran out of time, with the part it was in.
+     */
+    public function printRanOut(): void
+    {
+        foreach ($this->faults->ranOutLines() as $line) {
+            fwrite(STDOUT, "{$line}\n");
+        }
     }
 
     /**
@@ -107,14 +163,14 @@ final class ExtensionCheck
     }
 
     /**
-     * Streams the check with the name and gives how it ended; none for one with nothing to check.
+     * Streams the check with the name and gives how it ended; skipped for one with nothing to check.
      */
-    public function step(string $name): bool|null
+    public function step(string $name): CheckOutcome
     {
         fwrite(STDOUT, "\n== {$name}\n");
 
         try {
-            return match ($name) {
+            $result = match ($name) {
                 'Layout' => $this->layout(),
                 'Screenshots' => $this->screenshots(),
                 'Tables' => $this->tables(),
@@ -127,8 +183,14 @@ final class ExtensionCheck
         } catch (RuntimeException $error) {
             fwrite(STDERR, $error->getMessage()."\n");
 
-            return false;
+            return CheckOutcome::Failed;
         }
+
+        if ($result instanceof CheckOutcome) {
+            return $result;
+        }
+
+        return CheckOutcome::of($result);
     }
 
     /**
@@ -184,7 +246,7 @@ final class ExtensionCheck
      * Runs every migration of the extension on the test database and names each change the install's trial refuses;
      * none for a package without migrations.
      */
-    private function tables(): bool|null
+    private function tables(): CheckOutcome|null
     {
         if (ExtensionMigrations::of($this->package) === []) {
             return null;
@@ -334,6 +396,7 @@ final class ExtensionCheck
     {
         $compiler = ['node', 'node_modules/vue-tsc/bin/vue-tsc.js', '--noEmit', '--pretty', 'false', '--project'];
         $process = new Process([...$compiler, $config], $this->root);
+        $this->programs++;
 
         $process->setTimeout(null);
 
@@ -362,10 +425,20 @@ final class ExtensionCheck
             return null;
         }
 
+        return $this->screenTests($files);
+    }
+
+    /**
+     * @param  list<string>  $files
+     * @return bool
+     */
+    private function screenTests(array $files): bool
+    {
         $include = json_encode($files, JSON_THROW_ON_ERROR);
 
         return $this->process(['sh', 'tests/bin/extension-frontend.sh'], [
             'JOURNAL_EXTENSION_TEST_FILES' => $include,
+            'JOURNAL_REPLACEMENTS_FROM' => $this->package->path,
             'WAYFINDER_GENERATED' => '1',
         ]);
     }
@@ -373,7 +446,7 @@ final class ExtensionCheck
     /**
      * Runs only the extension's selected PHPUnit files.
      */
-    private function phpTests(): bool|null
+    private function phpTests(): CheckOutcome|null
     {
         $folders = array_values($this->package->testFolders());
 
@@ -394,9 +467,11 @@ final class ExtensionCheck
      *
      * @param  list<string>  $files
      * @param  array<string, string>  $environment  what the run has besides the invoking shell's values
-     * @return bool
+     * @param  list<string>  $options
+     * @param  int  $expected  how many tests have to run, 0 when that is not known
+     * @return CheckOutcome
      */
-    private function phpunit(array $files, array $environment = []): bool
+    private function phpunit(array $files, array $environment = [], array $options = [], int $expected = 0): CheckOutcome
     {
         $key = config('app.key');
 
@@ -409,13 +484,25 @@ final class ExtensionCheck
         try {
             $bootstrap = 'auto_prepend_file='.$this->root.'/tests/bin/extension-autoload.php';
             $command = [PHP_BINARY, '-d', $bootstrap, 'vendor/bin/phpunit', '--no-results', '--log-junit', $log];
-            $passed = $this->process([...$command, ...$files], [...$this->testEnvironment, ...$environment]);
+            $passed = $this->process([...$command, ...$options, ...$files], [...$this->testEnvironment, ...$environment]);
+            $ran = RanTests::countIn($log);
 
-            if (! $passed) {
-                $this->printTestFailures($log);
+            if ($ran < $expected) {
+                fwrite(STDERR, "\nThe tests ended early: {$ran} of {$expected} are reported.\n");
+
+                $passed = false;
             }
 
-            return $passed;
+            if ($passed) {
+                return CheckOutcome::Passed;
+            }
+
+            $this->printTestFailures($log);
+
+            $faults = TestFaults::in($log);
+            $this->faults = $this->faults->and($faults);
+
+            return $faults->outcomeOfFailedRun();
         } finally {
             unlink($log);
         }
@@ -496,6 +583,7 @@ final class ExtensionCheck
         ]);
 
         $process->setTimeout(null);
+        $this->programs++;
 
         $process->run(static function (string $stream, string $output): void {
             fwrite($stream === Process::ERR ? STDERR : STDOUT, $output);

@@ -12,7 +12,6 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
-use Domain\Documents\Contracts\DocumentContract;
 use Domain\Documents\Contracts\DocumentsApi;
 use Domain\Documents\DocumentFilters;
 use Domain\Documents\DocumentsDomain;
@@ -34,8 +33,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  * The newest documents, each of which opens beside this list.
  */
 #[TypeScript]
-#[RequiresOptionalDomain(DocumentsDomain::class)]
 #[PageRequest(NotesDocumentsRequest::class)]
+#[RequiresOptionalDomain(DocumentsDomain::class)]
 #[Route('/test-notes/documents', 'test-notes.documents')]
 class NotesDocumentsPage extends PageObject implements Screen
 {
@@ -54,7 +53,7 @@ class NotesDocumentsPage extends PageObject implements Screen
      */
     #[Computed, DataCollectionOf(NoteDocumentData::class)]
     #[TypeScriptType('list<'.NoteDocumentData::class.'>')]
-    public LiveProp|array $listed {
+    public LiveProp|array $results {
         get => DataResolver::liveReadOf($this->newest(...), [DocumentEvent::class]);
     }
 
@@ -125,8 +124,7 @@ class NotesDocumentsPage extends PageObject implements Screen
         return PagePanelData::from([
             'key' => 'test-notes-documents',
             'label' => __('test_extension.documents.panel'),
-            'tabs' => [],
-            'closeHref' => route('test-notes.documents'),
+            'closeHref' => $this->listHref(),
         ]);
     }
 
@@ -148,17 +146,16 @@ class NotesDocumentsPage extends PageObject implements Screen
     {
         $found = $this->documents->findMany(DocumentFilters::all()->withoutReports()->limit(self::LISTED));
 
-        return $found->map($this->lineOf(...))->values()->all();
+        $lines = NoteDocumentData::collect($found->values()->all());
+
+        return array_values($lines);
     }
 
     /**
-     * The document as a line of the list.
+     * The address of the list with no document open.
      */
-    private function lineOf(DocumentContract $document): NoteDocumentData
+    private function listHref(): string
     {
-        return NoteDocumentData::from([
-            'title' => $document->title,
-            'href' => route('test-notes.documents.show', $document->id),
-        ]);
+        return route('test-notes.documents');
     }
 }

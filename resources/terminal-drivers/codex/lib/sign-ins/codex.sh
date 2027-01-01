@@ -26,7 +26,7 @@ has_sign_in() {
 release_sign_in() {
     local own
     if has_sign_in "$1"; then
-        own=$(print_own_sign_in) && jq empty "$own" 2> /dev/null && [ -s "$own" ] || return 1
+        own=$(print_own_sign_in) && HOME=/dev/null jq empty "$own" 2> /dev/null && [ -s "$own" ] || return 1
         ! is_newer_sign_in "$1/auth.json" "$own" || return_sign_in "$1/auth.json" "$own" || return 1
     fi
     rm -f -- "$1/auth.json"
@@ -35,7 +35,7 @@ release_sign_in() {
 # Whether the first file holds a later renewal than the second, of the same user in the same account. It does not when that
 # user signed in anew since. The values stay in jq: nothing of them is printed or stands on a command line.
 is_newer_sign_in() {
-    jq -en --slurpfile chat "$1" --slurpfile own "$2" '
+    HOME=/dev/null jq -en --slurpfile chat "$1" --slurpfile own "$2" '
         def claims: (.tokens.id_token | split(".")[1] | gsub("-"; "+") | gsub("_"; "/")
             | . + ("=" * ((4 - length % 4) % 4) // "") | @base64d | fromjson);
         def login: [.tokens.account_id, (claims | .["https://api.openai.com/auth"].chatgpt_user_id // .sub)];

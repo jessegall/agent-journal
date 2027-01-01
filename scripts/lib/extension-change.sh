@@ -19,7 +19,7 @@ MOST_TRY_BYTES=1048576
 # Runs a command of a try as run_stoppable does and keeps the first bytes of what it prints; fails when it does, or
 # printed more than that: run_try <file> <most bytes> <command>...
 run_try() {
-    local file=$1 most=$2
+    local file=$1 most=$2 status
     shift 2
     {
         status=0
@@ -354,7 +354,7 @@ make_change_space() {
 # Builds the images with the extension in. Each one they replace is kept as :previous, which holds it in Docker, and its
 # id is written down.
 build_extension() {
-    local work=$1 service image id key built=yes
+    local work=$1 service image id key status built=yes
     if runs_in_cluster .; then
         build_cluster_extension "$work"
         return
@@ -390,7 +390,7 @@ check_extension() {
     remove_try_containers
     # The limits are options, each a word of its own.
     # shellcheck disable=SC2086
-    if ! run_try "$work/check.log" "$MOST_TRY_BYTES" try_docker run --rm --network none --name "$(print_try_name check)" \
+    if ! run_try "$work/check.log" "$MOST_TRY_BYTES" try_docker run --rm --network none --name "$(print_try_name check)" --label "$(print_installation_label)" \
         $TRY_LIMITS $TRY_RIGHTS -e JOURNAL_WITHOUT_DATABASE=yes -e "APP_KEY=base64:$(random_base64 32)" \
         "$image" php artisan journal:check-extension --installing "$(cat "$work/package")"; then
         print_log "$work/check.log"

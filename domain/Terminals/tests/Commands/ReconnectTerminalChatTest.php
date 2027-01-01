@@ -8,6 +8,10 @@ use App\Engine\Options\Some;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
+use Domain\Projects\Data\LinkProjectFolderData;
+use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
@@ -95,6 +99,35 @@ final class ReconnectTerminalChatTest extends EngineTestCase
         ));
 
         $this->assertSame($mark, $chat->fresh()->machine_mark->get());
+    }
+
+    public function test_going_on_from_the_linked_folder_gives_its_link_the_machine(): void
+    {
+        $chat = $this->requestedChat();
+        $data = AllowTerminalChatContinuationData::new($chat->fresh()->continue_code->get());
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
+        $this->dispatch(new CreateProjectLinkCommand($chat->project_id));
+
+        $link = Project::query()->findOrFail($chat->project_id)->findLink()->get();
+        $report = LinkProjectFolderData::new($link->oneTimeCode()->get(), 'laptop-1', '/Users/someone/journal');
+
+        $this->dispatch(new LinkProjectFolderCommand($chat->project_id, $report));
+
+        $mark = str_repeat('b', 32);
+
+        $this->dispatch(new ReconnectTerminalChatCommand(
+            $chat->id,
+            $chat->project_id,
+            DriverRun::hashOf('a-new-token'),
+            ContinuationProofData::new(hash('sha256', self::SECRET), 1),
+            machineMark: new Some($mark),
+            linkedFolder: new Some('/Users/someone/journal'),
+        ));
+
+        $linked = Project::query()->findOrFail($chat->project_id)->findLink()->get();
+
+        $this->assertSame([$mark, 'laptop'], [$linked->machine_mark->get(), $linked->machine->get()]);
     }
 
     public function test_a_terminal_the_owner_did_not_allow_is_refused(): void

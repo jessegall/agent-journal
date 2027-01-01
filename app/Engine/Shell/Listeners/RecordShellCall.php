@@ -58,7 +58,7 @@ final readonly class RecordShellCall
         }
 
         foreach ($call->stoppedBackgroundId as $backgroundId) {
-            $this->stopAll(Process::query()->movedToBackgroundAs($call->runId, $backgroundId));
+            $this->stopAsAsked(Process::query()->movedToBackgroundAs($call->runId, $backgroundId));
         }
 
         foreach ($call->shell as $shell) {
@@ -112,6 +112,18 @@ final readonly class RecordShellCall
             $data = FinishProcessData::new($end->exitCode->getOrCall(Optional::create(...)), $end->shownOutput());
 
             $this->commands->dispatch(new FinishShellCallCommand((string) $processId, $data));
+        }
+    }
+
+    /**
+     * Stops the commands the agent stopped with its own driver, and keeps that it asked for this.
+     *
+     * @param  ModelQuery<Process>  $processes
+     */
+    private function stopAsAsked(ModelQuery $processes): void
+    {
+        foreach ($processes->get() as $process) {
+            $this->commands->dispatch(new StopProcessCommand($process->id, StopReason::Driver, isAskedByAgent: true));
         }
     }
 

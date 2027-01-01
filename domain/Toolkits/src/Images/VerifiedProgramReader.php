@@ -6,6 +6,8 @@ namespace Domain\Toolkits\Images;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Exceptions\ImageAwaitsApproval;
+use App\Engine\Drivers\Exceptions\ImageNotReady;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -20,8 +22,10 @@ use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Jobs\RepairBuild;
 use Domain\Toolkits\Jobs\RetryInterruptedBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Support\UnapprovedLinesReader;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads the image a new session with chosen toolkits starts on: only one whose programs were proven, built on the agent image
@@ -46,6 +50,8 @@ final readonly class VerifiedProgramReader
         private ToolkitManifestReader $manifests,
         private FittingImageFinder $fitting,
         private Repository $cache,
+        private ToolkitImageSealer $sealer,
+        private UnapprovedLinesReader $unapproved,
     ) {}
 
     /**
@@ -56,6 +62,7 @@ final readonly class VerifiedProgramReader
      * @param  string  $actorId  the agent that starts on it
      * @return Option<DriverImageData>
      *
+     * @throws ImageAwaitsApproval
      * @throws ToolkitBuildPending
      * @throws ToolkitRefused
      */
@@ -86,10 +93,10 @@ final readonly class VerifiedProgramReader
             ->newestFirst();
 
         foreach ($builds->cursor() as $build) {
-            $receipt = $this->availableImageOf($build);
+            $receipt = $this->heldImageOf($build);
 
             if ($receipt->isDefined()) {
-                return $receipt;
+                return new Some($this->withSeal($build, $receipt->get()));
             }
         }
 
@@ -113,7 +120,7 @@ final readonly class VerifiedProgramReader
                 continue;
             }
 
-            foreach ($this->availableImageOf($build) as $receipt) {
+            foreach ($this->heldImageOf($build) as $receipt) {
                 $newest[$key] = $receipt->imageDigest;
             }
         }
@@ -127,11 +134,59 @@ final readonly class VerifiedProgramReader
      * @param  ToolkitBuild  $build
      * @return Option<DriverImageData>
      */
-    private function availableImageOf(ToolkitBuild $build): Option
+    private function heldImageOf(ToolkitBuild $build): Option
     {
-        return $build->publishedImage()->filter(
-            fn (DriverImageData $receipt): bool => $this->images->inspect($receipt->imageDigest)->isDefined(),
-        );
+        return $build->publishedImage()->filter($this->isHeld(...));
+    }
+
+    /**
+     * Whether Docker holds the image.
+     */
+    private function isHeld(DriverImageData $receipt): bool
+    {
+        return $this->images->inspect($receipt->imageDigest)->isDefined();
+    }
+
+    /**
+     * The receipt of the build's image with its seal, which one without gets here and now.
+     *
+     * @param  ToolkitBuild  $build
+     * @param  DriverImageData  $receipt
+     * @return DriverImageData
+     *
+     * @throws ImageAwaitsApproval while its lines wait for a yes
+     * @throws ToolkitBuildPending while another worker seals it, or while it can only be built anew
+     */
+    private function withSeal(ToolkitBuild $build, DriverImageData $receipt): DriverImageData
+    {
+        if (! $receipt->lacksSeal()) {
+            return $receipt;
+        }
+
+        $this->sealer->seal($build->id);
+
+        $sealed = $build->refresh()->publishedImage()
+            ->filterNot(static fn (DriverImageData $image): bool => $image->lacksSeal());
+
+        if ($sealed->isEmpty()) {
+            throw $this->waitingFor($build);
+        }
+
+        return $sealed->get();
+    }
+
+    /**
+     * What a start waits for while the build's image has no seal: a yes to its lines, or else the sealing.
+     */
+    private function waitingFor(ToolkitBuild $build): ImageNotReady
+    {
+        $unapproved = $this->unapproved->readKnown($build->manifest->entries);
+
+        if ($unapproved === []) {
+            return ToolkitBuildPending::forSeal();
+        }
+
+        return ImageAwaitsApproval::refusal(ToolkitRefused::linesUnapproved($unapproved)->getMessage());
     }
 
     /**
@@ -184,7 +239,58 @@ final readonly class VerifiedProgramReader
             throw ToolkitBuildPending::forStart();
         }
 
-        return $image;
+        return $this->withSeal($found, $image);
+    }
+
+    /**
+     * The image a conversation ran on without a seal, as it is with one: the published image of a build of the same
+     * toolkits on the same Docker host, the same image when there is one, else one on the same provider image. None when
+     * there is no such build.
+     *
+     * @param  AccountProvider  $provider
+     * @param  DriverImageData  $unsealed
+     * @return Option<DriverImageData>
+     *
+     * @throws ToolkitBuildPending
+     */
+    public function sealedImageOf(AccountProvider $provider, DriverImageData $unsealed): Option
+    {
+        $builds = ToolkitBuild::query()
+            ->forSelection($unsealed->selectionDigest->get())
+            ->publishedFor($provider->key(), $unsealed)
+            ->newestFirst()
+            ->limit(self::LOOKED_AT_LIMIT)
+            ->get();
+
+        $found = self::successorOf($builds, $unsealed);
+
+        foreach ($found as $build) {
+            foreach ($build->publishedImage() as $receipt) {
+                return new Some($this->withSeal($build, $receipt));
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * Of the builds, the one that stands in for the image.
+     *
+     * @param  Collection<int, ToolkitBuild>  $builds
+     * @param  DriverImageData  $unsealed
+     * @return Option<ToolkitBuild>
+     */
+    private static function successorOf(Collection $builds, DriverImageData $unsealed): Option
+    {
+        $same = $builds->first(static fn (ToolkitBuild $build): bool => $build->publishedImage()
+            ->filter($unsealed->hasSameImageAs(...))
+            ->isDefined());
+
+        $alike = $builds->first(
+            static fn (ToolkitBuild $build): bool => $build->target->providerDigest === $unsealed->providerDigest,
+        );
+
+        return Option::fromValue($same ?? $alike ?? $builds->first());
     }
 
     /**
@@ -220,6 +326,8 @@ final readonly class VerifiedProgramReader
      * @param  string  $selectionDigest
      * @param  AccountProvider  $provider
      * @return Option<DriverImageData>
+     *
+     * @throws ImageNotReady while that build has no seal yet
      */
     public function presentImageOf(string $selectionDigest, AccountProvider $provider): Option
     {
@@ -231,9 +339,9 @@ final readonly class VerifiedProgramReader
                 continue;
             }
 
-            foreach ($this->availableImageOf($build) as $receipt) {
+            foreach ($this->heldImageOf($build) as $receipt) {
                 if ($this->fitting->fits($provider, $receipt->imageDigest)) {
-                    return new Some($receipt);
+                    return new Some($this->withSeal($build, $receipt));
                 }
             }
         }

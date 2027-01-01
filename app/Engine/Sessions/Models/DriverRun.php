@@ -26,6 +26,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\AddedRunSubjects;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRunData;
@@ -324,7 +325,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $run->setActor($actor);
 
         $run->subject = $subject;
-        $run->added_subjects = $host->added_subjects;
+        $run->added_subjects = array_slice($host->subjects(), 1);
         $run->driver = $host->driver;
         $run->type = DriverRunType::Observed;
         $run->is_in_turn = true;
@@ -541,6 +542,16 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function forgetSubjects(): void
     {
+        $added = Container::getInstance()->make(AddedRunSubjects::class);
+
+        $added->forget($this->id);
+
+        if ($added->read($this->id) !== []) {
+            DriverRunSubject::queryUnder(self::query()->whereKey($this->id))->delete();
+
+            $added->forget($this->id);
+        }
+
         $this->added_subjects = [];
 
         $this->save();
@@ -551,13 +562,18 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function addSubject(string $subject): void
     {
+        $added = Container::getInstance()->make(AddedRunSubjects::class);
+
+        // A command that is done again reads anew: what it added before was taken back with it.
+        $added->forget($this->id);
+
         if (in_array($subject, $this->subjects(), strict: true)) {
             return;
         }
 
-        $this->added_subjects = [...$this->added_subjects, $subject];
+        DriverRunSubject::keep($this, $subject);
 
-        $this->save();
+        $added->forget($this->id);
     }
 
     /**
@@ -938,7 +954,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function subjects(): array
     {
-        return [$this->subject, ...$this->added_subjects];
+        $added = Container::getInstance()->make(AddedRunSubjects::class)->read($this->id);
+
+        return array_values(array_unique([$this->subject, ...$this->added_subjects, ...$added]));
     }
 
     /**

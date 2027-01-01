@@ -5,6 +5,8 @@
 CLEAN_COPIES="${HOME:-}/.local/share/journal/clean-copies"
 # The seconds one agent waits for another that makes the clean copy.
 CLEAN_COPY_WAIT=60
+# How many clean copies of each project stay: those used last.
+CLEAN_COPIES_KEPT=3
 
 # Adds a worktree with its files:  add_project_copy <project folder> <folder of the copy> <commit or branch> [option of git worktree add ...]
 add_project_copy() {
@@ -79,13 +81,32 @@ write_clean_copy() {
     rm -rf -- "$3" && mkdir -p "$3" || return 1
     GIT_INDEX_FILE="$3.index" git -C "$1" read-tree "$2" &&
         GIT_INDEX_FILE="$3.index" git -C "$1" checkout-index --all --prefix="$3/" && : > "$3.ready"
-    remove_old_clean_copies "$(dirname "$3")"
+    trim_clean_copies "${3%/*}"
 }
 
-# A clean copy nobody used for a day goes, with what belongs to it.
-remove_old_clean_copies() {
-    local ready
-    find "$1" -maxdepth 1 -name '*.ready' -mtime +0 2> /dev/null | while IFS= read -r ready; do
+# Removes the clean copies of every project that has too many, for those a new one did not clear away.
+sweep_clean_copies() {
+    local place
+    for place in "$CLEAN_COPIES"/*/; do
+        trim_clean_copies "${place%/}"
+    done
+}
+
+# Keeps the clean copies used last, and any used in the last ten minutes, as an agent may be cloning it. One without too
+# many starts no program:  trim_clean_copies <folder of the clean copies of a project>
+trim_clean_copies() {
+    local ready count=0
+    set -- "$1"/*.ready
+    [ "$#" -gt "$CLEAN_COPIES_KEPT" ] || return 0
+    # The names are commits, so none holds a space or a line break; the folder before them may hold spaces.
+    ls -t "$@" | {
+        set --
+        while IFS= read -r ready; do
+            count=$((count + 1))
+            [ "$count" -le "$CLEAN_COPIES_KEPT" ] || set -- "$@" "$ready"
+        done
+        [ "$#" -eq 0 ] || find "$@" -prune -mmin +10
+    } | while IFS= read -r ready; do
         rm -rf -- "${ready%.ready}" "${ready%.ready}.index" "$ready"
     done
 }

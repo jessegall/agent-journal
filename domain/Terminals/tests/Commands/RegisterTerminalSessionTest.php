@@ -10,6 +10,8 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -105,6 +107,43 @@ final class RegisterTerminalSessionTest extends EngineTestCase
         $local = Account::query()->localOf($owner->actorId(), new CodexAccountProvider())->sole();
 
         $this->assertSame($local->id, $created->accountId);
+    }
+
+    public function test_an_account_that_stays_where_it_was_made_gives_way_to_the_sign_in_of_the_machine(): void
+    {
+        $owner = $this->actor();
+
+        $project = $this->dispatch(
+            new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
+        );
+
+        $bound = array_filter(
+            $this->domain(AccountProviderRegistry::class)->all(),
+            static fn (AccountProvider $provider): bool => ! $provider->signIn()->worksOnOtherMachines(),
+        );
+
+        $this->assertNotEmpty($bound);
+
+        foreach (array_values($bound) as $index => $provider) {
+            $heldId = $this->heldAccount($provider, "Work {$provider->label()}");
+            $models = $provider->models();
+
+            $command = new RegisterTerminalSessionCommand(
+                $project->id,
+                TerminalAgentData::new('Grace', $models->all()[0]->key(), $models->defaultEffortKey()),
+                DriverRun::hashOf("token {$provider->key()}"),
+                $provider,
+                CreateTerminalChatData::new("d4e5f{$index}"),
+                new Some($heldId),
+            );
+
+            $run = $this->dispatch($command);
+
+            $local = Account::query()->localOf($owner->actorId(), $provider)->sole();
+            $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($run->actorId))->sole();
+
+            $this->assertSame($local->id, $agent->accountId);
+        }
     }
 
     public function test_the_agent_of_the_terminal_chat_finds_its_chat_from_its_run(): void
@@ -301,9 +340,9 @@ final class RegisterTerminalSessionTest extends EngineTestCase
     {
         $owner = $this->actor();
 
-        $chosen = $this->codexAccount('Work');
+        $chosen = $this->heldAccount(new ClaudeAccountProvider(), 'Work');
 
-        $this->codexAccount('Personal');
+        $this->heldAccount(new ClaudeAccountProvider(), 'Personal');
 
         $project = $this->dispatch(
             new CreateProjectCommand(CreateProjectData::new(name: 'Journal', folder: '/projects/journal')),
@@ -311,9 +350,9 @@ final class RegisterTerminalSessionTest extends EngineTestCase
 
         $command = new RegisterTerminalSessionCommand(
             $project->id,
-            self::agentData(),
+            TerminalAgentData::new('Grace', 'haiku', 'low'),
             DriverRun::hashOf(self::TOKEN),
-            new CodexAccountProvider(),
+            new ClaudeAccountProvider(),
             self::chat(),
             new Some($chosen),
         );
@@ -326,7 +365,7 @@ final class RegisterTerminalSessionTest extends EngineTestCase
 
         $this->assertSame($chosen, $agent->accountId);
 
-        $hasLocal = Account::query()->localOf($owner->actorId(), new CodexAccountProvider())->exists();
+        $hasLocal = Account::query()->localOf($owner->actorId(), new ClaudeAccountProvider())->exists();
 
         $this->assertTrue($hasLocal);
     }

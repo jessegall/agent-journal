@@ -8,7 +8,8 @@ import type { ScreenFrameData } from "@generated/types/artifacts";
  * A still screen in a frame that may do nothing; contained, it stands whole in its room or covers it, grows where it is
  * pointed at, and takes no pointer or focus. A picture drawn at its own height takes none either, so the page scrolls
  * over it; one without a height keeps both, as it scrolls in its frame. After Back or Forward the frame is put in place
- * anew. Where it is pointed at is given from 0 to 1 across its room, and it never grows past its own size.
+ * anew. While the screen is being drawn the waiting look stands over it, with its word unless contained.
+ * Where it is pointed at is given from 0 to 1 across its room, and it never grows past its own size.
  */
 
 // ----------[ Setup ]----------
@@ -62,7 +63,9 @@ const src = computed(() => {
     return `${address}${join}visit=${visit.value}`;
 });
 
-const isLoading = computed(() => drawnSrc.value !== src.value);
+const isDrawing = computed(() => Boolean(props.frame.waitingLine));
+const isLoading = computed(() => isDrawing.value || drawnSrc.value !== src.value);
+const word = computed(() => (props.isContained ? null : props.frame.waitingLine));
 
 const scale = computed(() => {
     const width = room.width.value;
@@ -84,7 +87,9 @@ const zoom = computed(() => {
     const at = props.pointedAt;
     const growth = Math.min(MOST_GROWTH, 1 / scale.value);
 
-    if (!at || height.value === null || motion.value === "reduce" || growth <= 1) return undefined;
+    const isStill = motion.value === "reduce" || isDrawing.value;
+
+    if (!at || height.value === null || isStill || growth <= 1) return undefined;
 
     const x = shift(props.frame.width * scale.value * growth, room.width.value, at.x);
     const tall = height.value * scale.value * growth;
@@ -178,8 +183,15 @@ function wasReachedByHistory(): boolean {
                 @load="showDrawn"
             />
             <template v-if="isLoading">
-                <div class="absolute inset-0 grid place-items-center text-text-3" aria-busy="true" data-screen-loading>
+                <div
+                    class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-small text-text-3"
+                    aria-busy="true"
+                    data-screen-loading
+                >
                     <Spinner size="md" />
+                    <template v-if="word">
+                        <span>{{ word }}</span>
+                    </template>
                 </div>
             </template>
         </div>

@@ -14,15 +14,23 @@ use Domain\Questions\Models\Question;
  */
 final readonly class WithdrawQuestionNotice implements Job
 {
-    public function __construct(public string $questionId, public string $parentActorId) {}
+    /** @param string|list<string> $questionId */
+    public function __construct(public string|array $questionId, public string $parentActorId) {}
 
     /**
      * Withdraws the notice the question holds for the agent; nothing when it was shown already.
      */
     public function handle(AgentsApi $agents): void
     {
-        $record = RecordReference::to(Question::class, $this->questionId);
+        $ids = is_array($this->questionId) ? $this->questionId : [$this->questionId];
+        $sources = [];
 
-        $agents->withdrawNotices($this->parentActorId, [$record->toText()]);
+        foreach ($ids as $id) {
+            $record = RecordReference::to(Question::class, $id);
+
+            $sources[] = $record->toText();
+        }
+
+        $agents->withdrawNotices($this->parentActorId, $sources);
     }
 }

@@ -5,29 +5,33 @@ declare(strict_types=1);
 namespace Acme\TestLibrary\Loans;
 
 use Acme\TestLibrary\Loans\Commands\BeginLoanStart\BeginLoanStartCommand;
+use Acme\TestLibrary\Loans\Commands\CancelLoanRequest\CancelLoanRequestCommand;
 use Acme\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
 use Acme\TestLibrary\Loans\Commands\GiveLoan\GiveLoanCommand;
 use Acme\TestLibrary\Loans\Commands\GrantLoan\GrantLoanCommand;
 use Acme\TestLibrary\Loans\Commands\OpenShelfLedger\OpenShelfLedgerCommand;
 use Acme\TestLibrary\Loans\Commands\PauseLoan\PauseLoanCommand;
+use Acme\TestLibrary\Loans\Commands\PullBackLoan\PullBackLoanCommand;
+use Acme\TestLibrary\Loans\Commands\ReleaseLoansOf\ReleaseLoansOfCommand;
 use Acme\TestLibrary\Loans\Commands\ReleaseLoanStart\ReleaseLoanStartCommand;
 use Acme\TestLibrary\Loans\Commands\RequestLoan\RequestLoanCommand;
 use Acme\TestLibrary\Loans\Commands\ReturnLoan\ReturnLoanCommand;
 use Acme\TestLibrary\Loans\Commands\SettleLoan\SettleLoanCommand;
 use Acme\TestLibrary\Loans\Commands\StartForLoan\StartForLoanCommand;
-use Acme\TestLibrary\Loans\Commands\TakeBackLoan\TakeBackLoanCommand;
-use Acme\TestLibrary\Loans\Commands\WithdrawLoan\WithdrawLoanCommand;
 use Acme\TestLibrary\Loans\Http\LoanNavigationExtension;
 use Acme\TestLibrary\Loans\Http\Pages\LoansIndexPage;
+use Acme\TestLibrary\Loans\Listeners\NoteLoansNobodyCanTake;
+use Acme\TestLibrary\Loans\Listeners\ReleaseLoansOfGoneAgent;
 use Acme\TestLibrary\Loans\Mcp\Tools\AddLoanTool;
 use Acme\TestLibrary\Loans\Mcp\Tools\IndexLoansTool;
 use Acme\TestLibrary\Loans\Mcp\Tools\PauseLoanTool;
+use Acme\TestLibrary\Loans\Mcp\Tools\PositionLoansTool;
 use Acme\TestLibrary\Loans\Mcp\Tools\RequestLoanTool;
 use Acme\TestLibrary\Loans\Mcp\Tools\ReturnLoanTool;
 use Acme\TestLibrary\Loans\Models\Loan;
 use Acme\TestLibrary\Loans\States\LoanGoalState;
 use Acme\TestLibrary\Loans\States\LoansRootState;
-use Acme\TestLibrary\Loans\Support\LoanGoals;
+use Acme\TestLibrary\Loans\Support\LoanGoalSource;
 use Acme\TestLibrary\Shelves\ShelvesDomain;
 use App\Engine\Data\ExtensionIcon;
 use App\Engine\Domains\Attributes\Registers;
@@ -38,6 +42,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentDismissed;
+use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Projects\ProjectsDomain;
 use Override;
 
@@ -54,23 +61,25 @@ use Override;
         OpenShelfLedgerCommand::class,
         PauseLoanCommand::class,
         ReleaseLoanStartCommand::class,
+        ReleaseLoansOfCommand::class,
         RequestLoanCommand::class,
         ReturnLoanCommand::class,
         SettleLoanCommand::class,
         StartForLoanCommand::class,
-        TakeBackLoanCommand::class,
-        WithdrawLoanCommand::class,
+        PullBackLoanCommand::class,
+        CancelLoanRequestCommand::class,
     ],
     tools: [
         AddLoanTool::class,
         IndexLoansTool::class,
         PauseLoanTool::class,
+        PositionLoansTool::class,
         RequestLoanTool::class,
         ReturnLoanTool::class,
     ],
     states: [LoansRootState::class, LoanGoalState::class],
     pages: [LoansIndexPage::class],
-    extensions: [LedgerOnShelfOpening::class, LoanGoals::class, LoanNavigationExtension::class],
+    extensions: [LedgerOnShelfOpening::class, LoanGoalSource::class, LoanNavigationExtension::class],
 )]
 final readonly class LoansDomain implements Domain
 {
@@ -107,7 +116,11 @@ final readonly class LoansDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [
+            AgentDeleted::class => [ReleaseLoansOfGoneAgent::class, NoteLoansNobodyCanTake::class],
+            AgentDismissed::class => [ReleaseLoansOfGoneAgent::class, NoteLoansNobodyCanTake::class],
+            AgentUpdated::class => [NoteLoansNobodyCanTake::class],
+        ];
     }
 
     /**
@@ -136,7 +149,7 @@ final readonly class LoansDomain implements Domain
     {
         return [
             SettingDeclaration::switch(
-                LoanGoals::AGENTS_CHOOSE,
+                LoanGoalSource::AGENTS_CHOOSE,
                 __('test_library_loans.settings.agents_choose'),
                 __('test_library_loans.settings.agents_choose_line'),
                 SettingGroup::Domain,

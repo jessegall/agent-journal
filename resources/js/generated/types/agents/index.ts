@@ -195,6 +195,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type AgentListFilter = 'all' | 'journal' | 'terminal';
 export type AgentListItemData = {
@@ -219,6 +220,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type AgentPanelPageLayout = {
 reader: RecordReaderData,
@@ -449,10 +451,6 @@ readonly origin: undefined,
 readonly isInCopy: boolean,
 readonly commit: string | null,
 };
-export type BriefOrigin = {
-readonly record: undefined,
-readonly holderRevision: number,
-};
 export type BulkMessageOutcome = {
 readonly sent: SentMessage[],
 readonly leftOut: LeftOutAgent[],
@@ -515,6 +513,11 @@ readonly whole: string,
 export type GoOnAfterStopData = {
 readonly runningProcessIds: string[],
 };
+export type GoalCurrent = {
+readonly record: undefined,
+readonly priority: number,
+readonly name: string | null,
+};
 export type GoalItem = {
 readonly actorId: string,
 readonly record: undefined,
@@ -534,6 +537,8 @@ readonly waitReason: string | null,
 readonly restartWords: string | null,
 readonly ownerActorId: string | null,
 readonly rule: RestartRule,
+readonly status: string | null,
+readonly listingTool: string | null,
 };
 export type GoalOffer = {
 readonly source: string,
@@ -545,11 +550,24 @@ readonly priority: number,
 readonly isAssigned: boolean,
 readonly isOrdered: boolean,
 };
+export type GoalPosition = {
+readonly ahead: number,
+readonly current: GoalWork | null,
+};
+export type GoalStanding = {
+readonly isHeld: boolean,
+readonly ahead: number,
+readonly current: GoalCurrent | null,
+};
 export type GoalStop = {
 readonly heldKeys: string[],
 readonly isQuiet: boolean,
 readonly lead: GoalItem | null,
 readonly source: string | null,
+};
+export type GoalWork = {
+readonly doing: string,
+readonly record: undefined,
 };
 export type HeldNoticeData = {
 readonly text: string,
@@ -677,6 +695,10 @@ export type RenameAccountMenuActionData = {
 type: string,
 };
 export type RequiredAction = 'answer' | 'report' | 'read' | 'read_and_answer';
+export type RequiredDuty = {
+readonly item: RequiredGoalItem,
+readonly what: string,
+};
 export type RequiredGoalItem = {
 readonly inboxId: string,
 readonly messageId: string,
@@ -686,6 +708,7 @@ readonly isCounted: boolean,
 readonly howToRead: string | null,
 readonly on: string | null,
 readonly isPaused: boolean,
+readonly record: undefined | null,
 };
 export type RequiredStop = {
 readonly items: RequiredGoalItem[],
@@ -791,6 +814,7 @@ readonly agentActorId: string,
 readonly inboxId: string,
 readonly notice: string,
 readonly writers: string[],
+readonly about: string | null,
 };
 export type TomlTable = {
 readonly name: string,

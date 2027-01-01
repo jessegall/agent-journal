@@ -75,12 +75,12 @@ prepare_driver() {
     # Codex knows only its own slash commands, so /prompts:journal sends /journal, which the hook answers.
     cp "$JOURNAL_BUNDLE/codex-journal-prompt.md" "$config/prompts/journal.md" || return 1
     transport=$(print_mcp_transport "$origin") || return 1
-    jq -Rr --arg transport "$transport" --arg project "$JOURNAL_PROJECT_ROOT" '
+    HOME=/dev/null jq -Rr --arg transport "$transport" --arg project "$JOURNAL_PROJECT_ROOT" '
         sub("__MCP_TRANSPORT__"; $transport) | sub("__PROJECT_ROOT__"; ($project | @json))
     ' "$JOURNAL_BUNDLE/codex-config.toml" > "$config/journal.toml" || return 1
-    jq --arg hook "$(print_script_command journal-hook.sh)" '
+    HOME=/dev/null jq --arg hook "$(print_script_command journal-hook.sh)" '
         walk(if type == "object" and has("command")
-            then .command |= sub("^journal-hook "; ("sh " + $hook + " ")) else . end)
+            then .command |= sub("^/usr/local/bin/journal-hook "; ("sh " + $hook + " ")) else . end)
     ' "$JOURNAL_BUNDLE/codex-hooks.json" > "$config/hooks.json" || return 1
 
     authentication=$(print_own_sign_in) || return 1
@@ -91,11 +91,11 @@ prepare_driver() {
 # Codex reaches a pinned journal through the same local relay as its hooks.
 print_mcp_transport() {
     if [ -n "${JOURNAL_TLS_PIN:-}" ]; then
-        jq -nr --arg relay "$JOURNAL_BUNDLE/mcp-relay.sh" '
+        HOME=/dev/null jq -nr --arg relay "$JOURNAL_BUNDLE/mcp-relay.sh" '
             "command = \"sh\"\nargs = \([ $relay ] | @json)\n"
             + "env_vars = [\"JOURNAL_TOKEN\", \"JOURNAL_TLS_PIN\", \"JOURNAL_ORIGIN_FILE\"]"'
     else
-        jq -nr --arg url "$1/agent/mcp/v1" '"url = \($url | @json)\nbearer_token_env_var = \"JOURNAL_TOKEN\""'
+        HOME=/dev/null jq -nr --arg url "$1/agent/mcp/v1" '"url = \($url | @json)\nbearer_token_env_var = \"JOURNAL_TOKEN\""'
     fi
 }
 
@@ -132,7 +132,7 @@ copy_run_choices() {
 print_trust_flag() {
     local config=$1 answer="$1/hook-hashes.json" trusted
     ask_for_hashes "$config" "$answer"
-    trusted=$(jq -r '
+    trusted=$(HOME=/dev/null jq -r '
         select(.id == 2) | .result.data[0].hooks[] | select(.source == "user")
             | "\n[hooks.state.\(.key | @json)]\ntrusted_hash = \(.currentHash | @json)"
     ' "$answer" 2> /dev/null) || trusted=
@@ -145,7 +145,7 @@ print_trust_flag() {
 
 # How many hooks the journal gives Codex in the chat folder.
 count_own_hooks() {
-    jq '[.hooks[][].hooks[]] | length' "$1/hooks.json" 2> /dev/null || printf '%s\n' -1
+    HOME=/dev/null jq '[.hooks[][].hooks[]] | length' "$1/hooks.json" 2> /dev/null || printf '%s\n' -1
 }
 
 # Has the app server of Codex write its answer in the file, on the settings of the chat folder. It answers within a second
@@ -173,7 +173,7 @@ has_hashes() {
 
 # Asks the app server of Codex for every hook it finds in the project, with its hash.
 print_hook_question() {
-    jq -nc --arg folder "$JOURNAL_PROJECT_ROOT" '
+    HOME=/dev/null jq -nc --arg folder "$JOURNAL_PROJECT_ROOT" '
         {id: 1, method: "initialize", params: {
             clientInfo: {name: "journal", version: "1"}, capabilities: {experimentalApi: true}
         }},
@@ -253,7 +253,7 @@ run_turn() {
 
 # Whether the turn ended as the login was refused: is_login_refused <chat folder>
 is_login_refused() {
-    tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -eRn '[inputs | fromjson? | objects | select(.type == "turn.failed")]
+    tail -n 100 "$1/turn.jsonl" 2> /dev/null | HOME=/dev/null jq -eRn '[inputs | fromjson? | objects | select(.type == "turn.failed")]
         | last | (.error.message // "") | ascii_downcase
         | test("401 unauthorized|unauthorized \\(401\\)|token expired|token has expired|refresh token")' > /dev/null
 }

@@ -40,6 +40,11 @@ readonly model: string | null,
 readonly effort: string | null,
 readonly placement: string | null,
 };
+export type DispatchedRecord = {
+readonly record: undefined,
+readonly text: string,
+readonly holderRevision: number,
+};
 export type PlannedDispatch = {
 readonly data: DispatchAgentData,
 readonly model: string,

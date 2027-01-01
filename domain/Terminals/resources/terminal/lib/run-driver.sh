@@ -64,7 +64,7 @@ print_default_browser() {
     local browser
     browser=$(defaults export com.apple.LaunchServices/com.apple.launchservices.secure - 2> /dev/null |
         plutil -extract LSHandlers json -o - - 2> /dev/null |
-        jq -r '[.[] | select(.LSHandlerURLScheme == "https") | .LSHandlerRoleAll // empty] | last // empty' 2> /dev/null)
+        HOME=/dev/null jq -r '[.[] | select(.LSHandlerURLScheme == "https") | .LSHandlerRoleAll // empty] | last // empty' 2> /dev/null)
     printf '%s\n' "${browser:-com.apple.Safari}"
 }
 

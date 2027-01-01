@@ -16,15 +16,40 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsRowsRead;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(GoneRecordCleaner::class)]
 final class GoneRecordCleanerTest extends EngineTestCase
 {
     use SeedsInbox;
+    use CountsRowsRead;
 
     private const string PROJECT = '01kgonerecordproject000000';
+
+    #[WritesRecords('more links than a test has time to create by command')]
+    public function test_types_named_at_reads_types_instead_of_every_link(): void
+    {
+        DB::statement("insert into record_links (id, actor_id, source_type, source_id, target_type, target_id)
+            select lpad(n::text, 26, '0'), 'actor', 'document', lpad(n::text, 26, '0'),
+                'unknown', lpad(n::text, 26, '0') from generate_series(1, 20000) as n");
+        DB::statement('analyze record_links');
+        $read = [];
+        DB::listen(static function (QueryExecuted $query) use (&$read): void {
+            $read[] = [$query->sql, $query->bindings];
+        });
+
+        $types = Link::typesNamedAt('source');
+        DB::getEventDispatcher()->forget(QueryExecuted::class);
+
+        $this->assertSame(['document'], $types);
+        $this->assertCount(1, $read);
+        $this->assertLessThan(20, $this->rowsReadBy($read[0][0], $read[0][1]));
+    }
 
     public function test_what_names_a_deleted_record_goes_and_what_names_living_ones_stays(): void
     {

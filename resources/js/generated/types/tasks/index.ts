@@ -294,6 +294,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type TaskLogResource = {
 readonly id: string,
@@ -344,6 +345,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type TaskPlace = 'project' | 'outside' | 'unknown';
 export type TaskProjectChoiceResource = {

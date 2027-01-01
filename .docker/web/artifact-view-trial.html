@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Trial</title>
+<script>
+(() => {
+    "use strict";
+
+    // Says for both ways out whether this frame gets out by it: a call, and WebRTC, which opens a channel between two of
+    // its own connections. A candidate alone says nothing, as some Chromium lists one that it then never uses.
+    const call = () => fetch("ping", { cache: "no-store", credentials: "omit" }).then(() => true, () => false);
+
+    const peer = () =>
+        new Promise((done) => {
+            setTimeout(done, 3000, false);
+
+            try {
+                const near = new RTCPeerConnection();
+                const far = new RTCPeerConnection();
+                near.onicecandidate = (event) => event.candidate && far.addIceCandidate(event.candidate).catch(() => {});
+                far.onicecandidate = (event) => event.candidate && near.addIceCandidate(event.candidate).catch(() => {});
+                near.createDataChannel("probe").onopen = () => done(true);
+                near.setLocalDescription()
+                    .then(() => far.setRemoteDescription(near.localDescription))
+                    .then(() => far.setLocalDescription())
+                    .then(() => near.setRemoteDescription(far.localDescription))
+                    .catch(() => done(false));
+            } catch {
+                done(false);
+            }
+        });
+
+    Promise.all([call(), peer()])
+        .then(([isCalled, isPeered]) => parent.postMessage({ isCalled, isPeered, origin: self.origin }, "*"));
+})();
+</script>

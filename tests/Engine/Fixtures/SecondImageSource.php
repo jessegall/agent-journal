@@ -39,4 +39,13 @@ final class SecondImageSource implements AgentImageSource
     {
         return [];
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sealedImageOf(AccountProvider $provider, DriverImageData $unsealed): Option
+    {
+        return new None();
+    }
 }

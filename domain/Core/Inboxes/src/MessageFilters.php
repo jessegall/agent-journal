@@ -8,8 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
+use App\Engine\Options\Some;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Models\Message;
+use Illuminate\Support\Facades\DB;
 use Override;
 
 /**
@@ -41,6 +43,9 @@ final readonly class MessageFilters extends ResourceFilters
         if (is_string($inboxId)) {
             return $filters;
         }
+
+        $inboxIds = array_values(array_unique($inboxId));
+        $filters = clone ($filters, ['groupIds' => new Some($inboxIds)]);
 
         return $filters->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest()->oldest('id'));
     }
@@ -267,6 +272,26 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public function last(int $most): self
     {
+        foreach ($this->groupIds as $ids) {
+            return $this->limit($most)->inOrder(
+                static function (ModelQuery $query) use ($ids, $most): ModelQuery {
+                    $within = clone $query;
+
+                    $within->whereRaw('messages.inbox_id = cast(inbox_ids.id as bpchar)')->lastUpTo($most);
+
+                    $encoded = json_encode($ids, JSON_THROW_ON_ERROR);
+
+                    $source = DB::query()->fromRaw('jsonb_array_elements_text(?::jsonb) as inbox_ids(id)', [$encoded])
+                        ->joinLateral($within->toBase(), 'messages')->select('messages.*');
+
+                    $query->setQuery($source);
+
+                    return $query->lastUpTo($most);
+                },
+                isReversed: true,
+            );
+        }
+
         return $this->limit($most)->inOrder(
             static fn (ModelQuery $query): ModelQuery => $query->lastUpTo($most),
             isReversed: true,

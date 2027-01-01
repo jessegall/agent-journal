@@ -121,7 +121,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     {
         $readyProjects = Project::query()->withReadySource()->with(['link', 'readySources'])->inPartsById();
         $projects = $readyProjects->sortBy(self::gitFirst(...))->values()->all();
-        $locks = StorageLock::queryUnder(Project::query())->heldByOthersThan($actor->actorId())->get();
+        $locks = StorageLock::queryUnder(Project::query())->heldByOthersThan($actor->actorId())->inTurn()->get();
 
         $localProjects = Project::query()->linkedWithoutReadySource()->with('link')->inPartsById()->all();
 

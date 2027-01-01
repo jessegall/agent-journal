@@ -26,4 +26,5 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Notes',
+    'words.openBoard' => 'Open board',
 ];

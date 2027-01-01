@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -300,9 +300,9 @@ final class PluginRelease extends ChildModel
     protected function retired(Builder $query): void
     {
         $query->whereNotNull('revoked_at')
-            ->whereNotExists(static fn (QueryBuilder $choices): QueryBuilder => $choices->from('project_plugins')
+            ->whereNotExists(static fn (Query\Builder $choices): Query\Builder => $choices->from('project_plugins')
                 ->whereColumn('project_plugins.release_id', 'plugin_releases.id'))
-            ->whereNotExists(static fn (QueryBuilder $choices): QueryBuilder => $choices->from('project_plugins')
+            ->whereNotExists(static fn (Query\Builder $choices): Query\Builder => $choices->from('project_plugins')
                 ->whereColumn('project_plugins.previous_release_id', 'plugin_releases.id'));
     }
 

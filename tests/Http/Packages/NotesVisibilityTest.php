@@ -160,7 +160,7 @@ final class NotesVisibilityTest extends EngineTestCase
         $shown = $this->openWhole('/settings');
         $events = array_merge(...array_column($shown['liveProps']['navigation']['listeners'], 'events'));
 
-        $this->assertContains('.NoteEvent', $events);
+        $this->assertContains('.TestNoteEvent', $events);
 
         $this->writeNotes('Buy milk', 'Call Ada', 'Feed the cat');
 

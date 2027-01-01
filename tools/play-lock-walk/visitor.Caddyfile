@@ -1,0 +1,46 @@
+# The stand of visitor.js: the journal, the public page and the design share one host, behind the rules of the journal.
+# The other names are the same host behind a proxy that drops one of the headers.
+{
+	admin off
+	auto_https disable_redirects
+}
+
+import /web/GuestChatCaddyfile
+import /web/ArtifactViewCaddyfile
+
+(stand) {
+	tls internal
+	import artifact_view direct {remote_host}
+	import artifact_errors
+	# A page of its own with the rules of a playing design, which /view/play gives to a frame only.
+	import artifact_play_response /alone-play
+	reverse_proxy 127.0.0.1:47600
+}
+
+https://journal.example {
+	import stand
+}
+
+https://nopolicy.example {
+	header {
+		-Content-Security-Policy
+		defer
+	}
+	import stand
+}
+
+https://noallow.example {
+	header {
+		-Connection-Allowlist
+		defer
+	}
+	import stand
+}
+
+https://noperm.example {
+	header {
+		-Permissions-Policy
+		defer
+	}
+	import stand
+}

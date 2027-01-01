@@ -14,6 +14,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Contracts\AgentStartDriver;
+use Domain\Core\Agents\Contracts\PlaceOnUsersMachine;
 use Domain\Core\Agents\Data\NewAgentData;
 use Domain\Core\Agents\Dto\AgentStartRequest;
 use Domain\Core\Agents\Dto\OnMachine;
@@ -160,7 +161,7 @@ final readonly class AgentStartPlanner
         }
 
         $provider = $plan->driver::provider();
-        $isLocalSignIn = $request->place instanceof OnMachine && ! new $provider()->signIn()->worksOnOtherMachines();
+        $isLocalSignIn = $request->place instanceof PlaceOnUsersMachine && ! new $provider()->signIn()->worksOnOtherMachines();
         $isOnAccount = $isLocalSignIn || $data->accountId->getOrElse($plan->accountId) === $plan->accountId;
 
         if (! $isOnAccount || new $provider()->key() !== $data->provider) {

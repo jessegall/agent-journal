@@ -21,6 +21,7 @@ use Domain\Artifacts\Contracts\ArtifactCommentsPlace;
 use Domain\Artifacts\Data\ArtifactIndexData;
 use Domain\Artifacts\Dto\IndexRow;
 use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Enums\ScreenFault;
 use Domain\Artifacts\Enums\ScreenState;
 use Domain\Artifacts\Http\Data\ArtifactHeadData;
 use Domain\Artifacts\Http\Data\ArtifactLineData;
@@ -146,13 +147,14 @@ final readonly class ArtifactReader
 
         if ($request->isOverview()) {
             $rows = $request->version()
-                ->map(fn (ArtifactVersion $found): array => $this->rowsOf($artifact, $found, $screens))
+                ->map($this->rowsOf($artifact, ?, $screens))
                 ->getOrElse([]);
 
             $backHref = Option::when($total > 1, fn (): string => $this->screenHref($artifact, $number, $position));
 
             return ArtifactSheetData::from([
                 'total' => $total,
+                'inProgress' => new None(),
                 'position' => 0,
                 'screen' => new None(),
                 'previousHref' => new None(),
@@ -162,8 +164,10 @@ final readonly class ArtifactReader
             ]);
         }
 
+        $inProgress = $this->inProgressLineOf($artifact, $number);
+
         $screen = Option::fromValue($screens[$position - 1] ?? null)
-            ->map(fn (ArtifactScreen $found): ShownScreenData => $this->shownScreenOf($artifact, $found));
+            ->map($this->shownScreenOf($artifact, ?, $inProgress));
 
         $previousHref = Option::when(
             $position > 1,
@@ -188,6 +192,7 @@ final readonly class ArtifactReader
             'nextHref' => $nextHref,
             'rows' => [],
             'allScreensHref' => $allScreensHref,
+            'inProgress' => $this->newInProgressLineOf($artifact),
         ]);
     }
 
@@ -218,10 +223,54 @@ final readonly class ArtifactReader
     }
 
     /**
-     * The open screen: its frame, or the line in its place with what can be done about it.
+     * Who works on screens of the version, as a line; none for an older version or when nobody does.
+     *
+     * @param  Artifact  $artifact
+     * @param  int  $version
+     * @return Option<string>
      */
-    public function shownScreenOf(Artifact $artifact, ArtifactScreen $screen): ShownScreenData
+    public function inProgressLineOf(Artifact $artifact, int $version): Option
     {
+        if ($version !== $artifact->version) {
+            return new None();
+        }
+
+        return $artifact->worker()->map(fn (string $actorId): string => __('artifacts.screen.in_progress', [
+            'name' => $this->names->nameOrGone($actorId),
+        ]));
+    }
+
+    /**
+     * Who works on an artifact that has no version yet, as a line.
+     *
+     * @param  Artifact  $artifact
+     * @return Option<string>
+     */
+    private function newInProgressLineOf(Artifact $artifact): Option
+    {
+        if ($artifact->version > 0) {
+            return new None();
+        }
+
+        return $artifact->worker()->map(fn (string $actorId): string => __(
+            "artifacts.screen.in_progress_new.{$artifact->type->value}",
+            ['name' => $this->names->nameOrGone($actorId)],
+        ));
+    }
+
+    /**
+     * The open screen: its frame, or the line in its place with what can be done about it.
+     *
+     * @param  Artifact  $artifact
+     * @param  ArtifactScreen  $screen
+     * @param  Option<string>  $inProgress  the line of whoever works on screens of its version
+     * @return ShownScreenData
+     */
+    public function shownScreenOf(
+        Artifact $artifact,
+        ArtifactScreen $screen,
+        Option $inProgress = new None(),
+    ): ShownScreenData {
         $line = $this->lineFor($screen);
         $frame = Option::when($line->isEmpty(), fn (): ScreenFrameData => $this->frameOf($screen));
         $tryAgain = Option::when($screen->wasGivenUp(), fn (): PageActionData => $this->tryAgainOf($artifact, $screen));
@@ -231,7 +280,21 @@ final readonly class ArtifactReader
             'frame' => $frame,
             'line' => $line,
             'tryAgain' => $tryAgain,
+            'inProgress' => $this->onScreen($artifact, $screen, $inProgress),
         ]);
+    }
+
+    /**
+     * The line over the screen, when it is one that is worked on.
+     *
+     * @param  Artifact  $artifact
+     * @param  ArtifactScreen  $screen
+     * @param  Option<string>  $inProgress
+     * @return Option<string>
+     */
+    private function onScreen(Artifact $artifact, ArtifactScreen $screen, Option $inProgress = new None()): Option
+    {
+        return $inProgress->filter(static fn (): bool => $artifact->workerOn($screen->name)->isDefined());
     }
 
     /**
@@ -317,6 +380,10 @@ final readonly class ArtifactReader
      */
     private function lineFor(ArtifactScreen $screen): Option
     {
+        if ($screen->isTriedAgain()) {
+            return new Some(__('artifacts.screen.busy'));
+        }
+
         if ($screen->isWaiting()) {
             return new Some(__('artifacts.screen.getting_ready'));
         }
@@ -330,8 +397,10 @@ final readonly class ArtifactReader
         }
 
         $reason = Option::fromValue($screen->reason->getOrElse(null))
-            ->flatMap(static fn (string $value): Option => Option::fromValue(NotShownReason::tryFrom($value)))
-            ->map(static fn (NotShownReason $found): string => __("artifacts.not_shown.{$found->value}"))
+            ->flatMap(static fn (string $value): Option => Option::fromValue(
+                NotShownReason::tryFrom($value) ?? ScreenFault::tryFrom($value),
+            ))
+            ->map(static fn (NotShownReason|ScreenFault $found): string => __("artifacts.not_shown.{$found->value}"))
             ->getOrElse(__('artifacts.not_shown.other'));
 
         return new Some(__('artifacts.screen.not_shown_because', ['reason' => $reason]));
@@ -353,6 +422,10 @@ final readonly class ArtifactReader
             'title' => $screen->title,
             'width' => $screen->width,
             'height' => Option::when($screen->height > 0, static fn (): int => $screen->height),
+            'waitingLine' => Option::when(
+                $screen->isStale($this->rules->number()),
+                static fn (): string => __('artifacts.screen.getting_ready'),
+            ),
         ]);
     }
 
@@ -377,7 +450,15 @@ final readonly class ArtifactReader
             ->map(ArtifactIndexData::rowsOf(...))
             ->getOrElse([]);
 
-        return array_map(function (IndexRow $row) use ($artifact, $version, $screens, $numbers): ScreenRowData {
+        $inProgress = $this->inProgressLineOf($artifact, $version->number);
+
+        return array_map(function (IndexRow $row) use (
+            $artifact,
+            $version,
+            $screens,
+            $numbers,
+            $inProgress,
+        ): ScreenRowData {
             $entries = [];
 
             foreach ($row->screens as $name) {
@@ -388,7 +469,10 @@ final readonly class ArtifactReader
                 $number = $numbers[$name];
                 $href = $this->screenHref($artifact, $version->number, $number);
 
-                $entries[] = $this->previewOf($screens[$number - 1], $href);
+                $screen = $screens[$number - 1];
+                $over = $this->onScreen($artifact, $screen, $inProgress);
+
+                $entries[] = $this->previewOf($screen, $href, $over);
             }
 
             return ScreenRowData::from([
@@ -401,13 +485,21 @@ final readonly class ArtifactReader
 
     /**
      * The small picture of one screen, or the line in its place.
+     *
+     * @param  ArtifactScreen  $screen
+     * @param  string  $href
+     * @param  Option<string>  $inProgress
+     * @return ArtifactPreviewData
      */
-    private function previewOf(ArtifactScreen $screen, string $href): ArtifactPreviewData
-    {
+    private function previewOf(
+        ArtifactScreen $screen,
+        string $href,
+        Option $inProgress = new None(),
+    ): ArtifactPreviewData {
         $line = $this->lineFor($screen);
         $frame = Option::when($line->isEmpty(), fn (): ScreenFrameData => $this->frameOf($screen));
 
-        return new ArtifactPreviewData($screen->title, $frame, $line, $href);
+        return new ArtifactPreviewData($screen->title, $frame, $line, $href, $inProgress);
     }
 
     /**

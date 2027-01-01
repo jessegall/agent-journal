@@ -27,7 +27,7 @@ keep_flags() (
 # The flags a chat keeps, as a JSON list, without a message or any other loose word. A word after a flag the driver's
 # file does not name can be its value or the message, so such a flag is left out: print_kept_flags <words...>
 print_kept_flags() {
-    jq -nc --arg switch "${SWITCH_FLAGS:-}" --arg value "${VALUE_FLAGS:-}" --arg list "${LIST_FLAGS:-}" \
+    HOME=/dev/null jq -nc --arg switch "${SWITCH_FLAGS:-}" --arg value "${VALUE_FLAGS:-}" --arg list "${LIST_FLAGS:-}" \
         --arg once "${ONCE_FLAGS:-}" --arg own "${OWN_SETTINGS:-}" '
         def is_flag: startswith("-") and . != "-";
         def is_in($names): . as $word | $names | split(" ") | index($word) != null;
@@ -56,7 +56,7 @@ print_kept_flags() {
 print_flag_words() {
     local file
     file=$(print_flags_file "$1" "$2")
-    [ ! -s "$file" ] || jq -r 'map(select(type == "string")) | @sh' "$file" 2> /dev/null
+    [ ! -s "$file" ] || HOME=/dev/null jq -r 'map(select(type == "string")) | @sh' "$file" 2> /dev/null
 }
 
 # Puts the flags of the chat among the words the driver starts with, in WITH_FLAGS for the shell to read back: those
@@ -82,7 +82,7 @@ take_flags() {
 # Whether the words hold a flag of the user's that may limit what the driver does: any but those never kept, those that
 # only skip the permission questions, and a `-c` with a setting of its own: has_own_flags <words...>
 has_own_flags() {
-    jq -ne --arg once "${ONCE_FLAGS:-}" --arg own "${OWN_SETTINGS:-}" \
+    HOME=/dev/null jq -ne --arg once "${ONCE_FLAGS:-}" --arg own "${OWN_SETTINGS:-}" \
         --arg skip '--dangerously-skip-permissions --dangerously-bypass-approvals-and-sandbox --yolo' '
         def is_in($names): . as $word | $names | split(" ") | index($word) != null;
         def name: sub("=.*"; ""; "m");
@@ -104,7 +104,7 @@ report_own_flags() {
 }
 
 quote_words() {
-    jq -nr '$ARGS.positional | @sh' --args -- "$@"
+    HOME=/dev/null jq -nr '$ARGS.positional | @sh' --args -- "$@"
 }
 
 # Whether the word is a setting such as `key=value`. After `-c` it is one of the driver; `-c` without any goes on with the
@@ -119,7 +119,7 @@ is_setting() {
 # show_kept_flags <words...>
 show_kept_flags() {
     local names
-    names=$(jq -nr 'reduce ($ARGS.positional[] | select(startswith("-")) | sub("=.*"; ""; "m")) as $name ([];
+    names=$(HOME=/dev/null jq -nr 'reduce ($ARGS.positional[] | select(startswith("-")) | sub("=.*"; ""; "m")) as $name ([];
         if index($name) then . else . + [$name] end) | join(" ")' --args -- "$@")
     [ -z "$names" ] || print_text launcher.kept_flags flags "$names" >&2
 }

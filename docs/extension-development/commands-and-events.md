@@ -489,8 +489,8 @@ final class SendOutPrintedLabel implements BusMessage, ShouldQueue
 }
 ```
 
-Name the job under `extensions` in `#[Registers]`. The number is in minutes, from 1 to 59. The journal does not run it
-while your domain is off.
+Name the job under `extensions` in `#[Registers]`. The number is in minutes, from 1 to 59; 60 runs it each hour and 1440 once a
+day, at the first full hour after a day has passed. The journal does not run it while your domain is off.
 
 Take a limited number each round, and let the next round do the rest. Then the job also copes with a journal that was off
 for a week.

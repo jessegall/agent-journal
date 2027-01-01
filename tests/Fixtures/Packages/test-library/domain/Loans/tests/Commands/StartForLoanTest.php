@@ -8,9 +8,10 @@ use Acme\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
 use Acme\TestLibrary\Loans\Commands\RequestLoan\RequestLoanCommand;
 use Acme\TestLibrary\Loans\Commands\StartForLoan\StartForLoanCommand;
 use Acme\TestLibrary\Loans\Data\CreateLoanData;
+use Acme\TestLibrary\Loans\Data\RequestLoanData;
 use Acme\TestLibrary\Loans\LoansDomain;
 use Acme\TestLibrary\Loans\Models\Loan;
-use Acme\TestLibrary\Loans\Support\LoanGoals;
+use Acme\TestLibrary\Loans\Support\LoanGoalSource;
 use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
 use Acme\TestLibrary\Shelves\Data\CreateShelfData;
 use Acme\TestLibrary\Shelves\ShelvesDomain;
@@ -50,15 +51,18 @@ final class StartForLoanTest extends EngineTestCase
     public function test_the_loan_is_taken_from_the_start_and_freed_only_when_the_start_fails_for_good(): void
     {
         $this->actingOwner();
+
         Queue::fake();
+
         $giver = $this->agentActor();
         $other = $this->agentActor();
         $loanId = $this->requestedLoan($giver);
         $command = $this->startFor($loanId);
-        $goals = $this->app->make(LoanGoals::class);
+        $goals = $this->app->make(LoanGoalSource::class);
 
         $this->asActor($giver, fn (): mixed => $this->dispatch($command));
         $this->asActor($giver, fn (): mixed => $this->dispatch($command));
+
         $starting = Loan::query()->whereKey($loanId)->sole();
         $startedId = $starting->holder_actor_id->get();
         $offered = $goals->bestFor($other->actorId());
@@ -95,7 +99,8 @@ final class StartForLoanTest extends EngineTestCase
 
         return $this->asActor($asker, function () use ($shelf): string {
             $loan = $this->dispatch(new CreateLoanCommand(CreateLoanData::new($shelf->id, 'Odes')));
-            $this->dispatch(new RequestLoanCommand($loan->id));
+
+            $this->dispatch(new RequestLoanCommand($loan->id, RequestLoanData::new()));
 
             return $loan->id;
         });

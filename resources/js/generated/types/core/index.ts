@@ -381,6 +381,11 @@ readonly machineId: string,
 export type ClaudeLogin = {
 readonly claudeAiOauth: Record<string, any>,
 };
+export type ClearedRoom = {
+readonly images: number,
+readonly imageBytes: number,
+readonly cacheBytes: number,
+};
 export type CodeBlockData = {
 readonly key: string,
 readonly code: string,
@@ -545,6 +550,7 @@ readonly status: string,
 readonly created: number,
 readonly labels: Record<string, string>,
 readonly imageId: string | null,
+readonly mounts: Record<string, any>[],
 };
 export type ContainerUsage = {
 readonly name: string,
@@ -960,6 +966,8 @@ readonly commands: string[],
 readonly selectionDigest: string | null,
 readonly proofDigest: string | null,
 readonly resumeBlock: ImageResumeBlock,
+readonly sealDigest: string | null,
+readonly sealPaths: SealPaths | null,
 };
 export type DriverImageResource = {
 readonly id: string,
@@ -1076,6 +1084,14 @@ readonly isActivityRead: boolean,
 readonly newestCallAt: undefined | null,
 readonly newestCallNumber: number | null,
 readonly hasDoneWork: boolean | null,
+};
+export type DriverRunSubjectResource = {
+readonly id: string,
+readonly driverRunId: string,
+readonly subject: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: DriverRunResource | null,
 };
 export type DriverRunToolCall = {
 readonly request: DriverRunHookCallResource,
@@ -2181,13 +2197,13 @@ readonly ExtraHosts: string[],
 readonly Mounts: MountConfigData[],
 readonly NanoCpus?: number,
 readonly Memory?: number,
-readonly MemorySwap?: number,
-readonly CpuShares?: number,
-readonly NetworkMode?: string,
-readonly LogConfig?: {
+readonly LogConfig: {
 Type: string,
 Config: Record<string, string>,
 },
+readonly MemorySwap?: number,
+readonly CpuShares?: number,
+readonly NetworkMode?: string,
 readonly Devices?: {
 PathOnHost: string,
 PathInContainer: string,
@@ -2245,6 +2261,14 @@ Layers?: string[],
 },
 readonly repoTags: string[],
 };
+export type ImageListing = {
+readonly id: string,
+readonly created: number,
+readonly size: number,
+readonly sharedSize: number,
+readonly repoTags: string[] | null,
+readonly repoDigests: string[] | null,
+};
 export type ImageMachine = {
 readonly id: string,
 readonly os: string,
@@ -2252,6 +2276,10 @@ readonly architecture: string,
 };
 export type ImageOperation = 'reserve' | 'publish' | 'hold' | 'release' | 'retire' | 'stamp_removal';
 export type ImageResumeBlock = 'none' | 'version_changed' | 'version_unknown' | 'resume_failed';
+export type ImageSeal = {
+readonly paths: SealPaths,
+readonly digest: string,
+};
 export type ImageSummary = {
 readonly id: string,
 readonly repoTags: string[],
@@ -2547,6 +2575,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type ListPageLayout<TRecord> = {
 results: ListResultsData,
@@ -3162,6 +3191,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type PanelItemFocusData = {
 readonly label: string,
@@ -3393,6 +3423,14 @@ export type ProcessStop = {
 readonly requestedAt: string | null,
 readonly failedAt: string | null,
 readonly reason: StopReason | null,
+};
+export type ProcessSubjectResource = {
+readonly id: string,
+readonly processId: string,
+readonly subject: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ProcessResource | null,
 };
 export type ProcessType = 'test' | 'build' | 'server' | 'monitor' | 'command';
 export type ProcessesPageLayout = {
@@ -4178,6 +4216,12 @@ readonly isHeld: boolean,
 export type ScrollListData = {
 readonly title: string,
 readonly items: ReaderLineData[],
+};
+export type SealPaths = {
+readonly restored: string[],
+readonly watched: string[],
+readonly folders: string[],
+readonly reading: string,
 };
 export type SealedKey = {
 readonly reference: string,
@@ -5317,6 +5361,10 @@ readonly about: string,
 readonly dependsOn: string | null,
 };
 export type TriggerInputType = 'words' | 'tokens' | 'text' | 'choice';
+export type TriggerPluralData = {
+readonly word: string,
+readonly forms: string[],
+};
 export type TriggerTarget = {
 readonly chips: TriggerChipData[],
 readonly moment: string,
@@ -5380,6 +5428,7 @@ readonly extension: ExtensionRun | null,
 readonly stepped: undefined | null,
 readonly waitsForAgents: boolean,
 readonly updated: undefined | null,
+readonly reason: string | null,
 };
 export type UpdateStep = 'build' | 'install' | 'restart';
 export type UsageData = {

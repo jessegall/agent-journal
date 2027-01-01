@@ -159,6 +159,7 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'DELETE agent/mcp/v1',
             'POST artifacts/design-systems/check',
             'POST automation-times',
+            'POST automation-trigger-plurals',
             'POST journal-links/preview',
             'POST rules',
             'POST rules/{instruction}',

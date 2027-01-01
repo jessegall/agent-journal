@@ -15,7 +15,6 @@ readonly efforts: AgentChoiceData[],
 readonly defaultEffort: string,
 readonly usage: string | null,
 readonly note: string | null,
-readonly lockedBy: string | null,
 };
 export type AgentChangeData = {
 readonly text: string,
@@ -527,6 +526,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type ChatMachineData = {
 readonly name: string,
@@ -646,6 +646,7 @@ panel: PagePanelData,
 dialogValues: string[],
 form: NewChatFormData,
 accountOptions: AgentAccountChoiceData[],
+machineAccountOptions: AgentAccountChoiceData[],
 choiceOptions: NewAgentChoiceData[],
 projectOptions: NewChatProjectsData,
 startSection: NewChatStartSectionData | null,
@@ -663,6 +664,7 @@ readonly refusal: PageActionData | null,
 readonly isBusy: boolean,
 readonly blocker: string | null,
 readonly choice: ChatNoticeChoiceData | null,
+readonly since: undefined | null,
 };
 export type ChatNoticeChoiceData = {
 readonly title: string,
@@ -677,6 +679,7 @@ readonly refusal: PageActionData | null,
 readonly isBusy: boolean,
 readonly blocker: string | null,
 readonly choice: ChatNoticeChoiceData | null,
+readonly since: string | null,
 };
 export type ChatPageLayout = {
 wordsOffers: WordsOfferData[],
@@ -1324,6 +1327,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type FilesIndexPage = {
 results: ListResultsData,
@@ -1963,6 +1967,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type StartedAgentReaderData = {
 readonly title: string,

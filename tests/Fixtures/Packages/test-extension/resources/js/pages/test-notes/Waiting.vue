@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import PageHeader from "@components/reader/PageHeader.vue";
 import PageRecordCard from "@domain/chat/exports/PageRecordCard.vue";
-import type { RecordCardData } from "@generated/types/chat";
+import type { RecordCardData } from "@domain/chat/exports/types";
 
 /** Two records that wait, each decided on in place. */
 
 // ----------[ Setup ]----------
 
-defineProps<{ title: string; firstCards: RecordCardData[]; secondCards: RecordCardData[] }>();
+defineProps<{
+    title: string;
+    firstCards: RecordCardData[];
+    secondCards: RecordCardData[];
+}>();
 
-defineOptions({ inheritAttrs: false });
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>

@@ -46,17 +46,17 @@ final class QuestionWorkTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
     }
 
-    public function test_the_agent_that_asked_and_a_user_withdraw_a_question(): void
+    public function test_the_agent_that_asked_and_a_user_close_a_question(): void
     {
         $this->seedFamily();
 
-        $own = $this->askedBy($this->child);
-        $theirs = $this->askedBy($this->child, 'Which queue?');
+        $first = $this->askedBy($this->child);
+        $second = $this->askedBy($this->child, 'Which queue?');
 
-        $this->asActor($this->child, fn () => $this->app->make(QuestionWork::class)->close($own->id));
-        $this->asActor($this->user, fn () => $this->app->make(QuestionWork::class)->close($theirs->id));
+        $this->asActor($this->child, fn () => $this->app->make(QuestionWork::class)->close($first->id));
+        $this->asActor($this->user, fn () => $this->app->make(QuestionWork::class)->close($second->id));
 
-        foreach ([$own, $theirs] as $question) {
+        foreach ([$first, $second] as $question) {
             $this->assertSame(QuestionStatus::Withdrawn, Question::query()->findOrFail($question->id)->status);
         }
     }
@@ -67,6 +67,7 @@ final class QuestionWorkTest extends EngineTestCase
 
         $first = $this->askedBy($this->child);
         $second = $this->askedBy($this->child, 'Which queue?');
+
         $this->askedBy($this->child, 'Which cache?');
 
         $data = AnswerQuestionData::new("Postgres,\nfor now.");
@@ -94,7 +95,10 @@ final class QuestionWorkTest extends EngineTestCase
 
         $this->asActor($this->user, fn () => $this->dispatch(new AnswerQuestionCommand($question->id, $data)));
 
-        Question::query()->whereKey($question->id)->update(['answered_at' => null, 'answered_by_type' => null]);
+        Question::query()->whereKey($question->id)->update([
+            'answered_at' => null,
+            'answered_by_type' => null,
+        ]);
 
         $work = $this->app->make(QuestionWork::class);
         $answers = $this->asActor($this->user, fn () => $work->answersTo([$this->child->actorId]));
@@ -122,6 +126,7 @@ final class QuestionWorkTest extends EngineTestCase
     public function test_what_was_made_is_asked_about_and_shown_again_after_a_denial(): void
     {
         $this->seedFamily();
+
         Storage::fake('uploads');
 
         $file = UploadedFile::fake()->createWithContent('plan.txt', 'Read me');
@@ -130,13 +135,14 @@ final class QuestionWorkTest extends EngineTestCase
 
         $this->asActor($this->user, function () use ($chat, $file, $work): void {
             $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new($file)));
-            $id = $work->review('Use this plan?', "upload:{$upload->id}", 'Plan');
-            $denial = AnswerQuestionData::new('Too long.', QuestionVerdict::Denied, 1);
+            $questionId = $work->review('Use this plan?', "upload:{$upload->id}", 'Plan');
+            $data = AnswerQuestionData::new('Too long.', QuestionVerdict::Denied, 1);
 
-            $this->dispatch(new AnswerQuestionCommand($id, $denial));
-            $work->reviewAgain($id, "upload:{$upload->id}", 'Shorter plan');
+            $this->dispatch(new AnswerQuestionCommand($questionId, $data));
 
-            $question = Question::query()->findOrFail($id);
+            $work->reviewAgain($questionId, "upload:{$upload->id}", 'Shorter plan');
+
+            $question = Question::query()->findOrFail($questionId);
 
             $this->assertSame(QuestionStatus::Open, $question->status);
             $this->assertSame(2, $question->version);
@@ -154,6 +160,7 @@ final class QuestionWorkTest extends EngineTestCase
             fn () => $this->asActor($this->parent, fn () => $work->close($question->id)),
             QuestionRefused::class,
         );
+
         $this->assertSame(QuestionStatus::Open, Question::query()->findOrFail($question->id)->status);
     }
 

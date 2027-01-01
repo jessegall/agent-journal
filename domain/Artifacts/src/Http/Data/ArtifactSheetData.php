@@ -23,6 +23,7 @@ final class ArtifactSheetData extends JournalData
      * @param  Option<string>  $nextHref
      * @param  list<ScreenRowData>  $rows  empty while a screen is open
      * @param  Option<string>  $allScreensHref  to every screen, or from there back; none for fewer than two
+     * @param  Option<string>  $inProgress  who works on an artifact without a version, as a line
      */
     public function __construct(
         public readonly int $total,
@@ -33,5 +34,6 @@ final class ArtifactSheetData extends JournalData
         #[DataCollectionOf(ScreenRowData::class)]
         public readonly array $rows,
         public readonly Option $allScreensHref,
+        public readonly Option $inProgress,
     ) {}
 }

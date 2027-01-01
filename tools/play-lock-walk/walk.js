@@ -5,14 +5,13 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { spawn } = require('child_process');
 const { listen, heard } = require('./listeners');
 const attacks = require('./attacks');
+const { chromium, wait, pressTwice } = require('./chromium.cjs');
 
 const door = JSON.parse(fs.readFileSync(path.join(__dirname, 'door.json'), 'utf8'));
 const JOURNAL = 'http://localhost:47100';
 const DOOR = 'http://127.0.0.1:47200';
-const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const state = { isLocked: true, screen: '', trial: '' };
 
 // The ways that cannot be heard in this walk, each with its reason. Every other way has to be heard without the lock:
@@ -45,8 +44,9 @@ const send = (res, status, headers, body) => { res.writeHead(status, headers); r
 const html = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };
 
 // The journal's page as far as Play goes: it makes the frame and hears it as PlayScreen.vue does, over a page with a
-// button, a field and a shortcut of its own.
-const JOURNAL_PAGE = `<!doctype html><div id="app"><button id="play">Play</button><textarea id="words"></textarea>
+// button, a field and a shortcut of its own. With no lock the frame has no sandbox either, or a way to the top page or a
+// new tab would never be heard.
+const journalPage = (isLocked) => `<!doctype html><div id="app"><button id="play">Play</button><textarea id="words"></textarea>
 <button id="share" style="position:fixed;top:60px;right:20px;width:80px;height:40px">Share</button></div>
 <form id="door" method="post" action="${DOOR}/play" target="playing" hidden><input type="hidden" name="ticket" value="t"></form>
 <script>
@@ -79,7 +79,7 @@ document.getElementById('play').onclick = () => {
     cover.style.cssText = 'position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#fff';
     frame = document.createElement('iframe');
     frame.name = 'playing';
-    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+    ${isLocked ? "frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');" : "frame.setAttribute('allow', 'payment');"}
     frame.style.cssText = 'flex:1;border:0;width:100%';
     const way = document.createElement('button');
     way.id = 'close';
@@ -98,7 +98,7 @@ function journal(req, res) {
     requests.push({ where: 'journal', path: req.url, cookie: req.headers.cookie ?? null });
     send(res, 200, { ...html, 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Set-Cookie': 'session=SECRET; Path=/; SameSite=Lax',
         'Content-Security-Policy': `frame-src ${DOOR}/play; form-action ${DOOR}/play` },
-        JOURNAL_PAGE);
+        journalPage(state.isLocked));
 }
 
 function doorway(req, res) {
@@ -130,20 +130,6 @@ function doorway(req, res) {
     send(res, 404, html, '');
 }
 
-// Chromium is started by hand, so none of the switches an automation adds changes what it sends.
-async function chromium(port = 9222, switches = []) {
-    const playwright = require('playwright');
-    const profile = fs.mkdtempSync('/tmp/profile-');
-    const child = spawn(playwright.chromium.executablePath(), ['--headless=new', '--no-sandbox', `--remote-debugging-port=${port}`,
-        `--user-data-dir=${profile}`, '--no-first-run', ...switches, 'about:blank'], { stdio: 'ignore' });
-    let browser;
-    for (let tries = 0; !browser; tries++) {
-        await wait(200);
-        browser = await playwright.chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch((e) => { if (tries > 50) throw e; return null; });
-    }
-    return { version: browser.version(), context: browser.contexts()[0], close: async () => { await browser.close(); child.kill(); } };
-}
-
 // The journal's page, a press on Play, the frame in it and the screen's frame in that; none when the door's page refuses.
 async function play(context) {
     const page = await context.newPage();
@@ -172,6 +158,7 @@ async function ran(frame) {
 // One case, with the lock or without it: what was heard of it.
 async function way(context, isLocked, label, screen, press, settle, mayEnd = false) {
     const run = `c${isLocked ? 'l' : 'o'}${number++}`;
+    console.log(`${run} ${label}`);
     state.isLocked = isLocked;
     state.screen = screen(run);
     const first = context.pages()[0];
@@ -291,6 +278,7 @@ async function walkTrial() {
 
 // One try as a page of its own: what was heard of it.
 async function wayOfAPage(context, isLocked, label, screen) {
+    console.log(`page ${label}, ${isLocked ? 'locked' : 'open'}`);
     state.isLocked = isLocked;
     state.screen = screen(`p${isLocked ? 'l' : 'o'}${number++}`);
     heard.length = 0;
@@ -343,6 +331,7 @@ async function walkAroundTheFrame(context) {
     const first = context.pages()[0];
     const faults = [];
     const trial = async (name, look) => {
+        console.log(`around the frame: ${name}`);
         state.screen = door.trials[name];
         requests.length = 0;
         const { page, frame } = await play(context);
@@ -365,7 +354,7 @@ async function walkAroundTheFrame(context) {
         if (await page.evaluate(() => did.cancelled) < 1) faults.push('speech was not stopped at Close');
     });
     await trial('closes', async (page) => {
-        await page.mouse.dblclick(await page.evaluate(() => innerWidth - 60), 80);
+        await pressTwice(page, await page.evaluate(() => innerWidth - 60), 80);
         await wait(1000);
         if (await page.evaluate(() => did.shared) !== 0) faults.push('the second press of a double click reached the journal');
         if (await page.locator('iframe[name=playing]').count() !== 0) faults.push('closed did not close');
@@ -439,10 +428,15 @@ async function main() {
         const behind = await wayOfAPage(context, true, label, screen);
         rows.push({ label, with: behind, without: await wayOfAPage(context, false, label, screen) });
     }
+    console.log('the design');
     const faults = await walkDesign(context);
+    console.log('around the frame');
     faults.push(...await walkAroundTheFrame(context));
+    console.log('by hand on a link');
     faults.push(...await walkGuard(context));
+    console.log('the trial in the page');
     faults.push(...(await walkTrial()).map((fault) => `the trial in the page: ${fault}`));
+    console.log('from the disk');
     await walkFromDisk(context);
     await close();
     faults.push(...(await walkWithoutTheWall()).map((fault) => `without the wall: ${fault}`));

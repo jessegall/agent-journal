@@ -48,7 +48,7 @@ final readonly class TestCustomToolHandler extends CommandHandler
         $toolkit = $this->writeTool($actor, $data, $this->drafter, $this->reviewer);
         $manifest = $this->manifests->manifestOf($image->toolkitsWith($toolkit));
 
-        $image->startTest($manifest, $toolkit);
+        $image->startTest($actor, $manifest, $toolkit);
 
         foreach ($this->choices->driversOfImage($command->imageId) as $providerKey) {
             yield new RequestToolkitImageBuild($manifest, $providerKey);

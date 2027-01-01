@@ -20,7 +20,14 @@ final readonly class PauseLoanHandler extends CommandHandler
      */
     public function handle(PauseLoanCommand $command, Loan $loan): void
     {
-        $loan->pause($command->reason);
-        $this->agents->goalPauseChanged(RecordReference::to(Loan::class, $loan->id));
+        $wasPaused = $loan->pause_reason->isDefined();
+        $loan->pause($command->data);
+
+        $record = RecordReference::to(Loan::class, $command->loanId);
+        $this->agents->goalPauseChanged($record);
+
+        if ($wasPaused && $loan->holder_actor_id->isEmpty() && $loan->pause_reason->isEmpty() && $loan->isNeeded()) {
+            $this->agents->freeGoalsChanged($record);
+        }
     }
 }

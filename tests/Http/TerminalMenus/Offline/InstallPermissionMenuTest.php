@@ -18,7 +18,7 @@ final class InstallPermissionMenuTest extends EngineTestCase
         $response = app(InstallPermissionMenu::class)->toMenuResponse();
 
         $this->assertSame('install-permission', $response->key);
-        $this->assertSame(__('core.terminal_menus.offline.install_permission_menu.title'), $response->title);
+        $this->assertSame('{state.question}', $response->title);
     }
 
     public function test_it_offers_to_go_back_or_continue(): void

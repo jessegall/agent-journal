@@ -21,7 +21,7 @@ On the page a screen is a picture: nothing in it can be clicked. **Play**, above
 
 Play runs a program an agent wrote, so never enter a password there. It can change what you copied. Never open its links in a new tab, never Alt-click or drag one and never save the page: what you open that way is no longer held back.
 
-It needs Chrome or Edge, and works on your own machine or with a second domain for Play. Elsewhere there is no **Play**, and the button above fills the window with the picture. By itself the playing screen cannot reach your journal or anything else. Its right-click menu, the middle click and clicks with a key held are off. Esc, **Close** or **Stop** brings you back.
+It needs Chrome or Edge. It works when you open a journal on your own machine at `localhost`, or a journal at a domain of its own that has a second domain for Play (`JOURNAL_PLAY_DOMAIN`). It doesn’t work through a tunnel or at a name on your network. Where it can’t, the page says **Requires Chrome or Edge** or **Play unavailable at this address**, and the button above fills the window with the picture. To switch Play off, leave `JOURNAL_PLAY_PORT` empty in the journal’s settings file. By itself the playing screen cannot reach your journal or anything else. Its right-click menu, the middle click and clicks with a key held are off. Esc, **Close** or **Stop** brings you back. After playing, your browser’s Back button may need more than one press to leave the page.
 
 ## Versions
 

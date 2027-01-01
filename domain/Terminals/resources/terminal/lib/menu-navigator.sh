@@ -122,14 +122,14 @@ was_menu_pressed() {
 
 # Prints the lines of the menu the screen ends with, nothing when it ends with none: print_menu <screen>
 print_menu() {
-    printf '%s\n' "$1" | jq -Rrs -f "$JOURNAL_BUNDLE/lib/screen-menu.jq" 2> /dev/null
+    printf '%s\n' "$1" | HOME=/dev/null jq -Rrs -f "$JOURNAL_BUNDLE/lib/screen-menu.jq" 2> /dev/null
 }
 
 # Prints the key that brings the menu to its answer, nothing once another screen stands there:
 #   print_menu_move <menu> <answer> <screen>
 print_menu_move() {
     printf '%s\n' "$3" |
-        jq -Rrs --arg menu "$1" --arg answer "$2" -f "$JOURNAL_BUNDLE/lib/screen-menu.jq" 2> /dev/null
+        HOME=/dev/null jq -Rrs --arg menu "$1" --arg answer "$2" -f "$JOURNAL_BUNDLE/lib/screen-menu.jq" 2> /dev/null
 }
 
 # Prints the text as base64 on one line.

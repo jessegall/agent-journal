@@ -8,6 +8,7 @@ use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
+use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -32,7 +33,11 @@ final readonly class ContainerDescriptor
     /**
      * The labels that change nothing about how a container runs, so one made without them stays.
      */
-    private const array UNCOMPARED_LABELS = [self::LABEL, ContainerStart::PURPOSE_LABEL];
+    private const array UNCOMPARED_LABELS = [
+        self::LABEL,
+        ContainerStart::PURPOSE_LABEL,
+        VolumeLabel::Installation->value,
+    ];
 
     /**
      * @param  string  $image

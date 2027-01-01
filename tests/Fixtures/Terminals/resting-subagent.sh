@@ -275,7 +275,32 @@ wake_the_agent() {
     command -p sleep 1.5
 }
 
+# A line comes during the first turn and waits for it to end, then the launcher asks whether anything still waits for its
+# agent, which WAITING answers; the answer is no from the start, which the first line passes by.
+take_a_stale_line() {
+    printf 'exec tail -f /dev/null\n' > "$JOURNAL_BUNDLE/wait-for-work.sh"
+    printf 'cat >> "%s/ended"\n' "$folder" > "$JOURNAL_BUNDLE/journal-hook.sh"
+    pull_turn_settings() {
+        TURN_WAITING=$WAITING
+        [ ! -e "$config/turns" ] || : > "$config/asked"
+    }
+    run_headless_turn() {
+        printf '%s\n' "$(cat "$1/prompt")" >> "$1/turns"
+        printf 'session ends\n' > "$1/session-end"
+        [ "$(grep -c . "$1/turns")" -gt 1 ] || printf 'The later line.' > "$config/display/wake-line"
+    }
+    start_with_a_turn
+    run_headless codex "$config" model low &
+    agent=$!
+    await test -s "$folder/ended"
+    : > "$config/disconnected"
+    printf '\n' 1<> "$config/display/wake"
+    wait "$agent"
+    cat "$config/turns" "$folder/ended"
+}
+
 case "$3" in
+    stale) take_a_stale_line ;;
     outlives) outlive_the_parent ;;
     counts) count_programs 1 ;;
     works) start_with_a_turn && count_programs 3 ;;

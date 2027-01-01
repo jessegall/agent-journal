@@ -17,6 +17,8 @@ use Override;
  */
 final readonly class ActorIds implements ResultFormat
 {
+    public function __construct(private bool $inIdOrder = false) {}
+
     /**
      * {@inheritDoc}
      *
@@ -27,6 +29,19 @@ final readonly class ActorIds implements ResultFormat
     {
         if (! in_array(BelongsToOneActor::class, class_uses_recursive($query->getModel()), true)) {
             throw InvalidSelection::withoutActor();
+        }
+
+        if ($this->inIdOrder) {
+            $filters->assertBounded();
+            $filters->assertLoadsNothing();
+
+            $selected = $filters->applyTo($query)->reorder()->toBase()->select(['id', 'actor_id']);
+
+            $actorIds = $selected->limit === null
+                ? $selected->lazyById(QueryLimit::RECORD_LIMIT)->pluck('actor_id')->all()
+                : $selected->orderBy('id')->pluck('actor_id')->all();
+
+            return array_values(array_unique($actorIds));
         }
 
         $actorIds = $filters->textsOf($query, 'actor_id');

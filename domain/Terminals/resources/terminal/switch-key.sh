@@ -22,7 +22,7 @@ main() {
 
 # The screen's values: the current key chosen and named Current, every other one an option.
 write_choices() {
-    jq -n --arg current "$1" --arg words "$2" \
+    HOME=/dev/null jq -n --arg current "$1" --arg words "$2" \
         '[("F" + (range(1; 13) | tostring)), "off"] | map({("mark_" + .): (if . == $current then "chosen" else "option" end),
             ("current_" + .): (if . == $current then $words else "" end)}) | add'
 }

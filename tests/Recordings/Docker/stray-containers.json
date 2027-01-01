@@ -16,6 +16,7 @@
     "arguments": [
       "rm",
       "-f",
+      "--volumes",
       "3f1c0a9be2d4"
     ],
     "output": "3f1c0a9be2d4\n",
@@ -26,6 +27,7 @@
     "arguments": [
       "rm",
       "-f",
+      "--volumes",
       "9e8d7c6b5a43"
     ],
     "output": "9e8d7c6b5a43\n",

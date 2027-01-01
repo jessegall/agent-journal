@@ -42,6 +42,8 @@ final class ToolkitAttemptResource extends JournalResource
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $workerConnection
+     * @param  Option<string>  $sealDigest
+     * @param  Option<string>  $sealPaths
      * @param  Option<ToolkitBuildResource>  $root
      */
     public function __construct(
@@ -65,6 +67,8 @@ final class ToolkitAttemptResource extends JournalResource
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $workerConnection,
+        public readonly Option $sealDigest,
+        public readonly Option $sealPaths,
         #[RelatedResourceOf(ToolkitBuild::class)]
         public readonly Option $root,
     ) {}

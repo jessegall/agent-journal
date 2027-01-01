@@ -46,6 +46,15 @@ final readonly class VisitorOriginReader implements ActorOriginSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isAnyFromElsewhere(): bool
+    {
+        return $this->visitors->hasVisitors();
+    }
+
+    /**
      * Where the visitor comes from, by the id of its actor; it takes part in its chat alone.
      *
      * @param  ArtifactVisitor  $visitor

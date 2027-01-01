@@ -36,6 +36,7 @@ final class ProgramAllowance extends RootModel
         $allowance = new self();
 
         $allowance->setActor($user);
+
         $allowance->save();
     }
 

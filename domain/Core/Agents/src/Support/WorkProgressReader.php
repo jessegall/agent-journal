@@ -35,8 +35,10 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query;
 use Illuminate\Support\Arr;
 
 /**
@@ -665,13 +667,19 @@ final readonly class WorkProgressReader
             return [];
         }
 
-        $subjects = $assignments->pluck('inbox_id', 'child_id')->map(InboxSubject::of(...));
-
-        $children = Agent::query()->whereIn('parent_id', $subjects->keys()->all())->get()->filter(
-            static fn (Agent $agent): bool => $agent->origin_subject->isSameAs(
-                Option::fromValue($subjects->get($agent->parent_id->get())),
-            ),
+        $parentIds = $assignments->pluck('child_id')->values()->all();
+        $query = Agent::query()->whereIn('parent_id', $parentIds)->whereExists(
+            static fn (Query\Builder $work): Query\Builder => $work->from('agent_assignments as parent_work')
+                ->whereIn('parent_work.child_id', $parentIds)
+                ->whereColumn('parent_work.child_id', 'agents.parent_id')
+                ->whereRaw("agents.origin_subject = 'inbox:' || parent_work.inbox_id"),
         );
+        $actorIds = $query->clone()->textsOf('actor_id');
+        $waiting = $this->waitingActorIds($actorIds);
+        $recent = CarbonImmutable::now()->subDay();
+        $query->where(static fn (Builder $agents): Builder => $agents
+            ->possiblyAtWork($waiting)->orWhere->wroteSince($recent));
+        $children = new Collection($query->inParts()->all());
 
         $progress = $this->progressOf($children);
         $working = [];

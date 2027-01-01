@@ -54,6 +54,8 @@ use Domain\Projects\Data\LeftoverBackupData;
 use Domain\Projects\Data\LeftoverVolumeData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\MoveProjectStorageData;
+use Domain\Projects\Data\NoteLinkMachineData;
+use Domain\Projects\Data\NoteProjectDockerActorData;
 use Domain\Projects\Data\OpenProjectBundleData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
@@ -71,8 +73,8 @@ use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
+use Domain\Projects\Dto\KnownMachine;
 use Domain\Projects\Dto\LinkedFolder;
-use Domain\Projects\Dto\MachineName;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Dto\VolumeRoom;
 use Domain\Projects\Enums\BundleSource;
@@ -504,6 +506,38 @@ final class Project extends RootModel implements
     }
 
     /**
+     * Notes on the user's links to the folder the machine a program connected from there.
+     */
+    public function noteLinkMachine(NoteLinkMachineData $data): void
+    {
+        $links = $this->linksAt($data->folder, $data->userId);
+
+        if ($links->isEmpty()) {
+            return;
+        }
+
+        $isOnlyMachine = $this->holdsFolderAlone($data);
+
+        foreach ($links as $link) {
+            $link->noteMachine($this, $data, $isOnlyMachine);
+        }
+    }
+
+    /**
+     * Whether no link of the user shows that another machine holds the folder: none has another mark, and those without
+     * a mark all name one machine.
+     */
+    private function holdsFolderAlone(NoteLinkMachineData $data): bool
+    {
+        $links = ProjectLink::queryUnder(self::query())->toFolderOf($data->folder, $data->userId)->get();
+        $unmarked = $links->filter(static fn (ProjectLink $link): bool => $link->machine_mark->isEmpty());
+        $names = $unmarked->flatMap(static fn (ProjectLink $link): array => [...$link->machineNameKey()])->unique();
+
+        return $names->count() <= 1
+            && $links->every(static fn (ProjectLink $link): bool => ! $link->isMarkedOtherThan($data->machineMark));
+    }
+
+    /**
      * Lets agents on the server work in the project's linked folder.
      */
     public function allowFolderAgents(): void
@@ -682,14 +716,40 @@ final class Project extends RootModel implements
 
     /**
      * Lets the actor write in the storage, giving the lock it has there already; refused while a backup of it is made and
-     * while another actor writes in it, in a folder around it or in one inside it.
+     * while another actor has a turn in it, in a folder around it or in one inside it.
      */
     public function lockStorage(ProjectStorage $storage, Actor $actor, CreateStorageLockData $data): StorageLock
     {
         $storage->assertLockableBy($actor);
 
-        return $storage->firstLocksOf($actor->actorId())
-            ->getOrCall(fn (): StorageLock => $this->createStorageLock($storage, $actor, $data));
+        foreach ($storage->firstLocksOf($actor->actorId()) as $held) {
+            $held->beginTurn();
+
+            return $held;
+        }
+
+        return $this->createStorageLock($storage, $actor, $data);
+    }
+
+    /**
+     * Lets others have a turn in every folder of the project the actor writes in, while its commands go on.
+     *
+     * @param  Actor  $actor
+     * @return list<StorageLock>
+     */
+    public function endLockTurnsOf(Actor $actor): array
+    {
+        $locks = $this->getStorageLocksOfActor($actor->actorId())->values()->all();
+
+        foreach ($locks as $lock) {
+            $lock->endTurn();
+        }
+
+        if ($locks !== []) {
+            $this->raise(new ProjectFolderReleased($this->id, $this->number));
+        }
+
+        return $locks;
     }
 
     /**
@@ -1109,6 +1169,18 @@ final class Project extends RootModel implements
         $store = $this->requestedDockerStoreOf($storage);
 
         $store->grantTo($writer);
+
+        return $store;
+    }
+
+    /**
+     * Notes on the folder's own Docker store, made the first time it is requested, that the actor uses it.
+     */
+    public function noteDockerActor(ProjectStorage $storage, NoteProjectDockerActorData $data): FolderDocker
+    {
+        $store = $this->requestedDockerStoreOf($storage);
+
+        $store->noteActor($data);
 
         return $store;
     }
@@ -2072,19 +2144,39 @@ final class Project extends RootModel implements
      *
      * @param  string  $folder
      * @param  string  $userId
-     * @param  Option<string>  $machine
+     * @param  Option<string>  $machineName
+     * @param  Option<string>  $machineMark
      * @return bool
      */
-    public function isLinkedTo(string $folder, string $userId, Option $machine = new None()): bool
+    public function isLinkedTo(
+        string $folder,
+        string $userId,
+        Option $machineName = new None(),
+        Option $machineMark = new None(),
+    ): bool {
+        $machine = new KnownMachine($machineName, $machineMark);
+
+        return $this->linksAt($folder, $userId)->contains(
+            static fn (ProjectLink $link): bool => $link->knownMachine()->isSameAs($machine),
+        );
+    }
+
+    /**
+     * The user's links to the folder, its own and those of the projects that joined it.
+     *
+     * @param  string  $folder
+     * @param  string  $userId
+     * @return Collection<int, ProjectLink>
+     */
+    private function linksAt(string $folder, string $userId): Collection
     {
         $joined = $this->joinedProjects()->with('links')->get()->flatMap(
             static fn (self $project): Collection => $project->links,
         );
 
-        return $this->links()->get()->concat($joined)->contains(
+        return $this->links()->get()->concat($joined)->filter(
             fn (ProjectLink $link): bool => $link->folder->isSameAs(new Some($folder))
-                && $link->linked_by_id->getOrElse($this->actor_id) === $userId
-                && MachineName::areSame($link->machine, $machine),
+                && $link->linked_by_id->getOrElse($this->actor_id) === $userId,
         );
     }
 

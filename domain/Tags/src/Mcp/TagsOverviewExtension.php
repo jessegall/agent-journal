@@ -27,6 +27,6 @@ final readonly class TagsOverviewExtension implements OverviewExtension
             return [];
         }
 
-        return ['tags' => Tag::query()->forRecord($record)->pluck('tags.name')->all()];
+        return ['tags' => Tag::query()->forRecord($record)->textsOf('tags.name')];
     }
 }

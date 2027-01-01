@@ -24,12 +24,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CopiesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(TaskInFocusSection::class)]
 final class TaskInFocusSectionTest extends EngineTestCase
 {
+    use CopiesRecords;
     use CountsDatabaseQueries;
     use SeedsAccounts;
 
@@ -135,6 +137,21 @@ final class TaskInFocusSectionTest extends EngineTestCase
         $this->assertContains('title: Task 2', $lines);
         $this->assertSame(trans_choice('tasks.overview.left_out', 480), $lines[count($lines) - 1]);
         $this->assertCount(501, $this->app->make(TaskFocusReader::class)->startedBy($agent));
+    }
+
+    public function test_a_task_in_focus_with_more_log_lines_than_one_query_reads_comes_whole(): void
+    {
+        $agent = $this->agentActor();
+        $task = $this->taskOf($agent, 'Paint the fence');
+
+        $this->start($agent, $task);
+        $this->log($agent, $task, 'One coat is on.');
+        $this->copyRecord('task_logs', (string) DB::table('task_logs')->value('id'), 499);
+        $this->log($agent, $task, 'The paint is dry.');
+
+        $lines = $this->app->make(TaskInFocusSection::class)->linesFor($agent);
+
+        $this->assertStringContainsString('The paint is dry.', implode("\n", $lines));
     }
 
     /**

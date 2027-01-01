@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sharing\Dto\LinkAddress;
 use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Resources\ArtifactLinkLeaseResource;
+use Domain\Artifacts\Support\ReleaseRules;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,6 +32,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $oldest_safe_copy
+ * @property int $oldest_safe_play
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -93,6 +95,7 @@ final class ArtifactLinkLease extends RootModel
             'writer_rules' => $rules,
             'viewer_build' => $viewerBuild,
             'oldest_safe_copy' => $oldestSafe,
+            'oldest_safe_play' => ReleaseRules::OLDEST_SAFE_PLAY,
             'leased_until' => DB::query()->selectRaw('now() + make_interval(secs => ?)', [$seconds]),
         ]) === 1;
     }

@@ -45,6 +45,7 @@ final class RunFromScriptTest extends EngineTestCase
             'scripts/lib/artifact-viewer.sh',
             'scripts/lib/ports.sh',
             'scripts/lib/demos.sh',
+            'scripts/lib/installation.sh',
         ] as $script) {
             File::copy(base_path($script), "{$this->folder}/project/{$script}");
         }
@@ -107,7 +108,9 @@ final class RunFromScriptTest extends EngineTestCase
 
         $this->assertSame(
             [
-                'compose rm --stop --force vite',
+                'compose rm --stop --force --volumes vite',
+                'compose exec -T postgres psql -qtAX -U  -d journal -c '
+                    ."SELECT value::jsonb #>> '{}' FROM setting_values WHERE key = 'installation.id'",
                 'compose run --rm --no-deps -T queue mkdir -p /srv/journal/driver-stdio/demo-sockets',
                 'compose up --detach --remove-orphans',
             ],

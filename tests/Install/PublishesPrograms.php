@@ -48,7 +48,7 @@ trait PublishesPrograms
         $library = base_path('scripts/lib/program-sources.sh');
         $code = Process::run(['sh', '-c', '. "$1" && printf %s "$PROGRAM_SOURCES_QUESTION"', 'sh', $library]);
 
-        return ['run', '--rm', '--network', 'none', '--entrypoint', 'sh', $image, '-c', $code->throw()->output(), 'sh',
+        return ['run', '--rm', '--log-driver', 'none', '--label', '@ANY@', '--network', 'none', '--entrypoint', 'sh', $image, '-c', $code->throw()->output(), 'sh',
             ...$programs];
     }
 

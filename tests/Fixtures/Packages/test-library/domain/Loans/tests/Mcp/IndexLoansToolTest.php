@@ -38,6 +38,7 @@ final class IndexLoansToolTest extends EngineTestCase
     public function test_it_answers_for_a_loan(): void
     {
         $this->actingOwner();
+
         $this->loan();
 
         JournalServer::tool(IndexLoansTool::class, ['filter' => 'free'])->assertHasNoErrors()->assertDontSee('Odes');

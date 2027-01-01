@@ -9,6 +9,7 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\SealPaths;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\AgentImageResolver;
@@ -48,6 +49,58 @@ final class AgentImageResolverTest extends EngineTestCase
         FirstImageSource::$offer = $this->selected('selection-1');
 
         $this->assertSame('selection-1', $this->resolve()->selectionDigest->get());
+    }
+
+    public function test_a_session_on_an_image_without_a_seal_goes_on_with_the_sealed_one_while_it_runs_and_after(): void
+    {
+        $pinned = $this->unsealed('selection-1');
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($pinned));
+        FirstImageSource::$sealed = DriverImageData::from([...$pinned->toArray(), 'sealDigest' => 'seal-1']);
+        $session = AgentSession::query()->option();
+
+        $this->assertSame('seal-1', $this->resolve($session)->sealDigest->get());
+
+        $this->docker->startContainer(new ContainerStart($pinned->imageDigest, new AgentContainer($this->agent->actorId())->name(), ['sleep']));
+
+        $this->assertSame('seal-1', $this->resolve($session)->sealDigest->get());
+    }
+
+    public function test_a_session_kept_on_a_sealed_image_goes_on_with_it(): void
+    {
+        $sealed = $this->selected('selection-1');
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($sealed));
+        FirstImageSource::$offer = $sealed;
+
+        $receipt = $this->resolve(AgentSession::query()->option());
+
+        $this->assertSame('seal-selection-1', $receipt->sealDigest->get());
+        $this->assertSame(['/usr/local/bin/journal-hook'], $receipt->sealPaths->get()->restored);
+    }
+
+    public function test_a_session_whose_container_stopped_takes_the_image_chosen_now_in_place_of_one_without_a_seal(): void
+    {
+        $pinned = $this->unsealed('selection-1');
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($pinned));
+        FirstImageSource::$sealed = DriverImageData::from([...$pinned->toArray(), 'sealDigest' => 'seal-1']);
+        FirstImageSource::$offer = $this->selected('selection-2');
+
+        $receipt = $this->resolve(AgentSession::query()->option());
+
+        $this->assertSame('seal-selection-2', $receipt->sealDigest->get());
+    }
+
+    public function test_a_running_container_whose_image_waits_for_a_yes_gives_way_to_the_image_chosen_now(): void
+    {
+        $pinned = $this->unsealed('selection-1');
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($pinned));
+        $name = new AgentContainer($this->agent->actorId())->name();
+        $this->docker->startContainer(new ContainerStart($pinned->imageDigest, $name, ['sleep']));
+        FirstImageSource::$awaitsApproval = true;
+        FirstImageSource::$offer = $this->selected('selection-2');
+
+        $receipt = $this->resolve(AgentSession::query()->option());
+
+        $this->assertSame('seal-selection-2', $receipt->sealDigest->get());
     }
 
     public function test_two_offers_are_refused(): void
@@ -190,6 +243,8 @@ final class AgentImageResolverTest extends EngineTestCase
 
         FirstImageSource::$offer = null;
         FirstImageSource::$keepsPins = false;
+        FirstImageSource::$sealed = null;
+        FirstImageSource::$awaitsApproval = false;
         SecondImageSource::$offer = null;
 
         $this->docker = new SeenDocker();
@@ -213,9 +268,21 @@ final class AgentImageResolverTest extends EngineTestCase
     }
 
     /**
-     * A checked image of a selection of drivers, which Docker holds.
+     * A sealed and checked image of a selection of drivers, which Docker holds.
      */
     private function selected(string $selection): DriverImageData
+    {
+        return DriverImageData::from([
+            ...$this->unsealed($selection)->toArray(),
+            'sealDigest' => "seal-{$selection}",
+            'sealPaths' => new SealPaths(['/usr/local/bin/journal-hook'], [], [])->toArray(),
+        ]);
+    }
+
+    /**
+     * The checked image of a selection as a version without seals kept it.
+     */
+    private function unsealed(string $selection): DriverImageData
     {
         $machine = $this->docker->imageMachine();
 

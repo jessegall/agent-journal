@@ -26,6 +26,30 @@ final readonly class SkillFilters extends ResourceFilters
     }
 
     /**
+     * The skills every agent reads.
+     */
+    public static function required(): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->required());
+    }
+
+    /**
+     * Leaves out the skills every agent reads.
+     */
+    public function withoutRequired(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->notRequired());
+    }
+
+    /**
+     * Keeps the skills whose name holds the words.
+     */
+    public function matching(string $words): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->containingWords($words));
+    }
+
+    /**
      * The skill the journal ships under the key.
      */
     public static function shipped(string $key): self

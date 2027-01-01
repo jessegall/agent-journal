@@ -20,6 +20,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Trait_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -62,7 +63,7 @@ final readonly class HandedModelValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'handed-model:5';
+        return 'handed-model:6';
     }
 
     /**
@@ -152,8 +153,8 @@ final readonly class HandedModelValidator extends CodeValidator
     }
 
     /**
-     * Whether others hand the class a record's values: no model, no command handler, no policy, no class made from a
-     * record, no part of a page and no exception.
+     * Whether others hand the class a record's values: no model or trait of one, no command handler, no policy, no class
+     * made from a record, no part of a page and no exception.
      *
      * @param  ClassLike  $class
      * @param  Closure(string, class-string): bool  $isBelow
@@ -164,6 +165,11 @@ final readonly class HandedModelValidator extends CodeValidator
         $name = $class->namespacedName?->toString();
 
         if ($name === null || str_contains($name, '\\Http\\') || str_contains($name, '\\Policies\\') || in_array($name, self::EXCEPTIONS, true)) {
+            return false;
+        }
+
+        // The methods of a trait beside the models are methods of the model itself.
+        if ($class instanceof Trait_ && str_contains($name, '\\Models\\')) {
             return false;
         }
 
@@ -224,7 +230,7 @@ final readonly class HandedModelValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a service that takes a model is found; a command handler and the model itself are kept',
+                        'a service that takes a model is found; a command handler, the model itself and a trait of it are kept',
                         ['tests/Fixtures/ModelChangeCaller'],
                         [
                             "tests/Fixtures/ModelChangeCaller/LampService.php:11\tLampService::dim takes the model Tests\\Fixtures\\ModelChangeCaller\\Models\\Lamp",

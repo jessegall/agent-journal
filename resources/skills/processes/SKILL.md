@@ -29,8 +29,8 @@ Give it a short name, such as “frontend test suite”, and the command without
 
 ## Waiting for one: the ladder
 
-The journal tells you by itself when a process ends, and starts you again when your turn is over. So you never have to
-look whether it is done. Stop at the first yes.
+The journal tells you when a process ends, and starts you again if your turn is over. So never check whether it is
+done. Stop at the first yes.
 
 1. **Is there other work you can do?** Do it. The news comes with your next tool.
 2. **Is there nothing else to do?** Call `processes_await` with its number and end your turn. You are started again the

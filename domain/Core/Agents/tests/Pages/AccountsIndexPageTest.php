@@ -30,9 +30,11 @@ use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -41,6 +43,29 @@ final class AccountsIndexPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsAccounts;
+
+    #[WritesRecords('more agents than a test has time to start')]
+    public function test_account_cards_do_not_count_the_agents_of_each_account(): void
+    {
+        $this->actor();
+        $accountId = $this->codexAccount('Work');
+        $agent = $this->agentOn($accountId);
+
+        DB::statement('set local session_replication_role = replica');
+        DB::statement(<<<'SQL'
+            insert into agents
+            select (jsonb_populate_record(null::agents, to_jsonb(agents) || jsonb_build_object(
+                'id', lpad(n::text, 26, 'e'), 'actor_id', lpad(n::text, 26, 'f'), 'number', 1000 + n
+            ))).*
+            from agents, generate_series(1, 600) as n where agents.id = ?
+            SQL, [$agent->id]);
+        DB::statement('set local session_replication_role = default');
+
+        $queries = $this->queriesOn('agents', fn () => $this->get('/accounts')->assertOk());
+        $counts = array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'group by "account_id"'));
+
+        $this->assertCount(0, $counts);
+    }
 
     public function test_each_account_is_a_card_and_the_top_bar_adds_one(): void
     {

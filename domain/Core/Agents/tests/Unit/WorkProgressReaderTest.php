@@ -45,6 +45,7 @@ use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\WorkProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -59,6 +60,7 @@ use Mockery;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(WorkProgressReader::class)]
@@ -566,6 +568,41 @@ final class WorkProgressReaderTest extends EngineTestCase
         $this->assertSame(IconStatus::Resting, $progress->iconStatus());
     }
 
+    #[WritesRecords('more finished children than a test has time to start')]
+    public function test_finished_children_are_not_loaded_to_find_working_children(): void
+    {
+        Queue::fake();
+        [, $child, $inboxId] = $this->assignedFamily();
+
+        $nested = $this->childStartedBy($child, $inboxId);
+        $work = AgentAssignment::query()->forChildren([$nested->id])->sole();
+        $this->asActor($nested, fn (): string => $this->write($work->inbox_id, 'Done.'));
+        DB::statement('set local session_replication_role = replica');
+        DB::statement(<<<'SQL'
+            insert into agents
+            select (jsonb_populate_record(null::agents, to_jsonb(agents) || jsonb_build_object(
+                'id', lpad(copy::text, 26, '0'),
+                'actor_id', lpad(copy::text, 26, 'a'),
+                'number', 1000 + copy
+            ))).*
+            from agents, generate_series(1, 300) as copy
+            where agents.id = ?
+            SQL, [$nested->id]);
+        DB::statement('set local session_replication_role = default');
+
+        $this->travel(2)->days();
+        $this->childStartedBy($child, $inboxId);
+        $loaded = 0;
+        Agent::retrieved(static function () use (&$loaded): void {
+            $loaded++;
+        });
+
+        $progress = $this->progressOf($child);
+
+        $this->assertSame(WorkStatus::Waiting, $progress->status);
+        $this->assertLessThan(20, $loaded);
+    }
+
     public function test_children_that_each_wait_for_a_child_of_their_own_are_read_at_once(): void
     {
         Queue::fake();
@@ -668,7 +705,7 @@ final class WorkProgressReaderTest extends EngineTestCase
     {
         $nested = $this->agentOn($child->accountId);
         $nestedInbox = $this->openInbox('Routes', [$child, $nested]);
-        $data = AssignmentReceiptData::new(InboxSubject::of($inboxId), hash('sha256', 'nested'), hash('sha256', 'read'));
+        $data = AssignmentReceiptData::new(InboxSubject::of($inboxId), hash('sha256', $nested->id), hash('sha256', 'read'));
         $command = new AssignAgentCommand($child->id, $nested->id, $nestedInbox->id, 'Read the API routes.', $data);
 
         $this->asActor($child, fn () => $this->dispatch($command));

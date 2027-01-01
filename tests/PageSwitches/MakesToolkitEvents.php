@@ -7,13 +7,16 @@ namespace Tests\PageSwitches;
 use Domain\Toolkits\Catalogue\EntryReviewer;
 use Domain\Toolkits\Catalogue\ToolkitDrafter;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
+use Domain\Toolkits\Commands\DeclineImageProposal\DeclineImageProposalCommand;
 use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
+use Domain\Toolkits\Data\DeclineImageProposalData;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Data\UpdateToolkitImageData;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Tests\Support\ProposesImageTools;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
@@ -24,6 +27,7 @@ use Generator;
  */
 trait MakesToolkitEvents
 {
+    use ProposesImageTools;
     use RequestsToolkitBuilds;
     use SeedsToolkitEntries;
     use WorksToolkitAttempts;
@@ -84,6 +88,23 @@ trait MakesToolkitEvents
         $this->dispatch(new DeleteToolkitImageCommand($this->createImage('Spare image')->id));
 
         yield 'another image is deleted';
+    }
+
+    /**
+     * A tool an agent proposes for the image, which a person declines.
+     *
+     * @return Generator<int, string>
+     */
+    private function toolkitImageProposalEvents(PageEvent $event): Generator
+    {
+        $imageId = $event->idOf('image')->getOrCall($this->image(...));
+        $proposal = $this->propose($this->agentActor(), $this->storedImageOf($imageId)->asResource());
+
+        yield 'an agent proposes a tool';
+
+        $this->dispatch(new DeclineImageProposalCommand($proposal->id, DeclineImageProposalData::new()));
+
+        yield 'the tool is declined';
     }
 
     /**

@@ -27,6 +27,10 @@ final readonly class ScreenBytesCheck
 
     private const string PLAY_SCRIPT = __DIR__.'/../../resources/still/play.js';
 
+    private const string PUBLIC_PLAY_SHELL = __DIR__.'/../../resources/still/play-public.html';
+
+    private const string PUBLIC_PLAY_SCRIPT = __DIR__.'/../../resources/still/play-public.js';
+
     private const string SCREEN = '/\G<template data-journal-screen="[^"<]+"><style>((?:(?!<\/style>).)*+)<\/style>/s';
 
     private const string SCRIPT = '/\G<script>((?:(?!<\/script>).)*+)<\/script>/s';
@@ -79,11 +83,27 @@ final readonly class ScreenBytesCheck
      */
     public function passesPlaying(string $file): bool
     {
+        return $this->isPlayingFileOf($file, self::PLAY_SHELL, self::PLAY_SCRIPT, ScreenMode::Playing);
+    }
+
+    /**
+     * Whether the playing file of a public copy passes, with the shell and the script of a public one.
+     */
+    public function passesPublicPlaying(string $file): bool
+    {
+        return $this->isPlayingFileOf($file, self::PUBLIC_PLAY_SHELL, self::PUBLIC_PLAY_SCRIPT, ScreenMode::Published);
+    }
+
+    /**
+     * Whether the file holds the fixed lines, the script of that shell as it is, and only allowed screens.
+     */
+    private function isPlayingFileOf(string $file, string $shellPath, string $scriptPath, ScreenMode $mode): bool
+    {
         if (preg_match('//u', $file) !== 1) {
             return false;
         }
 
-        $shell = new PlayShell($this->files->get(self::PLAY_SHELL), $this->files->get(self::PLAY_SCRIPT));
+        $shell = new PlayShell($this->files->get($shellPath), $this->files->get($scriptPath));
         $marked = $shell->around("\x03", "\x02");
 
         $pattern = strtr(preg_quote($marked, '/'), [
@@ -95,14 +115,15 @@ final readonly class ScreenBytesCheck
             return false;
         }
 
-        return $this->isStyle($found[1]) && $this->areScreens($found[2]);
+        return $this->isStyle($found[1]) && $this->areScreens($found[2], $mode);
     }
 
     /**
      * @param  string  $screens
+     * @param  ScreenMode  $mode
      * @return bool
      */
-    private function areScreens(string $screens): bool
+    private function areScreens(string $screens, ScreenMode $mode): bool
     {
         $at = 0;
 
@@ -111,7 +132,7 @@ final readonly class ScreenBytesCheck
                 return false;
             }
 
-            $at = $this->readTags($screens, $at + strlen($found[0]), ScreenMode::Playing);
+            $at = $this->readTags($screens, $at + strlen($found[0]), $mode);
 
             if (substr($screens, $at, strlen(self::END_OF_SCREEN)) !== self::END_OF_SCREEN) {
                 return false;
@@ -190,6 +211,10 @@ final readonly class ScreenBytesCheck
 
             if ($mode->keepsScripts() && $element === 'a' && $name === 'href' && str_starts_with($value, '#')) {
                 continue;
+            }
+
+            if ($name === ScreenList::ARTIFACT_NAME && ! $mode->namesArtifacts()) {
+                return false;
             }
 
             if (! $this->isListed($element, $name, htmlspecialchars_decode($value, ENT_QUOTES | ENT_HTML5))) {

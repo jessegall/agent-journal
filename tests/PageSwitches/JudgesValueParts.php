@@ -271,6 +271,7 @@ trait JudgesValueParts
         );
 
         ksort($listeners);
+        uksort($listeners, static fn (string $one, string $other): int => self::rankOf($one) <=> self::rankOf($other));
 
         $positions = array_flip(array_keys($listeners));
         $tests = static::partCountOf($address);

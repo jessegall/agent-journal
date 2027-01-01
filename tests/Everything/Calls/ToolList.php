@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Everything\Calls;
 
 use App\Engine\Drivers\Contracts\ToolIndex;
+use Illuminate\Contracts\Foundation\Application;
 use Tests\Support\Extensions\WalkedExtension;
 
 /**
@@ -49,14 +50,24 @@ final class ToolList
      */
     public static function all(): iterable
     {
-        $app = ListedJournal::app();
+        foreach (self::of(ListedJournal::app()) as $name) {
+            yield $name => [$name];
+        }
+    }
 
+    /**
+     * Those tools of the application.
+     *
+     * @param  Application  $app
+     * @return list<string>
+     */
+    public static function of(Application $app): array
+    {
         $tools = $app->make(ToolIndex::class);
 
-        foreach ($tools->names() as $name) {
-            if (WalkedExtension::includes($tools->classNamed($name)->get())) {
-                yield $name => [$name];
-            }
-        }
+        return array_values(array_filter(
+            $tools->names(),
+            static fn (string $name): bool => WalkedExtension::includes($tools->classNamed($name)->get()),
+        ));
     }
 }

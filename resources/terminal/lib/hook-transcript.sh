@@ -218,7 +218,7 @@ read_facts() {
 
 # Prints the facts of the hook on its input: ask_jq <type> <new part of the transcript> <report> <finds the usage>
 ask_jq() {
-    jq -Rrs --arg type "$1" --rawfile looked "$2" --rawfile reported "$3" --arg process "$$" \
+    HOME=/dev/null jq -Rrs --arg type "$1" --rawfile looked "$2" --rawfile reported "$3" --arg process "$$" \
         --arg session "$LOOK_SESSION" --arg transcript "$LOOK_TRANSCRIPT" --arg agent "$LOOK_AGENT" \
         --arg start "$LOOK_START" --arg last "$LOOK_LAST" --arg known "$LOOK_KNOWN" --arg readsUsage "$READS_USAGE" \
         --arg window "${JOURNAL_CONTEXT_WINDOW:-}" --arg texts "$WANTS_TEXTS" --rawfile told "$TOLD_FILE" \
@@ -290,7 +290,7 @@ add_fact() {
     local fact=$1 whole
     shift
     [ "$HOOK_READ" = yes ] || return 1
-    whole=$(jq -c "$@" ". + ($fact)" 2> /dev/null <<EOF
+    whole=$(HOME=/dev/null jq -c "$@" ". + ($fact)" 2> /dev/null <<EOF
 $PAYLOAD
 EOF
     ) || return 1

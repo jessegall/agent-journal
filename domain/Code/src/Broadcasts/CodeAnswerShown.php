@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Code\Broadcasts;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Live\BroadcastsAfterAnswer;
 use App\Http\Live\LiveValueShown;
 use App\Http\Live\SentToViewers;
@@ -24,8 +26,14 @@ final readonly class CodeAnswerShown implements ShouldBroadcast, ShouldRescue
      * @param  list<string>  $viewerIds
      * @param  string  $filesKey
      * @param  CodeAnswerData  $answer
+     * @param  Option<string>  $readName
      */
-    public function __construct(public array $viewerIds, public string $filesKey, public CodeAnswerData $answer) {}
+    public function __construct(
+        public array $viewerIds,
+        public string $filesKey,
+        public CodeAnswerData $answer,
+        public Option $readName = new None(),
+    ) {}
 
     /**
      * Whether the answer fits in a broadcast.
@@ -46,7 +54,7 @@ final readonly class CodeAnswerShown implements ShouldBroadcast, ShouldRescue
     }
 
     /**
-     * Whose files they are, what was asked and the answer; without the answer when it is too big, and the page then fetches it.
+     * Whose files they are, the read, what was asked and the answer; without the answer when it is too big, and the page then fetches it.
      *
      * @return array<string, mixed>
      */
@@ -54,6 +62,7 @@ final readonly class CodeAnswerShown implements ShouldBroadcast, ShouldRescue
     {
         return [
             'filesKey' => $this->filesKey,
+            'read' => $this->readName->getOrElse(null),
             'type' => $this->answer->type->value,
             'path' => $this->answer->path,
             'answer' => $this->isWhole() ? $this->answer->toArray() : null,

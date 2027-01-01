@@ -6,9 +6,11 @@ namespace Tests\Extension;
 
 use Generator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Everything\Calls\Caller;
 use Tests\Everything\Calls\ToolList;
+use Tests\PageSwitches\FindsWideReads;
 use Tests\PageSwitches\JudgesIdleReloads;
 use Tests\PageSwitches\MakesPageEvents;
 use Tests\PageSwitches\PageEvent;
@@ -23,7 +25,10 @@ use Tests\Support\Extensions\Unreached;
 #[WalkerTest]
 final class ExtensionReloadTest extends PageTestCase
 {
-    use JudgesIdleReloads;
+    use FindsWideReads;
+    use JudgesIdleReloads {
+        JudgesIdleReloads::idleReloadsOf as idleReloadsOfEveryEvent;
+    }
     use MakesExtensionWorld;
     use MakesPageEvents;
 
@@ -67,6 +72,32 @@ final class ExtensionReloadTest extends PageTestCase
     }
 
     /**
+     * What is read again for an event of the extension that never changed it. A value that listens for an event of the
+     * journal listens for a whole group the extension cannot narrow, so what it left unchanged is only listed.
+     *
+     * @param  array<string, mixed>  $page
+     * @param  array<string, string>  $recordIds
+     * @param  array<string, list<string>>  $listeners
+     * @return array<string, string>
+     */
+    private function idleReloadsOf(array $page, string $address, array $recordIds, array $listeners): array
+    {
+        $idle = $this->idleReloadsOfEveryEvent($page, $address, $recordIds, $listeners);
+
+        return array_filter($idle, static function (string $words, string $key): bool {
+            $group = Str::afterLast($key, ' for ');
+
+            if (! isset(self::eventGroups()[$group])) {
+                return true;
+            }
+
+            Unreached::note($group, "no command of the extension changes the value: {$words}");
+
+            return false;
+        }, ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
      * Runs each command of the extension that raises the event: an event of the journal cannot be aimed at a record of
      * the extension. On a page about an agent the tools of the extension are called too, as that agent.
      *
@@ -98,7 +129,7 @@ final class ExtensionReloadTest extends PageTestCase
             return;
         }
 
-        foreach (ToolList::all() as [$name]) {
+        foreach (ToolList::of($this->app) as $name) {
             foreach (['', '?'] as $ending) {
                 if (ToolList::callerOf($name) === Caller::Agent && $this->callToolAsAgent($name, $ending)) {
                     yield $name.$ending;

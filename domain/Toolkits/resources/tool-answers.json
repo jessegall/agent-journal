@@ -261,43 +261,7 @@
             ]
         },
         "toolkit_images_add_tool": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string",
-                    "examples": [
-                        "01J…"
-                    ]
-                },
-                "toolkits": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "status": {
-                    "type": "string",
-                    "enum": [
-                        "not_built",
-                        "building",
-                        "ready",
-                        "failed"
-                    ]
-                },
-                "version": {
-                    "type": "integer"
-                },
-                "isProgramAwaited": {
-                    "type": "boolean"
-                }
-            },
-            "required": [
-                "id",
-                "toolkits",
-                "status",
-                "version",
-                "isProgramAwaited"
-            ]
+            "type": "string"
         },
         "toolkit_images_build": {
             "type": "object",

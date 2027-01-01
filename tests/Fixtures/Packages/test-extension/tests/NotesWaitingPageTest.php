@@ -32,9 +32,9 @@ use Tests\Support\SwitchesPages;
 /**
  * A page outside a chat answers a question and refuses a change with a reason.
  */
-#[RequiresOptionalDomain(IntegrationsDomain::class)]
-#[RequiresOptionalDomain(QuestionsDomain::class)]
 #[TestSubject(NotesWaitingPage::class)]
+#[RequiresOptionalDomain(QuestionsDomain::class)]
+#[RequiresOptionalDomain(IntegrationsDomain::class)]
 final class NotesWaitingPageTest extends EngineTestCase
 {
     use SeedsChanges;
@@ -80,12 +80,12 @@ final class NotesWaitingPageTest extends EngineTestCase
 
         $this->app->forgetScopedInstances();
 
-        $answerUrl = $shown['props']['firstCards'][0]['question']['answerUrl'];
-        $answered = $this->press($shown, 'post', $answerUrl, ['answer' => 'Yes'])->assertOk()->json('props');
+        $replyUrl = $shown['props']['firstCards'][0]['question']['answerUrl'];
+        $replied = $this->press($shown, 'post', $replyUrl, ['answer' => 'Yes'])->assertOk()->json('props');
 
         $this->assertSame(QuestionStatus::Answered, $question->fresh()->status);
-        $this->assertFalse($answered['firstCards'][0]['question']['isOpen']);
-        $this->assertArrayNotHasKey('secondCards', $answered);
+        $this->assertFalse($replied['firstCards'][0]['question']['isOpen']);
+        $this->assertArrayNotHasKey('secondCards', $replied);
 
         $this->app->forgetScopedInstances();
 
@@ -109,11 +109,16 @@ final class NotesWaitingPageTest extends EngineTestCase
 
         $change = $this->preparedChange();
         $upload = $this->dispatch(new CreateUploadCommand($this->chatId, CreateUploadData::new($file)));
+
         $data = CreateQuestionData::new(
             title: 'Use this plan?',
             context: 'Ready.',
-            shows: [['record' => "upload:{$upload->id}", 'name' => 'Plan']],
+            shows: [[
+                'record' => "upload:{$upload->id}",
+                'name' => 'Plan',
+            ]],
         );
+
         $questionId = $this->dispatch(new CreateQuestionCommand($data))->id;
 
         $url = route('test-notes.waiting', [

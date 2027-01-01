@@ -5,7 +5,7 @@
 
 # The settings of this client, each command naming the newest script.
 print_claude_settings() {
-    jq --arg hook "$(print_script_command journal-hook.sh)" --arg wake "$(print_script_command wait-for-work.sh)" \
+    HOME=/dev/null jq --arg hook "$(print_script_command journal-hook.sh)" --arg wake "$(print_script_command wait-for-work.sh)" \
         --arg status "$(print_script_command claude-status-line.sh)" '
         walk(if type == "object" and has("command")
             then .command |= (sub("__HOOK__"; $hook) | sub("__WAKE__"; $wake) | sub("__STATUS__"; $status)) else . end)
@@ -18,8 +18,8 @@ renew_claude_settings() (
     umask 077
     [ -f "$1/settings.json" ] || exit 0
     trap 'rm -f -- "$1/settings.json.new"' EXIT
-    print_claude_settings | jq --slurpfile chosen "$1/settings.json" '$chosen[0] + .' \
+    print_claude_settings | HOME=/dev/null jq --slurpfile chosen "$1/settings.json" '$chosen[0] + .' \
         > "$1/settings.json.new" || exit 1
-    [ "$(jq -cS . "$1/settings.json.new")" = "$(jq -cS . "$1/settings.json")" ] ||
+    [ "$(HOME=/dev/null jq -cS . "$1/settings.json.new")" = "$(HOME=/dev/null jq -cS . "$1/settings.json")" ] ||
         mv -f "$1/settings.json.new" "$1/settings.json"
 )

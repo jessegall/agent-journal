@@ -202,6 +202,10 @@ final class ViewerGrantTest extends EngineTestCase
             DB::unprepared('DROP FUNCTION artifact_viewer.add_comment');
             DB::unprepared('DROP FUNCTION artifact_viewer.read_copy');
             DB::unprepared('DROP FUNCTION artifact_viewer.asks_copy_password');
+            DB::unprepared('DROP FUNCTION artifact_viewer.read_play');
+            DB::unprepared('DROP FUNCTION artifact_viewer.read_preview');
+            DB::unprepared('DROP FUNCTION artifact_viewer.read_play_preview');
+            DB::unprepared('DROP FUNCTION artifact_viewer.note_preview');
             $migration->down();
 
             $owner = DB::scalar('SELECT current_user');

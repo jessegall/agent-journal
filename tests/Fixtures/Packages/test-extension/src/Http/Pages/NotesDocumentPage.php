@@ -27,8 +27,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The list of documents with one of them read in the panel beside it.
  */
 #[TypeScript]
-#[RequiresOptionalDomain(DocumentsDomain::class)]
 #[PageRequest(NotesDocumentRequest::class)]
+#[RequiresOptionalDomain(DocumentsDomain::class)]
 #[Route('/test-notes/documents/{document}', 'test-notes.documents.show')]
 final class NotesDocumentPage extends NotesDocumentsPage
 {
@@ -82,8 +82,8 @@ final class NotesDocumentPage extends NotesDocumentsPage
      */
     private function readingEvents(): array
     {
-        $place = $this->request->document()->reference();
+        $reference = $this->request->document()->reference();
 
-        return DataResolver::broadcastNamesAt([DocumentEvent::class], [$place]);
+        return DataResolver::broadcastNamesAt([DocumentEvent::class], [$reference]);
     }
 }

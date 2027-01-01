@@ -18,6 +18,7 @@ use Domain\TestExtension\Data\AllowNotesReadingData;
 use Domain\TestExtension\Data\CreateNoteData;
 use Domain\TestExtension\Models\Note;
 use Domain\TestExtension\TestExtensionDomain;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -45,7 +46,7 @@ final class AllowNotesReadingTest extends EngineTestCase
         $user = $this->actor();
         $note = $this->dispatch(new CreateTestNoteCommand(CreateNoteData::new('Buy milk')));
 
-        $id = $this->dispatch(new AllowNotesReadingCommand(new AllowNotesReadingData($note->id)));
+        $id = $this->allow($note->id);
 
         $this->assertSame($user->actorId(), AheadApproval::query()->findOrFail($id)->actor_id);
     }
@@ -54,39 +55,63 @@ final class AllowNotesReadingTest extends EngineTestCase
     {
         $user = $this->actor();
         $note = $this->dispatch(new CreateTestNoteCommand(CreateNoteData::new('Buy milk')));
-        $id = $this->dispatch(new AllowNotesReadingCommand(new AllowNotesReadingData($note->id)));
+        $id = $this->allow($note->id);
+
         $yes = [
             'approvalId' => $id,
             'subject' => RecordReference::to(Note::class, $note->id),
         ];
 
         $this->actor();
+
         $stranger = $this->agentActor();
 
         try {
             $this->write($stranger, $yes);
+
             $this->fail('The plan of a stranger was written.');
         } catch (PlanRefused) {
         }
 
         $this->actingAs($user);
+
         $this->current()->actAs($user);
+
         $agent = $this->agentActor();
 
         $this->assertSame(PlanStatus::Approved, $this->write($agent, $yes));
     }
 
     /**
+     * @param  Actor  $agent
      * @param  array{approvalId: string, subject: RecordReference}  $yes
      */
     private function write(Actor $agent, array $yes): PlanStatus
     {
-        $phases = [['title' => 'Read', 'goal' => 'Read.', 'tasks' => [['title' => 'Read it', 'brief' => 'Read.']]]];
+        $phases = [[
+            'title' => 'Read',
+            'goal' => 'Read.',
+            'tasks' => [[
+                'title' => 'Read it',
+                'brief' => 'Read.',
+            ]],
+        ]];
+
         $ahead = new Some($yes);
 
         return $this->domain(PlansApi::class)
             ->write($agent->actorId(), 'Read', 'Read.', 'none', $phases, ahead: $ahead)
             ->status;
+    }
+
+    /**
+     * Says yes about the note, and gives the id of the yes from the note the command creates.
+     */
+    private function allow(string $noteId): string
+    {
+        $this->dispatch(new AllowNotesReadingCommand(new AllowNotesReadingData($noteId)));
+
+        return Str::afterLast(Note::newestFirst()->firstOrFail()->title, ' ');
     }
 
     /**

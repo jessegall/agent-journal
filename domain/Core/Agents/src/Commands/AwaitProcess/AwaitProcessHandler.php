@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Commands\AwaitProcess;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Commands\ShowProcessEnd\ShowProcessEndCommand;
 use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Enums\AwaitOutcome;
 use Domain\Core\Agents\Events\AgentWaitStarted;
@@ -19,16 +20,18 @@ final readonly class AwaitProcessHandler extends CommandHandler
 {
     /**
      * Raises the wait for the agent's background process that runs or waits to run; one that ended is not waited for,
-     * and another process is refused. A native agent cannot wait for one that runs, as nothing starts it again.
+     * as the answer says so, and another process is refused. A native agent cannot wait for one that runs, as nothing starts it again.
      *
      * @param  AwaitProcessCommand  $command
-     * @return Generator<mixed, AgentWaitStarted, mixed, AwaitOutcome>
+     * @return Generator<mixed, AgentWaitStarted|ShowProcessEndCommand, mixed, AwaitOutcome>
      */
     public function handle(AwaitProcessCommand $command): Generator
     {
         $process = $this->processOf($command)->getOrThrow(AgentRefused::processNotRunning($command->processId));
 
         if (! $process->status->isPending()) {
+            yield new ShowProcessEndCommand($command->authenticatedActorId, $process->id);
+
             return AwaitOutcome::Ended;
         }
 

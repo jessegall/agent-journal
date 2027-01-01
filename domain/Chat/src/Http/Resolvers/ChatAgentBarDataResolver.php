@@ -27,7 +27,6 @@ use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentBarReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ViewerSwitches;
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Sessions\Contracts\AgentSessionReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Models\Agent;
@@ -57,7 +56,6 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly ChatAgentBarReader $bars,
         private readonly ViewerSwitches $switches,
         private readonly AgentSessionReader $sessions,
-        private readonly ActorResolver $actors,
     ) {}
 
     /**
@@ -122,7 +120,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         $wait = $this->waitOf($agent);
         $inboxId = $this->chat->recordId();
 
-        $keptDrivers = $this->sessions->driversOf($this->actors->actorOf($agent->actorId));
+        $keptDrivers = $this->sessions->driversOf($agent);
 
         $choices = Option::when(
             $accounts->isNotEmpty(),

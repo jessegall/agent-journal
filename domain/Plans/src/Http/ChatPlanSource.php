@@ -39,7 +39,7 @@ final readonly class ChatPlanSource implements ChatRecordSource
     #[Override]
     public function recordIdsIn(string $inboxId, Closure $dockedIds): array
     {
-        return $this->plansIn($inboxId)->values()->map(static fn (Plan $plan): string => $plan->id)->all();
+        return $this->plansIn($inboxId)->map(static fn (Plan $plan): string => $plan->id)->values()->all();
     }
 
     /**

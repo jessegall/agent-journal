@@ -23,6 +23,25 @@ final class SweepCopiesScriptTest extends EngineTestCase
 {
     use SweepsCopies;
 
+    public function test_the_hourly_round_keeps_only_the_newest_clean_copies_of_a_project(): void
+    {
+        $clean = 'domain/Terminals/resources/terminal/lib/clean-copy.sh';
+        $place = "{$this->folder}/.local/share/journal/clean-copies/project";
+
+        File::copy(base_path($clean), "{$this->folder}/bundle/lib/clean-copy.sh");
+        File::ensureDirectoryExists($place);
+
+        foreach ([1, 2, 3, 4] as $day) {
+            File::put("{$place}/commit-{$day}.ready", '');
+            touch("{$place}/commit-{$day}.ready", (int) mktime(12, 0, 0, 1, $day, 2026));
+        }
+
+        $this->look([]);
+
+        $this->assertFileDoesNotExist("{$place}/commit-1.ready");
+        $this->assertCount(3, File::glob("{$place}/*.ready"));
+    }
+
     public function test_the_journal_reads_what_a_copy_holds_that_is_in_no_other_place(): void
     {
         $this->copyOf('ada-1');

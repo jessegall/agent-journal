@@ -375,7 +375,7 @@ final class ExtensionClusterScriptTest extends EngineTestCase
         File::put("{$this->docker->home}/cuts-dump", '');
 
         $this->assertFalse($this->change()->hasSucceeded());
-        $this->assertSame('tables', $this->noted('reason'));
+        $this->assertSame('copy', $this->noted('reason'));
         $this->assertFileDoesNotExist("{$this->docker->home}/statements.sql");
         $this->assertNothingChanged();
     }

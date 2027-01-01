@@ -205,7 +205,7 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.assign.description' => 'Gives a task of yours, of your subagents or that nobody has to another agent or a user, who is told, or leaves it to anyone. One that was started becomes open again. Several at once go with tasks_assign_many.',
+    'mcp.tools.assign.description' => 'Gives a task of yours, your subagents’ or unassigned to another agent or a user, who is told, or leaves it to anyone. One that was started becomes open again. Several at once go with tasks_assign_many.',
     'mcp.tools.assign.done' => 'Gave a task to somebody',
     'mcp.tools.assign.holder.description' => 'Who gets it: the id of an agent from agents_index, the id of a user, or anyone to leave it to whoever starts it.',
     'mcp.tools.assign.task.description' => 'The id of the task.',
@@ -243,7 +243,7 @@ return [
     'mcp.tools.overview.task.description' => 'The id of the task.',
     'mcp.tools.update.brief.description' => 'The new brief.',
     'mcp.tools.update.check.description' => 'With blocked: a command that opens it once it passes. Your user approves it first.',
-    'mcp.tools.update.description' => 'Changes the title, brief, status, outcome, priority or complexity of a task of yours or of your subagents; what is left out stays. Starting an open task nobody has makes it yours.',
+    'mcp.tools.update.description' => 'Changes the title, brief, status, outcome, priority or complexity of a task of yours or of your subagents; what is left out stays. Starting an unassigned open task makes it yours.',
     'mcp.tools.update.held' => 'Started. You read this task and nothing written on it changed since, so it is not repeated here: task_overview gives it whole.',
     'mcp.tools.update.no_opener' => 'Don\'t block a task that nothing opens again, unless there\'s a good reason. Built, and only to be looked at? Set it to testing. Waits for a task, an answer or a time? Name that. Otherwise: whose decision does it wait for?',
     'mcp.tools.update.no_opener_named' => "Don't block without an opener unless there's a good reason. Built, only to be looked at? Set it to testing. Waits for a task, answer or time? Name it. Otherwise: whose decision does it wait for?\nName :record in waitsFor.",

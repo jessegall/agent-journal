@@ -27,8 +27,9 @@ use artifact_viewer::answer::write_head;
 use artifact_viewer::limit::Failures;
 use artifact_viewer::token::{TOKEN_LENGTH, digest};
 use artifact_viewer::{seconds, setting};
+use copy::Frozen;
 use grants::{Grants, Read};
-use ticket::{Binding, Tickets};
+use ticket::{Binding, Kind, Tickets};
 use usage::{Admission, Reservation, Usage};
 use view_request::{Input, Request};
 
@@ -152,7 +153,7 @@ impl Viewer {
         let Ok(Ok(request)) = timeout(Duration::from_secs(5), Request::read(socket)).await else {
             return reply(socket, Answer::Missing).await;
         };
-        let screen = matches!(&request.input, Input::Screen(_));
+        let screen = matches!(&request.input, Input::Screen(_) | Input::Play(_));
         let _screen = if screen {
             match timeout(Duration::from_secs(1), self.sends.acquire()).await {
                 Ok(Ok(slot)) => Some(slot),
@@ -177,7 +178,7 @@ impl Viewer {
                     Answer::Limited(60 - now % 60)
                 }
             }
-            Input::Open { secret, position, password, comment } => {
+            Input::Open { secret, position, password, comment, play, preview } => {
                 let now = seconds();
                 let within = self.failures.borrow_mut().admit(now, request.client);
                 let mut binding = Binding {
@@ -188,14 +189,21 @@ impl Viewer {
                     release: String::new(),
                     position,
                     password: password.map(|key| digest(key.as_bytes())),
-                    comment,
+                    kind: if comment {
+                        Kind::Comment
+                    } else if play {
+                        Kind::Play
+                    } else {
+                        Kind::Screen
+                    },
+                    preview,
                 };
                 let (grant, locked) = {
                     // Over the limit one lookup runs at a time, and only a wrong link is told to wait.
                     let _turn = if within { None } else { self.crowded.acquire().await.ok() };
                     let grant = self.grants.read(&binding, Read::Open).await;
                     let locked = match grant {
-                        Ok(None) => self.grants.asks_password(&binding).await.unwrap_or(false),
+                        Ok(None) if !binding.preview => self.grants.asks_password(&binding).await.unwrap_or(false),
                         _ => false,
                     };
                     (grant, locked)
@@ -209,8 +217,11 @@ impl Viewer {
                         binding.generation = grant.generation;
                         binding.release = grant.release.clone();
                         match grant.display.and_then(|json| serde_json::from_str::<Map<String, Value>>(&json).ok()) {
-                            Some(display) if binding.comment => self.comment_ticket(binding, &display),
-                            Some(display) => Answer::Content { binding, content: Content::Open(display) },
+                            Some(display) => match binding.kind {
+                                Kind::Comment => self.ticket_when(binding, &display, "comments"),
+                                Kind::Play => self.ticket_when(binding, &display, "plays"),
+                                Kind::Screen => Answer::Content { binding, content: Content::Open(display) },
+                            },
                             None => Answer::Unavailable,
                         }
                     }
@@ -222,7 +233,7 @@ impl Viewer {
             }
             Input::Comment { ticket, name, text } => {
                 let Some(binding) =
-                    self.tickets.borrow_mut().consume(Instant::now(), &ticket, &request.origin, &request.door, true)
+                    self.tickets.borrow_mut().consume(Instant::now(), &ticket, &request.origin, &request.door, Kind::Comment)
                 else {
                     return Answer::Missing;
                 };
@@ -237,33 +248,39 @@ impl Viewer {
                     Err(_) => Answer::Unavailable,
                 }
             }
-            Input::Screen(ticket) => {
-                let Some(binding) =
-                    self.tickets.borrow_mut().consume(Instant::now(), &ticket, &request.origin, &request.door, false)
-                else {
-                    return Answer::Missing;
-                };
-                let grant = match self.grants.read(&binding, Read::Screen).await {
-                    Ok(Some(grant)) => grant,
-                    Ok(None) => return Answer::Missing,
-                    Err(_) => return Answer::Unavailable,
-                };
-                let root = if grant.shared { &self.shared_root } else { &self.copy_root }.clone();
-                let release = binding.release.clone();
-                let expected = grant.digest.clone();
-                let position = binding.position;
-                let length = grant.length;
-                let task =
-                    tokio::task::spawn_blocking(move || copy::read(&root, &release, position, length, &expected));
-                let Ok(Ok(body)) = task.await else { return Answer::Missing };
-                Answer::Content { binding, content: Content::Screen { body, digest: grant.digest } }
-            }
+            Input::Screen(ticket) => self.frozen(&ticket, &request.origin, &request.door, Kind::Screen).await,
+            Input::Play(ticket) => self.frozen(&ticket, &request.origin, &request.door, Kind::Play).await,
         }
     }
 
-    /// A ticket for one comment, when the link takes them.
-    fn comment_ticket(&self, binding: Binding, display: &Map<String, Value>) -> Answer {
-        if display.get("comments") != Some(&Value::Bool(true)) {
+    /// The frozen file a ticket of the kind opens, once.
+    async fn frozen(&self, ticket: &str, origin: &str, door: &str, kind: Kind) -> Answer {
+        let Some(binding) = self.tickets.borrow_mut().consume(Instant::now(), ticket, origin, door, kind) else {
+            return Answer::Missing;
+        };
+        let grant = match self.grants.read(&binding, Self::read_of(kind)).await {
+            Ok(Some(grant)) => grant,
+            Ok(None) => return Answer::Missing,
+            Err(_) => return Answer::Unavailable,
+        };
+        let root = if grant.shared { &self.shared_root } else { &self.copy_root }.clone();
+        let release = binding.release.clone();
+        let expected = grant.digest.clone();
+        let frozen = if kind == Kind::Play { Frozen::Playing } else { Frozen::Screen(binding.position) };
+        let length = grant.length;
+        let task = tokio::task::spawn_blocking(move || copy::read(&root, &release, frozen, length, &expected));
+        let Ok(Ok(body)) = task.await else { return Answer::Missing };
+        Answer::Content { binding, content: Content::Screen { body, digest: grant.digest } }
+    }
+
+    /// What the database is asked for the file of a ticket of the kind.
+    fn read_of(kind: Kind) -> Read {
+        if kind == Kind::Play { Read::Play } else { Read::Screen }
+    }
+
+    /// A ticket for one comment or one play, when the display says the link gives it.
+    fn ticket_when(&self, binding: Binding, display: &Map<String, Value>, what: &str) -> Answer {
+        if display.get(what) != Some(&Value::Bool(true)) {
             return Answer::Reply(r#"{"closed":true}"#.to_owned());
         }
         match self.tickets.borrow_mut().issue(Instant::now(), binding) {
@@ -295,7 +312,9 @@ impl Viewer {
             Ok(Admission::Limited(retry)) => return reply(socket, Answer::Limited(retry)).await,
             Err(_) => return reply(socket, Answer::Unavailable).await,
         };
-        let check = if expected.is_some() { Read::Screen } else { Read::ConfirmOpen };
+        let check = if expected.is_some() { Self::read_of(binding.kind) } else { Read::ConfirmOpen };
+        let is_previewed_play = binding.preview && binding.kind == Kind::Play;
+        let noted = is_previewed_play.then(|| binding.clone());
         let mut refusal = match self.grants.read(&binding, check).await {
             Ok(Some(grant))
                 if expected.is_none_or(|digest| grant.length == body.len() as u64 && grant.digest == digest) =>
@@ -317,7 +336,11 @@ impl Viewer {
             self.settle(reservation, 0).await?;
             return reply(socket, answer).await;
         }
-        self.write_reserved(socket, &body, reservation).await
+        let sent = self.write_reserved(socket, &body, reservation).await?;
+        if let (true, Some(binding)) = (sent, noted) {
+            self.grants.note_preview(&binding).await?;
+        }
+        Ok(())
     }
 
     /// Takes one of the sends of the release, if one is free.
@@ -348,10 +371,11 @@ impl Viewer {
             .map_err(io::Error::other)?
     }
 
-    async fn write_reserved(&self, socket: &mut UnixStream, body: &[u8], reservation: Reservation) -> io::Result<()> {
+    async fn write_reserved(&self, socket: &mut UnixStream, body: &[u8], reservation: Reservation) -> io::Result<bool> {
         let Some(_place) = self.place(reservation.release()) else {
             self.settle(reservation, 0).await?;
-            return reply(socket, Answer::Limited(1)).await;
+            reply(socket, Answer::Limited(1)).await?;
+            return Ok(false);
         };
         let mut written = 0;
         let transfer = async {
@@ -369,7 +393,7 @@ impl Viewer {
         if written < body.len() {
             self.settle(reservation, written as u64).await?;
         }
-        result
+        result.map(|()| true)
     }
 }
 
@@ -438,7 +462,14 @@ mod tests {
             origin: "https://journal.example".into(),
             door: "tunnel".into(),
             client: None,
-            input: Input::Open { secret: secret.into(), position: 1, password: None, comment: false },
+            input: Input::Open {
+                secret: secret.into(),
+                position: 1,
+                password: None,
+                comment: false,
+                play: false,
+                preview: false,
+            },
         }
     }
 
@@ -484,6 +515,8 @@ mod tests {
 
     async fn queries(mut socket: UnixStream, protected: bool, shared: bool) -> io::Result<()> {
         let mut asks = false;
+        let mut notes = false;
+        let mut types: &[i32] = &[];
         let length = socket.read_i32().await?;
         socket.read_exact(&mut vec![0; length as usize - 4]).await?;
         message(&mut socket, b'R', &0_i32.to_be_bytes()).await?;
@@ -495,7 +528,10 @@ mod tests {
             socket.read_exact(&mut body).await?;
             match tag {
                 b'P' => {
-                    asks = String::from_utf8_lossy(&body).contains("asks_password");
+                    let query = String::from_utf8_lossy(&body);
+                    asks = query.contains("asks_password");
+                    notes = query.contains("note_preview");
+                    types = types_of(&query);
                     message(&mut socket, b'1', &[]).await?;
                 }
                 b'D' if asks => {
@@ -520,13 +556,32 @@ mod tests {
                     message(&mut socket, b'D', &row).await?;
                     message(&mut socket, b'C', b"SELECT 1\0").await?;
                 }
+                b'D' if notes => {
+                    message(&mut socket, b't', &parameter_types(types)).await?;
+                    let mut columns = 1_i16.to_be_bytes().to_vec();
+                    columns.extend(b"note_preview\0");
+                    columns.extend([0; 6]);
+                    columns.extend(16_i32.to_be_bytes());
+                    columns.extend([0, 1]);
+                    columns.extend([255; 4]);
+                    columns.extend([0; 2]);
+                    message(&mut socket, b'T', &columns).await?;
+                }
+                b'E' if notes => {
+                    let mut row = 1_i16.to_be_bytes().to_vec();
+                    row.extend(1_i32.to_be_bytes());
+                    row.push(1);
+                    message(&mut socket, b'D', &row).await?;
+                    message(&mut socket, b'C', b"SELECT 1\0").await?;
+                }
+                // Begin and commit of the one write.
+                b'Q' => {
+                    message(&mut socket, b'C', b"COMMIT\0").await?;
+                    message(&mut socket, b'Z', b"I").await?;
+                }
                 b'E' if protected => message(&mut socket, b'C', b"SELECT 0\0").await?,
                 b'D' => {
-                    let mut parameters = 8_i16.to_be_bytes().to_vec();
-                    for kind in [25_i32, 25, 25, 23, 25, 20, 25, 25] {
-                        parameters.extend(kind.to_be_bytes());
-                    }
-                    message(&mut socket, b't', &parameters).await?;
+                    message(&mut socket, b't', &parameter_types(types)).await?;
                     let mut columns = 6_i16.to_be_bytes().to_vec();
                     for (name, kind) in [
                         ("shared", 16_i32),
@@ -553,7 +608,7 @@ mod tests {
                         &1_i64.to_be_bytes(),
                         &5_i64.to_be_bytes(),
                         hash.as_bytes(),
-                        br#"{"title":"Orders"}"#,
+                        br#"{"title":"Orders","plays":true}"#,
                     ];
                     let mut row = 6_i16.to_be_bytes().to_vec();
                     for value in values {
@@ -568,6 +623,27 @@ mod tests {
                 _ => return Ok(()),
             }
         }
+    }
+
+    /// The types of the parameters of the query, as the database has them.
+    fn types_of(query: &str) -> &'static [i32] {
+        if query.contains("read_play_preview") || query.contains("note_preview") {
+            &[25, 25, 25, 25, 25]
+        } else if query.contains("read_play") {
+            &[25, 25, 25, 25, 20, 25]
+        } else if query.contains("read_preview") {
+            &[25, 25, 25, 23, 25, 25]
+        } else {
+            &[25, 25, 25, 23, 25, 20, 25, 25]
+        }
+    }
+
+    fn parameter_types(types: &[i32]) -> Vec<u8> {
+        let mut parameters = (types.len() as i16).to_be_bytes().to_vec();
+        for kind in types {
+            parameters.extend(kind.to_be_bytes());
+        }
+        parameters
     }
 
     async fn message(socket: &mut UnixStream, tag: u8, body: &[u8]) -> io::Result<()> {
@@ -588,7 +664,8 @@ mod tests {
         let request = format!(
             "POST /view/{path} HTTP/1.1\r\nJournal-View-Host: journal.example\r\nJournal-View-Door: tunnel\r\n\
              Journal-View-Open: 1\r\nOrigin: null\r\nSec-Fetch-Site: same-origin\r\nSec-Fetch-Mode: {mode}\r\n\
-             Sec-Fetch-Dest: {destination}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\n\r\n{body}",
+             Sec-Fetch-Dest: {destination}\r\nContent-Type: {kind}\r\nSec-CH-UA: \"Chromium\";v=\"158\"\r\n\
+             Content-Length: {}\r\n\r\n{body}",
             body.len(),
         );
         client.write_all(request.as_bytes()).await?;
@@ -616,7 +693,14 @@ mod tests {
 
         let secret = artifact_viewer::token::random()?;
         let mut tried = open(&secret);
-        tried.input = Input::Open { secret, position: 1, password: Some("guess".into()), comment: false };
+        tried.input = Input::Open {
+            secret,
+            position: 1,
+            password: Some("guess".into()),
+            comment: false,
+            play: false,
+            preview: false,
+        };
 
         assert!(matches!(viewer.answer(open(&artifact_viewer::token::random()?)).await, Answer::Locked));
         assert!(matches!(viewer.answer(tried).await, Answer::Limited(_)));
@@ -676,6 +760,52 @@ mod tests {
         let kind = "application/x-www-form-urlencoded";
 
         assert!(answer_to(&viewer, "screen", "navigate", "iframe", kind, &form).await?.ends_with("\r\n\r\nhello"));
+
+        std::fs::remove_dir_all(folder)
+    }
+
+    /// A viewer whose copy has a playing file, and the form of the ticket an open for a play of it gave.
+    async fn asked_to_play(folder: &std::path::Path, preview: bool) -> io::Result<(Viewer, String)> {
+        let viewer = viewer(folder)?;
+        std::fs::create_dir(folder.join(RELEASE))?;
+        std::fs::write(folder.join(RELEASE).join("play"), "hello")?;
+        database(folder).await?;
+
+        let secret = token::random()?;
+        let body = format!(r#"{{"secret":"{secret}","position":1,"play":true,"preview":{preview}}}"#);
+        let open = answer_to(&viewer, "open", "same-origin", "empty", "application/json", &body).await?;
+        let (_, json) = open.split_once("\r\n\r\n").ok_or(io::ErrorKind::InvalidData)?;
+        let reply: Value = serde_json::from_str(json)?;
+        let ticket = reply.get("ticket").and_then(Value::as_str).unwrap_or_default();
+
+        Ok((viewer, format!("ticket={ticket}")))
+    }
+
+    async fn post_ticket(viewer: &Viewer, path: &str, form: &str) -> io::Result<String> {
+        answer_to(viewer, path, "navigate", "iframe", "application/x-www-form-urlencoded", form).await
+    }
+
+    #[tokio::test]
+    async fn a_play_ticket_gives_the_playing_file_once() -> io::Result<()> {
+        for preview in [false, true] {
+            let folder = std::env::temp_dir().join(token::random()?);
+            let (viewer, form) = asked_to_play(&folder, preview).await?;
+
+            assert!(post_ticket(&viewer, "play", &form).await?.ends_with("\r\n\r\nhello"));
+            assert!(post_ticket(&viewer, "play", &form).await?.starts_with("HTTP/1.1 404"));
+
+            std::fs::remove_dir_all(folder)?;
+        }
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_play_ticket_opens_no_screen() -> io::Result<()> {
+        let folder = std::env::temp_dir().join(token::random()?);
+        let (viewer, form) = asked_to_play(&folder, false).await?;
+
+        assert!(post_ticket(&viewer, "screen", &form).await?.starts_with("HTTP/1.1 404"));
+        assert!(post_ticket(&viewer, "play", &form).await?.starts_with("HTTP/1.1 404"));
 
         std::fs::remove_dir_all(folder)
     }
@@ -759,7 +889,8 @@ mod tests {
             door: "tunnel".into(),
             link: digest(b"link"),
             password: None,
-            comment: true,
+            kind: Kind::Comment,
+            preview: false,
             generation: 1,
             release: RELEASE.into(),
             position: 1,
@@ -774,7 +905,8 @@ mod tests {
             door: "direct".into(),
             link: digest(b"link"),
             password: None,
-            comment: false,
+            kind: Kind::Screen,
+            preview: false,
             generation: 1,
             release: release.into(),
             position: 1,

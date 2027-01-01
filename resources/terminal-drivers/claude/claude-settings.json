@@ -67,7 +67,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
+                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || HOME=/dev/null jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
                         "timeout": 5
                     }
                 ]
@@ -78,7 +78,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
+                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || HOME=/dev/null jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
                         "timeout": 5
                     }
                 ]

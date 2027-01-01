@@ -30,7 +30,11 @@ main() {
         exit "$status"
     fi
     case "$STEP" in
-        rights) gain_admin_rights "$RELEASE" "Docker is installed, which needs your password once." ;;
+        rights)
+            gain_admin_rights "$RELEASE" "Install Docker?" "Your journal needs it." "Install"
+            # The rights are kept by a program beside the installer.
+            wait
+            ;;
         engine) set_up_docker_engine apt ubuntu "$HOME/engine.log" ;;
         compose) set_up_compose apt ubuntu "$HOME/compose.log" ;;
         profile) allow_agents_docker "$RELEASE" yes ;;
@@ -73,7 +77,13 @@ run_one_screen() {
 
 print_docker_work_folder() { printf '%s\n' "$HOME"; }
 
-write_docker_values() { printf '%s\n' "$1"; }
+# The values of a screen are kept, a name and a value a line.
+write_docker_values() {
+    local file=$1
+    shift
+    printf '%s\n' "$@" > "$HOME/values"
+    printf '%s\n' "$file"
+}
 
 # Docker's packages are on the machine when the test says they were there before the run.
 dpkg() { [ "${DOCKER_PRESENT:-no}" = yes ]; }
@@ -81,10 +91,16 @@ dpkg() { [ "${DOCKER_PRESENT:-no}" = yes ]; }
 # The user's id is the one the test names: 0 for root.
 id() { printf '%s\n' "${USER_ID:-0}"; }
 
-# Sudo remembers the password only when the test says so; asking for it is kept.
+# Sudo remembers the password only when the test says so; asking for it and keeping the rights are kept.
 sudo() {
     case "$1" in
-        -n) [ "${SUDO_REMEMBERS:-no}" = yes ] ;;
+        -n)
+            if [ "${2:-}" = -v ]; then
+                printf 'rights-kept\n' >> "$HOME/ran"
+                return 1
+            fi
+            [ "${SUDO_REMEMBERS:-no}" = yes ]
+            ;;
         -v) printf 'password-typed\n' >> "$HOME/ran" ;;
         *) "$@" ;;
     esac

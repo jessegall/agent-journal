@@ -2,8 +2,7 @@
 import { computed } from "vue";
 import LoadingText from "@components/feedback/LoadingText.vue";
 import { translate } from "@shared/translate";
-import type { TriggerFormData } from "@generated/types/core";
-import type { TriggerPluralData } from "@generated/types/skills";
+import type { TriggerFormData, TriggerPluralData } from "@generated/types/core";
 import TriggerEditor from "./TriggerEditor.vue";
 import TriggerPicker, { type PickedTrigger } from "@components/triggers/TriggerPicker.vue";
 

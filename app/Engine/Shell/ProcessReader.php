@@ -48,6 +48,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         private LineWaits $waits,
         private ProcessProgressReader $progress,
         private ProcessMemoryReader $memory,
+        private AddedProcessSubjects $added,
     ) {}
 
     /**
@@ -292,6 +293,9 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             ->all();
 
         $stopperNames = $this->namesOfStoppers($stopperIds);
+
+        $this->added->readMany($processes->pluck('id')->values()->all());
+
         $memories = $this->memory->memoriesOf($processes);
         $shortSlots = [];
         $holders = [];

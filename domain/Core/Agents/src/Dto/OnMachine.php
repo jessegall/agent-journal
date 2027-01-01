@@ -8,12 +8,12 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Agents\Contracts\AgentPlace;
+use Domain\Core\Agents\Contracts\PlaceOnUsersMachine;
 
 /**
  * A machine its user connected, by its name, or any of them that has room.
  */
-final class OnMachine extends JournalDto implements AgentPlace
+final class OnMachine extends JournalDto implements PlaceOnUsersMachine
 {
     /**
      * The name that stands for whichever machine has the most room.

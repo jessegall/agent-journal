@@ -14,7 +14,7 @@ function sheet(position: number) {
     const frame = { address: `/artifact-screens/${position}`, title: "Checkout", width: 1280, height: 800 };
 
     return {
-        screen: { title: "Checkout", frame, line: null, tryAgain: null },
+        screen: { title: "Checkout", frame, line: null, tryAgain: null, inProgress: null },
         rows: [],
         position,
         total: 3,
@@ -26,7 +26,7 @@ function sheet(position: number) {
 
 const play = { askHref: "/artifacts/1/play", doorAddress: "http://127.0.0.1:54710/play", screens: [], followHref: "/artifacts/1/play/follow" };
 
-function mounted(shownSheet: object, offered: object | null = null) {
+function mounted(shownSheet: object, offered: object | null = null, blocked: string | null = null) {
     return mount(Show, {
         attachTo: document.body,
         props: {
@@ -37,6 +37,7 @@ function mounted(shownSheet: object, offered: object | null = null) {
             system: null,
             systemHead: null,
             play: offered,
+            playBlocked: blocked,
         } as never,
         global: {
             stubs: {
@@ -53,6 +54,14 @@ describe("The page of an artifact", () => {
     afterEach(() => {
         visit.mockClear();
         document.body.innerHTML = "";
+    });
+
+    it("says in the place of Play why there is none, beside full screen", () => {
+        const shown = mounted(sheet(1), null, "Requires Chrome or Edge");
+
+        expect(shown.find("[data-play-blocked]").text()).toBe("Requires Chrome or Edge");
+        expect(shown.find("[data-full-screen]").exists()).toBe(true);
+        shown.unmount();
     });
 
     it("opens the next screen with the right arrow", () => {

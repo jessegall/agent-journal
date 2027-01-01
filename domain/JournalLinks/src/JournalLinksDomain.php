@@ -68,6 +68,7 @@ use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
 use Domain\JournalLinks\Jobs\NotifyOwnersOfClosedTunnel;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
+use Domain\JournalLinks\Jobs\SweepLinkFiles;
 use Domain\JournalLinks\Listeners\EndGuestLinksOfDepartedUser;
 use Domain\JournalLinks\Listeners\MarkGuestJoined;
 use Domain\JournalLinks\Listeners\NotifyInviterOfGuest;
@@ -159,6 +160,7 @@ use Override;
         GuestLinkListener::class,
         ExchangeStarter::class,
         QuietLinkSweeper::class,
+        SweepLinkFiles::class,
         NotifyOwnersOfClosedTunnel::class,
         SharedChatEntrySource::class,
         JournalChatConnection::class,

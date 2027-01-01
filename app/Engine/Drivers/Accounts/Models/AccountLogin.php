@@ -199,7 +199,7 @@ final class AccountLogin extends RootModel
     {
         $renewed = $this->account_id->flatMap(Account::findById(?));
 
-        return $renewed->reject(fn (Account $account): bool => $this->connectedAccount($accountName)
+        return $renewed->filterNot(fn (Account $account): bool => $this->connectedAccount($accountName)
             ->filter(static fn (Account $named): bool => $named->id !== $account->id)
             ->isDefined());
     }

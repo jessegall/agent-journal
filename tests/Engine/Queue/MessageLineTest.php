@@ -23,8 +23,11 @@ use ArrayObject;
 use Domain\Artifacts\Jobs\EraseLinkSecret;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
 use Domain\Artifacts\Jobs\ResumeInteractionSearches;
+use Domain\Artifacts\Jobs\RemoveKeptArtifactFiles;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
+use Domain\Artifacts\Jobs\SweepArtifactFolders;
 use Domain\Artifacts\Jobs\SweepArtifactLinks;
+use Domain\Artifacts\Jobs\SweepHeldArtifactFiles;
 use Domain\Automation\Jobs\PreviewCheck;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Core\Agents\Jobs\DoneAgentRetirement;
@@ -44,7 +47,9 @@ use Domain\Integrations\Jobs\UpdateUseRequester;
 use Domain\JournalLinks\Jobs\CheckPublicAddress;
 use Domain\JournalLinks\Jobs\EndTunnelSignIn;
 use Domain\JournalLinks\Jobs\EraseLinkKey;
+use Domain\JournalLinks\Jobs\DropUnclaimedLinkFile;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
+use Domain\JournalLinks\Jobs\SweepLinkFiles;
 use Domain\Plugins\Jobs\DeleteCheckMemory;
 use Domain\Plugins\Jobs\RunCopiedTool;
 use Domain\Plugins\Jobs\UnusedSnapshotCleaner;
@@ -94,7 +99,9 @@ final class MessageLineTest extends EngineTestCase
         SweepSharedLinks::class,
         ResumeInteractionSearches::class,
         SweepArtifactFiles::class,
+        SweepArtifactFolders::class,
         SweepArtifactLinks::class,
+        SweepHeldArtifactFiles::class,
         PruneAutomationHistories::class,
         DoneAgentRetirement::class,
         FinishedAgentFileCleanup::class,
@@ -107,6 +114,7 @@ final class MessageLineTest extends EngineTestCase
         FindServiceIcons::class,
         UpdateUseRequester::class,
         QuietLinkSweeper::class,
+        SweepLinkFiles::class,
         UnusedSnapshotCleaner::class,
         AbandonedWorktreeCleanup::class,
         EndedTransferCleanup::class,
@@ -128,6 +136,8 @@ final class MessageLineTest extends EngineTestCase
         EraseShareSecret::class,
         EraseLinkSecret::class,
         RemoveReleaseFolder::class,
+        RemoveKeptArtifactFiles::class,
+        DropUnclaimedLinkFile::class,
         FreeAgentRetirement::class,
         RemoveDemoContainers::class,
         EndAccountKey::class,

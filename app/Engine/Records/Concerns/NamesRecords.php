@@ -28,14 +28,29 @@ trait NamesRecords
     abstract public static function recordEnds(): array;
 
     /**
-     * The types of the records the rows name at the end.
+     * The types named at the end, skipping between types in the index instead of scanning every row.
      *
      * @param  string  $end
      * @return list<string>
      */
     public static function typesNamedAt(string $end): array
     {
-        return self::query()->distinct()->textsOf("{$end}_type");
+        $model = new self();
+        $connection = $model->getConnection();
+        $grammar = $connection->getQueryGrammar();
+        $table = $grammar->wrapTable($model->getTable());
+        $column = $grammar->wrap("{$end}_type");
+
+        $rows = $connection->select("with recursive types as (
+            (select {$column} as type from {$table} order by {$column} limit 1)
+            union all
+            select next.type from types
+            cross join lateral (
+                select {$column} as type from {$table} where {$column} > types.type order by {$column} limit 1
+            ) as next
+        ) select type from types");
+
+        return array_column($rows, 'type');
     }
 
     // ----------[ Scopes ]----------

@@ -60,7 +60,7 @@ use Illuminate\Support\Str;
 final readonly class ProfilePageReader
 {
     /**
-     * The most images the pick offers.
+     * The most images the pick offers at once, beside the picked one.
      */
     private const int IMAGE_LIMIT = 200;
 
@@ -77,6 +77,7 @@ final readonly class ProfilePageReader
         private AgentsApi $agents,
         private ShippedProfiles $shipped,
         private Journal $journal,
+        private ProfileChoiceSearch $search,
     ) {}
 
     /**
@@ -141,7 +142,7 @@ final readonly class ProfilePageReader
     private function skillsOf(Profile $profile): ProfileSkillsData
     {
         foreach ($this->journal->extensions()->implementing(ProfileSkillReader::class)->make() as $reader) {
-            return $reader->read($profile->id);
+            return $reader->read($profile->id, words: $this->search->skillWords());
         }
 
         return ProfileSkillsData::from();
@@ -453,12 +454,25 @@ final readonly class ProfilePageReader
     }
 
     /**
-     * The image the profile picked, as a pick of every image; images are made on the Toolkits page.
+     * The image the profile picked, as a pick of the first images there are or of those the words name; images are made
+     * on the Toolkits page.
      */
     public function imageOf(Profile $profile): ProfileImageData
     {
-        $images = $this->toolkits->findMany(ImageFilters::all()->limit(self::IMAGE_LIMIT))->all();
-        $choices = ProfileImageChoiceData::collect(array_values($images));
+        $words = $this->search->imageWords();
+        $filters = ImageFilters::all()->limit(self::IMAGE_LIMIT);
+
+        foreach ($words as $searched) {
+            $filters = $filters->matching($searched);
+        }
+
+        $images = $this->toolkits->findMany($filters);
+
+        foreach ($profile->toolkit_image_id as $pickedId) {
+            $images = $images->union($this->toolkits->findManyById([$pickedId]));
+        }
+
+        $choices = ProfileImageChoiceData::collect($images->values()->all());
 
         $bare = ProfileImageChoiceData::bare();
 
@@ -466,6 +480,7 @@ final readonly class ProfilePageReader
             'value' => $profile->toolkit_image_id->getOrElse($bare->value),
             'options' => [...$choices, $bare],
             'imagesHref' => route('toolkits.images.index'),
+            'search' => $words,
         ]);
     }
 

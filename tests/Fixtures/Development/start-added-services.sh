@@ -9,7 +9,9 @@ main() {
     development_compose() {
         shift
         case "$*" in
-            'config --services') printf '%s\n' app web queue tunnel artifact-viewer notices ;;
+            'config --services')
+                printf '%s\n' app web queue tunnel artifact-viewer guest-chat demos file-edits connections notices
+                ;;
             *) printf '%s\n' "$*" ;;
         esac
     }

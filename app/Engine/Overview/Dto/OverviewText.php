@@ -6,6 +6,7 @@ namespace App\Engine\Overview\Dto;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
+use App\Engine\Overview\Contracts\CountedOverviewSection;
 use App\Engine\Overview\Contracts\OverviewSection;
 
 /**
@@ -29,6 +30,10 @@ final class OverviewText extends JournalDto
      */
     public static function of(OverviewSection $section, Actor $actor): self
     {
+        if ($section instanceof CountedOverviewSection) {
+            return $section->textFor($actor);
+        }
+
         return new self($section->priority(), $section->heading(), $section->linesFor($actor));
     }
 

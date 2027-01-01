@@ -18,12 +18,12 @@ final readonly class AskRestartedStart
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Asks for a chat of no agent above; a child is started beside the terminal of its parent.
+     * Asks for a chat without a launcher; one with a launcher is started by that terminal.
      */
     public function handle(AgentRestarted $event): void
     {
         foreach (TerminalChat::query()->forAgent($event->actorId)->option() as $chat) {
-            if ($chat->parent_actor_id->isEmpty()) {
+            if ($chat->launcherActorId()->isEmpty()) {
                 $this->commands->dispatch(new ForgetStartFailureCommand($chat->id));
                 $this->commands->dispatch(new WantTerminalStartCommand($chat->id));
             }

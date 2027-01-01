@@ -70,9 +70,9 @@ final class HandleHookEventsTest extends EngineTestCase
 
     /**
      * The most objects the container makes for a hook a worker handles by itself: one of each root state and listener
-     * of a hook, and of what gives a turn's start, its holds and the agent's goals.
+     * of a hook, and of what gives a turn's start, its holds, the agent's goals and what a process counts for besides.
      */
-    private const int MOST_OBJECTS_ALONE = 394;
+    private const int MOST_OBJECTS_ALONE = 400;
 
     /**
      * The most objects the container makes for each hook of those a worker handles in one go.
@@ -82,12 +82,13 @@ final class HandleHookEventsTest extends EngineTestCase
     /**
      * The queries of the dearest hook of each kind a driver sends. They only go down. A SubagentStart takes one more
      * than it did: the parent notes that it started an agent, so no later stop of it looks for one. A PreCompact
-     * marks the run and its chat shows that the agent compacts, and a PostCompact shows that it is done.
+     * marks the run and its chat shows that the agent compacts, and a PostCompact shows that it is done. A PreToolUse reads
+     * what the turn counts for besides its chat from a table of its own, which no other hook waits for.
      */
     private const array MOST_QUERIES_OF = [
         'SessionStart' => 60,
         'UserPromptSubmit' => 34,
-        'PreToolUse' => 36,
+        'PreToolUse' => 37,
         'PostToolUse' => 46,
         'Stop' => 38,
         'SubagentStart' => 78,

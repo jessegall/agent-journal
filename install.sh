@@ -5,6 +5,13 @@ set -eu
 
 main() {
     local private release commit tools install JOURNAL_BUNDLE JOURNAL_TEXTS JOURNAL_COMMANDS INSTALL_FAILURE INSTALL_WORK
+    JOURNAL_BUNDLE=${JOURNAL_BUNDLE-}
+    INSTALL_FAILURE=${INSTALL_FAILURE-}
+    JOURNAL_NAME=${JOURNAL_NAME-}
+    JOURNAL_SYSTEM_BRIDGE=${JOURNAL_SYSTEM_BRIDGE-}
+    JOURNAL_REACH=${JOURNAL_REACH-}
+    JOURNAL_DOMAIN=${JOURNAL_DOMAIN-}
+    JOURNAL_ADDRESS=${JOURNAL_ADDRESS-}
     umask 077
     require_tools
     private=$(make_private_folder)
@@ -156,7 +163,11 @@ print_end() {
 install_into_cluster() {
     local install="$1" shown=$2 context namespace address
     mkdir -p "$INSTALL_WORK"
-    [ "$shown" = no ] || gain_cluster_rights "$(read_value "$install" release)"
+    if [ "$shown" = yes ]; then
+        gain_cluster_rights "$(read_value "$install" release)"
+    else
+        require_open_cluster
+    fi
     use_k3s_config "$INSTALL_WORK"
     context=$(current_cluster) || fail "$(print_text install.cluster_silent)"
     can_get_images "$context" || fail "$(print_text install.cluster_images_unloaded)"
@@ -204,8 +215,13 @@ install_cluster_with_screens() {
 # Asks for the user's password once when only an administrator reaches this machine's own cluster.
 gain_cluster_rights() {
     needs_k3s_rights "$(cat "$INSTALL_WORK/cluster")" && ! is_admin_without_password || return 0
-    gain_admin_rights "$1" "$(print_text install.cluster_rights)" || fail "$(print_text install.cluster_rights_refused)"
-    keep_admin_rights "$$" > /dev/null 2>&1 &
+    gain_admin_rights "$1" "$(print_text install.cluster_question)" "$(print_text install.cluster_gets)" \
+        "$(print_text install.cluster_accept)" || fail "$(print_text install.cluster_rights_refused)"
+}
+
+# Without a screen to ask on, a cluster that takes a password is not installed into.
+require_open_cluster() {
+    ! is_k3s_closed || is_admin_without_password || fail "$(print_text install.cluster_rights)"
 }
 
 # The address a cluster install gets when people reach it through a proxy of their own; else the one given, if any.
@@ -514,7 +530,7 @@ print_new_lines() {
 # How far the downloads and the build are, in hundredths, from what Docker printed: the images downloaded of those it
 # began to download fill the first fifth, and the build steps Docker finished of those its stages count fill the rest.
 build_progress() {
-    jq -R -s -r --argjson planned "$(list_build_steps)" -f "$JOURNAL_COMMANDS/installer/build-progress.jq" "$1" 2> /dev/null ||
+    HOME=/dev/null jq -R -s -r --argjson planned "$(list_build_steps)" -f "$JOURNAL_COMMANDS/installer/build-progress.jq" "$1" 2> /dev/null ||
         echo 0
 }
 
@@ -588,7 +604,7 @@ start_services() {
 # How far starting is, in hundredths: the containers Compose says it started of all the journal runs, below 100.
 start_progress() {
     local total started
-    total=$(docker compose config --format json 2> /dev/null | jq '[.services[] | (.scale // .deploy.replicas // 1)] | add // 0' 2> /dev/null)
+    total=$(docker compose config --format json 2> /dev/null | HOME=/dev/null jq '[.services[] | (.scale // .deploy.replicas // 1)] | add // 0' 2> /dev/null)
     started=$(sed -E -n 's/^ *Container ([^ ]+) (Started|Healthy|Running) *$/\1/p' "$1" | sort -u | wc -l | tr -d ' ')
     [ "${total:-0}" -gt 0 ] || { echo 0; return; }
     echo $(( started * 100 / total > 99 ? 99 : started * 100 / total ))
@@ -660,7 +676,7 @@ finish_whatever_happens() {
 # The step that still ran when the installer was stopped ends with every program it started, before what it made goes.
 stop_running_step() {
     local child
-    for child in $(pgrep -P "$$" 2> /dev/null); do
+    for child in $(list_child_processes "$$"); do
         stop_process_tree "$child"
     done
     wait

@@ -85,9 +85,17 @@ final readonly class ShellScriptValidator extends CodeValidator
                 $outputs = 'tests/Fixtures/ShellScriptValidator/outputs.sh';
                 $temporary = 'tests/Fixtures/ShellScriptValidator/temporary.sh';
                 $library = 'tests/Fixtures/ShellScriptValidator/lib/rooms.sh';
+                $readers = 'tests/Fixtures/ShellScriptValidator/lib/readers.sh';
                 $hook = 'tests/Fixtures/ShellScriptValidator/hooks/pre-commit';
 
                 return [
+                    new FixtureCase('a capital set in main is shared', ['tests/Fixtures/ShellScriptValidator/shared.sh'], []),
+                    new FixtureCase('other variables are not shared', ['tests/Fixtures/ShellScriptValidator/not-shared.sh'], [
+                        'tests/Fixtures/ShellScriptValidator/not-shared.sh:change_value: sets small, which is not local; declare it local or set it in main',
+                        'tests/Fixtures/ShellScriptValidator/not-shared.sh:change_value: sets OUTSIDE, which is not local; declare it local or set it in main',
+                        'tests/Fixtures/ShellScriptValidator/not-shared.sh:change_value: sets OTHER, which is not local; declare it local or set it in main',
+                        'tests/Fixtures/ShellScriptValidator/not-shared.sh:other_value: sets OTHER, which is not local; declare it local or set it in main',
+                    ]),
                     new FixtureCase(
                         'a script with no main, a long comment and a loose variable fails',
                         [$bad],
@@ -115,6 +123,14 @@ final readonly class ShellScriptValidator extends CodeValidator
                             "{$outputs}:line 15: use a JSON encoder instead of text substitution",
                             "{$outputs}:line 16: use a JSON encoder instead of text substitution",
                         ],
+                    ),
+                    new FixtureCase(
+                        'jq piped into a reader that can end before it fails, and one that reads it all passes',
+                        [$readers],
+                        array_map(
+                            static fn (int $line): string => "{$readers}:line {$line}: jq's reader may end before jq does; take the first line in jq, with first(...)",
+                            [5, 6, 7, 10],
+                        ),
                     ),
                     new FixtureCase(
                         'a temporary file without a path fails, and one with a path passes',

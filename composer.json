@@ -126,6 +126,7 @@
             "Acme\\TestLibrary\\": "tests/Fixtures/Packages/test-library/src/",
             "Acme\\TestLibrary\\Shelves\\": "tests/Fixtures/Packages/test-library/domain/Shelves/src/",
             "Acme\\TestLibrary\\Loans\\": "tests/Fixtures/Packages/test-library/domain/Loans/src/",
+            "Acme\\TestLibrary\\Loans\\Tests\\": "tests/Fixtures/Packages/test-library/domain/Loans/tests/",
             "Tests\\Fixtures\\Modules\\DispatchFixture\\": "tests/Fixtures/Modules/DispatchFixture/src/",
             "Tests\\Fixtures\\Modules\\NumberAllocation\\": "tests/Fixtures/Modules/NumberAllocation/src/",
             "Tests\\Fixtures\\Modules\\Notes\\": "tests/Fixtures/Modules/Notes/src/",

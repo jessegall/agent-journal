@@ -1,4 +1,4 @@
-import { EditedText, TriggerConditionData, PageActionData, CreationFormData, ShippedPartData, EditorTextData, EditorFieldsData, EditorAddressData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, TriggerFormData, ToolRuleData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, TriggerChipData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { EditedText, TriggerConditionData, PageActionData, CreationFormData, ShippedPartData, EditorTextData, EditorFieldsData, EditorAddressData, ShippedStateData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, TriggerFormData, TriggerPluralData, ToolRuleData, EditorVersionData, Icon, IconStatus, MenuReferenceData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, BadgeData, TriggerChipData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { CommentPanelData } from '../comments';
 export type CreateSkillData = {
 readonly name: string,
@@ -128,6 +128,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type SkillMarkData = {
 readonly html: string,
@@ -302,10 +303,6 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
-};
-export type TriggerPluralData = {
-readonly word: string,
-readonly forms: string[],
 };
 export type UpdateSkillData = {
 readonly name?: string,

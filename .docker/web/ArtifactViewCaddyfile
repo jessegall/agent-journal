@@ -28,6 +28,27 @@
 	}
 }
 
+(artifact_play_response) {
+	header {args[0]} {
+		Content-Type "text/html; charset=utf-8"
+		Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+		Connection-Allowlist "()"
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), clipboard-read=(), clipboard-write=(), fullscreen=(), picture-in-picture=(), focus-without-user-activation=()"
+	}
+}
+
+# The trial of the browser: the headers of a playing file, but for the script of the journal and the one address it may
+# call. Only the walled one carries the allowlist, so it proves that the allowlist is there and holds.
+(artifact_trial_response) {
+	header {
+		Content-Type "text/html; charset=utf-8"
+		Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src 'sha256-0IAR4tUCtIYjh9xj/8vSsk4K4rAsGaZ5CkKVLsVxKVs='; style-src 'unsafe-inline'; font-src data:; connect-src https://{host}/view/trial/ping; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+		X-Frame-Options SAMEORIGIN
+		Permissions-Policy "camera=(), microphone=(), clipboard-read=(), clipboard-write=(), fullscreen=(), picture-in-picture=(), focus-without-user-activation=()"
+	}
+}
+
 (artifact_proxy) {
 	reverse_proxy {$JOURNAL_ARTIFACT_VIEWER_SOCKET:unix//run/artifact-viewer/viewer.sock} {
 		header_up -Cookie
@@ -96,6 +117,7 @@
 		import artifact_open_response /view/open
 		import artifact_open_response /view/comment
 		import artifact_screen_response /view/screen
+		import artifact_play_response /view/play
 		request_header -Cookie
 		request_header -Authorization
 
@@ -114,8 +136,9 @@
 			route {
 				header {
 					Content-Type "text/html; charset=utf-8"
+					# Gives a playing frame a process of its own on a phone, so Stop answers a design that never pauses.
 					Cross-Origin-Opener-Policy same-origin
-					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-bbRLeEaCw3M4YQA6PAoweQ56yoZu/2l+zokYYv/df9k='; style-src 'sha256-b9xBD3Kjjs/kjoQL1RSWu8Myv2n6zMOMh1TJnGwG/tU='; font-src data:; connect-src https://{host}/view/open https://{host}/view/comment; frame-src https://{host}/view/screen; form-action https://{host}/view/screen"
+					Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-OFIsRUnyr7CymugzfyDRki8lE30mVHPRgr6aW6rW+U4='; style-src 'sha256-v07CGVSYWZNcEvN8LJBa7sk34V3z4eGvK/2zaCoDd9o='; font-src data:; connect-src https://{host}/view/open https://{host}/view/comment; frame-src https://{host}/view/screen https://{host}/view/play https://{host}/view/trial/open https://{host}/view/trial/walled; form-action https://{host}/view/screen https://{host}/view/play"
 				}
 				request_header -If-Modified-Since
 				request_header -If-None-Match
@@ -157,6 +180,36 @@
 				import artifact_proxy {args[0]} {args[1]} 1KiB
 			}
 		}
+		@play expression `{http.request.orig_uri} == '/view/play'`
+		handle @play {
+			route {
+				@bad_play not expression `method('POST') && header({'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'iframe'}) && ({header.Origin} == 'null' || {header.Origin} == 'https://' + {host})`
+				respond @bad_play 404
+				vars screen_refusal "Try again later"
+				import artifact_proxy {args[0]} {args[1]} 1KiB
+			}
+		}
+		@trial expression `method('GET') && {http.request.orig_uri}.matches('^/view/trial/(open|walled)$')`
+		handle @trial {
+			route {
+				import artifact_trial_response
+				@walled path /view/trial/walled
+				header @walled Connection-Allowlist "()"
+				rewrite * /artifact-view-trial.html?
+				root * {$JOURNAL_ARTIFACT_VIEWER_PAGE:/srv/artifact-view}
+				file_server {
+					disable_canonical_uris
+				}
+			}
+		}
+		@ping expression `method('GET') && {http.request.orig_uri} == '/view/trial/ping'`
+		handle @ping {
+			route {
+				# The frame that calls has no origin of its own.
+				header Access-Control-Allow-Origin *
+				respond 204
+			}
+		}
 		respond 404
 	}
 }
@@ -169,6 +222,7 @@
 		import artifact_open_response /view/open
 		import artifact_open_response /view/comment
 		import artifact_screen_response /view/screen
+		import artifact_play_response /view/play
 		respond 404
 	}
 }
@@ -182,9 +236,14 @@
 				import artifact_response
 				@open_error path /view/open /view/comment
 				@screen_error path /view/screen
+				@play_error path /view/play
 				handle @open_error {
 					import artifact_open_response *
 					respond {err.status_code}
+				}
+				handle @play_error {
+					import artifact_play_response *
+					respond "Try again later" {err.status_code}
 				}
 				handle @screen_error {
 					import artifact_screen_response *

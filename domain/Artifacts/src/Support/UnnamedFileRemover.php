@@ -28,17 +28,25 @@ final readonly class UnnamedFileRemover
             return;
         }
 
-        $named = [
-            ...ArtifactFile::query()->forDigests($digests)->textsOf('digest'),
-            ...ArtifactScreen::query()->forFiles($digests)->toBase()->pluck('file_digest')->all(),
-            ...ArtifactPlaying::query()->forFiles($digests)->toBase()->pluck('file_digest')->all(),
-        ];
+        $named = self::namedAmong($digests);
+        $aside = [];
 
         foreach ($digests as $digest) {
-            if (in_array($digest, $named, true)) {
+            if (isset($named[$digest])) {
+                $this->disk->putBack($digest);
+            } elseif ($this->disk->setAside($digest)) {
+                $aside[] = $digest;
+            }
+        }
+
+        // Asked again once they are aside, as one may have been named between the look and the move.
+        $namedSince = self::namedAmong($aside);
+
+        foreach ($aside as $digest) {
+            if (isset($namedSince[$digest])) {
                 $this->disk->putBack($digest);
             } else {
-                $this->disk->remove($digest, self::isNamed(...));
+                $this->disk->removeSetAside($digest);
             }
         }
 
@@ -46,12 +54,21 @@ final readonly class UnnamedFileRemover
     }
 
     /**
-     * Whether a file, a finished screen or a playing file still goes by the digest.
+     * Those of the digests that a file, a finished screen or a playing file goes by.
+     *
+     * @param  list<string>  $digests
+     * @return array<string, true>
      */
-    private static function isNamed(string $digest): bool
+    private static function namedAmong(array $digests): array
     {
-        return ArtifactFile::query()->forDigests([$digest])->exists()
-            || ArtifactScreen::query()->forFiles([$digest])->exists()
-            || ArtifactPlaying::query()->forFiles([$digest])->exists();
+        if ($digests === []) {
+            return [];
+        }
+
+        return array_fill_keys([
+            ...ArtifactFile::query()->forDigests($digests)->toBase()->distinct()->pluck('digest')->all(),
+            ...ArtifactScreen::query()->forFiles($digests)->toBase()->distinct()->pluck('file_digest')->all(),
+            ...ArtifactPlaying::query()->forFiles($digests)->toBase()->distinct()->pluck('file_digest')->all(),
+        ], true);
     }
 }

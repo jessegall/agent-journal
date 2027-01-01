@@ -15,6 +15,17 @@ export function replacedFiles(root: string): Plugin {
         replacements.set(resolve(root, place), resolve(root, path));
     }
 
+    // A test run of an extension that is not installed names its folder, so its screens are the ones tested.
+    const tried = process.env.JOURNAL_REPLACEMENTS_FROM;
+
+    if (tried) {
+        for (const path of globSync('replaces/**/*.vue', { cwd: tried })) {
+            const place = path.split('/').slice(1).join('/');
+
+            replacements.set(resolve(root, place), resolve(tried, path));
+        }
+    }
+
     return {
         name: 'journal-replaced-files',
         enforce: 'pre',

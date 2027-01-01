@@ -62,7 +62,7 @@ final class OverviewOpeningTest extends EngineTestCase
         $this->assertStringContainsString($project->id, $texts[1]);
         $this->assertStringContainsString('title: Fix the gate', $texts[2]);
         $this->assertStringContainsString('title: Paint the house', $texts[3]);
-        $this->assertStringContainsString('The gate squeaks.', $texts[4]);
+        $this->assertStringContainsString('The gate squeaks.', end($texts));
     }
 
     public function test_an_agent_with_no_records_reads_only_how_to_write(): void

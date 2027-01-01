@@ -94,6 +94,11 @@ iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; trans
 .box.scrolls iframe { pointer-events: auto; }
 .is-reader .box { width: 100%; height: 100%; margin: 0; background: var(--bg); box-shadow: none; }
 .is-reader .box iframe { background: var(--bg); transform: none; pointer-events: auto; }
+.hands { position: absolute; inset: 0; touch-action: none; }
+.is-playing #line { border-color: var(--danger); background: var(--danger); color: #fff; }
+.is-playing :is(#expires, #pager) { display: none; }
+#stop { margin-left: auto; margin-right: 8px; border-color: #fff; background: #fff; color: #1c1a18; }
+#stop:hover { background: #fff; color: #1c1a18; }
 .is-loading { background: var(--raised); }
 .is-loading iframe { opacity: 0; }
 .box.is-loading::after { position: absolute; top: calc(50% - 7px); left: calc(50% - 7px); width: 14px; height: 14px; border: 2px solid var(--border-3); border-top-color: var(--text-3); border-radius: 50%; content: ""; animation: turn 0.9s linear infinite; }
@@ -117,11 +122,15 @@ iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; trans
 .is-full .box { margin: auto; box-shadow: none; }
 .is-full #tools { position: fixed; z-index: 1; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); gap: 8px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); opacity: 0.4; transition: opacity 120ms; }
 .is-full #tools:is(:hover, :focus-within) { opacity: 1; }
+body.is-full.is-playing { display: flex; flex-direction: column; }
+body.is-full.is-playing #line { display: flex; flex: none; padding-block: 6px; }
+body.is-full.is-playing #stage { flex: 1; height: auto; }
+body.is-full.is-playing #tools { opacity: 1; }
 
 @media (width < 760px) {
-    body { grid-template: "bar" 48px "line" 30px "stage" minmax(0, 1fr) "strip" auto "tools" auto / minmax(0, 1fr); }
+    body { grid-template: "bar" 48px "line" auto "stage" minmax(0, 1fr) "strip" auto "tools" auto / minmax(0, 1fr); }
     header { padding: 0 6px 0 16px; border-bottom: 0; }
-    #line { flex-wrap: wrap; justify-content: space-between; height: 30px; overflow: hidden; padding: 0 16px; font-size: 12px; line-height: 29px; }
+    #line { flex-wrap: wrap; justify-content: space-between; min-height: 30px; max-height: 120px; overflow: hidden; padding: 0 16px; font-size: 12px; line-height: 29px; }
     #strip { width: auto; border-top: 1px solid var(--border); border-right: 0; }
     #screens { flex-direction: row; gap: 10px; width: max-content; padding: 10px 12px 6px; }
     .preview { max-width: 142px; }
@@ -174,8 +183,11 @@ iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; trans
 <button type="button" class="icon-button" id="full" aria-label="Full screen" title="Full screen (F)" hidden><svg class="icon"><use href="#icon-wide"/></svg></button>
 </header>
 <div id="line" class="quiet" hidden>
+<button type="button" class="framed" id="play" hidden>Play</button>
+<p id="play-note" role="status" hidden></p>
 <p id="warning">Created by an agent · Never enter passwords</p>
 <p id="expires"></p>
+<button type="button" class="framed" id="stop" hidden>Stop</button>
 </div>
 <nav id="tools" aria-label="View" hidden>
 <button type="button" class="small" id="strip-switch" aria-label="Screens" title="Screens" aria-pressed="true" aria-controls="strip"><svg class="icon"><use href="#icon-screens"/></svg></button>
@@ -231,10 +243,22 @@ const LARGEST = 4;
 const ZOOM_STEP = 1.25;
 const SWIPE_FROM = 60;
 const PICTURES_REST = 60 * 1000;
+/** The lowest Chromium that closes every connection of a page and lets no frame take the keyboard by itself. */
+const PLAYS_FROM = 158;
+const TRIAL_ANSWERS_WITHIN = 8000;
+const HEARS_A_SCREEN_WITHIN = 1000;
+const PRESS_COUNTS_FOR = 100;
+/** Shorter than the half minute the server keeps a ticket. */
+const TICKET_HOLDS_FOR = 25 * 1000;
+const DRAG_FROM = 10;
 const byId = (id) => document.getElementById(id);
 const stage = byId("stage");
 
 let secret = "";
+/** Whether the address holds the key of a preview rather than the secret of a link. */
+let isPreview = false;
+/** What plays now, from the press on Play until Stop; nothing otherwise. */
+let playing = null;
 let key = "";
 let pages = [];
 let at = 0;
@@ -253,7 +277,9 @@ let expiryTimer;
 function arrive() {
     const given = location.hash.slice(1);
     clear();
-    secret = /^[A-Za-z0-9_-]{43}$/.test(given) ? given : "";
+    isPreview = /^preview\.[A-Za-z0-9_-]{43}$/.test(given);
+    const word = isPreview ? given.slice(8) : given;
+    secret = /^[A-Za-z0-9_-]{43}$/.test(word) ? word : "";
     key = "";
     byId("password").value = "";
     byId("name-field").value = "";
@@ -273,6 +299,8 @@ function clear() {
     pending?.abort();
     clearTimeout(checkTimer);
     clearTimeout(expiryTimer);
+    endPlay();
+    offerPlay(false);
     shown = null;
     stage.replaceChildren();
     stage.hidden = true;
@@ -335,7 +363,7 @@ function open(position, signal) {
         mode: "same-origin",
         credentials: "omit",
         headers: { "Content-Type": "application/json", "Journal-View-Open": "1" },
-        body: JSON.stringify({ secret, position, password: key || undefined }),
+        body: JSON.stringify({ secret, position, password: key || undefined, preview: isPreview || undefined }),
         signal,
     });
 }
@@ -387,6 +415,7 @@ function show(display, file) {
     describe(display);
     showBars(true);
     offerComments(display.comments === true);
+    offerPlay(display.plays === true);
     stage.hidden = false;
     say("");
     frame(display.ticket, file);
@@ -420,8 +449,13 @@ function fill(box, ticket, file, whenDrawn) {
         box.classList.remove("is-loading");
         whenDrawn();
     });
+    postInto(view, "/view/screen", ticket);
+}
+
+/** Sends a ticket into a frame with a form, so it stays out of the address. */
+function postInto(view, action, ticket) {
     const form = document.createElement("form");
-    form.action = "/view/screen";
+    form.action = action;
     form.method = "post";
     form.target = view.name;
     form.hidden = true;
@@ -479,6 +513,7 @@ function current() {
 
 function turnTo(page) {
     if (!secret || page < 0 || page >= pages.length || page === at) return;
+    endPlay();
     at = page;
     load();
 }
@@ -493,7 +528,9 @@ function watch(ends) {
 }
 
 async function check() {
-    if (!(await ask(positionOf(at)))) return;
+    const display = await ask(positionOf(at));
+    if (!display) return;
+    if (playing && display.plays !== true) stopPlay();
     checkTimer = setTimeout(() => {
         clear();
         say("Paused for inactivity", "continue");
@@ -564,6 +601,247 @@ function toggleAbout(isOpen) {
 function sayEnded() {
     if (endsAt !== null && endsAt.getTime() <= Date.now()) say("Link expired");
     else say("Link unavailable", "retry", "It may have expired or been revoked.");
+}
+
+// ----------[ Play ]----------
+
+/** Whether this browser says it is a Chromium new enough to close every connection of a page. */
+function browserPlays() {
+    const brands = navigator.userAgentData?.brands ?? [];
+    return brands.some((brand) => brand.brand === "Chromium" && Number(brand.version) >= PLAYS_FROM);
+}
+
+/** A computer with Firefox or Safari, which is told where the design plays; phones and tablets are told nothing. */
+function isOtherComputer() {
+    if (navigator.userAgentData) return false;
+    const given = navigator.userAgent;
+    const isPad = navigator.maxTouchPoints > 1 && given.includes("Macintosh");
+    return !isPad && !/iPhone|iPad|Android|Mobile/.test(given) && /Firefox|Safari/.test(given);
+}
+
+/** Shows Play when the link plays its copy and this browser can, and says so where another one could. */
+function offerPlay(isOffered) {
+    if (playing) return;
+    const isHere = isOffered && browserPlays();
+    byId("play").hidden = !isHere;
+    noteOfPlay(isHere ? "Runs an agent’s code · May flash" : isOffered && isOtherComputer() ? "Plays in Chrome or Edge" : "");
+}
+
+function noteOfPlay(words) {
+    byId("play-note").textContent = words;
+    byId("play-note").hidden = !words;
+}
+
+/** Proves the wall in this browser, asks for a ticket, waits until no press counts and only then sends the design. */
+async function startPlay() {
+    if (!shown || playing) return;
+    const run = { frames: [], view: null, pressedAt: 0, listeners: new AbortController() };
+    playing = run;
+    at = 0;
+    shown = pages[0][isWide() && pages[0].length > 1 ? 1 : 0];
+    list();
+    document.body.classList.add("is-playing");
+    byId("play").hidden = true;
+    byId("stop").hidden = false;
+    noteOfPlay("Loading…");
+    const isProven = await trial(run);
+    if (playing !== run) return;
+    if (!isProven) return stopPlay("Can’t play in this browser");
+    try {
+        const asked = { secret, position: 1, password: key || undefined, preview: isPreview || undefined, play: true };
+        for (;;) {
+            // From the question on: the server keeps a ticket from the moment it gives it, before the answer is here.
+            const asking = Date.now();
+            const opened = await post("/view/open", asked);
+            if (playing !== run) return;
+            if (!opened.ticket) break;
+            await pressIsOver(run);
+            if (playing !== run) return;
+            // Nothing may come between the last look at the press and the send.
+            if (Date.now() - asking < TICKET_HOLDS_FOR) return playFrame(run, opened.ticket);
+        }
+    } catch {
+        if (playing !== run) return;
+    }
+    stopPlay("Couldn’t load");
+}
+
+/** Waits until the press no longer counts, so the design gets neither sound nor a voice from it. */
+function pressIsOver(run) {
+    return new Promise((done) => {
+        const look = () => {
+            if (playing !== run || !navigator.userActivation?.isActive) return done();
+            setTimeout(look, PRESS_COUNTS_FOR);
+        };
+        look();
+    });
+}
+
+/**
+ * Opens the two trial frames. The browser plays only when the open one gets out both ways and the walled one, which
+ * carries the same allowlist as the design, gets out neither way and has no origin.
+ */
+function trial(run) {
+    return new Promise((done) => {
+        const said = {};
+        const open = trialFrame("open");
+        const walled = trialFrame("walled");
+        run.frames.push(open, walled);
+        const finish = (isProven) => {
+            clearTimeout(late);
+            run.frames.splice(0).forEach((frame) => frame.remove());
+            removeEventListener("message", hear);
+            done(isProven);
+        };
+        const hear = (event) => {
+            if (playing !== run) return finish(false);
+            if (event.source === open.contentWindow) said.open = event.data;
+            else if (event.source === walled.contentWindow) said.walled = event.data;
+            else return;
+            if (!said.open || !said.walled) return;
+            const isOpen = said.open.isCalled === true && said.open.isPeered === true;
+            const isShut = said.walled.isCalled === false && said.walled.isPeered === false;
+            finish(isOpen && isShut && said.walled.origin === "null");
+        };
+        const late = setTimeout(finish, TRIAL_ANSWERS_WITHIN, false);
+        addEventListener("message", hear);
+    });
+}
+
+function trialFrame(name) {
+    const view = document.createElement("iframe");
+    view.setAttribute("aria-hidden", "true");
+    view.tabIndex = -1;
+    view.referrerPolicy = "no-referrer";
+    view.style.cssText = "position:fixed;width:1px;height:1px;left:-10px;top:-10px;visibility:hidden";
+    view.src = "/view/trial/" + name;
+    document.body.append(view);
+    return view;
+}
+
+/** The design in a frame without an origin that takes no press, key or focus, under a layer that passes presses on. */
+function playFrame(run, ticket) {
+    const box = document.createElement("div");
+    box.className = "box playing is-loading";
+    const view = document.createElement("iframe");
+    view.name = "play-" + ++sequence;
+    view.setAttribute("aria-label", shown.caption);
+    view.width = shown.width;
+    view.height = shown.height;
+    view.setAttribute("sandbox", "allow-scripts");
+    view.setAttribute("inert", "");
+    view.referrerPolicy = "no-referrer";
+    const hands = document.createElement("div");
+    hands.className = "hands";
+    box.append(view, hands);
+    stage.replaceChildren(box);
+    run.view = view;
+    size();
+    watchKeyboard(run, view);
+    view.addEventListener("load", () => {
+        if (playing !== run) return;
+        box.classList.remove("is-loading");
+        noteOfPlay("");
+        addEventListener("message", (event) => hearDesign(run, event), { signal: run.listeners.signal });
+    });
+    handOn(run, hands);
+    postInto(view, "/view/play", ticket);
+}
+
+/** Stops a design that has the focus, and gives the focus back to the field that was being typed in. */
+function watchKeyboard(run, view) {
+    const { signal } = run.listeners;
+    let typedIn = document.activeElement;
+    const look = () => {
+        if (playing !== run || document.activeElement !== view) return;
+        stopPlay();
+        typedIn?.focus();
+    };
+    addEventListener("focusin", (event) => event.target !== view && (typedIn = event.target), { signal });
+    addEventListener("blur", () => {
+        look();
+        setTimeout(look, 0);
+    }, { signal });
+}
+
+/** Sends the design where a press, a move, a lift and a turn of the wheel fell, in its own measures: never a key. */
+function handOn(run, hands) {
+    let down = null;
+    const tell = (type, event, dx = 0, dy = 0) => {
+        const room = hands.getBoundingClientRect();
+        const by = room.width / shown.width || 1;
+        const x = Math.round((event.clientX - room.left) / by);
+        const y = Math.round((event.clientY - room.top) / by);
+        run.view.contentWindow?.postMessage({ type, x, y, dx: dx / by, dy: dy / by }, "*");
+    };
+    hands.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        hands.setPointerCapture?.(event.pointerId);
+        down = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, isScroll: false };
+        run.pressedAt = Date.now();
+        tell("press", event);
+    });
+    hands.addEventListener("pointermove", (event) => {
+        if (!down) return;
+        const isFar = Math.hypot(event.clientX - down.x, event.clientY - down.y) > DRAG_FROM;
+        // A finger on a screen longer than its frame scrolls it, as on any page.
+        if (event.pointerType === "touch" && scrollsItself(shown)) {
+            down.isScroll ||= isFar;
+            if (down.isScroll) tell("wheel", event, down.lastX - event.clientX, down.lastY - event.clientY);
+        } else {
+            tell("move", event);
+        }
+        down.lastX = event.clientX;
+        down.lastY = event.clientY;
+    });
+    hands.addEventListener("pointerup", (event) => {
+        if (down && !down.isScroll) {
+            run.pressedAt = Date.now();
+            tell("lift", event);
+        }
+        down = null;
+    });
+    hands.addEventListener("pointercancel", () => (down = null));
+    hands.addEventListener("contextmenu", (event) => event.preventDefault());
+    hands.addEventListener("wheel", (event) => {
+        if (event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        event.stopPropagation();
+        tell("wheel", event, event.deltaX, event.deltaY);
+    }, { passive: false });
+}
+
+/** The one word the page takes from the design: which screen it shows, just after a press passed on to it. */
+function hearDesign(run, event) {
+    if (playing !== run || event.source !== run.view.contentWindow) return;
+    // A message is read only just after a press.
+    if (Date.now() - run.pressedAt > HEARS_A_SCREEN_WITHIN || typeof event.data !== "string") return;
+    const found = /^screen:([1-9]\d?)$/.exec(event.data);
+    if (!found || Number(found[1]) > pages.length) return;
+    at = Number(found[1]) - 1;
+    list();
+}
+
+/** Takes away all that plays, without drawing anything in its place. */
+function endPlay() {
+    if (!playing) return;
+    const run = playing;
+    playing = null;
+    run.listeners.abort();
+    run.frames.splice(0).forEach((frame) => frame.remove());
+    run.view?.closest(".box").remove();
+    window.speechSynthesis?.cancel();
+    document.body.classList.remove("is-playing");
+    byId("stop").hidden = true;
+    noteOfPlay("");
+}
+
+/** Stops, and shows the still screen again, with why when it could not play. */
+async function stopPlay(words = "") {
+    if (!playing) return;
+    endPlay();
+    await load();
+    if (words) noteOfPlay(words);
 }
 
 // ----------[ Comments ]----------
@@ -744,7 +1022,7 @@ function onTouchMove(event) {
 function onTouchEnd(event) {
     const start = touch;
     touch = null;
-    if (!start || start.pinch || event.touches.length > 0) return;
+    if (playing || !start || start.pinch || event.touches.length > 0) return;
     const across = event.changedTouches[0].clientX - start.x;
     const down = event.changedTouches[0].clientY - start.y;
     const fits = stage.scrollWidth <= stage.clientWidth + 1;
@@ -871,6 +1149,8 @@ byId("retry").addEventListener("click", load);
 byId("continue").addEventListener("click", load);
 byId("full").addEventListener("click", enterFull);
 byId("leave").addEventListener("click", leaveFull);
+byId("play").addEventListener("click", startPlay);
+byId("stop").addEventListener("click", () => stopPlay());
 byId("theme").addEventListener("click", switchPaint);
 byId("about-switch").addEventListener("click", () => {
     toggleNote(false);
@@ -895,7 +1175,8 @@ const KEYS = {
     ArrowRight: () => turnTo(at + 1),
     f: () => (isFull() ? leaveFull() : enterFull()),
     Escape: () => {
-        if (!byId("note").hidden) toggleNote(false);
+        if (playing) stopPlay();
+        else if (!byId("note").hidden) toggleNote(false);
         else if (byId("about").hidden) leaveFull();
         else toggleAbout(false);
     },
@@ -907,7 +1188,8 @@ const KEYS = {
 };
 
 addEventListener("keydown", (event) => {
-    if (["INPUT", "TEXTAREA"].includes(event.target.tagName) || event.altKey || event.ctrlKey || event.metaKey) return;
+    const isTyping = ["INPUT", "TEXTAREA"].includes(event.target.tagName) && !(playing && event.key === "Escape");
+    if (isTyping || event.altKey || event.ctrlKey || event.metaKey) return;
     KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key]?.();
 });
 document.addEventListener("pointerdown", (event) => {
@@ -920,6 +1202,7 @@ document.addEventListener("fullscreenchange", () => {
 });
 addEventListener("resize", () => {
     if (!shown) return;
+    if (playing) return size();
     showStrip(byId("strip-switch").getAttribute("aria-pressed") === "true");
     sizePictures();
     if (positionOf(at) !== shown.position) load();

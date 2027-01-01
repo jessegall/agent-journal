@@ -98,14 +98,23 @@ final class AskToPlayTest extends EngineTestCase
         );
 
         $this->withHeaders(['Sec-CH-UA' => ''])->get($address)->assertInertia(
-            static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null),
+            static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null)
+                ->where('playBlocked', __('artifacts.play.browser')),
         );
 
         config(['artifacts.play_port' => null]);
 
         $this->withHeaders(['Sec-CH-UA' => self::CHROME])->get($address)
             ->assertHeader('Referrer-Policy', 'same-origin')
-            ->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null));
+            ->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null)
+                ->where('playBlocked', __('artifacts.play.address')));
+
+        config(['artifacts.play_port' => '']);
+
+        $this->withHeaders(['Sec-CH-UA' => self::CHROME])->get($address)->assertInertia(
+            static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null)
+                ->where('playBlocked', null),
+        );
     }
 
     public function test_the_page_offers_no_play_for_a_design_with_nothing_to_play(): void
@@ -121,7 +130,8 @@ final class AskToPlayTest extends EngineTestCase
 
         $page = $this->withHeaders(['Sec-CH-UA' => self::CHROME])->get(self::JOURNAL."/artifacts/{$id}");
 
-        $page->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null));
+        $page->assertInertia(static fn (AssertableInertia $shown): AssertableInertia => $shown->where('play', null)
+            ->where('playBlocked', null));
     }
 
     /**

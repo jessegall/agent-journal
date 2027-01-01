@@ -15,11 +15,11 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\WakeLine;
-use App\Engine\SystemLog\Events\SystemLogFailureRecorded;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Events\AgentAbilitiesSwitched;
+use Domain\Core\Agents\Events\JournalErrorNoticed;
 use Domain\Core\Agents\Events\JournalErrorsQuietEnded;
 use Domain\Core\Agents\Jobs\EndJournalErrorsQuiet;
 use Domain\Core\Agents\Support\JournalErrorTelling;
@@ -107,10 +107,11 @@ final class JournalErrorsState extends ActorState
     /**
      * Counts the error, and tells the agent at once unless it was told a short while ago.
      *
-     * @param  SystemLogFailureRecorded  $event
+     * @param  JournalErrorNoticed  $event
      * @return Generator<mixed, WakeLine|EndJournalErrorsQuiet>
      */
-    public function onSystemLogFailureRecorded(SystemLogFailureRecorded $event): Generator
+    #[ForActor('actorIds')]
+    public function onJournalErrorNoticed(JournalErrorNoticed $event): Generator
     {
         if ($this->telling->isTelling()) {
             return;

@@ -72,6 +72,7 @@ check_chats() {
     if [ "$look_at_copies" = yes ]; then
         if machine_has_room; then
             sweep_copies "$origin"
+            ! command -v sweep_clean_copies > /dev/null || sweep_clean_copies
             sweep_dated_copies "$chats" "$origin"
             [ "$measure_folders" = no ] || send_folder_sizes "$chats" "$origin"
             : > "$chats/.copies-checked"
@@ -144,7 +145,7 @@ print_check_inputs() {
 
 # Gives a list of IDs to check with the Journal only when every local command and its chat are alive.
 read_check_inputs() {
-    jq -Rrse --arg self "$$" --arg launcher "$CHAT_LAUNCHER_PATTERN" --arg waiter "$CHAT_WAITER_PATTERN" \
+    HOME=/dev/null jq -Rrse --arg self "$$" --arg launcher "$CHAT_LAUNCHER_PATTERN" --arg waiter "$CHAT_WAITER_PATTERN" \
         --arg runner "$PROCESS_RUNNER_PATTERN" '
         def id: "[0-9A-Za-z]{26}";
         def rows($kind): .[] | select(.[0] == $kind) | .[1:3];
@@ -213,6 +214,8 @@ sweep_session_files() {
 # What only a user's machine has to look after; the image of an agent holds none of these files.
 load_sweepers() {
     . "$JOURNAL_BUNDLE/lib/copy-state.sh"
+    # Only there where Terminals are part of the journal.
+    [ ! -f "$JOURNAL_BUNDLE/lib/clean-copy.sh" ] || . "$JOURNAL_BUNDLE/lib/clean-copy.sh"
     . "$JOURNAL_BUNDLE/lib/sweep-copies.sh"
     . "$JOURNAL_BUNDLE/lib/left-ends.sh"
     . "$JOURNAL_BUNDLE/lib/temporary-folder.sh"
@@ -307,7 +310,7 @@ request_journal() {
 # The commands, runs or copies under the name in the answer of the journal: print_answer <name> <answer>
 print_answer() {
     case "$2" in ''|'{}') return 0 ;; esac
-    printf '%s' "$2" | jq -r --arg name "$1" '.[$name] // [] | .[]' 2> /dev/null
+    printf '%s' "$2" | HOME=/dev/null jq -r --arg name "$1" '.[$name] // [] | .[]' 2> /dev/null
 }
 
 # The folder of the chat that ran the command; nothing when it is none of these chats.

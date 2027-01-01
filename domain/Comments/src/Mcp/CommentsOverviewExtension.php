@@ -15,10 +15,12 @@ use Illuminate\Database\Eloquent\Collection;
 use Override;
 
 /**
- * Adds every comment on a record to its overview, whole, each with its answers.
+ * Adds the first and last comments on a record to its overview, with their answers.
  */
 final readonly class CommentsOverviewExtension implements OverviewExtension
 {
+    private const int EDGE_LIMIT = 20;
+
     public function __construct(private ActorNameReader $names) {}
 
     /**
@@ -31,15 +33,41 @@ final readonly class CommentsOverviewExtension implements OverviewExtension
             return [];
         }
 
-        $comments = Comment::query()->onRecord($record->toText())->oldestNumberFirst()->get();
-        $names = $this->names->namesOfOwners($comments);
-        $threads = $comments->filter(static fn (Comment $comment): bool => $comment->parent_comment_id->isEmpty());
+        $reference = $record->toText();
+        $count = Comment::query()->onRecord($reference)->count();
+        $shown = $this->edgeComments($reference);
+
+        $parentIds = $shown->flatMap(
+            static fn (Comment $comment): array => $comment->parent_comment_id->map(
+                static fn (string $id): array => [$id],
+            )->getOrElse([]),
+        );
+        $missingIds = $parentIds->diff($shown->modelKeys())->values()->all();
+        $parents = Comment::query()->onRecord($reference)->whereKey($missingIds)->get();
+        $shown = new Collection($shown->concat($parents)->sortBy('number')->values());
+        $names = $this->names->namesOfOwners($shown);
+        $threads = $shown->filter(static fn (Comment $comment): bool => $comment->parent_comment_id->isEmpty());
 
         return [
-            'comments' => $threads->map(
-                static fn (Comment $comment): CommentThreadData => self::threadOf($comment, $comments, $names),
-            )->values()->all(),
+            'comments' => $threads->map(self::threadOf(?, $shown, $names))->values()->all(),
+            ...($count > $shown->count()
+                ? ['moreComments' => __('comments.prompts.more', ['count' => $count - $shown->count()])]
+                : []),
         ];
+    }
+
+    /**
+     * The first and last comments on a record in their original order.
+     *
+     * @param  string  $record
+     * @return Collection<int, Comment>
+     */
+    private function edgeComments(string $record): Collection
+    {
+        $first = Comment::query()->onRecord($record)->oldestNumberFirst()->limit(self::EDGE_LIMIT)->get();
+        $last = Comment::query()->onRecord($record)->newestNumberFirst()->limit(self::EDGE_LIMIT)->get();
+
+        return new Collection($first->concat($last)->unique('id')->sortBy('number')->values());
     }
 
     /**

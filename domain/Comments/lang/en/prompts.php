@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'more' => ':count more comments. Read them with comments_index.',
     'about' => 'It is about the words “:quote”.',
     'answer' => 'Answer with comments_create, this comment as parentComment. The rest of the talk: comments_index.',
     'on_message' => 'It is on message :message of that chat: read it with messages_read.',

@@ -7,14 +7,14 @@ namespace Domain\Artifacts\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sharing\Dto\LinkAddress;
+use App\Engine\Sharing\Enums\LinkDoor;
 use App\Models\User;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Data\ArtifactLinkReceiptData;
-use App\Engine\Sharing\Dto\LinkAddress;
 use Domain\Artifacts\Dto\LinkIssue;
-use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Enums\LinkLifetime;
 use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactLinkLease;
@@ -22,6 +22,7 @@ use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Support\ReleaseRules;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Shares published artifacts by link: a leased address, reviewed copies and the person who shares.
@@ -90,6 +91,7 @@ trait SharesByLink
         string|null $operationId = null,
         Option $passwordDigest = new None(),
         Option $secretKept = new None(),
+        bool $plays = false,
     ): LinkIssue {
         return new LinkIssue(
             $release->id,
@@ -100,6 +102,7 @@ trait SharesByLink
             $operationId ?? (string) Str::uuid(),
             $passwordDigest,
             $secretKept,
+            $plays,
         );
     }
 
@@ -117,6 +120,41 @@ trait SharesByLink
             ->getOrElse(0);
 
         return $this->dispatch(new IssueArtifactLinkCommand($artifactId, $this->approval($release, $secret, $generation)));
+    }
+
+    /**
+     * The id of a design with two screens that can be played, published by an agent of the signed-in person.
+     */
+    private function playableArtifact(): string
+    {
+        $agent = $this->agentActor();
+        $id = $this->artifactOf($agent, 'Checkout')->id;
+
+        $this->publish($agent, $id, 0, [
+            $this->index('home', 'done'),
+            [
+                'path' => 'screens/home.html',
+                'text' => '<button data-screen="done">Pay</button>',
+            ],
+            [
+                'path' => 'screens/done.html',
+                'text' => '<h1>Paid</h1>',
+            ],
+        ]);
+
+        return $id;
+    }
+
+    /**
+     * Notes on the copy that its playing file was sent to the person who previews it.
+     */
+    #[WritesRecords('The note of a preview, which only the viewer writes')]
+    private function previewed(ArtifactRelease $release): void
+    {
+        ArtifactRelease::query()->whereKey($release->id)->update([
+            'previewed_at' => now(),
+            'previewer_actor_id' => $release->reviewer_actor_id,
+        ]);
     }
 
     /**

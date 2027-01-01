@@ -35,6 +35,7 @@ final class OpenShelfLedgerTest extends EngineTestCase
     public function test_the_ledger_is_a_loan_of_its_shelf(): void
     {
         $this->actor();
+
         $shelf = $this->dispatch(new CreateShelfCommand(CreateShelfData::new('Poetry')));
 
         $ledger = $this->dispatch(new OpenShelfLedgerCommand(CreateLoanData::new($shelf->id, 'Ledger')));

@@ -5,6 +5,10 @@
 # The files in which the journal asks for something, which are gone once the updater took them.
 CLUSTER_REQUESTS="request uninstall factory-reset extension-request extension-stop"
 
+# After how many seconds a status that says nothing new is given again, as a sign that the updater works. The journal
+# takes an updater for stopped after thirty, and a running update writes its status only every ten rounds.
+STATUS_SIGN_SECONDS=10
+
 # Takes what the journal asks and its switches as the updater keeps them; fails when the journal cannot be reached:
 # take_cluster_requests <folder> <reports folder>
 take_cluster_requests() {
@@ -59,10 +63,23 @@ CODE
 }
 
 # Gives the journal the reports named, or all the updater writes, and takes away the requests that were taken and are done.
-# A journal that restarts gets them the next time.
+# A journal that restarts gets them the next time. The status alone is only given when it says something new or the
+# journal last got it some seconds ago.
 share_reports() {
     local folder=$1 reports=$2 name files= done= listed=$1/.update/asked
+    local line said= beat=0 told= told_beat=0 mark=$1/.update/told-status
     shift 2
+    if [ "$*" = status ]; then
+        # Read by the shell itself, its heartbeat apart from the rest, and held against what the journal got last.
+        while IFS= read -r line; do
+            case $line in
+                'beat='*) beat=${line#beat=} ;;
+                *) said="$said$line;" ;;
+            esac
+        done < "$reports/status"
+        [ ! -f "$mark" ] || { IFS= read -r told_beat && IFS= read -r told; } < "$mark" || :
+        [ "$said" != "$told" ] || [ $((beat - told_beat)) -ge "$STATUS_SIGN_SECONDS" ] || return 0
+    fi
     [ $# -gt 0 ] || set -- status last.log reset.log docker-alone services usage logs reported stopped-services
     for name in "$@"; do
         [ ! -e "$reports/$name" ] || files="$files $name"
@@ -74,6 +91,7 @@ share_reports() {
     # shellcheck disable=SC2086
     tar -C "$reports" -cf - $files | run_in_installation_folder "$folder" \
         'tar -C reports -xof - && for name in "$@"; do rm -f -- "requests/$name"; done' $done > /dev/null 2>&1 || return 0
+    [ "$*" != status ] || printf '%s\n%s\n' "$beat" "$said" > "$mark"
     for name in $done; do
         sed "/^$name=/d" "$listed" > "$listed.new" && mv -f "$listed.new" "$listed"
     done

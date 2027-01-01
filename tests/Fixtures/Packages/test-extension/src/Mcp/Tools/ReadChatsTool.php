@@ -47,13 +47,7 @@ final class ReadChatsTool extends JournalTool
      */
     public function handle(Request $request, CurrentActor $current, InboxesApi $inboxes): Response
     {
-        $request->validate(['chats' => ['array', 'max:20']]);
-
-        $given = $request->array('chats');
-        $texts = array_filter($given, is_string(...));
-        $chatIds = array_values($texts);
-
-        $filters = MessageFilters::inInbox($chatIds)
+        $filters = MessageFilters::inInbox($this->chatIdsOf($request))
             ->forActor($current->actor())
             ->last(self::MOST_MESSAGES);
 
@@ -64,5 +58,21 @@ final class ReadChatsTool extends JournalTool
         }
 
         return Response::text($messages->map(static fn (MessageContract $message): string => $message->body)->implode("\n"));
+    }
+
+    /**
+     * The chats the call names, at most twenty.
+     *
+     * @param  Request  $request
+     * @return list<string>
+     */
+    private function chatIdsOf(Request $request): array
+    {
+        $request->validate(['chats' => ['array', 'max:20']]);
+
+        $given = $request->array('chats');
+        $texts = array_filter($given, is_string(...));
+
+        return array_values($texts);
     }
 }

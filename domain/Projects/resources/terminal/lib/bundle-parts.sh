@@ -4,7 +4,7 @@ BUNDLE_PART_SIZE=4194304
 
 # Only generated record ids appear in a bundle's URL.
 bundle_id() {
-    printf '%s' "$1" | jq -Rer 'select(test("^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"))'
+    printf '%s' "$1" | HOME=/dev/null jq -Rer 'select(test("^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$"))'
 }
 
 bundle_address() {

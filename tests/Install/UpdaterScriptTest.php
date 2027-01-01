@@ -1239,6 +1239,106 @@ final class UpdaterScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  'request'|'extension-request'  $request
+     */
+    #[TestWith(['request', [
+        'cat' => 12,
+        'date' => 8,
+        'docker' => 4,
+        'head' => 4,
+        'mkfifo' => 4,
+        'mktemp' => 4,
+        'mv' => 8,
+        'rm' => 4,
+        'sed' => 22,
+        'sleep' => 60,
+        'tail' => 6,
+        'wc' => 10,
+    ]], 'an update')]
+    #[TestWith(['extension-request', [
+        'cat' => 12,
+        'date' => 6,
+        'mv' => 6,
+        'sed' => 18,
+        'sleep' => 60,
+        'tail' => 6,
+        'wc' => 6,
+    ]], 'a change of an extension')]
+    public function test_an_unchanged_minute_starts_no_more_programs_than_this(string $request, array $most): void
+    {
+        $folder = $this->installation();
+        $line = $request === 'request' ? 'yes' : 'install '.str_repeat('a', 26).' '.str_repeat('b', 26);
+
+        $this->world()->addExecutable('docker', "#!/bin/sh\nexit 0\n");
+        $this->waitForTheMinute($folder);
+        $this->world()->countPrograms("cp \"\$HOME/journal/storage/installation/reports/status\" \"\$HOME/seen\"\n"
+            ."echo done > \"\$HOME/release\"\n");
+
+        file_put_contents("{$folder}/storage/installation/requests/{$request}", "{$line}\n");
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        $counts = $this->world()->programsOfTheMinute();
+
+        foreach ($counts as $program => $count) {
+            $this->assertLessThanOrEqual($most[$program] ?? 0, $count, "{$program}: ".json_encode($counts));
+        }
+
+        preg_match('/^beat=(\d+)$/m', (string) file_get_contents("{$this->world()->home}/seen"), $beat);
+        preg_match('/^started=(\d+)$/m', (string) file_get_contents("{$this->world()->home}/seen"), $started);
+
+        // The journal takes an updater for stopped after thirty seconds without a heartbeat.
+        $this->assertGreaterThan((int) $started[1] + 40, (int) $beat[1]);
+    }
+
+    public function test_a_stop_asked_while_a_change_runs_reaches_it(): void
+    {
+        $folder = $this->installation();
+
+        file_put_contents("{$folder}/update.sh", "sleep 1\necho ".str_repeat('b', 26)." > storage/installation/requests/extension-stop\n"
+            ."for look in \$(seq 100); do [ ! -f .update/requests/extension-stop ] || { echo seen > ran; exit; }; sleep 0.1; done\n");
+        file_put_contents(
+            "{$folder}/storage/installation/requests/extension-request",
+            'install '.str_repeat('a', 26).' '.str_repeat('b', 26)."\n",
+        );
+
+        $this->round();
+
+        $this->assertFileExists("{$folder}/ran");
+    }
+
+    public function test_a_line_written_while_an_update_runs_is_told_before_it_ends(): void
+    {
+        $folder = $this->installation();
+        $call = 'compose exec -T app php artisan journal:update-log-reported 1';
+
+        $this->world()->addExecutable('docker', "#!/bin/sh\necho \"\$*\" >> \"\$HOME/told\"\n");
+
+        file_put_contents("{$folder}/update.sh", "sleep 2\necho halfway\n"
+            ."for look in \$(seq 200); do ! grep -qx '{$call}' \"\$HOME/told\" || { echo seen > ran; exit; }; sleep 0.1; done\n");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
+
+        $this->round();
+
+        $this->assertFileExists("{$folder}/ran");
+    }
+
+    public function test_an_update_that_is_killed_is_seen_and_ends_as_failed_with_its_last_line(): void
+    {
+        $folder = $this->installation();
+
+        file_put_contents("{$folder}/update.sh", "sleep 1\necho last words\nkill -9 \$\$\n");
+        file_put_contents("{$folder}/storage/installation/requests/request", "yes\n");
+
+        $this->round();
+
+        $this->assertStringContainsString('result=failed', $this->statusOf($folder));
+        $this->assertStringContainsString("last words\n", (string) file_get_contents("{$folder}/storage/installation/reports/last.log"));
+    }
+
+    /**
      * The name of each container the services file holds, in its order.
      *
      * @param  string  $path
@@ -1384,6 +1484,18 @@ final class UpdaterScriptTest extends EngineTestCase
     {
         file_put_contents("{$folder}/.update/newest", self::NEWEST."\n");
         file_put_contents("{$folder}/.update/checked", time()."\n");
+    }
+
+    /**
+     * An update.sh that starts its build and then waits until the test lets it end.
+     */
+    private function waitForTheMinute(string $folder): void
+    {
+        posix_mkfifo("{$this->world()->home}/release", 0600);
+
+        file_put_contents("{$folder}/update.sh", "mkdir -p .update/lock .update/extension\necho 'build ' > .update/lock/phase\n"
+            ."echo build > .update/extension/step\necho box > .update/extension/subject\necho building\n"
+            ."read -r done < \"\$HOME/release\"\n");
     }
 
     /**

@@ -44,7 +44,7 @@ action_run_transfer() {
 confirm_transfer() {
     local direction=$1 values status=0
     values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
-    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" '{folder: $folder}' > "$values"
+    HOME=/dev/null jq -n --arg folder "$JOURNAL_PROJECT_ROOT" '{folder: $folder}' > "$values"
     run_screen "$JOURNAL_BUNDLE/transfer/confirm-$direction.json" "$values" > /dev/null || status=1
     rm -f -- "$values"
     return "$status"
@@ -54,7 +54,7 @@ confirm_transfer() {
 # have to be compared again.
 run_transfer() {
     local direction=$1 transfer=$2 folder=$3 history=
-    [ "$(jq -r '.values.history // ""' "$folder/screen.json")" != yes ] || history=--history
+    [ "$(HOME=/dev/null jq -r '.values.history // ""' "$folder/screen.json")" != yes ] || history=--history
     run_behind_screen moving "$folder" "$direction" "$transfer" ${history:+"$history"} || return 0
     [ -f "$folder/fault" ] || return 0
     show_transfer_fault "$folder/fault"
@@ -67,7 +67,7 @@ run_transfer() {
 run_behind_screen() {
     local screen=$1 folder=$2 worker
     shift 2
-    jq -n --argjson started "$(date +%s)" '{running: "yes", started: $started}' > "$folder/step.json"
+    HOME=/dev/null jq -n --argjson started "$(date +%s)" '{running: "yes", started: $started}' > "$folder/step.json"
     rm -f -- "$folder/fault" "$folder/cancelled"
     run_step_worker "$folder" "$@" &
     worker=$!

@@ -50,7 +50,7 @@ stop_with() {
 # The packages extensions/installed.json names, one a line; none without the file.
 list_packages() {
     [ -f extensions/installed.json ] || return 0
-    jq -r '.extensions[].package' extensions/installed.json
+    HOME=/dev/null jq -r '.extensions[].package' extensions/installed.json
 }
 
 # A name is a package that is installed; anything else ends here, before it is used.

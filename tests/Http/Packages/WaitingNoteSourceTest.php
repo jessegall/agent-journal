@@ -70,7 +70,7 @@ final class WaitingNoteSourceTest extends EngineTestCase
         $live = $this->get('/test-notes')->viewData('page')['liveProps']['waitingCount']['listeners'];
         $events = array_merge(...array_column($live, 'events'));
 
-        $this->assertContains('.NoteEvent', $events);
+        $this->assertContains('.TestNoteEvent', $events);
         $this->assertContains('.QuestionEvent', $events);
         $this->assertContains('.PlanEvent', $events);
     }

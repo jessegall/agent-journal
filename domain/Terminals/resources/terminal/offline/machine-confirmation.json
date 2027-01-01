@@ -21,7 +21,7 @@
             "items": [
                 {
                     "key": "cancel",
-                    "label": "Cancel",
+                    "label": "{state.refuse}",
                     "line": null,
                     "mark": null,
                     "detail": null,

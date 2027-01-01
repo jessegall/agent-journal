@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Dto;
 
+use App\Engine\Attributes\RawData;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Enums\ContainerPurpose;
+use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ExternalId;
@@ -18,11 +20,6 @@ use Spatie\LaravelData\Attributes\MapInputName;
  */
 final class ContainerSummary extends JournalDto
 {
-    /**
-     * How Docker writes an image that has no name.
-     */
-    private const string NAMELESS_IMAGE = 'sha256:';
-
     /**
      * How the name of each container the journal starts begins.
      */
@@ -52,6 +49,7 @@ final class ContainerSummary extends JournalDto
      * @param  int  $created
      * @param  array<string, string>  $labels
      * @param  Option<string>  $imageId  the id of the image the container runs, also when it has stopped
+     * @param  list<array<string, mixed>>  $mounts  each mount as Docker lists it
      */
     public function __construct(
         #[MapInputName('Id')]
@@ -72,27 +70,57 @@ final class ContainerSummary extends JournalDto
         #[ExternalId('Docker')]
         #[MapInputName('ImageID')]
         public readonly Option $imageId = new None(),
+        #[MapInputName('Mounts')]
+        #[RawData('as the Docker API answers it')]
+        public readonly array $mounts = [],
     ) {}
 
     /**
-     * Whether the container is of no use once it ended: it was started for one piece of work, runs an agent's driver, or
-     * is a step of an image build.
+     * Whether the container mounts the folder of the daemon's machine, also where Docker puts a prefix before its path.
+     */
+    public function mountsFolder(string $folder): bool
+    {
+        return array_any($this->mounts, static fn (array $mount): bool => Option::fromArraysValue($mount, 'Source')
+            ->filter(static fn (string $source): bool => str_ends_with($source, $folder))
+            ->isDefined());
+    }
+
+    /**
+     * The paths the container has a mount at.
+     *
+     * @return list<string>
+     */
+    public function mountTargets(): array
+    {
+        return array_column($this->mounts, 'Destination');
+    }
+
+    /**
+     * Whether the container is of no use once it ended: it was started for one piece of work or runs an agent's driver.
      */
     public function isOfOneRun(): bool
     {
         return isset($this->labels[ContainerStart::TEMPORARY_LABEL])
-            || $this->actorId()->isDefined()
-            || $this->isBuildStep();
+            || $this->actorId()->isDefined();
     }
 
     /**
-     * Whether Docker made the container for a step of an image build: it runs an image without a name, and has a name
-     * the journal gives none of its own.
+     * Whether the installation made the container: by its label, or by the journal's name for one made before containers
+     * carried the label.
      */
-    private function isBuildStep(): bool
+    public function isOfInstallation(string $installationId): bool
     {
-        return str_starts_with($this->image, self::NAMELESS_IMAGE)
-            && ! str_starts_with($this->name(), self::JOURNAL_NAME);
+        return Option::fromArraysValue($this->labels, VolumeLabel::Installation->value)
+            ->map(static fn (string $label): bool => $label === $installationId)
+            ->getOrCall($this->hasJournalName(...));
+    }
+
+    /**
+     * Whether the name of the container is one the journal gives.
+     */
+    private function hasJournalName(): bool
+    {
+        return str_starts_with($this->name(), self::JOURNAL_NAME);
     }
 
     /**

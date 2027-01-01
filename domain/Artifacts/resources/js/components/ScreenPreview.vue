@@ -3,11 +3,12 @@ import { Link } from "@inertiajs/vue3";
 import { useIntersectionObserver } from "@vueuse/core";
 import { computed, ref, shallowRef, useTemplateRef } from "vue";
 import type { ArtifactPreviewData } from "@generated/types/artifacts";
+import InProgressVeil from "./InProgressVeil.vue";
 import ScreenFrame from "./ScreenFrame.vue";
 
 /**
  * One screen drawn small, as wide as its shape, with its name under it, which opens the artifact on that screen. A
- * screen that cannot be shown says why. The picture is loaded once it comes into view; a hovering pointer enlarges it.
+ * screen that cannot be shown says why, and one an agent works on is blurred. The picture is loaded once it comes into view; a hovering pointer enlarges it.
  */
 
 // ----------[ Setup ]----------
@@ -80,16 +81,18 @@ function within(share: number): number {
             @pointermove="point"
             @pointerleave="unpoint"
         >
-            <template v-if="screen.frame">
-                <template v-if="isSeen">
-                    <ScreenFrame :frame="screen.frame" :pointed-at="pointedAt" is-lazy is-contained is-covering />
+            <InProgressVeil class="h-full" :line="screen.inProgress">
+                <template v-if="screen.frame">
+                    <template v-if="isSeen">
+                        <ScreenFrame :frame="screen.frame" :pointed-at="pointedAt" is-lazy is-contained is-covering />
+                    </template>
                 </template>
-            </template>
-            <template v-else>
-                <span class="flex h-full items-center justify-center p-2 text-center text-small text-text-3">
-                    {{ screen.line }}
-                </span>
-            </template>
+                <template v-else>
+                    <span class="flex h-full items-center justify-center p-2 text-center text-small text-text-3">
+                        {{ screen.line }}
+                    </span>
+                </template>
+            </InProgressVeil>
         </span>
         <span class="w-0 min-w-full truncate text-small text-text-2">{{ screen.title }}</span>
     </Link>

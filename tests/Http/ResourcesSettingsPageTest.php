@@ -73,8 +73,8 @@ final class ResourcesSettingsPageTest extends EngineTestCase
             fn (AssertableInertia $page) => $page
                 ->where('section.key', 'resources')
                 ->where('section.line', '24 GB memory · 8 cores')
-                ->has('section.settings', 2)
-                ->where('section.settings.0.key', DriverLauncher::OPEN_MINUTES)
+                ->has('section.settings', 3)
+                ->where('section.settings.1.key', DriverLauncher::OPEN_MINUTES)
                 ->where('resources.isServer', false)
                 ->where('resources.containerCores', 4)
                 ->where('resources.computer', 24 * 1024)

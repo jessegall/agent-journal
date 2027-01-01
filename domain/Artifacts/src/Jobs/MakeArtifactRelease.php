@@ -15,7 +15,6 @@ use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
-use Domain\Artifacts\Support\ArtifactLimits;
 use Domain\Artifacts\Support\ReleaseMaker;
 use Domain\Artifacts\Support\StillRules;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -77,7 +76,7 @@ final class MakeArtifactRelease implements BusMessage, ShouldQueue
                 return;
             }
 
-            $commands->dispatch(new FinishArtifactReleaseCommand($release->id, $outcome->screens));
+            $commands->dispatch(new FinishArtifactReleaseCommand($release->id, $outcome->screens, $outcome->play));
         }
     }
 
@@ -104,8 +103,7 @@ final class MakeArtifactRelease implements BusMessage, ShouldQueue
             return [];
         }
 
-        return ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
-            ->values()->all();
+        return $version->screens();
     }
 
     /**

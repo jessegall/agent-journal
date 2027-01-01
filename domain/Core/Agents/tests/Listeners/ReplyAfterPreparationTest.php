@@ -9,8 +9,11 @@ use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverImagePublished;
+use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Core\Agents\Events\AgentWorkArrived;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
@@ -60,6 +63,23 @@ final class ReplyAfterPreparationTest extends EngineTestCase
         $early = Queue::pushed(ReplyToMessage::class, static fn (ReplyToMessage $reply): bool => $reply->isEarly);
 
         $this->assertSame([$agents[1]->actorId()], $early->pluck('actorId')->all());
+    }
+
+    public function test_news_alone_starts_the_agent_once_what_it_waits_for_is_ready(): void
+    {
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $agent = $this->agentStartingAt(StartStep::CopyProject, $this->actor());
+        $notice = TextNotice::of($agent->actorId(), $this->startOf($agent)->inbox_id, 'Your command ended.');
+
+        event(AgentWorkArrived::ofNotice($notice, startsAgent: true));
+
+        $started = Queue::pushed(StartWithNotice::class)->count();
+
+        event(self::copyFor($agent->actorId()));
+
+        $this->assertSame($started + 1, Queue::pushed(StartWithNotice::class)->count());
+        $this->assertSame($notice->source(), Queue::pushed(StartWithNotice::class)->last()->source);
     }
 
     /**

@@ -71,7 +71,7 @@ relay_until_answered() {
 # nothing was added.
 drop_added_facts() {
     local plain
-    plain=$(jq -c 'with_entries(select(.key | startswith("journal_") | not))' 2> /dev/null <<EOF
+    plain=$(HOME=/dev/null jq -c 'with_entries(select(.key | startswith("journal_") | not))' 2> /dev/null <<EOF
 $PLAIN_PAYLOAD
 EOF
     ) || return 1
@@ -85,7 +85,7 @@ read_reply() {
     case "$REPLY" in
         '{"exitCode":0}') REPLY_CODE=0 ;;
         "journal-hook-files$NEWLINE"*) REPLY_CODE=0; read_reply_files || return 1 ;;
-        *) read_spoken_reply || eval "$(printf '%s' "$REPLY" | jq -r --slurp "$REPLY_FACTS" 2> /dev/null)" ;;
+        *) read_spoken_reply || eval "$(printf '%s' "$REPLY" | HOME=/dev/null jq -r --slurp "$REPLY_FACTS" 2> /dev/null)" ;;
     esac
     [ -n "$REPLY_CODE" ]
 }

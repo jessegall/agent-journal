@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Engine\Docker\ImageSealReader;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\ContainerUsageData;
@@ -17,6 +18,7 @@ use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
+use App\Engine\Docker\Dto\ImageListing;
 use App\Engine\Docker\Dto\ImageMachine;
 use App\Engine\Docker\Dto\ImageSummary;
 use App\Engine\Docker\Dto\Mount;
@@ -28,6 +30,7 @@ use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\ExecOutput;
+use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -35,6 +38,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Psr7;
+use GuzzleHttp\Psr7\Utils;
 use GuzzleHttp\Psr7\Request;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
@@ -51,9 +55,39 @@ use RuntimeException;
 final class SeenDocker implements DockerService
 {
     /**
+     * @var Option<Closure(): void>
+     */
+    private Option $onListing;
+
+    /**
      * @param  Option<Closure(ContainerStart): void>  $onStart
      */
-    public function __construct(private readonly Option $onStart = new None()) {}
+    public function __construct(private Option $onStart = new None())
+    {
+        $this->onListing = new None();
+    }
+
+    /**
+     * Has the observer run each time the containers are listed from now on.
+     *
+     * @param  Closure(): void  $observe
+     * @return void
+     */
+    public function observeListings(Closure $observe): void
+    {
+        $this->onListing = new Some($observe);
+    }
+
+    /**
+     * Has the observer see each container from now on, as it is asked to start.
+     *
+     * @param  Closure(ContainerStart): void  $observe
+     * @return void
+     */
+    public function observeStarts(Closure $observe): void
+    {
+        $this->onStart = new Some($observe);
+    }
 
     /**
      * Whether nothing can connect to this Docker.
@@ -132,6 +166,20 @@ final class SeenDocker implements DockerService
     public bool $isStillRunning = false;
 
     /**
+     * The archive each container gives for a path; nothing stands at any other one.
+     *
+     * @var array<string, string>
+     */
+    public array $archives = [];
+
+    /**
+     * The paths no container holds.
+     *
+     * @var list<string>
+     */
+    public array $lackedPaths = [];
+
+    /**
      * Every volume this Docker holds.
      *
      * @var list<VolumeInspection>
@@ -189,11 +237,91 @@ final class SeenDocker implements DockerService
     public array $builtImages = [];
 
     /**
+     * The environment variables each image has, by its id.
+     *
+     * @var array<string, list<string>>
+     */
+    public array $imageVariables = [];
+
+    /**
+     * The user each image starts as, by its id; one the stand-in was not told of starts as the agent's.
+     *
+     * @var array<string, string>
+     */
+    public array $imageUsers = [];
+
+    /**
+     * More settings each image has, by its id, such as a health check.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    public array $imageSettings = [];
+
+    /**
+     * Whether the lines of each image built from here on change what starts it, which its seal covers.
+     */
+    public bool $changesStart = false;
+
+    /**
+     * The ids of the images whose start was changed.
+     *
+     * @var list<string>
+     */
+    private array $changedStarts = [];
+
+    /**
      * The labels each built image has, by its id, as its recipe gives them.
      *
      * @var array<string, array<string, string>>
      */
     public array $imageLabels = [];
+
+    /**
+     * The text of each file a container of this Docker holds, by its path.
+     *
+     * @var array<string, string>
+     */
+    public array $files = [];
+
+    /**
+     * The paths of the files asked for, in order.
+     *
+     * @var list<string>
+     */
+    public array $readFiles = [];
+
+    /**
+     * Every image this Docker lists.
+     *
+     * @var list<ImageListing>
+     */
+    public array $listedImages = [];
+
+    /**
+     * The tags, digest names and ids removed, in order.
+     *
+     * @var list<string>
+     */
+    public array $removedImages = [];
+
+    /**
+     * The names this Docker refuses to remove.
+     *
+     * @var list<string>
+     */
+    public array $imagesInUse = [];
+
+    /**
+     * The ceilings the build cache was trimmed to, in order.
+     *
+     * @var list<int>
+     */
+    public array $buildCacheCeilings = [];
+
+    /**
+     * How many bytes a trim of the build cache gives back.
+     */
+    public int $buildCacheFreed = 0;
 
     /**
      * The id of each image Docker holds, by its tag; a test may point a tag at other bytes.
@@ -322,6 +450,12 @@ final class SeenDocker implements DockerService
         $id = 'sha256:'.hash('sha256', $image->name());
         $this->heldImages[$image->name()] = $id;
         $this->imageLabels[$id] = [...$this->inheritedLabelsOf($image), ...self::labelsOf($image)];
+
+        $this->imageUsers[$id] = self::userOf($image);
+
+        if ($this->changesStart && str_contains((string) file_get_contents($image->dockerfile()), ' AS journal')) {
+            $this->changedStarts[] = $id;
+        }
     }
 
     /**
@@ -341,7 +475,51 @@ final class SeenDocker implements DockerService
     #[Override]
     public function removeImageTag(string $tag): void
     {
+        if (in_array($tag, $this->imagesInUse, true)) {
+            throw new RuntimeException('The image is in use.');
+        }
+
+        $this->removedImages[] = $tag;
+
+        $this->listedImages = array_values(array_filter(
+            $this->listedImages,
+            static fn (ImageListing $image): bool => $image->id !== $tag && ! in_array($tag, $image->names(), true),
+        ));
+
         unset($this->heldImages[$tag]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fileOf(string $containerId, string $path): Option
+    {
+        $this->readFiles[] = $path;
+
+        return Option::fromArraysValue($this->files, $path);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function images(): array
+    {
+        $this->assertReachable();
+
+        return $this->listedImages;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pruneBuildCache(int $keepBytes): int
+    {
+        $this->buildCacheCeilings[] = $keepBytes;
+
+        return $this->buildCacheFreed;
     }
 
     /**
@@ -388,18 +566,29 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * Keeps the container started last as one made before its starts named the label.
+     */
+    public function keepWithoutLabel(string $label): void
+    {
+        $start = $this->startedContainers[count($this->startedContainers) - 1];
+        $earlier = $start->withoutLabels($label, ContainerDescriptor::LABEL)->withDigestLabel();
+        $id = 'container-'.count($this->startedContainers);
+
+        $this->kept[$start->name] = self::inspectionOf($id, $earlier, false);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         $this->startedContainers[] = $start;
+        $id = 'container-'.count($this->startedContainers);
 
         foreach ($this->onStart as $observe) {
             $observe($start);
         }
-
-        $id = 'container-'.count($this->startedContainers);
 
         $isOutOfMemory = in_array(self::startIndexOf($id), $this->containersOutOfMemory, true);
 
@@ -478,6 +667,48 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function archiveOf(string $containerId, string $path): Option
+    {
+        return Option::fromValue($this->archives[$path] ?? null)->map(Utils::streamFor(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entryOf(string $containerId, string $path): Option
+    {
+        if (in_array($path, $this->lackedPaths, true)) {
+            return new None();
+        }
+
+        return $this->archiveOf($containerId, $path)->orElse(new Some(Utils::streamFor(self::emptyEntry())));
+    }
+
+    /**
+     * An archive of one empty file.
+     */
+    private static function emptyEntry(): string
+    {
+        $header = str_pad('entry', 100, "\0")."0000755\0".str_repeat("0000000\0", 2).str_repeat("00000000000\0", 2)
+            .str_repeat(' ', 8).'0';
+
+        return str_pad($header, 512, "\0").str_repeat("\0", 1024);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withCreatedContainer(ContainerStart $start, Closure $work): mixed
+    {
+        return $work('created-container');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function inspectNamed(string $name): Option
     {
         $this->inspectionCount++;
@@ -507,6 +738,10 @@ final class SeenDocker implements DockerService
     {
         $this->containerListings++;
 
+        foreach ($this->onListing as $observe) {
+            $observe();
+        }
+
         $this->assertReachable();
 
         $summaries = [];
@@ -521,6 +756,7 @@ final class SeenDocker implements DockerService
                 'Created' => $kept->startedAt()->getTimestamp(),
                 'Labels' => $kept->config->labels,
                 'ImageID' => $this->heldImages[$kept->config->image] ?? $kept->config->image,
+                'Mounts' => $kept->mounts,
             ]);
         }
 
@@ -867,6 +1103,19 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * The user the last line of the recipe that names one gives; the agent's for a recipe that names none or is not on
+     * disk.
+     */
+    private static function userOf(DockerImage $image): string
+    {
+        $recipe = $image->dockerfile();
+
+        preg_match_all('/^USER (\S+)$/m', is_file($recipe) ? (string) file_get_contents($recipe) : '', $found);
+
+        return array_last($found[1]) ?? ImageSealReader::AGENT_USER;
+    }
+
+    /**
      * An image of this machine's platform with the id.
      */
     private function inspectionOfImage(string $id): ImageInspection
@@ -875,7 +1124,13 @@ final class SeenDocker implements DockerService
             'Id' => $id,
             'Os' => 'linux',
             'Architecture' => 'arm64',
-            'Config' => ['Labels' => $this->imageLabels[$id] ?? []],
+            'Config' => [
+                ...$this->imageSettings[$id] ?? [],
+                'Labels' => $this->imageLabels[$id] ?? [],
+                'User' => $this->imageUsers[$id] ?? ImageSealReader::AGENT_USER,
+                'Env' => $this->imageVariables[$id] ?? [],
+                'Entrypoint' => in_array($id, $this->changedStarts, true) ? ['/tmp/other'] : [],
+            ],
             'RootFS' => [],
         ]);
     }

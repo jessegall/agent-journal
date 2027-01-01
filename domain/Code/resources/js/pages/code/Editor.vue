@@ -46,7 +46,7 @@ import { foldersAbove, treeLines } from "../../fileTree";
 
 // ----------[ Types ]----------
 
-type Shown = "place" | "project" | "hasProgram" | "chatPlace" | "wordsOffers" | "comments" | "tabMenu";
+type Shown = "place" | "project" | "hasProgram" | "readLimits" | "chatPlace" | "wordsOffers" | "comments" | "tabMenu";
 type Props = Pick<CodePageLayout, Shown>;
 
 // ----------[ Setup ]----------
@@ -94,7 +94,7 @@ const { isHelpOpen } = useShellOverlays();
 const { tabs, folders, current, open, close, closeOthers, closeLeft, closeRight, closeAll, move, toggleFolder } =
     useOpenFiles(FILES_KEY, props.place.address);
 
-const { folder, file, ask, retry, askUnloadable } = useProjectFiles(FILES_KEY);
+const { folder, file, ask, retry, askUnloadable, keepOnly } = useProjectFiles(FILES_KEY, props.readLimits);
 
 const {
     chosen: chat,
@@ -133,6 +133,7 @@ const searchActions = computed<SearchAction[]>(() => [
 watch(folders, askOpened, { immediate: true });
 watch(current, readCurrent, { immediate: true });
 watch(current, readComments);
+watch([tabs, folders], () => keepOnly({ files: tabs.value, folders: ["", ...folders.value] }));
 
 watch(
     () => props.hasProgram,

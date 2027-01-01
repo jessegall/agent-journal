@@ -9,7 +9,8 @@ use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One small screen: its name, its frame or the line in its place, and where it opens.
+ * One small screen: its name, its frame or the line in its place, where it opens, and
+ * who works on it.
  */
 #[TypeScript]
 final class ArtifactPreviewData extends JournalData
@@ -19,11 +20,13 @@ final class ArtifactPreviewData extends JournalData
      * @param  Option<ScreenFrameData>  $frame
      * @param  Option<string>  $line
      * @param  string  $href
+     * @param  Option<string>  $inProgress  who works on it, as a line
      */
     public function __construct(
         public readonly string $title,
         public readonly Option $frame,
         public readonly Option $line,
         public readonly string $href,
+        public readonly Option $inProgress,
     ) {}
 }

@@ -29,6 +29,7 @@ write, and where the journal does it itself, so you can read a real example.
 | A page in Help | a Markdown file in `resources/help` | `domain/Automation/resources/help/checks.md` |
 | Something an agent knows from its start | an `OverviewSection` | `domain/Notes/src/Overview/NoteOverviewSection.php` |
 | Behaviour that steers an agent | a state: [Drive an agent](states.md) | `domain/Skills/src/States/ReadSkillsState.php` |
+| Work that agents are offered and held to | a `GoalSource`: [Give agents goals](goals.md) | `tests/Fixtures/Packages/test-library/domain/Loans/src/Support/LoanGoalSource.php` |
 | Work that runs every so many minutes | a job with `#[RunEvery]` | `domain/Automation/src/Jobs/StartDueAutomations.php` |
 | A reaction to something in another domain | a listener in `listeners()` | `domain/Chat/src/ChatDomain.php` |
 

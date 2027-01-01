@@ -47,6 +47,8 @@ final class GoalItem extends JournalDto
      * @param  Option<string>  $restartWords  what an agent that dropped out is told; none when it is not started again
      * @param  Option<string>  $ownerActorId  on whose behalf it is done
      * @param  RestartRule  $rule  how often a dropped agent is started for it
+     * @param  Option<string>  $status  the word a list names its state with, such as Started
+     * @param  Option<string>  $listingTool  the tool of the journal that lists the records of this kind
      */
     public function __construct(
         public readonly string $actorId,
@@ -67,6 +69,8 @@ final class GoalItem extends JournalDto
         public readonly Option $restartWords = new None(),
         public readonly Option $ownerActorId = new None(),
         public readonly RestartRule $rule = new RestartRule(),
+        public readonly Option $status = new None(),
+        public readonly Option $listingTool = new None(),
     ) {}
 
     /**
@@ -100,6 +104,14 @@ final class GoalItem extends JournalDto
     }
 
     /**
+     * Whether it is the same record, held as often.
+     */
+    public function isSameHolding(self $other): bool
+    {
+        return $this->record->equals($other->record) && $this->holderRevision === $other->holderRevision;
+    }
+
+    /**
      * Whether it is to be done before the other: critical first, then by priority.
      */
     public function comesBefore(self $other): bool
@@ -114,8 +126,6 @@ final class GoalItem extends JournalDto
      */
     private function rank(): array
     {
-        $isPressing = $this->priority >= Priority::Critical->value;
-
-        return [(int) ! $isPressing, -$this->priority, $this->record->type, $this->record->id];
+        return Priority::rankOf($this->priority, $this->record);
     }
 }

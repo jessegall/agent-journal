@@ -13,9 +13,9 @@ final readonly class PlayRun
 {
     private PlayWriter $writer;
 
-    public function __construct(ScreenShell $still, PlayShell $shell)
+    public function __construct(ScreenShell $still, PlayShell $shell, ScreenMode $mode = ScreenMode::Playing)
     {
-        $this->writer = new PlayWriter($still, $shell);
+        $this->writer = new PlayWriter($still, $shell, $mode);
     }
 
     /**

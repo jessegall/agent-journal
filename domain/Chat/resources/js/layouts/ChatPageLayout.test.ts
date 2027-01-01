@@ -60,7 +60,7 @@ const layout: ChatLayoutData = {
     recordAddresses: [],
 };
 
-const notice = { text: "", detail: null, command: null, action: null, refusal: null, blocker: null, choice: null };
+const notice = { text: "", detail: null, command: null, action: null, refusal: null, blocker: null, choice: null, since: null };
 
 const panel: PagePanelData = {
     key: "chat",

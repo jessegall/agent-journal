@@ -71,6 +71,7 @@ return [
 
     // ----------[ From Notification ]----------
 
+    'from_notification.since_label' => 'Since',
     'from_notification.with_meta' => 'Notification :number',
 
     // ----------[ Landing ]----------
@@ -131,6 +132,6 @@ return [
 
     // ----------[ Untaken News ]----------
 
-    'untaken_news.text' => 'Since :since · 1 message queued|Since :since · :count messages queued',
+    'untaken_news.text' => '1 message queued|:count messages queued',
     'untaken_news.title' => ':name is not responding',
 ];

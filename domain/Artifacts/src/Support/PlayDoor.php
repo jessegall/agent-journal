@@ -47,6 +47,24 @@ final readonly class PlayDoor
     }
 
     /**
+     * Whether the owner set Play off: its port or its second domain stands in the settings with nothing in it.
+     */
+    public function isOff(): bool
+    {
+        return $this->isSetEmpty('artifacts.play_port') || $this->isSetEmpty('artifacts.play_domain');
+    }
+
+    /**
+     * Whether the setting is there with nothing in it.
+     */
+    private function isSetEmpty(string $key): bool
+    {
+        $value = $this->config->get($key);
+
+        return is_string($value) && blank($value);
+    }
+
+    /**
      * Whether the page is that of the domain the journal is served at.
      */
     private function isServed(string $scheme, string $host): bool

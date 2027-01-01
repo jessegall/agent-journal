@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Providers;
 
+use App\Engine\Docker\Dto\SealPaths;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Machine\Contracts\MachineFileSource;
 use App\Engine\Options\Option;
@@ -13,6 +14,32 @@ use App\Engine\Options\Option;
  */
 abstract readonly class ProviderFiles implements MachineFileSource
 {
+    /**
+     * The journal's scripts in the agent image, each without the start of its name.
+     */
+    private const array SCRIPTS = [
+        'check-program',
+        'command-executor',
+        'container-sweep',
+        'docker-door',
+        'file-report',
+        'git-credential',
+        'hook',
+        'hook-check',
+        'line-reporter',
+        'process',
+        'process-stop',
+        'provider',
+        'provider-attach',
+        'provider-keep',
+        'trust-folder',
+    ];
+
+    /**
+     * The programs the journal's scripts run on.
+     */
+    private const array PROGRAMS = ['sh', 'dash', 'jq', 'curl', 'socat', 'setsid', 'env'];
+
     /**
      * @param  string  $provider  the key of the provider
      */
@@ -29,6 +56,54 @@ abstract readonly class ProviderFiles implements MachineFileSource
     public function projectGuidesFile(): string
     {
         return $this->terminalFolder()."/lib/project-guides/{$this->provider}.txt";
+    }
+
+    /**
+     * What of the agent image decides whether the journal's rules are asked, which nothing built on top may change.
+     */
+    public function sealPaths(): SealPaths
+    {
+        $scripts = array_map(static fn (string $name): string => "/usr/local/bin/journal-{$name}", self::SCRIPTS);
+
+        // A program of the same name in an earlier folder of the PATH would run in place of one of these.
+        $shadows = array_map(static fn (string $name): string => "/usr/local/bin/{$name}", self::PROGRAMS);
+
+        // Packages put programs of their own in this folder, so only these names have to stay out of it.
+        $systemShadows = array_map(static fn (string $name): string => "/usr/sbin/{$name}", self::PROGRAMS);
+
+        return new SealPaths(
+            restored: [
+                ...$scripts,
+                '/usr/local/share/journal/',
+                '/etc/journal/',
+                '/usr/bin/dash',
+                '/usr/bin/jq',
+                '/usr/bin/curl',
+                '/usr/bin/socat',
+                '/usr/bin/setsid',
+                '/usr/bin/env',
+            ],
+            watched: [
+                ...$shadows,
+                ...$systemShadows,
+                "/usr/local/bin/{$this->provider}",
+                '/opt/provider/',
+                '/usr/local/sbin/',
+                '/usr/bin/sh',
+                '/etc/ld.so.preload',
+            ],
+            folders: [
+                '/usr',
+                '/usr/bin',
+                '/usr/sbin',
+                '/usr/local',
+                '/usr/local/bin',
+                '/usr/local/share',
+                '/etc',
+                '/opt',
+                '/bin',
+            ],
+        );
     }
 
     /**

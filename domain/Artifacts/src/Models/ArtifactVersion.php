@@ -14,11 +14,12 @@ use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use Domain\Artifacts\Data\VersionInteractionsData;
+use Domain\Artifacts\Dto\InProgressMark;
 use Domain\Artifacts\Dto\ScreenPlan;
+use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Models\Concerns\Api\ArtifactVersionRelationApi;
 use Domain\Artifacts\Models\Concerns\HasSystemTie;
 use Domain\Artifacts\Resources\ArtifactVersionResource;
-use Domain\Artifacts\Support\ArtifactLimits;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -41,6 +42,7 @@ use Override;
  * @property string|null $system_artifact_id
  * @property int|null $system_version
  * @property bool|null $is_interactive
+ * @property bool $is_in_progress
  * @property-read Artifact $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -82,7 +84,10 @@ final class ArtifactVersion extends ChildModel implements Prunable
     #[Override]
     protected function casts(): array
     {
-        return ['is_interactive' => 'boolean'];
+        return [
+            'is_interactive' => 'boolean',
+            'is_in_progress' => 'boolean',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -111,6 +116,19 @@ final class ArtifactVersion extends ChildModel implements Prunable
     // ----------[ Mutations ]----------
 
     /**
+     * Keeps that the version was published while screens of it were still worked on; refused for a marked name that is
+     * no screen of it.
+     */
+    public function noteInProgress(InProgressMark $mark): void
+    {
+        $this->assertMarksScreens($mark);
+
+        $this->setAttribute('is_in_progress', true);
+
+        $this->save();
+    }
+
+    /**
      * Gives the new version its screens, one made before taken over and the others waiting; true when they have to be
      * asked for, as some wait and its actor had none waiting.
      *
@@ -123,11 +141,19 @@ final class ArtifactVersion extends ChildModel implements Prunable
         $wasPending = ArtifactScreen::query()->pendingFor($this->actor_id)->exists();
         $sources = array_map(static fn (ScreenPlan $plan): string => $plan->sourceDigest, $plans);
 
-        $made = ArtifactScreen::query()->forArtifact($this->artifact_id)
-            ->madeFrom($sources, $rules)
-            ->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT * 2)
-            ->get()
-            ->keyBy('source_digest');
+        /**
+         * @var Collection<string, ArtifactScreen> $made
+         */
+        $made = new Collection();
+
+        foreach (array_chunk(array_values(array_unique($sources)), 500) as $part) {
+            $found = ArtifactScreen::query()->forArtifact($this->artifact_id)
+                ->madeFrom($part, $rules)
+                ->selectRaw('distinct on (source_digest) *')
+                ->orderBy('source_digest')->orderByDesc('id')->get();
+
+            $made = $made->merge($found->keyBy('source_digest'));
+        }
 
         $waits = false;
 
@@ -285,15 +311,14 @@ final class ArtifactVersion extends ChildModel implements Prunable
      */
     public function screenPlans(): array
     {
-        return ArtifactScreen::query()->forVersion($this->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
-            ->map(static fn (ArtifactScreen $screen): ScreenPlan => new ScreenPlan(
-                $screen->name,
-                $screen->title,
-                $screen->width,
-                $screen->height,
-                $screen->position,
-                $screen->source_digest,
-            ))
+        return collect($this->screens())->map(static fn (ArtifactScreen $screen): ScreenPlan => new ScreenPlan(
+            $screen->name,
+            $screen->title,
+            $screen->width,
+            $screen->height,
+            $screen->position,
+            $screen->source_digest,
+        ))
             ->values()
             ->all();
     }
@@ -315,8 +340,7 @@ final class ArtifactVersion extends ChildModel implements Prunable
      */
     public function screens(): array
     {
-        return ArtifactScreen::query()->forVersion($this->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
-            ->values()->all();
+        return iterator_to_array(ArtifactScreen::query()->forVersion($this->id)->orderBy('id')->inParts(), false);
     }
 
     /**
@@ -327,6 +351,20 @@ final class ArtifactVersion extends ChildModel implements Prunable
     public function screenNames(): array
     {
         return array_column($this->screenPlans(), 'name');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a marked name that is no screen of the version.
+     */
+    private function assertMarksScreens(InProgressMark $mark): void
+    {
+        $screens = $this->screenNames();
+
+        foreach (array_diff($mark->screens, [InProgressMark::ALL_SCREENS, ...$screens]) as $name) {
+            throw ArtifactRefused::markedNoScreen($name, $screens);
+        }
     }
 
     // ----------[ Internals ]----------

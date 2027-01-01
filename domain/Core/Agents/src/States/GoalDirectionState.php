@@ -481,9 +481,10 @@ final class GoalDirectionState extends ActorState implements ToolTextSource, Too
      */
     private function resolve(): void
     {
-        $items = $this->required->of($this->actorId);
+        $held = $this->required->withPausedOf($this->actorId);
+        $items = array_values(array_filter($held, self::isOwed(...)));
 
-        $this->pausedInboxes = $this->required->pausedInboxesOf($this->actorId);
+        $this->pausedInboxes = array_values(array_map(self::inboxOf(...), array_filter($held, self::isPaused(...))));
 
         // What rests during a turn on words from outside is not let go: it is given again, whole, after that turn.
         if ($items === [] && $this->isHoldingOn() && $this->holds->isInOutsideTurn($this->actorId)) {
@@ -531,6 +532,30 @@ final class GoalDirectionState extends ActorState implements ToolTextSource, Too
 
         // Nothing to say about the duty, such as a chat that is going: it leads no more.
         $this->clear();
+    }
+
+    /**
+     * Whether the duty is due now.
+     */
+    private static function isOwed(RequiredGoalItem $item): bool
+    {
+        return ! $item->isPaused;
+    }
+
+    /**
+     * Whether the duty waits because its work is paused.
+     */
+    private static function isPaused(RequiredGoalItem $item): bool
+    {
+        return $item->isPaused;
+    }
+
+    /**
+     * The inbox of the duty.
+     */
+    private static function inboxOf(RequiredGoalItem $item): string
+    {
+        return $item->inboxId;
     }
 
     /**

@@ -12,6 +12,7 @@ use Tests\PageSwitches\PageTestCase;
 use Tests\Support\Extensions\Unreached;
 use Tests\Support\Extensions\WalkedExtension;
 use Tests\Support\Extensions\WalkRun;
+use Tests\Support\TimeLimits\Exceptions\TestTimedOut;
 
 /**
  * Everything the journal checks of an extension, part by part: all parts run, and the end names each fault once.
@@ -57,6 +58,13 @@ final class ExtensionAcceptance
     private array $faults = [];
 
     /**
+     * A line for each test that ran out of time.
+     *
+     * @var list<string>
+     */
+    private array $ranOut = [];
+
+    /**
      * @param  string  $root
      * @param  ExtensionPackage  $package
      * @param  ExtensionCheck  $check
@@ -81,7 +89,7 @@ final class ExtensionAcceptance
 
         $rules = array_map($this->check->step(...), ['Layout', 'Tables', 'PHP types', 'Architecture', 'Screen types']);
 
-        $summary['Code rules and types'] = ! in_array(false, $rules, true);
+        $summary['Code rules and types'] = CheckOutcome::worstOf([CheckOutcome::Passed, ...$rules]);
 
         $found = $this->found();
 
@@ -90,12 +98,13 @@ final class ExtensionAcceptance
 
             fwrite(STDOUT, "\n== {$part}\n");
 
-            $summary[$part] = $files === [] ? null : $this->walk($part, $files, $unreached);
+            $summary[$part] = $files === [] ? CheckOutcome::Skipped : $this->walk($part, $files, $unreached);
         }
 
         $screens = $this->check->step('Frontend tests');
 
-        $summary['Components and menus'] = $screens === false ? false : ($summary['Components and menus'] ?? $screens);
+        $walked = $summary['Components and menus'] ?? CheckOutcome::Skipped;
+        $summary['Components and menus'] = CheckOutcome::worstOf([$walked, $screens]);
         $summary['The extension\'s own tests'] = $this->check->step('PHP tests');
 
         $made = count((array) file($this->worlds, FILE_IGNORE_NEW_LINES));
@@ -103,7 +112,7 @@ final class ExtensionAcceptance
         fwrite(STDOUT, "\nJournals made: {$made}\n");
 
         // One full journal and one empty one for the whole walk: more means tests make their own again.
-        $summary['Journals made once'] = $made <= self::MOST_WORLDS;
+        $summary['Journals made once'] = CheckOutcome::of($made <= self::MOST_WORLDS);
 
         $this->report($summary, (array) file($unreached, FILE_IGNORE_NEW_LINES));
         $this->printWalked($found);
@@ -112,11 +121,11 @@ final class ExtensionAcceptance
         unlink($unreached);
         unlink($this->worlds);
 
-        if (in_array(false, $summary, true)) {
-            return 1;
+        if (array_all($summary, static fn (CheckOutcome $outcome): bool => $outcome->isGood())) {
+            return 0;
         }
 
-        return 0;
+        return 1;
     }
 
     /**
@@ -161,9 +170,9 @@ final class ExtensionAcceptance
      * @param  string  $part
      * @param  list<string>  $classes
      * @param  string  $unreached
-     * @return bool
+     * @return CheckOutcome
      */
-    private function walk(string $part, array $classes, string $unreached): bool
+    private function walk(string $part, array $classes, string $unreached): CheckOutcome
     {
         $log = tempnam(sys_get_temp_dir(), 'walk');
         $events = tempnam(sys_get_temp_dir(), 'events');
@@ -189,6 +198,9 @@ final class ExtensionAcceptance
             fwrite($stream === Process::ERR ? STDERR : STDOUT, $output);
         });
 
+        $faults = TestFaults::in($log);
+        $this->ranOut = [...$this->ranOut, ...array_map(static fn (string $line): string => "{$line} · {$part}", $faults->ranOutLines())];
+
         $this->gather($part, $log);
         $this->gatherRisky($part, $events);
 
@@ -196,7 +208,11 @@ final class ExtensionAcceptance
         unlink($events);
         unlink($configuration);
 
-        return $process->isSuccessful();
+        if ($process->isSuccessful()) {
+            return CheckOutcome::Passed;
+        }
+
+        return $faults->outcomeOfFailedRun();
     }
 
     /**
@@ -224,7 +240,14 @@ final class ExtensionAcceptance
             $subject = preg_match('/with data set "(.*)"$/', $name, $found) === 1 ? $found[1] : $name;
             $journal = str_ends_with((string) $case['class'], 'InEmptyJournalTest') ? ' in an empty journal' : '';
 
-            foreach (self::faultsIn((string) ($case->failure[0] ?? $case->error[0])) as $fault) {
+            $report = (string) ($case->failure[0] ?? $case->error[0]);
+
+            // One that ran out of time is named apart, with the part it was in.
+            if (TestTimedOut::stageIn($report)->isDefined()) {
+                continue;
+            }
+
+            foreach (self::faultsIn($report) as $fault) {
                 $this->faults["{$part} · {$fault}"][] = $subject.$journal;
             }
         }
@@ -269,7 +292,7 @@ final class ExtensionAcceptance
     /**
      * Prints how each part ended, each fault once, and what was not reached.
      *
-     * @param  array<string, bool|null>  $summary
+     * @param  array<string, CheckOutcome>  $summary
      * @param  list<string>  $unreached
      */
     private function report(array $summary, array $unreached): void
@@ -284,12 +307,14 @@ final class ExtensionAcceptance
             fwrite(STDOUT, "Not reached · {$line}\n");
         }
 
-        foreach ($summary as $part => $passed) {
-            $label = match ($passed) {
-                true => 'Passed',
-                false => 'Failed',
-                null => 'Skipped, nothing to walk',
-            };
+        foreach ($this->ranOut as $line) {
+            fwrite(STDOUT, "{$line}\n");
+        }
+
+        $this->check->printRanOut();
+
+        foreach ($summary as $part => $outcome) {
+            $label = $outcome === CheckOutcome::Skipped ? 'Skipped, nothing to walk' : $outcome->value;
 
             fwrite(STDOUT, "{$part} · {$label}\n");
         }

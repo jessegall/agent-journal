@@ -18,7 +18,7 @@ ensure_settings() {
 trust_folder() {
     local copy
     copy=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
-    jq --arg folder "$2" \
+    HOME=/dev/null jq --arg folder "$2" \
         '.projects[$folder] += {"hasTrustDialogAccepted": true, "hasCompletedProjectOnboarding": true}' \
         "$1" > "$copy"
     mv "$copy" "$1"

@@ -57,6 +57,7 @@ quote() {
 build_there() {
     local line argument
     line="docker build --quiet --file $(quote "$FOLDER_THERE/$2") --label $READY_MADE_LABEL --tag $(quote "$1")"
+    line="$line --label $(quote "$(print_installation_label)")"
     [ "$3" = - ] || line="$line --target $(quote "$3")"
     set -f
     local IFS='	'

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Dto;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Toolkits\Catalogue\ToolkitDigest;
 use Domain\Toolkits\Data\EntryDefinitionData;
 use Domain\Toolkits\Data\FrozenEntryData;
@@ -36,6 +38,7 @@ final class EntryReview extends JournalDto
      * @param  string  $fingerprint  the fingerprint of the review now
      * @param  string  $givenFingerprint  the fingerprint of the review the author saw
      * @param  bool  $isKeyTaken  whether an entry of the key exists, archived ones included
+     * @param  Option<string>  $authorActorId  who wrote the change by hand
      */
     public function __construct(
         public readonly string $key,
@@ -49,7 +52,16 @@ final class EntryReview extends JournalDto
         public readonly string $fingerprint,
         public readonly string $givenFingerprint,
         public readonly bool $isKeyTaken,
+        public readonly Option $authorActorId = new None(),
     ) {}
+
+    /**
+     * The same review as a change the actor wrote by hand.
+     */
+    public function writtenBy(Actor $actor): self
+    {
+        return clone ($this, ['authorActorId' => new Some($actor->actorId())]);
+    }
 
     /**
      * The review of a candidate entry with what it reaches, its fingerprint now and the one its author saw; without that

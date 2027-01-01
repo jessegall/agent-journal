@@ -26,7 +26,7 @@ final class IndexProfilesTool extends IndexTool
     protected function query(Request $request): Builder
     {
         return Profile::query()
-            ->withWaitingAddresses()
+            ->withCount('waitingAddressRequests')
             ->offered()
             ->newestNumberFirst();
     }
@@ -44,7 +44,7 @@ final class IndexProfilesTool extends IndexTool
             'canStartNativeAgents' => $record->access->canStartNativeAgents,
             'canOpenAddresses' => $record->access->canOpenAddresses,
             'addresses' => $record->access->addressLabels(),
-            'waitingAddresses' => $record->waitingAddressRequests->flatMap->addressLabels()->all(),
+            'waitingAddressRequests' => $record->getAttribute('waiting_address_requests_count'),
         ];
     }
 

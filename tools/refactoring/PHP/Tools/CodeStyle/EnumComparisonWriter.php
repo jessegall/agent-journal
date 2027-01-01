@@ -7,34 +7,43 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Options\Option;
 use Override;
-use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
+use PhpParser\Node\Expr\BinaryOp\BooleanOr;
 use PhpParser\Node\Expr\BinaryOp\Identical;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
-use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Ternary;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Do_;
+use PhpParser\Node\Stmt\ElseIf_;
 use PhpParser\Node\Stmt\Enum_;
+use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\TraitUse;
+use PhpParser\Node\Stmt\While_;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\EnumComparisonValidator;
-use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
+use Tools\Refactoring\PHP\Support\ValuePresence;
+use Tools\Refactoring\PHP\Support\ValuePresenceReader;
 
 /**
  * Fixes what EnumComparisonValidator finds: every enum of the project uses ComparesSelf, a case compared with === or
  * !== becomes is() or isNot() on the other value, and in_array over cases becomes isOneOf() or isNotOneOf(). A value
- * that may be missing, named in the --list file as `<file>:<line>`, becomes an Option that selects the case:
+ * that may be missing is asked through ?->, or becomes an Option that selects the case when the --list file names its
+ * place as `<file>:<line>`. A value nothing is sure of stays and is listed:
  *   php tools/refactor compare-enums [--list=<file>] [--apply]
  */
 final class EnumComparisonWriter extends RefactorTool implements ArgumentReceiver
@@ -90,66 +99,129 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
      */
     private function compareCases(CodebaseTree $tree): void
     {
+        $presences = new ValuePresenceReader($tree, new TypeFamilyIndex($tree));
+
         foreach ($tree->files(['===', '!==', 'in_array']) as $file) {
             foreach ($file->nodesOf(Expr::class) as $expression) {
-                $this->rewrite($tree, $file, $expression);
+                $this->rewrite($tree, $presences, $file, $expression);
             }
         }
     }
 
     /**
-     * Puts the enum's method in the place of the comparison, when it compares cases of an enum of the project.
+     * Puts the enum's method in the place of the comparison, when it compares cases of an enum of the project and what
+     * is known of the value keeps the answer the same; else the comparison is listed.
      */
-    private function rewrite(CodebaseTree $tree, TreeFile $file, Expr $expression): void
+    private function rewrite(CodebaseTree $tree, ValuePresenceReader $presences, TreeFile $file, Expr $expression): void
     {
         $cases = EnumComparisonValidator::comparedCasesOf($expression);
 
-        if ($cases === [] || ! self::isEnumOfTree($tree, $cases[0])) {
+        if ($cases === [] || ! $cases[0]->class instanceof Name || ! self::isEnumOfTree($tree, $cases[0])) {
             return;
         }
 
-        if ($expression instanceof Identical || $expression instanceof NotIdentical) {
-            $file->replace($expression, self::callOfComparison($file, $expression, $cases[0], $this->isNullable($file, $expression)));
+        $value = self::valueOf($expression, $cases[0]);
+        $isListed = $this->isNullableAt($file, $expression);
+        $presence = $presences->presenceOf($value, CodebaseTree::resolvedNameOf($cases[0]->class));
+
+        if (! $isListed && $presence === ValuePresence::Unsure) {
+            fwrite(STDERR, "by hand: {$file->path}:{$expression->getStartLine()}: the type of the compared value is not declared\n");
 
             return;
         }
+
+        $isMissing = $isListed || $presence === ValuePresence::Missing;
 
         if ($expression instanceof FuncCall) {
-            $this->replaceInArray($file, $expression, $cases, $this->isNullable($file, $expression));
+            self::replaceInArray($file, $expression, $cases, $isMissing);
+
+            return;
+        }
+
+        $isEqual = $expression instanceof Identical;
+
+        if ($isListed) {
+            $file->replace($expression, self::selectionOf($file, $value, $cases[0], $isEqual));
+        } elseif ($isMissing) {
+            $call = new NullsafeMethodCall($value, 'is', [new Arg($cases[0])]);
+
+            $file->replace($expression, self::answerOf($call, $expression, $isEqual));
+        } else {
+            $file->replace($expression, new MethodCall($value, $isEqual ? 'is' : 'isNot', [new Arg($cases[0])]));
         }
     }
 
     /**
-     * Whether it is nullable.
+     * The value the comparison or the lookup compares with its cases.
      */
-    private function isNullable(TreeFile $file, Expr $expression): bool
+    private static function valueOf(Expr $expression, ClassConstFetch $case): Expr
     {
-        return $this->isNullableAt($file, $expression) || self::readsNullsafe($expression);
+        if ($expression instanceof FuncCall) {
+            return $expression->getArgs()[0]->value;
+        }
+
+        if ($expression->left === $case) {
+            return $expression->right;
+        }
+
+        return $expression->left;
     }
 
     /**
-     * The is() or isNot() call that compares the same values as the comparison; a value that may be missing becomes an
-     * Option that selects the case.
+     * The Option that selects the case, asked for what the comparison asked.
      */
-    private static function callOfComparison(
-        TreeFile $file,
-        Identical|NotIdentical $comparison,
-        ClassConstFetch $case,
-        bool $isNullable,
-    ): MethodCall {
-        $method = $comparison instanceof Identical ? 'is' : 'isNot';
-        $other = $comparison->left === $case ? $comparison->right : $comparison->left;
+    private static function selectionOf(TreeFile $file, Expr $value, ClassConstFetch $case, bool $isEqual): MethodCall
+    {
+        $file->import(Option::class);
 
-        if ($isNullable) {
-            $file->import(Option::class);
+        $option = new StaticCall(new Name('Option'), 'fromValue', [new Arg($value)]);
+        $selected = new MethodCall($option, 'select', [new Arg($case)]);
 
-            $option = new StaticCall(new Name('Option'), 'fromValue', [new Arg($other)]);
-            $selected = new MethodCall($option, 'select', [new Arg($case)]);
+        return new MethodCall($selected, $isEqual ? 'isDefined' : 'isEmpty');
+    }
 
-            return new MethodCall($selected, $method === 'is' ? 'isDefined' : 'isEmpty');
+    /**
+     * The yes or no of a call through ?->, which gives null for a missing value: as it stands where only its truth
+     * counts, else held against true.
+     *
+     * @param  NullsafeMethodCall  $call
+     * @param  Expr  $replaced  the expression the answer takes the place of
+     * @param  bool  $isEqual  whether the answer is yes when the value is a case
+     */
+    private static function answerOf(NullsafeMethodCall $call, Expr $replaced, bool $isEqual): Expr
+    {
+        if (self::countsTruthOnly($replaced)) {
+            if ($isEqual) {
+                return $call;
+            }
+
+            return new BooleanNot($call);
         }
 
-        return new MethodCall($other, $method, [new Arg($case)]);
+        $true = new ConstFetch(new Name('true'));
+
+        if ($isEqual) {
+            return new Identical($call, $true);
+        }
+
+        return new NotIdentical($call, $true);
+    }
+
+    /**
+     * Whether the expression stands where only its truth is read: a condition, or beside !, && or ||.
+     */
+    private static function countsTruthOnly(Expr $expression): bool
+    {
+        $parent = $expression->getAttribute('parent');
+
+        $isOperand = $parent instanceof BooleanNot || $parent instanceof BooleanAnd || $parent instanceof BooleanOr;
+
+        $isStatement = $parent instanceof If_ || $parent instanceof ElseIf_ || $parent instanceof While_
+            || $parent instanceof Do_;
+
+        $isTernary = $parent instanceof Ternary && $parent->if !== null;
+
+        return $isOperand || (($isStatement || $isTernary) && $parent->cond === $expression);
     }
 
     /**
@@ -158,30 +230,25 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
      * @param  TreeFile  $file
      * @param  FuncCall  $inArrayCall
      * @param  list<ClassConstFetch>  $cases
-     * @param  bool  $isNullable
+     * @param  bool  $isMissing
      */
-    private function replaceInArray(TreeFile $file, FuncCall $inArrayCall, array $cases, bool $isNullable): void
+    private static function replaceInArray(TreeFile $file, FuncCall $inArrayCall, array $cases, bool $isMissing): void
     {
         $value = $inArrayCall->getArgs()[0]->value;
         $arguments = array_map(self::argumentOf(...), $cases);
         $parent = $inArrayCall->getAttribute('parent');
         $isNegated = $parent instanceof BooleanNot;
+        $replaced = $isNegated ? $parent : $inArrayCall;
 
-        if ($isNullable) {
+        if ($isMissing) {
             $call = new NullsafeMethodCall($value, 'isOneOf', $arguments);
 
-            $file->replace($inArrayCall, $call);
+            $file->replace($replaced, self::answerOf($call, $replaced, ! $isNegated));
 
             return;
         }
 
-        if ($isNegated) {
-            $file->replace($parent, new MethodCall($value, 'isNotOneOf', $arguments));
-
-            return;
-        }
-
-        $file->replace($inArrayCall, new MethodCall($value, 'isOneOf', $arguments));
+        $file->replace($replaced, new MethodCall($value, $isNegated ? 'isNotOneOf' : 'isOneOf', $arguments));
     }
 
     /**
@@ -190,22 +257,6 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
     private static function argumentOf(ClassConstFetch $case): Arg
     {
         return new Arg($case);
-    }
-
-    /**
-     * Whether the comparison reads a value through ?->, which is null when the object is missing.
-     */
-    private static function readsNullsafe(Expr $expression): bool
-    {
-        return NodeIndex::findFirst([$expression], self::isNullsafe(...)) !== null;
-    }
-
-    /**
-     * Whether the node reads a property or calls a method through ?->.
-     */
-    private static function isNullsafe(Node $node): bool
-    {
-        return $node instanceof NullsafePropertyFetch || $node instanceof NullsafeMethodCall;
     }
 
     /**
@@ -283,6 +334,14 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
                         [
                             'tests/Fixtures/RefactorTools/EnumComparisons/Season.php',
                             'tests/Fixtures/RefactorTools/EnumComparisons/Garden.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a value that may be null is asked through ?->, and one of no declared type stays',
+                        EnumComparisonWriter::fromArguments([]),
+                        [
+                            'tests/Fixtures/RefactorTools/EnumComparisons/Season.php',
+                            'tests/Fixtures/RefactorTools/EnumComparisons/Pond.php',
                         ],
                     ),
                 ];

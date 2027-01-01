@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\RunSightingLog;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Data\TerminalStartFailureData;
@@ -43,6 +44,11 @@ final readonly class DisconnectChatOfEndedRunHandler extends CommandHandler
         }
 
         if ($terminalChat->isConnectedOn($command->endedRunId)) {
+            // No program holds the old login now, however the terminal ended.
+            if ($terminalChat->account_change_wait->isDefined()) {
+                $this->takeChosenAccount($terminalChat);
+            }
+
             $isLost = $this->isStartLost($terminalChat);
             // A terminal its user closes is still open here; one that crashed or slept went quiet first.
             $wasQuiet = ! $terminalChat->isOpen();
@@ -60,6 +66,16 @@ final readonly class DisconnectChatOfEndedRunHandler extends CommandHandler
         }
 
         return $terminalChat;
+    }
+
+    /**
+     * Puts the agent of the chat on the account that was chosen for it while its program was open.
+     */
+    private function takeChosenAccount(TerminalChat $chat): void
+    {
+        foreach ($this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id)) as $agent) {
+            $this->agents->takeChosenAccount($agent->id);
+        }
     }
 
     /**

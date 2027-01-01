@@ -20,6 +20,7 @@ use Domain\Artifacts\Events\ArtifactVisitorsCommented;
 use Domain\Automation\AutomationDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentNewsLeftUntaken;
+use Domain\Core\Agents\Events\AgentNewsTakenAgain;
 use Domain\Core\Agents\Events\UnansweredStopsPassed;
 use Domain\Notifications\Automation\NoticeExamples;
 use Domain\Notifications\Automation\NotifyRecipient;
@@ -37,6 +38,7 @@ use Domain\Notifications\Listeners\NotifyOfSharedArtifact;
 use Domain\Notifications\Listeners\NotifyOfUnansweredStops;
 use Domain\Notifications\Listeners\NotifyOfUntakenNews;
 use Domain\Notifications\Listeners\NotifyOfVisitorComments;
+use Domain\Notifications\Listeners\WithdrawNotificationOfUntakenNews;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
@@ -98,6 +100,7 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     {
         return [
             AgentNewsLeftUntaken::class => [NotifyOfUntakenNews::class],
+            AgentNewsTakenAgain::class => [WithdrawNotificationOfUntakenNews::class],
             UnansweredStopsPassed::class => [NotifyOfUnansweredStops::class],
             ExtensionInstallEnded::class => [NotifyOfEndedInstall::class],
             ArtifactShared::class => [NotifyOfSharedArtifact::class],

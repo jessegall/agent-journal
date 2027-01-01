@@ -13,25 +13,25 @@ exchange_branch_bundles() (
     answer="$work/assigned.json"
     send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --output "$answer" "$origin/projects/bundles/work" || return 1
 
-    if jq -e '.pack | objects' "$answer" > "$work/pack.json"; then
+    if HOME=/dev/null jq -e '.pack | objects' "$answer" > "$work/pack.json"; then
         pack_for_machine "$origin" "$root" "$work" || :
     fi
-    if jq -e '.receive | objects' "$answer" > "$work/receive.json"; then
+    if HOME=/dev/null jq -e '.receive | objects' "$answer" > "$work/receive.json"; then
         receive_from_machine "$origin" "$root" "$work" || :
     fi
 )
 
 pack_for_machine() {
     local origin=$1 root=$2 work=$3 request="$3/pack.json" id address branch commit known selected folder bundle
-    id=$(bundle_id "$(jq -r '.id' "$request")") || return 1
-    address=$(bundle_address "$origin" "$(jq -r '.projectId' "$request")" "$id") || return 1
-    if jq -e '(.privatePaths // []) | length > 0' "$request" > /dev/null; then
+    id=$(bundle_id "$(HOME=/dev/null jq -r '.id' "$request")") || return 1
+    address=$(bundle_address "$origin" "$(HOME=/dev/null jq -r '.projectId' "$request")" "$id") || return 1
+    if HOME=/dev/null jq -e '(.privatePaths // []) | length > 0' "$request" > /dev/null; then
         pack_private_for_machine "$request" "$root" "$work/$id" "$address"
         return $?
     fi
-    branch=$(jq -er '.branch | strings' "$request") || return 1
-    commit=$(jq -r '.requestedCommit // ""' "$request") || return 1
-    known=$(jq -r '.knownCommit // ""' "$request") || return 1
+    branch=$(HOME=/dev/null jq -er '.branch | strings' "$request") || return 1
+    commit=$(HOME=/dev/null jq -r '.requestedCommit // ""' "$request") || return 1
+    known=$(HOME=/dev/null jq -r '.knownCommit // ""' "$request") || return 1
     if ! selected=$(bundle_git -C "$root" rev-parse --verify --end-of-options "${commit:-HEAD}^{commit}"); then
         refuse_bundle "$address"
         return 1
@@ -54,7 +54,7 @@ pack_for_machine() {
 pack_private_for_machine() {
     local request=$1 root=$2 folder=$3 address=$4 paths bundle="$3/private.bundle"
     . "$JOURNAL_BUNDLE/lib/private-bundle.sh"
-    paths=$(jq -er '.privatePaths | join("\n")' "$request") || return 1
+    paths=$(HOME=/dev/null jq -er '.privatePaths | join("\n")' "$request") || return 1
     mkdir -p "$folder" || return 1
     if [ ! -f "$bundle" ] && ! pack_private_files "$root" "$paths" "$bundle"; then
         refuse_bundle "$address"
@@ -69,12 +69,12 @@ refuse_bundle() {
 
 receive_from_machine() {
     local origin=$1 root=$2 work=$3 request="$3/receive.json" id address branch size digest commit bundle received
-    id=$(bundle_id "$(jq -r '.id' "$request")") || return 1
-    address=$(bundle_address "$origin" "$(jq -r '.projectId' "$request")" "$id") || return 1
-    branch=$(jq -er '.branch | strings' "$request") || return 1
-    size=$(jq -er '.manifest.bytes | numbers' "$request") || return 1
-    digest=$(jq -er '.manifest.digest | strings' "$request") || return 1
-    commit=$(jq -er '.commit | strings' "$request") || return 1
+    id=$(bundle_id "$(HOME=/dev/null jq -r '.id' "$request")") || return 1
+    address=$(bundle_address "$origin" "$(HOME=/dev/null jq -r '.projectId' "$request")" "$id") || return 1
+    branch=$(HOME=/dev/null jq -er '.branch | strings' "$request") || return 1
+    size=$(HOME=/dev/null jq -er '.manifest.bytes | numbers' "$request") || return 1
+    digest=$(HOME=/dev/null jq -er '.manifest.digest | strings' "$request") || return 1
+    commit=$(HOME=/dev/null jq -er '.commit | strings' "$request") || return 1
     bundle=$(download_bundle "$JOURNAL_TOKEN" "$address" "$work/$id" "$size" "$digest") || return 1
     received=$(accept_branch_bundle "$bundle" "$branch" "$root" "$(cat "$JOURNAL_BUNDLE/private-files")") || return 1
     [ "$received" = "$commit" ] || return 1

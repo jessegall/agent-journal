@@ -32,6 +32,7 @@ use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessRanSilently;
 use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Events\ProcessStopFailed;
+use App\Engine\Shell\ProcessEndKey;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -497,17 +498,25 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Holds work that arrived for the agent until its next step.
+     * Holds work that arrived for the agent until its next step, and starts the agent for work that says so.
      *
      * @param  AgentWorkArrived  $event
-     * @return Generator<mixed, HeldLine>
+     * @return Generator<mixed, HeldLine|WakeLine>
      */
     #[ForActor('actorId')]
     public function onAgentWorkArrived(AgentWorkArrived $event): Generator
     {
-        if ($event->actorId === $this->actorId) {
-            yield new HeldLine($event->source, $event->text, $event->inboxId, $event->version, $event->writerId);
+        if ($event->actorId !== $this->actorId) {
+            return;
         }
+
+        if ($event->startsAgent) {
+            yield new WakeLine($event->source, $event->text, $event->inboxId, $event->version, $event->writerId);
+
+            return;
+        }
+
+        yield new HeldLine($event->source, $event->text, $event->inboxId, $event->version, $event->writerId);
     }
 
     /**
@@ -1267,12 +1276,13 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      *
      * @param  string  $subject
      * @param  string  $notice
+     * @param  Option<string>  $source  what the notice is about, for one the agent may be shown in another way
      * @return Generator<mixed, DeliverNotice>
      */
-    private function noticesIn(string $subject, string $notice): Generator
+    private function noticesIn(string $subject, string $notice, Option $source = new None()): Generator
     {
         foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
-            yield new DeliverNotice($this->actorId, $inboxId, $notice);
+            yield new DeliverNotice($this->actorId, $inboxId, $notice, source: $source);
         }
     }
 
@@ -1286,13 +1296,15 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      */
     private function endNoticesOf(BackgroundProcessEnded $event, string $notice): Generator
     {
+        $source = ProcessEndKey::of($event->processId);
+
         if ($event->stopReason->select(StopReason::AgentStopped)->isDefined()) {
-            yield $this->holding("process-stopped:{$event->processId}", HeldNoticeData::from(['text' => $notice]));
+            yield $this->holding($source, HeldNoticeData::from(['text' => $notice]));
 
             return;
         }
 
-        yield from $this->noticesIn($event->subject, $notice);
+        yield from $this->noticesIn($event->subject, $notice, new Some($source));
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
+use App\Engine\Drivers\Exceptions\ImageAwaitsApproval;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -81,19 +82,24 @@ final readonly class AgentImageResolver
 
     /**
      * Keeps a running container's image. On a replacement, requires both images to report the same driver version.
+     * An image without a seal gets one while its container runs, and is otherwise replaced by the image chosen now.
      */
     private function imageForSession(
         Actor $actor,
         AccountProvider $provider,
         DriverImageData $previous,
     ): DriverImageData {
-        $this->images->assertCurrent($previous);
-
         $name = new AgentContainer($actor->actorId())->name();
         $running = $this->docker->inspectNamed($name)->filter(self::isRunning(...));
 
         if ($running->isDefined()) {
-            return $previous;
+            foreach ($this->keptImageOf($provider, $previous) as $kept) {
+                return $kept;
+            }
+        }
+
+        if (! $previous->lacksSeal()) {
+            $this->images->assertCurrent($previous);
         }
 
         $available = $this->offerFor($actor, $provider, new Some($previous));
@@ -103,8 +109,8 @@ final readonly class AgentImageResolver
         }
 
         foreach ($available as $candidate) {
-            if ($previous->hasSameImageAs($candidate)) {
-                return $candidate;
+            if ($previous->hasSameImageAs($candidate) || $previous->lacksSeal()) {
+                return $this->sealedImageOf($provider, $candidate);
             }
 
             $reason = $this->versions->resumeBlock($provider, $previous, $candidate);
@@ -116,7 +122,46 @@ final readonly class AgentImageResolver
             return $previous->withResumeBlock($reason);
         }
 
-        return $previous;
+        return $this->sealedImageOf($provider, $previous);
+    }
+
+    /**
+     * The image a running container keeps, with its seal; none while it may not run without a yes, as the container
+     * then counts as stopped.
+     *
+     * @param  AccountProvider  $provider
+     * @param  DriverImageData  $previous
+     * @return Option<DriverImageData>
+     */
+    private function keptImageOf(AccountProvider $provider, DriverImageData $previous): Option
+    {
+        try {
+            $kept = $this->sealedImageOf($provider, $previous);
+        } catch (ImageAwaitsApproval) {
+            return new None();
+        }
+
+        $this->images->assertCurrent($kept);
+
+        return new Some($kept);
+    }
+
+    /**
+     * The image as it is with its seal; as it was when it needs none or no source has one for it.
+     */
+    private function sealedImageOf(AccountProvider $provider, DriverImageData $image): DriverImageData
+    {
+        if (! $image->lacksSeal()) {
+            return $image;
+        }
+
+        foreach ($this->sources() as $source) {
+            foreach ($source->sealedImageOf($provider, $image) as $sealed) {
+                return $sealed;
+            }
+        }
+
+        return $image;
     }
 
     /**

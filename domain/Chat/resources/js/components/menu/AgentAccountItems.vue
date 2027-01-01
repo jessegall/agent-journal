@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import DriverMark from "@components/icon/DriverMark.vue";
-import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSubmenu from "@components/menu/MenuSubmenu.vue";
 import type { AgentAccountChoiceData } from "@generated/types/chat";
 import AgentModelItems from "./AgentModelItems.vue";
 
 /**
- * The accounts an agent can run on, each with how much of it is used and its models behind it. One it cannot go on with
- * says why. With one account the models stand in the list itself.
+ * The accounts an agent can run on, each with how much of it is used and its models behind it. With one account the
+ * models stand in the list itself.
  */
 
 // ----------[ Setup ]----------
@@ -40,15 +39,6 @@ function noteOf(account: AgentAccountChoiceData): string | undefined {
         <template v-for="account in accounts" :key="account.id">
             <template v-if="accounts.length === 1">
                 <AgentModelItems :account="account" :models="account.models" :chosen="chosen" @choose="choose" />
-            </template>
-            <template v-else-if="account.lockedBy">
-                <MenuItem disabled data-locked-account>
-                    <template #leading><DriverMark :mark="account.mark" :size="12" /></template>
-                    {{ account.label }}
-                    <template #trailing>
-                        <span class="text-small text-text-3">{{ account.lockedBy }}</span>
-                    </template>
-                </MenuItem>
             </template>
             <template v-else>
                 <MenuSubmenu :label="account.label" :note="noteOf(account)">

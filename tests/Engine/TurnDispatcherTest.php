@@ -9,14 +9,17 @@ use App\Engine\Sessions\Events\TurnsHeldBack;
 use App\Engine\Sessions\HeldTurns;
 use App\Engine\Sessions\TurnDispatcher;
 use App\Engine\Sessions\TurnLock;
+use App\Engine\Sessions\TurnQueue;
 use App\Engine\Sessions\WaitingTurnLine;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Illuminate\Contracts\Queue;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Queue\RedisQueue;
+use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -161,6 +164,26 @@ final class TurnDispatcherTest extends EngineTestCase
         $this->dispatcher()->releaseClaimedTurns();
 
         $this->assertSame([1, 0], [$queue->pendingSize(), $queue->reservedSize()]);
+
+        $queue->clear(null);
+    }
+
+    public function test_a_turn_on_a_notice_whose_worker_was_lost_runs_when_it_comes_back(): void
+    {
+        $queue = $this->redisTurns();
+
+        $queue->push(new ReplyToNotice(self::AGENT, 'inbox', 'The tests ended.'));
+        $queue->pop();
+
+        $this->travel(1)->minutes();
+
+        $this->dispatcher()->releaseClaimedTurns();
+
+        $turn = $queue->pop();
+
+        $this->app->make('queue.worker')->process(TurnQueue::CONNECTION, $turn, new WorkerOptions(maxTries: 1));
+
+        $this->assertSame([2, false], [$turn->attempts(), $turn->hasFailed()]);
 
         $queue->clear(null);
     }

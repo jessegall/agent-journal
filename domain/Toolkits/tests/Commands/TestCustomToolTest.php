@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\TestCustomTool\TestCustomToolCommand;
 use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Enums\ProbeStatus;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
@@ -25,6 +27,7 @@ final class TestCustomToolTest extends EngineTestCase
 {
     use RequestsToolkitBuilds;
     use SeedsToolkitImages;
+    use SeedsAccounts;
     use WorksToolkitAttempts;
 
     /**
@@ -79,6 +82,18 @@ final class TestCustomToolTest extends EngineTestCase
         $this->assertTrue($stored->status->is(ImageStatus::NotBuilt));
         $this->assertFalse($stored->isLive());
         $this->assertSame([], $stored->toolkits);
+    }
+
+    public function test_only_a_user_tries_out_lines(): void
+    {
+        $image = $this->createImage('Search', ['search']);
+        $agent = $this->agentActor();
+
+        $this->assertThrows(
+            fn () => $this->asActor($agent, fn () => $this->pressTestBuild($image)),
+            ToolkitRefused::class,
+        );
+        $this->assertSame([], $this->readTestBuilds($image)->all());
     }
 
     /**

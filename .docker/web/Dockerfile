@@ -9,5 +9,6 @@ COPY .docker/web/ArtifactViewCaddyfile .docker/web/GuestChatCaddyfile /etc/caddy
 COPY .docker/web/ArtifactViewCaddyfile /srv/artifact-view/ArtifactViewCaddyfile
 COPY .docker/web/GuestChatCaddyfile /srv/artifact-view/GuestChatCaddyfile
 COPY .docker/web/artifact-view.html /srv/artifact-view/artifact-view.html
+COPY .docker/web/artifact-view-trial.html /srv/artifact-view/artifact-view-trial.html
 COPY .docker/web/guest-chat.html /srv/artifact-view/guest-chat.html
 CMD ["caddy", "run", "--resume", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

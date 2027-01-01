@@ -20,13 +20,15 @@ Check these questions in order and stop at the first yes.
    make a new image with `toolkit_images_create`, then build it with `toolkit_images_build`.
 4. Is the tool in no toolkit? Make a toolkit with `toolkits_create`, or add the tool to a custom one with
    `toolkits_update`, then put it on an image as in 3.
-5. Is there no such tool? Add it to an image with `toolkit_images_add_tool` and a few Dockerfile lines, then build the
-   image. Read the output when the build fails and send better lines with its `toolkit`.
+5. Is there no such tool? Propose it with `toolkit_images_add_tool`: a few Dockerfile lines and why. A user approves
+   it; go on with other work until you hear. Then build the image. When the build fails, read its output and propose
+   better lines with its `toolkit`.
 
 ## Changing an image
 
 - Find the toolkits with `toolkits_index` and the images with `toolkit_images_index`.
 - `toolkit_images_update` takes every toolkit the image keeps, in order: read its toolkits first and send them all.
+- On an image agents start on you only add built-in toolkits.
 - A change builds nothing. Use `toolkit_images_build` to make the new build ready.
 - Agents follow their profile's image and its last good build when their container next starts. A running container
   keeps its image. A chat with its own image choice follows that image.

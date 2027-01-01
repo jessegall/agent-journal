@@ -13,8 +13,18 @@ pub struct Binding {
     pub position: i32,
     /// What the password given with the open gives; none without one.
     pub password: Option<String>,
-    /// Whether the ticket is for a comment; such a one shows no screen.
-    pub comment: bool,
+    /// What the ticket is for; one of a kind opens no other.
+    pub kind: Kind,
+    /// Whether the secret was the preview key of a copy, not the one of a link.
+    pub preview: bool,
+}
+
+/// What a ticket opens.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Screen,
+    Comment,
+    Play,
 }
 
 #[derive(Default)]
@@ -35,9 +45,9 @@ impl Tickets {
         Ok(Some(ticket))
     }
 
-    pub fn consume(&mut self, now: Instant, ticket: &str, origin: &str, door: &str, comment: bool) -> Option<Binding> {
+    pub fn consume(&mut self, now: Instant, ticket: &str, origin: &str, door: &str, kind: Kind) -> Option<Binding> {
         let (expires, binding) = self.entries.remove(&digest(ticket.as_bytes()))?;
-        (expires > now && binding.origin == origin && binding.door == door && binding.comment == comment)
+        (expires > now && binding.origin == origin && binding.door == door && binding.kind == kind)
             .then_some(binding)
     }
 }
@@ -63,7 +73,8 @@ mod tests {
             release: "01abcdefghjkmnpqrstvwxyz01".into(),
             position: 2,
             password: None,
-            comment: false,
+            kind: Kind::Screen,
+            preview: false,
         }
     }
 
@@ -87,20 +98,29 @@ mod tests {
         let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
         assert!(valid_token(&ticket));
         assert_eq!(
-            tickets.consume(now, &ticket, "https://journal.example", "direct", false).map(|b| b.position),
+            tickets.consume(now, &ticket, "https://journal.example", "direct", Kind::Screen).map(|b| b.position),
             Some(2)
         );
-        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", false).is_none());
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", Kind::Screen).is_none());
         let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
         let later = now + Duration::from_secs(30);
-        assert!(tickets.consume(later, &ticket, "https://journal.example", "direct", false).is_none());
+        assert!(tickets.consume(later, &ticket, "https://journal.example", "direct", Kind::Screen).is_none());
         let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
-        assert!(tickets.consume(now, &ticket, "https://other.example", "direct", false).is_none());
+        assert!(tickets.consume(now, &ticket, "https://other.example", "direct", Kind::Screen).is_none());
         let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
-        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", true).is_none());
-        let for_comment = Binding { comment: true, ..binding() };
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", Kind::Comment).is_none());
+        let for_comment = Binding { kind: Kind::Comment, ..binding() };
         let ticket = tickets.issue(now, for_comment)?.ok_or(io::ErrorKind::Other)?;
-        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", false).is_none());
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", Kind::Screen).is_none());
+        let for_play = Binding { kind: Kind::Play, ..binding() };
+        let ticket = tickets.issue(now, for_play.clone())?.ok_or(io::ErrorKind::Other)?;
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", Kind::Screen).is_none());
+        let ticket = tickets.issue(now, for_play.clone())?.ok_or(io::ErrorKind::Other)?;
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", Kind::Comment).is_none());
+        let ticket = tickets.issue(now, binding())?.ok_or(io::ErrorKind::Other)?;
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", Kind::Play).is_none());
+        let ticket = tickets.issue(now, for_play)?.ok_or(io::ErrorKind::Other)?;
+        assert!(tickets.consume(now, &ticket, "https://journal.example", "direct", Kind::Play).is_some());
         Ok(())
     }
 }

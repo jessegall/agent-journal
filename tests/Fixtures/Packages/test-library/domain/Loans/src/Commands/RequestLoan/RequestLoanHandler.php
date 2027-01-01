@@ -21,10 +21,10 @@ final readonly class RequestLoanHandler extends CommandHandler
      */
     public function handle(RequestLoanCommand $command, Actor $actor, Loan $loan): void
     {
-        $loan->request($actor, $command->priority);
+        $loan->request($actor, $command->data);
 
         if ($loan->holder_actor_id->isEmpty()) {
-            $this->agents->freeGoalsChanged(RecordReference::to(Loan::class, $loan->id));
+            $this->agents->freeGoalsChanged(RecordReference::to(Loan::class, $command->loanId));
         }
     }
 }

@@ -10,6 +10,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use Domain\Core\Agents\Events\RequiredGoalsChanged;
 use Domain\Core\Agents\Contracts\RequiredGoals;
 use Domain\Core\Agents\Events\UnansweredStopsPassed;
@@ -386,6 +387,17 @@ final class GoalDirectionStateTest extends EngineTestCase
         $queries = $this->questionsOf(fn (): array => $required->of($this->agent->actorId()));
 
         $this->assertLessThanOrEqual(3, count($queries));
+    }
+
+    public function test_working_out_the_goal_again_reads_the_owed_messages_once(): void
+    {
+        $this->startTurn();
+        $this->read($this->write());
+        $actorId = $this->agent->actorId();
+
+        $again = fn () => $this->dispatch(new ListenEventCommand($actorId, new RequiredGoalsChanged($actorId)));
+
+        $this->assertCount(1, $this->queriesOn('messages', $again));
     }
 
     public function test_a_line_written_on_the_way_changes_nothing_that_is_owed(): void

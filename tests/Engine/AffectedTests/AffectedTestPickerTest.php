@@ -7,6 +7,7 @@ namespace Tests\Engine\AffectedTests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\AffectedTestSelection;
+use Tests\Support\AffectedTests\CodeLayout;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\NameFilters;
 use Tests\Support\AffectedTests\PackageChange;
@@ -117,6 +118,59 @@ final class AffectedTestPickerTest extends EngineTestCase
         $selection = new AffectedTestPicker(self::TREE)->for($changed);
 
         self::assertSame($expected, $selection->files());
+    }
+
+    /**
+     * Each example extension, of one domain and of several, with a changed file and the tests it picks first.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    public static function extensions(): array
+    {
+        return [
+            'one domain' => ['test-extension', 'src/Support/NoteLinker.php', 'tests/NoteLinkerTest.php'],
+            'several domains' => [
+                'test-library',
+                'domain/Loans/src/Support/LoanGoalSource.php',
+                'domain/Loans/tests/Support/LoanGoalSourceTest.php',
+            ],
+        ];
+    }
+
+    /**
+     * The same selection reads an extension's own folders, and takes only its own tests, fifty at most.
+     */
+    #[DataProvider('extensions')]
+    public function test_a_change_of_an_extension_picks_its_own_tests(string $package, string $changed, string $expected): void
+    {
+        $picker = new AffectedTestPicker(base_path("tests/Fixtures/Packages/{$package}"), CodeLayout::ofExtension());
+        $selection = $picker->for([$changed]);
+
+        self::assertContains($expected, $selection->files());
+        self::assertSame([], preg_grep('~^(src/|replaces/)|^(?!tests/|domain/)~', $selection->files()));
+        self::assertLessThanOrEqual(AffectedTestPicker::MOST_TEST_METHODS, $selection->methodCount());
+    }
+
+    /**
+     * The journal reads the folders it always read, and takes the same tests whole and leaves the same ones out.
+     */
+    public function test_the_journal_keeps_its_own_folders(): void
+    {
+        $journal = new CodeLayout();
+
+        self::assertSame(['app', 'domain', 'database', 'resources/js', 'routes', 'tests'], $journal->folders);
+        self::assertSame([
+            'tests/Engine/AffectedTests/TypeChecksTest.php',
+            'tests/Install/ReleaseWritersTest.php',
+        ], $journal->alwaysRun);
+        self::assertSame([
+            'tests/Architecture/',
+            'tests/Everything/',
+            'tests/Extension/',
+            'tests/Fixtures/',
+            'tests/Recordings/',
+            'tests/Screens/',
+        ], $journal->leftOut);
     }
 
     /**

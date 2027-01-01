@@ -61,7 +61,21 @@ final class InstallDockerScriptTest extends EngineTestCase
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertSame(['install-permission'], file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES));
-        $this->assertSame(['password-typed'], file("{$docker->home}/ran", FILE_IGNORE_NEW_LINES));
+        $this->assertSame(['password-typed', 'rights-kept'], file("{$docker->home}/ran", FILE_IGNORE_NEW_LINES));
+        $this->assertSame(
+            ['question', 'Install Docker?', 'permission_step', 'Your journal needs it.', 'accept', 'Install', 'refuse', 'Back'],
+            file("{$docker->home}/values", FILE_IGNORE_NEW_LINES),
+        );
+    }
+
+    public function test_refusing_the_question_asks_for_no_password(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'rights', ['USER_ID' => '1000', 'CHOICE' => 'back']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertFileDoesNotExist("{$docker->home}/ran");
     }
 
     public function test_the_engine_is_set_up_in_one_go_with_what_it_prints_in_the_log(): void

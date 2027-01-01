@@ -21,15 +21,21 @@ use Domain\Artifacts\Support\StillScreenMaker;
 use Domain\Artifacts\Support\UnnamedFileRemover;
 use Domain\Artifacts\Tests\Support\PublishesArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(SweepArtifactFiles::class)]
 final class SweepArtifactFilesTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use PublishesArtifacts;
     use SeedsAccounts;
 
@@ -44,25 +50,16 @@ final class SweepArtifactFilesTest extends EngineTestCase
         Storage::fake('artifacts');
     }
 
-    public function test_what_a_check_of_a_zip_left_behind_takes_room_and_goes_within_the_hour(): void
+    public function test_a_round_with_nothing_due_opens_no_folder(): void
     {
-        $disk = $this->app->make(ArtifactDisk::class);
-        $source = tmpfile();
+        $this->keptDigests(3, 'kept');
 
-        fwrite($source, 'left behind');
+        $disk = Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldNotReceive('path', 'allFiles', 'files');
 
-        rewind($source);
+        Storage::set('artifacts', $disk);
 
-        $disk->holdOfZip($source, 100, 'README.md');
-
-        fclose($source);
-
-        $this->assertSame(11, $disk->bytesHeldOfZips());
-
-        $this->travel(56)->minutes();
         $this->sweep();
-
-        $this->assertSame(0, $disk->bytesHeldOfZips());
     }
 
     public function test_a_publish_that_broke_off_leaves_nothing_after_an_hour(): void
@@ -238,6 +235,62 @@ final class SweepArtifactFilesTest extends EngineTestCase
 
         $this->assertSame(['h1 {}'], $this->contentsOnDisk());
         $this->assertSame([], ArtifactFileRemoval::dueDigests(10));
+    }
+
+    public function test_a_hundred_files_are_checked_for_their_names_no_more_often_than_one(): void
+    {
+        $remover = $this->app->make(UnnamedFileRemover::class);
+        $one = $this->keptDigests(1, 'one');
+        $hundred = $this->keptDigests(100, 'many');
+
+        $few = $this->queriesOn('artifact_screens', fn () => $remover->remove($one));
+        $many = $this->queriesOn('artifact_screens', fn () => $remover->remove($hundred));
+
+        $this->assertCount(count($few), $many);
+        $this->assertSame(0, $this->filesOnDisk());
+    }
+
+    public function test_bytes_named_while_they_leave_are_put_back(): void
+    {
+        $actorId = $this->actor()->actorId();
+        [$digest] = $this->keptDigests(1, 'late');
+        $isNamed = false;
+
+        DB::listen(function (QueryExecuted $query) use ($actorId, $digest, &$isNamed): void {
+            if (! $isNamed && str_contains($query->sql, '"artifact_playings"')) {
+                $isNamed = true;
+
+                $this->seedAsCommand(static fn () => ArtifactFile::finished($actorId, $digest, 6));
+            }
+        });
+
+        $this->app->make(UnnamedFileRemover::class)->remove([$digest]);
+
+        $this->assertContains('late 1', $this->contentsOnDisk());
+    }
+
+    /**
+     * Keeps so many files that nothing names, and gives their digests.
+     *
+     * @return list<string>
+     */
+    private function keptDigests(int $count, string $words): array
+    {
+        $disk = $this->app->make(ArtifactDisk::class);
+
+        return array_map(function (int $number) use ($disk, $words): string {
+            $source = tmpfile();
+
+            fwrite($source, "{$words} {$number}");
+            rewind($source);
+
+            $held = $disk->hold($source, 100, 'style.css');
+
+            fclose($source);
+            $disk->keep($held);
+
+            return $held->digest;
+        }, range(1, $count));
     }
 
     /**

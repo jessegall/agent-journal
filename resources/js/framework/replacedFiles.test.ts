@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
 import { replacedFiles } from "../../../vite.replaced-files";
 
@@ -18,6 +18,7 @@ beforeEach(() => {
 
 afterEach(async () => {
     await server.close();
+    vi.unstubAllEnvs();
     rmSync(root, { recursive: true });
 });
 
@@ -60,6 +61,17 @@ it("gives the file of the package the journal's own", async () => {
     await serve(OWN, REPLACEMENT);
 
     expect(await resolved(join(root, OWN), REPLACEMENT)).toBe(`${OWN}?own`);
+});
+
+it("gives the file of a package that is tried without being installed", async () => {
+    const tried = "packages/box-labels";
+
+    vi.stubEnv("JOURNAL_REPLACEMENTS_FROM", join(root, tried));
+    await serve(OWN, `${tried}/replaces/${OWN}`, PAGE);
+
+    expect(
+        await resolved("../../domain/Notes/resources/js/List.vue", PAGE),
+    ).toBe(`${tried}/replaces/${OWN}`);
 });
 
 it("leaves every file as it is without such a package", async () => {

@@ -113,6 +113,7 @@ final class OverviewOfAllDomainsTest extends EngineTestCase
             [
                 __('agents.overview.plain_language'),
                 __('tasks.overview.focus'),
+                __('agents.overview.goals_heading').' · 2',
                 __('memory.overview.heading'),
                 __('tasks.overview.heading'),
                 $next,

@@ -59,7 +59,7 @@ function macroMembers(call: ts.CallExpression, file: ts.SourceFile, declared: De
         const defaults = defaultedBy(call, file);
 
         return type
-            ? propertiesOf(type, declared).map((property) => propOf(property, file, defaults))
+            ? propsOf(type, file, declared, defaults)
             : objectKeys(call.arguments[0], file).map((key) => ({ name: `prop ${key.name}`, signature: key.text, isDemanded: false }));
     }
 
@@ -83,6 +83,35 @@ function macroMembers(call: ts.CallExpression, file: ts.SourceFile, declared: De
     }
 
     return [];
+}
+
+/** Props declared directly or selected from a page type. */
+function propsOf(type: ts.Node, file: ts.SourceFile, declared: Declared, defaults: Set<string>, optional = false): Member[] {
+    if (ts.isIntersectionTypeNode(type)) {
+        return type.types.flatMap((part) => propsOf(part, file, declared, defaults, optional));
+    }
+
+    if (ts.isTypeReferenceNode(type)) {
+        const name = type.typeName.getText(file);
+        const args = type.typeArguments ?? [];
+
+        if (name === 'Partial' && args[0]) {
+            return propsOf(args[0], file, declared, defaults, true);
+        }
+
+        if (name === 'Pick' && args[1]) {
+            return unionOf(args[1]).flatMap((key) => {
+                if (!ts.isLiteralTypeNode(key) || !ts.isStringLiteralLike(key.literal)) return [];
+                const prop = key.literal.text;
+                return [{ name: `prop ${prop}`, signature: prop, isDemanded: !optional && !defaults.has(prop) }];
+            });
+        }
+    }
+
+    return propertiesOf(type, declared).map((property) => {
+        const prop = propOf(property, file, defaults);
+        return optional ? { ...prop, isDemanded: false, isOptional: true } : prop;
+    });
 }
 
 function memberOf(group: string, name: string, signature: string): Member {

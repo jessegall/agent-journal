@@ -29,7 +29,8 @@ const local = (id) => `http://127.0.0.1:${portOf(PROBES, id)}/${id}`;
 // Chromium 153 ends the tab at some of the WebRTC tries, which would end every try after it too: at the last behind the
 // lock, and at the others in a screen's frame even without it. Each is tried in a screen of its own, and the others also
 // as a page of their own, which is where that browser can be heard at them without the lock.
-const AS_A_PAGE = ['rtcstun', 'rtcname', 'rtcturn', 'rtcpeer'];
+// A payment is tried as a page too: a frame may ask only where its page allows it, which Play's frame never does.
+const AS_A_PAGE = ['rtcstun', 'rtcname', 'rtcturn', 'rtcpeer', 'payment'];
 const ALONE = [...AS_A_PAGE, 'srcdocrtc'];
 
 // Every way a program tries, or only the one named.

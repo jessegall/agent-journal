@@ -119,6 +119,7 @@ use Domain\Plugins\Support\JournalReviewChatStarter;
 use Domain\Plugins\Support\JournalTaskWriter;
 use Domain\Plugins\Support\PluginHelpSource;
 use Domain\Plugins\Support\PluginProfileSource;
+use Domain\Plugins\Support\PluginImageSource;
 use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Support\PluginToolGroupSource;
 use Domain\Plugins\Support\WaitingPluginSource;
@@ -231,6 +232,7 @@ use Override;
         PluginProposalCard::class,
         PluginProfileSource::class,
         BeforePlugin::class,
+        PluginImageSource::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [

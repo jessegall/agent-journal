@@ -39,6 +39,7 @@ final class ReturnLoanToolTest extends EngineTestCase
     public function test_it_answers_for_a_loan(): void
     {
         $this->actingOwner();
+
         $loanId = $this->loan();
 
         JournalServer::tool(ReturnLoanTool::class, ['loan' => $loanId])->assertHasErrors();

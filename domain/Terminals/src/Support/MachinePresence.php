@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Cache\Repository;
@@ -15,6 +16,8 @@ use Illuminate\Filesystem\Filesystem;
 final readonly class MachinePresence
 {
     private const string KEY = 'terminals.machine-asked.';
+
+    private const string BACK = 'terminals.machine-back.';
 
     private const string FOLDER = '/starts-service';
 
@@ -42,7 +45,28 @@ final readonly class MachinePresence
             return;
         }
 
+        // Nothing is noted: no program of the machine asked for a while.
+        if ($notedAt === 0) {
+            $this->cache->forever(self::BACK.$machineDigest, $now);
+        }
+
         $this->cache->put(self::KEY.$machineDigest, $now, self::HERE_SECONDS);
+    }
+
+    /**
+     * The seconds since the programs of the machine started to ask again; none while none of them asks.
+     *
+     * @param  string  $machineDigest
+     * @return Option<int>
+     */
+    public function secondsSinceBack(string $machineDigest): Option
+    {
+        if (! $this->cache->has(self::KEY.$machineDigest)) {
+            return new None();
+        }
+
+        return Option::fromValue($this->cache->get(self::BACK.$machineDigest))
+            ->map(static fn (mixed $at): int => now()->getTimestamp() - (int) $at);
     }
 
     /**

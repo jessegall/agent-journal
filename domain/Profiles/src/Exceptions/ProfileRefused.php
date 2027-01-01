@@ -116,4 +116,12 @@ final class ProfileRefused extends DomainRefusal
     {
         return new self('profile.agent_of_hidden', __('profiles.refused.agent_of_hidden'));
     }
+
+    /**
+     * Refuses an agent that changes which image its own profile starts on.
+     */
+    public static function ownImage(string $name): self
+    {
+        return new self('profile.own_image', __('profiles.refused.own_image', ['name' => $name]));
+    }
 }

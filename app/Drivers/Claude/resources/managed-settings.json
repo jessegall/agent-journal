@@ -16,7 +16,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude SessionStart",
+                        "command": "/usr/local/bin/journal-hook claude SessionStart",
                         "timeout": 600
                     }
                 ]
@@ -27,7 +27,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude UserPromptSubmit",
+                        "command": "/usr/local/bin/journal-hook claude UserPromptSubmit",
                         "timeout": 600
                     }
                 ]
@@ -39,7 +39,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude PreToolUse",
+                        "command": "/usr/local/bin/journal-hook claude PreToolUse",
                         "timeout": 600,
                         "onFailure": "block"
                     }
@@ -50,7 +50,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude PreToolUse",
+                        "command": "/usr/local/bin/journal-hook claude PreToolUse",
                         "timeout": 600
                     }
                 ]
@@ -61,7 +61,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude PreCompact",
+                        "command": "/usr/local/bin/journal-hook claude PreCompact",
                         "timeout": 600
                     }
                 ]
@@ -72,7 +72,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude PostCompact",
+                        "command": "/usr/local/bin/journal-hook claude PostCompact",
                         "timeout": 600
                     }
                 ]
@@ -83,7 +83,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude SubagentStart",
+                        "command": "/usr/local/bin/journal-hook claude SubagentStart",
                         "timeout": 600
                     }
                 ]
@@ -94,7 +94,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude SubagentStop",
+                        "command": "/usr/local/bin/journal-hook claude SubagentStop",
                         "timeout": 600
                     }
                 ]
@@ -105,7 +105,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude PostToolUse",
+                        "command": "/usr/local/bin/journal-hook claude PostToolUse",
                         "timeout": 600
                     }
                 ]
@@ -116,7 +116,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude PostToolUse",
+                        "command": "/usr/local/bin/journal-hook claude PostToolUse",
                         "timeout": 600
                     }
                 ]
@@ -127,7 +127,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude Stop",
+                        "command": "/usr/local/bin/journal-hook claude Stop",
                         "timeout": 600
                     }
                 ]
@@ -138,7 +138,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook claude SessionEnd",
+                        "command": "/usr/local/bin/journal-hook claude SessionEnd",
                         "timeout": 600
                     }
                 ]

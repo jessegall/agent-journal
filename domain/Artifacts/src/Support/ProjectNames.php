@@ -10,7 +10,6 @@ use App\Engine\Actors\UserPermissions;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Artifacts\Contracts\ArtifactProjectSource;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\ProjectFinder;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectsDomain;
 use Override;
@@ -22,16 +21,17 @@ use Override;
 final readonly class ProjectNames implements ArtifactProjectSource
 {
     public function __construct(
-        private ProjectFinder $projects,
         private ProjectsApi $api,
         private ActorUserReader $users,
         private UserPermissions $permissions,
     ) {}
 
     #[Override]
-    public function names(): array
+    public function names(array $keys): array
     {
-        return array_column($this->projects->choices(), 'label', 'value');
+        return $this->api->findManyById($keys)
+            ->map(static fn (ProjectContract $project): string => $project->name)
+            ->all();
     }
 
     #[Override]

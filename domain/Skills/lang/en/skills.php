@@ -80,7 +80,7 @@ return [
     'mcp.tools.delete.description' => 'Deletes a skill.',
     'mcp.tools.delete.skill.description' => 'The id of the skill.',
     'mcp.tools.index.description' => 'Lists the skills a page at a time, newest first, with their id, number, name and description.',
-    'mcp.tools.read.description' => 'Opens one or more skills and gives back their instructions, which records you as their reader.',
+    'mcp.tools.read.description' => 'Reads the instructions of one or more skills, each by id or name, and records you as their reader.',
     'mcp.tools.read.skill.description' => 'The id or name of the skill, such as Artifacts or journal-artifacts, or a list of them to read all with one call.',
     'mcp.tools.update.body.description' => 'The instructions, in Markdown.',
     'mcp.tools.update.description.changes_a_skill' => 'Changes a skill; what is left out stays.',

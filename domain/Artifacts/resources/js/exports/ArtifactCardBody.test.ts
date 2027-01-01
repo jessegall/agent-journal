@@ -55,6 +55,7 @@ function pageFrom(key: string): ArtifactPreviewPageData {
             title: `S${first + at}`,
             frame: { address: `/artifact-screens/${first + at}`, title: `S${first + at}`, width: 1280, height: 800 },
             line: null,
+            inProgress: null,
             href: `/artifacts/1/version/1?screen=${first + at}`,
         })),
     };

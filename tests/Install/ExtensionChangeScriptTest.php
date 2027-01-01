@@ -34,7 +34,7 @@ final class ExtensionChangeScriptTest extends EngineTestCase
 
     private const string FILES_CALL = 'compose exec -T app php artisan journal:extension-files '.self::VERSION.' '.self::CHANGE;
 
-    private const string CHECK_CALL = 'run --rm --network none --name @ANY@'
+    private const string CHECK_CALL = 'run --rm --network none --name @ANY@ --label @ANY@'
         .' --memory 1g --memory-swap 1g --cpus 1 --pids-limit 512 --log-driver none --pull never --cap-drop ALL --security-opt no-new-privileges'
         .' -e JOURNAL_WITHOUT_DATABASE=yes -e @ANY@ journal-fake-app php artisan journal:check-extension --installing @ANY@';
 
@@ -1217,7 +1217,8 @@ final class ExtensionChangeScriptTest extends EngineTestCase
         $this->docker()->respond(['rm', '-f', '-v', '@ANY@']);
 
         $this->docker()->respond(['run', '-d', '--name', '@ANY@', '--network', 'none', '--memory', '2g',
-            '--memory-swap', '2g', '--cpus', '1', '--pids-limit', '512', '--log-driver', 'none', '-e', "POSTGRES_USER={$admin}",
+            '--memory-swap', '2g', '--cpus', '1', '--pids-limit', '512', '--log-driver', 'none', '--label', '@ANY@',
+            '-e', "POSTGRES_USER={$admin}",
             '-e', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256', '-e', '@ANY@', 'postgres:17'], "id\n");
 
         $this->docker()->respond(['exec', '@ANY@', 'pg_isready', '-q', '-h', '127.0.0.1', '-U', $admin]);
@@ -1394,6 +1395,8 @@ final class ExtensionChangeScriptTest extends EngineTestCase
             'ALL',
             '--security-opt',
             'no-new-privileges',
+            '--label',
+            '@ANY@',
             ...$own,
             '-e',
             'APP_ENV=production',

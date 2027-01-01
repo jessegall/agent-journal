@@ -5,11 +5,11 @@ declare(strict_types=1);
 return [
     // ----------[ Classify Commands ]----------
 
-    'classify_commands' => 'Classify within :limit tool uses with :tool, each as shown, with every action it takes: :commands. Nobody reads this, so tell nobody: once you have answered, end with just `Done.`',
+    'classify_commands' => 'Within :limit tool uses, classify these with :tool, each as shown, with every action it takes: :commands. Tell nobody; once answered, end with just `Done.`',
 
     // ----------[ Classify Commands First ]----------
 
-    'classify_commands_first' => 'Classify these first with :tool, each as shown: :commands. Nobody reads this, so tell nobody.',
+    'classify_commands_first' => 'Classify these first with :tool, each as shown: :commands. Tell nobody.',
 
     // ----------[ Copy Anew ]----------
 
@@ -49,7 +49,7 @@ return [
 
     // ----------[ Go On After Stop ]----------
 
-    'go_on_after_stop' => 'Your run was cut off with that of the agent that started you. It goes on now: go on where you stopped.',
+    'go_on_after_stop' => 'Your run stopped along with that of the agent that started you. Go on where you stopped.',
 
     // ----------[ Processes Stopped Along ]----------
 
@@ -104,7 +104,7 @@ return [
 
     // ----------[ Wait For Native Agent ]----------
 
-    'wait_for_native_agent' => 'Wait for this subagent before you end your turn: its Journal access ends with it. Use agents_dispatch for work that goes on after you stop.',
+    'wait_for_native_agent' => 'Wait for this subagent before you end your turn: its Journal access ends then. Use agents_dispatch for work that goes on after you stop.',
 
     // ----------[ Message Elsewhere ]----------
 
@@ -242,7 +242,6 @@ return [
     'process_stopped.run_ended' => 'Process :process ":name" stopped, as its run ended. Start it again if you still need it.',
     'process_stopped.together' => ':stopper stopped all your processes: :processes. Start one again only if you still need it.',
     'process_stopped.unanswered' => 'Process :process ":name" was stopped, as you did not answer when asked to check it. Start it again if you still need it, and read it with processes_read when you are asked.',
-    'process_stopped.yourself' => 'You stopped process :process ":name".',
 
     // ----------[ Process Unreachable ]----------
 
@@ -275,7 +274,7 @@ return [
 
     // ----------[ Reply Already Given ]----------
 
-    'reply_already_given' => 'Message :number already has your answer: what you just wrote. Say only what is new, as a message that replies to nothing or to a newer one.',
+    'reply_already_given' => 'Message :number is already answered: what you just wrote. Send only new things, as a message that replies to nothing or to a newer one.',
 
     // ----------[ Reply Covered ]----------
 
@@ -287,11 +286,11 @@ return [
 
     // ----------[ Tag Refused Inbox ]----------
 
-    'tag_refused_inbox' => 'Not sent to inbox :inbox, as you may not write there. Your words stand in your own chat.',
+    'tag_refused_inbox' => 'Not sent to inbox :inbox, as you may not write there. It is only in your own chat.',
 
     // ----------[ Tag Refused Message ]----------
 
-    'tag_refused_message' => 'Not sent to inbox :inbox, as it has no such message. Your words stand in your own chat.',
+    'tag_refused_message' => 'Not sent to inbox :inbox, as it has no such message. It is only in your own chat.',
 
     // ----------[ Required On ]----------
 
@@ -383,7 +382,7 @@ return [
 
     // ----------[ Secret Not Filled ]----------
 
-    'secret_not_filled' => 'This did not run: :secrets would stay a token there. Put it in an argument of a program, outside a loop, a subshell, a variable and a here-document. For a file, use printf with the token in quotes.',
+    'secret_not_filled' => 'This did not run: :secrets would not be filled in. Put it in an argument of a program, outside a loop, a subshell, a variable and a here-document. For a file, use printf with the token in quotes.',
 
     // ----------[ Slow Query Summary ]----------
 
@@ -395,7 +394,7 @@ return [
 
     // ----------[ Started Agent Answer ]----------
 
-    'started_agent_answer' => "The answer of your subagent :name; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
+    'started_agent_answer' => "Your subagent :name answered; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
 
     // ----------[ Started Agent Copy Anew ]----------
 
@@ -451,7 +450,7 @@ return [
 
     // ----------[ Unnamed Started Agent Answer ]----------
 
-    'unnamed_started_agent_answer' => "The answer of your subagent; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
+    'unnamed_started_agent_answer' => "Your subagent answered; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
 
     // ----------[ Unnamed Started Agent Question ]----------
 

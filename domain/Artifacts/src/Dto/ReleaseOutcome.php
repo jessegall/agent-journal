@@ -16,6 +16,11 @@ final readonly class ReleaseOutcome
     /**
      * @param  list<ReleaseScreen>  $screens
      * @param  Option<ReleaseFault>  $fault
+     * @param  Option<ReleasePlay>  $play  the playing file; none for a copy that cannot be played
      */
-    public function __construct(public array $screens = [], public Option $fault = new None()) {}
+    public function __construct(
+        public array $screens = [],
+        public Option $fault = new None(),
+        public Option $play = new None(),
+    ) {}
 }

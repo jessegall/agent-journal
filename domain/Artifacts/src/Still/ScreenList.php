@@ -118,6 +118,11 @@ final readonly class ScreenList
     public const array ATTRIBUTES = ['class', 'id', 'title', 'lang', 'dir', 'role', 'hidden', 'style'];
 
     /**
+     * The attribute that names another artifact of the journal.
+     */
+    public const string ARTIFACT_NAME = 'data-artifact';
+
+    /**
      * The shape of the names of aria and data attributes.
      */
     public const string FREE_ATTRIBUTE = '/^(?:aria|data)-[a-z0-9_-]+$/D';

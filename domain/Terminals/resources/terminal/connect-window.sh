@@ -67,7 +67,7 @@ close_window() {
 }
 
 window_text() {
-    jq -r --arg key "$1" '.[$key] // ""' "$JOURNAL_BUNDLE/window.json"
+    HOME=/dev/null jq -r --arg key "$1" '.[$key] // ""' "$JOURNAL_BUNDLE/window.json"
 }
 
 start_worker() {
@@ -118,7 +118,7 @@ update_machine_home() {
     else
         summary=$(window_text not_running)
     fi
-    jq --arg worker "$worker" --arg summary "$summary" '. + {worker: $worker, summary: $summary}' \
+    HOME=/dev/null jq --arg worker "$worker" --arg summary "$summary" '. + {worker: $worker, summary: $summary}' \
         "$state/dashboard.json.more" > "$state/dashboard.json.more.next" &&
         mv -f "$state/dashboard.json.more.next" "$state/dashboard.json.more"
 }
@@ -132,9 +132,11 @@ show_machine_home() {
 
 confirm_machine_action() {
     local title=$1 accept=$2 consequence=$3 name
-    name=$(jq -r '.name // ""' "$state/dashboard.json")
-    jq -nc --arg name "$name" --arg title "$title" --arg accept "$accept" --arg consequence "$consequence" \
-        '{name: $name, title: $title, accept: $accept, consequence: $consequence}' > "$TMPDIR/confirmation.json" || return 1
+    name=$(HOME=/dev/null jq -r '.name // ""' "$state/dashboard.json")
+    HOME=/dev/null jq -nc --arg name "$name" --arg title "$title" --arg accept "$accept" --arg consequence "$consequence" \
+        --arg refuse "$(window_text cancel)" \
+        '{name: $name, title: $title, accept: $accept, consequence: $consequence, refuse: $refuse}' \
+        > "$TMPDIR/confirmation.json" || return 1
     run_screen "$JOURNAL_BUNDLE/offline/machine-confirmation.json" "$TMPDIR/confirmation.json"
 }
 
@@ -155,15 +157,15 @@ action_machine_stop_confirm() {
 # Asks how many agents may work here until the answer is a number from 1 to 100.
 action_machine_limit() {
     local values="$TMPDIR/limit.json" limit
-    jq '{limit: (.limit // 1 | tostring)}' "$state/dashboard.json" > "$values" || return 3
+    HOME=/dev/null jq '{limit: (.limit // 1 | tostring)}' "$state/dashboard.json" > "$values" || return 3
     while run_screen "$JOURNAL_BUNDLE/offline/machine-limit.json" "$values"; do
-        limit=$(jq -r '.limit // ""' "$values.typed")
+        limit=$(HOME=/dev/null jq -r '.limit // ""' "$values.typed")
         if is_machine_limit "$limit"; then
             printf '%s\n' "$limit" > "$state/limit.next" && mv -f "$state/limit.next" "$state/limit"
             action_machine_retry
             return
         fi
-        jq -n --arg limit "$limit" --arg error "$(window_text limit_refused)" '{limit: $limit, limit_error: $error}' > "$values"
+        HOME=/dev/null jq -n --arg limit "$limit" --arg error "$(window_text limit_refused)" '{limit: $limit, limit_error: $error}' > "$values"
     done
     return 3
 }
@@ -178,8 +180,8 @@ action_machine_agent() {
     session=$(action_value "$1" run)
     case "$session" in '' | *[!0-9a-z]*) return 3 ;; esac
     [ "${#session}" -eq 26 ] || return 3
-    name=$(jq -r --arg run "$session" '.agents[] | select(.runId == $run) | .name' "$state/dashboard.json")
-    status=$(jq -r --arg run "$session" '.agents[] | select(.runId == $run) | .status' "$state/dashboard.json")
+    name=$(HOME=/dev/null jq -r --arg run "$session" '.agents[] | select(.runId == $run) | .name' "$state/dashboard.json")
+    status=$(HOME=/dev/null jq -r --arg run "$session" '.agents[] | select(.runId == $run) | .status' "$state/dashboard.json")
     [ -n "$name" ] || return 3
     confirm_machine_action "$name" "$(window_text stop)" "$status · $(window_text stop_agent)" || return 3
     printf '%s\n' "$session" >> "$state/window-stops"
@@ -215,12 +217,12 @@ read_window_files() {
     keep_work_folder
     [ -f "$state/window-stops" ] || : > "$state/window-stops"
     if [ ! -s "$state/dashboard.json" ]; then
-        jq --arg words "$(window_text offline_label)" '{name, label: $words, active: 0, limit: 1, agents: []}' \
-            "$file" > "$state/dashboard.json"
+        HOME=/dev/null jq --arg words "$(window_text offline_label)" '{name, label: $words, active: 0, limit: 1, agents: []}' \
+            "$file" > "$state/dashboard.offline" && mv -f "$state/dashboard.offline" "$state/dashboard.json"
     fi
     cp "$JOURNAL_BUNDLE/window.json" "$state/dashboard.json.more"
     if [ "${TERM:-dumb}" = dumb ] || [ "${JOURNAL_PLAIN:-}" = yes ]; then
-        jq '. + {plain: "yes"}' "$state/dashboard.json.more" > "$state/dashboard.json.more.next" &&
+        HOME=/dev/null jq '. + {plain: "yes"}' "$state/dashboard.json.more" > "$state/dashboard.json.more.next" &&
             mv -f "$state/dashboard.json.more.next" "$state/dashboard.json.more"
     fi
 }

@@ -8,6 +8,7 @@ use App\Engine\Publishing\AgentFileInstaller;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\DraftSkill\DraftSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
@@ -72,17 +73,38 @@ final class ReadSkillToolTest extends EngineTestCase
         }
     }
 
-    public function test_a_skill_opens_by_its_id_its_name_and_its_folder_in_one_list(): void
+    public function test_a_skill_opens_by_its_id_its_name_and_its_folder_in_one_list_and_each_counts_as_read(): void
+    {
+        $agent = $this->agentActor();
+        $first = $this->skillNamed('Messages', self::BODY);
+        $second = $this->skillNamed('Release notes', '# Notes');
+        $third = $this->skillNamed('Tasks', '# Tasks');
+
+        $this->recordEvents();
+
+        $given = ['skill' => [$first, 'RELEASE NOTES', 'tasks']];
+
+        $this->asActor($agent, fn () => JournalServer::tool(ReadSkillTool::class, $given))
+            ->assertHasNoErrors()
+            ->assertSee([self::BODY, '# Notes', '# Tasks']);
+
+        foreach ([$first, $second, $third] as $skillId) {
+            $this->assertRaised(
+                SkillRead::class,
+                static fn (SkillRead $event): bool => $event->skillId === $skillId && $event->readerId === $agent->actorId(),
+            );
+        }
+    }
+
+    public function test_the_name_of_another_readers_draft_is_refused_as_unknown(): void
     {
         $this->actor();
 
-        $first = $this->skillNamed('Messages', self::BODY);
-        $this->skillNamed('Release notes', '# Notes');
-        $this->skillNamed('Tasks', '# Tasks');
+        $draft = $this->dispatch(new DraftSkillCommand());
+        $this->dispatch(new UpdateSkillCommand($draft->id, UpdateSkillData::new(name: 'Deploy', body: self::BODY)));
 
-        JournalServer::tool(ReadSkillTool::class, ['skill' => [$first, 'RELEASE NOTES', 'tasks']])
-            ->assertHasNoErrors()
-            ->assertSee([self::BODY, '# Notes', '# Tasks']);
+        $this->asActor($this->newActor(), fn () => JournalServer::tool(ReadSkillTool::class, ['skill' => 'Deploy']))
+            ->assertHasErrors([__('skills.refused.unknown_name', ['name' => 'Deploy'])]);
     }
 
     public function test_a_name_no_skill_has_is_refused_as_such_and_nothing_is_read(): void

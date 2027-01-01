@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
@@ -8,6 +9,7 @@ import RecordHeader from "@components/reader/RecordHeader.vue";
 import { translate } from "@shared/translate";
 import type { CustomToolData, ImageShowPage } from "@generated/types/toolkits";
 import { useImageChange } from "../../composables/imageChanges";
+import ProposedTool from "../proposal/ProposedTool.vue";
 import ImageBuildState from "./ImageBuildState.vue";
 import ImageCatalogue from "./ImageCatalogue.vue";
 import ImageToolkits from "./ImageToolkits.vue";
@@ -21,7 +23,7 @@ import ImageToolkits from "./ImageToolkits.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks">>();
+const props = defineProps<Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks" | "imageProposals">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -40,12 +42,9 @@ const { isSending, error, send } = useImageChange();
 
 const state = computed(() => props.image.state);
 const changes = computed(() => props.image.changes);
-
 const offered = computed(() => props.imageCatalogue.flatMap((group) => group.toolkits));
 const keys = computed(() => props.image.toolkitKeys);
-
 const toolkits = computed(() => keys.value.flatMap((key) => offered.value.filter((toolkit) => toolkit.key === key)));
-
 const imageClass = computed(() => (isCataloguing.value ? "hidden @3xl:flex" : "flex"));
 const catalogueClass = computed(() => (isCataloguing.value ? "flex" : "hidden @3xl:flex"));
 
@@ -131,6 +130,27 @@ function editFailedTool(): void {
                 </template>
                 <template v-if="error">
                     <p class="text-small text-danger" role="alert">{{ error }}</p>
+                </template>
+
+                <article
+                    v-for="proposal in imageProposals.items"
+                    :key="proposal.title"
+                    class="rounded-card border border-border-3"
+                    data-image-proposal-waiting
+                >
+                    <h2 class="px-3 pt-2.5 text-small font-semibold text-text">{{ proposal.title }}</h2>
+                    <ProposedTool :proposal="proposal" />
+                </article>
+                <template v-if="imageProposals.moreHref">
+                    <Link
+                        :href="imageProposals.moreHref"
+                        class="self-start text-small text-text-2"
+                        preserve-scroll
+                        preserve-state
+                        data-more-proposals
+                    >
+                        {{ translate("toolkits.frontend.image_editor.more_proposals") }}
+                    </Link>
                 </template>
 
                 <ImageToolkits :toolkits="toolkits" @add="add" @remove="remove" @catalogue="isCataloguing = true" />

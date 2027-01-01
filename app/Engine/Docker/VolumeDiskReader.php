@@ -31,7 +31,7 @@ final readonly class VolumeDiskReader implements Contracts\VolumeDiskReader
     /**
      * Where the last size is kept.
      */
-    private const string KEPT_KEY = 'docker.volume-disk';
+    public const string KEPT_KEY = 'docker.volume-disk';
 
     /**
      * For how many seconds a size counts as new, and for how many it is still given while a new one is measured after the

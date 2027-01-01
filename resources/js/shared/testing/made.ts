@@ -48,6 +48,7 @@ export function listRow<Given extends Partial<ListPageItemData>>(given: Given): 
         openAction: null,
         isNaming: false,
         facts: null,
+        lineSince: null,
         ...given,
     };
 }

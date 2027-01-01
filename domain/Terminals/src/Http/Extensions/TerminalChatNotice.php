@@ -427,7 +427,11 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             return new Some(new ChatNotice(__('terminals.chat_notice.updates_off')));
         }
 
-        if (! $state->updatesByItself()) {
+        if (! $state->updatesByItself() && $state->isTakenOnce && $state->failure->isEmpty()) {
+            return new Some(new ChatNotice(__('terminals.chat_notice.cli_updating'), isBusy: true));
+        }
+
+        if (! $state->updatesByItself() && ! $state->isTakenOnce) {
             return new Some(self::questionOf($chat, $state, $need));
         }
 
@@ -454,8 +458,10 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             return new ChatNotice($need->askingText());
         }
 
+        $text = $state->isRefused ? __('terminals.chat_notice.update_declined') : $need->offerText();
+
         return new ChatNotice(
-            $need->offerText(),
+            $text,
             action: new Some(PageActionData::ofCommand(
                 __('terminals.chat_notice.update'),
                 AskAboutTerminalUpdatesCommand::class,

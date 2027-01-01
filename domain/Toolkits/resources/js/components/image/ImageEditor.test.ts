@@ -32,7 +32,7 @@ function toolkit(key: string, name: string, isCustom = false): ImageToolkitData 
     return { key, name, commands: key, tools: [], isCustom };
 }
 
-function pageWith(change: Partial<ImagePageData> = {}): Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks"> {
+function pageWith(change: Partial<ImagePageData> = {}): Pick<ImageShowPage, "image" | "imageCatalogue" | "imageLinks" | "imageProposals"> {
     const image: ImagePageData = {
         name: "Data tools",
         state: { label: "Failed", tone: "danger", href: null },
@@ -52,6 +52,7 @@ function pageWith(change: Partial<ImagePageData> = {}): Pick<ImageShowPage, "ima
 
     return {
         image,
+        imageProposals: { items: [], moreHref: null },
         imageCatalogue: [
             { label: "Languages", toolkits: [toolkit("python", "Python"), toolkit("ruby", "Ruby")] },
             { label: "Custom", toolkits: [toolkit("duckdb-toolkit", "DuckDB", true)] },

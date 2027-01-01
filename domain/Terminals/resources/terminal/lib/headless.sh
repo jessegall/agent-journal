@@ -27,7 +27,7 @@ start_waiting_subagents() {
     mkdir -p "$started"
     # This command signs a child in with a login the journal holds; an older one starts it on the user's own.
     send_signed "${JOURNAL_TOKEN:-}" --fail --max-time 30 --data logins=1 "$1/hooks/journal/terminal-subagents" |
-        jq -r '.subagents[] | .session, tojson' | while read -r session && read -r values; do
+        HOME=/dev/null jq -r '.subagents[] | .session, tojson' | while read -r session && read -r values; do
             if mkdir "$started/$session" 2> /dev/null; then
                 start_apart "$driver" "$values" && : > "$started/$session/confirmed"
             fi
@@ -153,9 +153,9 @@ return_machine_branch() (
     . "$JOURNAL_BUNDLE/lib/bundle-parts.sh"
     origin=$(read_origin) || return 1
     project="$run/project.json"
-    address=$(bundle_address "$origin" "$(jq -r '.projectId' "$project")" "$(jq -r '.returnId' "$project")") || return 1
-    branch=$(jq -er '.branch | strings' "$project") || return 1
-    base=$(jq -er '.commit | strings' "$project") || return 1
+    address=$(bundle_address "$origin" "$(HOME=/dev/null jq -r '.projectId' "$project")" "$(HOME=/dev/null jq -r '.returnId' "$project")") || return 1
+    branch=$(HOME=/dev/null jq -er '.branch | strings' "$project") || return 1
+    base=$(HOME=/dev/null jq -er '.commit | strings' "$project") || return 1
     head=$(bundle_git -C "$JOURNAL_PROJECT_ROOT" rev-parse --verify HEAD) || return 1
     [ "$base" != "$head" ] || return 0
     bundle="$run/return.bundle"
@@ -178,10 +178,10 @@ return_machine_snapshot() (
     offer="$work/offer.json"
     send_signed "$JOURNAL_TOKEN" --fail --max-time 12 --data '' \
         --output "$offer" "$origin/machines/snapshots" || return 1
-    project=$(jq -er '.projectId' "$offer") || return 1
-    bundle=$(jq -er '.bundleId' "$offer") || return 1
-    branch=$(jq -er '.branch | strings' "$offer") || return 1
-    known=$(jq -r '.knownCommit // ""' "$offer")
+    project=$(HOME=/dev/null jq -er '.projectId' "$offer") || return 1
+    bundle=$(HOME=/dev/null jq -er '.bundleId' "$offer") || return 1
+    branch=$(HOME=/dev/null jq -er '.branch | strings' "$offer") || return 1
+    known=$(HOME=/dev/null jq -r '.knownCommit // ""' "$offer")
     address=$(bundle_address "$origin" "$project" "$bundle") || return 1
     pack_branch_snapshot "$JOURNAL_PROJECT_ROOT" "$branch" "$work/snapshot.bundle" \
         "$(cat "$JOURNAL_BUNDLE/private-files")" "$known" > /dev/null || return 1
@@ -191,8 +191,8 @@ return_machine_snapshot() (
 
 return_snapshot_extras() {
     local origin=$1 project=$2 offer=$3 work=$4 bundle paths address
-    bundle=$(jq -er '.extras.bundleId | strings' "$offer") || return 0
-    paths=$(jq -er '.extras.paths[]' "$offer") || return 1
+    bundle=$(HOME=/dev/null jq -er '.extras.bundleId | strings' "$offer") || return 0
+    paths=$(HOME=/dev/null jq -er '.extras.paths[]' "$offer") || return 1
     address=$(bundle_address "$origin" "$project" "$bundle") || return 1
     pack_private_files "$JOURNAL_PROJECT_ROOT" "$paths" "$work/extras.bundle" || return 1
     upload_bundle "$JOURNAL_TOKEN" "$address" "$work/extras.bundle"
@@ -222,7 +222,7 @@ refuse_subagent() {
 # The turns of the child until the journal ends its run, a turn fails, or its parent's driver is gone and nothing is left:
 # run_headless <driver> <chat folder> <model> <effort> [the driver's flags...]
 run_headless() {
-    local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure=''
+    local driver=$1 config=$2 model=$3 effort=$4 waiter='' session wake failure='' ran=''
     HEADLESS_REFUSED_ACCOUNT=
     shift 4
     # A driver that takes a message while it runs says in its wake file how its stream shows that a turn is over.
@@ -253,7 +253,11 @@ run_headless() {
             pull_turn_settings "$config"
             model=${TURN_MODEL:-$model}
             effort=${TURN_EFFORT:-$effort}
-            if pull_turn_login; then
+            # A line after a turn may have waited out news the agent was given meanwhile. The first one always starts.
+            if [ -n "$ran" ] && is_nothing_waiting; then
+                [ -n "${JOURNAL_KEEPS_RUN:-}" ] || send_session_end "$driver" "$config"
+            elif pull_turn_login; then
+                ran=yes
                 keep_turn_account "$config"
                 # What the program that starts now runs on, which a later message is held against.
                 HEADLESS_MODEL=$model HEADLESS_EFFORT=$effort
@@ -357,11 +361,12 @@ pull_turn_login() {
     [ -z "$AGENT_LOGIN" ] || [ -n "$(print_login_value token)" ]
 }
 
-# Asks the journal what this turn runs on: TURN_MODEL, TURN_EFFORT, START_OTHER_MODELS and, as the tokens after which it
-# compacts, JOURNAL_CONTEXT_WINDOW, blank when the driver chooses. Without an answer the last ones stay:
+# Asks for TURN_MODEL, TURN_EFFORT, START_OTHER_MODELS and JOURNAL_CONTEXT_WINDOW, which stay without an answer, and for
+# TURN_WAITING, whether anything still waits for the agent, which is blank without one:
 #   pull_turn_settings <chat folder>
 pull_turn_settings() {
     local window line end
+    TURN_WAITING=
     window=$(send_signed "$JOURNAL_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused \
         --dump-header "$1/turn-settings" --request POST \
         "$(head -n 1 "$JOURNAL_ORIGIN_FILE")/terminal/sessions/context-window") || return 0
@@ -377,13 +382,22 @@ pull_turn_settings() {
 $line
 CHOICE
                 ;;
+            [Jj]ournal-[Tt]urn-[Ww]aiting:*)
+                line=${line%"$end"}
+                TURN_WAITING=${line##*[ :]}
+                ;;
         esac
     done < "$1/turn-settings"
 }
 
+# Whether the last settings came with the answer that nothing waits for the agent.
+is_nothing_waiting() {
+    [ "${TURN_WAITING:-}" = no ]
+}
+
 # One value of the login of this turn, or nothing: print_login_value <token|refusal>
 print_login_value() {
-    printf '%s' "${AGENT_LOGIN:-}" | jq -r --arg name "$1" '.[$name] // ""' 2> /dev/null
+    printf '%s' "${AGENT_LOGIN:-}" | HOME=/dev/null jq -r --arg name "$1" '.[$name] // ""' 2> /dev/null
 }
 
 # The account whose login the provider refused in the turn, in HEADLESS_REFUSED_ACCOUNT: keep_refused_account <chat folder>
@@ -647,16 +661,21 @@ stop_quiet_timer() {
     QUIET_TIMER=
 }
 
-# Writes the message that waits into the open program as its next turn. It ends the program in place of that when the
-# journal gives another choice by now, so the next one starts on it: feed_open_turn <chat folder> <id of the turn>
+# Writes the message that waits into the open program as its next turn, and drops it when nothing waits by now. It ends
+# the program in place of that when the journal gives another choice, so the next one starts on it:
+#   feed_open_turn <chat folder> <id of the turn>
 feed_open_turn() {
+    # Moved away before the journal is asked, so a line for newer news is never dropped with it.
+    mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$1/prompt" || return 0
+    pull_turn_settings "$1"
+    ! is_nothing_waiting || return 0
     if is_turn_choice_changed "$1"; then
+        mv "$1/prompt" "$JOURNAL_DISPLAY_FOLDER/wake-line"
         close_turn_input "$1"
         printf '' > "$1/turn-stopped"
         stop_headless_turn "$2"
         return 0
     fi
-    mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$1/prompt" || return 0
     # What the stream holds by now belongs to the turns before.
     wc -l < "$1/turn.jsonl" > "$1/turn-from"
     TURN_STATE=works TURN_RESTED=
@@ -666,11 +685,10 @@ feed_open_turn() {
     write_turn_message "$1"
 }
 
-# Whether the journal now gives another model, effort or account than the open program started on:
+# Whether the settings just asked for, or the account, are another than the open program started on:
 #   is_turn_choice_changed <chat folder>
 is_turn_choice_changed() {
     local account='' used=''
-    pull_turn_settings "$1"
     [ "${TURN_MODEL:-$HEADLESS_MODEL}" = "$HEADLESS_MODEL" ] || return 0
     [ "${TURN_EFFORT:-$HEADLESS_EFFORT}" = "$HEADLESS_EFFORT" ] || return 0
     # Without a login the next turn says why, as it does for one that starts anew.
@@ -780,25 +798,28 @@ print_newest_turn() {
 # The session the turn ran in, as the driver itself names it, or else the one before.
 read_turn_session() {
     local session
-    session=$(tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -rR 'fromjson? | objects | .session_id // empty' | tail -n 1)
+    session=$(tail -n 100 "$1/turn.jsonl" 2> /dev/null | HOME=/dev/null jq -rR 'fromjson? | objects | .session_id // empty' | tail -n 1)
     # Codex names its conversation only in the first line of a turn.
-    [ -n "$session" ] || session=$(head -n 5 "$1/turn.jsonl" 2> /dev/null | jq -rR 'fromjson? | objects | .thread_id // empty' | head -n 1)
+    [ -n "$session" ] || session=$(head -n 5 "$1/turn.jsonl" 2> /dev/null |
+        HOME=/dev/null jq -rRn 'first(inputs | fromjson? | objects | .thread_id // empty)')
     printf '%s' "${session:-$2}"
 }
 
 # Why the driver ended its turn with an error, in its own words, or in those of the journal when the login it gave was
-# refused or nobody is signed in on a connected machine.
+# refused or nobody is signed in on this machine.
 read_turn_failure() {
-    local reason
+    local reason machine
     if [ -n "${AGENT_LOGIN:-}" ] && is_login_refused "$1"; then
         read_login_refusal
         return 0
     fi
-    if [ -n "${JOURNAL_MACHINE_RUN:-}" ] && [ -z "${AGENT_LOGIN:-}" ] && is_signed_out "$1"; then
-        print_text launcher.signed_out_there driver "${SUBAGENT_DRIVER:-}" machine "${JOURNAL_MACHINE_NAME:-}"
+    if [ -z "${AGENT_LOGIN:-}" ] && is_signed_out "$1"; then
+        machine=${JOURNAL_MACHINE_NAME:-}
+        [ -n "$machine" ] || machine=$(print_machine_name)
+        print_text launcher.signed_out_there driver "${SUBAGENT_DRIVER:-}" machine "$machine"
         return 0
     fi
-    reason=$(print_newest_turn "$1" | tail -n 100 | jq -rR 'fromjson? | objects
+    reason=$(print_newest_turn "$1" | tail -n 100 | HOME=/dev/null jq -rR 'fromjson? | objects
         | if .type == "result" and .is_error then .result
           elif .type == "turn.failed" then .error.message
           elif .type == "error" then .message

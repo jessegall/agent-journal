@@ -157,7 +157,7 @@ final class PhpSurfaceReader
     {
         return match (true) {
             $statement instanceof Stmt\ClassMethod => $this->methodMembers($statement, $class, $context),
-            $statement instanceof Stmt\Property => $this->propertyMembers($statement, $context),
+            $statement instanceof Stmt\Property => $this->propertyMembers($statement, $class, $context),
             $statement instanceof Stmt\ClassConst => $this->constantMembers($statement, $context),
             $statement instanceof Stmt\EnumCase => [$this->caseMember($statement)],
             default => [],
@@ -251,10 +251,11 @@ final class PhpSurfaceReader
 
     /**
      * @param  Stmt\Property  $property
+     * @param  Stmt\ClassLike  $class
      * @param  array{array<string, string>, string}  $context
      * @return list<Member>
      */
-    private function propertyMembers(Stmt\Property $property, array $context): array
+    private function propertyMembers(Stmt\Property $property, Stmt\ClassLike $class, array $context): array
     {
         if ($property->isPrivate()) {
             return [];
@@ -276,6 +277,7 @@ final class PhpSurfaceReader
                 $name,
                 "{$words}{$type['full']} {$name}",
                 "{$words}{$type['short']} {$name}",
+                isDemanded: $class instanceof Stmt\Interface_ || (bool) ($property->flags & Stmt\Class_::MODIFIER_ABSTRACT),
                 isProtected: $property->isProtected(),
                 words: $words,
                 type: $type['full'],

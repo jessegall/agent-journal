@@ -31,7 +31,7 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
     private const string STARTING_AGENTS = 'subagents';
 
     /**
-     * The most skills the page offers.
+     * The most skills the page offers at once.
      */
     private const int LIMIT = 200;
 
@@ -52,27 +52,33 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
      * {@inheritDoc}
      */
     #[Override]
-    public function read(string $profileId, array $originalIds = []): ProfileSkillsData
-    {
+    public function read(
+        string $profileId,
+        array $originalIds = [],
+        Option $words = new None(),
+    ): ProfileSkillsData {
         $profile = Profile::query()->findOrFail($profileId);
         $chosen = $profile->skill_ids;
         $automatic = array_diff($this->idsOf($profile), $chosen);
-        $skills = $this->skills->findMany(SkillFilters::all()->limit(self::LIMIT))->values();
-        $original = $this->skills->findManyById($originalIds)->values();
-        $skills = $skills->concat($original)->unique('id')->values();
         $selected = $this->skills->findManyById($chosen);
-
         $selectedChoices = array_map(self::selectedChoiceOf(?, $selected), $chosen);
 
-        $available = $skills
-            ->reject(self::isAmong(?, $chosen))
-            ->reject(self::isGivenByItself(?, $automatic, $originalIds))
-            ->reject(self::isForEveryone(...));
+        $givenByItself = array_values(array_diff($automatic, $originalIds));
+        $addable = SkillFilters::all()->withoutRequired()->except([...$chosen, ...$givenByItself]);
+
+        foreach ($words as $searched) {
+            $addable = $addable->matching($searched);
+        }
+
+        $first = $this->skills->findMany($addable->limit(self::LIMIT));
+        $available = $first->union($this->skills->findMany($addable->only($originalIds)))->values();
+        $everyAgent = $this->skills->findMany(SkillFilters::required())->values();
 
         return ProfileSkillsData::from([
             'chosen' => $selectedChoices,
-            'available' => $available->map(self::choiceOf(...))->values()->all(),
-            'everyAgent' => $skills->filter(self::isForEveryone(...))->map(self::choiceOf(...))->values()->all(),
+            'available' => $available->map(self::choiceOf(...))->all(),
+            'everyAgent' => $everyAgent->map(self::choiceOf(...))->all(),
+            'search' => $words,
         ]);
     }
 
@@ -150,38 +156,5 @@ final readonly class ProfileSkills implements AgentSkillSource, ProfileSkillRead
         ]);
 
         return Option::given($selected->get($id))->map(self::choiceOf(...))->getOrElse($gone);
-    }
-
-    /**
-     * Whether the skill is among the ids.
-     *
-     * @param  SkillContract  $skill
-     * @param  array<array-key, string>  $ids
-     * @return bool
-     */
-    private static function isAmong(SkillContract $skill, array $ids): bool
-    {
-        return in_array($skill->id, $ids, true);
-    }
-
-    /**
-     * Whether the profile gets the skill by itself and did not have it chosen before.
-     *
-     * @param  SkillContract  $skill
-     * @param  array<array-key, string>  $automatic
-     * @param  array<array-key, string>  $originalIds
-     * @return bool
-     */
-    private static function isGivenByItself(SkillContract $skill, array $automatic, array $originalIds): bool
-    {
-        return self::isAmong($skill, $automatic) && ! self::isAmong($skill, $originalIds);
-    }
-
-    /**
-     * Whether every agent gets the skill.
-     */
-    private static function isForEveryone(SkillContract $skill): bool
-    {
-        return $skill->isRequired;
     }
 }

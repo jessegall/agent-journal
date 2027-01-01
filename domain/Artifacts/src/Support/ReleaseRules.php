@@ -15,6 +15,11 @@ final readonly class ReleaseRules
      */
     public const int OLDEST_SAFE_COPY = 1;
 
+    /**
+     * The oldest playing file a link may still play. Raise it when a repair makes every one made before unsafe.
+     */
+    public const int OLDEST_SAFE_PLAY = 1;
+
     public function __construct(private StillRules $stills, private PublicStillRules $public) {}
 
     /**

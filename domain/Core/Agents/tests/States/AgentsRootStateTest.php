@@ -44,6 +44,7 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Engine\Shell\ProcessEndKey;
 use App\Engine\States\ActorState;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -51,6 +52,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use ArrayObject;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -680,7 +682,7 @@ final class AgentsRootStateTest extends EngineTestCase
         Queue::assertNotPushed(DeliverNotice::class);
 
         $this->assertInstanceOf(HeldNoticesState::class, $held);
-        $this->assertSame(["process-stopped:{$processId}"], array_keys($held->heldNotices));
+        $this->assertSame([ProcessEndKey::of($processId)], array_keys($held->heldNotices));
     }
 
     public function test_an_agent_is_told_why_the_journal_stopped_a_process_that_did_nothing(): void
@@ -777,6 +779,26 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->dispatch(new StopProcessCommand($silent->id, StopReason::Unanswered));
 
         Queue::assertPushed(DeliverNotice::class, 1);
+    }
+
+    public function test_an_agent_gets_no_news_of_a_process_it_stopped_itself_also_when_it_waits_for_it(): void
+    {
+        Queue::fake([DeliverNotice::class]);
+
+        $this->actor();
+
+        $agent = $this->agentActor();
+
+        $this->toolRequestOf($agent->actorId());
+
+        $processId = $this->backgroundProcessOf($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB', 'the tests', 'npm test');
+
+        $this->asActor($agent, function () use ($processId): void {
+            $this->dispatch(new AwaitProcessCommand($processId, Some::create('01JBBBBBBBBBBBBBBBBBBBBBBB')));
+            $this->dispatch(new StopProcessCommand($processId));
+        });
+
+        Queue::assertNotPushed(DeliverNotice::class);
     }
 
     public function test_the_end_of_a_process_is_told_to_the_agent_that_started_it_also_to_a_native_child(): void

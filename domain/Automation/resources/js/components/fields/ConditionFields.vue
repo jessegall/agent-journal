@@ -3,6 +3,7 @@ import { ref, watch } from "vue";
 import TriggerField from "@components/triggers/TriggerField.vue";
 import { draftOf, rowOfDraft, type TriggerDraft } from "@components/triggers/triggerDraft";
 import type { TriggerFormData, TriggerInputData } from "@generated/types/core";
+import { useTriggerPlurals } from "../../composables/useTriggerPlurals";
 
 /**
  * The fields of what an event asks, each changed where it stands.
@@ -24,6 +25,10 @@ const emit = defineEmits<{
 // ----------[ State ]----------
 
 const draft = ref<TriggerDraft>(draftOf(form(), props.condition));
+
+// ----------[ Composables ]----------
+
+const { plurals, read } = useTriggerPlurals();
 
 // ----------[ Watchers ]----------
 
@@ -63,6 +68,8 @@ function fill(input: TriggerInputData, value: string | string[]): void {
             :model-value="draft[input.name]"
             @update:model-value="fill(input, $event)"
             :input="input"
+            :plurals="plurals[input.name]"
+            @plurals="read(input.name, $event)"
             :within="input.dependsOn ? String(draft[input.dependsOn]) : undefined"
         />
     </div>

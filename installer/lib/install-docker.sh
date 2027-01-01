@@ -43,7 +43,8 @@ offer_compose_install() {
     esac
     distribution=$(linux_distribution "$system")
     folder=$(print_docker_work_folder) || return 1
-    gain_admin_rights "$release" "$(print_text docker.compose_password)" ||
+    gain_admin_rights "$release" "$(print_text docker.compose_question)" "$(print_text docker.needed)" \
+        "$(print_text docker.compose_accept)" ||
         return 1
     remember_installed_docker "$system-compose"
     run_while_waiting "$release" "$folder/compose.json" "$(print_text docker.compose_title)" \
@@ -144,8 +145,8 @@ install_docker_for_system() {
 install_docker_desktop() {
     local release=$1 folder download
     folder=$(print_docker_work_folder) || return 1
-    gain_admin_rights "$release" \
-        "$(print_text docker.desktop_password)" ||
+    gain_admin_rights "$release" "$(print_text docker.desktop_question)" "$(print_text docker.desktop_gets)" \
+        "$(print_text docker.install_accept)" ||
         return 3
     remember_installed_docker mac
     download="$folder/download"
@@ -164,7 +165,8 @@ install_docker_engine() {
     local release=$1 system=$2 distribution folder
     distribution=$(linux_distribution "$system")
     folder=$(print_docker_work_folder) || return 1
-    gain_admin_rights "$release" "$(print_text docker.engine_password)" ||
+    gain_admin_rights "$release" "$(print_text docker.engine_question)" "$(print_text docker.needed)" \
+        "$(print_text docker.install_accept)" ||
         return 3
     remember_installed_docker "$system"
     run_while_waiting "$release" "$folder/engine.json" "$(print_text docker.engine_title)" \
@@ -253,22 +255,35 @@ set_up_docker_engine() {
     } > "$3" 2>&1
 }
 
-# Gets administrator rights for the steps ahead: root has them, and a remembered sudo needs nothing; otherwise the user
-# is asked once, then types the password for sudo, which keeps it for the steps.
+# Gets administrator rights for the steps ahead and keeps them, so no later step asks again: root has them, and a
+# remembered sudo needs nothing; otherwise the user agrees on a screen and types the password for sudo. Ends with 1
+# when the user refuses: gain_admin_rights <release> <question> <what it gets> <accept> [refuse]
 gain_admin_rights() {
     [ "$(id -u)" -eq 0 ] && return 0
     command -v sudo > /dev/null 2>&1 ||
         fail "$(print_text docker.no_sudo)"
-    sudo -n true 2> /dev/null && return 0
-    confirm_permission "$1" "$2" || return 1
-    sudo -v < /dev/tty || fail "$(print_text docker.password_refused)"
+    if ! sudo -n true 2> /dev/null; then
+        confirm_permission "$@" || return 1
+        sudo -v < /dev/tty || fail "$(print_text docker.password_refused)"
+    fi
+    keep_admin_rights "$$" > /dev/null 2>&1 &
 }
 
-# Asks before a step that needs the user's password; Back ends with 1.
+# Keeps the rights the user gave while the installer, a process number, runs: building and downloading outlast a
+# password's time.
+keep_admin_rights() {
+    while kill -0 "$1" 2> /dev/null && sudo -n -v 2> /dev/null; do
+        sleep 30
+    done
+}
+
+# Asks before a step that takes administrator rights; refusing ends with 1.
 confirm_permission() {
-    local folder values
+    local folder values refuse=${5:-}
+    [ -n "$refuse" ] || refuse=$(print_text docker.back)
     folder=$(print_docker_work_folder) || return 1
-    values=$(write_docker_values "$folder/permission.json" permission_step "$2")
+    values=$(write_docker_values "$folder/permission.json" question "$2" permission_step "$3" accept "$4" \
+        refuse "$refuse")
     run_screen_alone "$1/installer/menus/install-permission.json" "$values"
 }
 
@@ -364,7 +379,6 @@ run_docker_desktop_installer() {
     hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$folder/Docker.dmg" > /dev/null || return 1
     # shellcheck disable=SC2064
     trap "hdiutil detach '$mount' > /dev/null 2>&1" INT TERM HUP
-    print_text docker.mac_password
     sudo "$mount/Docker.app/Contents/MacOS/install" || status=$?
     hdiutil detach "$mount" > /dev/null 2>&1 || :
     trap - INT TERM HUP
@@ -379,7 +393,8 @@ offer_docker_start() {
     case "$system" in
         mac | wsl) start_docker "$system" ;;
         *)
-            gain_admin_rights "$release" "$(print_text docker.service_password)" || return 1
+            gain_admin_rights "$release" "$(print_text docker.service_question)" "$(print_text docker.needed)" \
+                "$(print_text docker.start_accept)" || return 1
             as_admin systemctl start docker || fail "$(print_text docker.unstarted)"
             ;;
     esac
@@ -472,7 +487,7 @@ write_guide_values() {
 write_docker_values() {
     local file=$1
     shift
-    jq -n --args '$ARGS.positional as $words
+    HOME=/dev/null jq -n --args '$ARGS.positional as $words
         | [range(0; $words | length; 2) as $at | {key: $words[$at], value: $words[$at + 1]}] | from_entries' "$@" > "$file" &&
         printf '%s\n' "$file"
 }
@@ -490,14 +505,14 @@ run_while_waiting() {
         quit_install
     fi
     wait "$worker" || status=$?
-    [ "$(jq -r '.status // 0' "$values")" -eq 0 ] || status=1
+    [ "$(HOME=/dev/null jq -r '.status // 0' "$values")" -eq 0 ] || status=1
     return "$status"
 }
 
 # The step's status is kept beside finished, so a failed download is told apart from a finished one.
 mark_waiting_finished() {
     local status=$? found
-    found=$(jq -c --argjson status "$status" '. + {finished: "yes", status: $status}' "$1")
+    found=$(HOME=/dev/null jq -c --argjson status "$status" '. + {finished: "yes", status: $status}' "$1")
     write_findings "$1" "$found"
 }
 

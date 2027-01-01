@@ -117,6 +117,49 @@ final class ShellScript
     }
 
     /**
+     * Each command of the script, its continued lines joined, with the line it starts on and the text of the step it
+     * stands in; a command outside every step stands in itself.
+     *
+     * @return list<array{int, string, string}>
+     */
+    public function commands(): array
+    {
+        $commands = [];
+        $command = '';
+        $start = 0;
+
+        foreach ($this->lines as $index => $line) {
+            $trimmed = trim($line);
+
+            if ($trimmed === '' || str_starts_with($trimmed, '#')) {
+                continue;
+            }
+
+            $start = $command === '' ? $index + 1 : $start;
+            $command = trim($command.' '.rtrim($trimmed, '\\'));
+
+            if (str_ends_with($trimmed, '\\')) {
+                continue;
+            }
+
+            $commands[] = [$start, $command, $this->stepAround($this->lines[$start - 1], $command)];
+            $command = '';
+        }
+
+        return $commands;
+    }
+
+    /**
+     * The text of the function that holds the line, or the command itself for a line outside every function.
+     */
+    private function stepAround(string $line, string $command): string
+    {
+        $body = array_find($this->functions(), static fn (array $lines): bool => in_array($line, $lines, true));
+
+        return $body === null ? $command : implode("\n", $body);
+    }
+
+    /**
      * The functions the script declares, by their names.
      *
      * @return list<string>
@@ -247,6 +290,10 @@ final class ShellScript
                 $faults[] = "line {$lineNumber}: check Git's status before searching its output";
             }
 
+            if (self::pipesJqIntoEarlyReader($command)) {
+                $faults[] = "line {$lineNumber}: jq's reader may end before jq does; take the first line in jq, with first(...)";
+            }
+
             if (self::substitutesJson($command)) {
                 $faults[] = "line {$lineNumber}: use a JSON encoder instead of text substitution";
             }
@@ -286,6 +333,18 @@ final class ShellScript
         $quiet = '\h+[^;|&]*?(?<!\S)(?:-[A-Za-z]*q[A-Za-z]*|--quiet|--silent)(?!\S)';
 
         return preg_match('~'.$gitPipe.$quiet.'~', $code) === 1;
+    }
+
+    /**
+     * Whether jq writes into a reader that can end before it: head, read, or a grep that stops at a match.
+     */
+    private static function pipesJqIntoEarlyReader(string $command): bool
+    {
+        $code = self::withoutQuotes($command);
+        $jqPipe = '\bjq\b(?:[^;|&()]|>&|\|(?!\|))*?\|(?!\|)\h*';
+        $reader = '(?:head\b|(?:\{\h*)?(?:IFS=\S*\h+)?read\b|grep\h+(?:-\S+\h+)*?(?:-[A-Za-z]*[qm]|--quiet|--max-count))';
+
+        return preg_match('~'.$jqPipe.$reader.'~', $code) === 1;
     }
 
     /**
@@ -332,6 +391,15 @@ PATTERN;
     private function functionFaults(): array
     {
         $faults = [];
+        $main = [];
+
+        foreach ($this->functions()['main'] ?? [] as $line) {
+            foreach (self::assignedIn($line) as $name) {
+                if ($name === strtoupper($name)) {
+                    $main[] = $name;
+                }
+            }
+        }
 
         foreach ($this->functions() as $function => $body) {
             $words = explode('_', $function);
@@ -355,7 +423,7 @@ PATTERN;
                     continue;
                 }
 
-                foreach (array_diff(self::assignedIn($line), $local, $this->resultsIn($line)) as $variable) {
+                foreach (array_diff(self::assignedIn($line), $local, $main, $this->resultsIn($line)) as $variable) {
                     $faults[] = "{$function}: sets {$variable}, which is not local; declare it local or set it in main";
                 }
             }

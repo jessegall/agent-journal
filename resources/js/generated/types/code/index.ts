@@ -4,6 +4,7 @@ export type ChatCodePage = {
 title: string,
 isFullScreen: boolean,
 place: CodePlaceData,
+readLimits: CodeReadLimitsData,
 tabMenu: MenuData,
 project: CodeProjectData | null,
 chatPlace: CodeChatPlaceData | null,
@@ -89,6 +90,7 @@ export type CodePageLayout = {
 title: string,
 isFullScreen: boolean,
 place: CodePlaceData,
+readLimits: CodeReadLimitsData,
 tabMenu: MenuData,
 project: CodeProjectData | null,
 chatPlace: CodeChatPlaceData | null,
@@ -112,6 +114,10 @@ readonly id: string,
 readonly name: string,
 readonly branch: string | null,
 readonly filesKey: string,
+};
+export type CodeReadLimitsData = {
+readonly mostFolders: number,
+readonly mostFiles: number,
 };
 export type CodeReplyData = {
 readonly text: string,
@@ -161,6 +167,7 @@ export type ProjectCodePage = {
 title: string,
 isFullScreen: boolean,
 place: CodePlaceData,
+readLimits: CodeReadLimitsData,
 tabMenu: MenuData,
 project: CodeProjectData | null,
 chatPlace: CodeChatPlaceData | null,

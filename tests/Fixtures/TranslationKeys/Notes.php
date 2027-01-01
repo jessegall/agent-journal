@@ -15,4 +15,9 @@ final class Notes
     {
         return __('notes.missing');
     }
+
+    public function board(): string
+    {
+        return __('notes.words.openBoard');
+    }
 }

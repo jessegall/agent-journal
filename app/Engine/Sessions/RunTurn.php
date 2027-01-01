@@ -161,13 +161,13 @@ final readonly class RunTurn
     }
 
     /**
-     * Why the journal refused the newest stop of the run it refused; none when it refused none.
+     * Why the journal refused the newest stop since the newest prompt; none when it refused none since.
      *
      * @return Option<string>
      */
     public function newestRefusal(): Option
     {
-        return $this->run->refusedStops()->reorder('number', 'desc')->option()
+        return $this->refusedStops()->reorder('number', 'desc')->option()
             ->flatMap(static fn (DriverRunHookCall $stop): Option => $stop->asResource()->refusal);
     }
 
@@ -176,9 +176,7 @@ final readonly class RunTurn
      */
     public function refusedStopCount(): int
     {
-        return $this->newestPrompt()
-            ->map(fn (DriverRunHookCall $prompt): int => $this->ownCallsAfter($prompt)->refusedStops()->count())
-            ->getOrCall(fn (): int => $this->run->refusedStops()->count());
+        return $this->refusedStops()->count();
     }
 
     /**
@@ -363,6 +361,18 @@ final readonly class RunTurn
     private function ownCallsAfter(DriverRunHookCall $call): ModelQuery
     {
         return $this->ownCallsOf($this->run->hookCallsAfter($call->number));
+    }
+
+    /**
+     * The stops the journal refused since the newest prompt, or all of a run it saw no prompt of.
+     *
+     * @return ModelQuery<DriverRunHookCall>
+     */
+    private function refusedStops(): ModelQuery
+    {
+        return $this->newestPrompt()
+            ->map(fn (DriverRunHookCall $prompt): ModelQuery => $this->ownCallsAfter($prompt)->refusedStops())
+            ->getOrCall(fn (): ModelQuery => $this->run->refusedStops()->getQuery());
     }
 
     /**

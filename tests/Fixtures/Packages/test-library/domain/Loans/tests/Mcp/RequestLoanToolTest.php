@@ -39,10 +39,18 @@ final class RequestLoanToolTest extends EngineTestCase
     public function test_it_answers_for_a_loan(): void
     {
         $this->actingOwner();
+
         $loanId = $this->loan();
 
-        JournalServer::tool(RequestLoanTool::class, ['loan' => $loanId, 'priority' => 40])->assertHasNoErrors();
-        JournalServer::tool(RequestLoanTool::class, ['loan' => $loanId, 'priority' => 51])->assertHasErrors();
+        JournalServer::tool(RequestLoanTool::class, [
+            'loan' => $loanId,
+            'priority' => 40,
+        ])->assertHasNoErrors();
+
+        JournalServer::tool(RequestLoanTool::class, [
+            'loan' => $loanId,
+            'priority' => 51,
+        ])->assertHasErrors();
 
         $loan = Loan::query()->whereKey($loanId)->sole();
 

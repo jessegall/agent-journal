@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Docker;
 
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Docker\Data\ContainerConfigData;
 use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Docker\Dto\ContainerStart;
@@ -37,6 +38,17 @@ final class ContainerConfigDataTest extends EngineTestCase
         $this->assertArrayNotHasKey('Devices', $hostConfig);
         $this->assertArrayNotHasKey('SecurityOpt', $hostConfig);
         $this->assertArrayNotHasKey('NetworkMode', $hostConfig);
+    }
+
+    public function test_no_program_of_an_agents_container_can_gain_rights(): void
+    {
+        $start = new ContainerStart(image: 'agent', name: 'agent-1', command: ['sleep']);
+
+        foreach ([ContainerPurpose::Agent, ContainerPurpose::Driver] as $purpose) {
+            $hostConfig = ContainerConfigData::fromStart($start->withPurpose($purpose))->toArray()['HostConfig'];
+
+            $this->assertSame(['no-new-privileges'], $hostConfig['SecurityOpt']);
+        }
     }
 
     public function test_an_annotation_is_sent_with_the_container_and_left_out_without_one(): void
@@ -91,6 +103,9 @@ final class ContainerConfigDataTest extends EngineTestCase
         $hostConfig = ContainerConfigData::fromStart($start->withLogOf(16))->toArray()['HostConfig'];
 
         $this->assertSame(['max-size' => '16m', 'max-file' => '1'], $hostConfig['LogConfig']['Config']);
-        $this->assertArrayNotHasKey('LogConfig', ContainerConfigData::fromStart($start)->toArray()['HostConfig']);
+
+        $ordinary = ContainerConfigData::fromStart($start)->toArray()['HostConfig']['LogConfig'];
+
+        $this->assertSame(['max-size' => '10m', 'max-file' => '3'], $ordinary['Config']);
     }
 }

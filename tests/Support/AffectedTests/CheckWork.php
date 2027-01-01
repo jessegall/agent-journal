@@ -33,6 +33,7 @@ final readonly class CheckWork
      * @param  int  $requests  the requests to the store
      * @param  int  $programs  the programs it started beside Git
      * @param  string  $coldReason  why the store could not hold the facts, blank when it could
+     * @param  bool  $isWholeTree  whether it reads a code base that many share, of which a change is a small part
      */
     public function __construct(
         public int $read,
@@ -42,7 +43,25 @@ final readonly class CheckWork
         public int $requests,
         public int $programs,
         public string $coldReason,
+        public bool $isWholeTree = true,
     ) {}
+
+    /**
+     * The same work with the programs that were started after the code was read.
+     */
+    public function withPrograms(int $programs): self
+    {
+        return new self(
+            $this->read,
+            $this->parsed,
+            $this->parsedAgain,
+            $this->kept,
+            $this->requests,
+            $programs,
+            $this->coldReason,
+            $this->isWholeTree,
+        );
+    }
 
     /**
      * The one line a check ends with.
@@ -67,7 +86,7 @@ final readonly class CheckWork
 
         return array_keys(array_filter([
             "{$this->parsedAgain} files were parsed that the check before this one had read unchanged" => ! $isCold && $this->parsedAgain > 0,
-            "{$this->parsed} of {$this->read} files were parsed, while the store holds {$this->kept} versions of files" => ! $isCold && $this->parsed * 2 > $this->read,
+            "{$this->parsed} of {$this->read} files were parsed, while the store holds {$this->kept} versions of files" => $this->isWholeTree && ! $isCold && $this->parsed * 2 > $this->read,
             "{$this->requests} requests went to the store, where {$mostRequests} are the most" => $this->requests > $mostRequests,
             "{$this->programs} programs were started, where ".self::MOST_PROGRAMS.' are the most' => $this->programs > self::MOST_PROGRAMS,
         ]));

@@ -361,7 +361,7 @@ open_settings() {
     else
         reason=$(print_text hook.settings_key key "$JOURNAL_SWITCH_KEY")
     fi
-    jq -n --arg reason "$reason" '{decision: "block", reason: $reason}'
+    HOME=/dev/null jq -n --arg reason "$reason" '{decision: "block", reason: $reason}'
 }
 
 # Leaves the request the terminal display's key loop reads and prints the line that says so; it fails where no display

@@ -65,7 +65,8 @@ final class IndexDesignSystemsTool extends IndexTool
     #[Override]
     protected function pageFactsOf(Collection $records): array
     {
-        $names = $this->systems->projectNames();
+        $keys = array_merge(...array_map(self::projectKeysOf(...), $this->chosen));
+        $names = $this->systems->projectNames($keys);
         $project = $this->folders->projectKeyOf($this->current->actor());
         $ofProject = $project->flatMap($this->chosenFor(...));
         $counting = $ofProject->isDefined() ? $ofProject : $this->chosenForJournal();
@@ -90,6 +91,17 @@ final class IndexDesignSystemsTool extends IndexTool
         }
 
         return $facts;
+    }
+
+    /**
+     * The key of the project the choice is for, if it is for one.
+     *
+     * @param  ChosenSystem  $choice
+     * @return list<string>
+     */
+    private static function projectKeysOf(ChosenSystem $choice): array
+    {
+        return $choice->project->map(static fn (string $key): array => [$key])->getOrElse([]);
     }
 
     /**

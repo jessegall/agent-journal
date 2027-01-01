@@ -12,8 +12,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use Domain\Projects\Data\LinkProjectFolderData;
+use Domain\Projects\Data\NoteLinkMachineData;
 use Domain\Projects\Data\ShownLinkData;
+use Domain\Projects\Dto\KnownMachine;
 use Domain\Projects\Dto\LinkedFolder;
+use Domain\Projects\Dto\MachineName;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkAgentsAllowed;
 use Domain\Projects\Events\ProjectLinkAgentsStopped;
@@ -21,6 +24,7 @@ use Domain\Projects\Events\ProjectLinkCancelled;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Events\ProjectLinkFilesKept;
 use Domain\Projects\Events\ProjectLinkFolderUnlinked;
+use Domain\Projects\Events\ProjectLinkMachineNoted;
 use Domain\Projects\Events\ProjectLinkProgramsMissing;
 use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -54,12 +58,14 @@ use Override;
  * @property ClearableOption<string> $agents_key_issued_at
  * @property ClearableOption<string> $programs_missing_at
  * @property ClearableOption<string> $linked_by_id
+ * @property ClearableOption<string> $machine_mark
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> toFolderOf(string $folder, string $userId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForMachine()
  *
  * @mixin \Eloquent
@@ -94,6 +100,7 @@ final class ProjectLink extends ChildModel
         'keeps_files' => false,
         'linked_by_id' => Option::NONE,
         'machine' => Option::NONE,
+        'machine_mark' => Option::NONE,
         'programs_missing_at' => Option::NONE,
         'remote' => Option::NONE,
         'status' => ProjectLinkStatus::Waiting,
@@ -115,6 +122,7 @@ final class ProjectLink extends ChildModel
             'remote' => ClearableOption::class,
             'key_digest' => ClearableOption::class,
             'machine' => ClearableOption::class,
+            'machine_mark' => ClearableOption::class,
             'linked_by_id' => ClearableOption::class,
             'programs_missing_at' => ClearableOption::class,
             'keeps_files' => 'boolean',
@@ -184,6 +192,10 @@ final class ProjectLink extends ChildModel
         $this->status = ProjectLinkStatus::Linked;
         $this->folder = $data->folder;
         $this->machine = $data->machine;
+
+        // The report names no mark: the next program that connects from the folder gives it.
+        $this->machine_mark->clear();
+
         $this->linked_by_id = $pending->linked_by_id;
         $this->remote = $data->remote;
 
@@ -195,6 +207,42 @@ final class ProjectLink extends ChildModel
         $this->save();
 
         $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+    }
+
+    /**
+     * Keeps the mark of the machine a program connected from, and the name it has now. A link without a mark takes it
+     * only when no other machine holds the folder; a link of another mark stays as it is. Raises the event for it.
+     */
+    public function noteMachine(Project $project, NoteLinkMachineData $data, bool $isOnlyMachine): void
+    {
+        if (! $this->takesMark($data->machineMark, $isOnlyMachine)) {
+            return;
+        }
+
+        $this->machine_mark = new Some($data->machineMark);
+
+        foreach ($data->machineName as $name) {
+            if ($this->isFreeName($name)) {
+                $this->machine = $name;
+            }
+        }
+
+        if (! $this->isDirty()) {
+            return;
+        }
+
+        $this->save();
+
+        $this->raise(new ProjectLinkMachineNoted($project->id, $project->number));
+    }
+
+    /**
+     * Whether the link is of the mark, or has none and may take it.
+     */
+    private function takesMark(string $machineMark, bool $isOnlyMachine): bool
+    {
+        return $this->machine_mark->map(static fn (string $mark): bool => $mark === $machineMark)
+            ->getOrElse($isOnlyMachine);
     }
 
     /**
@@ -356,7 +404,41 @@ final class ProjectLink extends ChildModel
         return $this->agents_key_digest->isDefined();
     }
 
+    /**
+     * Whether the link has a mark, and another one than this.
+     */
+    public function isMarkedOtherThan(string $machineMark): bool
+    {
+        return $this->machine_mark->filter(static fn (string $mark): bool => $mark !== $machineMark)->isDefined();
+    }
+
+    /**
+     * Whether no other link of its project holds the name, as a project has one link for each name.
+     */
+    private function isFreeName(string $name): bool
+    {
+        return ! $this->root->links()->where('machine', $name)->whereKeyNot($this->id)->exists();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * What the link knows of the machine it is on.
+     */
+    public function knownMachine(): KnownMachine
+    {
+        return new KnownMachine($this->machine, $this->machine_mark);
+    }
+
+    /**
+     * The name of its machine in the form names are compared in; none for a link without one.
+     *
+     * @return Option<string>
+     */
+    public function machineNameKey(): Option
+    {
+        return $this->machine->map(static fn (string $name): string => new MachineName($name)->value);
+    }
 
     /**
      * Where agents work on the linked folder: on the machine that keeps the files, or on the server.
@@ -492,6 +574,19 @@ final class ProjectLink extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the user's links to the folder.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $folder
+     * @param  string  $userId
+     */
+    #[Scope]
+    protected function toFolderOf(Builder $query, string $folder, string $userId): void
+    {
+        $query->where('linked_by_id', $userId)->where('folder', $folder);
+    }
 
     /**
      * The link whose key has the digest.

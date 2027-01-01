@@ -18,6 +18,7 @@ use Domain\Code\Data\CodeAnswerData;
 use Domain\Code\Data\CodeChatPlaceData;
 use Domain\Code\Data\CodePlaceData;
 use Domain\Code\Data\CodeProjectData;
+use Domain\Code\Data\CodeReadLimitsData;
 use Domain\Code\Data\CodeWordsData;
 use Domain\Code\Events\CodeCommentEvent;
 use Domain\Code\Http\Menus\CodeTabMenu;
@@ -101,6 +102,17 @@ abstract class CodePageLayout extends PageObject implements Screen
     #[Computed]
     public ClosureLazy|CodePlaceData $place {
         get => Lazy::closure(fn (): CodePlaceData => $this->place());
+    }
+
+    /**
+     * How much one request for folders and files may ask.
+     */
+    #[Computed]
+    public ClosureLazy|CodeReadLimitsData $readLimits {
+        get => Lazy::closure(static fn (): CodeReadLimitsData => CodeReadLimitsData::from([
+            'mostFolders' => CodeRequest::MOST_FOLDERS,
+            'mostFiles' => CodeRequest::MOST_FILES,
+        ]));
     }
 
     /**
@@ -323,7 +335,9 @@ abstract class CodePageLayout extends PageObject implements Screen
             $viewerId = $this->current->actor()->actorId();
             $fetchesAgain = $this->codeRequest()->fetchesProgramAgain();
 
-            $this->jobs->dispatch(new ReadProjectFiles($place, $viewerId, $questions, $fetchesAgain));
+            $readName = $this->codeRequest()->readName();
+
+            $this->jobs->dispatch(new ReadProjectFiles($place, $viewerId, $questions, $fetchesAgain, $readName));
 
             return true;
         }
@@ -367,7 +381,9 @@ abstract class CodePageLayout extends PageObject implements Screen
     private function keptAnswers(): array
     {
         foreach ($this->codeRequest()->filesPlace() as $place) {
-            return $this->kept->answersTo($place, $this->codeRequest()->keptQuestions());
+            $request = $this->codeRequest();
+
+            return $this->kept->answersTo($place, $request->keptQuestions(), $request->readName());
         }
 
         return [];

@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Data\ChatNoticeChoiceData;
 
 /**
@@ -24,6 +25,7 @@ final class ChatNotice extends JournalDto
      * @param  bool  $isBusy  whether what the button started is still on its way
      * @param  Option<string>  $blocker  why a button is not there
      * @param  Option<ChatNoticeChoiceData>  $choice  the dialog that asks the user to choose; none for the line alone
+     * @param  Option<CarbonImmutable>  $since  the moment the page writes where the line says :since
      */
     public function __construct(
         public readonly string $text,
@@ -34,6 +36,7 @@ final class ChatNotice extends JournalDto
         public readonly bool $isBusy = false,
         public readonly Option $blocker = new None(),
         public readonly Option $choice = new None(),
+        public readonly Option $since = new None(),
     ) {}
 
     /**
@@ -57,6 +60,7 @@ final class ChatNotice extends JournalDto
             $this->refusal,
             $this->isBusy,
             $this->blocker,
+            since: $this->since,
         );
     }
 }

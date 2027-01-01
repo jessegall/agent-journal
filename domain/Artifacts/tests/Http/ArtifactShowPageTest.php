@@ -10,11 +10,14 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\ShareRecordDialog;
 use App\Http\Screens\PageRouteReader;
 use Domain\Artifacts\ArtifactsDomain;
+use Domain\Artifacts\Commands\CreateArtifact\CreateArtifactCommand;
+use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Http\Layouts\ArtifactPageLayout;
 use Domain\Artifacts\Http\Middleware\KeepScreenPageApart;
 use Domain\Artifacts\Http\Pages\ArtifactShowPage;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Tests\Support\ReadsListenedEvents;
 use Domain\Artifacts\Tests\Support\ShowsScreens;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -25,6 +28,7 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use ReflectionClass;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -64,6 +68,52 @@ final class ArtifactShowPageTest extends EngineTestCase
             ->where('sheet.screen.line', null)
             ->where('sheet.screen.frame.width', $screen->width)
             ->where('sheet.screen.frame.height', $screen->height));
+    }
+
+    public function test_a_screen_that_is_worked_on_says_who_on_the_screen_and_in_the_rows(): void
+    {
+        $agent = $this->agentActor();
+        $id = $this->artifactOf($agent)->id;
+
+        $this->publish($agent, $id, 0, [
+            $this->index('home', 'cart'),
+            [
+                'path' => 'screens/home.html',
+                'text' => '<h1>Orders</h1>',
+            ],
+            [
+                'path' => 'screens/cart.html',
+                'text' => '<h1>Cart</h1>',
+            ],
+        ], inProgress: ['cart']);
+
+        $line = __('artifacts.screen.in_progress', ['name' => $agent->name()]);
+
+        $this->get(route('artifacts.show', $id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sheet.screen.inProgress', null));
+
+        $this->get(route('artifacts.version', [$id, 1, 'screen' => 2]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sheet.screen.inProgress', $line));
+
+        $this->get(route('artifacts.version', [$id, 1, 'view' => 'screens']))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('sheet.rows.0.screens.0.inProgress', null)
+                ->where('sheet.rows.0.screens.1.inProgress', $line));
+    }
+
+    public function test_a_new_artifact_that_is_worked_on_says_who(): void
+    {
+        $agent = $this->agentActor();
+
+        $this->asActor($agent, fn () => $this->dispatch(new CreateArtifactCommand(
+            CreateArtifactData::new(type: ArtifactType::Design, title: 'Shop'),
+            inProgress: ['*'],
+        )));
+
+        $id = Artifact::query()->sole()->id;
+
+        $this->get(route('artifacts.show', $id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sheet.inProgress', __('artifacts.screen.in_progress_new.design', ['name' => $agent->name()])));
     }
 
     public function test_share_opens_with_the_title_of_the_artifact(): void
@@ -163,12 +213,28 @@ final class ArtifactShowPageTest extends EngineTestCase
         );
     }
 
+    #[WritesRecords('a screen as a writer before an update leaves it')]
+    public function test_a_frame_carries_the_waiting_word_only_while_its_screen_is_drawn_again(): void
+    {
+        [, $id, $screen] = $this->publishedScreen();
+
+        $page = $this->get(route('artifacts.show', $id));
+
+        $this->assertNull($page->inertiaProps('sheet.screen.frame.waitingLine'));
+
+        ArtifactScreen::query()->whereKey($screen->id)->update(['rules' => 'another number']);
+
+        $stale = $this->get(route('artifacts.show', $id));
+
+        $this->assertSame(__('artifacts.screen.getting_ready'), $stale->inertiaProps('sheet.screen.frame.waitingLine'));
+    }
+
     public function test_every_page_that_can_show_a_frame_is_kept_apart(): void
     {
         $registers = new ReflectionClass(ArtifactsDomain::class)->getAttributes(Registers::class)[0]->newInstance();
 
-        $pages = array_filter($registers->pages, static fn (string $page): bool => is_subclass_of(
-            $page,
+        $pages = array_filter($registers->pages, is_subclass_of(
+            ?,
             ArtifactPageLayout::class,
         ));
 

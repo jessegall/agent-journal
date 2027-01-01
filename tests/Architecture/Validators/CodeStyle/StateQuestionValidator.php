@@ -32,7 +32,7 @@ final readonly class StateQuestionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'state-questions:1';
+        return 'state-questions:2';
     }
 
     /**
@@ -93,7 +93,7 @@ final readonly class StateQuestionValidator extends CodeValidator
                     new FixtureCase(
                         'an answer on the object alone and one with given values are found; one on given values alone and a single condition are not',
                         ['tests/Fixtures/StateQuestions'],
-                        ["20\tLamp::label \$isBright", "27\tLamp::matches \$isSame"],
+                        ["28\tKettle::describe \$isBusy", "20\tLamp::label \$isBright", "27\tLamp::matches \$isSame"],
                         [],
                     ),
                 ];

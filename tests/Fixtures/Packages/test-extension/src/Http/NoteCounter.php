@@ -9,14 +9,14 @@ use App\Engine\Domains\Contracts\NavigationCountSource;
 use App\Engine\Domains\NavigationCount;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
-use Domain\TestExtension\Events\NoteEvent;
+use Domain\TestExtension\Events\TestNoteEvent;
 use Domain\TestExtension\Models\Note;
 use Override;
 
 /**
  * Behind the page of the notes, how many notes of the viewer ask something and so wait.
  */
-#[ReloadSignal(NoteEvent::class)]
+#[ReloadSignal(TestNoteEvent::class)]
 final readonly class NoteCounter implements NavigationCountSource
 {
     /**

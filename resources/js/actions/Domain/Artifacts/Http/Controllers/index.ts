@@ -5,6 +5,7 @@ import ProbePlayWallController from './ProbePlayWallController'
 import DownloadArtifactController from './DownloadArtifactController'
 import OpenShareController from './OpenShareController'
 import PrepareReleaseController from './PrepareReleaseController'
+import PreviewReleaseController from './PreviewReleaseController'
 import AskToPlayController from './AskToPlayController'
 import FollowPlayLinkController from './FollowPlayLinkController'
 import IssueLinkController from './IssueLinkController'
@@ -22,6 +23,7 @@ const Controllers = {
     DownloadArtifactController: Object.assign(DownloadArtifactController, DownloadArtifactController),
     OpenShareController: Object.assign(OpenShareController, OpenShareController),
     PrepareReleaseController: Object.assign(PrepareReleaseController, PrepareReleaseController),
+    PreviewReleaseController: Object.assign(PreviewReleaseController, PreviewReleaseController),
     AskToPlayController: Object.assign(AskToPlayController, AskToPlayController),
     FollowPlayLinkController: Object.assign(FollowPlayLinkController, FollowPlayLinkController),
     IssueLinkController: Object.assign(IssueLinkController, IssueLinkController),

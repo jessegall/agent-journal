@@ -32,14 +32,25 @@ final readonly class NoteAgentWaiting
             return;
         }
 
-        $deliveries = TurnDeliveryFilters::forActors([$event->actorId]);
-        $hasMessages = $this->agents->findTurnDeliveries($deliveries)->isNotEmpty();
-        $key = $hasMessages ? 'note_of_agent_waiting_with_messages' : 'note_of_agent_waiting';
-
         foreach ($this->agents->findFirst(AgentFilters::forActors($event->actorId)) as $agent) {
-            $line = __("test_extension.{$key}", ['name' => $agent->name]);
+            $line = __('test_extension.'.$this->keyOf($event->actorId), ['name' => $agent->name]);
 
             $this->commands->dispatch(new CreateTestNoteCommand(CreateNoteData::new($line)));
         }
+    }
+
+    /**
+     * The key of the line, which says so when messages wait for the agent.
+     */
+    private function keyOf(string $actorId): string
+    {
+        $filters = TurnDeliveryFilters::forActors([$actorId]);
+        $hasMessages = $this->agents->findTurnDeliveries($filters)->isNotEmpty();
+
+        if ($hasMessages) {
+            return 'note_of_agent_waiting_with_messages';
+        }
+
+        return 'note_of_agent_waiting';
     }
 }

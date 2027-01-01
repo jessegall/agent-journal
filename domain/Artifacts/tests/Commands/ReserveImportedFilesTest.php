@@ -16,11 +16,13 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Storage;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(ReserveImportedFilesCommand::class)]
 final class ReserveImportedFilesTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
 
     /**
@@ -61,6 +63,35 @@ final class ReserveImportedFilesTest extends EngineTestCase
         } catch (ArtifactRefused) {
             $this->assertSame(0, ArtifactFile::query()->count());
         }
+    }
+
+    public function test_a_hundred_files_are_looked_up_and_counted_no_more_often_than_one(): void
+    {
+        $this->actor();
+
+        $one = [$this->held('- One.')];
+        $hundred = array_map(fn (int $number): HeldUpload => $this->held("- {$number}."), range(1, 100));
+        $reads = fn (array $files): array => $this->queriesOn(
+            'artifact_files',
+            fn () => $this->dispatch(new ReserveImportedFilesCommand($files)),
+        );
+        $isRead = static fn (string $query): bool => str_starts_with($query, 'select');
+
+        $few = count(array_filter($reads($one), $isRead));
+        $many = count(array_filter($reads($hundred), $isRead));
+
+        $this->assertSame($few, $many);
+        $this->assertSame(101, ArtifactFile::query()->count());
+    }
+
+    public function test_the_same_bytes_twice_take_room_once(): void
+    {
+        $this->actor();
+
+        $ids = $this->dispatch(new ReserveImportedFilesCommand([$this->held('- One.'), $this->held('- One.')]));
+
+        $this->assertCount(2, $ids);
+        $this->assertSame(6, ArtifactFile::bytesKept());
     }
 
     /**

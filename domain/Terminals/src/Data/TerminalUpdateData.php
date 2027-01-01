@@ -24,6 +24,8 @@ final class TerminalUpdateData extends JournalData
      * @param  Option<UpdateAnswer>  $answer  none from a terminal of before the question
      * @param  Option<UpdateFailure>  $failure  why the newer files did not come
      * @param  UpdateQuestion  $question  where the question stands that the chat requested
+     * @param  bool  $isTakenOnce  whether its user allowed the journal's files this once
+     * @param  bool  $isRefused  whether its user answered Not now for the journal's files
      */
     public function __construct(
         public readonly bool $needsUpdate,
@@ -33,6 +35,8 @@ final class TerminalUpdateData extends JournalData
         #[WithCastAndTransformer(OptionCast::class, UpdateFailure::class)]
         public readonly Option $failure = new None(),
         public readonly UpdateQuestion $question = UpdateQuestion::NotAsked,
+        public readonly bool $isTakenOnce = false,
+        public readonly bool $isRefused = false,
     ) {}
 
     /**

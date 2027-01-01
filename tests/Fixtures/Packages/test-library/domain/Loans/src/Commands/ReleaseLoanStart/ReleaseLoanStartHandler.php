@@ -24,16 +24,27 @@ final readonly class ReleaseLoanStartHandler extends CommandHandler
         $starting = Loan::query()->heldByAnyOf([$command->actorId])->starting()->whereKey($command->loanId);
 
         foreach ($starting->option() as $loan) {
-            $record = RecordReference::to(Loan::class, $loan->id);
-
-            $this->brief->withdraw($loan);
-            $this->agents->withdrawNotices($command->actorId, [$record->toText()]);
-            $loan->takeBack();
-            $this->agents->freeGoalsChanged($record);
+            $this->pullBack($loan, $command->actorId);
 
             return true;
         }
 
         return false;
+    }
+
+    /**
+     * Takes the loan and its brief back from the agent.
+     */
+    private function pullBack(Loan $loan, string $actorId): void
+    {
+        $record = RecordReference::to(Loan::class, $loan->id);
+
+        $this->brief->delete($loan->asResource());
+
+        $this->agents->withdrawNotices($actorId, [$record->toText()]);
+
+        $loan->pullBack();
+
+        $this->agents->freeGoalsChanged($record);
     }
 }

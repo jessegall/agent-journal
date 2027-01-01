@@ -21,6 +21,7 @@ final class TextNotice extends JournalDto implements AgentNotice
      * @param  string  $inboxId
      * @param  string  $notice
      * @param  list<string>  $writers
+     * @param  Option<string>  $about
      */
     private function __construct(
         #[Ulid]
@@ -29,6 +30,7 @@ final class TextNotice extends JournalDto implements AgentNotice
         public readonly string $inboxId,
         public readonly string $notice,
         public readonly array $writers,
+        public readonly Option $about,
     ) {}
 
     /**
@@ -38,11 +40,17 @@ final class TextNotice extends JournalDto implements AgentNotice
      * @param  string  $inboxId
      * @param  string  $notice
      * @param  list<string>  $writerIds  who wrote the news; empty for the journal's own
+     * @param  Option<string>  $source  what it is about; none for one told apart by its words
      * @return self
      */
-    public static function of(string $agentActorId, string $inboxId, string $notice, array $writerIds = []): self
-    {
-        return new self($agentActorId, $inboxId, $notice, $writerIds);
+    public static function of(
+        string $agentActorId,
+        string $inboxId,
+        string $notice,
+        array $writerIds = [],
+        Option $source = new None(),
+    ): self {
+        return new self($agentActorId, $inboxId, $notice, $writerIds, $source);
     }
 
     /**
@@ -60,7 +68,9 @@ final class TextNotice extends JournalDto implements AgentNotice
     #[Override]
     public function source(): string
     {
-        return 'notice:'.hash('sha256', $this->notice);
+        $nameOfWords = 'notice:'.hash('sha256', $this->notice);
+
+        return $this->about->getOrElse($nameOfWords);
     }
 
     /**

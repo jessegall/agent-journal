@@ -285,6 +285,30 @@ final class QuestionsRootStateTest extends EngineTestCase
         $this->assertStringContainsString($question->id, $this->toldTo($this->parent));
     }
 
+    public function test_switching_answers_updates_notices_beyond_twenty_questions(): void
+    {
+        $questions = [];
+
+        for ($number = 0; $number < 21; $number++) {
+            $questions[] = $this->askedBy($this->child);
+        }
+
+        $this->letTheParentAnswer(false);
+
+        foreach ($questions as $question) {
+            $this->assertStringNotContainsString($question->id, $this->toldTo($this->parent));
+        }
+
+        $this->answer($questions[0], 'Postgres.');
+        $this->letTheParentAnswer(true);
+        $told = $this->toldTo($this->parent);
+        $this->assertStringNotContainsString($questions[0]->id, $told);
+
+        foreach (array_slice($questions, 1) as $question) {
+            $this->assertStringContainsString($question->id, $told);
+        }
+    }
+
     public function test_an_answer_that_stands_in_no_chat_reaches_the_agent(): void
     {
         $actorId = $this->parent->actorId;

@@ -15,9 +15,9 @@ final readonly class PlayWriter
 
     private ScreenText $text;
 
-    public function __construct(ScreenShell $still, private PlayShell $shell)
+    public function __construct(ScreenShell $still, private PlayShell $shell, ScreenMode $mode = ScreenMode::Playing)
     {
-        $this->writer = new ScreenWriter($still, mode: ScreenMode::Playing);
+        $this->writer = new ScreenWriter($still, mode: $mode);
         $this->text = new ScreenText($still);
     }
 

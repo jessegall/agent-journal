@@ -10,9 +10,9 @@ use Override;
 use Tests\Engine\Fixtures\CircleTestDomain;
 
 /**
- * Gives the journal two works, the first of which always fails.
+ * Gives the journal three works, the first of which always fails.
  */
-#[Registers(extensions: [FailingWork::class, CountedWork::class])]
+#[Registers(extensions: [FailingWork::class, CountedWork::class, LinkWork::class])]
 final readonly class BackgroundWorkDomain extends CircleTestDomain
 {
     /**

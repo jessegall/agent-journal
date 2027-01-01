@@ -58,6 +58,32 @@ final readonly class PlayReader
     }
 
     /**
+     * Why a person who may play the shown version has no Play button here, in a few words; none when they have one, when
+     * there is nothing to play and when Play is set off.
+     *
+     * @param  Artifact  $artifact
+     * @param  Option<ArtifactVersion>  $version  the version that is shown
+     * @return Option<string>
+     */
+    public function blockedBy(Artifact $artifact, Option $version = new None()): Option
+    {
+        $hasSomethingToPlay = $version->map(static fn (ArtifactVersion $shown): bool => $shown->isInteractive())
+            ->getOrElse(false);
+
+        if (! $hasSomethingToPlay || ! $this->mayBePlayed($artifact) || $this->door->isOff()) {
+            return new None();
+        }
+
+        if (! $this->browser->mayPlay((string) $this->request->header('Sec-CH-UA'))) {
+            return new Some(__('artifacts.play.browser'));
+        }
+
+        $door = $this->door->of($this->request->getSchemeAndHttpHost());
+
+        return Option::when(! $door->isDefined(), static fn (): string => __('artifacts.play.address'));
+    }
+
+    /**
      * Where the newest version of an artifact a design links to is played; none for one the person may not see or play.
      *
      * @param  Artifact  $artifact
@@ -82,8 +108,7 @@ final readonly class PlayReader
      */
     private function playOf(Artifact $artifact, array $screens, Option $version = new None()): Option
     {
-        if ($artifact->type->is(ArtifactType::System)
-            || ! $this->gate->forUser($this->viewer->actor())->allows('use', $artifact)) {
+        if (! $this->mayBePlayed($artifact)) {
             return new None();
         }
 
@@ -100,6 +125,15 @@ final readonly class PlayReader
         }
 
         return new None();
+    }
+
+    /**
+     * Whether the artifact is one with screens that the person may use.
+     */
+    private function mayBePlayed(Artifact $artifact): bool
+    {
+        return $artifact->type->isNot(ArtifactType::System)
+            && $this->gate->forUser($this->viewer->actor())->allows('use', $artifact);
     }
 
     /**

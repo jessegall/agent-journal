@@ -262,7 +262,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $argument = $each['argument'];
         $call = $argument->getAttribute('parent');
         $wanted = $call instanceof CallLike ? self::parameterNameOf($argument, $call) : null;
-        $why = $reason ?? 'no good name (parameter: '.($wanted ?? 'unknown').')';
+        $why = $reason ?? 'no good name, or the name is taken (parameter: '.($wanted ?? 'unknown').')';
 
         fwrite(STDERR, "{$file->path}:{$argument->getStartLine()}\t{$why}\t{$each['fault']}\n");
     }
@@ -474,8 +474,8 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The variable name for the argument: the parameter it fills when that name says something, else the method it calls,
-     * or the class a factory makes; null when none says what the value is or the name is taken in the function.
+     * The variable name for the argument: the parameter it fills, and when that name says nothing the key it reads or
+     * the class or list it makes; null when none says what the value is or the name is taken in the function.
      *
      * @param  Arg  $argument
      * @param  CallLike  $call
@@ -488,17 +488,17 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $used = [...self::variablesOf($function), ...($taken[spl_object_id($function)] ?? [])];
 
         $parameterName = self::parameterNameOf($argument, $call);
-        $keyName = self::keyNameOf($argument->value);
+        $isTelling = $parameterName !== null && ! in_array($parameterName, self::VAGUE_NAMES, true);
 
-        foreach ([$parameterName, $keyName, self::valueNameOf($argument->value)] as $candidate) {
-            $isVague = $candidate !== $keyName && in_array($candidate, self::VAGUE_NAMES, true);
+        $made = self::valueNameOf($argument->value);
+        $madeName = in_array($made, self::VAGUE_NAMES, true) ? null : $made;
+        $name = $isTelling ? $parameterName : self::keyNameOf($argument->value) ?? $madeName;
 
-            if ($candidate !== null && ! $isVague && ! isset($used[$candidate])) {
-                return $candidate;
-            }
+        if ($name === null || isset($used[$name])) {
+            return null;
         }
 
-        return null;
+        return $name;
     }
 
     /**
@@ -703,7 +703,8 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * A name for the value itself: the method a call makes, without get, or the class a static factory makes.
+     * A name for what the value is: the list a function makes, or the class a static factory makes; none for another
+     * call, whose method says what is done.
      */
     private static function valueNameOf(Expr $value): string|null
     {
@@ -711,8 +712,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             return self::pipelineNameOf($value);
         }
 
-        $method = ($value instanceof MethodCall || $value instanceof Expr\NullsafeMethodCall || $value instanceof StaticCall)
-            && $value->name instanceof Node\Identifier ? $value->name->toString() : null;
+        $method = $value instanceof StaticCall && $value->name instanceof Node\Identifier ? $value->name->toString() : null;
 
         if ($method === null) {
             return null;
@@ -725,11 +725,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             return lcfirst($madeClass->getLast());
         }
 
-        if (str_starts_with($method, 'get') && strlen($method) > 3) {
-            return lcfirst(substr($method, 3));
-        }
-
-        return MatchRemover::remove('/(?<=[a-z])(Of|For)$/', $method);
+        return null;
     }
 
     /**
@@ -780,7 +776,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         $parameter = $mapper->params[0];
         $type = $parameter->type instanceof Node\Name ? lcfirst($parameter->type->getLast()) : null;
 
-        $readsItsParameter = ($mapper->expr instanceof Expr\PropertyFetch || $mapper->expr instanceof MethodCall)
+        $readsItsParameter = $mapper->expr instanceof Expr\PropertyFetch
             && $mapper->expr->var instanceof Expr\Variable && $parameter->var instanceof Expr\Variable
             && $mapper->expr->var->name === $parameter->var->name;
 
@@ -799,7 +795,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
-     * The name a plain value already carries: a variable, the property it reads, or the method it calls without get.
+     * The name a plain value already carries: a variable or the property it reads.
      */
     private static function nameOfValue(Expr $value): string|null
     {
@@ -807,7 +803,6 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
             $value instanceof Expr\Variable && is_string($value->name) => $value->name,
             ($value instanceof Expr\PropertyFetch || $value instanceof Expr\NullsafePropertyFetch)
                 && $value->name instanceof Node\Identifier => $value->name->toString(),
-            ($value instanceof MethodCall || $value instanceof Expr\NullsafeMethodCall) && $value->name instanceof Node\Identifier => $value->name->toString(),
             default => null,
         };
 
@@ -898,6 +893,11 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
                         'a built string argument moves into a variable named after its parameter, one with no good name and a plain call stay',
                         new ArgumentHoister(),
                         ['tests/Fixtures/RefactorTools/HoistArguments/Labels.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'a value takes the name of its parameter, and stays when that name says nothing or is taken',
+                        new ArgumentHoister(),
+                        ['tests/Fixtures/RefactorTools/HoistArguments/Notices.php'],
                     ),
                 ];
             }

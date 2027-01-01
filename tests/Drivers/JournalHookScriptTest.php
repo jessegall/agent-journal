@@ -926,6 +926,28 @@ final class JournalHookScriptTest extends EngineTestCase
         File::deleteDirectory($folder);
     }
 
+    #[TestWith([''], 'newer jq')]
+    #[TestWith([self::OLDEST_JQ], 'jq 1.6')]
+    public function test_jq_reads_only_what_the_journal_gives_it(string $jq): void
+    {
+        $home = "{$this->checkout}/home";
+        $received = "{$this->checkout}/received.json";
+        $environment = [...$this->useJq($jq), 'HOME' => $home];
+
+        File::ensureDirectoryExists($home);
+        File::put("{$home}/.jq", "def (\n");
+
+        $reply = [
+            'stderr' => self::REASON,
+            'exitCode' => 2,
+        ];
+
+        $result = $this->relay($reply, 'PreToolUse', self::shellCall('rm x'), $received, environment: $environment);
+
+        $this->assertSame([2, self::REASON], [$result->exitCode(), $result->errorOutput()]);
+        $this->assertSame('Bash', File::json($received)['tool_name']);
+    }
+
     public function test_what_the_journal_has_is_not_sent_again_and_costs_a_later_hook_one_program(): void
     {
         $folder = sys_get_temp_dir().'/journal-known-'.Str::random(8);

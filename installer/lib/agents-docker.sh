@@ -19,7 +19,8 @@ allow_agents_docker() {
     needs_agent_profile || return 0
     ! has_agent_profile "$release" || return 0
     if [ "$shown" = yes ]; then
-        gain_admin_rights "$release" "$(print_text agents.profile_password)" ||
+        gain_admin_rights "$release" "$(print_text agents.profile_question)" "$(print_text agents.profile_gets)" \
+            "$(print_text agents.profile_accept)" ||
             fail "$(print_text agents.profile_refused)"
     elif ! is_admin_without_password; then
         fail "$(print_text agents.profile_rights)"
@@ -101,7 +102,8 @@ widen_user_ids() {
     is_docker_rootless || return 0
     ! has_nested_ids || return 0
     if [ "$shown" = yes ]; then
-        gain_admin_rights "$release" "$(print_text agents.ids_password)" || { skip_nested_ids; return 0; }
+        gain_admin_rights "$release" "$(print_text agents.ids_question)" "$(print_text agents.ids_gets)" \
+            "$(print_text agents.ids_accept)" "$(print_text agents.not_now)" || { skip_nested_ids; return 0; }
     elif ! is_admin_without_password; then
         skip_nested_ids
         return 0

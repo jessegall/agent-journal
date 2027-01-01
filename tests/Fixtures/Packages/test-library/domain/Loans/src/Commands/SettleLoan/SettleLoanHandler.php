@@ -21,7 +21,7 @@ final readonly class SettleLoanHandler extends CommandHandler
     public function handle(SettleLoanCommand $command): void
     {
         $held = Loan::query()->heldByAnyOf([$command->actorId])->unreturned()->whereKey($command->loanId)
-            ->where('holder_revision', $command->holderRevision);
+            ->asOfRevision($command->holderRevision);
 
         foreach ($held->option() as $loan) {
             if (! $loan->is_woken) {
@@ -30,7 +30,8 @@ final readonly class SettleLoanHandler extends CommandHandler
                 continue;
             }
 
-            $loan->takeBack();
+            $loan->pullBack();
+
             $this->agents->freeGoalsChanged(RecordReference::to(Loan::class, $loan->id));
         }
     }

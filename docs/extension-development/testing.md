@@ -384,7 +384,14 @@ It runs these parts, all of them also after one fails, and ends with each fault 
 
 Only what is yours is walked. The full journal holds what your own commands make from their rules, and 600 copies of
 your records, so a list without a limit fails. What it could not reach, such as a record no command makes by itself,
-is listed as `Not reached`. Make such a record in a class in your `tests` folder; it is found by itself:
+is listed as `Not reached`.
+
+The full journal is made once, and every test starts from it as it was made: what a command or tool changes is taken back.
+While it is made, a command that deletes a record, or changes the one it runs on, is taken back too, so your records stay
+for the others. The walk downloads nothing and reads no shell command: both get a made-up answer, so a job of yours that
+downloads runs without the file you expect.
+
+Make a record it cannot reach in a class in your `tests` folder; it is found by itself:
 
 ```php
 <?php
@@ -419,7 +426,51 @@ final class SeedsGoneLabel implements SeedsExtensionRecords
 }
 ```
 
+Do the rules of a command or an address not make a valid input, such as for an approval? The same class gives it. The key
+is `input:` with the short name of the command, or `input:POST ` with the address, and the value is the input as JSON:
+
+```php
+return [
+    'test-notes/chats/{chat}' => $chat->id,
+    'input:ForbidNotesReadingCommand' => json_encode(['approval' => $approval], JSON_THROW_ON_ERROR),
+    'input:POST test-notes/roles' => json_encode(['name' => 'Editor'], JSON_THROW_ON_ERROR),
+];
+```
+
+[`SeedsNotesCall`](../../tests/Fixtures/Packages/test-extension/tests/SeedsNotesCall.php) does this for a chat, its
+agent, a plan and an approval. An event only the journal raises stays listed as `Not reached`: that is fine.
+
 `extension:check` below is the quick first part of it.
+
+## Check only what you changed
+
+The whole run takes long. While you work, add `--affected`:
+
+```sh
+docker compose exec app composer test:extension -- packages/box-labels --affected
+docker compose exec app composer test:extension -- packages/box-labels --affected --since=main
+```
+
+It takes the changed files from your package's own Git: what differs from the last commit, new and removed files
+included. With `--since` it starts from that commit instead. A package without Git says so: run `git init` in it and
+commit once.
+
+It then runs:
+
+- your tests nearest the change, 50 at most, picked the way the journal picks its own;
+- for a changed file under `replaces/`, the journal's screen tests of the file you replace, with yours in its place;
+- the code rules and types on the changed files alone, and the tables when a migration changed.
+
+It walks no pages, commands or tools. Run it without `--affected` before you publish.
+
+A test that ran out of its time is listed apart from one that failed, with the part it was in:
+
+```text
+Ran out of time · Domain\BoxLabels\Tests\CreateBoxLabelTest::test_a_label_is_made · in setup
+```
+
+On a slow machine you can add `--without-time-limit`, with or without `--affected`. Its result says that it proves
+nothing for a merge.
 
 ## Check one extension
 
@@ -454,7 +505,8 @@ migration list covers the migrations it publishes.
 
 If your package keeps every row of a model, put its class name and the reason in `extra.journal.retained-models`
 in the package's `composer.json`. In `extra.journal.owned-words`, give a term your package defines and the reason it
-uses that term. The naming rule applies that declaration only to the package and still checks verbs and prose.
+uses that term. The naming rule applies that declaration only to the package and still checks verbs and prose. The
+rule that calls whoever uses the journal the user reads it too: with "person" and its reason you write that word freely.
 The words in the names of your domains, models and tables need no declaration: your names and comments may use them,
 also where the journal refuses them. With a domain `Tickets` you write "ticket" freely in your package.
 Give scripts in `bin/` a `main` function and call it with `main "$@"`.

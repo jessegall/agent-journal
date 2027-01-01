@@ -13,6 +13,7 @@ use App\Engine\Overview\OverviewReader;
 use App\Engine\Overview\ShortList;
 use App\Engine\Publishing\Contracts\PublishedTextReader;
 use App\Mcp\Attributes\AlwaysLoaded;
+use App\Mcp\Attributes\MostQueries;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\Attributes\WholeOutput;
@@ -37,6 +38,7 @@ use Override;
 #[SafeWithOutsiders]
 #[UseWords('agents.mcp.tools.read_overview.done')]
 #[Description('agents.mcp.tools.read_overview.description')]
+#[MostQueries(62, 'it gives all an agent has, its goals among it, and a long list from both ends')]
 final class ReadOverviewTool extends JournalTool
 {
     public const string NAME = 'overview_read';

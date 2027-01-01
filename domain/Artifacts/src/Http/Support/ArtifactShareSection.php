@@ -124,7 +124,7 @@ final readonly class ArtifactShareSection implements ShareSectionSource
         );
 
         foreach ($artifact->versionNumbered($artifact->version) as $version) {
-            return $this->withScreensOf($version, $shared);
+            return $this->withScreensOf($artifact, $version, $shared);
         }
 
         return $shared;
@@ -133,8 +133,11 @@ final readonly class ArtifactShareSection implements ShareSectionSource
     /**
      * The content with how many screens of the version are drawn, and what goes out of it.
      */
-    private function withScreensOf(ArtifactVersion $version, ArtifactShareData $content): ArtifactShareData
-    {
+    private function withScreensOf(
+        Artifact $artifact,
+        ArtifactVersion $version,
+        ArtifactShareData $content,
+    ): ArtifactShareData {
         $screens = ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get();
         $rules = $this->rules->number();
 
@@ -153,7 +156,13 @@ final readonly class ArtifactShareSection implements ShareSectionSource
             'files' => trans_choice('artifacts.share.files', count($files)),
         ]);
 
-        return $content->withScreens($drawn->count(), $names, $files, $goesOut);
+        $all = $content->withScreens($drawn->count(), $names, $files, $goesOut, $version->isInteractive());
+
+        foreach ($this->reviews->inProgressOf($artifact, $screens->values()->all()) as $inProgress) {
+            return $all->withInProgress($inProgress);
+        }
+
+        return $all;
     }
 
     /**

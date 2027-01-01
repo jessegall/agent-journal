@@ -11,6 +11,7 @@ use App\Engine\Settings\Settings;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\ContextSizeReader;
+use Domain\Core\Agents\Contracts\WaitingNewsReader;
 use Domain\Terminals\Enums\WaiterHeader;
 use Domain\Terminals\Http\Requests\ShowContextWindowRequest;
 use Illuminate\Http\Response;
@@ -27,10 +28,12 @@ final readonly class ShowContextWindowController
         private CompactionWindowReader $windows,
         private AgentsApi $agents,
         private Settings $settings,
+        private WaitingNewsReader $news,
     ) {}
 
     /**
-     * The number of tokens as text, or no content when the driver chooses it, with the choice in a header.
+     * The number of tokens as text, or no content when the driver chooses it, with the choice and whether anything
+     * waits in headers.
      */
     public function __invoke(ShowContextWindowRequest $request): Response
     {
@@ -39,13 +42,27 @@ final readonly class ShowContextWindowController
         $size = $this->sizes->ofActor($run->actorId)->tokens;
         $window = $this->windows->windowFor($provider, $size);
 
-        $choice = $this->choiceOf($run->actorId, $provider);
+        $headers = [...$this->choiceOf($run->actorId, $provider), ...$this->waitingOf($run->actorId)];
 
         if ($window === 0) {
-            return new Response(status: Response::HTTP_NO_CONTENT, headers: $choice);
+            return new Response(status: Response::HTTP_NO_CONTENT, headers: $headers);
         }
 
-        return new Response((string) $window, headers: ['Content-Type' => 'text/plain', ...$choice]);
+        return new Response((string) $window, headers: [
+            'Content-Type' => 'text/plain',
+            ...$headers,
+        ]);
+    }
+
+    /**
+     * The header that says whether anything still waits for the agent.
+     *
+     * @param  string  $actorId
+     * @return array<string, string>
+     */
+    private function waitingOf(string $actorId): array
+    {
+        return [WaiterHeader::TurnWaiting->value => $this->news->read($actorId) ? 'yes' : 'no'];
     }
 
     /**

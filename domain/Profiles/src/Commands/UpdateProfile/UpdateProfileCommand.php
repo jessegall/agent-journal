@@ -32,6 +32,8 @@ final readonly class UpdateProfileCommand extends ProfileCommand implements Auth
      * @param  string  $profileId
      * @param  UpdateProfileData  $data
      * @param  Option<string>  $reason  why an agent needs the addresses in it, for the user who decides about them
+     * @param  Option<string>  $addSkill  the id of a skill its agents get
+     * @param  Option<string>  $removeSkill  the id of a skill its agents no longer get
      */
     public function __construct(
         #[Target(Profile::class)]

@@ -9,12 +9,13 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ProcessTypeUpdated;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
+use Domain\Projects\Commands\EndStorageLockTurns\EndStorageLockTurnsCommand;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\OngoingWorkReader;
 
 /**
- * Gives back the folders an actor wrote in once its turn has really ended, and with it each command in the background that
- * may write files. A server that stays on holds no folder, also one that became a server while it ran.
+ * Gives back the folders an actor wrote in once its turn and each command that may write files have ended. While only
+ * such a command goes on, others may have a turn there. A server that stays on holds no folder.
  */
 final readonly class DeleteStorageLockOfIdleActor
 {
@@ -25,7 +26,7 @@ final readonly class DeleteStorageLockOfIdleActor
 
     /**
      * Deletes the actor's locks when it holds some and has no open turn and no command in the background that may
-     * write.
+     * write. After a turn that leaves such a command, the locks let others have a turn.
      */
     public function handle(DriverRunEnded|ProcessFinished|ProcessTypeUpdated $change): void
     {
@@ -34,17 +35,19 @@ final readonly class DeleteStorageLockOfIdleActor
             return;
         }
 
-        if ($this->isDoneWriting($change->actorId)) {
-            $this->commands->dispatch(new DeleteStorageLocksCommand($change->actorId));
+        if (! $this->holdsLocks($change->actorId)) {
+            return;
         }
-    }
 
-    /**
-     * Whether the actor holds locks and writes no longer.
-     */
-    private function isDoneWriting(string $actorId): bool
-    {
-        return $this->holdsLocks($actorId) && ! $this->work->isWriting($actorId);
+        if (! $this->work->isWriting($change->actorId)) {
+            $this->commands->dispatch(new DeleteStorageLocksCommand($change->actorId));
+
+            return;
+        }
+
+        if ($change instanceof DriverRunEnded && ! $this->work->hasOpenRun($change->actorId)) {
+            $this->commands->dispatch(new EndStorageLockTurnsCommand($change->actorId));
+        }
     }
 
     /**

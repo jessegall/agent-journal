@@ -22,6 +22,8 @@ final class ArtifactShareActionsData extends JournalData
      * @param  string  $endHref  where the link is ended
      * @param  string  $showHref  where the open link is shown again
      * @param  PageActionData  $comments  turns comments of visitors on or off
+     * @param  PageActionData  $plays  lets visitors play the link's copy, or no longer
+     * @param  string  $previewHref  where a preview key of a copy is given
      */
     public function __construct(
         public readonly int $version,
@@ -31,5 +33,7 @@ final class ArtifactShareActionsData extends JournalData
         public readonly string $endHref,
         public readonly string $showHref,
         public readonly PageActionData $comments,
+        public readonly PageActionData $plays,
+        public readonly string $previewHref,
     ) {}
 }

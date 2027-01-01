@@ -23,12 +23,17 @@ use Tests\Architecture\Validators\Data\HandBuiltValueValidator;
 use Tools\Refactoring\PHP\Support\ClassNameText;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\SetterFit;
 use Tools\Refactoring\PHP\Support\TreeFile;
+use Tools\Refactoring\PHP\Support\TreeTypeReader;
+use Tools\Refactoring\PHP\Support\TreeValueTypeReader;
+use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
 
 /**
  * Fixes what BuildableValueValidator finds: marks each value class built with ten or more values #[Buildable] and
  * rewrites each such ::from([...]) into the builder chain, X::builder()->title($title)->...->build(). Run data-builder
- * after it in the same line, so the builders exist. A class ::from() reads under other names than its properties stays.
+ * after it in the same line, so the builders exist. A class ::from() reads under other names than its properties stays,
+ * and so does a build with an argument a setter may refuse, which the tool names.
  */
 final class BuildableValueWriter extends RefactorTool
 {
@@ -50,6 +55,9 @@ final class BuildableValueWriter extends RefactorTool
      */
     private function rewriteBuilds(CodebaseTree $tree): void
     {
+        $families = new TypeFamilyIndex($tree);
+        $fit = new SetterFit($tree, $families, new TreeValueTypeReader($tree, $families));
+
         foreach ($tree->files(['::from(']) as $file) {
             foreach ($file->nodesOf(StaticCall::class) as $call) {
                 $count = BuildableValueValidator::keyedValueCountOf($call);
@@ -66,10 +74,52 @@ final class BuildableValueWriter extends RefactorTool
                 if ($class instanceof Class_ && $declaringFile !== null && self::isBuildableValue($tree, $class)) {
                     self::mark($declaringFile, $class);
 
-                    $file->replace($call, self::builderChainOf($call));
+                    $unfit = self::unfitValuesOf($fit, $class, $call);
+
+                    if ($unfit === []) {
+                        $file->replace($call, self::builderChainOf($call));
+                    } else {
+                        self::note($file, $call, $unfit);
+                    }
                 }
             }
         }
+    }
+
+    /**
+     * The names of the values the call hands over that their setter may refuse.
+     *
+     * @return list<string>
+     */
+    private static function unfitValuesOf(SetterFit $fit, Class_ $class, StaticCall $call): array
+    {
+        $array = $call->args[0]->value ?? null;
+        $items = $array instanceof Array_ ? $array->items : [];
+        $unfit = [];
+
+        foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
+            foreach ($items as $item) {
+                $isValue = $item->key instanceof String_ && TreeTypeReader::isVariableNamed($parameter->var, $item->key->value);
+
+                if ($isValue && ! $fit->fits($class, $item->key->value, $parameter, $item->value)) {
+                    $unfit[] = $item->key->value;
+                }
+            }
+        }
+
+        return $unfit;
+    }
+
+    /**
+     * Names a build that stays as it is.
+     *
+     * @param  list<string>  $unfit
+     */
+    private static function note(TreeFile $file, StaticCall $call, array $unfit): void
+    {
+        $values = implode(', ', $unfit);
+
+        fwrite(STDERR, "by hand: {$file->path}:{$call->getStartLine()}: not known to fit the setter: {$values}\n");
     }
 
     /**
@@ -171,6 +221,15 @@ final class BuildableValueWriter extends RefactorTool
                         [
                             'tests/Fixtures/RefactorTools/BuildableValues/BookData.php',
                             'tests/Fixtures/RefactorTools/BuildableValues/Shelf.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'a build stays when a list setter gets an array of no stated type, or a text setter a wrapped __()',
+                        new BuildableValueWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/BuildableSetters/PlanData.php',
+                            'tests/Fixtures/RefactorTools/BuildableSetters/Result.php',
+                            'tests/Fixtures/RefactorTools/BuildableSetters/Planner.php',
                         ],
                     ),
                 ];

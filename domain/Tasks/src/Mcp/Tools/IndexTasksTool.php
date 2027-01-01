@@ -20,10 +20,12 @@ use Override;
 /**
  * @extends IndexTool<Task>
  */
-#[Name('tasks_index')]
+#[Name(self::NAME)]
 #[Description('tasks.mcp.tools.index.description')]
 final class IndexTasksTool extends IndexTool
 {
+    public const string NAME = 'tasks_index';
+
     public function __construct(
         private readonly CurrentActor $current,
         private readonly WorkingProjectReader $projects,

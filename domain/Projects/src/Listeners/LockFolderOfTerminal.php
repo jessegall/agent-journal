@@ -76,10 +76,10 @@ final readonly class LockFolderOfTerminal
     }
 
     /**
-     * Whether no actor writes in the folder or near it.
+     * Whether no actor has a turn in the folder or near it.
      */
     private static function isFree(ProjectStorage $storage): bool
     {
-        return StorageLock::queryUnder(Project::query())->heldNear($storage)->doesntExist();
+        return StorageLock::queryUnder(Project::query())->heldNear($storage)->inTurn()->doesntExist();
     }
 }

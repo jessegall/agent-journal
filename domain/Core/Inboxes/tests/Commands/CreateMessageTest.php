@@ -18,15 +18,39 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsInbox;
+
+    /**
+     * The most queries a message to an agent that is not in a turn asks, with all it sets off. It only goes down.
+     */
+    private const int MOST_QUERIES_OF_MESSAGE = 24;
+
+    public function test_a_message_to_an_agent_asks_few_queries_and_nothing_about_guests_or_visitors(): void
+    {
+        Queue::fake();
+
+        $user = $this->actor();
+        $inbox = $this->inboxWith($user, $this->agentActor());
+        $write = fn () => $this->dispatch(new CreateMessageCommand($inbox->id, CreateMessageData::new('Paint it.')));
+
+        $write();
+
+        $queries = $this->questionsOf($write);
+
+        $this->assertLessThanOrEqual(self::MOST_QUERIES_OF_MESSAGE, count($queries), implode("\n", $queries));
+        $this->assertSame([], preg_grep('/journal_guests|remote_members|artifact_visitors/', $queries));
+    }
 
     public function test_a_member_writes_numbered_messages(): void
     {

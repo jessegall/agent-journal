@@ -36,9 +36,13 @@ final class AddLoanToolTest extends EngineTestCase
     public function test_it_lends_a_book_from_the_shelf_it_names(): void
     {
         $this->actor();
+
         $shelf = $this->dispatch(new CreateShelfCommand(CreateShelfData::new('Poetry')));
 
-        JournalServer::tool(AddLoanTool::class, ['shelf' => $shelf->id, 'title' => 'Odes'])->assertHasNoErrors();
+        JournalServer::tool(AddLoanTool::class, [
+            'shelf' => $shelf->id,
+            'title' => 'Odes',
+        ])->assertHasNoErrors();
 
         $this->assertTrue(Loan::query()->where('shelf_id', $shelf->id)->where('title', 'Odes')->exists());
     }

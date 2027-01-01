@@ -35,11 +35,6 @@ use Illuminate\Support\Str;
 #[State(AgentActorType::class, 'questions.root', isRoot: true)]
 final class QuestionsRootState extends ActorState
 {
-    /**
-     * The most open question notices changed at once.
-     */
-    private const int HANDED_LIMIT = 20;
-
     public bool $isSwitchedOff = false;
 
     public function __construct(
@@ -98,16 +93,22 @@ final class QuestionsRootState extends ActorState
 
         $this->isSwitchedOff = $isSwitchedOff;
 
-        $open = Question::query()->askedBelow($this->actorId)->newestOpenFirst(self::HANDED_LIMIT)->get();
+        $open = Question::query()->askedBelow($this->actorId)->open()->inPartsById();
 
-        foreach ($open as $question) {
+        foreach ($open->chunk(500) as $questions) {
             if ($isSwitchedOff) {
-                yield new WithdrawQuestionNotice($question->id, $this->actorId);
+                $questionId = $questions->map(static fn (Question $question): string => $question->id)->collect()->values()->all();
+
+                yield new WithdrawQuestionNotice($questionId, $this->actorId);
 
                 continue;
             }
 
-            yield from AskedQuestionLines::linesFor($this->names, $question->id);
+            $names = $this->names->namesOfOwners($questions->collect());
+
+            foreach ($questions as $question) {
+                yield AskedQuestionLines::lineFor($question->asResource(), $question->choices, $names[$question->actor_id]);
+            }
         }
     }
 

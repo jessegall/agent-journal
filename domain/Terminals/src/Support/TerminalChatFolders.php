@@ -60,6 +60,7 @@ final readonly class TerminalChatFolders implements ChatFolderSource
                     $chat->linked_folder->get(),
                     $chat->owner_id,
                     $chat->machine_name,
+                    $chat->machine_mark,
                 ))
             ->map(fn (TerminalChat $chat): ChatFolderData => $this->folderOf(
                 $chat,
@@ -100,6 +101,7 @@ final readonly class TerminalChatFolders implements ChatFolderSource
                 $chat->linked_folder->get(),
                 $chat->owner_id,
                 $chat->machine_name,
+                $chat->machine_mark,
             ))
             ->isDefined();
     }

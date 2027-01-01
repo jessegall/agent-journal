@@ -12,10 +12,12 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Contracts\UsedImagePreparer;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
+use App\Engine\Drivers\Exceptions\ImageNotReady;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
+use App\Engine\Sessions\SavedImageReader;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Catalogue\ToolkitManifestReader;
 use Domain\Toolkits\Commands\MarkImageOutdated\MarkImageOutdatedCommand;
@@ -26,6 +28,7 @@ use Domain\Toolkits\Dto\UsedToolkitImage;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Exceptions\ImageContextRefused;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Support\OutdatedImages;
@@ -58,6 +61,8 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
         private Container $container,
         private VerifiedProgramReader $programs,
         private OutdatedImages $outdated,
+        private ToolkitImageSealer $sealer,
+        private SavedImageReader $saved,
     ) {}
 
     /**
@@ -67,8 +72,13 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     public function missingImages(): array
     {
         $unbuilt = $this->unbuilt(new ObservedTargets($this->targets));
+        $names = array_map(static fn (UsedToolkitImage $used): string => $used->name, $unbuilt);
 
-        return array_map(static fn (UsedToolkitImage $used): string => $used->name, $unbuilt);
+        foreach ($this->unsealedNeeded(QueryLimit::RECORD_LIMIT) as $build) {
+            $names[] = $this->sealer->nameOf($build->selection_digest, $build->target->provider);
+        }
+
+        return $names;
     }
 
     /**
@@ -78,6 +88,7 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     public function prepareImages(): void
     {
         $this->runImageJobsHere();
+        $this->sealImages();
 
         $targets = new ObservedTargets($this->targets);
         $requested = [];
@@ -91,6 +102,38 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
         }
 
         $this->outdated->keep($this->markOutdated($targets));
+    }
+
+    /**
+     * The builds with a published image that has no seal, of the toolkits an image in use or a saved conversation
+     * needs.
+     *
+     * @param  int  $limit
+     * @return Collection<int, ToolkitBuild>
+     */
+    public function unsealedNeeded(int $limit): Collection
+    {
+        $inUse = array_map(static fn (UsedToolkitImage $used): string => $used->selection, $this->used());
+        $needed = array_values(array_unique([...$inUse, ...$this->saved->unsealedSelections()]));
+
+        return ToolkitBuild::query()->unsealed()->forSelections($needed)->limit($limit)->get();
+    }
+
+    /**
+     * Gives each needed image without a seal its seal; one that cannot get it is reported and stops nothing.
+     */
+    private function sealImages(): void
+    {
+        foreach ($this->unsealedNeeded(QueryLimit::RECORD_LIMIT) as $build) {
+            try {
+                $this->sealer->seal($build->id);
+            } catch (
+                ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused|
+                ToolkitRefused|DriverImagePreparing|ConnectionException|RequestException $failure
+            ) {
+                report($failure);
+            }
+        }
     }
 
     /**
@@ -135,7 +178,7 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
             );
         } catch (
             ArchiveRefused|ImageBuildFailed|ImageContextRefused|LockedFileMismatch|ReleaseFileRefused|
-            DriverImagePreparing|ConnectionException|RequestException $failure
+            ToolkitRefused|DriverImagePreparing|ConnectionException|RequestException $failure
         ) {
             report($failure);
         }
@@ -341,7 +384,8 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
     }
 
     /**
-     * Whether an image with the toolkits is there for the driver: a build of its own, or a program that is present.
+     * Whether an image with the toolkits is there for the driver: a build of its own, or a program that is present,
+     * also one that still waits for its seal or for a yes.
      *
      * @param  UsedToolkitImage  $used
      * @param  Option<ToolkitBuild>  $build
@@ -349,8 +393,15 @@ final readonly class UsedToolkitImages implements UsedImagePreparer
      */
     private function isServed(UsedToolkitImage $used, Option $build = new None()): bool
     {
-        return $this->isBuilt($build)
-            || $this->programs->presentImageOf($used->selection, $this->providers->of($used->providerKey))->isDefined();
+        try {
+            return $this->isBuilt($build)
+                || $this->programs->presentImageOf($used->selection, $this->providers->of($used->providerKey))
+                    ->isDefined();
+        } catch (ImageNotReady $waiting) {
+            report($waiting);
+
+            return true;
+        }
     }
 
     /**

@@ -31,6 +31,7 @@ return [
 
     // ----------[ Play ]----------
 
+    'play.address' => 'Play unavailable at this address',
     'play.browser' => 'Requires Chrome or Edge',
     'play.line' => 'Created by an agent · Never enter passwords',
     'play.making' => 'Preparing… Try again in a moment',
@@ -75,6 +76,12 @@ return [
     'frontend.review.hidden' => 'Includes hidden text, embedded fonts and chat files',
     'frontend.review.off' => 'Public links off',
     'frontend.review.comments' => 'Visitors can comment',
+    'frontend.review.plays' => 'Visitors can play',
+    'frontend.review.plays_note' => 'Runs the design’s code in their browser',
+    'frontend.review.preview' => 'Preview',
+    'frontend.review.previewed' => 'Previewed',
+    'frontend.review.preview_browser' => 'Preview requires Chrome or Edge',
+    'frontend.review.includes_code' => 'Includes the design’s code',
     'frontend.review.retry' => 'Try again',
     'frontend.review.preparing' => ':drawn of :total',
     'frontend.review.saved_copies' => 'Anyone with the link can save and share copies',
@@ -135,6 +142,8 @@ return [
     'frontend.visitor_comment.sent' => 'Sent to agent',
     'frontend.visitor_comment.version' => 'Version :version',
     'frontend.visitor_comment.writer' => ':name · Visitor',
+    'frontend.show_anyway' => 'Show anyway',
+    'frontend.share.share_anyway' => 'Share anyway',
 
     // ----------[ Domain ]----------
 
@@ -189,6 +198,10 @@ return [
     'not_shown.file_too_large' => 'File too large',
     'not_shown.not_utf8' => 'Not UTF-8',
     'not_shown.other' => 'Unknown error',
+    'not_shown.took_too_long' => 'Took too long to draw',
+    'not_shown.not_checked' => 'Failed safety check',
+    'not_shown.stopped' => 'Drawing stopped',
+    'not_shown.not_made' => 'Couldn’t start drawing',
     'not_shown.page_too_large' => 'Screen too large',
     'not_shown.reads_differently' => 'Malformed HTML',
     'not_shown.too_deep' => 'Nested too deeply',
@@ -220,6 +233,7 @@ return [
     'system.not_chosen' => 'Not used yet',
     'system.not_given' => 'Not available to agents yet',
     'system.of_journal' => 'Journal default',
+    'system.gone_project' => 'Deleted project',
     'system.on' => ':ink on :ground',
     'system.other' => 'Other',
     'system.removed' => 'Removed',
@@ -239,13 +253,14 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.tools.create.in_progress.description' => 'Screens you are about to make, by name, or * for all. The user sees that you work on them.',
     'mcp.tools.create.description' => 'Makes a design or a report with the next artifact number, and answers with the guide of its type. In a design with several screens, link each item that has a screen of its own with <a href="screen:name">, so a person can walk through it.',
     'mcp.tools.create.project.description' => 'The id of the project it is for; the one you work in when left out.',
     'mcp.tools.create.summary.description' => 'What it shows, in one line.',
     'mcp.tools.create.system.description' => 'The id of a design system a person chose, when your user names one; else the chosen one counts.',
     'mcp.tools.create.title.description' => 'The title, in one line. For a report, what came out.',
     'mcp.tools.create.type.description' => 'design for screens, report for one page to read.',
-    'mcp.tools.design_systems_index.description' => 'Lists the design systems a person chose somewhere, by title: where each is the default and whether it counts for your work.',
+    'mcp.tools.design_systems_index.description' => 'Lists the design systems a person chose, by title, with where each is the default and whether it applies to your work.',
     'mcp.tools.design_systems_search.description' => 'Finds components, rules, colours and sizes of a design system by words; without words every component in groups.',
     'mcp.tools.design_systems_search.system.description' => 'The id of another chosen design system; the one that counts for your work when left out.',
     'mcp.tools.design_systems_search.words.description' => 'What you need, such as "progress" or "row with a button".',
@@ -253,6 +268,7 @@ return [
     'mcp.tools.publish.artifact.description' => 'The id of the artifact.',
     'mcp.tools.publish.based_on.description' => 'The version your changes are made on; 0 for the first.',
     'mcp.tools.publish.change.description' => 'What changed, in one line.',
+    'mcp.tools.publish.in_progress.description' => 'Screens you still work on, by name, or * for all. The user sees them blurred. A publish without a name ends its mark.',
     'mcp.tools.publish.description' => 'Gives an artifact a new version from whole files or the words that change. Files you leave out stay. A link <a href="screen:name"> opens that screen when the design is played.',
     'mcp.tools.publish.edits.description' => 'Old words and new ones, instead of the whole file.',
     'mcp.tools.publish.files.description' => 'The files that change. Each takes exactly one of text, edits and upload.',
@@ -277,8 +293,13 @@ return [
 
     // ----------[ Screen ]----------
 
+    'screen.busy' => 'Server busy · trying again',
+    'screen.gone' => 'Deleted, no longer available',
+    'screen.in_progress' => ':name is working on this screen',
+    'screen.in_progress_new.design' => ':name is working on this design',
+    'screen.in_progress_new.report' => ':name is working on this report',
     'screen.gave_up' => 'Couldn’t show this screen after :count attempts',
-    'screen.getting_ready' => 'Preparing…',
+    'screen.getting_ready' => 'Drawing screen…',
     'screen.not_shown' => 'Couldn’t show this screen',
     'screen.not_shown_because' => 'Couldn’t show this screen · :reason',
     'screen.refused' => 'Not available',
@@ -289,6 +310,8 @@ return [
     'share.files' => ':count file|:count files',
     'share.goes_out' => 'Shared content · :screens, :files',
     'share.holds_chat_file' => 'Contains a file from a chat',
+    'share.in_progress' => 'In progress: :screens',
+    'share.finished' => 'Share version :version',
     'share.screens' => ':count screen|:count screens',
 
     // ----------[ Link ]----------
@@ -348,6 +371,7 @@ return [
     'refused.rules_too_many_lines' => 'README.md holds :lines lines at most, empty ones not counted.',
     'refused.link_to_no_artifact' => ':path links to artifact::link, and you see no such artifact. Find its id with artifacts_index.',
     'refused.link_to_no_screen' => ':path links to screen::screen, and artifact.json names no such screen. Its screens are: :screens.',
+    'refused.marked_no_screen' => 'inProgress names :screen, and this artifact has no such screen. Its screens are: :screens. Name those, or *.',
     'refused.screen_missing' => 'artifact.json names the screen :screen, and screens/:screen.html is not there.',
     'refused.screen_size' => 'The size of :screen is not one. Take desktop, laptop, phone, report or two numbers.',
     'refused.screen_twice' => 'artifact.json names the screen :screen twice.',

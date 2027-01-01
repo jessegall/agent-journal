@@ -42,7 +42,12 @@ final readonly class QuestionWork
      */
     public function review(string $title, string $record, string $name): string
     {
-        $shows = [['record' => $record, 'name' => $name]];
+        $shows = [
+            [
+                'record' => $record,
+                'name' => $name,
+            ],
+        ];
 
         return $this->questions->askAbout($title, __('test_extension.review_context'), $shows)->id;
     }
@@ -52,7 +57,14 @@ final readonly class QuestionWork
      */
     public function reviewAgain(string $questionId, string $record, string $name): void
     {
-        $this->questions->showAgain($questionId, [['record' => $record, 'name' => $name]]);
+        $shows = [
+            [
+                'record' => $record,
+                'name' => $name,
+            ],
+        ];
+
+        $this->questions->showAgain($questionId, $shows);
     }
 
     /**

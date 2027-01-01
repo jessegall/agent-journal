@@ -23,7 +23,7 @@ make_cluster_change_space() {
 # Builds the app's image with the extensions of this folder under a tag of its own and gives it to the cluster. The one
 # that runs keeps its name, and is noted as the image of before.
 build_cluster_extension() {
-    local work=$1 commit image running key
+    local work=$1 commit image running key status
     check_stop "$work"
     commit=$(cat "$work/target")
     image=$registry/app:$(print_app_tag . "$commit")
@@ -90,7 +90,7 @@ drop_cluster_change_image() {
 drop_unused_image() {
     local used
     used=$(kubectl --request-timeout=15s -n "$namespace" get deployments,statefulsets -o json |
-        jq -r '.. | .image? // empty') || return 0
+        HOME=/dev/null jq -r '.. | .image? // empty') || return 0
     [ -n "$used" ] || return 0
     printf '%s\n' "$used" | grep -qxF -- "$1" || remove_cluster_image "$1" "$context"
 }

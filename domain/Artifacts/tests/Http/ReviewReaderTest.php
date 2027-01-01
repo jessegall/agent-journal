@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Artifacts\Tests\Http;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Sharing\Dto\LinkAddress;
 use App\Engine\Sharing\Enums\LinkDoor;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Domain\Artifacts\Http\Data\ReleaseReviewData;
 use Domain\Artifacts\Http\Resolvers\ReviewReader;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLinkLease;
+use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Support\ReleaseRules;
 use Domain\Artifacts\Tests\Support\SharesByLink;
 use Illuminate\Support\Facades\Storage;
@@ -72,6 +74,30 @@ final class ReviewReaderTest extends EngineTestCase
         $this->assertFalse(data_get($review, 'link.asksPassword'));
         $this->assertArrayNotHasKey('passwordDigest', data_get($review, 'link'));
         $this->assertStringNotContainsString(hash('sha256', 'first secret'), json_encode($review, JSON_THROW_ON_ERROR));
+    }
+
+    public function test_while_a_screen_is_worked_on_it_offers_the_last_finished_version(): void
+    {
+        $artifact = Artifact::query()->findOrFail($this->artifactId);
+
+        $screens = fn (): array => ArtifactScreen::query()
+            ->forVersion(Artifact::query()->findOrFail($this->artifactId)->versions()->orderByDesc('number')->firstOrFail()->id)
+            ->get()->all();
+
+        $this->assertTrue($this->reader()->inProgressOf($artifact, $screens())->isEmpty());
+
+        $agent = $this->app->make(ActorResolver::class)->actorOf($artifact->actor_id);
+
+        $this->publish($agent, $this->artifactId, 1, [], inProgress: ['home']);
+
+        $this->signIn($this->person);
+
+        $marked = Artifact::query()->findOrFail($this->artifactId);
+        $found = $this->reader()->inProgressOf($marked, $screens())->get();
+
+        $this->assertSame(__('artifacts.share.in_progress', ['screens' => 'Home']), $found->line);
+        $this->assertSame(1, $found->finishedVersion->get());
+        $this->assertStringContainsString('version=1', $found->shareFinished->get()->href->get());
     }
 
     public function test_it_says_whose_copy_it_is(): void
@@ -189,5 +215,10 @@ final class ReviewReaderTest extends EngineTestCase
             ...$reader->sharingOf($artifact)->toArray(),
             'copy' => $copy->getOrElse([]),
         ];
+    }
+
+    private function reader(): ReviewReader
+    {
+        return $this->app->make(ReviewReader::class);
     }
 }

@@ -47,6 +47,24 @@ interface ProjectsApi extends ResourceApi
     public function noteMissingPrograms(string $projectId): void;
 
     /**
+     * Notes the machine a program connected from in the folder of the user's link: a link without a mark gets it when no
+     * other machine of the user holds that folder, and a link of the mark takes the machine's newest name.
+     *
+     * @param  string  $projectId
+     * @param  string  $folder
+     * @param  string  $userId
+     * @param  string  $machineMark
+     * @param  Option<string>  $machineName
+     */
+    public function noteLinkMachine(
+        string $projectId,
+        string $folder,
+        string $userId,
+        string $machineMark,
+        Option $machineName = new None(),
+    ): void;
+
+    /**
      * Asks to move a branch of the project from the expected commit to a later one. ProjectBranchMoveAnswered says what
      * came of it, under the id given here.
      */

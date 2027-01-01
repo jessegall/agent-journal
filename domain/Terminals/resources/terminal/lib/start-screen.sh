@@ -15,13 +15,14 @@ show_start_screen() {
     cp "$folder/screen.json" "$folder/good.json"
     printf '{"read":0}\n' > "$folder/values.json"
     START_FOLDER=$folder
-    refresh_screen "$origin" "$key" "$folder" &
+    # Nothing of the refresher belongs on the screen; it is stopped in the middle of a look.
+    refresh_screen "$origin" "$key" "$folder" > /dev/null 2>&1 &
     refresher=$!
     while :; do
         status=0
         read_machine_window_status "$folder/values.json.more"
         run_screen "$folder/screen.json" "$folder/values.json" || status=$?
-        [ "$status" -ne 0 ] || status=$(jq -r '.ended // 0' "$folder/values.json")
+        [ "$status" -ne 0 ] || status=$(HOME=/dev/null jq -r '.ended // 0' "$folder/values.json")
         if [ "$status" != 0 ] || [ -s "$folder/continued" ]; then
             break
         fi
@@ -53,7 +54,7 @@ show_start_screen() {
 read_machine_window_status() {
     local values=$1 machine="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect"
     [ -s "$machine/machine.json" ] && [ -s "$machine/state/dashboard.json" ] || return 0
-    jq -ce '{machine_status: ([.label, (.active // 0 | tostring)] | join(" · "))}' \
+    HOME=/dev/null jq -ce '{machine_status: ([.label, (.active // 0 | tostring)] | join(" · "))}' \
         "$machine/state/dashboard.json" > "$values"
 }
 
@@ -68,7 +69,7 @@ post_start() {
     local folder=$3 saw=$3/values.json.seen made=$3/start.json
     [ -f "$saw" ] || printf '{}\n' > "$saw"
     rm -f -- "$folder/action.json"
-    jq --slurpfile seen "$saw" '($seen[0] // {}) as $saw | if $saw | has("revision") then .values = $saw else . end' \
+    HOME=/dev/null jq --slurpfile seen "$saw" '($seen[0] // {}) as $saw | if $saw | has("revision") then .values = $saw else . end' \
         "$folder/screen.json" > "$made" || return 1
     post_choice "$1" "$2" "$START_SCREEN" start start "$made" "$folder/action.json" "$folder/values.json.typed"
 }
@@ -77,7 +78,7 @@ post_start() {
 print_start_values() {
     local resumed
     resumed=$(cat "$1/resumed" 2> /dev/null || :)
-    jq -c --arg resumed "$resumed" '.values + (if $resumed == "" then {} else {resume: $resumed} end)' "$1/action.json"
+    HOME=/dev/null jq -c --arg resumed "$resumed" '.values + (if $resumed == "" then {} else {resume: $resumed} end)' "$1/action.json"
 }
 
 # The start screen the journal answered a refused start with, such as the changed choices with their notice, is shown in
@@ -86,7 +87,9 @@ show_refused_start() {
     [ -f "$1/action.json" ] || return 0
     keep_typed_fields "$1/action.json" "$1/values.json.typed"
     replace_screen "$1/action.json" "$1/screen.json"
-    cp "$1/screen.json" "$1/good.json"
+    # The refresher reads the last good screen at any moment, so it is copied beside it and moved there whole.
+    cp "$1/screen.json" "$1/good.chosen"
+    mv "$1/good.chosen" "$1/good.json"
 }
 
 # A start screen that ends without a start: Esc and leaving it end quietly, any other end says why.
@@ -107,7 +110,7 @@ action_continue_conversation() {
 # as journal chat <id> does; one that never did, or whose chat is deleted, is carried on by the chat that starts at once.
 action_resume_session() {
     local driver session run status=0
-    driver=$(jq -r '.values.driver // empty' "$START_FOLDER/screen.json")
+    driver=$(HOME=/dev/null jq -r '.values.driver // empty' "$START_FOLDER/screen.json")
     load_driver "$driver" || return 3
     session=$(choose_driver_session "$driver") || return 3
     run=$(find_session_run "$JOURNAL_PROJECT_ROOT" "$session") || run=
@@ -133,7 +136,7 @@ choose_driver_session() {
         choice=$(run_one_screen "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || choice=
     fi
     rm -rf -- "$folder"
-    printf '%s\n' "$choice" | jq -er '.key | select(. != null and . != "")'
+    printf '%s\n' "$choice" | HOME=/dev/null jq -er '.key | select(. != null and . != "")'
 }
 
 # A conversation chosen on the list goes on here once the journal and its owner allow it, and the list ends.
@@ -158,14 +161,14 @@ action_start_transfer() {
 # The start screen's address with what was named on the command line, so it opens with that chosen, and with the notice
 # it shows, such as a chat that could not be registered.
 start_address() {
-    printf '%s\n' "$START_SCREEN" | jq -rR --arg driver "$1" --arg model "$2" --arg effort "$3" --arg notice "$4" \
+    printf '%s\n' "$START_SCREEN" | HOME=/dev/null jq -rR --arg driver "$1" --arg model "$2" --arg effort "$3" --arg notice "$4" \
         --arg skip "${5:-}" --arg name "${6:-}" --arg git "${7:-}" \
         --arg installed "${8:-}" -f "$JOURNAL_BUNDLE/screen-address.jq"
 }
 
 # The start screen again with everything chosen before, saying that the journal did not register the chat.
 start_address_again() {
-    printf '%s\n' "$START_SCREEN" | jq -rR --argjson values "$1" --arg notice not-registered -f "$JOURNAL_BUNDLE/screen-address.jq"
+    printf '%s\n' "$START_SCREEN" | HOME=/dev/null jq -rR --argjson values "$1" --arg notice not-registered -f "$JOURNAL_BUNDLE/screen-address.jq"
 }
 
 # The name a new chat has unless one is typed: this folder's name, which is also its project's name.
@@ -199,7 +202,7 @@ is_skip_flag() {
 # One value the start screen's choices hold, or nothing.
 start_value() {
     [ -n "$1" ] || return 0
-    printf '%s\n' "$1" | jq -r --arg name "$2" '.[$name] // ""'
+    printf '%s\n' "$1" | HOME=/dev/null jq -r --arg name "$2" '.[$name] // ""'
 }
 
 # Reads every value a start uses into START_<NAME> at once, as each program waits its turn on a busy machine; the same
@@ -210,7 +213,7 @@ load_start_values() {
     START_SESSION='' START_DELIVERY_METHOD='' START_COMPACT_WINDOW='' START_RESUME='' START_PREVIOUS_RUN=''
     START_MODEL='' START_EFFORT='' START_SKIP_FLAG='' START_WEB_FLAG='' START_FOLDER='' START_EXTRA_FILES=''
     START_OTHER_MODELS='' START_START_COMMIT=''
-    eval "$(printf '%s\n' "$1" | jq -r 'to_entries[] | select(.key | test("^[A-Za-z]+$"))
+    eval "$(printf '%s\n' "$1" | HOME=/dev/null jq -r 'to_entries[] | select(.key | test("^[A-Za-z]+$"))
         | "START_\(.key | gsub("(?<c>[A-Z])"; "_\(.c)") | ascii_upcase)=\(.value // "" | tostring | @sh)"')"
     START_LOADED=$1
 }
@@ -222,7 +225,7 @@ read_start_values() {
     require_safe_origin "$origin"
     file=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     fetch_screen "$origin" "$key" "$address" "$file" 20 || status=$?
-    values=$(jq -c '.values' "$file" 2> /dev/null) || values=
+    values=$(HOME=/dev/null jq -c '.values' "$file" 2> /dev/null) || values=
     rm -f -- "$file"
     [ "$status" = 0 ] || stop_for_first_screen "$status"
     if [ -n "$driver" ] && [ "$(start_value "$values" driver)" != "$driver" ]; then
@@ -230,13 +233,13 @@ read_start_values() {
         return 2
     fi
     # Without a screen nothing else is chosen, so the model and effort given on the command line are used as they are.
-    printf '%s\n' "$values" | jq -c --arg model "$model" --arg effort "$effort" \
+    printf '%s\n' "$values" | HOME=/dev/null jq -c --arg model "$model" --arg effort "$effort" \
         'if $model == "" then . else .model = $model end | if $effort == "" then . else .effort = $effort end'
 }
 
 # What the chat starts with as JSON: what was chosen, its name, and the options given on the command line, which win.
 build_chat_values() {
-    printf '%s\n' "$1" | jq -c --arg name "$(default_name)" -f "$JOURNAL_BUNDLE/chat-values.jq"
+    printf '%s\n' "$1" | HOME=/dev/null jq -c --arg name "$(default_name)" -f "$JOURNAL_BUNDLE/chat-values.jq"
 }
 
 read_argument() {

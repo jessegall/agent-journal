@@ -9,8 +9,10 @@ use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\EndedContainerCleaner;
+use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\ReachableDocker;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Settings\Contracts\InstallationId;
 use Illuminate\Contracts\Cache\Repository;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
@@ -103,18 +105,33 @@ final class EndedContainerCleanerTest extends EngineTestCase
         $this->assertTrue($docker->inspectNamed($running->name)->isDefined());
     }
 
-    public function test_a_step_a_failed_image_build_left_goes_and_a_container_the_journal_named_stays(): void
+    public function test_a_container_of_another_owner_stays_however_it_looks(): void
     {
         $docker = new SeenDocker();
-        $step = $docker->startContainer(new ContainerStart('sha256:5a37d0', 'sad_mahavira', ['apt-get']));
-        $kept = $docker->startContainer(new ContainerStart('sha256:5a37d0', 'journal-project-docker-1', []));
+        $foreign = $docker->startContainer(new ContainerStart('sha256:5a37d0', 'sad_mahavira', ['apt-get']));
+        $elsewhere = $this->temporaryIn($docker, 'journal-folder-copy-1', VolumeLabel::markOf('another'));
+        $unnamed = $this->temporaryIn($docker, 'node-1', []);
 
-        $docker->endContainer($step->name);
-        $docker->endContainer($kept->name);
+        $docker->endContainer($foreign->name);
+        $docker->endContainer($elsewhere->name);
+        $docker->endContainer($unnamed->name);
 
         $this->cleanAfterWaiting($docker);
 
-        $this->assertSame([$step->id], $docker->removedContainers);
+        $this->assertSame([], $docker->removedContainers);
+    }
+
+    public function test_a_container_with_the_label_of_this_installation_goes_whatever_its_name(): void
+    {
+        $docker = new SeenDocker();
+        $mark = VolumeLabel::markOf($this->app->make(InstallationId::class)->value());
+        $own = $this->temporaryIn($docker, 'node-1', $mark);
+
+        $docker->endContainer($own->name);
+
+        $this->cleanAfterWaiting($docker);
+
+        $this->assertSame([$own->id], $docker->removedContainers);
     }
 
     public function test_a_round_lists_the_containers_once_and_inspects_none_however_many_ended(): void
@@ -154,7 +171,10 @@ final class EndedContainerCleanerTest extends EngineTestCase
 
         $reachable = $this->app->make(ReachableDocker::class);
 
-        return new EndedContainerCleaner($docker, $this->app->make(Journal::class), $cache, $reachable);
+        $journal = $this->app->make(Journal::class);
+        $installation = $this->app->make(InstallationId::class);
+
+        return new EndedContainerCleaner($docker, $journal, $cache, $reachable, $installation);
     }
 
     /**
@@ -165,6 +185,21 @@ final class EndedContainerCleanerTest extends EngineTestCase
         $labels = [ContainerStart::ACTOR_LABEL => 'actor-1'];
 
         return $docker->startContainer(new ContainerStart('journal-agent', $name, [], labels: $labels));
+    }
+
+    /**
+     * A running container for one piece of work, under the name and the labels.
+     *
+     * @param  SeenDocker  $docker
+     * @param  string  $name
+     * @param  array<string, string>  $labels
+     * @return Container
+     */
+    private function temporaryIn(SeenDocker $docker, string $name, array $labels): Container
+    {
+        $start = new ContainerStart('node', $name, [], labels: $labels);
+
+        return $docker->startContainer($start->asTemporary());
     }
 
     /**

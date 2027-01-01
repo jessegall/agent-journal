@@ -390,6 +390,8 @@ readonly canAsk: boolean,
 readonly answer: UpdateAnswer | null,
 readonly failure: UpdateFailure | null,
 readonly question: UpdateQuestion,
+readonly isTakenOnce: boolean,
+readonly isRefused: boolean,
 };
 export type TransferChoice = {
 readonly change: TransferChangeData,
@@ -412,7 +414,7 @@ readonly typesSettings: boolean,
 readonly room: LineRoom,
 };
 export type WaiterAction = 'interrupt' | 'settings';
-export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Low-Priority' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Starts-Noted' | 'Journal-Start-Level' | 'Journal-Leave' | 'Journal-Restarts' | 'Journal-Change-Account' | 'Journal-Turn-Choice' | 'Journal-Started-At';
+export type WaiterHeader = 'Journal-Poll-Processes' | 'Journal-Takes-Interrupts' | 'Journal-Takes-Wake' | 'Journal-Work-Signal' | 'Journal-Takes-Settings' | 'Journal-Takes-Update-Question' | 'Journal-Wake-Way' | 'Journal-Live-Processes' | 'Journal-Live-Commands' | 'Journal-Processor-Times' | 'Journal-Low-Priority' | 'Journal-Machine-Memory' | 'Journal-Container-Memory' | 'Journal-Machine-Mark' | 'Journal-Folder-Client' | 'Journal-Machine-Name' | 'Journal-Waiting-Starts' | 'Journal-Starts-Noted' | 'Journal-Start-Level' | 'Journal-Leave' | 'Journal-Restarts' | 'Journal-Change-Account' | 'Journal-Turn-Choice' | 'Journal-Turn-Waiting' | 'Journal-Started-At';
 export type WaiterReply = {
 readonly work: TerminalProcessWorkData,
 readonly headers: Record<string, string>,

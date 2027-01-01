@@ -8,7 +8,7 @@ required: false
 
 In a cluster your container reaches the web alone, over HTTPS. Any other address and port is closed, such as SSH on a
 server, unless it is open for your profile. `profiles_index` gives of each profile the `addresses` that are open, the
-`waitingAddresses` that were requested, and `canOpenAddresses`: whether its agents open addresses themselves.
+`waitingAddressRequests`: how many requests await a decision, and `canOpenAddresses`: whether its agents open addresses themselves.
 
 Does your work need an address that is closed? Stop at the first yes.
 

@@ -115,6 +115,7 @@ return [
     'frontend.profile_skills.every_agent' => ':count for every agent',
     'frontend.profile_skills.find' => 'Search skills',
     'frontend.profile_skills.none_found' => 'No matching skills',
+    'frontend.profile_image.none_found' => 'No matching images',
     'frontend.profile_skills.read_first' => 'Read at session start',
     'frontend.profile_skills.remove' => 'Remove :name',
     'frontend.profile_skills.title' => 'Skills',
@@ -265,6 +266,7 @@ return [
     'refused.grants_of_user' => 'Only a user changes what the agents of a profile may use of other parts, such as secrets and services. Your user does that in the journal: Profiles, :name, Access.',
     'refused.hidden' => 'There is no such profile.',
     'refused.journal_required' => 'Claude Code or Codex subagents need journal subagents turned on.',
+    'refused.own_image' => 'You work by the profile :name, so only a user changes its image.',
     'refused.moved_by_agent' => 'Only a user can move a working agent to :name, because it has addresses, secrets or integrations.',
 
     // ----------[ Resource ]----------

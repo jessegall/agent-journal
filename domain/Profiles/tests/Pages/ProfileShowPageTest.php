@@ -140,6 +140,33 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->assertTrue($this->domain(ProfilesApi::class)->findOrFailById($profile->id)->toolkitImageId->isEmpty());
     }
 
+    public function test_an_image_beyond_the_first_offered_keeps_its_name_and_others_are_found(): void
+    {
+        $profile = $this->profile();
+        $picked = $this->createImage('Web tools');
+
+        $this->post(route('profiles.update', $profile->id), ['toolkitImageId' => $picked->id]);
+
+        foreach (range(1, 200) as $number) {
+            $this->createImage(sprintf('Image %03d', $number));
+        }
+
+        $other = $this->createImage('Writer');
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profileImage.value', $picked->id)
+            ->where('profileImage.options', fn (Collection $options): bool => $options->pluck('label')
+                ->contains('Web tools') && $options->pluck('value')->doesntContain($other->id)));
+
+        $this->get("/profiles/{$profile->id}?imageSearch=writ")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profileImage.search', 'writ')
+            ->where('profileImage.options', fn (Collection $options): bool => $options->pluck('value')->all() === [
+                $other->id,
+                $picked->id,
+                '',
+            ]));
+    }
+
     public function test_what_the_profile_runs_on_shows_with_what_each_driver_offers(): void
     {
         $profile = $this->profile();

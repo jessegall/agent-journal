@@ -16,6 +16,7 @@ function row(title: string, first: number, count: number) {
         title: `S${first + at}`,
         frame: { address: `/artifact-screens/${first + at}`, title: "S", width: 390, height: 844 },
         line: null,
+        inProgress: null,
         href: `/artifacts/1/versions/1?screen=${first + at}`,
     }));
 

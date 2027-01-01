@@ -6,6 +6,8 @@ namespace Domain\TestExtension\Commands\StartSourcedNotesReader;
 
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Delegation\DelegationDomain;
 use Domain\Integrations\IntegrationsDomain;
@@ -19,7 +21,9 @@ use Domain\TestExtension\Data\StartNotesReaderData;
 #[Atomic]
 #[RequiresOptionalDomain(DelegationDomain::class)]
 #[RequiresOptionalDomain(IntegrationsDomain::class)]
-final readonly class StartSourcedNotesReaderCommand extends Command
+final readonly class StartSourcedNotesReaderCommand extends Command implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(public StartNotesReaderData $data) {}
 }

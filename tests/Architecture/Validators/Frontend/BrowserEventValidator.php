@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Frontend;
 
+use App\Http\Live\LiveValueShown;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -126,6 +128,7 @@ final readonly class BrowserEventValidator extends CodeValidator
         $findings = $heard['findings'];
 
         $sent = array_column($ofType('group'), 'name');
+        $liveValues = self::liveValuesOf($ofType('class'));
         $eventClasses = [];
 
         foreach ($broadcasts as $broadcast) {
@@ -137,6 +140,10 @@ final readonly class BrowserEventValidator extends CodeValidator
         }
 
         foreach ($heard['names'] as [$name, $location]) {
+            if (in_array(Str::before($name, '@'), $liveValues, true)) {
+                continue;
+            }
+
             $fault = self::faultOf($name, $sent, $eventClasses);
 
             if ($fault !== null) {
@@ -170,6 +177,20 @@ final readonly class BrowserEventValidator extends CodeValidator
     public function message(): string
     {
         return 'Listen for a name the server broadcasts, with a dot in front, and remove a broadcast nobody hears.';
+    }
+
+    /**
+     * The names a script listens for live values by, each without the subject behind the @ that the server adds.
+     *
+     * @param  list<array<string, mixed>>  $classes
+     * @return list<string>
+     */
+    private static function liveValuesOf(array $classes): array
+    {
+        $shown = array_filter($classes, static fn (array $class): bool => $class['parent'] === LiveValueShown::class);
+        $names = array_merge([], ...array_column($shown, 'valueNames'));
+
+        return array_map(static fn (string $name): string => ".value.{$name}", $names);
     }
 
     /**
@@ -438,6 +459,7 @@ final readonly class BrowserEventValidator extends CodeValidator
                             "{$root}/Broadcasts/Unheard.php:12 Unheard is broadcast and no page listens for it",
                             "{$root}/js/page.ts:11 unresolved: `.\${kind}`",
                             "{$root}/js/page.ts:13 unresolved: the server has no Menu::missing",
+                            "{$root}/js/page.ts:20 .value.missing@room is listened for, and no class sends it",
                             "{$root}/js/page.ts:4 NoDot has no dot in front, so Echo listens for an event class of Laravel that nothing sends",
                             "{$root}/js/page.ts:7 .NobodySends is listened for, and no class sends it",
                         ],

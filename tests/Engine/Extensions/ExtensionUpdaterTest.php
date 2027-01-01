@@ -8,6 +8,7 @@ use App\Engine\Extensions\Commands\NoteNewestVersion\NoteNewestVersionCommand;
 use App\Engine\Extensions\Console\ExtensionUpdater;
 use App\Engine\Extensions\ExtensionFetchNotes;
 use App\Engine\Extensions\Jobs\FetchExtension;
+use App\Engine\Extensions\Jobs\RequestExtensionInstall;
 use App\Engine\Extensions\Models\Extension;
 use App\Engine\Extensions\Models\ExtensionVersion;
 use App\Engine\Extensions\Resources\ExtensionVersionResource;
@@ -40,6 +41,35 @@ final class ExtensionUpdaterTest extends EngineTestCase
         $approved = ExtensionVersion::query()->findOrFail($newer->id);
 
         $this->assertSame($extension->added_by_actor_id, $approved->approved_by_actor_id);
+    }
+
+    public function test_the_restart_is_said_before_the_install_begins(): void
+    {
+        $extension = $this->installedWithNewer();
+        $newer = $this->keptVersion('box-labels', digest: 'second');
+
+        $this->answerWhileWaiting($newer, "result=updated\n");
+
+        $this->artisan('extensions:update', ['package' => $extension->package])
+            ->expectsOutputToContain(__('core.engine.extensions.console.extension_updater.restarting'))
+            ->assertSuccessful();
+    }
+
+    public function test_a_second_run_during_an_install_says_it_is_still_installing_and_starts_nothing(): void
+    {
+        $extension = $this->installedWithNewer();
+        $newer = $this->keptVersion('box-labels', digest: 'second');
+        $this->writeReport('taken-extension-request', 'install '.Str::lower($newer->id).' '.time());
+        Queue::fake([FetchExtension::class, RequestExtensionInstall::class]);
+
+        $this->artisan('extensions:update', ['package' => $extension->package])
+            ->expectsOutputToContain(__('core.engine.extensions.console.extension_updater.still_installing', [
+                'name' => $extension->package,
+            ]))
+            ->assertSuccessful();
+
+        Queue::assertNotPushed(FetchExtension::class);
+        Queue::assertNotPushed(RequestExtensionInstall::class);
     }
 
     public function test_an_install_that_fails_ends_the_command_with_the_reason(): void

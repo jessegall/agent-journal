@@ -73,14 +73,15 @@ print_newest_client() {
     printf '%s\n' "$clients/$newest"
 }
 
-# Fetches the files with the digest from the address and makes them the ones its terminals go on with, once for all
-# terminals that ask. Fails when they did not come, and why stands in the folder:
+# Fetches the files of the digest for all terminals of the address, with Always or a yes for it in UPDATE_YES; fails,
+# and keeps why, when they do not come:
 #   fetch_client <origin> <key> <address of the files> <digest> <client that runs>
 fetch_client() {
     local folder digest=$4 reason=
     folder=$(print_updates_folder "$1")
-    updates_by_itself "$1" && is_client_digest "$digest" || return 1
+    is_client_digest "$digest" && { updates_by_itself "$1" || [ "$digest" = "${UPDATE_YES:-}" ]; } || return 1
     ! has_failed_lately "$folder" "$digest" || return 1
+    (umask 077 && mkdir -p "$folder") || return 1
     take_update_lock "$folder" || return 1
     holds_client "$folder/$digest" "$digest" || reason=$(fetch_files "$2" "$3" "$folder" "$digest" "$5")
     [ -n "$reason" ] || use_client "$folder" "$digest" || reason=unwritten
@@ -193,7 +194,7 @@ is_private_address() {
 # Whether every file of the answer is a text under a plain name inside the client. The names the digest leaves out are
 # written here and never come from the journal.
 has_plain_files() {
-    jq -e --argjson most "$UPDATE_FILES_LIMIT" '
+    HOME=/dev/null jq -e --argjson most "$UPDATE_FILES_LIMIT" '
         .files | type == "object" and length > 0 and length <= $most and all(to_entries[];
             (.value | type == "string")
             and (.key | test("\\A[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*\\z"))
@@ -203,9 +204,9 @@ has_plain_files() {
 
 write_files() {
     local name
-    jq -r '.files | keys[]' "$1" | {
+    HOME=/dev/null jq -r '.files | keys[]' "$1" | {
         while IFS= read -r name; do
-            mkdir -p "$2/$(dirname "$name")" && jq -j --arg name "$name" '.files[$name]' "$1" > "$2/$name" || exit 1
+            mkdir -p "$2/$(dirname "$name")" && HOME=/dev/null jq -j --arg name "$name" '.files[$name]' "$1" > "$2/$name" || exit 1
             # The answer names no file modes; a script says itself that it is one.
             [ "$(head -c 2 "$2/$name" | tr -d '\000')" != '#!' ] || chmod 0700 "$2/$name" || exit 1
         done

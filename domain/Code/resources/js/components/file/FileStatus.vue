@@ -2,8 +2,8 @@
 import { computed } from "vue";
 import type { CodePlace } from "@components/code/codePlace";
 import Icon from "@components/icon/Icon.vue";
+import PathText from "@components/text/PathText.vue";
 import { translate } from "@shared/translate";
-import { withMarkedTurns } from "@shared/turningSigns";
 import { indentOf, languageLabelOf } from "../../fileFacts";
 
 /**
@@ -22,7 +22,6 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
-const steps = computed(() => props.path?.split("/") ?? []);
 const language = computed(() => (props.path === null ? null : languageLabelOf(props.path)));
 
 const indent = computed(() => {
@@ -37,12 +36,14 @@ const indent = computed(() => {
 
 <template>
     <template v-if="branch !== null">
-        <span class="flex flex-none items-center gap-1.5"><Icon name="branch" :size="12" />{{ branch }}</span>
+        <span class="flex flex-none items-center gap-1.5">
+            <Icon name="branch" :size="12" />
+            {{ branch }}
+        </span>
     </template>
-    <span class="min-w-0 flex-1 truncate" data-status-path>
-        <template v-for="(step, index) in steps" :key="index">
-            <template v-if="index > 0"> / </template>
-            <span :class="{ 'text-text': index === steps.length - 1 }">{{ withMarkedTurns(step) }}</span>
+    <span class="min-w-0 flex-1" data-status-path>
+        <template v-if="path">
+            <PathText :path="path" is-spaced name-class="text-text" />
         </template>
     </span>
     <template v-if="text !== null">

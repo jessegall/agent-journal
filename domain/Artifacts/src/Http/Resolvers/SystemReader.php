@@ -387,7 +387,8 @@ final readonly class SystemReader
             return [SystemFactData::bare(__('artifacts.system.not_chosen'))];
         }
 
-        $names = $this->systems->projectNames();
+        $keys = self::projectKeysOf($standing->mine);
+        $names = $this->systems->projectNames($keys);
         $mine = array_column($standing->mine, 'id');
         $uses = [];
         $others = 0;
@@ -408,7 +409,7 @@ final readonly class SystemReader
                 continue;
             }
 
-            $uses[] = SystemFactData::plain($names[$key->get()] ?? $key->get(), $version);
+            $uses[] = SystemFactData::plain($names[$key->get()] ?? __('artifacts.system.gone_project'), $version);
         }
 
         if ($others > 0) {
@@ -422,6 +423,25 @@ final readonly class SystemReader
         }
 
         return $uses;
+    }
+
+    /**
+     * The keys of the projects the choices are for.
+     *
+     * @param  list<ArtifactSystemChoice>  $choices
+     * @return list<string>
+     */
+    private static function projectKeysOf(array $choices): array
+    {
+        $keys = [];
+
+        foreach ($choices as $choice) {
+            foreach ($choice->projectKey() as $key) {
+                $keys[] = $key;
+            }
+        }
+
+        return $keys;
     }
 
     /**

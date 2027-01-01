@@ -16,3 +16,5 @@ follow(menu.value?.readAgainOn ?? []);
 follow([".Listed"]);
 useViewerEvent<{ name: string }>(".Wrapped", show);
 dismissal.listen();
+channel.listen(".value.roomScene@room", show);
+channel.listen(".value.missing@room", show);

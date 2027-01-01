@@ -66,10 +66,10 @@ use_session_folder() {
 # Claude reaches a pinned journal through the same local relay as its hooks.
 write_mcp_config() {
     if [ -n "${JOURNAL_TLS_PIN:-}" ]; then
-        jq -n --arg relay "$JOURNAL_BUNDLE/mcp-relay.sh" \
+        HOME=/dev/null jq -n --arg relay "$JOURNAL_BUNDLE/mcp-relay.sh" \
             '{mcpServers: {journal: {type: "stdio", command: "sh", args: [$relay]}}}' > "$1/journal-mcp.json"
     else
-        jq --arg origin "$2" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
+        HOME=/dev/null jq --arg origin "$2" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
             "$JOURNAL_BUNDLE/claude-mcp.json" > "$1/journal-mcp.json"
     fi
 }
@@ -78,7 +78,7 @@ write_mcp_config() {
 # later for a model goes before it: write_compact_window <chat folder> <tokens or nothing>
 write_compact_window() {
     case "$2" in '' | *[!0-9]*) return 0 ;; esac
-    jq --argjson window "$2" 'del(.autoCompactWindow, .modelSettings[]?.autoCompactWindow)
+    HOME=/dev/null jq --argjson window "$2" 'del(.autoCompactWindow, .modelSettings[]?.autoCompactWindow)
         | if $window > 0 then .autoCompactWindow = $window else . end' "$1/settings.json" > "$1/settings.json.new" &&
         mv "$1/settings.json.new" "$1/settings.json"
 }
@@ -87,7 +87,7 @@ write_compact_window() {
 # names a program or a folder, and never the switch that turns off every hook: copy_run_choices <config> <earlier folder>
 copy_run_choices() {
     [ -f "$2/settings.json" ] || return 0
-    jq -s '
+    HOME=/dev/null jq -s '
         def is_plain: type == "boolean" or type == "number" or (type == "string" and test("^[A-Za-z0-9 ()_-]+$"));
         def names_program: test("Helper|Refresh|Export|Shell|Login|^disableAllHooks$");
         .[1] as $own
@@ -173,7 +173,7 @@ print_unattended_tools() {
 
 # The line on its input that gives Claude a prompt as its next turn: print_turn_message <prompt file>
 print_turn_message() {
-    jq -Rsc '{type: "user", parent_tool_use_id: null, message: {role: "user", content: .}}' "$1"
+    HOME=/dev/null jq -Rsc '{type: "user", parent_tool_use_id: null, message: {role: "user", content: .}}' "$1"
 }
 
 # Turns without a window, one for each such line on the standard input, printed as JSON lines. A driver that may not skip
@@ -245,18 +245,18 @@ open_login() {
 
 # The state of the chat names the account the user is signed in with, which is not the one of this login.
 forget_user_account() {
-    jq 'del(.oauthAccount)' "$1/.claude.json" > "$1/.claude.json.new" && mv "$1/.claude.json.new" "$1/.claude.json"
+    HOME=/dev/null jq 'del(.oauthAccount)' "$1/.claude.json" > "$1/.claude.json.new" && mv "$1/.claude.json.new" "$1/.claude.json"
 }
 
 # Whether the turn ended as the login was refused: is_login_refused <chat folder>
 is_login_refused() {
-    tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -eRn '[inputs | fromjson? | objects | select(.type == "result")] | last
+    tail -n 100 "$1/turn.jsonl" 2> /dev/null | HOME=/dev/null jq -eRn '[inputs | fromjson? | objects | select(.type == "result")] | last
         | .is_error and (.api_error_status == 401 or ((.result // "") | test("^Failed to authenticate")))' > /dev/null
 }
 
 # Whether the turn ended as nobody is signed in to Claude on this machine: is_signed_out <chat folder>
 is_signed_out() {
-    tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -eRn '[inputs | fromjson? | objects | select(.type == "result")] | last
+    tail -n 100 "$1/turn.jsonl" 2> /dev/null | HOME=/dev/null jq -eRn '[inputs | fromjson? | objects | select(.type == "result")] | last
         | .is_error and ((.result // "") | test("^Not logged in"))' > /dev/null
 }
 
@@ -270,7 +270,7 @@ is_channel_chosen() {
 
 # The channel runs beside the driver over its standard input and output, reading the chat folder.
 write_channel_config() {
-    jq -n --arg script "$JOURNAL_BUNDLE/journal-channel.sh" --arg folder "$1" \
+    HOME=/dev/null jq -n --arg script "$JOURNAL_BUNDLE/journal-channel.sh" --arg folder "$1" \
         '{mcpServers: {"journal-channel": {command: "sh", args: [$script, $folder]}}}' > "$1/channel-mcp.json"
 }
 
@@ -280,7 +280,7 @@ list_driver_sessions() {
     local transcript
     list_newest_transcripts "$1" | while IFS= read -r transcript; do
         print_session_item "$transcript"
-    done | jq -s --arg project "$(basename "$1")" '{project: $project, sessions: .}'
+    done | HOME=/dev/null jq -s --arg project "$(basename "$1")" '{project: $project, sessions: .}'
 }
 
 # Copies an earlier session of the folder into the chat folder, where the driver looks for it to resume it:
@@ -362,6 +362,6 @@ print_file_id() {
 print_session_item() {
     local changed
     changed=$(LC_ALL=C date -r "$1" '+%d %b %H:%M')
-    tail -c 65536 "$1" | tail -n +2 | jq -R 'fromjson? // empty' |
-        jq -sc --arg key "$(basename "$1" .jsonl)" --arg changed "$changed" -f "$JOURNAL_BUNDLE/claude-session-item.jq"
+    tail -c 65536 "$1" | tail -n +2 | HOME=/dev/null jq -R 'fromjson? // empty' |
+        HOME=/dev/null jq -sc --arg key "$(basename "$1" .jsonl)" --arg changed "$changed" -f "$JOURNAL_BUNDLE/claude-session-item.jq"
 }

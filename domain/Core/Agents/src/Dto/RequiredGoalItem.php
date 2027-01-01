@@ -7,6 +7,8 @@ namespace Domain\Core\Agents\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Enums\RequiredAction;
 
 /**
@@ -23,6 +25,7 @@ final class RequiredGoalItem extends JournalDto
      * @param  Option<string>  $howToRead  the sentence that says how it is read, when the message itself is not all
      * @param  Option<string>  $on  how a short line names the record the message is about
      * @param  bool  $isPaused  whether the work it is about is paused, so nothing is owed for now
+     * @param  Option<RecordReference>  $record  the goal the message is the brief of
      */
     public function __construct(
         public readonly string $inboxId,
@@ -33,6 +36,7 @@ final class RequiredGoalItem extends JournalDto
         public readonly Option $howToRead = new None(),
         public readonly Option $on = new None(),
         public readonly bool $isPaused = false,
+        public readonly Option $record = new None(),
     ) {}
 
     /**
@@ -59,6 +63,7 @@ final class RequiredGoalItem extends JournalDto
         return clone ($this, [
             'on' => $brief->label,
             'isPaused' => $brief->isPaused,
+            'record' => new Some($brief->record),
         ]);
     }
 

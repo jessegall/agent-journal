@@ -15,8 +15,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('test_library_loans_return')]
-#[Description('test_library_loans.tools.return.description')]
 #[Policy(Loan::class, Authorize::Read)]
+#[Description('test_library_loans.tools.return.description')]
 final class ReturnLoanTool extends CommandTool
 {
     protected string $command = ReturnLoanCommand::class;
@@ -27,8 +27,6 @@ final class ReturnLoanTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'loan' => $schema->string()->description(__('test_library_loans.tools.return.loan'))->required(),
-        ];
+        return ['loan' => $schema->string()->description(__('test_library_loans.tools.return.loan'))->required()];
     }
 }

@@ -1,0 +1,18 @@
+x-logs: &logs
+    driver: local
+    options:
+        max-size: "10m"
+        max-file: "3"
+x-installation: &installation
+    journal.installation: ${JOURNAL_INSTALLATION:-}
+
+services:
+    app:
+        logging: *logs
+        labels: *installation
+    queue:
+        labels: *installation
+    vite:
+        logging: *logs
+    postgres:
+        image: postgres:18-alpine

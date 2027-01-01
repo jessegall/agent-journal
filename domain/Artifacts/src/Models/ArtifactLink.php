@@ -15,6 +15,7 @@ use Domain\Artifacts\Dto\LinkIssue;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Enums\LinkLifetime;
 use Domain\Artifacts\Events\ArtifactVisitorCommentsChanged;
+use Domain\Artifacts\Events\ArtifactVisitorPlayChanged;
 use Domain\Artifacts\Events\ArtifactVisitorsCommented;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Resources\ArtifactLinkResource;
@@ -49,6 +50,7 @@ use Override;
  * @property ClearableOption<string> $password_digest
  * @property ClearableOption<string> $secret_reference
  * @property bool $comments_open
+ * @property bool $plays
  *
  * @method static \App\Engine\Domains\ModelQuery<static> awayFrom(string $origin)
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithSecret()
@@ -89,6 +91,7 @@ final class ArtifactLink extends RootModel
             'expires_at' => 'datetime',
             'never_ends' => 'boolean',
             'comments_open' => 'boolean',
+            'plays' => 'boolean',
             'ended_at' => 'datetime',
             'end_reason' => ClearableOption::asCast(LinkEndReason::class),
         ];
@@ -125,6 +128,7 @@ final class ArtifactLink extends RootModel
         string $rules,
         Option $reference = new None(),
     ): void {
+        self::assertPreviewed($issuer, $issue, $release);
         self::assertIntact($release);
         self::assertRoomFor($artifact->id);
         self::assertSecretUnused($issue);
@@ -133,6 +137,38 @@ final class ArtifactLink extends RootModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Lets visitors of the link play its copy; only a link that is there does.
+     */
+    public function startPlaying(Artifact $artifact): void
+    {
+        if ($this->secret_digest->isEmpty() || $this->plays) {
+            return;
+        }
+
+        $this->plays = true;
+
+        $this->save();
+
+        $this->raise(new ArtifactVisitorPlayChanged($artifact->id, $artifact->actor_id));
+    }
+
+    /**
+     * Has visitors of the link see only the pictures again.
+     */
+    public function stopPlaying(Artifact $artifact): void
+    {
+        if (! $this->plays) {
+            return;
+        }
+
+        $this->plays = false;
+
+        $this->save();
+
+        $this->raise(new ArtifactVisitorPlayChanged($artifact->id, $artifact->actor_id));
+    }
 
     /**
      * Has the link take comments of visitors; only a link that is there does.
@@ -147,7 +183,7 @@ final class ArtifactLink extends RootModel
 
         $this->save();
 
-        $this->raise(new ArtifactVisitorCommentsChanged($artifact->id, $artifact->actor_id));
+        $this->raise(new ArtifactVisitorCommentsChanged($artifact->id, $artifact->actor_id, false));
     }
 
     /**
@@ -163,7 +199,7 @@ final class ArtifactLink extends RootModel
 
         $this->save();
 
-        $this->raise(new ArtifactVisitorCommentsChanged($artifact->id, $artifact->actor_id));
+        $this->raise(new ArtifactVisitorCommentsChanged($artifact->id, $artifact->actor_id, false));
     }
 
     /**
@@ -195,6 +231,7 @@ final class ArtifactLink extends RootModel
             'secret_reference' => $reference->getOrElse(null),
             'password_digest' => $issue->passwordDigest->getOrElse(null),
             'comments_open' => false,
+            'plays' => $issue->plays,
             'generation' => $issue->generation + 1,
             'issuer_actor_id' => $issuer->actorId(),
             'operation_id' => $issue->operationId,
@@ -284,6 +321,16 @@ final class ArtifactLink extends RootModel
 
         if ($isNew && self::query()->open()->count() + $shared >= self::LINK_LIMIT) {
             throw LinkRefused::tooMany();
+        }
+    }
+
+    /**
+     * Refuses Play for a copy the person who makes the link has not seen play.
+     */
+    private static function assertPreviewed(Actor $issuer, LinkIssue $issue, ArtifactRelease $release): void
+    {
+        if ($issue->plays && ! $release->isPreviewedBy($issuer)) {
+            throw LinkRefused::reviewAgain();
         }
     }
 

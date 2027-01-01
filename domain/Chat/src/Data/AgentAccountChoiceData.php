@@ -13,7 +13,6 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Attributes\ChangedBy;
-use Domain\Chat\Support\AgentAccountReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -37,7 +36,6 @@ final class AgentAccountChoiceData extends JournalData
      * @param  string  $defaultEffort  the effort a new chat starts on
      * @param  Option<string>  $usage  how much of its fullest limit is used; none when no limit was reported
      * @param  Option<string>  $note  what the agent loses with this account, such as its session
-     * @param  Option<string>  $lockedBy  why the agent cannot go on with it where it works
      */
     public function __construct(
         #[Ulid]
@@ -52,7 +50,6 @@ final class AgentAccountChoiceData extends JournalData
         public readonly string $defaultEffort,
         public readonly Option $usage = new None(),
         public readonly Option $note = new None(),
-        public readonly Option $lockedBy = new None(),
     ) {}
 
     /**
@@ -79,6 +76,20 @@ final class AgentAccountChoiceData extends JournalData
     }
 
     /**
+     * The choice that stands for the sign-in of the user's machine: their local account, or else one of the journal of
+     * that provider, whose use says nothing about the machine.
+     */
+    public static function ofMachineSignIn(AccountContract $account): self
+    {
+        $choice = self::fromAccount($account);
+
+        return clone($choice, [
+            'label' => __('chat.agent_menu.machine_sign_in'),
+            'usage' => $account->isLocal ? $choice->usage : new None(),
+        ]);
+    }
+
+    /**
      * The choice of an account for an agent that already works, with whether it takes up an earlier session there.
      *
      * @param  AgentContract  $agent
@@ -90,7 +101,6 @@ final class AgentAccountChoiceData extends JournalData
     {
         $provider = $agent->driver::provider();
         $isOfOther = ! $account->provider instanceof $provider;
-        $isLocked = ! AgentAccountReader::canUse($agent, $account);
 
         $isKept = $agent->driver::driverOn($account)
             ->filter(in_array(?, $keptDrivers, true))
@@ -101,7 +111,6 @@ final class AgentAccountChoiceData extends JournalData
         return clone(self::fromAccount($account), [
             'label' => $account->isLocal ? __('chat.agent_menu.machine_sign_in') : $account->label,
             'note' => Option::when($isOfOther, __($noteKey)),
-            'lockedBy' => Option::when($isLocked, __('chat.agent_menu.only_in_docker')),
         ]);
     }
 

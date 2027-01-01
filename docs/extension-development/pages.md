@@ -882,6 +882,7 @@ Know this about your Vue files:
 - **`PageActionButton`** draws a `PageActionData`, with its question, its form and its refusal.
 - **Answers to choose from** are drawn by `QuestionChoices`, from `@domain/questions/exports/QuestionChoices.vue`. Give it
   a label, the choices, whether several may be chosen, and a `v-model` of the chosen labels.
+- **A type of another domain** comes from its `exports/types`, such as `@domain/chat/exports/types`.
 
 ## Reading along with an agent
 
@@ -1194,6 +1195,13 @@ There are more in `domain/Chat/src/Http/Menus`. The item in the menu at the left
 An open page follows what others change. Your events do that: `reloadSignals:` of a value, and `#[ReloadSignal]` above
 the model for a list and a page about one record. The page then reads only that value again. See
 [Commands and events](commands-and-events.md#an-event).
+
+- **Give a group of events a name no other has.** The journal's own notes have a `NoteEvent`, so the small extension
+  calls its own `TestNoteEvent`.
+- **On the page of one record**, a value reads again only for that record. Name a list of many records beside it
+  `results`: that one may read again for any of them.
+- **A value of `sharedProps()`** stays as it was until you say which events change it:
+  `DataResolver::liveReadOf($this->newestTitles(...), [TestNoteEvent::class])`.
 
 To put a new value on the page without a request, or to show something that moves, see
 [Live messages](live-messages.md).

@@ -11,9 +11,11 @@ use App\Engine\Domains\OpenConnections;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonInterface;
 use Domain\Toolkits\Data\AttemptOutcomeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
+use Domain\Toolkits\Data\SealData;
 use Domain\Toolkits\Dto\BoundedProgramOutput;
 use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Enums\BuildStatus;
@@ -50,6 +52,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $worker_connection
+ * @property ClearableOption<string> $seal_digest
+ * @property ClearableOption<string> $seal_paths
  * @property-read ToolkitBuild $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -89,6 +93,8 @@ final class ToolkitAttempt extends ChildModel
      * @column steps list<string>
      * @column artifact_refs list<string>
      * @column image_digest \App\Engine\Options\ClearableOption<string>
+     * @column seal_digest \App\Engine\Options\ClearableOption<string>
+     * @column seal_paths \App\Engine\Options\ClearableOption<string>
      * @column proof_digest \App\Engine\Options\ClearableOption<string>
      * @column status \Domain\Toolkits\Enums\BuildStatus
      * @column tail \App\Engine\Options\ClearableOption<string>
@@ -108,6 +114,8 @@ final class ToolkitAttempt extends ChildModel
             'steps' => 'array',
             'artifact_refs' => 'array',
             'image_digest' => ClearableOption::class,
+            'seal_digest' => ClearableOption::class,
+            'seal_paths' => ClearableOption::class,
             'proof_digest' => ClearableOption::class,
             'status' => BuildStatus::class,
             'tail' => ClearableOption::class,
@@ -159,6 +167,18 @@ final class ToolkitAttempt extends ChildModel
     }
 
     /**
+     * Saves the image with the seal it has now in place of the one the attempt made.
+     */
+    public function seal(SealData $data): void
+    {
+        $this->image_digest = new Some($data->imageDigest);
+        $this->seal_digest = new Some($data->sealDigest);
+        $this->seal_paths = new Some($data->sealPaths);
+
+        $this->save();
+    }
+
+    /**
      * Ends the attempt without a result, as its worker stopped; the checks it made stay.
      *
      * @param  Option<string>  $reason  what a user reads of it, when the build does not go on
@@ -192,6 +212,8 @@ final class ToolkitAttempt extends ChildModel
 
         $this->status = $outcome->status;
         $this->image_digest = $outcome->imageDigest;
+        $this->seal_digest = $outcome->sealDigest;
+        $this->seal_paths = $outcome->sealPaths;
         $this->proof_digest = $outcome->proofDigest;
 
         $this->ended_at = now();

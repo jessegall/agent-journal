@@ -48,11 +48,11 @@ await_certificate() {
     local tries=0 reason
     while [ "$tries" -lt 60 ]; do
         case "$(kubectl --request-timeout=15s -n "$1" get certificate journal-tls -o json 2> /dev/null |
-            jq -r '[.status.conditions[]? | select(.type == "Ready") | .status] | first // "False"')" in
+            HOME=/dev/null jq -r '[.status.conditions[]? | select(.type == "Ready") | .status] | first // "False"')" in
             True | '') return 0 ;;
         esac
         reason=$(kubectl --request-timeout=15s -n "$1" get orders.acme.cert-manager.io -o json 2> /dev/null |
-            jq -r '[.items[] | select(.status.state == "errored" or .status.state == "invalid") | .status.reason // ""] | last // empty')
+            HOME=/dev/null jq -r '[.items[] | select(.status.state == "errored" or .status.state == "invalid") | .status.reason // ""] | last // empty')
         [ -z "$reason" ] || break
         tries=$((tries + 1))
         sleep 3
@@ -95,7 +95,7 @@ end_stopping_stage() {
 # The first pod and the part of it that stopped again and again, as "pod part"; nothing while none does.
 find_stopping_part() {
     kubectl --request-timeout=15s -n "$1" get pods -o json 2> /dev/null |
-        jq -r --argjson times 4 '[.items[] | .metadata.name as $pod | .status | (.initContainerStatuses // []) + (.containerStatuses // [])
+        HOME=/dev/null jq -r --argjson times 4 '[.items[] | .metadata.name as $pod | .status | (.initContainerStatuses // []) + (.containerStatuses // [])
             | .[] | select(.restartCount >= $times and .state.waiting.reason == "CrashLoopBackOff") | "\($pod) \(.name)"] | first // empty' 2> /dev/null || :
 }
 
@@ -121,7 +121,7 @@ prepare_cluster_values() {
     dns=$(cluster_dns_address) || fail "$(print_text install.cluster_no_dns)"
     profile=$(find_pod_profile "$2" "$registry/app:$app_tag")
     [ -z "${JOURNAL_DOMAIN:-}" ] || certificate=$(find_certificate_values "$release")
-    jq -n --arg viewer_build "$(print_viewer_build "$release")" --arg dns "$dns" --arg commit "$commit" --arg app_tag "$app_tag" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
+    HOME=/dev/null jq -n --arg viewer_build "$(print_viewer_build "$release")" --arg dns "$dns" --arg commit "$commit" --arg app_tag "$app_tag" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
         --arg address "$5" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
         --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
         --arg apparmor "$profile" --argjson certificate "$certificate" --argjson room "$(read_cluster_room "$release" "$2")" \
@@ -134,8 +134,8 @@ prepare_cluster_values() {
 # The room of the node with the most of it, and no room when the cluster does not answer: <release> <namespace>
 read_cluster_room() {
     kubectl --request-timeout=30s get nodes,pods --all-namespaces -o json 2> /dev/null |
-        jq -c --arg namespace "$2" -f "$1/installer/cluster-room.jq" 2> /dev/null | grep . ||
-        jq -nc '{cpu: 0, memory: 0, total: 0, nodes: 0}'
+        HOME=/dev/null jq -c --arg namespace "$2" -f "$1/installer/cluster-room.jq" 2> /dev/null | grep . ||
+        HOME=/dev/null jq -nc '{cpu: 0, memory: 0, total: 0, nodes: 0}'
 }
 
 # The name of the priority the journal's pods get, so the cluster stops others first when memory runs out; nothing when

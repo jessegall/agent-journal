@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
-import type { TriggerFormData } from "@generated/types/core";
-import type { TriggerPluralData } from "@generated/types/skills";
+import type { TriggerFormData, TriggerPluralData } from "@generated/types/core";
 import TriggerField from "@components/triggers/TriggerField.vue";
 import { draftOf, exampleOf, rowOfDraft, type TriggerDraft } from "@components/triggers/triggerDraft";
 
@@ -63,6 +64,10 @@ function fill(name: string, value: string | string[]): void {
     }
 }
 
+function readPlurals(words: string[]): void {
+    reloadProps({ only: ["triggerPlurals"], data: { words }, preserveUrl: true });
+}
+
 function save(): void {
     if (isFilled.value && !props.isChangedElsewhere) {
         emit("save", rowOfDraft(props.form, draft.value, props.row.onlyFor));
@@ -74,10 +79,14 @@ function save(): void {
     <li class="rounded-xl border border-border-2 bg-raised" data-trigger-editor @keydown.esc="emit('cancel')">
         <div class="flex items-center gap-2.25 px-2.75 py-1">
             <Icon :name="form.icon" class="flex-none text-text-3" />
-            <button type="button" class="flex min-h-6 items-center gap-1 text-small" data-trigger-switch @click="emit('change')">
+            <BaseButton
+                class="flex min-h-6 items-center gap-1 text-small"
+                data-trigger-switch
+                @click="emit('change')"
+            >
                 {{ form.label }}
                 <Icon name="caret" :size="12" class="text-text-3" />
-            </button>
+            </BaseButton>
         </div>
         <form class="flex flex-col gap-3 pt-1 pr-2.75 pb-3 pl-8.5" @submit.prevent="save">
             <TriggerField
@@ -87,12 +96,15 @@ function save(): void {
                 @update:model-value="fill(input.name, $event)"
                 :input="input"
                 :plurals="plurals"
+                @plurals="readPlurals"
                 :error="errors[input.name]"
                 :within="input.dependsOn ? String(draft[input.dependsOn]) : undefined"
             />
             <div v-if="example" class="flex flex-col gap-1">
                 <span class="text-small text-text-3">{{ translate("skills.frontend.triggers.example") }}</span>
-                <div class="overflow-x-hidden rounded-lg border border-border bg-bg-2 px-2.5 py-1.5 font-mono text-small text-text-2">
+                <div
+                    class="overflow-x-hidden rounded-lg border border-border bg-bg-2 px-2.5 py-1.5 font-mono text-small text-text-2"
+                >
                     {{ example }}
                 </div>
             </div>
@@ -112,7 +124,14 @@ function save(): void {
             <SecondaryButton v-if="isChangedElsewhere" size="small" data-trigger-reload @click="emit('reload')">
                 {{ translate("skills.frontend.triggers.reload") }}
             </SecondaryButton>
-            <PrimaryButton v-else size="small" :disabled="!isFilled" :pending="isSaving" data-trigger-save @click="save">
+            <PrimaryButton
+                v-else
+                size="small"
+                :disabled="!isFilled"
+                :pending="isSaving"
+                data-trigger-save
+                @click="save"
+            >
                 {{ translate("core.frontend.words.save") }}
             </PrimaryButton>
         </div>

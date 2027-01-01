@@ -99,7 +99,7 @@ print_programs() {
 
 # Reads with jq: read_memory_look <command id> <id of the first program> list|ps|proc
 read_memory_look() {
-    jq -Rrs --arg id "$1" --arg first "$2" --arg from "$3" --arg user "$MEMORY_USER" --arg workers "$WORKERS" \
+    HOME=/dev/null jq -Rrs --arg id "$1" --arg first "$2" --arg from "$3" --arg user "$MEMORY_USER" --arg workers "$WORKERS" \
         --arg builds "$BUILDS_IMAGE" "$MEMORY_PROGRAM"
 }
 
@@ -197,7 +197,6 @@ record_memory() {
 # Prints what the command holds, by the list another command just made or one made here for every command. The file of
 # this command holds which list it read last and since when, so it reads none twice. It gives 2, and waits for nobody,
 # while another one is making the list.
-#   sample_memory <folder of the records> <command id> <first program> <folder of the list> <file of this one>
 sample_memory() {
     local list="$4/list" claim="$4/claim" read_before='' list_name='' look='' newline='
 '

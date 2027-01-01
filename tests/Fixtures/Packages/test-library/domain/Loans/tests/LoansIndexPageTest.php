@@ -35,6 +35,7 @@ final class LoansIndexPageTest extends EngineTestCase
     public function test_the_page_lists_the_loans_with_the_ledger_of_a_new_shelf(): void
     {
         $this->actor();
+
         $this->dispatch(new CreateShelfCommand(CreateShelfData::new('Poetry')));
 
         $this->get(route('test-library.loans'))->assertInertia(static fn (AssertableInertia $page) => $page

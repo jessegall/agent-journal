@@ -8,6 +8,7 @@ use Domain\Artifacts\Commands\ChooseJournalDesignSystem\ChooseJournalDesignSyste
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
 use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
+use Domain\Artifacts\Commands\MarkVisitorCommentsNoticed\MarkVisitorCommentsNoticedCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
@@ -26,13 +27,39 @@ use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Support\ReleaseRules;
 use Generator;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tests\Support\Attributes\WritesRecords;
 
 /**
  * Makes what happens to an artifact happen.
  */
 trait MakesArtifactEvents
 {
+    /**
+     * A visitor writes a comment and the journal notices it.
+     *
+     * @return Generator<int, string>
+     */
+    #[WritesRecords('a comment written by the public viewer')]
+    private function visitorCommentEvents(PageEvent $event): Generator
+    {
+        $artifactId = $event->idOf('artifact')->getOrCall($this->artifact(...));
+
+        DB::table('artifact_visitor_comments')->insert([
+            'id' => (string) Str::ulid(),
+            'artifact_id' => $artifactId,
+            'version' => 1,
+            'name' => 'Noa',
+            'body' => 'A comment.',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->dispatch(new MarkVisitorCommentsNoticedCommand($artifactId));
+
+        yield 'a visitor comment is noticed';
+    }
     /**
      * A design that gets another title, summary and version, and is restored, and another that is deleted.
      *

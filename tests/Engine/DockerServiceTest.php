@@ -12,6 +12,8 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
+use App\Engine\Docker\VolumeDiskReader;
+use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Contracts\Cache\Repository;
@@ -20,8 +22,8 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PharData;
@@ -39,6 +41,40 @@ final class DockerServiceTest extends EngineTestCase
     private const string FETCHED = 'busybox@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028';
 
     private const string DOCKERFILE = 'domain/Projects/resources/folder-copy/Dockerfile';
+
+    public function test_a_file_of_a_container_is_read_from_the_archive_docker_answers_and_a_missing_one_is_none(): void
+    {
+        $archive = storage_path('framework/testing/compose-'.uniqid().'.tar');
+        new PharData($archive)->addFromString('compose.yaml', "services: {}\n");
+        $packed = file_get_contents($archive);
+
+        Http::fake([
+            '*compose.yaml*' => Http::response($packed),
+            '*' => Http::response('{"message":"no such file"}', 404),
+        ]);
+
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertSame("services: {}\n", $docker->fileOf('abc', '/projects/current/compose.yaml')->get());
+        $this->assertTrue($docker->fileOf('abc', '/projects/current/compose.yml')->isEmpty());
+    }
+
+    public function test_the_archive_of_a_path_takes_as_long_as_bytes_keep_coming_and_ends_in_a_long_silence(): void
+    {
+        $limits = [];
+
+        Http::fake(static function (Request $request, array $options) use (&$limits): PromiseInterface {
+            $limits = [$options['timeout'], $options['curl'][CURLOPT_LOW_SPEED_LIMIT]];
+            $limits[] = $options['curl'][CURLOPT_LOW_SPEED_TIME] > 0;
+            $limits[] = array_key_exists(CURLOPT_UNIX_SOCKET_PATH, $options['curl']);
+
+            return Http::response('a tar');
+        });
+
+        $this->app->make(DockerService::class)->archiveOf('abc', '/opt/provider');
+
+        $this->assertSame([0, 1, true, true], $limits);
+    }
 
     public function test_an_image_docker_holds_is_inspected_with_its_platform(): void
     {
@@ -135,6 +171,34 @@ final class DockerServiceTest extends EngineTestCase
         // The shell itself, on the /proc of this Linux: it counts programs, and none of those that hold the word.
         $this->assertGreaterThan(0, Process::run([...$command, 'held-by-no-program'])->exitCode());
         $this->assertSame(0, Process::run([...$command, ''])->exitCode());
+    }
+
+    public function test_a_container_is_made_with_the_label_of_the_installation_and_a_cap_on_its_log(): void
+    {
+        $inspected = [
+            'Id' => 'made',
+            'State' => ['Running' => false, 'ExitCode' => 0, 'Status' => 'created', 'StartedAt' => '0001-01-01T00:00:00Z'],
+            'Config' => ['Image' => 'sha256:wanted', 'Cmd' => [], 'WorkingDir' => '', 'Labels' => []],
+            'Mounts' => [],
+        ];
+
+        Http::fake([
+            'docker/containers/create*' => Http::response(['Id' => 'made']),
+            'docker/containers/made/json' => Http::response($inspected),
+            'docker/containers/made/start' => Http::response(status: 204),
+        ]);
+
+        $start = ContainerStart::shortLived('journal-checkout', new EnvironmentVariableBag(), []);
+
+        $this->docker()->startContainer($start);
+
+        $made = Http::recorded(static fn (Request $request): bool => str_contains($request->url(), '/create'));
+        $body = json_decode($made->first()[0]->body(), associative: true, flags: JSON_THROW_ON_ERROR);
+        $installation = $this->app->make(InstallationId::class)->value();
+
+        $this->assertSame($installation, $body['Labels']['journal.installation']);
+        $this->assertSame($start->digest(), $body['Labels']['journal.start']);
+        $this->assertSame(['max-size' => '10m', 'max-file' => '3'], $body['HostConfig']['LogConfig']['Config']);
     }
 
     public function test_a_container_a_busy_docker_did_not_make_in_time_is_looked_for_and_else_asked_for_again(): void
@@ -313,18 +377,52 @@ final class DockerServiceTest extends EngineTestCase
         $this->assertSame([], File::directories("{$storage}/framework/docker-contexts"));
     }
 
-    public function test_a_build_uses_the_newer_builder_and_keeps_its_layers_within_the_limit_and_its_compiled_libraries(): void
+    public function test_a_build_keeps_the_build_cache_under_its_ceiling_with_its_compiled_libraries(): void
     {
         Http::fake([
+            'docker/build/prune*' => Http::response($this->recording('build-prune.json')),
             'docker/build*' => Http::response($this->recording('build-succeeded.jsonl')),
             'docker/images/*' => Http::response($this->recording('image-found.json')),
         ]);
+        $this->measureDisk(100);
 
         $this->docker()->buildImage($this->image());
 
         Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build?') && ! str_contains($request->url(), 'version=2'));
-        Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build/prune') && str_contains($request->url(), 'keep-storage='));
-        Http::assertSent(static fn (Request $request): bool => str_contains(urldecode($request->url()), '{"type":["regular"]}'));
+        Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/build/prune')
+            && str_contains($request->url(), 'max-used-space='.(10240 * 1048576))
+            && str_contains($request->url(), 'keep-storage='.(10240 * 1048576))
+            && ! str_contains($request->url(), 'filters'));
+    }
+
+    public function test_a_build_that_fails_trims_the_build_cache_too_and_stays_the_failure(): void
+    {
+        Http::fake([
+            'docker/build/prune*' => Http::response(status: 500),
+            'docker/build*' => Http::response($this->recording('build-failed-inside.jsonl')),
+            'docker/images/*' => Http::response($this->recording('image-missing.json'), 404),
+        ]);
+        $this->measureDisk(40);
+
+        $this->assertThrows(fn () => $this->docker()->buildImage($this->image()), ImageBuildFailed::class);
+
+        Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'max-used-space='.(5120 * 1048576)));
+    }
+
+    public function test_the_images_are_listed_with_the_room_each_shares_and_a_trim_says_what_came_back(): void
+    {
+        Http::fake([
+            'docker/images/json*' => Http::response($this->recording('images-list.json')),
+            'docker/build/prune*' => Http::response($this->recording('build-prune.json')),
+        ]);
+
+        [$nameless, $fetched] = $this->docker()->images();
+
+        $this->assertSame([[], 120200000], [$nameless->names(), $nameless->ownBytes()]);
+        $this->assertSame(2, count($fetched->names()));
+        $this->assertSame(1048576, $this->docker()->pruneBuildCache(1000));
+
+        Http::assertSent(static fn (Request $request): bool => str_contains($request->url(), 'docker/images/json?shared-size=1'));
     }
 
     public function test_a_build_takes_along_the_files_of_the_journal_its_dockerfile_shares(): void
@@ -428,6 +526,11 @@ final class DockerServiceTest extends EngineTestCase
         $this->docker()->buildImage($image);
 
         $this->assertSame(1, $this->countBuilds());
+
+        $installation = $this->app->make(InstallationId::class)->value();
+        $labelled = rawurlencode((string) json_encode(['journal.installation' => $installation]));
+
+        $this->assertSame(1, Http::recorded(static fn (Request $request): bool => str_contains($request->url(), $labelled))->count());
 
         File::put("{$folder}/start.sh", "echo one\n");
 
@@ -536,6 +639,14 @@ final class DockerServiceTest extends EngineTestCase
     /**
      * The Docker service that talks to the faked Docker Engine API.
      */
+    private function measureDisk(int $gigabytes): void
+    {
+        $this->app->make(Repository::class)->put(VolumeDiskReader::KEPT_KEY, [
+            'totalBytes' => $gigabytes * 1073741824,
+            'freeBytes' => 1073741824,
+        ]);
+    }
+
     private function docker(): DockerService
     {
         return $this->app->make(DockerService::class);

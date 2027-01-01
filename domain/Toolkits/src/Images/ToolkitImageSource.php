@@ -8,12 +8,17 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Exceptions\ImageAwaitsApproval;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Toolkits\Catalogue\ToolkitManifestReader;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Jobs\ProposeStoredLines;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
+use Domain\Toolkits\Support\UnapprovedLinesReader;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
 
 /**
@@ -21,7 +26,13 @@ use Override;
  */
 final readonly class ToolkitImageSource implements AgentImageSource
 {
-    public function __construct(private ToolkitChoiceReader $choices, private VerifiedProgramReader $programs) {}
+    public function __construct(
+        private ToolkitChoiceReader $choices,
+        private VerifiedProgramReader $programs,
+        private ToolkitManifestReader $manifests,
+        private UnapprovedLinesReader $unapproved,
+        private Dispatcher $jobs,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -36,6 +47,15 @@ final readonly class ToolkitImageSource implements AgentImageSource
         }
 
         return $this->imageFromChoice($chosen->get(), $actor->actorId(), $provider, $pin);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sealedImageOf(AccountProvider $provider, DriverImageData $unsealed): Option
+    {
+        return $this->programs->sealedImageOf($provider, $unsealed);
     }
 
     /**
@@ -57,10 +77,13 @@ final readonly class ToolkitImageSource implements AgentImageSource
             return $pin;
         }
 
+        // Outside the fallback below: an image with lines that may not run is not stood in for by an earlier one.
+        $this->assertLinesApproved($image, $pin);
+
         try {
             return $this->programs->imageOf($image->live_pins, $provider, $actorId);
-        } catch (ToolkitBuildPending|ToolkitRefused $refusal) {
-            if ($pin->isEmpty()) {
+        } catch (ImageAwaitsApproval|ToolkitBuildPending|ToolkitRefused $refusal) {
+            if ($pin->isEmpty() || $pin->get()->lacksSeal()) {
                 throw $refusal;
             }
 
@@ -69,6 +92,32 @@ final readonly class ToolkitImageSource implements AgentImageSource
 
             return $available->orElse($pin);
         }
+    }
+
+    /**
+     * Refuses an image that runs lines no user approved, and puts them before the users. A saved conversation waits
+     * for the yes.
+     *
+     * @param  ToolkitImage  $image
+     * @param  Option<DriverImageData>  $pin
+     * @throws ToolkitRefused
+     * @throws ImageAwaitsApproval
+     */
+    private function assertLinesApproved(ToolkitImage $image, Option $pin = new None()): void
+    {
+        $unapproved = $this->unapproved->readKnown($this->manifests->manifestOf($image->live_pins)->entries);
+
+        if ($unapproved === []) {
+            return;
+        }
+
+        $this->jobs->dispatch(ProposeStoredLines::of($image->id, $unapproved));
+
+        if ($pin->isDefined()) {
+            throw ImageAwaitsApproval::refusal(ToolkitRefused::linesUnapproved($unapproved)->getMessage());
+        }
+
+        throw ToolkitRefused::linesUnapproved($unapproved);
     }
 
     /**

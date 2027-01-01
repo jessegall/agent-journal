@@ -192,6 +192,22 @@ final class IssueArtifactLinkTest extends EngineTestCase
         $this->assertDatabaseCount('artifact_links', 0);
     }
 
+    public function test_visitors_play_only_a_copy_that_was_previewed(): void
+    {
+        $this->lease();
+
+        $release = $this->readyRelease($this->playableArtifact());
+        $issue = $this->approval($release, plays: true);
+        $refused = fn () => $this->dispatch(new IssueArtifactLinkCommand($release->artifact_id, $issue));
+
+        $this->assertThrows($refused, LinkRefused::class);
+
+        $this->previewed($release);
+        $this->dispatch(new IssueArtifactLinkCommand($release->artifact_id, $issue));
+
+        $this->assertTrue($this->linkOf($release->artifact_id)->plays);
+    }
+
     /**
      * The agent the artifact belongs to.
      */

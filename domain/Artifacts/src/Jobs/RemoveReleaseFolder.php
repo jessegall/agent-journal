@@ -13,7 +13,7 @@ use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\Attributes\Tries;
 
 /**
- * Removes the folder of a frozen copy that is gone; one that stays is removed by the next sweep.
+ * Removes the folder of a frozen copy that is gone; one that stays is removed by the daily sweep.
  */
 #[Tries(3), Backoff(5)]
 #[Queue('long'), Connection('long')]

@@ -22,11 +22,11 @@ final readonly class NoteBranchMove
     /**
      * Creates the note of the answered move.
      */
-    public function handle(ProjectBranchMoveAnswered $answer): void
+    public function handle(ProjectBranchMoveAnswered $move): void
     {
         $line = __('test_extension.note_of_branch_move', [
-            'branch' => $answer->branch,
-            'outcome' => $answer->outcome->value,
+            'branch' => $move->branch,
+            'outcome' => $move->outcome->value,
         ]);
 
         $this->commands->dispatch(new CreateTestNoteCommand(CreateNoteData::new($line)));

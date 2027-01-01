@@ -196,6 +196,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forStandings()
  * @method static \App\Engine\Domains\ModelQuery<static> givenWorkBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> givenWorkIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> hearingJournalErrors()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
@@ -1860,6 +1861,17 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the agents that are told of errors of the journal, which are those not switched off from it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function hearingJournalErrors(Builder $query): void
+    {
+        $query->where('hears_journal_errors', true);
+    }
 
     /**
      * Limits the agents to those that run or wait, or still owe the report of their work.

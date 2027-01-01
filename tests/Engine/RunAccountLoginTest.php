@@ -24,6 +24,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
+use App\Engine\Sessions\DriverImageResolver;
 use Illuminate\Contracts;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Queue;
@@ -188,6 +189,8 @@ final class RunAccountLoginTest extends EngineTestCase
         $docker = $this->dockerPlaying('claude-setup-token.txt');
         $login = $this->startedLogin(new ClaudeAccountProvider());
 
+        $this->app->make(DriverImageResolver::class)->renewProviderImage($login->provider);
+
         $docker->isAway = true;
 
         $this->app->make(Dispatcher::class)->dispatchNow(new RunAccountLogin($login->id));
@@ -241,8 +244,9 @@ final class RunAccountLoginTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatchNow(new RunAccountLogin($login->id));
 
-        $this->assertSame([AccountLoginWait::Image], $seen);
-        $this->assertTrue($login->refresh()->waits_for->isEmpty());
+        $this->assertSame([], $seen);
+        $this->assertSame(AccountLoginWait::Image, $login->refresh()->waits_for->get());
+        Queue::assertPushed(PrepareProviderImage::class);
     }
 
     /**
@@ -297,6 +301,7 @@ final class RunAccountLoginTest extends EngineTestCase
      */
     private function runLogin(AccountLogin $login): void
     {
+        $this->app->make(DriverImageResolver::class)->renewProviderImage($login->provider);
         $queue = $this->app->make(Contracts\Queue\Queue::class);
         $launcher = $this->app->make(LoginLauncher::class);
 

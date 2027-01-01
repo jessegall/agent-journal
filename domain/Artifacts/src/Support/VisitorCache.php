@@ -34,9 +34,10 @@ final readonly class VisitorCache
      */
     public function hasVisitors(): bool
     {
-        $changes = (int) $this->cache->get(self::CHANGES_KEY, 0);
+        $cache = $this->cache->memo();
+        $changes = (int) $cache->get(self::CHANGES_KEY, 0);
 
-        return $this->cache->remember(
+        return $cache->remember(
             "artifact-visitors:{$changes}",
             self::KEPT_SECONDS_LIMIT,
             static fn (): bool => ArtifactVisitor::query()->exists(),
@@ -48,6 +49,6 @@ final readonly class VisitorCache
      */
     public function forget(): void
     {
-        $this->cache->increment(self::CHANGES_KEY);
+        $this->cache->memo()->increment(self::CHANGES_KEY);
     }
 }

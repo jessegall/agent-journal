@@ -15,13 +15,17 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 
 #[RequiresOptionalDomain(CommentsDomain::class)]
 #[TestSubject(TaskOverviewTool::class)]
 final class CommentsInTaskOverviewTest extends EngineTestCase
 {
+    use CopiesRecords;
     use SeedsInbox;
 
     public function test_its_comments_come_whole_with_their_answers(): void
@@ -39,6 +43,32 @@ final class CommentsInTaskOverviewTest extends EngineTestCase
 
         JournalServer::tool(TaskOverviewTool::class, ['task' => $task->id])
             ->assertSee(['Keep the old port.', '"answers":[{', 'It stays.']);
+    }
+
+    public function test_the_last_of_more_comments_than_one_query_reads_still_comes(): void
+    {
+        $this->actor();
+        $task = $this->task();
+        $comment = $this->dispatch(new CreateCommentCommand(
+            CreateCommentData::new('A remark.', "task:{$task->id}"),
+        ));
+
+        $copies = $this->copyRecord('comments', $comment->id, 500);
+
+        $this->rewrite(end($copies), 'The last remark.');
+
+        JournalServer::tool(TaskOverviewTool::class, ['task' => $task->id])
+            ->assertHasNoErrors()
+            ->assertSee('The last remark.');
+    }
+
+    /**
+     * Gives a copy its own words.
+     */
+    #[WritesRecords('a copy of a comment that has to be told apart from the others')]
+    private function rewrite(string $commentId, string $text): void
+    {
+        DB::table('comments')->where('id', $commentId)->update(['text' => $text]);
     }
 
     /**

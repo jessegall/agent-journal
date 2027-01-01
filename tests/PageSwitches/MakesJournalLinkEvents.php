@@ -6,6 +6,7 @@ namespace Tests\PageSwitches;
 
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
+use Domain\JournalLinks\Commands\CreateGuestLink\CreateGuestLinkCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
@@ -13,17 +14,47 @@ use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Data\ChangeLinkWorkData;
 use Domain\JournalLinks\Data\CreateJournalInviteData;
+use Domain\JournalLinks\Dto\GuestRequested;
+use Domain\JournalLinks\Tests\Support\SeedsGuestChats;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Generator;
+use Illuminate\Support\Str;
 
 /**
  * Makes what happens between this journal and others happen.
  */
 trait MakesJournalLinkEvents
 {
+    use SeedsGuestChats;
     use SeedsJournalLinks;
     use SeedsJournalTunnels;
+
+    /**
+     * A guest joins and leaves the chat.
+     *
+     * @return Generator<int, string>
+     */
+    private function sharedChatEvents(PageEvent $event): Generator
+    {
+        $this->host = $this->viewer();
+        $this->inboxId = $this->chatOf($event);
+        $address = config('app.url');
+        config(['app.url' => 'https://journal.example']);
+
+        $request = new GuestRequested(60, false, hash('sha256', 'invite'), (string) Str::uuid());
+        $this->asActor($this->host, fn () => $this->dispatch(new CreateGuestLinkCommand($this->inboxId, $request)));
+
+        config(['app.url' => $address]);
+
+        $this->take('join', self::SESSION);
+
+        yield 'a guest joins';
+
+        $this->take('leave', self::SESSION);
+
+        yield 'a guest leaves';
+    }
 
     /**
      * An invite that is made and withdrawn.

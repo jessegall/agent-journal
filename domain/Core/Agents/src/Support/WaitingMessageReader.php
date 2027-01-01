@@ -13,10 +13,12 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which messages of an inbox still wait for an agent.
  */
+#[Scoped]
 final readonly class WaitingMessageReader
 {
     public function __construct(
@@ -61,6 +63,16 @@ final readonly class WaitingMessageReader
         }
 
         return $this->sameWritersAs($reply, self::deliverableIdsOf($reply, $waitingIds));
+    }
+
+    /**
+     * Whether the inbox holds a message the agent has not read.
+     */
+    public function isAnyUnreadIn(string $inboxId, string $actorId): bool
+    {
+        $filters = MessageFilters::inInbox($inboxId)->unreadBy($this->actors->actorOf($actorId));
+
+        return $this->inboxes->messageExists($filters);
     }
 
     /**

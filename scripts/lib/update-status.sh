@@ -11,7 +11,11 @@ read_status_value() {
 # start, target commit and finish are written only when given, and further lines, such as an extension's, follow them:
 #   write_status <folder> <installed> <newest> <running> <result> [step] [started] [target] [finished] [lines]
 write_status() {
-    local updated=
+    local updated= reason=
+    # Why an update failed stays with that result; a run for an extension gives its own lines.
+    if [ "$4" = no ] && [ "$5" = failed ] && [ -z "${10:-}" ] && [ -z "$(read_status_value "$1" change)" ]; then
+        reason=$(read_status_value "$1" reason)
+    fi
     [ "${11:-}" != yes ] || updated=${9:-}
     if [ -z "$updated" ]; then
         updated=$(read_status_value "$1" updated)
@@ -28,6 +32,7 @@ write_status() {
         print_value finished "${9:-}"
         print_value updated "$updated"
         [ -z "${10:-}" ] || printf '%s\n' "${10}"
+        print_value reason "$reason"
         # A running update writes this every second; a heartbeat that stopped means the updater did.
         print_value beat "$(date +%s)"
     } > "$1/status.new"

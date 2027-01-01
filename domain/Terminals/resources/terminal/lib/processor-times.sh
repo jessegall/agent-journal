@@ -18,7 +18,7 @@ processor_times() {
     done
     times=
     for entry in $(ps -xww -o pid=,ppid=,time=,args= -U "$(id -u)" 2> /dev/null |
-        jq -Rnr --arg driver "$2" --arg runners "$runners" --arg elsewhere "$WORKS_ELSEWHERE" "$SUM_TIMES"); do
+        HOME=/dev/null jq -Rnr --arg driver "$2" --arg runners "$runners" --arg elsewhere "$WORKS_ELSEWHERE" "$SUM_TIMES"); do
         id=${entry%%=*}
         used=$(used_in_containers "$1/commands" "$id") || continue
         used=$((used + ${entry#*=}))

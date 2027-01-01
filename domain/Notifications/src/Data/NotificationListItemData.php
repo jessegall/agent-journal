@@ -7,6 +7,7 @@ namespace Domain\Notifications\Data;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
+use Carbon\CarbonImmutable;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Http\NotificationAction;
@@ -25,6 +26,11 @@ final class NotificationListItemData extends ListPageItemData
     {
         $href = route('notifications.show', $notification->id);
         $item = self::of($notification->id, $notification->title, Icon::Activity, $href)->withLine($notification->text);
+
+        foreach ($notification->since as $since) {
+            $item = $item->withLineSince(CarbonImmutable::parse($since));
+        }
+
         $item = $notification->status->showOn($item);
 
         if ($notification->status === NotificationStatus::Read) {

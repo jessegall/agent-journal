@@ -22,12 +22,15 @@ use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Projects\Dto\WorkingFolder;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
+use Domain\Projects\Commands\NoteProjectDockerActor\NoteProjectDockerActorCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;
 use Domain\Projects\Contracts\DockerAccess;
 use Domain\Projects\Data\DockerStoreFolderData;
+use Domain\Projects\Data\NoteProjectDockerActorData;
 use Domain\Projects\Data\ReleaseProjectDockerData;
 use Domain\Projects\Dto\DockerWriter;
+use Domain\Projects\Enums\LinkKeyCheck;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
@@ -154,16 +157,35 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Has the first Docker command in the container start the folder's Docker, when it does not serve that container
-     * already.
+     * Has the first Docker command in the container of an eligible writer start the folder's Docker, when it does not
+     * serve that container already. A Docker that serves another one and that this container reaches stops, whatever its
+     * agent may do now.
      */
     #[Override]
     public function prepareTurn(DriverProcessOptions $start, string $containerId): void
     {
-        foreach ($this->eligibleCheckout($start->actorId) as $checkout) {
-            foreach ($start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE) as $token) {
-                $this->daemons->startOnFirstUse($this->folderOf($checkout), $containerId, $token);
+        foreach (ProjectCheckout::query()->activeOf($start->actorId)->option() as $checkout) {
+            if (! $checkout->project->is_docker_allowed) {
+                return;
             }
+
+            if ($this->usesDocker($checkout)) {
+                $this->openDoor($checkout, $start, $containerId);
+
+                return;
+            }
+
+            $this->daemons->stopWhenReachedBy($this->folderOf($checkout), $containerId);
+        }
+    }
+
+    /**
+     * Has the first Docker command in the writer's container start the folder's Docker with the token of its run.
+     */
+    private function openDoor(ProjectCheckout $checkout, DriverProcessOptions $start, string $containerId): void
+    {
+        foreach ($start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE) as $token) {
+            $this->daemons->startOnFirstUse($this->folderOf($checkout), $containerId, $token);
         }
     }
 
@@ -186,23 +208,27 @@ final readonly class ProjectDockerRunner implements ContainerExtension
 
     /**
      * Records the writer as the live one of the folder and starts the folder's Docker, unless the folder holds a link
-     * key.
+     * key. The agent's scratch folder comes along only while no other actor ever used the folder's Docker.
      */
     private function startIn(WorkingFolder $folder, ProjectCheckout $checkout, DockerWriter $writer): void
     {
-        $folders = [$folder, ...$this->scratchFoldersOf($checkout)];
+        $docker = $this->folderOf($checkout);
+        $isOnlyActor = $this->noteActor($checkout, $writer);
 
-        if (array_any($folders, $this->keys->holdsKey(...))) {
-            $this->notes->failed($checkout->project_id, __('projects.docker.refused'));
+        $scratch = $isOnlyActor ? [$this->scratchFolderOf($checkout)] : [];
+        $folders = [$folder, ...$scratch];
 
-            $this->commands->dispatch(new RefuseProjectDockerCommand($checkout->project_id, $checkout->storage_id));
-
+        if (! $this->isFreeOfKeys($checkout, $folders)) {
             return;
         }
 
         $this->notes->starts($checkout->project_id);
 
         try {
+            if (! $isOnlyActor) {
+                $this->daemons->stopWhenMounting($docker, Projects\WorkingFolderReader::SCRATCH_FOLDER);
+            }
+
             $this->commands->dispatch(new GrantProjectDockerCommand(
                 $checkout->project_id,
                 $checkout->storage_id,
@@ -212,9 +238,23 @@ final readonly class ProjectDockerRunner implements ContainerExtension
 
             $mounts = array_merge(...array_column($folders, 'mounts'));
 
-            $this->daemons->start($this->folderOf($checkout), $writer->containerId, $mounts);
+            $this->daemons->start($docker, $writer->containerId, $mounts);
+
+            $isStillOnlyActor = $this->noteActor($checkout, $writer);
+
+            if ($isOnlyActor && ! $isStillOnlyActor) {
+                $this->daemons->stop($docker);
+
+                $this->notes->failed($checkout->project_id, __('projects.docker.reached'));
+
+                return;
+            }
         } catch (Throwable $failure) {
             $this->notes->failed($checkout->project_id, $failure->getMessage());
+
+            if ($isOnlyActor) {
+                $this->daemons->stop($docker);
+            }
 
             throw $failure;
         }
@@ -223,22 +263,69 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * The scratch folder of the checkout's agent at the path its container has it; none in the project folder, whose
-     * Docker other agents use too, and keep containers in.
+     * Notes that the writer's actor uses the folder's Docker, and whether another one's container reaches it now; gives
+     * whether no other actor ever did either.
+     */
+    private function noteActor(ProjectCheckout $checkout, DockerWriter $writer): bool
+    {
+        $isReachedByOthers = $this->daemons->isReachedBesides($this->folderOf($checkout), $writer->actorId);
+        $hasEarlierData = $this->hasDataWithoutStore($checkout);
+
+        return $this->commands->dispatch(new NoteProjectDockerActorCommand(
+            $checkout->project_id,
+            $checkout->storage_id,
+            NoteProjectDockerActorData::new($writer->actorId, $isReachedByOthers, $hasEarlierData),
+        ));
+    }
+
+    /**
+     * Whether the folder's Docker holds data while no store is kept for it; Docker is asked only without a store.
+     */
+    private function hasDataWithoutStore(ProjectCheckout $checkout): bool
+    {
+        $stores = $checkout->project->dockerStoreOf($checkout->storage_id, $checkout->storage->generation);
+
+        return $stores->doesntExist() && $this->daemons->hasData($this->folderOf($checkout));
+    }
+
+    /**
+     * Whether every folder was looked through and holds no link key; otherwise the note says why, and a key refuses the
+     * store.
      *
      * @param  ProjectCheckout  $checkout
-     * @return list<WorkingFolder>
+     * @param  list<WorkingFolder>  $folders
+     * @return bool
      */
-    private function scratchFoldersOf(ProjectCheckout $checkout): array
+    private function isFreeOfKeys(ProjectCheckout $checkout, array $folders): bool
     {
-        if ($checkout->isInProjectFolder()) {
-            return [];
+        $checks = array_map($this->keys->check(...), $folders);
+
+        if (array_any($checks, static fn (LinkKeyCheck $check): bool => $check->is(LinkKeyCheck::Found))) {
+            $this->notes->failed($checkout->project_id, __('projects.docker.refused'));
+
+            $this->commands->dispatch(new RefuseProjectDockerCommand($checkout->project_id, $checkout->storage_id));
+
+            return false;
         }
 
+        if (array_any($checks, static fn (LinkKeyCheck $check): bool => $check->is(LinkKeyCheck::Unfinished))) {
+            $this->notes->failed($checkout->project_id, __('projects.docker.unchecked'));
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * The scratch folder of the checkout's agent at the path its container has it.
+     */
+    private function scratchFolderOf(ProjectCheckout $checkout): WorkingFolder
+    {
         $path = Projects\WorkingFolderReader::SCRATCH_FOLDER;
         $mount = Mount::writable($this->scratch->volumeOf($checkout->actor_id), $path);
 
-        return [new WorkingFolder($path, [$mount])];
+        return new WorkingFolder($path, [$mount]);
     }
 
     /**
@@ -415,11 +502,11 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Where the checkout's folder generation keeps its own Docker.
+     * Where the checkout's folder keeps its own Docker now; a folder that moved has a new one.
      */
     private function folderOf(ProjectCheckout $checkout): ProjectDockerFolder
     {
-        return $this->folderAt($checkout->storage_id, $checkout->generation);
+        return $this->folderAt($checkout->storage_id, $checkout->storage->generation);
     }
 
     /**

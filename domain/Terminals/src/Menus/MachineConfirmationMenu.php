@@ -28,7 +28,7 @@ final class MachineConfirmationMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $cancel = TerminalMenuItemData::of('cancel', __('core.terminal_menus.actions.cancel'))
+        $cancel = TerminalMenuItemData::of('cancel', '{state.refuse}')
             ->onSelect(MenuAction::cancel());
 
         $accept = TerminalMenuItemData::of('accept', '{state.accept}')->onSelect(MenuAction::goOn());

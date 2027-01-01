@@ -20,13 +20,14 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Lines\HookProgram;
 use App\Models\User;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Routing\Middleware\ThrottleRequests;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -300,8 +301,10 @@ trait MakesExtensionWorld
         $recordId = $this->recordIds['chats/{inbox}'];
 
         $agent = $this->agentIn($recordId);
+        $filters = AgentFilters::forActors($agent->actorId());
 
-        $this->recordIds[self::CALLER] = $agent->id;
+        // The address of an agent's page names the agent, not its actor.
+        $this->recordIds[self::CALLER] = $this->app->make(AgentsApi::class)->findFirst($filters)->get()->id;
 
         $this->dispatch(new CreateDriverRunCommand(
             $agent->actorId(),
@@ -461,8 +464,9 @@ trait MakesExtensionWorld
             ],
         ];
 
+        // The guard can have forgotten its user by now, so the owner is found again by the id that was noted.
         $viewer = $this->current()->actor();
-        $user = Auth::user();
+        $user = User::query()->findOrFail($this->recordIds[self::VIEWER]);
 
         $this->withoutMiddleware(ThrottleRequests::class);
 

@@ -45,14 +45,23 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
     #[TestWith([ProcessType::Command])]
     #[TestWith([ProcessType::Test])]
     #[TestWith([ProcessType::Build])]
-    public function test_a_command_that_goes_on_after_the_turn_keeps_the_folder_until_it_finished(
+    public function test_a_command_that_goes_on_after_the_turn_keeps_the_lock_and_lets_another_agent_have_a_turn(
         ProcessType $type,
     ): void {
         $agent = $this->actor();
         $process = $this->idleBesideProcess($agent, $type);
 
         $this->assertDatabaseHas('storage_locks', ['actor_id' => $agent->actorId()]);
-        $this->assertFolderRefused($this->newActor());
+
+        $second = $this->newActor();
+
+        $this->lockFolderFor($second);
+
+        $this->assertFolderRefused($agent);
+        $this->assertDatabaseHas('storage_locks', [
+            'actor_id' => $second->actorId(),
+            'is_turn_over' => false,
+        ]);
 
         $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new()));
 

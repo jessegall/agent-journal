@@ -51,13 +51,6 @@ needs_k3s_rights() {
     esac
 }
 
-# Keeps the rights the user gave while the installer, a process number, runs: building outlasts a password's time.
-keep_admin_rights() {
-    while kill -0 "$1" 2> /dev/null && sudo -n -v 2> /dev/null; do
-        sleep 30
-    done
-}
-
 # The namespace the journal gets in the cluster.
 cluster_namespace() {
     printf '%s\n' "${JOURNAL_NAMESPACE:-agent-journal}"
@@ -233,14 +226,14 @@ read_signal_check() {
 find_certificate_values() {
     local issuer
     if [ -n "${JOURNAL_TLS_SECRET:-}" ]; then
-        jq -n --arg secret "$JOURNAL_TLS_SECRET" '{tlsSecret: $secret}'
+        HOME=/dev/null jq -n --arg secret "$JOURNAL_TLS_SECRET" '{tlsSecret: $secret}'
         return 0
     fi
     issuer=$(kubectl --request-timeout=15s get clusterissuers -o jsonpath='{.items[0].metadata.name}' 2> /dev/null) || issuer=
     if [ -n "$issuer" ]; then
-        jq -n --arg issuer "$issuer" '{tlsSecret: "journal-tls", annotations: {"cert-manager.io/cluster-issuer": $issuer}}'
+        HOME=/dev/null jq -n --arg issuer "$issuer" '{tlsSecret: "journal-tls", annotations: {"cert-manager.io/cluster-issuer": $issuer}}'
     elif serve_certificates_with_traefik "$1"; then
-        jq -n '{annotations: {"traefik.ingress.kubernetes.io/router.tls": "true",
+        HOME=/dev/null jq -n '{annotations: {"traefik.ingress.kubernetes.io/router.tls": "true",
             "traefik.ingress.kubernetes.io/router.tls.certresolver": "journal"},
             plainAnnotations: {"traefik.ingress.kubernetes.io/router.entrypoints": "web"}}'
     else
@@ -327,7 +320,7 @@ end_waiting_stage() {
 # The first pod that found no memory on any node for two minutes; nothing while each has its place.
 find_pod_without_room() {
     kubectl --request-timeout=15s -n "$1" get pods -o json 2> /dev/null |
-        jq -r --argjson now "$(date +%s)" --argjson patience 120 '[.items[] | select(.status.phase == "Pending")
+        HOME=/dev/null jq -r --argjson now "$(date +%s)" --argjson patience 120 '[.items[] | select(.status.phase == "Pending")
             | .metadata.name as $pod | .status.conditions[]?
             | select(.type == "PodScheduled" and .status == "False" and (.message // "" | contains("Insufficient memory")))
             | select($now - (.lastTransitionTime | fromdateiso8601) >= $patience) | $pod] | first // empty' 2> /dev/null || :

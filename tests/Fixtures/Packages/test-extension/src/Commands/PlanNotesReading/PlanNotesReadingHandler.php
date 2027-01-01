@@ -20,7 +20,7 @@ final readonly class PlanNotesReadingHandler extends CommandHandler
     /**
      * How many notes get a task at most.
      */
-    private const int NOTES_LIMIT = 10;
+    private const int NOTES_LIMIT = 5;
 
     public function __construct(private PlansApi $plans) {}
 
@@ -51,6 +51,7 @@ final readonly class PlanNotesReadingHandler extends CommandHandler
     /**
      * The task to read the note with the title.
      *
+     * @param  string  $title
      * @return array{title: string, brief: string}
      */
     private function readingOf(string $title): array

@@ -93,6 +93,28 @@ final readonly class InstallStepRenderer
     }
 
     /**
+     * The plan of the built image with the provider image's protected paths laid over it.
+     *
+     * @param  string  $name
+     * @param  SourceImage  $provider
+     * @param  SourceImage  $built
+     * @param  list<string>  $paths
+     * @return ImageDefinition
+     */
+    public function sealing(string $name, SourceImage $provider, SourceImage $built, array $paths): ImageDefinition
+    {
+        $key = $this->keys->keyOf('sealed', [
+            'provider' => $provider->digest,
+            'built' => $built->digest,
+            'paths' => $paths,
+        ]);
+
+        $image = $this->builder->sealedImage('journal-toolkit-sealed', $provider, $built, $paths);
+
+        return ImageDefinition::of($key, $name, '/', [$provider, $built], $image);
+    }
+
+    /**
      * An installed step as the final key names it: its own key, its image and its folder.
      *
      * @param  SourceImage  $source

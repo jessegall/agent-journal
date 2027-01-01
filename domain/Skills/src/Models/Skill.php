@@ -127,6 +127,7 @@ use Symfony\Component\Yaml\Yaml;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> notRequired()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> published()
@@ -790,6 +791,17 @@ final class Skill extends RootModel implements
     protected function required(Builder $query): void
     {
         $query->where('is_required', true);
+    }
+
+    /**
+     * Keeps the skills that are not required.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notRequired(Builder $query): void
+    {
+        $query->where('is_required', false);
     }
 
     /**

@@ -12,6 +12,7 @@ import MenuNotice from "@components/menu/MenuNotice.vue";
 import MenuSearch from "@components/menu/MenuSearch.vue";
 import type { PageActionData } from "@generated/types/core";
 import type { ProfileSkillsData } from "@generated/types/profiles";
+import { useChoiceSearch } from "../../composables/choiceSearch";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
 import { useProfileWords } from "../../composables/profileWords";
@@ -31,10 +32,10 @@ const props = defineProps<{
 // ----------[ State ]----------
 
 const isOpen = ref(false);
-const find = ref("");
 
 // ----------[ Composables ]----------
 
+const find = useChoiceSearch("profile", "skillSearch", () => props.skills.search);
 const word = useProfileWords();
 const { status, error, save } = useProfileSave("skillIds");
 

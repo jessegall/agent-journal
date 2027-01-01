@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -39,6 +40,7 @@ final class ProjectLinkResource extends JournalResource
      * @param  Option<string>  $agentsKeyDigest
      * @param  Option<string>  $agentsKeyIssuedAt
      * @param  Option<string>  $programsMissingAt
+     * @param  Option<string>  $machineMark
      * @param  Option<ProjectResource>  $root
      */
     public function __construct(
@@ -59,6 +61,8 @@ final class ProjectLinkResource extends JournalResource
         public readonly Option $agentsKeyDigest,
         public readonly Option $agentsKeyIssuedAt,
         public readonly Option $programsMissingAt,
+        #[Hidden]
+        public readonly Option $machineMark,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,
     ) {}

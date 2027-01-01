@@ -15,14 +15,13 @@ use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
-use Domain\JournalLinks\Support\LinkFileDisk;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Queue;
 
 /**
  * Marks a guest that sends nothing any more as away, closes a link nothing came over for a month, and leaves one whose
- * chat was deleted. It also clears away files whose message never came.
+ * chat was deleted.
  */
 #[RunEvery(1)]
 #[Queue('long'), Connection('long')]
@@ -36,13 +35,11 @@ final class QuietLinkSweeper implements BusMessage, ShouldQueue
     /**
      * Looks at every link once; nothing in a journal that shares no chat.
      */
-    public function handle(CommandBus $commands, LinkedJournalsCache $links, LinkFileDisk $held): void
+    public function handle(CommandBus $commands, LinkedJournalsCache $links): void
     {
         if (! $links->isAnyLinked()) {
             return;
         }
-
-        $held->dropOld();
 
         $this->leaveWithoutChat($commands);
         $this->markAway($commands);

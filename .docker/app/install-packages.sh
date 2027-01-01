@@ -18,7 +18,7 @@ main() {
 
 # The key from standard input as the sign-in Composer reads from its environment.
 print_composer_login() {
-    jq -R -s -c '{"github-oauth": {"github.com": .}}'
+    HOME=/dev/null jq -R -s -c '{"github-oauth": {"github.com": .}}'
 }
 
 main "$@"

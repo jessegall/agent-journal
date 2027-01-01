@@ -29,6 +29,7 @@ final readonly class ExtendNotesReadingHandler extends CommandHandler
         $filters = PlanFilters::all()->withTasks()->only($data->plan);
         $plan = $this->plans->findFirst($filters)->getOrThrow(NotesRefused::withoutPlan());
         $reading = Option::fromValue(array_first($plan->phasesInOrder()))->getOrThrow(NotesRefused::withoutPlan());
+
         $task = [
             'title' => __('test_extension.plan.again'),
             'brief' => __('test_extension.plan.brief'),

@@ -7,13 +7,14 @@ namespace Domain\Tasks\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Contracts\DispatchQuestions;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\DelegationDomain;
+use Domain\Delegation\Dto\DispatchedRecord;
 use Domain\Delegation\Dto\PlannedDispatch;
 use Domain\Tasks\Commands\GiveTaskToAgent\GiveTaskToAgentCommand;
 use Domain\Tasks\Dto\ModelAssignment;
@@ -39,9 +40,9 @@ final readonly class DispatchedTasks implements DispatchExtension, DispatchQuest
      * {@inheritDoc}
      */
     #[Override]
-    public function textFor(DispatchAgentData $data, Actor $parent): Option
+    public function recordFor(DispatchAgentData $data, Actor $parent): Option
     {
-        return $data->taskName()->map(fn (string $name): string => $this->textOf($name, $parent));
+        return $data->taskName()->map($this->recordOf(?, $parent));
     }
 
     /**
@@ -146,9 +147,10 @@ final readonly class DispatchedTasks implements DispatchExtension, DispatchQuest
     }
 
     /**
-     * What the child agent reads of the task; refused when the parent may not give it to a child agent.
+     * The task as the child agent gets it, whose holder changes once more with that; refused when the parent may not
+     * give it to a child agent.
      */
-    private function textOf(string $name, Actor $parent): string
+    private function recordOf(string $name, Actor $parent): DispatchedRecord
     {
         $task = Task::query()->findOrFail($this->types->idOf(Task::class, $name));
 
@@ -160,6 +162,9 @@ final readonly class DispatchedTasks implements DispatchExtension, DispatchQuest
 
         $this->holds->assertMayStart($task);
 
-        return __('tasks.prompts.dispatched', ['task' => $task->nameForAgents()]);
+        $record = RecordReference::to(Task::class, $task->id);
+        $text = __('tasks.prompts.dispatched', ['task' => $task->nameForAgents()]);
+
+        return new DispatchedRecord($record, $text, $task->holder_revision + 1);
     }
 }

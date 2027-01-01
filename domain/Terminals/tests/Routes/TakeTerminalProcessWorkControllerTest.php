@@ -53,6 +53,7 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -422,6 +423,46 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
         Sleep::assertNeverSlept();
     }
 
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_a_driver_that_compacts_gets_no_wake_line_until_it_is_done(bool $isInTurn): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+
+        $this->report($run->id, $isInTurn ? 'UserPromptSubmit' : 'Stop', []);
+        $this->report($run->id, 'PreCompact', []);
+
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, HoldAgentNoticeData::new('message:7', 'Read it.')));
+
+        $this->travel(10)->minutes();
+
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::TakesWake->value, 'yes')
+            ->post(route('terminals.processes'))
+            ->assertNoContent();
+
+        $this->report($run->id, 'PostCompact', []);
+        $this->report($run->id, 'Stop', []);
+
+        $this->post(route('terminals.processes'))->assertOk()->assertJsonStructure(['line']);
+    }
+
+    public function test_a_compaction_that_never_ends_holds_the_wake_line_for_twenty_minutes_at_most(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+
+        $this->report($run->id, 'UserPromptSubmit', []);
+        $this->report($run->id, 'PreCompact', []);
+
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, HoldAgentNoticeData::new('message:7', 'Read it.')));
+
+        $this->travel(21)->minutes();
+
+        $this->withToken(self::TOKEN)->withHeader(WaiterHeader::TakesWake->value, 'yes')
+            ->post(route('terminals.processes'))
+            ->assertOk()
+            ->assertJsonStructure(['line']);
+    }
+
     public function test_a_driver_that_stopped_can_take_its_next_wake_line_immediately(): void
     {
         $run = $this->startedChat(self::TOKEN);
@@ -579,6 +620,19 @@ final class TakeTerminalProcessWorkControllerTest extends EngineTestCase
         ));
         $this->assertNotSame([], $calls);
         $this->assertSame([], array_filter($calls, static fn (string $sql): bool => str_contains($sql, 'select *')));
+    }
+
+    public function test_a_report_with_nothing_due_asks_few_queries(): void
+    {
+        $this->startedChat(self::TOKEN);
+        $report = fn (): TestResponse => $this->withToken(self::TOKEN)->post(route('terminals.processes'));
+
+        $report();
+
+        $queries = $this->questionsOf($report);
+
+        // The run of the token, who waits for a start, what work waits, and an account chosen meanwhile.
+        $this->assertLessThanOrEqual(4, count($queries), implode("\n", $queries));
     }
 
     /**

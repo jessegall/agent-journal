@@ -16,6 +16,10 @@ const READ: &str = "SELECT false AS shared, * FROM artifact_viewer.read_screen($
 const ASKS: &str = "SELECT artifact_viewer.asks_password($1, $2, $3, $4) \
     OR artifact_viewer.asks_copy_password($1, $2, $3, $4)";
 const ADD: &str = "SELECT artifact_viewer.add_comment($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)";
+const READ_PREVIEW: &str = "SELECT false AS shared, * FROM artifact_viewer.read_preview($1, $2, $3, $4, $5, $6)";
+const PLAY: &str = "SELECT false AS shared, * FROM artifact_viewer.read_play($1, $2, $3, $4, $5, $6)";
+const PLAY_PREVIEW: &str = "SELECT false AS shared, * FROM artifact_viewer.read_play_preview($1, $2, $3, $4, $5)";
+const NOTE_PREVIEW: &str = "SELECT artifact_viewer.note_preview($1, $2, $3, $4, $5)";
 
 pub struct Grants {
     connections: Connections,
@@ -39,6 +43,7 @@ pub enum Read {
     Open,
     ConfirmOpen,
     Screen,
+    Play,
 }
 
 impl Grants {
@@ -69,22 +74,18 @@ impl Grants {
         let bound = !matches!(read, Read::Open);
         let release = bound.then_some(binding.release.as_str());
         let generation = bound.then_some(binding.generation);
-        let rows = timeout(
-            WAIT,
-            client.query(
-                READ,
-                &[
-                    &binding.link,
-                    &binding.origin,
-                    &binding.door,
-                    &binding.position,
-                    &release,
-                    &generation,
-                    &self.build,
-                    &binding.password,
-                ],
-            ),
-        )
+        let rows = timeout(WAIT, async {
+            let Binding { link, origin, door, position, password, .. } = binding;
+            let build = &self.build;
+            match (binding.preview, read) {
+                (false, Read::Play) => client.query(PLAY, &[link, origin, door, &release, &generation, build]).await,
+                (true, Read::Play) => client.query(PLAY_PREVIEW, &[link, origin, door, &release, build]).await,
+                (true, _) => client.query(READ_PREVIEW, &[link, origin, door, position, &release, build]).await,
+                (false, _) => {
+                    client.query(READ, &[link, origin, door, position, &release, &generation, build, password]).await
+                }
+            }
+        })
         .await
         .map_err(unavailable)?
         .map_err(unavailable)?;
@@ -103,6 +104,30 @@ impl Grants {
             .map_err(unavailable)?;
         self.connections.give_back(client)?;
         row.try_get(0).map_err(unavailable)
+    }
+
+    /// Notes on the copy of a preview that its playing file was sent, the other write the viewer makes.
+    pub async fn note_preview(&self, binding: &Binding) -> io::Result<bool> {
+        let _open = timeout(WAIT, self.opens.acquire()).await.map_err(unavailable)?.map_err(unavailable)?;
+        let _reader = timeout(WAIT, self.readers.acquire()).await.map_err(unavailable)?.map_err(unavailable)?;
+        let mut client = timeout(WAIT, self.connections.take()).await.map_err(unavailable)??;
+        let noted = timeout(WAIT, async {
+            let writing = client.build_transaction().read_only(false).start().await?;
+            let row = writing
+                .query_one(
+                    NOTE_PREVIEW,
+                    &[&binding.link, &binding.origin, &binding.door, &binding.release, &self.build],
+                )
+                .await?;
+            let noted: bool = row.try_get(0)?;
+            writing.commit().await?;
+            Ok::<_, tokio_postgres::Error>(noted)
+        })
+        .await
+        .map_err(unavailable)?
+        .map_err(unavailable)?;
+        self.connections.give_back(client)?;
+        Ok(noted)
     }
 
     /// Adds one comment to the link of the binding, the one write the viewer makes; false when it takes none.

@@ -1,6 +1,17 @@
 # Local development: docker compose up merges this file into compose.yaml. The code comes from this folder, or from the
 # checkout JOURNAL_SOURCE_FOLDER names (.docker/dev/run-from.sh), and what the journal stores stays in this folder.
 # Production runs compose.yaml alone: docker compose -f compose.yaml up
+
+# As in compose.yaml, whose anchors this file cannot see: for the services that stand here alone.
+x-logs: &logs
+    driver: local
+    options:
+        max-size: "10m"
+        max-file: "3"
+
+x-installation: &installation
+    journal.installation: ${JOURNAL_INSTALLATION:-}
+
 services:
     app:
         # The mounted project's .env is read by Laravel itself, so phpunit.xml can still choose the test database;
@@ -39,10 +50,13 @@ services:
     vite:
         cpu_shares: 8192
         profiles: ["${JOURNAL_SOURCE_FOLDER:+vite}"]
+        logging: *logs
         labels:
+            <<: *installation
             journal.role: Frontend dev server
         restart: unless-stopped
         build:
+            labels: *installation
             context: .
             dockerfile: .docker/app/Dockerfile
             target: development
@@ -267,7 +281,9 @@ services:
     # checkout points to as the newest version. Update now in the settings migrates the project's own files and starts
     # the services again on that commit; for a checkout of its own it asks for a release.
     updater:
+        logging: *logs
         labels:
+            <<: *installation
             journal.role: Development updater
         restart: unless-stopped
         image: ${COMPOSE_PROJECT_NAME}-development
@@ -323,7 +339,9 @@ services:
     # Development only: holds what the rule checks and the refactor tools read of the code, in memory and never on disk,
     # so none of it lands in the journal's own Redis.
     test-redis:
+        logging: *logs
         labels:
+            <<: *installation
             journal.role: Test cache
         restart: unless-stopped
         image: redis:8-alpine

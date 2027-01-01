@@ -99,9 +99,12 @@ final readonly class Harbor implements Tunnel
             throw SignInRefused::at('pin', __('test_extension.harbor.wrong_pin'));
         }
 
-        $address = new Some("https://{$berth}.harbor.example");
+        $details = SignInDetails::from([
+            'username' => $berth,
+            'address' => "https://{$berth}.harbor.example",
+        ]);
 
-        return new SignIn("key-of-{$berth}", SignInDetails::from(['username' => new Some($berth), 'address' => $address]));
+        return new SignIn("key-of-{$berth}", $details);
     }
 
     /**

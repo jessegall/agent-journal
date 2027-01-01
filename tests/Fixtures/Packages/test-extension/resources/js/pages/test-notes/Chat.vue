@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PageHeader from "@components/reader/PageHeader.vue";
 import ChatConversation from "@domain/chat/exports/ChatConversation.vue";
-import type { ChatShowPage } from "@generated/types/chat";
+import type { ChatShowPage } from "@domain/chat/exports/types";
 
 /** The conversation of one chat. */
 
@@ -29,7 +29,9 @@ const props = defineProps<
     >
 >();
 
-defineOptions({ inheritAttrs: false });
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>

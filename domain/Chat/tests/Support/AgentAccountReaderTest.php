@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Support;
 
 use App\Drivers\Claude;
-use App\Drivers\Codex;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use Domain\Chat\Data\AgentAccountChoiceData;
 use Domain\Chat\Support\AgentAccountReader;
@@ -26,7 +26,7 @@ final class AgentAccountReaderTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_every_driver_offers_each_account_or_says_why_not(): void
+    public function test_every_driver_lists_only_accounts_it_can_go_on_with(): void
     {
         $providers = $this->domain(AccountProviderRegistry::class);
         $heldIds = [];
@@ -42,31 +42,40 @@ final class AgentAccountReaderTest extends EngineTestCase
 
             $provider = $providers->ofDriver($driver);
             $agent = $this->agentOf($driver, $this->ownAccountOf($driver));
-            $choices = $this->choicesOf($agent);
 
-            foreach ($heldIds as $accountId) {
-                $choice = $choices[$accountId];
-                $isOffered = $this->reader()->accountsFor($agent)->has($accountId);
+            foreach ($this->reader()->listedFor($agent) as $account) {
+                $this->assertTrue($driver::driverOn($account)->isDefined(), "{$driver} and {$account->label}");
+            }
 
-                $this->assertSame($isOffered, $choice->lockedBy->isEmpty(), "{$driver} and {$choice->label}");
+            foreach ($this->choicesOf($agent) as $choice) {
                 $this->assertSame($choice->driver !== $provider->key(), $choice->note->isDefined(), $driver);
             }
 
-            $this->assertGreaterThan(1, $this->reader()->accountsFor($agent)->count(), $driver);
+            $this->assertGreaterThan(1, $this->reader()->listedFor($agent)->count(), $driver);
         }
     }
 
-    public function test_an_account_that_stays_on_one_machine_is_locked_in_a_terminal(): void
+    public function test_an_account_that_stays_where_it_was_made_is_not_listed_for_an_agent_on_a_machine(): void
     {
-        $claudeId = $this->heldAccount(new Claude\ClaudeAccountProvider(), 'Claude');
-        $codexId = $this->codexAccount('Codex');
-        $agent = $this->agentOf(Codex\TerminalDriver::class, $this->ownAccountOf(Codex\TerminalDriver::class));
+        $providers = $this->domain(AccountProviderRegistry::class);
+        $bound = array_filter(
+            $providers->all(),
+            static fn (AccountProvider $provider): bool => ! $provider->signIn()->worksOnOtherMachines(),
+        );
 
-        $offered = $this->reader()->accountsFor($agent);
+        $this->assertNotEmpty($bound);
 
-        $this->assertTrue($offered->has($claudeId));
-        $this->assertFalse($offered->has($codexId));
-        $this->assertTrue($this->choicesOf($agent)[$codexId]->lockedBy->isDefined());
+        foreach ($bound as $provider) {
+            $heldId = $this->heldAccount($provider, "Work {$provider->label()}");
+
+            foreach ([$provider->terminalDriver(), $provider->relayDriver()] as $driver) {
+                $localId = $this->ownAccountOf($driver);
+                $listed = $this->reader()->listedFor($this->agentOf($driver, $localId));
+
+                $this->assertTrue($listed->has($localId), $driver);
+                $this->assertFalse($listed->has($heldId), $driver);
+            }
+        }
     }
 
     public function test_the_sign_in_of_a_machine_is_offered_only_to_an_agent_there(): void
@@ -77,7 +86,7 @@ final class AgentAccountReaderTest extends EngineTestCase
         $onMachine = $this->agentOf(Claude\TerminalDriver::class, $heldId);
         $inContainer = $this->agentOf(Claude\StreamJsonDriver::class, $heldId);
 
-        $this->assertTrue($this->reader()->accountsFor($onMachine)->has($localId));
+        $this->assertTrue($this->reader()->listedFor($onMachine)->has($localId));
         $this->assertFalse($this->reader()->listedFor($inContainer)->has($localId));
     }
 

@@ -120,6 +120,30 @@ final class ToolkitImageBuilderTest extends EngineTestCase
         $this->assertSame($expected, File::get($image->dockerfile()));
     }
 
+    public function test_the_protected_paths_are_laid_over_the_built_image_in_one_layer_by_a_recipe_of_their_own(): void
+    {
+        $image = $this->app->make(ToolkitImageBuilder::class)->sealedImage(
+            'journal-sealed-1',
+            $this->source('provider', '/'),
+            $this->source('built', '/'),
+            ['/usr/bin/jq', '/etc/journal/'],
+        );
+
+        $expected = <<<'DOCKERFILE'
+            FROM ref-provider AS journal
+            USER root
+            RUN mkdir /journal-sealed && cd / && cp --archive --parents usr/bin/jq etc/journal/ /journal-sealed/
+            FROM ref-built
+            USER root
+            COPY --from=journal /journal-sealed/ /
+            USER 10001:10001
+            WORKDIR /home/agent
+
+            DOCKERFILE;
+
+        $this->assertSame($expected, File::get($image->dockerfile()));
+    }
+
     #[DataProvider('refusedExports')]
     public function test_an_export_that_cannot_be_offered_is_refused(string $alias, string $path): void
     {

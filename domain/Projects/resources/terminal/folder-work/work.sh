@@ -74,17 +74,20 @@ quote_text() {
 
 # Runs one piece of work; the folder is looked at again, as a link may have taken its place since.
 run_work() {
-    local folder=$1 origin=$2 image=$3 key=$4 work=$5 note=$6 id command pid code report is_tamed=false
-    id=$(jq -r '.id' "$work/next.json")
+    local folder=$1 origin=$2 image=$3 key=$4 work=$5 note=$6 id command installation pid code report is_tamed=false
+    id=$(HOME=/dev/null jq -r '.id' "$work/next.json")
     case "$id" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
-    command=$(jq -r '.command' "$work/next.json")
-    jq -j '.input // ""' "$work/next.json" | base64 -d > "$work/input" || return 0
+    command=$(HOME=/dev/null jq -r '.command' "$work/next.json")
+    installation=$(HOME=/dev/null jq -r '.installation // ""' "$work/next.json")
+    case "$installation" in *[!0-9a-z]*) installation= ;; esac
+    HOME=/dev/null jq -j '.input // ""' "$work/next.json" | base64 -d > "$work/input" || return 0
     if ! is_lockable_folder "$folder"; then
         post_with_key "$key" "$origin/folder-work/$id/end" '{"exitCode":127,"folderMissing":true}' \
             /dev/null 'application/json' > /dev/null
         return 0
     fi
-    run_locked "$folder" "$origin" "$image" "journal-work-$id" "$command" "$work/input" "$note" > "$work/output" 2>&1 &
+    run_locked "$folder" "$origin" "$image" "journal-work-$id" "$command" "$work/input" "$note" "$installation" \
+        > "$work/output" 2>&1 &
     pid=$!
     : > "$work/tamed"
     send_output_while_running "$origin" "$id" "$key" "$pid" "$work" "$folder" "$note"
@@ -93,7 +96,7 @@ run_work() {
     tame_git_folders "$folder" "$note" >> "$work/tamed"
     [ ! -s "$work/tamed" ] || is_tamed=true
     post_output "$origin" "$id" "$key" "$work" > /dev/null
-    report=$(jq -cn --argjson code "$code" --argjson isTamed "$is_tamed" '{exitCode: $code, isGitTamed: $isTamed}')
+    report=$(HOME=/dev/null jq -cn --argjson code "$code" --argjson isTamed "$is_tamed" '{exitCode: $code, isGitTamed: $isTamed}')
     post_with_key "$key" "$origin/folder-work/$id/end" "$report" \
         /dev/null 'application/json' > /dev/null
 }
@@ -137,7 +140,7 @@ ask_for_work() {
 # Starts the agents of closed terminals that wait for this machine, when the answer says there are: <headers>
 take_waiting_starts() {
     [ -f "$CLIENT/take-starts.sh" ] && grep -qi '^journal-waiting-starts: yes' "$1" 2> /dev/null || return 0
-    JOURNAL_STARTS_FOLDERS=$(print_allowed_folders) sh "$CLIENT/take-starts.sh" < /dev/null > /dev/null 2>&1 &
+    JOURNAL_STARTS_FOLDERS="$(print_allowed_folders)" sh "$CLIENT/take-starts.sh" < /dev/null > /dev/null 2>&1 &
 }
 
 # The folders the user lets agents work in, one to a line.

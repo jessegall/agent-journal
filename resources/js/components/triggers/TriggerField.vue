@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import ChipInput from "@components/form/ChipInput.vue";
 import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
-import type { TriggerInputData } from "@generated/types/core";
+import type { TriggerInputData, TriggerPluralData } from "@generated/types/core";
 import { writtenAs } from "./triggerDraft";
 
 /**
@@ -17,9 +17,13 @@ import { writtenAs } from "./triggerDraft";
 
 const props = defineProps<{
     input: TriggerInputData;
-    plurals?: { forms: string[] }[];
+    plurals?: TriggerPluralData[];
     error?: string;
     within?: string;
+}>();
+
+const emit = defineEmits<{
+    plurals: [words: string[]];
 }>();
 
 const value = defineModel<string | string[]>({ required: true });
@@ -55,7 +59,12 @@ const chosen = computed({
     set: (picked: string | null) => choose(picked ?? DEFAULT_CHOICE),
 });
 
-const forms = computed(() => (props.plurals ?? []).flatMap((plural) => plural.forms).join(", "));
+const forms = computed(() =>
+    (props.plurals ?? [])
+        .filter((plural) => words.value.includes(plural.word))
+        .flatMap((plural) => plural.forms)
+        .join(", "),
+);
 
 // ----------[ Methods ]----------
 
@@ -73,25 +82,27 @@ function add(typed: string): void {
 
     if (isThere) return;
 
-    value.value = [...words.value, word];
-    readForms();
+    const added = [...words.value, word];
+
+    value.value = added;
+    readForms(added);
 }
 
 function remove(position: number): void {
     duplicate.value = "";
-    value.value = words.value.filter((_, at) => at !== position);
-    readForms();
+    const left = words.value.filter((_, at) => at !== position);
+
+    value.value = left;
+    readForms(left);
 }
 
 function toggleForms(): void {
     showsForms.value = !showsForms.value;
-    readForms();
+    readForms(words.value);
 }
 
-function readForms(): void {
-    if (!showsForms.value) return;
-
-    router.reload({ only: ["triggerPlurals"], data: { words: words.value }, preserveUrl: true });
+function readForms(current: string[]): void {
+    if (showsForms.value) emit("plurals", current);
 }
 </script>
 
@@ -115,17 +126,26 @@ function readForms(): void {
             <Select v-model="chosen" :options="options" />
         </template>
         <template v-else>
-            <Input v-model="text" :aria-label="input.label" :invalid="Boolean(error)" :class="{ 'font-mono': input.isCode }" />
+            <Input
+                v-model="text"
+                :aria-label="input.label"
+                :invalid="Boolean(error)"
+                :class="{ 'font-mono': input.isCode }"
+            />
         </template>
         <span v-if="duplicate" class="text-small text-danger">
             {{ translate("core.frontend.triggers.duplicate", { word: duplicate }) }}
         </span>
         <span v-else-if="error" class="text-small text-danger">{{ error }}</span>
         <template v-if="input.hasPlurals">
-            <button type="button" class="flex items-center gap-1 text-small text-text-3" data-trigger-plurals @click="toggleForms">
+            <BaseButton
+                class="flex items-center gap-1 text-small text-text-3"
+                data-trigger-plurals
+                @click="toggleForms"
+            >
                 <Icon :name="showsForms ? 'caret' : 'chevron'" :size="12" />
                 {{ translate("core.frontend.triggers.plurals") }}
-            </button>
+            </BaseButton>
             <p v-if="showsForms" class="pl-4 text-small text-text-2">{{ forms }}</p>
         </template>
     </div>

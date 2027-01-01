@@ -25,7 +25,7 @@ final readonly class LentRecord
     /**
      * Takes the record back once the work ended.
      */
-    public function takeBack(RecordReference $record, string $agentActorId): void
+    public function endShare(RecordReference $record, string $agentActorId): void
     {
         $this->agents->endRecordShare($record, $agentActorId);
     }

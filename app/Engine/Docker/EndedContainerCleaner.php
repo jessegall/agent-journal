@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Cache\Repository;
 
@@ -35,11 +36,12 @@ final readonly class EndedContainerCleaner
         private Journal $journal,
         private Repository $cache,
         private ReachableDocker $reachable,
+        private InstallationId $installation,
     ) {}
 
     /**
-     * Removes the temporary containers, those of agents and the steps of image builds whose work is over for longer
-     * than the waiting time. The one list of Docker says how each stands, so the number of containers costs no further
+     * Removes this installation's temporary containers and those of its agents whose work is over for longer than the
+     * waiting time. The one list of Docker says how each stands, so the number of containers costs no further
      * request. One that cannot be removed holds up none of the others.
      */
     public function __invoke(): void
@@ -47,9 +49,10 @@ final readonly class EndedContainerCleaner
         $time = CarbonImmutable::now()->subMinutes(self::WAITING_MINUTES);
         $seenBefore = $this->cache->get(self::ENDED_KEY, []);
         $seen = [];
+        $installationId = $this->installation->value();
 
         foreach ($this->reachable->listed($this->docker->containers(...)) as $container) {
-            if (! $container->isOfOneRun()) {
+            if (! $container->isOfOneRun() || ! $container->isOfInstallation($installationId)) {
                 continue;
             }
 

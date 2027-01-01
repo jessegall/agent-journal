@@ -60,6 +60,22 @@ taken_back() {
     ! fetch
 }
 
+# Its user said Update to these files once; the setting stays as it was.
+once() {
+    UPDATE_YES=$DIGEST fetch
+    ! updates_by_itself "$ORIGIN"
+}
+
+# The yes was for the files before these.
+once_for_others() {
+    ! UPDATE_YES=$(name_of a) fetch
+}
+
+# The yes is for a digest the journal's files do not have.
+once_refused() {
+    ! UPDATE_YES=$DIGEST fetch && print_update_failure "$ORIGIN" > "$HOME/failure"
+}
+
 # The second try falls within the minutes after a failure.
 refused() {
     keep_always "$ORIGIN"

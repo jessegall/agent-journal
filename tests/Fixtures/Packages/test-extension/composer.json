@@ -18,7 +18,8 @@
         "journal": {
             "commit": "05bb2cb1c7b",
             "retained-models": {
-                "Note": "A user wrote it."
+                "Note": "A user wrote it.",
+                "ProgramAllowance": "Only the newest one is kept."
             }
         }
     }

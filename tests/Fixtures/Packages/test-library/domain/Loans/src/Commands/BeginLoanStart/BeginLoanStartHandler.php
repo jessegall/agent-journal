@@ -13,16 +13,16 @@ use App\Engine\Domains\QueryLimit;
 final readonly class BeginLoanStartHandler extends CommandHandler
 {
     /**
-     * Holds the loans of the agent like any other from here on.
+     * Notes that the agent works on each of its loans.
      */
     public function handle(BeginLoanStartCommand $command): void
     {
-        $starting = Loan::query()->heldByAnyOf([$command->actorId])->starting()
+        $untouched = Loan::query()->heldByAnyOf([$command->actorId])->unreturned()->unworked()
             ->limit(QueryLimit::RECORD_LIMIT)
             ->get();
 
-        foreach ($starting as $loan) {
-            $loan->beginStart();
+        foreach ($untouched as $loan) {
+            $loan->startWork();
         }
     }
 }

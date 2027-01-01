@@ -24,6 +24,7 @@ final class SurfaceReader
     {
         $declarations = [];
         $users = [];
+        $implementations = [];
         $screens = [];
         $aliases = self::aliasesIn($version->files[VersionFiles::ALIASES] ?? '{}');
 
@@ -40,6 +41,10 @@ final class SurfaceReader
 
                 foreach (self::isDeclaring($path) ? $read['declarations'] : [] as $declaration) {
                     $declarations[$declaration->name] = $declaration;
+                }
+
+                if (str_starts_with($path, 'tests/Fixtures/Packages/') && ! str_contains($path, '/tests/')) {
+                    array_push($implementations, ...$read['declarations']);
                 }
             } elseif ($path !== VersionFiles::ALIASES && ! str_contains($path, '.test.') && ! str_ends_with($path, '.d.ts')) {
                 $screens[$path] = $code;
@@ -63,7 +68,7 @@ final class SurfaceReader
             }
         }
 
-        return new Surface($declarations, $users);
+        return new Surface($declarations, $users, $implementations);
     }
 
     /**

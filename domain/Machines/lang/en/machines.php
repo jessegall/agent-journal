@@ -428,15 +428,19 @@ return [
 
     // ----------[ Trust ]----------
 
-    'trust' => 'Enter your Mac password to trust the journal’s certificate',
+    'trust' => 'Your browser then knows this journal is yours.',
 
     // ----------[ Trust Accept ]----------
 
-    'trust_accept' => 'Continue',
+    'trust_accept' => 'Trust this journal',
+
+    // ----------[ Trust Refuse ]----------
+
+    'trust_refuse' => 'Not now',
 
     // ----------[ Trust Title ]----------
 
-    'trust_title' => 'Trust certificate',
+    'trust_title' => 'Open your journal without warnings?',
 
     // ----------[ Unreachable ]----------
 

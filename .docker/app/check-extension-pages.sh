@@ -13,12 +13,12 @@ main() {
 }
 
 missing_pages() {
-    extension_pages | jq -n -R -r --slurpfile built "$PAGE_FILES" '[inputs] - ($built[0] | keys) | .[]'
+    extension_pages | HOME=/dev/null jq -n -R -r --slurpfile built "$PAGE_FILES" '[inputs] - ($built[0] | keys) | .[]'
 }
 
 # Each page of every extension that fits, by its path in the project.
 extension_pages() {
-    jq -r 'to_entries[] | select(.value.fault | not) | .key' "$FIT_FILE" | while IFS= read -r package; do
+    HOME=/dev/null jq -r 'to_entries[] | select(.value.fault | not) | .key' "$FIT_FILE" | while IFS= read -r package; do
         for folder in "vendor/$package/resources/js/pages" "vendor/$package"/domain/*/resources/js/pages; do
             [ ! -d "$folder" ] || find "$folder" -name '*.vue'
         done

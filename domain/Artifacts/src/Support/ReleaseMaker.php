@@ -11,11 +11,14 @@ use App\Engine\Options\Some;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use Domain\Artifacts\Dto\ReleaseFrame;
 use Domain\Artifacts\Dto\ReleaseOutcome;
+use Domain\Artifacts\Dto\ReleasePlay;
 use Domain\Artifacts\Dto\ReleaseScreen;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\ReleaseFault;
+use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactRelease;
 use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Models\ArtifactVersion;
 use Domain\Artifacts\Still\NotShownReason;
 use ErrorException;
 use Illuminate\Filesystem\Filesystem;
@@ -54,6 +57,7 @@ final readonly class ReleaseMaker
         private ScreenBytesCheck $check,
         private LoggerInterface $log,
         private ReleaseRules $rules,
+        private StillScreenMaker $stills,
     ) {}
 
     /**
@@ -81,7 +85,7 @@ final readonly class ReleaseMaker
                 return $this->given($release->id, $fault);
             }
 
-            $outcome = $this->assemble($release, $frames, $keys);
+            $outcome = $this->assemble($release, $frames, $keys, $this->playingFileOf($screens));
 
             if ($outcome->fault->isEmpty()) {
                 $this->releases->keepOnly($release->artifact_id, $keys);
@@ -258,9 +262,15 @@ final readonly class ReleaseMaker
      * @param  ArtifactRelease  $release
      * @param  list<ReleaseFrame>  $frames
      * @param  list<string>  $keys
+     * @param  Option<string>  $playing  the playing file of the copy, when it has one
      * @return ReleaseOutcome
      */
-    private function assemble(ArtifactRelease $release, array $frames, array $keys): ReleaseOutcome
+    private function assemble(
+        ArtifactRelease $release,
+        array $frames,
+        array $keys,
+        Option $playing = new None(),
+    ): ReleaseOutcome
     {
         $screens = [];
         $bytes = 0;
@@ -296,11 +306,34 @@ final readonly class ReleaseMaker
             );
         }
 
+        foreach ($playing as $file) {
+            if (! $this->releases->stage($release->id, ReleaseDisk::PLAY, $file)) {
+                return $this->given($release->id, ReleaseFault::NoRoom);
+            }
+        }
+
         if (! $this->releases->publish($release->id)) {
             return $this->given($release->id, ReleaseFault::NoRoom);
         }
 
-        return new ReleaseOutcome($screens);
+        return new ReleaseOutcome($screens, play: $playing->map(ReleasePlay::of(...)));
+    }
+
+    /**
+     * The playing file of the version of the screens; none when it has nothing to play or none could be written.
+     *
+     * @param  list<ArtifactScreen>  $screens
+     * @return Option<string>
+     */
+    private function playingFileOf(array $screens): Option
+    {
+        $version = ArtifactVersion::queryUnder(Artifact::query())->whereKey($screens[0]->version_id)->first();
+
+        if ($version === null || ! $version->isInteractive()) {
+            return new None();
+        }
+
+        return $this->stills->publicPlayingFile($version->id, $screens);
     }
 
     /**

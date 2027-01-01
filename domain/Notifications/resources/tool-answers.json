@@ -84,7 +84,8 @@
                     "updatedAt": {
                         "type": "string"
                     },
-                    "occurrence": []
+                    "occurrence": [],
+                    "since": []
                 },
                 "required": [
                     "id",

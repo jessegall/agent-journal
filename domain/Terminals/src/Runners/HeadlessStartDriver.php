@@ -9,6 +9,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Sessions\Contracts\DriverRunContract;
@@ -25,8 +26,8 @@ use Domain\Core\Agents\Dto\InLinkedFolder;
 use Domain\Core\Agents\Dto\PreparedAgentStart;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\ProjectFilters;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Dto\FolderStart;
@@ -164,7 +165,8 @@ final readonly class HeadlessStartDriver implements HostStartDriver
 
         $provider = $this->providers->of($data->provider);
 
-        $accountId = $data->accountId->getOrCall($this->accountIdBeside($host, $provider, ...));
+        $accountId = self::chosenFor($data, $provider)
+            ->getOrCall(fn (): string => $this->accountIdBeside($host, $provider));
 
         $details = new HeadlessStart(
             $host->asResource(),
@@ -199,13 +201,15 @@ final readonly class HeadlessStartDriver implements HostStartDriver
             ->getOrThrow(TerminalChatRefused::notConnected());
 
         $provider = $this->providers->of($data->provider);
-        $accountId = $data->accountId->getOrCall(fn (): string => $this->accounts->idFor($ownerId, $provider));
+        $accountId = self::chosenFor($data, $provider)
+            ->getOrCall(fn (): string => $this->accounts->idFor($ownerId, $provider));
 
         $project = $this->projects->findFirst(ProjectFilters::all()->withFolderLinks()->only($place->project))
             ->filter(static fn (ProjectContract $linked): bool => $linked->isLinkedTo(
                 $place->folder,
                 $ownerId,
                 $known->machine_name,
+                $known->machine_mark,
             ))
             ->getOrThrow(TerminalChatRefused::notConnected());
 
@@ -397,6 +401,19 @@ final readonly class HeadlessStartDriver implements HostStartDriver
         }
 
         return LocalAgentLauncher::branchFor($start->role, $subject->agent->actorId);
+    }
+
+    /**
+     * The chosen account when its sign-in works on the machine; none when nothing was chosen, and for a provider whose
+     * sign-ins stay where they were made.
+     *
+     * @param  NewAgentData  $data
+     * @param  AccountProvider  $provider
+     * @return Option<string>
+     */
+    private static function chosenFor(NewAgentData $data, AccountProvider $provider): Option
+    {
+        return $data->accountId->filter(static fn (): bool => $provider->signIn()->worksOnOtherMachines());
     }
 
     /**

@@ -26,6 +26,14 @@ final readonly class ImageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the images whose name holds the words.
+     */
+    public function matching(string $words): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->containingWords($words));
+    }
+
+    /**
      * The images with a good build, which an agent can start on.
      */
     public static function live(): self

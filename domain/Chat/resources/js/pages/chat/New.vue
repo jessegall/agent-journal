@@ -33,6 +33,7 @@ const props = defineProps<
         | "panel"
         | "form"
         | "accountOptions"
+        | "machineAccountOptions"
         | "choiceOptions"
         | "projectOptions"
         | "startSection"
@@ -54,15 +55,19 @@ const where = ref<"asked" | "machine" | "box">("asked");
 
 const dialog = useDialog();
 
-const chat = useNewChat(() => ({
-    ...props.form,
-    ...props.projectOptions,
-    accounts: props.accountOptions,
-    choices: props.choiceOptions,
-    machines: props.machineOptions,
-}));
+const chat = useNewChat(
+    () => ({
+        ...props.form,
+        ...props.projectOptions,
+        accounts: props.accountOptions,
+        machineAccounts: props.machineAccountOptions,
+        choices: props.choiceOptions,
+        machines: props.machineOptions,
+    }),
+    () => where.value === "machine",
+);
 
-const { values, account, project, repository, refusal, isAwaitingProject } = chat;
+const { values, accounts, account, project, repository, refusal, isAwaitingProject } = chat;
 
 // ----------[ Computed ]----------
 
@@ -83,7 +88,7 @@ const isUnasked = computed(
 );
 
 const isSendable = computed(
-    () => props.accountOptions.length > 0 && (where.value === "machine" || (!isUnavailable.value && !startCommand.value)),
+    () => accounts.value.length > 0 && (where.value === "machine" || (!isUnavailable.value && !startCommand.value)),
 );
 
 const line = computed<{
@@ -93,7 +98,7 @@ const line = computed<{
     retry?: PageActionData | null;
     isRefusal?: boolean;
 } | null>(() => {
-    if (props.accountOptions.length === 0) {
+    if (accounts.value.length === 0) {
         const text = translate("chat.frontend.new_chat.no_account");
 
         return { text, action: translate("chat.frontend.agent_menu.add_account") };
@@ -194,7 +199,7 @@ function addAccount(): void {
                         />
                     </template>
                     <AgentMenu
-                        :accounts="accountOptions"
+                        :accounts="accounts"
                         :chosen="values"
                         :choices="choiceOptions"
                         :chosen-options="values.choices"

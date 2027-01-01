@@ -10,8 +10,10 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Data\ArtifactTieData;
 use Domain\Artifacts\Data\NextVersionData;
+use Domain\Artifacts\Dto\InProgressMark;
 use Domain\Artifacts\Dto\SystemSwitch;
 use Domain\Artifacts\Jobs\DockNewArtifact;
+use Domain\Artifacts\Jobs\EndArtifactProgressLater;
 use Domain\Artifacts\Jobs\MakeArtifactRelease;
 use Domain\Artifacts\Jobs\MakeStillScreens;
 use Domain\Artifacts\Models\Artifact;
@@ -41,7 +43,7 @@ final readonly class PublishArtifactHandler extends CommandHandler
      * @param  PublishArtifactCommand  $command
      * @param  Artifact  $artifact
      * @param  Actor  $actor
-     * @return Generator<int, DockNewArtifact|MakeStillScreens|MakeArtifactRelease, mixed, Artifact>
+     * @return Generator<int, DockNewArtifact|EndArtifactProgressLater|MakeStillScreens|MakeArtifactRelease, mixed, Artifact>
      */
     public function handle(PublishArtifactCommand $command, Artifact $artifact, Actor $actor): Generator
     {
@@ -80,6 +82,18 @@ final readonly class PublishArtifactHandler extends CommandHandler
         $screens = $version->screenNames();
 
         $version->noteInteractions($this->interactions->searched($artifact->type, $digests, $screens));
+
+        $mark = InProgressMark::from($actor->actorId(), $command->inProgress);
+
+        if ($mark->screens === []) {
+            $artifact->clearInProgress();
+        } else {
+            $version->noteInProgress($mark);
+
+            $artifact->markInProgress($mark);
+
+            yield new EndArtifactProgressLater($artifact->id, $artifact->version, $mark->until);
+        }
 
         yield from $this->releases->ofArtifact($artifact->id);
 

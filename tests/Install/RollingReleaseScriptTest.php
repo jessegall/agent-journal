@@ -179,8 +179,8 @@ final class RollingReleaseScriptTest extends EngineTestCase
 
         $this->assertSame('compose ps -a -q images copies', $calls[0]);
         $this->assertSame('stop first second', $calls[1]);
-        $this->assertContains('rm first', $calls);
-        $this->assertContains('rm second', $calls);
+        $this->assertContains('rm --volumes first', $calls);
+        $this->assertContains('rm --volumes second', $calls);
     }
 
     #[TestWith(["app\nlong", "app\nlong\njobs"], 'nothing is gone')]
@@ -220,6 +220,33 @@ final class RollingReleaseScriptTest extends EngineTestCase
         $docker->stop();
     }
 
+    public function test_an_unchanged_minute_of_a_new_container_starting_starts_no_more_programs_than_this(): void
+    {
+        $most = ['date' => 20, 'docker' => 20, 'sleep' => 20];
+
+        [$run, $docker] = $this->waitForHealth(600, 'echo "running healthy" > "$HOME/containers/two"');
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $counts = $docker->programsOfTheMinute();
+
+        foreach ($counts as $program => $count) {
+            $this->assertLessThanOrEqual($most[$program] ?? 0, $count, "{$program}: ".json_encode($counts));
+        }
+
+        $docker->stop();
+    }
+
+    #[TestWith([600, 'echo "exited none" > "$HOME/containers/two"'], 'a container that ends')]
+    #[TestWith([30, ''], 'a container that never gets healthy within its time')]
+    public function test_the_wait_for_a_new_container_ends(int $seconds, string $afterTheMinute): void
+    {
+        [$run, $docker] = $this->waitForHealth($seconds, $afterTheMinute);
+
+        $this->assertFalse($run->hasSucceeded());
+        $docker->stop();
+    }
+
     /**
      * Takes one road of an update against a service with these old containers and gives the containers it leaves.
      *
@@ -252,6 +279,27 @@ final class RollingReleaseScriptTest extends EngineTestCase
         $docker->stop();
 
         return [$run, $containers];
+    }
+
+    /**
+     * Waits for two containers of which one still starts, and does what is given after a minute.
+     *
+     * @return array{ShellRun, RecordedDocker}
+     */
+    private function waitForHealth(int $seconds, string $afterTheMinute): array
+    {
+        $docker = RecordedDocker::missing();
+        $docker->addExecutable('docker', File::get(base_path('tests/Fixtures/Development/containers-docker.sh')));
+
+        File::ensureDirectoryExists("{$docker->home}/containers");
+        File::put("{$docker->home}/containers/one", "running healthy\n");
+        File::put("{$docker->home}/containers/two", "running starting\n");
+        File::put("{$docker->home}/wait.sh", ". '".base_path('scripts/lib/rolling-release.sh')."'\n"
+            ."wait_until_healthy {$seconds} one two\n");
+
+        $docker->countPrograms("{$afterTheMinute}\n");
+
+        return [$docker->run("{$docker->home}/wait.sh"), $docker];
     }
 
     /**

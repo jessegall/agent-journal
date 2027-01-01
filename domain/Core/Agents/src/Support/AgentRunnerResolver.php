@@ -51,10 +51,23 @@ final readonly class AgentRunnerResolver
      */
     public function claimedAmong(array $actorIds): array
     {
+        $claimed = $this->page->rememberEach(self::class.' claimed', $actorIds, $this->findClaimedAmong(...));
+
+        return array_keys($claimed);
+    }
+
+    /**
+     * The claimed agents, keyed by their actor ids.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, true>
+     */
+    private function findClaimedAmong(array $actorIds): array
+    {
         $runners = $this->journal->extensions()->implementing(AgentRunner::class)->make();
         $claimed = array_map(static fn (AgentRunner $runner): array => $runner->claimedAmong($actorIds), $runners);
 
-        return array_values(array_unique(array_merge(...$claimed)));
+        return array_fill_keys(array_merge(...$claimed), true);
     }
 
     /**

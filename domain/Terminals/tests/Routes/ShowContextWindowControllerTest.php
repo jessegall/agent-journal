@@ -13,7 +13,10 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CompactionWindowReader;
 use App\Engine\Settings\Contracts\Settings;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Enums\WaiterHeader;
@@ -104,6 +107,40 @@ final class ShowContextWindowControllerTest extends EngineTestCase
         $this->dispatch(new UpdateAgentCommand($agentId, UpdateAgentData::new(model: 'sonnet', effort: 'high')));
 
         $this->assertStringStartsWith('sonnet high ', $this->choiceOf($token));
+    }
+
+    public function test_the_launcher_hears_whether_anything_still_waits_for_the_agent(): void
+    {
+        $run = $this->startedClaudeChat();
+
+        $this->assertSame('no', $this->waitingOf('a-terminal-token'));
+
+        $this->hold($run->actorId, 'message:7');
+        $this->assertSame('yes', $this->waitingOf('a-terminal-token'));
+
+        $this->dispatch(new WithdrawAgentNoticeCommand($run->actorId, ['message:7']));
+        $this->assertSame('no', $this->waitingOf('a-terminal-token'));
+
+        $this->hold($run->actorId, 'message:8');
+        $this->assertSame('yes', $this->waitingOf('a-terminal-token'));
+    }
+
+    /**
+     * Holds a notice from the source for the agent.
+     */
+    private function hold(string $actorId, string $source): void
+    {
+        $this->dispatch(new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new($source, 'Read it.')));
+    }
+
+    /**
+     * Whether the answer to the launcher says that something waits for its agent.
+     */
+    private function waitingOf(string $token): string
+    {
+        $response = $this->withToken($token)->post(route('terminals.context_window'))->assertSuccessful();
+
+        return (string) $response->headers->get(WaiterHeader::TurnWaiting->value);
     }
 
     /**

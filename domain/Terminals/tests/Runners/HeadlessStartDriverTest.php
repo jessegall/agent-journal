@@ -13,7 +13,10 @@ use App\Drivers\TerminalProcessReports;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Dto\AgentChoice;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
@@ -33,7 +36,9 @@ use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Contracts\AgentPlace;
 use Domain\Core\Agents\Dto\BesideRun;
+use Domain\Core\Agents\Dto\InLinkedFolder;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Jobs\EndLateStarts;
@@ -61,6 +66,8 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\HeadlessStartDriver;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Domain\Terminals\Tests\Concerns\OffersMachines;
+use Domain\Terminals\Tests\Concerns\SignsTerminals;
+use Domain\Terminals\Tests\Concerns\TakesStarts;
 use Domain\Terminals\Tests\Support\AssignedChild;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -80,6 +87,8 @@ final class HeadlessStartDriverTest extends EngineTestCase
     use ResolvesMessages;
     use SeedsAccounts;
     use SeedsInbox;
+    use SignsTerminals;
+    use TakesStarts;
 
     /**
      * The migration that gives a child agent on the user's machine its own driver.
@@ -491,6 +500,76 @@ final class HeadlessStartDriverTest extends EngineTestCase
         $this->assertSame($loginId, Agent::query()->findOrFail($receipt->agentId)->account_id);
     }
 
+    public function test_a_child_beside_a_terminal_asked_for_an_account_that_stays_elsewhere_takes_the_login_there(): void
+    {
+        $this->actor();
+
+        $heldIds = $this->heldAccountsThatStayWhereMade();
+        $parent = $this->startedParent();
+        $place = new BesideRun($parent->driverRun->asResource()->origin());
+
+        foreach ($heldIds as [$provider, $heldId]) {
+            $this->assertStartsOnTheSignInOfTheMachine($parent->owner_id, $place, $parent, $provider, $heldId);
+        }
+    }
+
+    public function test_a_chat_in_a_folder_of_your_machine_takes_the_sign_in_of_that_machine(): void
+    {
+        $this->actor();
+
+        $heldIds = $this->heldAccountsThatStayWhereMade();
+        [, $chat] = $this->waitingChat();
+        $place = new InLinkedFolder($chat->project_id, $chat->machine_mark->get(), $chat->linked_folder->get());
+
+        foreach ($heldIds as [$provider, $heldId]) {
+            $this->assertStartsOnTheSignInOfTheMachine($chat->owner_id, $place, $chat, $provider, $heldId);
+        }
+    }
+
+    /**
+     * An account of the journal for each provider whose sign-ins only work where they were made.
+     *
+     * @return non-empty-list<array{AccountProvider, string}>
+     */
+    private function heldAccountsThatStayWhereMade(): array
+    {
+        $held = [];
+
+        foreach ($this->domain(AccountProviderRegistry::class)->all() as $provider) {
+            if (! $provider->signIn()->worksOnOtherMachines()) {
+                $held[] = [$provider, $this->heldAccount($provider, "Work {$provider->label()}")];
+            }
+        }
+
+        $this->assertNotEmpty($held);
+
+        return $held;
+    }
+
+    private function assertStartsOnTheSignInOfTheMachine(
+        string $ownerId,
+        AgentPlace $place,
+        TerminalChat $beside,
+        AccountProvider $provider,
+        string $heldId,
+    ): void {
+        $models = $provider->models();
+        $choice = new AgentChoice($provider, $models->all()[0]->key(), $models->defaultEffortKey());
+        $actorId = $place instanceof BesideRun ? $beside->agent_actor_id : $ownerId;
+
+        $started = $this->asActor($actorId, fn (): StartedAgent => $this->domain(AgentsApi::class)->start(
+            $place,
+            $choice,
+            'Ada',
+            new Some($heldId),
+        ))->conversation();
+
+        $local = Account::query()->localOf($ownerId, $provider)->sole();
+        $agent = Agent::query()->forActorId($started->agentActorId)->sole();
+
+        $this->assertSame($local->id, $agent->account_id);
+    }
+
     public function test_the_terminal_is_told_as_of_any_command_and_takes_the_child_once(): void
     {
         $parent = $this->startedParent();
@@ -886,11 +965,11 @@ final class HeadlessStartDriverTest extends EngineTestCase
     {
         $this->actor();
 
-        $accountId = $this->codexAccount('Work');
+        $accountId = $this->heldAccount(new ClaudeAccountProvider(), 'Work');
         $parent = $this->startedParent();
         $place = new BesideRun($parent->driverRun->asResource()->origin());
 
-        $choice = new AgentChoice(new CodexAccountProvider(), 'gpt-6-luna', 'low');
+        $choice = new AgentChoice(new ClaudeAccountProvider(), 'haiku', 'low');
 
         $child = $this->asActor($parent->agent_actor_id, fn (): StartedAgent => $this->domain(AgentsApi::class)->start(
             $place,

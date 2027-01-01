@@ -77,7 +77,7 @@ final readonly class StartWithNotice implements AgentTurn, BusMessage, InboxTurn
         LoggerInterface $log,
     ): void {
         if ($this->isStopped($runs)) {
-            $starts->finish($this->actorId, $this->inboxId);
+            $starts->finishNews($this->actorId, $this->inboxId);
 
             return;
         }
@@ -216,7 +216,7 @@ final readonly class StartWithNotice implements AgentTurn, BusMessage, InboxTurn
         $states = $frames->statesLike($actors->actorOf($this->actorId), HeldNoticesState::class);
 
         if (! array_any($states, $this->isHeldIn(...)) || $this->isAgentGone()) {
-            $starts->finish($this->actorId, $this->inboxId);
+            $starts->finishNews($this->actorId, $this->inboxId);
 
             return;
         }

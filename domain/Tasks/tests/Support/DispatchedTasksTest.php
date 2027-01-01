@@ -9,6 +9,8 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Dto\CoveredBrief;
+use Domain\Core\Agents\Support\CoveredBriefReader;
 use Domain\Delegation\DelegationDomain;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Tests\Support\DispatchesAgents;
@@ -66,6 +68,24 @@ final class DispatchedTasksTest extends EngineTestCase
 
         $this->assertDatabaseCount('agent_assignments', 2);
         $this->assertDatabaseMissing('tasks', ['holder_actor_id' => $host->actorId]);
+    }
+
+    public function test_the_brief_of_a_dispatched_child_is_about_its_task(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $task = $this->taskOf($host, 'Fix the socket');
+
+        $this->dispatchAs($host, $this->mountedRunOf($host, 'claude'), [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+            'task' => $task->id,
+        ])->assertHasNoErrors();
+
+        $covered = $this->app->make(CoveredBriefReader::class)->of($this->newestChildIn('7')->actorId);
+        $records = array_map(static fn (CoveredBrief $brief): string => $brief->record->toText(), $covered);
+
+        $this->assertSame(["task:{$task->id}"], array_values($records));
     }
 
     public function test_a_task_of_another_starts_no_child(): void

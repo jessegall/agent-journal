@@ -19,15 +19,19 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Support\OwnerCheck;
 use Domain\Artifacts\Commands\SwitchVisitorComments\SwitchVisitorCommentsCommand;
+use Domain\Artifacts\Commands\SwitchVisitorPlay\SwitchVisitorPlayCommand;
 use Domain\Artifacts\Enums\LinkEndReason;
 use Domain\Artifacts\Http\Data\ArtifactLinkStateData;
 use Domain\Artifacts\Http\Data\ArtifactShareActionsData;
 use Domain\Artifacts\Http\Data\ArtifactSharingData;
 use Domain\Artifacts\Http\Data\ReleaseReviewData;
+use Domain\Artifacts\Http\Data\ShareInProgressData;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactLink;
 use Domain\Artifacts\Models\ArtifactLinkLease;
 use Domain\Artifacts\Models\ArtifactRelease;
+use Domain\Artifacts\Models\ArtifactScreen;
+use Domain\Artifacts\Support\ReleaseLabel;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Carbon;
@@ -65,7 +69,41 @@ final readonly class ReviewReader
             'endHref' => $this->urls->route('artifacts.links.end', $artifact->id),
             'showHref' => $this->urls->route('artifacts.links.show', $artifact->id),
             'comments' => $this->commentsAction($artifact),
+            'plays' => $this->playsAction($artifact),
+            'previewHref' => $this->urls->route('artifacts.releases.preview', $artifact->id),
         ]);
+    }
+
+    /**
+     * What the dialog says while screens of the newest version are worked on; none while none are.
+     *
+     * @param  Artifact  $artifact
+     * @param  list<ArtifactScreen>  $screens  those of the newest version
+     * @return Option<ShareInProgressData>
+     */
+    public function inProgressOf(Artifact $artifact, array $screens): Option
+    {
+        $marked = array_filter(
+            $screens,
+            static fn (ArtifactScreen $screen): bool => $artifact->workerOn($screen->name)->isDefined(),
+        );
+
+        if ($marked === []) {
+            return new None();
+        }
+
+        $names = array_map(static fn (ArtifactScreen $screen): string => ReleaseLabel::orElse(
+            $screen->title,
+            $screen->name,
+        ), $marked);
+
+        $finishedVersion = $artifact->finishedVersion();
+
+        return new Some(new ShareInProgressData(
+            __('artifacts.share.in_progress', ['screens' => implode(', ', $names)]),
+            $finishedVersion,
+            $finishedVersion->map($this->shareOf($artifact, ?)),
+        ));
     }
 
     /**
@@ -162,6 +200,27 @@ final readonly class ReviewReader
     }
 
     /**
+     * The press that switches Play of visitors to the other side.
+     */
+    private function playsAction(Artifact $artifact): PageActionData
+    {
+        $link = ArtifactLink::findById($artifact->id);
+        $isOn = $link->filter(static fn (ArtifactLink $shown): bool => $shown->plays)->isDefined();
+        $generation = $link->map(static fn (ArtifactLink $shown): int => $shown->generation)->getOrElse(0);
+
+        return PageActionData::ofCommand(
+            __('artifacts.frontend.review.plays'),
+            SwitchVisitorPlayCommand::class,
+            $artifact->id,
+            [
+                'plays' => $isOn ? 0 : 1,
+                'generation' => $generation,
+                ...ReaderActionAddress::STAYING,
+            ],
+        );
+    }
+
+    /**
      * The press that turns links on.
      */
     private function turnOnAction(Artifact $artifact): PageActionData
@@ -190,6 +249,25 @@ final readonly class ReviewReader
     }
 
     /**
+     * The press that starts a review of an earlier version, in place of the review that is open.
+     */
+    private function shareOf(Artifact $artifact, int $version): PageActionData
+    {
+        $open = ArtifactRelease::currentFor($artifact, $this->viewer->actor());
+
+        $replaces = $open->map(static fn (ArtifactRelease $release): array => ['replaces' => $release->id])
+            ->getOrElse([]);
+
+        $href = $this->urls->route('artifacts.releases.create', [
+            'artifact' => $artifact->id,
+            'version' => $version,
+            ...$replaces,
+        ]);
+
+        return PageActionData::post(__('artifacts.share.finished', ['version' => $version]), $href);
+    }
+
+    /**
      * The open link as the page shows it, paused while its own address is not the one that runs.
      *
      * @param  ArtifactLink  $link
@@ -209,6 +287,10 @@ final readonly class ReviewReader
                 'asksPassword' => $link->password_digest->isDefined(),
                 'canBeShown' => $link->secret_reference->isDefined(),
                 'takesComments' => $link->comments_open,
+                'plays' => $link->plays,
+                'canPlay' => $release->play()->isDefined(),
+                'isPreviewed' => $release->isPreviewedBy($this->viewer->actor()),
+                'releaseId' => $release->id,
                 'isPaused' => ! $running->isSameAs(new Some($release->origin)),
             ]));
     }
@@ -246,6 +328,7 @@ final readonly class ReviewReader
             'version' => $release->version,
             'origin' => $release->origin,
             'isMine' => $isMine,
+            'isPreviewed' => $release->isPreviewedBy($this->viewer->actor()),
             'discard' => $this->prepareAction($artifact, [
                 'version' => $version,
                 'replaces' => $release->id,

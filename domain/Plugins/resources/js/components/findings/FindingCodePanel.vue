@@ -5,9 +5,10 @@ import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
+import PathText from "@components/text/PathText.vue";
 import type { FindingCodeData, FindingMarkData, OpenFindingData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import { numberText, splitPath } from "../../composables/findingNumbers";
+import { numberText } from "../../composables/findingNumbers";
 import type { FindingSelection } from "../../composables/findingSelection";
 import FindingAside from "./FindingAside.vue";
 import FindingCode from "./FindingCode.vue";
@@ -39,7 +40,6 @@ const emit = defineEmits<{
 
 // ----------[ Computed ]----------
 
-const path = computed(() => splitPath(props.open.path));
 const isPicked = computed(() => props.selection.isPicked(props.open.path, props.open.id));
 const text = computed(() => (props.code?.path === props.open.path ? props.code.text : null));
 
@@ -69,10 +69,11 @@ const keys = computed(() => {
                 :href="closeHref"
             />
             <Icon name="file" :size="14" class="flex-none text-text-3 max-sm:hidden" />
-            <span class="min-w-0 truncate text-text max-sm:font-medium sm:font-mono sm:text-small" :title="open.path">
-                <span class="text-text-3 max-sm:hidden">{{ path.folder }}</span>
-                <span>{{ path.name }}</span>
-            </span>
+            <PathText
+                class="text-text max-sm:font-medium sm:font-mono sm:text-small"
+                :path="open.path"
+                folder-class="text-text-3 max-sm:hidden"
+            />
             <IconButton
                 icon="copy"
                 size="lg"

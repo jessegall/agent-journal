@@ -8,8 +8,10 @@ use App\Engine\Files\FileSizeLimit;
 use Closure;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Dto\LinkFile;
+use Domain\JournalLinks\Jobs\DropUnclaimedLinkFile;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemManager;
 use Illuminate\Http\UploadedFile;
@@ -36,7 +38,11 @@ final readonly class LinkFileDisk
      */
     private const string UNFINISHED = '.part';
 
-    public function __construct(private FilesystemManager $storage, private RateLimiter $limiter) {}
+    public function __construct(
+        private FilesystemManager $storage,
+        private RateLimiter $limiter,
+        private Dispatcher $jobs,
+    ) {}
 
     /**
      * Whether the file is here already.
@@ -85,7 +91,15 @@ final readonly class LinkFileDisk
 
         $this->disk()->delete($path);
 
-        return $this->disk()->move($unfinished, $path);
+        if (! $this->disk()->move($unfinished, $path)) {
+            return false;
+        }
+
+        $drop = new DropUnclaimedLinkFile($linkId, $fileId)->delay(self::DAY_SECONDS + 1);
+
+        $this->jobs->dispatch($drop);
+
+        return true;
     }
 
     /**
@@ -132,12 +146,26 @@ final readonly class LinkFileDisk
      */
     public function dropOld(): void
     {
-        $oldest = Carbon::now()->subDay()->getTimestamp();
+        array_map($this->dropWhenOld(...), $this->disk()->allFiles());
+    }
 
-        foreach ($this->disk()->allFiles() as $path) {
-            if ($this->disk()->lastModified($path) < $oldest) {
-                $this->disk()->delete($path);
-            }
+    /**
+     * Removes the file when it is still here and waited longer than a day.
+     */
+    public function dropOldFile(string $linkId, string $fileId): void
+    {
+        if ($this->has($linkId, $fileId)) {
+            $this->dropWhenOld(self::pathOf($linkId, $fileId));
+        }
+    }
+
+    /**
+     * Removes the file at the path when it waited longer than a day.
+     */
+    private function dropWhenOld(string $path): void
+    {
+        if ($this->disk()->lastModified($path) < Carbon::now()->subDay()->getTimestamp()) {
+            $this->disk()->delete($path);
         }
     }
 

@@ -201,6 +201,17 @@ final class AgentStart extends RootModel
     }
 
     /**
+     * Whether a step runs that only waits, such as for a folder or an image.
+     */
+    public function isWaiting(): bool
+    {
+        return array_any(
+            $this->stepsThatAre(StartStepStatus::Running),
+            static fn (StartStep $step): bool => $step->isPreparation(),
+        );
+    }
+
+    /**
      * Whether the start runs and its time to begin is over.
      */
     private function isLate(): bool
@@ -318,7 +329,7 @@ final class AgentStart extends RootModel
         // Since when the start itself runs: not while it waits for a place, a folder or an image, anew after such a
         // wait, and no more once it came to the prompt.
         $running = $this->stepsThatAre(StartStepStatus::Running);
-        $isWaiting = array_any($running, static fn (StartStep $step): bool => $step->isPreparation());
+        $isWaiting = $this->isWaiting();
         $isThrough = array_any($this->steps->items(), static fn (StartProgressData $at): bool => $at->isReadingPrompt());
 
         if ($this->status->isNot(AgentStartStatus::Running) || $running === [] || $isWaiting || $isThrough) {

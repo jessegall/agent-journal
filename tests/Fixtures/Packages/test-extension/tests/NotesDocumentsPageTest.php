@@ -25,13 +25,14 @@ final class NotesDocumentsPageTest extends EngineTestCase
         $this->actor();
         $this->dispatch(new DraftDocumentCommand());
         $this->actor();
+
         $written = $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: 'Opening hours')));
 
         $this->get(route('test-notes.documents'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('test-notes/Documents')
-            ->has('listed', 1)
-            ->where('listed.0.title', 'Opening hours')
-            ->where('listed.0.href', route('test-notes.documents.show', $written->id))
+            ->has('results', 1)
+            ->where('results.0.title', 'Opening hours')
+            ->where('results.0.href', route('test-notes.documents.show', $written->id))
             ->missing('panel.openKey')
             ->etc());
     }

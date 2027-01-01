@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -19,6 +20,18 @@ use Tests\Support\EngineTestCase;
 final class FrontDoorTest extends EngineTestCase
 {
     use AsksCaddy;
+
+    private const string PLAY_POLICY = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; "
+        ."style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+
+    private const array PLAY_HEADERS = [
+        'Content-Type: text/html; charset=utf-8',
+        'Content-Security-Policy: '.self::PLAY_POLICY,
+        'Connection-Allowlist: ()',
+        'X-Frame-Options: SAMEORIGIN',
+        'Permissions-Policy: camera=(), microphone=(), clipboard-read=(), clipboard-write=(), fullscreen=(), '
+            .'picture-in-picture=(), focus-without-user-activation=()',
+    ];
 
     private const string CUSTOM_SERVER = '.docker/web/Caddyfile';
 
@@ -226,6 +239,97 @@ final class FrontDoorTest extends EngineTestCase
         }
     }
 
+    #[TestWith(['200 OK'])]
+    #[TestWith(['401 Unauthorized'])]
+    #[TestWith(['404 Not Found'])]
+    #[TestWith(["429 Too Many Requests\r\nRetry-After: 1"])]
+    #[TestWith(['503 Service Unavailable'])]
+    public function test_a_playing_file_answers_every_status_with_its_wall(string $status): void
+    {
+        [$caddy, $server, $socket, $address] = $this->startViewerDoor();
+
+        try {
+            $answer = $this->answerOfTheViewer($server, $address, 'play', $status, '');
+
+            foreach (self::PLAY_HEADERS as $header) {
+                $this->assertStringContainsStringIgnoringCase($header, $answer);
+            }
+        } finally {
+            $caddy->stop();
+
+            fclose($server);
+
+            File::delete($socket);
+        }
+    }
+
+    public function test_the_trial_carries_the_wall_of_play_but_for_its_script_and_one_address(): void
+    {
+        [$caddy, $server, $socket, $address] = $this->startViewerDoor();
+
+        try {
+            $get = fn (string $path): Response => Http::withHeaders(['Host' => 'journal.example'])
+                ->get("http://{$address}{$path}");
+            $walled = $get('/view/trial/walled');
+            $open = $get('/view/trial/open');
+            $ping = $get('/view/trial/ping');
+            $script = base64_encode(hash('sha256', Str::between($walled->body(), '<script>', '</script>'), true));
+            $policy = self::PLAY_POLICY;
+            $trial = str_replace('script-src \'unsafe-inline\'', "script-src 'sha256-{$script}'", $policy);
+            $trial = str_replace(
+                'base-uri',
+                'connect-src https://journal.example/view/trial/ping; base-uri',
+                $trial,
+            );
+
+            foreach ([$walled, $open] as $page) {
+                $this->assertSame(200, $page->status());
+                $this->assertSame($trial, $page->header('Content-Security-Policy'));
+                $this->assertSame('SAMEORIGIN', $page->header('X-Frame-Options'));
+            }
+
+            $this->assertSame($open->body(), $walled->body());
+            $this->assertSame('()', $walled->header('Connection-Allowlist'));
+            $this->assertSame('', $open->header('Connection-Allowlist'));
+            $this->assertSame(204, $ping->status());
+            $this->assertSame('*', $ping->header('Access-Control-Allow-Origin'));
+            $this->assertSame(404, $get('/view/play')->status());
+            $this->assertSame(404, $get('/view/trial/walled?x=1')->status());
+        } finally {
+            $caddy->stop();
+
+            fclose($server);
+
+            File::delete($socket);
+        }
+    }
+
+    #[TestWith(['cross-site', 'navigate', 'iframe'])]
+    #[TestWith(['same-origin', 'navigate', 'document'])]
+    #[TestWith(['same-origin', 'cors', 'iframe'])]
+    public function test_only_a_frame_of_this_page_is_sent_a_playing_file(string $site, string $mode, string $destination): void
+    {
+        [$caddy, $server, $socket, $address] = $this->startViewerDoor();
+
+        try {
+            $refused = Http::withHeaders([
+                'Host' => 'journal.example',
+                'Origin' => 'null',
+                'Sec-Fetch-Site' => $site,
+                'Sec-Fetch-Mode' => $mode,
+                'Sec-Fetch-Dest' => $destination,
+            ])->asForm()->post("http://{$address}/view/play", ['ticket' => 'fixture']);
+
+            $this->assertSame(404, $refused->status());
+        } finally {
+            $caddy->stop();
+
+            fclose($server);
+
+            File::delete($socket);
+        }
+    }
+
     public function test_the_viewer_routes_respond_at_the_front_door(): void
     {
         [$caddy, $server, $socket, $address] = $this->startViewerDoor();
@@ -423,51 +527,9 @@ final class FrontDoorTest extends EngineTestCase
         array $snippets,
         string $door,
     ): void {
-        $app = stream_socket_server('tcp://127.0.0.1:0');
-        $free = stream_socket_server('tcp://127.0.0.1:0');
-
-        $this->assertIsResource($app);
-        $this->assertIsResource($free);
-
-        $appPort = Str::afterLast((string) stream_socket_get_name($app, false), ':');
-        $port = Str::afterLast((string) stream_socket_get_name($free, false), ':');
-
-        fclose($free);
-
-        $settings = sys_get_temp_dir().'/'.Str::random(12).'.caddyfile';
-        $alone = $this->doorAlone($file, $snippets, $door, $port);
-
-        File::put($settings, str_replace(['app:54706', '54706'], ["127.0.0.1:{$appPort}", $appPort], $alone));
-
-        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
-            'JOURNAL_APP_HOST' => '127.0.0.1',
-            'JOURNAL_PLAY_AUTHORITY' => 'play.example',
-        ], timeout: 10);
-
-        $caddy->start();
+        [$caddy, $app, $client] = $this->sendToTheDoorOfPlay($file, $snippets, $door, 'ticket=fixture');
 
         try {
-            $ready = $caddy->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'));
-
-            $this->assertTrue($ready, $caddy->getErrorOutput());
-
-            $client = new Process([
-                'curl',
-                '--silent',
-                '--include',
-                '--max-time',
-                '5',
-                '-H',
-                'Cookie: test-marker',
-                '-H',
-                'Authorization: Bearer test-marker',
-                '--data',
-                'ticket=fixture',
-                "http://127.0.0.1:{$port}/play",
-            ]);
-
-            $client->start();
-
             $passed = stream_socket_accept($app, 3);
 
             $this->assertIsResource($passed, $client->getOutput());
@@ -494,8 +556,40 @@ final class FrontDoorTest extends EngineTestCase
             $caddy->stop();
 
             fclose($app);
+        }
+    }
 
-            File::delete($settings);
+    #[TestWith([
+        self::CUSTOM_SERVER,
+        ['(no_worker)', '(no_demo_names)', '(app)', '(visitors)', '(play_door)'],
+        'import play_door',
+    ])]
+    #[TestWith([
+        self::CLUSTER,
+        ['(no_worker)', '(no_demo_names)', '(forwarded)', '(canonical)', '(app_transport)', '(visitors)'],
+        ':54710',
+    ])]
+    public function test_the_door_of_play_refuses_a_large_body_before_anybody_is_asked(
+        string $file,
+        array $snippets,
+        string $door,
+    ): void {
+        $body = str_pad('ticket=', 1_000_000, 'x');
+
+        [$caddy, $app, $client] = $this->sendToTheDoorOfPlay($file, $snippets, $door, $body);
+
+        try {
+            $client->wait();
+
+            $waiting = [$app];
+            $none = null;
+
+            $this->assertStringContainsString('413', $client->getOutput());
+            $this->assertSame(0, stream_select($waiting, $none, $none, 0));
+        } finally {
+            $caddy->stop();
+
+            fclose($app);
         }
     }
 
@@ -1103,7 +1197,7 @@ final class FrontDoorTest extends EngineTestCase
      *
      * @param  resource  $server
      * @param  string  $address
-     * @param  string  $path  open or screen
+     * @param  string  $path  open, screen or play
      * @param  string  $status
      * @param  string  $body
      * @return string
@@ -1165,8 +1259,71 @@ final class FrontDoorTest extends EngineTestCase
     }
 
     /**
-     * What the file says between the braces of the block with the name.
+     * The door of Play of the file alone, an app behind it, and a sender with a cookie and a sign-in of its own.
+     *
+     * @param  string  $file
+     * @param  list<string>  $snippets
+     * @param  string  $door
+     * @param  string  $body
+     * @return array{Process, resource, Process}
      */
+    private function sendToTheDoorOfPlay(string $file, array $snippets, string $door, string $body): array
+    {
+        $app = stream_socket_server('tcp://127.0.0.1:0');
+        $free = stream_socket_server('tcp://127.0.0.1:0');
+
+        $this->assertIsResource($app);
+        $this->assertIsResource($free);
+
+        $appPort = Str::afterLast((string) stream_socket_get_name($app, false), ':');
+        $port = Str::afterLast((string) stream_socket_get_name($free, false), ':');
+
+        fclose($free);
+
+        $settings = sys_get_temp_dir().'/'.Str::random(12).'.caddyfile';
+        $sent = "{$settings}.body";
+        $alone = $this->doorAlone($file, $snippets, $door, $port);
+
+        File::put($settings, str_replace(['app:54706', '54706'], ["127.0.0.1:{$appPort}", $appPort], $alone));
+        File::put($sent, $body);
+
+        $caddy = new Process(['frankenphp', 'run', '--config', $settings, '--adapter', 'caddyfile'], null, [
+            'JOURNAL_APP_HOST' => '127.0.0.1',
+            'JOURNAL_PLAY_AUTHORITY' => 'play.example',
+        ], timeout: 10);
+
+        $caddy->start();
+
+        $ready = $caddy->waitUntil(
+            static fn (string $type, string $output): bool => str_contains($output, 'serving initial configuration'),
+        );
+
+        File::delete($settings);
+
+        $this->assertTrue($ready, $caddy->getErrorOutput());
+
+        $client = new Process([
+            'curl',
+            '--silent',
+            '--include',
+            '--max-time',
+            '5',
+            '-H',
+            'Cookie: test-marker',
+            '-H',
+            'Authorization: Bearer test-marker',
+            '-H',
+            'Expect:',
+            '--data',
+            "@{$sent}",
+            "http://127.0.0.1:{$port}/play",
+        ]);
+
+        $client->start();
+
+        return [$caddy, $app, $client];
+    }
+
     /**
      * A settings file with the door of Play of the file alone, at a port of this machine.
      *
@@ -1191,6 +1348,8 @@ final class FrontDoorTest extends EngineTestCase
     }
 
     /**
+     * What the file says between the braces of the block with the name.
+     *
      * @param  string  $name
      * @param  string  $settings
      * @return string

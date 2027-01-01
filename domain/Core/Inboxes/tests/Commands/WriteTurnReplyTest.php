@@ -49,7 +49,10 @@ final class WriteTurnReplyTest extends EngineTestCase
     /**
      * The most queries the write of words without a reply command takes.
      */
-    private const int MOST_QUERIES = 20;
+    /**
+     * The queries of an answer without a command; what a turn counts for besides its chat is a read of its own table.
+     */
+    private const int MOST_QUERIES = 21;
 
     /**
      * An answer given with the reply command.

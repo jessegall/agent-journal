@@ -16,6 +16,16 @@ use Domain\Projects\Dto\ProjectQuestion;
 interface CodeRequest
 {
     /**
+     * The most folders one request asks for.
+     */
+    public const int MOST_FOLDERS = 50;
+
+    /**
+     * The most files one request asks for, as each can be a picture of 2 MB that is kept for a moment.
+     */
+    public const int MOST_FILES = 10;
+
+    /**
      * The project whose files are shown; none for a chat whose agents work in none.
      *
      * @return Option<ProjectContract>
@@ -49,6 +59,13 @@ interface CodeRequest
      * @return list<ProjectQuestion>
      */
     public function questions(): array;
+
+    /**
+     * The name the editor gave this read, which comes back with its answers.
+     *
+     * @return Option<string>
+     */
+    public function readName(): Option;
 
     /**
      * Whether a person asks to fetch the program that reads the files again.

@@ -188,6 +188,36 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder().'/.update/work');
     }
 
+    public function test_an_update_gives_play_a_port_and_makes_the_front_door_anew_for_it(): void
+    {
+        $this->installation('rolling-door', 'rolling-release');
+
+        $file = $this->folder().'/.env';
+
+        File::put($file, preg_replace('/^JOURNAL_PLAY_PORT=.*\n/m', '', File::get($file)));
+        $this->docker()->respondOnceFrom($this->recording('updated'), 'compose ps -q app');
+        $this->publishWebChange();
+
+        $run = $this->update(['JOURNAL_FIRST_PLAY_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertMatchesRegularExpression('/^JOURNAL_PLAY_PORT=\d+$/m', File::get($file));
+        $this->assertCount(1, preg_grep('/^compose up .* web$/', $this->docker()->calls()));
+    }
+
+    public function test_an_update_leaves_play_off_where_its_port_is_set_empty(): void
+    {
+        $this->installation();
+
+        $file = $this->folder().'/.env';
+
+        File::put($file, preg_replace('/^JOURNAL_PLAY_PORT=.*$/m', 'JOURNAL_PLAY_PORT=', File::get($file)));
+
+        $this->callsOfUpdate();
+
+        $this->assertStringContainsString("JOURNAL_PLAY_PORT=\n", File::get($file));
+    }
+
     public function test_an_update_keeps_the_websocket_key_an_installation_has(): void
     {
         $this->installation();
@@ -239,7 +269,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $removed = array_filter($this->callsOfUpdate(), static fn (string $call) => str_starts_with($call, 'rm -f '));
 
-        $this->assertSame(['rm -f 3f1c0a9be2d4', 'rm -f 9e8d7c6b5a43'], array_values($removed));
+        $this->assertSame(['rm -f --volumes 3f1c0a9be2d4', 'rm -f --volumes 9e8d7c6b5a43'], array_values($removed));
     }
 
     public function test_beside_other_projects_only_build_files_unused_for_a_week_are_cleared(): void
@@ -1055,7 +1085,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertGreaterThan($rolled, $handedOver);
         $this->assertGreaterThan($handedOver, $stopped);
         $this->assertGreaterThan($stopped, $started);
-        $this->assertContains('rm '.self::OLD_APP, $calls);
+        $this->assertContains('rm --volumes '.self::OLD_APP, $calls);
     }
 
     public function test_a_rolling_update_switches_traffic_only_after_the_candidate_is_healthy(): void
@@ -1309,7 +1339,7 @@ final class UpdateScriptTest extends EngineTestCase
         $calls = $docker->calls();
 
         $this->assertCount(2, array_keys($calls, self::ROLL_APP, true));
-        $this->assertContains('rm '.str_repeat('b', 64), $calls);
+        $this->assertContains('rm --volumes '.str_repeat('b', 64), $calls);
         $this->assertContains(self::PIN_APP.'app'.self::RELOAD_APP, $calls);
         $this->assertNotContains(self::PIN_APP.'journal-fake-app-2'.self::RELOAD_APP, $calls);
         $this->assertNotContains('stop '.self::OLD_APP, $calls);
@@ -1439,7 +1469,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::NEW_APP_UNHEALTHY, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
-        $this->assertContains('rm '.str_repeat('b', 64), $this->docker()->calls());
+        $this->assertContains('rm --volumes '.str_repeat('b', 64), $this->docker()->calls());
         $this->assertNotContains('stop '.self::OLD_APP, $this->docker()->calls());
         $this->assertStringContainsString(__(self::DATABASE_BACK), $run->errorOutput);
     }
@@ -1743,6 +1773,18 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
+
+        $this->publishesPlayPort();
+    }
+
+    /**
+     * Has the front door publish the port of Play that .env names, as one made from those settings does.
+     */
+    private function publishesPlayPort(): void
+    {
+        preg_match('/^JOURNAL_PLAY_PORT=(\d+)$/m', File::get($this->folder().'/.env'), $found);
+
+        $this->docker()->respond(['compose', 'port', 'web', '54710'], "127.0.0.1:{$found[1]}\n");
     }
 
     /**
@@ -1838,7 +1880,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $docker = $this->docker();
 
-        $docker->respond(['network', 'create', '--ipv6', '@ANY@'], "ipv6-check\n");
+        $docker->respond(['network', 'create', '--label', '@ANY@', '--ipv6', '@ANY@'], "ipv6-check\n");
         $docker->respond(['network', 'rm', 'ipv6-check'], "ipv6-check\n");
 
         $this->publishWebChange();

@@ -173,6 +173,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> needingHolder()
  * @method static \App\Engine\Domains\ModelQuery<static> needingUser(\App\Engine\Options\Option<string> $userId)
+ * @method static \App\Engine\Domains\ModelQuery<static> neverStarted()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -1873,6 +1874,17 @@ final class Task extends RootModel implements
     protected function notEnded(Builder $query): void
     {
         $query->whereNotIn('status', TaskStatus::endedCases());
+    }
+
+    /**
+     * Keeps those nobody began: still open and never started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function neverStarted(Builder $query): void
+    {
+        $query->where('status', TaskStatus::Open)->whereNull('started_at');
     }
 
     /**

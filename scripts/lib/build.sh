@@ -28,9 +28,9 @@ limit_build_slice() {
     command -v systemctl > /dev/null 2>&1 && command -v systemd-run > /dev/null 2>&1 || return 1
     [ -z "$(count_build_jobs "$1")" ] || quota=$(($1 * 50))%
     memory=$(read_build_memory_limit)
-    systemctl set-property --runtime "$BUILD_SLICE" CPUWeight=1 IOWeight=1 "CPUQuota=$quota" \
+    systemctl --no-ask-password set-property --runtime "$BUILD_SLICE" CPUWeight=1 IOWeight=1 "CPUQuota=$quota" \
         "MemoryHigh=${memory:-infinity}" > /dev/null 2>&1 &&
-        systemd-run --scope --quiet --collect --slice="$BUILD_SLICE" true > /dev/null 2>&1
+        systemd-run --no-ask-password --scope --quiet --collect --slice="$BUILD_SLICE" true > /dev/null 2>&1
 }
 
 # Half the memory of the machine, when its swap is at least as large as that.
@@ -105,7 +105,7 @@ clear_unused_k3s_images() {
     local root='' used installed image
     is_disk_crowded "${JOURNAL_K3S_DATA:-/var/lib/rancher}" || return 0
     used=$(kubectl get deployments,statefulsets,daemonsets,cronjobs,jobs,pods --all-namespaces -o json 2> /dev/null |
-        jq -r '.. | .image? // empty') || return 0
+        HOME=/dev/null jq -r '.. | .image? // empty') || return 0
     [ -n "$used" ] || return 0
     installed=$(read_installed_commit)
     [ "$(id -u)" -eq 0 ] || root=sudo

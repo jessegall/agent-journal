@@ -51,6 +51,20 @@ final class UpdateProfileTest extends EngineTestCase
         $this->assertSame('sonnet', $changed->choices[0]->model);
     }
 
+    public function test_an_agent_never_changes_the_image_of_its_own_profile(): void
+    {
+        $profile = $this->profile();
+        $agent = $this->agentActor();
+        $change = new UpdateProfileCommand($profile->id, UpdateProfileData::new(toolkitImageId: 'another-image'));
+
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
+
+        $this->assertThrows(
+            fn () => $this->asActor($agent, fn () => $this->dispatch($change)),
+            ProfileRefused::class,
+        );
+    }
+
     public function test_the_segments_given_change(): void
     {
         $profile = $this->profile();

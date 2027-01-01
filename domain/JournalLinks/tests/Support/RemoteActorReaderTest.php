@@ -61,6 +61,34 @@ final class RemoteActorReaderTest extends EngineTestCase
         $this->assertSame([], $this->queriesOn('remote_members', $asked));
     }
 
+    public function test_while_nobody_joined_by_a_guest_link_guests_are_asked_once_and_then_not_at_all(): void
+    {
+        $member = $this->remoteMember($this->hostLink($this->actor()));
+        $origins = $this->app->make(ActorOriginReader::class);
+        $ask = static fn (): array => [
+            $origins->isAnyFromElsewhere(),
+            $origins->originsOf([$member->actorId()]),
+            $origins->actorIdsFromElsewhere(),
+        ];
+
+        $ask();
+
+        $this->assertSame([], $this->queriesOn('journal_guests', $ask));
+        $this->assertSame([], $this->queriesOn('remote_members', fn () => $origins->isAnyFromElsewhere()));
+    }
+
+    public function test_a_member_who_joins_after_the_journal_answered_that_nobody_is_from_elsewhere_is_seen(): void
+    {
+        $link = $this->hostLink($this->actor());
+        $origins = $this->app->make(ActorOriginReader::class);
+
+        $this->assertFalse($origins->isAnyFromElsewhere());
+
+        $this->remoteMember($link);
+
+        $this->assertTrue($origins->isAnyFromElsewhere());
+    }
+
     public function test_a_chat_with_a_member_of_another_journal_has_an_outsider(): void
     {
         $user = $this->actor();

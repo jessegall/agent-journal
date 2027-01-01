@@ -151,6 +151,7 @@ final readonly class IssueArtifactLinkHandler extends CommandHandler implements 
             && $link->secret_digest->isSameAs(new Some($issue->secretDigest))
             && $link->release_id->isSameAs(new Some($issue->releaseId))
             && $link->password_digest->isSameAs($issue->passwordDigest)
+            && $link->plays === $issue->plays
             && self::daysOf($link) === $issue->lifetime->value;
 
         if (! $isSame) {

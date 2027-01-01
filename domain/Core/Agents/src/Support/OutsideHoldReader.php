@@ -106,7 +106,7 @@ final readonly class OutsideHoldReader
      */
     private function isAnyoneOutside(): bool
     {
-        return $this->origins->actorIdsFromElsewhere() !== [];
+        return $this->origins->isAnyFromElsewhere();
     }
 
     /**

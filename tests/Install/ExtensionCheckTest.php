@@ -34,6 +34,7 @@ use Tests\Architecture\Validators\Wording\ClassTermValidator;
 use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
+use Tests\Architecture\Validators\Wording\UserWordValidator;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ScanCache\DomainFileReader;
@@ -485,6 +486,20 @@ final class ExtensionCheckTest extends EngineTestCase
         $this->assertStringNotContainsString('case DomainIcon::Shield', $with);
     }
 
+    public function test_a_word_for_users_is_allowed_where_a_package_owns_it_for_something_else(): void
+    {
+        $code = "<?php\nnamespace Domain\\Shelf;\n\nclass PersonAtDesk {}\n\n/**\n * A human asks.\n */\nclass Asked {}\n";
+        $files = ['src/PersonAtDesk.php' => $code];
+        $rules = [new UserWordValidator()];
+
+        $without = $this->findingsOfThePackageAlone($rules, $files);
+        $with = $this->findingsOfThePackageAlone($rules, $files, ['person' => 'An agent, drawn on the screen.']);
+
+        $this->assertCount(2, $without);
+        $this->assertCount(1, $with);
+        $this->assertStringEndsWith('src/PersonAtDesk.php:7', $with[0]);
+    }
+
     /**
      * What these rules find in a package made of the files, judged by their own words alone: the journal's code is not
      * read, which only teaches the grammar more verbs and nouns.
@@ -906,6 +921,53 @@ final class ExtensionCheckTest extends EngineTestCase
         $this->assertStringContainsString('Screenshots · Failed', $check->output());
     }
 
+    #[TimeLimit(seconds: 90, reason: 'It runs the checker with the package’s own test suite.')]
+    public function test_a_test_out_of_time_stands_apart_from_one_that_failed(): void
+    {
+        $folder = $this->madeUpPackage(['tests/SlowShelfTest.php' => self::TEST_OUT_OF_TIME]);
+
+        $check = Process::timeout(85)->path(base_path())->run([
+            PHP_BINARY,
+            'tests/bin/extension.php',
+            'check',
+            'journal/shelf-watch',
+            '--path='.$folder,
+            '--rule=FileFunctionValidator',
+        ]);
+
+        $output = $check->output();
+
+        $this->assertStringContainsString(
+            'Ran out of time · Domain\ShelfWatch\Tests\SlowShelfTest::test_a_shelf_is_watched · in setup',
+            $output,
+            $check->errorOutput(),
+        );
+        $this->assertStringContainsString('PHP tests · Ran out of time', $output);
+        $this->assertStringNotContainsString('Without the time limit', $output);
+        $this->assertFalse($check->successful());
+    }
+
+    #[TimeLimit(seconds: 90, reason: 'It runs the checker with the package’s own test suite.')]
+    public function test_a_run_without_the_time_limit_says_it_proves_nothing_for_a_merge(): void
+    {
+        $folder = $this->madeUpPackage(['tests/UntimedShelfTest.php' => self::TEST_WITHOUT_ALARM]);
+
+        $check = Process::timeout(85)->path(base_path())->run([
+            PHP_BINARY,
+            'tests/bin/extension.php',
+            'check',
+            'journal/shelf-watch',
+            '--path='.$folder,
+            '--rule=FileFunctionValidator',
+            '--without-time-limit',
+        ]);
+
+        $output = $check->output();
+
+        $this->assertStringContainsString('PHP tests · Passed', $output, $check->errorOutput());
+        $this->assertStringContainsString('Without the time limit, this proves nothing for a merge.', $output);
+    }
+
     public function test_every_rule_of_the_journal_judges_an_extension_or_says_why_not(): void
     {
         $folder = $this->madeUpPackage(array_fill_keys(self::ONE_OF_EACH, ''));
@@ -956,6 +1018,62 @@ final class ExtensionCheckTest extends EngineTestCase
 
         return (string) realpath($folder);
     }
+
+    /**
+     * A test whose preparation is stopped as the alarm would, so nothing waits.
+     */
+    private const string TEST_OUT_OF_TIME = <<<'PHP'
+        <?php
+
+        declare(strict_types=1);
+
+        namespace Domain\ShelfWatch\Tests;
+
+        use Domain\ShelfWatch\ShelfWatchDomain;
+        use Tests\Support\Attributes\TestSubject;
+        use Tests\Support\EngineTestCase;
+        use Tests\Support\TimeLimits\Exceptions\TestTimedOut;
+
+        #[TestSubject(ShelfWatchDomain::class)]
+        final class SlowShelfTest extends EngineTestCase
+        {
+            protected function setUp(): void
+            {
+                throw TestTimedOut::preparing(self::class.'::'.$this->name(), 60);
+            }
+
+            public function test_a_shelf_is_watched(): void
+            {
+                $this->assertTrue(true);
+            }
+        }
+
+        PHP;
+
+    /**
+     * A test that passes only when no alarm limits its time.
+     */
+    private const string TEST_WITHOUT_ALARM = <<<'PHP'
+        <?php
+
+        declare(strict_types=1);
+
+        namespace Domain\ShelfWatch\Tests;
+
+        use Domain\ShelfWatch\ShelfWatchDomain;
+        use Tests\Support\Attributes\TestSubject;
+        use Tests\Support\EngineTestCase;
+
+        #[TestSubject(ShelfWatchDomain::class)]
+        final class UntimedShelfTest extends EngineTestCase
+        {
+            public function test_no_alarm_is_set(): void
+            {
+                $this->assertSame(0, pcntl_alarm(0));
+            }
+        }
+
+        PHP;
 
     /**
      * A file of every sort a package holds, so a rule that reads that sort has one to judge.

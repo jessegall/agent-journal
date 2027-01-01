@@ -7,11 +7,15 @@ namespace Domain\Artifacts\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sharing\Dto\LinkAddress;
 use App\Engine\Sharing\Enums\LinkDoor;
 use Domain\Artifacts\Data\ReleaseManifestData;
 use Domain\Artifacts\Dto\LinkIssue;
+use Domain\Artifacts\Dto\PreviewKey;
+use Domain\Artifacts\Dto\ReleasePlay;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Enums\ReleaseFault;
 use Domain\Artifacts\Enums\ReleaseState;
@@ -52,6 +56,13 @@ use Override;
  * @property bool $holds_system
  * @property string|null $private_rules
  * @property int $safe_copy_number
+ * @property int|null $play_length
+ * @property ClearableOption<string> $play_digest
+ * @property int $safe_play_number
+ * @property ClearableOption<string> $preview_digest
+ * @property Carbon|null $preview_ends_at
+ * @property Carbon|null $previewed_at
+ * @property ClearableOption<string> $previewer_actor_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> abandoned()
  * @method static \App\Engine\Domains\ModelQuery<static> forArtifact(string $artifactId)
@@ -108,8 +119,15 @@ final class ArtifactRelease extends RootModel
             'pending_artifact_id' => ClearableOption::class,
             'fault' => ClearableOption::asCast(ReleaseFault::class),
             'holds_system' => 'boolean',
+            'play_digest' => ClearableOption::class,
+            'preview_digest' => ClearableOption::class,
+            'preview_ends_at' => 'datetime',
+            'previewed_at' => 'datetime',
+            'previewer_actor_id' => ClearableOption::class,
         ];
     }
+
+    private const int PREVIEW_MINUTES = 10;
 
     // ----------[ Constructors ]----------
 
@@ -146,6 +164,7 @@ final class ArtifactRelease extends RootModel
         $release->writer_rules = $rules;
         $release->private_rules = $privateRules;
         $release->safe_copy_number = ReleaseRules::OLDEST_SAFE_COPY;
+        $release->safe_play_number = ReleaseRules::OLDEST_SAFE_PLAY;
 
         $release->pending_artifact_id = $artifact->id;
         $release->bytes = self::BYTE_LIMIT;
@@ -201,10 +220,24 @@ final class ArtifactRelease extends RootModel
 
     /**
      * Keeps what was made of the copy, so it can be approved.
+     *
+     * @param  Artifact  $artifact
+     * @param  ReleaseManifestData  $manifest
+     * @param  int  $bytes
+     * @param  Option<ReleasePlay>  $play
      */
-    public function finish(Artifact $artifact, ReleaseManifestData $manifest, int $bytes): void
-    {
+    public function finish(
+        Artifact $artifact,
+        ReleaseManifestData $manifest,
+        int $bytes,
+        Option $play = new None(),
+    ): void {
         $this->fillFromData($manifest);
+
+        foreach ($play as $file) {
+            $this->play_length = $file->length;
+            $this->play_digest = $file->digest;
+        }
 
         $this->state = ReleaseState::Ready;
         $this->bytes = $bytes;
@@ -228,6 +261,24 @@ final class ArtifactRelease extends RootModel
         $this->save();
 
         $this->announce($artifact);
+    }
+
+    /**
+     * Lets a preview key of a person open the copy for ten minutes; what somebody else saw of it is forgotten.
+     */
+    public function startPreview(Actor $previewer, PreviewKey $key): void
+    {
+        if (! $this->previewer_actor_id->isSameAs(new Some($previewer->actorId()))) {
+            $this->previewed_at = null;
+        }
+
+        $this->previewer_actor_id = $previewer->actorId();
+
+        $this->preview_digest = $key->digest;
+
+        $this->preview_ends_at = Carbon::now()->addMinutes(self::PREVIEW_MINUTES);
+
+        $this->save();
     }
 
     /**
@@ -315,6 +366,37 @@ final class ArtifactRelease extends RootModel
             && $this->writer_rules === $rules
             && $this->isManifest($issue->manifestHash)
             && ! ArtifactLink::query()->where('release_id', $this->id)->exists();
+    }
+
+    /**
+     * The playing file of the copy; none when it cannot be played.
+     *
+     * @return Option<ReleasePlay>
+     */
+    public function play(): Option
+    {
+        return $this->play_digest->map(
+            fn (string $digest): ReleasePlay => new ReleasePlay((int) $this->play_length, $digest),
+        );
+    }
+
+    /**
+     * Whether the person saw the copy play.
+     */
+    public function isPreviewedBy(Actor $person): bool
+    {
+        return $this->previewed_at !== null && $this->previewer_actor_id->isSameAs(new Some($person->actorId()));
+    }
+
+    /**
+     * Whether the person can see the copy play: its maker, and anybody once a link shows it.
+     */
+    public function isPreviewableBy(Actor $person): bool
+    {
+        return $this->state->is(ReleaseState::Ready)
+            && $this->play()->isDefined()
+            && ($this->reviewer_actor_id === $person->actorId()
+                || ArtifactLink::query()->where('release_id', $this->id)->exists());
     }
 
     /**

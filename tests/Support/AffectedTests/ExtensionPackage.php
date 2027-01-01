@@ -139,17 +139,52 @@ final readonly class ExtensionPackage
             return DomainFileReader::extensionFiles($this->path);
         }
 
+        return $this->existing($this->changesSince('HEAD'));
+    }
+
+    /**
+     * Every path of the extension that differs from the commit, removed ones and ones Git does not know yet included.
+     *
+     * @param  string  $commit
+     * @return list<string>
+     */
+    public function changesSince(string $commit): array
+    {
+        // A package installed in a project is ignored by that project's Git, which then holds none of its changes.
         $ignored = new Process(['git', 'check-ignore', '--quiet', '--', 'composer.json'], $this->path);
 
         $ignored->run();
 
-        if ($ignored->isSuccessful()) {
-            throw new RuntimeException("Use a Git working copy of {$this->name} for --changed.");
+        $inside = new Process(['git', 'rev-parse', '--is-inside-work-tree'], $this->path);
+
+        $inside->run();
+
+        if ($ignored->isSuccessful() || ! $inside->isSuccessful()) {
+            throw new RuntimeException("{$this->name} has no Git, so its changed files cannot be found. Run git init in {$this->path} and commit once.");
         }
 
-        $tracked = $this->git(['diff', '--relative', '--name-only', '-z', 'HEAD', '--', '.']);
+        $known = new Process(['git', 'rev-parse', '--verify', '--quiet', "{$commit}^{commit}"], $this->path);
+
+        $known->run();
+
+        if (! $known->isSuccessful()) {
+            throw new RuntimeException("The Git of {$this->name} has no commit {$commit}, so its changed files cannot be found. Commit once, or name another commit.");
+        }
+
+        $tracked = $this->git(['diff', '--relative', '--no-renames', '--name-only', '-z', $commit, '--', '.']);
         $untracked = $this->git(['ls-files', '--others', '--exclude-standard', '-z', '--', '.']);
-        $names = array_values(array_unique(array_filter([...$tracked, ...$untracked])));
+
+        return array_values(array_unique(array_filter([...$tracked, ...$untracked])));
+    }
+
+    /**
+     * The full paths of those of its relative paths that are files of its own.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    public function existing(array $names): array
+    {
         $files = array_map(fn (string $name): string => $this->path.'/'.$name, $names);
 
         return array_values(array_filter($files, $this->owns(...)));

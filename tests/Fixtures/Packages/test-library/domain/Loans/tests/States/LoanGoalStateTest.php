@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Acme\TestLibrary\Loans\Tests\States;
 
+use Acme\TestLibrary\Loans\Commands\CancelLoanRequest\CancelLoanRequestCommand;
 use Acme\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
 use Acme\TestLibrary\Loans\Commands\GiveLoan\GiveLoanCommand;
 use Acme\TestLibrary\Loans\Commands\RequestLoan\RequestLoanCommand;
 use Acme\TestLibrary\Loans\Commands\ReturnLoan\ReturnLoanCommand;
-use Acme\TestLibrary\Loans\Commands\WithdrawLoan\WithdrawLoanCommand;
 use Acme\TestLibrary\Loans\Data\CreateLoanData;
+use Acme\TestLibrary\Loans\Data\GiveLoanData;
+use Acme\TestLibrary\Loans\Data\RequestLoanData;
 use Acme\TestLibrary\Loans\LoansDomain;
 use Acme\TestLibrary\Loans\Models\Loan;
 use Acme\TestLibrary\Loans\States\LoanGoalState;
-use Acme\TestLibrary\Loans\Support\LoanGoals;
+use Acme\TestLibrary\Loans\Support\LoanGoalSource;
 use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
 use Acme\TestLibrary\Shelves\Data\CreateShelfData;
 use Acme\TestLibrary\Shelves\ShelvesDomain;
@@ -60,10 +62,15 @@ final class LoanGoalStateTest extends EngineTestCase
 
         $refused = $this->stop($agent, false);
         $passed = $this->stop($agent, true);
+
         $this->asActor($agent, fn () => $this->dispatch(new ReturnLoanCommand($loanId)));
+
         $returnedAt = Loan::query()->whereKey($loanId)->sole()->returned_at->get();
+
         $this->travel(1)->minutes();
+
         $this->asActor($agent, fn () => $this->dispatch(new ReturnLoanCommand($loanId)));
+
         $after = $this->stop($agent, false);
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
@@ -77,13 +84,15 @@ final class LoanGoalStateTest extends EngineTestCase
     {
         $user = $this->actingOwner();
         $agent = $this->agentActor();
+
         $this->openInbox('Own', [$user, $agent]);
+
         $loanId = $this->requestedLoan();
 
         Queue::fake([StartWithNotice::class]);
 
-        $this->dispatch(new GiveLoanCommand($loanId, $agent->actorId()));
-        $this->dispatch(new GiveLoanCommand($loanId, $agent->actorId()));
+        $this->dispatch(new GiveLoanCommand($loanId, GiveLoanData::new($agent->actorId())));
+        $this->dispatch(new GiveLoanCommand($loanId, GiveLoanData::new($agent->actorId())));
 
         Queue::assertPushedTimes(StartWithNotice::class, 1);
     }
@@ -91,12 +100,17 @@ final class LoanGoalStateTest extends EngineTestCase
     public function test_a_loan_left_open_wakes_its_agent_once_and_is_then_taken_back(): void
     {
         [$agent, $loanId] = $this->agentWithLoan();
+
         $this->dispatch(new RecordActorPresenceCommand($agent->actorId()));
-        $goals = $this->app->make(LoanGoals::class);
+
+        $goals = $this->app->make(LoanGoalSource::class);
 
         $goals->settle($agent->actorId());
+
         $woken = Loan::query()->whereKey($loanId)->sole();
+
         $goals->settle($agent->actorId());
+
         $after = Loan::query()->whereKey($loanId)->sole();
 
         $this->assertTrue($woken->is_woken);
@@ -105,11 +119,12 @@ final class LoanGoalStateTest extends EngineTestCase
         $this->assertFalse($goals->settle($agent->actorId()));
     }
 
-    public function test_a_withdrawn_loan_holds_no_stop_and_stays_unreturned(): void
+    public function test_a_cancelled_loan_request_holds_no_stop_and_stays_unreturned(): void
     {
         [$agent, $loanId] = $this->agentWithLoan();
 
-        $this->dispatch(new WithdrawLoanCommand($loanId));
+        $this->dispatch(new CancelLoanRequestCommand($loanId));
+
         $passed = $this->stop($agent, false);
 
         $loan = Loan::query()->whereKey($loanId)->sole();
@@ -136,10 +151,11 @@ final class LoanGoalStateTest extends EngineTestCase
     private function agentWithLoan(): array
     {
         $this->actingOwner();
+
         $agent = $this->agentActor();
         $loanId = $this->requestedLoan();
 
-        $this->dispatch(new GiveLoanCommand($loanId, $agent->actorId()));
+        $this->dispatch(new GiveLoanCommand($loanId, GiveLoanData::new($agent->actorId())));
 
         return [$agent, $loanId];
     }
@@ -152,7 +168,7 @@ final class LoanGoalStateTest extends EngineTestCase
         $shelf = $this->dispatch(new CreateShelfCommand(CreateShelfData::new('Poetry')));
         $loan = $this->dispatch(new CreateLoanCommand(CreateLoanData::new($shelf->id, 'Odes')));
 
-        $this->dispatch(new RequestLoanCommand($loan->id));
+        $this->dispatch(new RequestLoanCommand($loan->id, RequestLoanData::new()));
 
         return $loan->id;
     }

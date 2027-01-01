@@ -11,14 +11,15 @@ use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Projects\Commands\NoteMissingPrograms\NoteMissingProgramsCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
-use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
+use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\MoveProjectBranch\MoveProjectBranchCommand;
+use Domain\Projects\Commands\NoteLinkMachine\NoteLinkMachineCommand;
+use Domain\Projects\Commands\NoteMissingPrograms\NoteMissingProgramsCommand;
 use Domain\Projects\Commands\OpenProjectBundle\OpenProjectBundleCommand;
 use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -30,6 +31,7 @@ use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\MoveProjectBranchData;
+use Domain\Projects\Data\NoteLinkMachineData;
 use Domain\Projects\Data\OpenProjectBundleData;
 use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -90,6 +92,22 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi
     public function noteMissingPrograms(string $projectId): void
     {
         $this->commands->dispatch(new NoteMissingProgramsCommand($projectId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function noteLinkMachine(
+        string $projectId,
+        string $folder,
+        string $userId,
+        string $machineMark,
+        Option $machineName = new None(),
+    ): void {
+        $data = NoteLinkMachineData::new($folder, $userId, $machineMark, $machineName);
+
+        $this->commands->dispatch(new NoteLinkMachineCommand($projectId, $data));
     }
 
     /**

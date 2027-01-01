@@ -28,7 +28,7 @@ remove_stray_containers() {
         --format '{{.ID}} {{.Names}} {{.Label "com.docker.compose.container-number"}}' 2> /dev/null |
         while read -r id name number; do
             [ -z "$number" ] || continue
-            ! docker rm -f "$id" > /dev/null 2>&1 || print_text update.stray_container_removed name "$name"
+            ! docker rm -f --volumes "$id" > /dev/null 2>&1 || print_text update.stray_container_removed name "$name"
         done
 }
 

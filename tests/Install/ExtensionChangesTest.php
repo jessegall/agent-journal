@@ -22,6 +22,45 @@ final class ExtensionChangesTest extends EngineTestCase
 
     private const string CARD = '@domain/shelves/exports/ShelfCard.vue';
 
+    public function test_new_requirements_and_optional_additions_are_listed_separately(): void
+    {
+        $before = $this->versionOfTypes([], [], 'public int $size', 'public int $count', 'public int $total', []);
+        $after = $this->versionOfTypes(
+            ['read' => 'public function read(): void;'],
+            [
+                'provide' => 'public function provide(): void;',
+                'title' => 'public string $title { get; }',
+            ],
+            'public int $size',
+            'public int $count',
+            'public int $total',
+            ['required: string;', 'optional?: string;'],
+        );
+
+        $list = $this->listBetween($before, $after);
+        [$breaking, $added] = explode("\n## New\n", $list);
+
+        $this->assertStringContainsString('Add `provide(): void` to your implementation of `Shelving`.', $breaking);
+        $this->assertStringContainsString('Add `string $title` to your implementation of `Shelving`.', $breaking);
+        $this->assertStringContainsString('Pass `required` from your page on to `ShelfCard`.', $breaking);
+        $this->assertStringContainsString(self::API.'::read', $added);
+        $this->assertStringContainsString(self::CARD.'::prop optional', $added);
+    }
+
+    public function test_props_selected_from_a_page_type_are_listed(): void
+    {
+        $before = $this->versionOfTypes([], [], 'public int $size', 'public int $count', 'public int $total', [],
+            'Pick<Page, "existing">');
+        $after = $this->versionOfTypes([], [], 'public int $size', 'public int $count', 'public int $total', [],
+            'Pick<Page, "existing" | "composerTop"> & Partial<Pick<Page, "extra">>');
+
+        $list = $this->listBetween($before, $after);
+        [$breaking, $added] = explode("\n## New\n", $list);
+
+        $this->assertStringContainsString('Pass `composerTop` from your page on to `ShelfCard`.', $breaking);
+        $this->assertStringContainsString(self::CARD.'::prop extra', $added);
+    }
+
     public function test_each_change_stands_under_its_heading(): void
     {
         $list = $this->listBetween(VersionFiles::fromFolder($this->version('before')), VersionFiles::fromFolder($this->version('after')));
@@ -181,6 +220,7 @@ final class ExtensionChangesTest extends EngineTestCase
      * @param  string  $count
      * @param  string  $total
      * @param  list<string>  $props
+     * @param  string  $propType
      * @return VersionFiles
      */
     private function versionOfTypes(
@@ -190,6 +230,7 @@ final class ExtensionChangesTest extends EngineTestCase
         string $count,
         string $total,
         array $props,
+        string $propType = '',
     ): VersionFiles {
         $folder = $this->temporaryFolder();
         $header = "<?php\n\nnamespace Domain\\Shelves\\%s;\n\n%s\n";
@@ -216,16 +257,17 @@ final class ExtensionChangesTest extends EngineTestCase
             File::put($file, sprintf($header, $namespace, $code));
         }
 
-        File::ensureDirectoryExists("{$folder}/domain/Loans/src");
+        File::ensureDirectoryExists("{$folder}/tests/Fixtures/Packages/example/src");
         File::put(
-            "{$folder}/domain/Loans/src/LoanShelving.php",
+            "{$folder}/tests/Fixtures/Packages/example/src/LoanShelving.php",
             "<?php\n\nnamespace Domain\\Loans;\n\nabstract class LoanShelving implements \\Domain\\Shelves\\Contracts\\Shelving {}\n",
         );
 
         $card = "{$folder}/domain/Shelves/resources/js/exports/ShelfCard.vue";
 
         File::ensureDirectoryExists(dirname($card));
-        File::put($card, "<script setup lang=\"ts\">\ndefineProps<{\n    ".implode("\n    ", $props)."\n}>();\n</script>\n");
+        $type = $propType === '' ? "{\n    ".implode("\n    ", $props)."\n}" : $propType;
+        File::put($card, "<script setup lang=\"ts\">\ndefineProps<{$type}>();\n</script>\n");
 
         return VersionFiles::fromFolder($folder);
     }

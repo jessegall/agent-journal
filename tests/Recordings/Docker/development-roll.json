@@ -78,7 +78,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["rm", "journal-fake-background-1"],
+        "arguments": ["rm", "--volumes", "journal-fake-background-1"],
         "output": "", "error": "", "exit": 0
     },
     {
@@ -102,7 +102,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["rm", "journal-fake-queue-1"],
+        "arguments": ["rm", "--volumes", "journal-fake-queue-1"],
         "output": "", "error": "", "exit": 0
     },
     {
@@ -126,7 +126,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["rm", "journal-fake-signins-1"],
+        "arguments": ["rm", "--volumes", "journal-fake-signins-1"],
         "output": "", "error": "", "exit": 0
     },
     {
@@ -150,7 +150,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["rm", "journal-fake-checks-1"],
+        "arguments": ["rm", "--volumes", "journal-fake-checks-1"],
         "output": "", "error": "", "exit": 0
     },
     {
@@ -174,7 +174,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["rm", "journal-fake-copies-1"],
+        "arguments": ["rm", "--volumes", "journal-fake-copies-1"],
         "output": "", "error": "", "exit": 0
     },
     {
@@ -198,7 +198,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["rm", "journal-fake-images-1"],
+        "arguments": ["rm", "--volumes", "journal-fake-images-1"],
         "output": "", "error": "", "exit": 0
     },
     {
@@ -222,7 +222,7 @@
         "output": "", "error": "", "exit": 0
     },
     {
-        "arguments": ["rm", "journal-fake-long-1"],
+        "arguments": ["rm", "--volumes", "journal-fake-long-1"],
         "output": "", "error": "", "exit": 0
     },
     {

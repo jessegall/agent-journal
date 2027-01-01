@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
@@ -21,6 +22,7 @@ final class CreateNotificationData extends CommandData
      * @param  string  $text
      * @param  string  $recipient
      * @param  Option<string>  $occurrence  what it tells of; none for a notification of its own
+     * @param  Option<CarbonImmutable>  $since  since when what it tells of holds; none for one without
      */
     public function __construct(
         #[Trimmed]
@@ -32,6 +34,7 @@ final class CreateNotificationData extends CommandData
         public readonly string $recipient,
         #[Max(255)]
         public readonly Option $occurrence = new None(),
+        public readonly Option $since = new None(),
     ) {}
 
     /**
@@ -41,6 +44,7 @@ final class CreateNotificationData extends CommandData
      * @param  string  $text
      * @param  string  $recipient
      * @param  Option<string>  $occurrence  what it is about; the recipient is notified of it once
+     * @param  Option<CarbonImmutable>  $since  since when it holds
      * @return static
      */
     public static function new(
@@ -48,6 +52,7 @@ final class CreateNotificationData extends CommandData
         string $text,
         string $recipient,
         Option $occurrence = new None(),
+        Option $since = new None(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

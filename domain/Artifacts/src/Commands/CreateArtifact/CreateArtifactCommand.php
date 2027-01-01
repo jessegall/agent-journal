@@ -24,9 +24,11 @@ final readonly class CreateArtifactCommand extends ArtifactCommand implements Au
     /**
      * @param  CreateArtifactData  $data
      * @param  Option<string>  $system  the design system it is to be made with, when one is named
+     * @param  list<string>  $inProgress  the names of the screens the maker works on from here, or * for all
      */
     public function __construct(
         public CreateArtifactData $data,
         public Option $system = new None(),
+        public array $inProgress = [],
     ) {}
 }

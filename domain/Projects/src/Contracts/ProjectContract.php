@@ -81,10 +81,16 @@ interface ProjectContract extends ApiRecord
      *
      * @param  string  $folder
      * @param  string  $userId
-     * @param  Option<string>  $machine
+     * @param  Option<string>  $machineName
+     * @param  Option<string>  $machineMark  the digest of the mark of the machine
      * @return bool
      */
-    public function isLinkedTo(string $folder, string $userId, Option $machine = new None()): bool;
+    public function isLinkedTo(
+        string $folder,
+        string $userId,
+        Option $machineName = new None(),
+        Option $machineMark = new None(),
+    ): bool;
 
     /**
      * The state of its newest copy in the journal, in words; given with its connection.

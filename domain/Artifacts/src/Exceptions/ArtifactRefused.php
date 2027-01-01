@@ -462,4 +462,19 @@ final class ArtifactRefused extends DomainRefusal
     {
         return new self('artifact.report_screens', __('artifacts.refused.report_screens'));
     }
+
+    /**
+     * A screen is marked as worked on that the artifact does not have.
+     *
+     * @param  string  $name
+     * @param  list<string>  $screens
+     * @return self
+     */
+    public static function markedNoScreen(string $name, array $screens): self
+    {
+        return new self('artifact.marked_no_screen', __('artifacts.refused.marked_no_screen', [
+            'screen' => $name,
+            'screens' => implode(', ', $screens),
+        ]));
+    }
 }

@@ -11,7 +11,6 @@ use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Models\ArtifactScreen;
 use Domain\Artifacts\Models\ArtifactVersion;
-use Domain\Artifacts\Support\ArtifactLimits;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 
@@ -44,8 +43,7 @@ class ArtifactRequest extends RecordRequest
      */
     private function screensOf(ArtifactVersion $version): array
     {
-        return ArtifactScreen::query()->forVersion($version->id)->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)->get()
-            ->values()->all();
+        return $version->screens();
     }
 
     /**

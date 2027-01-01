@@ -110,7 +110,11 @@ trait HasNewProfileForm
      */
     private function startSignals(): array
     {
-        return $this->startsFrom()->map(static fn (): array => [ProfileEvent::class])->getOrElse([]);
+        if ($this->startsFrom()->isEmpty()) {
+            return [];
+        }
+
+        return [ProfileEvent::class];
     }
 
     /**

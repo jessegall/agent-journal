@@ -33,6 +33,7 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Steps\UnusedImportDropper;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\ValueChangeReader;
 
 /**
  * Puts the lines of a model's private method that sets columns back in the one method that calls it, and removes it. A step that
@@ -150,6 +151,23 @@ final class PrivateStepInliner extends RefactorTool
 
             if (! $isUsable) {
                 return [];
+            }
+
+            if ($argument->value instanceof PropertyFetch) {
+                $loops = NodeIndex::find($step->stmts ?? [], static fn (Node $node): bool => $node instanceof Stmt\While_ || $node instanceof Stmt\Do_ || $node instanceof Stmt\For_
+                    || $node instanceof Foreach_);
+
+                if ($loops !== []) {
+                    return [];
+                }
+
+                $reads = NodeIndex::find($step->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $parameter->var->name);
+
+                foreach ($reads as $read) {
+                    if (ValueChangeReader::changesBetween($step, $argument->value, $step->getStartFilePos(), $read->getStartFilePos())) {
+                        return [];
+                    }
+                }
             }
 
             $values[$parameter->var->name] = $argument->value;

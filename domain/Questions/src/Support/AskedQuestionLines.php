@@ -9,7 +9,10 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\States\WakeLine;
 use Domain\Questions\Data\QuestionChoiceData;
+use Domain\Questions\Enums\QuestionAnswerer;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Resources\QuestionResource;
+use Spatie\LaravelData\DataCollection;
 
 /**
  * The line that gives a parent the whole question an agent it started asked.
@@ -26,40 +29,61 @@ final readonly class AskedQuestionLines
     public static function linesFor(ActorNameReader $names, string $questionId): array
     {
         foreach (Question::query()->open()->whereKey($questionId)->option() as $question) {
-            $line = self::promptFor($question, $names->nameOf($question->actor_id));
-
-            $record = RecordReference::to(Question::class, $question->id);
-
-            return [WakeLine::about($record, $line, new Some($question->actor_id))];
+            return [self::lineFor($question->asResource(), $question->choices, $names->nameOf($question->actor_id))];
         }
 
         return [];
     }
 
     /**
-     * The whole question as the parent reads it.
+     * The notice for an open question and its author.
+     *
+     * @param  QuestionResource  $question
+     * @param  DataCollection<int, QuestionChoiceData>  $choices
+     * @param  string  $name
+     * @return WakeLine
      */
-    private static function promptFor(Question $question, string $askerName): string
+    public static function lineFor(QuestionResource $question, DataCollection $choices, string $name): WakeLine
     {
-        $prompt = $question->isForUserOnly() ? 'asked_user_only' : 'asked';
+        $line = self::promptFor($question, $choices, $name);
+        $record = RecordReference::to(Question::class, $question->id);
+
+        return WakeLine::about($record, $line, new Some($question->actorId));
+    }
+
+    /**
+     * The whole question as the parent reads it.
+     *
+     * @param  QuestionResource  $question
+     * @param  DataCollection<int, QuestionChoiceData>  $choices
+     * @param  string  $askerName
+     * @return string
+     */
+    private static function promptFor(QuestionResource $question, DataCollection $choices, string $askerName): string
+    {
+        $prompt = $question->answerer === QuestionAnswerer::User ? 'asked_user_only' : 'asked';
 
         return __("questions.prompts.{$prompt}", [
             'name' => $askerName,
             'number' => $question->number,
             'title' => $question->title,
-            'context' => self::promptOfContext($question),
+            'context' => self::promptOfContext($question, $choices),
             'question' => $question->id,
         ]);
     }
 
     /**
      * Why the question was put, with the answers it offers when it offers any.
+     *
+     * @param  QuestionResource  $question
+     * @param  DataCollection<int, QuestionChoiceData>  $choices
+     * @return string
      */
-    private static function promptOfContext(Question $question): string
+    private static function promptOfContext(QuestionResource $question, DataCollection $choices): string
     {
         $lines = [];
 
-        foreach ($question->choices as $choice) {
+        foreach ($choices as $choice) {
             $lines[] = self::lineOf($choice);
         }
 

@@ -48,7 +48,7 @@ can_use_pinned_images() {
     local inputs
     [ "$(read_setting VITE_REVERB_APP_KEY)" = "$PUBLIC_WEBSOCKET_KEY" ] || return 1
     inputs=$(print_image_inputs_digest .) && [ -n "$inputs" ] &&
-        [ "$(jq -r '.inputs // ""' "$PINNED_IMAGES" 2> /dev/null)" = "$inputs" ]
+        [ "$(HOME=/dev/null jq -r '.inputs // ""' "$PINNED_IMAGES" 2> /dev/null)" = "$inputs" ]
 }
 
 print_processor_type() {
@@ -62,7 +62,7 @@ print_processor_type() {
 # The image of the service by its digest, never by a tag; fails unless the release names a whole digest for it.
 print_pinned_image() {
     local digest
-    digest=$(jq -er --arg service "$1" --arg arch "$2" '
+    digest=$(HOME=/dev/null jq -er --arg service "$1" --arg arch "$2" '
         .images[$service][$arch] | select(type == "string" and test("^sha256:[0-9a-f]{64}$"))
     ' "$PINNED_IMAGES") || return 1
     printf 'ghcr.io/jessegall/agent-journal-%s@%s\n' "$1" "$digest"
@@ -73,7 +73,7 @@ print_pinned_image() {
 name_pulled_image() {
     if [ "$1" = tunnel ]; then
         ! docker build --file .docker/app/Dockerfile --target tunnel-with-ngrok --build-arg "TUNNEL_BASE=$3" \
-            --tag "$2" . >&2 || return 0
+            --label "$(print_installation_label)" --tag "$2" . >&2 || return 0
         print_text images.without_ngrok >&2
     fi
     docker tag "$3" "$2"

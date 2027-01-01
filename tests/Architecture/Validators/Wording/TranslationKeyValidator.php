@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
+use Illuminate\Support\Str;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 use PhpParser\Node\Attribute;
@@ -255,6 +256,14 @@ final readonly class TranslationKeyValidator extends CodeValidator
 
         $findings = [];
 
+        // No look-up is found by such a key, so it would also count as one no code names.
+        foreach (self::withCapital($positions[self::KNOWN]) as $key => $position) {
+            $written = Str::snake($key);
+            $findings[] = "{$position}: {$key} has a capital; write it with underscores: {$written}";
+
+            unset($positions[self::KNOWN][$key], $positions[self::TRANSLATED][$key], $positions[self::NAMED][$key]);
+        }
+
         foreach (array_diff_key($positions[self::TRANSLATED], $positions[self::KNOWN]) as $key => $position) {
             if (! in_array(explode('.', $key)[0], self::LARAVEL_OWNERS, true)) {
                 $findings[] = "{$position}: {$key} stands in no language file";
@@ -332,6 +341,21 @@ final readonly class TranslationKeyValidator extends CodeValidator
             ...array_map(self::factOf(self::NAMED, ?, $path), $names[1]),
             ...array_map(self::factOf(self::PREFIX, ?, $path), $starts[1]),
         ];
+    }
+
+    /**
+     * The keys with a capital letter, with where each stands.
+     *
+     * @param  array<string, string>  $positions
+     * @return array<string, string>
+     */
+    private static function withCapital(array $positions): array
+    {
+        return array_filter(
+            $positions,
+            static fn (string $key): bool => $key !== Str::lower($key),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /**
@@ -568,6 +592,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
                             'tests/Fixtures/TranslationKeys/NotesScreen.php:31: notes.screen.gone stands in no language file',
                             'tests/Fixtures/TranslationKeys/lang/en/notes.php: no code looks notes.left_over up',
                             'tests/Fixtures/TranslationKeys/lang/en/notes.php: no code looks notes.pick.oldest up',
+                            'tests/Fixtures/TranslationKeys/lang/en/notes.php: notes.words.openBoard has a capital; write it with underscores: notes.words.open_board',
                         ],
                     ),
                     new FixtureCase(

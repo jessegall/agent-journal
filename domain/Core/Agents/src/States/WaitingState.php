@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessEndKey;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -240,14 +241,15 @@ final class WaitingState extends ActorState implements ToolRuleSource
         ];
 
         $text = __('agents.prompts.process_waited_ended', $values);
+        $source = ProcessEndKey::of($this->processId);
 
         foreach ($this->inboxId as $inboxId) {
-            yield new DeliverNotice($this->actorId, $inboxId, $text);
+            yield new DeliverNotice($this->actorId, $inboxId, $text, source: new Some($source));
 
             return;
         }
 
-        yield new WakeLine("process-ended:{$this->processId}", $text);
+        yield new WakeLine($source, $text);
     }
 
     // ----------[ Internals ]----------

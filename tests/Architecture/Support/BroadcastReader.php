@@ -66,6 +66,7 @@ final readonly class BroadcastReader
     private static function classFact(Class_ $class, string $name, string $path): array
     {
         $method = $class->getMethod('broadcastAs');
+        $valueName = $class->getMethod('valueName');
 
         return [
             'type' => 'class',
@@ -76,6 +77,7 @@ final readonly class BroadcastReader
             'isNamedByTheServer' => self::isMarked($class),
             'hasName' => $method !== null,
             'names' => $method === null ? [] : self::namesOf($method),
+            'valueNames' => $valueName === null ? [] : self::namesOf($valueName),
             'location' => $path.':'.($method ?? $class)->getStartLine(),
         ];
     }

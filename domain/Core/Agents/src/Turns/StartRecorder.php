@@ -19,6 +19,7 @@ use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Exceptions\AgentGone;
 use Domain\Core\Agents\Models\AgentStart;
+use Domain\Core\Agents\Support\WaitingMessageReader;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -31,6 +32,7 @@ final readonly class StartRecorder
         private CommandBus $commands,
         private StartCauseReader $causes,
         private DriverRunStore $runs,
+        private WaitingMessageReader $waiting,
     ) {}
 
     /**
@@ -121,6 +123,26 @@ final readonly class StartRecorder
 
         if ($isRunning) {
             $this->record($actorId, $inboxId, StartObservation::finished());
+        }
+    }
+
+    /**
+     * News for the agent needs no start of its own; one that waits for its folder or its image goes on waiting while a
+     * message needs it.
+     */
+    public function finishNews(string $actorId, string $inboxId): void
+    {
+        $isNeeded = AgentStart::query()
+            ->forActorId($actorId)
+            ->inInbox($inboxId)
+            ->withStatus(AgentStartStatus::Running)
+            ->option()
+            ->filter(static fn (AgentStart $start): bool => $start->isWaiting())
+            ->filter(fn (): bool => $this->waiting->isAnyUnreadIn($inboxId, $actorId))
+            ->isDefined();
+
+        if (! $isNeeded) {
+            $this->finish($actorId, $inboxId);
         }
     }
 

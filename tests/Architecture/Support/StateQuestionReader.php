@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\NodeFinder;
+use Tools\Refactoring\PHP\Support\ValueChangeReader;
 
 /**
  * Reads the yes-or-no answers a method works out from the object's own state: a local named as a question (is, has,
@@ -25,12 +26,27 @@ final class StateQuestionReader
     private const string QUESTION_NAME = '/^(is|has|can|should|was|does|needs)[A-Z]/';
 
     /**
-     * Each statement of the method that assigns such an answer to a local, with the local's name.
+     * Each such statement of the method whose answer still holds at every read of its local, with the local's name.
      *
      * @param  ClassMethod  $method
      * @return list<array{Expression, Assign, string}>
      */
     public static function questionsIn(ClassMethod $method): array
+    {
+        return array_values(array_filter(self::answersIn($method), static fn (array $answer): bool => ! ValueChangeReader::mayChange(
+            $method,
+            $answer[1],
+            $answer[2],
+        )));
+    }
+
+    /**
+     * Each statement of the method that assigns such an answer to a local, with the local's name.
+     *
+     * @param  ClassMethod  $method
+     * @return list<array{Expression, Assign, string}>
+     */
+    public static function answersIn(ClassMethod $method): array
     {
         $found = [];
 

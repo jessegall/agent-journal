@@ -15,12 +15,16 @@ use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CopiesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(TaskOverviewTool::class)]
 final class TaskOverviewToolTest extends EngineTestCase
 {
+    use CopiesRecords;
     use SeedsInbox;
     use SeedsOutsiders;
 
@@ -64,6 +68,45 @@ final class TaskOverviewToolTest extends EngineTestCase
         );
     }
 
+    public function test_the_last_of_more_log_lines_than_one_query_reads_still_comes(): void
+    {
+        $this->actor();
+        $task = $this->task();
+        $line = $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new('A step.')));
+        $copies = $this->copyRecord('task_logs', $line->id, 500);
+
+        $this->rewrite('task_logs', end($copies), ['text' => 'The last step.']);
+
+        JournalServer::tool(TaskOverviewTool::class, ['task' => $task->id])
+            ->assertHasNoErrors()
+            ->assertSee('The last step.');
+    }
+
+    public function test_the_last_of_more_messages_than_one_query_reads_still_comes_and_none_of_another_chat(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
+        $message = $inboxes->send($chat->id, 'A word.');
+        $task = $this->task([$message->id]);
+        $other = $this->newActor();
+        $elsewhere = $this->openInbox('Elsewhere', [$other]);
+        $hidden = $this->asActor($other, static fn () => $inboxes->send($elsewhere->id, 'Not for you.'));
+        $link = DB::table('record_links')->where('source_id', $message->id)->value('id');
+        $messageIds = [...$this->copyRecord('messages', $message->id, 500), $hidden->id];
+        $linkIds = $this->copyRecord('record_links', $link, 501, ['source_id']);
+
+        foreach ($linkIds as $at => $linkId) {
+            $this->rewrite('record_links', $linkId, ['source_id' => $messageIds[$at]]);
+        }
+
+        $this->rewrite('messages', $messageIds[499], ['body' => 'The last word.']);
+
+        JournalServer::tool(TaskOverviewTool::class, ['task' => $task->id])
+            ->assertHasNoErrors()
+            ->assertSee('The last word.')
+            ->assertDontSee('Not for you.');
+    }
+
     public function test_a_message_from_outside_this_journal_says_so(): void
     {
         $user = $this->actor();
@@ -92,6 +135,19 @@ final class TaskOverviewToolTest extends EngineTestCase
         JournalServer::tool(UpdateTaskTool::class, ['task' => $task->id, 'status' => 'started'])
             ->assertHasNoErrors()
             ->assertSee(['The port is known.', '"status":"started"']);
+    }
+
+    /**
+     * Gives a copy words or a link of its own.
+     *
+     * @param  string  $table
+     * @param  string  $id
+     * @param  array<string, string>  $columns
+     */
+    #[WritesRecords('a copy of a record that has to be told apart from the others')]
+    private function rewrite(string $table, string $id, array $columns): void
+    {
+        DB::table($table)->where('id', $id)->update($columns);
     }
 
     /**

@@ -44,7 +44,7 @@ remove_temporary_folder() {
 send_folder_sizes() {
     local root project fields
     root=$(print_temporary_root)
-    project=$(jq -rn --arg folder "${1%/.journal/*}" '$folder | @uri')
+    project=$(HOME=/dev/null jq -rn --arg folder "${1%/.journal/*}" '$folder | @uri')
     fields="chatProject=$project&chatKilobytes=$(print_kilobytes "$1")"
     [ ! -d "$root" ] || fields="$fields&temporaryKilobytes=$(print_kilobytes "$root")"
     # Keep the last successful measurement when the Journal is temporarily unavailable.

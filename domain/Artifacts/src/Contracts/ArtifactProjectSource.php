@@ -12,11 +12,12 @@ use App\Engine\Actors\Contracts\Actor;
 interface ArtifactProjectSource
 {
     /**
-     * The names by their keys of the projects there are.
+     * The names by their keys of those of the projects with the keys that there are.
      *
+     * @param  list<string>  $keys
      * @return array<string, string>
      */
-    public function names(): array;
+    public function names(array $keys): array;
 
     /**
      * Those of the projects with the keys whose settings the actor may change.

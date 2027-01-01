@@ -30,7 +30,7 @@ offer_leftover_logins_removal() {
 confirm_leftover_logins_removal() {
     local values status=0
     values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
-    printf '%s\n' "$1" | jq -R -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+    printf '%s\n' "$1" | HOME=/dev/null jq -R -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{project: $project, folders: [split("\n")[] | select(. != "") | {folder: .}]}' > "$values" &&
         run_screen "$JOURNAL_BUNDLE/offline/leftover-logins.json" "$values" < /dev/tty 2> /dev/tty || status=1
     rm -f -- "$values"

@@ -30,6 +30,7 @@ final class ArtifactLinkResource extends JournalResource
      * @param  Option<string>  $passwordDigest
      * @param  Option<string>  $secretReference
      * @param  bool  $commentsOpen
+     * @param  bool  $plays
      */
     public function __construct(
         public readonly string $artifactId,
@@ -48,5 +49,6 @@ final class ArtifactLinkResource extends JournalResource
         public readonly Option $passwordDigest,
         public readonly Option $secretReference,
         public readonly bool $commentsOpen,
+        public readonly bool $plays,
     ) {}
 }

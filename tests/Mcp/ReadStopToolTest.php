@@ -22,7 +22,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ReadStopTool::class)]
 final class ReadStopToolTest extends EngineTestCase
 {
-    public function test_an_agent_reads_why_its_newest_refused_stop_was_refused(): void
+    public function test_an_agent_reads_why_its_newest_stop_was_refused_until_a_new_turn_starts(): void
     {
         $actor = $this->actor();
 
@@ -46,5 +46,13 @@ final class ReadStopToolTest extends EngineTestCase
         }
 
         JournalServer::tool(ReadStopTool::class)->assertSee('Read the skill.')->assertDontSee('Answer message 1.');
+
+        $prompt = new HookCall('UserPromptSubmit', [], ToolType::Other);
+
+        $this->dispatch(new RecordHookCallCommand($run->id, $prompt, new HookResponse(HookDecision::Neutral)));
+
+        JournalServer::tool(ReadStopTool::class)
+            ->assertSee(__('core.mcp.tools.read_stop.nothing'))
+            ->assertDontSee('Read the skill.');
     }
 }

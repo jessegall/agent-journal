@@ -81,6 +81,7 @@ final readonly class MachineWindowFile
             'stop_title',
             'stop_consequence',
             'stop_agent',
+            'cancel',
             'running',
             'not_running',
             'limit_refused',

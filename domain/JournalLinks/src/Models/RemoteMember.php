@@ -15,6 +15,7 @@ use Domain\JournalLinks\Events\RemoteMemberLeft;
 use Domain\JournalLinks\Events\RemoteMemberUpdated;
 use Domain\JournalLinks\Models\Concerns\Api\RemoteMemberRelationApi;
 use Domain\JournalLinks\Resources\RemoteMemberResource;
+use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -62,6 +63,15 @@ final class RemoteMember extends ChildModel implements Actor
             'type' => RemoteMemberType::class,
             'left_at' => ClearableOption::class,
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected static function booted(): void
+    {
+        self::created(self::forgetLinkedJournals(...));
     }
 
     // ----------[ Constructors ]----------
@@ -144,6 +154,16 @@ final class RemoteMember extends ChildModel implements Actor
     public function asResource(): RemoteMemberResource
     {
         return RemoteMemberResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Has the journal look again whether anybody of a linked journal ever took part.
+     */
+    private static function forgetLinkedJournals(self $member): void
+    {
+        $member->getConnection()->afterCommit(app(LinkedJournalsCache::class)->forget(...));
     }
 
     // ----------[ Scopes ]----------

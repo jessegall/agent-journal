@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Tests\Pages;
 
 use App\Http\Actions\ReaderActionAddress;
+use Domain\Toolkits\Commands\ApproveImageProposal\ApproveImageProposalCommand;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
@@ -16,7 +17,7 @@ use Domain\Toolkits\Http\Pages\ImageShowPage;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
-use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Domain\Toolkits\Tests\Support\ProposesImageTools;
 use Domain\Toolkits\Tests\Support\WorksToolkitAttempts;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -27,8 +28,8 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(ImageShowPage::class)]
 final class ImageShowPageTest extends EngineTestCase
 {
+    use ProposesImageTools;
     use RequestsToolkitBuilds;
-    use SeedsToolkitImages;
     use WorksToolkitAttempts;
 
     /**
@@ -51,6 +52,47 @@ final class ImageShowPageTest extends EngineTestCase
         $this->actor();
 
         $this->dispatch(new ImportToolkitCatalogueCommand());
+    }
+
+    public function test_a_tool_proposed_for_the_image_is_decided_on_its_page(): void
+    {
+        $image = $this->createImage('Web tools');
+        $proposal = $this->propose($this->agentActor(), $image);
+
+        $this->get(route('toolkits.images.show', $image->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('imageProposals.items', 1)
+            ->where('imageProposals.items.0.availability', __('toolkits.proposal.available'))
+            ->where('imageProposals.items.0.downloadsLine', __('toolkits.proposal.downloads'))
+            ->where('imageProposals.items.0.approve.href', ReaderActionAddress::of(
+                ApproveImageProposalCommand::class,
+                $proposal->id,
+            )));
+    }
+
+    public function test_the_proposals_of_an_image_show_a_page_at_a_time(): void
+    {
+        $image = $this->createImage('Web tools');
+        // One agent has at most five proposals waiting.
+        $agents = [$this->agentActor(), $this->agentActor(), $this->agentActor()];
+
+        foreach (range(1, 11) as $number) {
+            $this->propose($agents[$number % 3], $image, name: "tool-{$number}");
+        }
+
+        $this->get(route('toolkits.images.show', $image->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('imageProposals.items', 10)
+            ->where('imageProposals.moreHref', route('toolkits.images.show', [
+                'image' => $image->id,
+                'proposals' => 2,
+            ]))
+            ->etc());
+
+        $this->get(route('toolkits.images.show', ['image' => $image->id, 'proposals' => 2]))->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->has('imageProposals.items', 11)
+                ->where('imageProposals.moreHref', null)
+                ->etc(),
+        );
     }
 
     public function test_the_image_shows_beside_the_list_with_its_toolkits_and_the_catalogue_by_group(): void

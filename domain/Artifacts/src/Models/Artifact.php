@@ -45,11 +45,13 @@ use Domain\Artifacts\Data\CreateArtifactData;
 use Domain\Artifacts\Data\KeptVersionsData;
 use Domain\Artifacts\Data\NextVersionData;
 use Domain\Artifacts\Data\RenameArtifactData;
+use Domain\Artifacts\Dto\InProgressMark;
 use Domain\Artifacts\Enums\ArtifactType;
 use Domain\Artifacts\Events\ArtifactCreated;
 use Domain\Artifacts\Events\ArtifactDeleted;
 use Domain\Artifacts\Events\ArtifactEvent;
 use Domain\Artifacts\Events\ArtifactLeftBroken;
+use Domain\Artifacts\Events\ArtifactProgressEnded;
 use Domain\Artifacts\Events\ArtifactPublished;
 use Domain\Artifacts\Events\ArtifactRenamed;
 use Domain\Artifacts\Events\ArtifactScreensMade;
@@ -91,6 +93,9 @@ use Override;
  * @property bool $holds_chat_file
  * @property string|null $system_artifact_id
  * @property int|null $system_version
+ * @property ClearableOption<string> $in_progress_actor_id
+ * @property list<string> $in_progress_screens
+ * @property Carbon|null $in_progress_until
  * @property-read \Illuminate\Database\Eloquent\Collection<int, ArtifactVersion> $versions
  * @property-read int|null $versions_count
  *
@@ -101,6 +106,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Artifacts\Enums\ArtifactType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inProgress()
+ * @method static \App\Engine\Domains\ModelQuery<static> inProgressBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -144,10 +151,13 @@ final class Artifact extends RootModel implements
     protected $attributes = [
         'version' => 0,
         'holds_chat_file' => false,
+        'in_progress_screens' => '[]',
     ];
 
     /**
      * {@inheritDoc}
+     *
+     * @column in_progress_screens list<string>
      */
     #[Override]
     protected function casts(): array
@@ -157,6 +167,9 @@ final class Artifact extends RootModel implements
             'holds_chat_file' => 'boolean',
             'summary' => ClearableOption::class,
             'project_key' => ClearableOption::class,
+            'in_progress_actor_id' => ClearableOption::class,
+            'in_progress_screens' => 'array',
+            'in_progress_until' => 'datetime',
         ];
     }
 
@@ -217,6 +230,45 @@ final class Artifact extends RootModel implements
         $this->setAttribute('system_version', $drawn->getAttribute('system_version'));
 
         $this->save();
+    }
+
+    /**
+     * Keeps which screens an agent still works on.
+     */
+    public function markInProgress(InProgressMark $mark): void
+    {
+        $this->setAttribute('in_progress_actor_id', $mark->actorId);
+        $this->setAttribute('in_progress_screens', $mark->screens);
+        $this->setAttribute('in_progress_until', $mark->until);
+
+        $this->save();
+    }
+
+    /**
+     * Drops the mark of screens that are worked on, as a new version does that names none.
+     */
+    public function clearInProgress(): void
+    {
+        $this->in_progress_actor_id->clear();
+
+        $this->setAttribute('in_progress_screens', []);
+        $this->setAttribute('in_progress_until', null);
+
+        $this->save();
+    }
+
+    /**
+     * Ends the mark while its version stays, so the screens show as they are.
+     */
+    public function endProgress(): void
+    {
+        if ($this->in_progress_actor_id->isEmpty()) {
+            return;
+        }
+
+        $this->clearInProgress();
+
+        $this->raise(new ArtifactProgressEnded($this->id, $this->number, $this->actor_id));
     }
 
     /**
@@ -423,6 +475,38 @@ final class Artifact extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
+     * The agent that works on the screen of the name; none when nobody does, or the mark has held too long.
+     *
+     * @param  string  $screen
+     * @return Option<string>
+     */
+    public function workerOn(string $screen): Option
+    {
+        $marked = $this->in_progress_screens;
+        $isMarked = in_array(InProgressMark::ALL_SCREENS, $marked, true) || in_array($screen, $marked, true);
+
+        if (! $isMarked) {
+            return new None();
+        }
+
+        return $this->worker();
+    }
+
+    /**
+     * The agent that works on screens of the artifact; none when nobody does, or the mark has held too long.
+     *
+     * @return Option<string>
+     */
+    public function worker(): Option
+    {
+        if ($this->in_progress_until === null || $this->in_progress_until->isPast()) {
+            return new None();
+        }
+
+        return Option::fromValue($this->in_progress_actor_id->getOrElse(null));
+    }
+
+    /**
      * The version of the number; none when the artifact has none, or no longer keeps it.
      *
      * @param  int  $number
@@ -446,6 +530,16 @@ final class Artifact extends RootModel implements
         }
 
         return $this->versionNumbered($number);
+    }
+
+    /**
+     * The last version published while no screen was worked on; none when no kept one was.
+     *
+     * @return Option<int>
+     */
+    public function finishedVersion(): Option
+    {
+        return Option::fromValue($this->versions()->where('is_in_progress', false)->max('number'));
     }
 
     /**
@@ -524,6 +618,29 @@ final class Artifact extends RootModel implements
     public static function limitToViewer(ModelQuery $query, Actor $viewer): void
     {
         $query->scopes(['visibleTo' => [$viewer]]);
+    }
+
+    /**
+     * Limits the artifacts to those with screens that are marked as worked on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inProgress(Builder $query): void
+    {
+        $query->whereNotNull('in_progress_actor_id');
+    }
+
+    /**
+     * Limits the artifacts to those the agent marked.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function inProgressBy(Builder $query, string $actorId): void
+    {
+        $query->where('in_progress_actor_id', $actorId);
     }
 
     /**

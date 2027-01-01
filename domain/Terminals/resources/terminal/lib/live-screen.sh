@@ -53,8 +53,8 @@ refresh_screen() {
     local origin=$1 key=$2 folder=$3 path wait=2 reads=0 status counted
     while :; do
         wait_or_retry "$folder" "$wait"
-        path=$(jq -r '.refreshAddress // ""' "$folder/screen.json" 2> /dev/null)
-        [ -n "$path" ] || path=$(jq -r '.refreshAddress // ""' "$folder/good.json")
+        path=$(HOME=/dev/null jq -r '.refreshAddress // ""' "$folder/screen.json" 2> /dev/null)
+        [ -n "$path" ] || path=$(HOME=/dev/null jq -r '.refreshAddress // ""' "$folder/good.json")
         [ -n "$path" ] || return 0
         wait=2
         status=0
@@ -72,13 +72,13 @@ refresh_screen() {
                 ;;
             5) wait=$(cat "$folder/fresh.json.wait") ;;
             2 | 3 | 4)
-                jq -n --argjson ended "$status" '{finished: "yes", ended: $ended}' > "$folder/values.json.new"
+                HOME=/dev/null jq -n --argjson ended "$status" '{finished: "yes", ended: $ended}' > "$folder/values.json.new"
                 mv "$folder/values.json.new" "$folder/values.json"
                 return 0
                 ;;
             *) replace_with_offline_screen "$folder" "$counted" ;;
         esac
-        jq -n --argjson read "$reads" '{read: $read}' > "$folder/values.json.new"
+        HOME=/dev/null jq -n --argjson read "$reads" '{read: $read}' > "$folder/values.json.new"
         mv "$folder/values.json.new" "$folder/values.json"
     done
 }
@@ -101,7 +101,7 @@ wait_or_retry() {
 print_offline_names() {
     local journal
     journal=$(sed -n 's/^APP_NAME="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$JOURNAL_SERVER_FOLDER/.env" 2> /dev/null)
-    jq -n -c --arg journal "${journal:-${JOURNAL_SERVER_FOLDER##*/}}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+    HOME=/dev/null jq -n -c --arg journal "${journal:-${JOURNAL_SERVER_FOLDER##*/}}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{journal: $journal, project: $project}'
 }
 
@@ -110,9 +110,9 @@ print_offline_names() {
 replace_with_offline_screen() {
     local names offline
     names=$(print_offline_names)
-    offline=$(jq --argjson state "$names" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$JOURNAL_BUNDLE/offline/journal-offline.json") ||
+    offline=$(HOME=/dev/null jq --argjson state "$names" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$JOURNAL_BUNDLE/offline/journal-offline.json") ||
         return 0
-    jq --argjson offline "$offline" -f "$JOURNAL_BUNDLE/screen-offline.jq" "$1/good.json" > "$1/offline.json" &&
+    HOME=/dev/null jq --argjson offline "$offline" -f "$JOURNAL_BUNDLE/screen-offline.jq" "$1/good.json" > "$1/offline.json" &&
         replace_screen "$1/offline.json" "$1/screen.json" "${2:-}"
 }
 

@@ -52,13 +52,7 @@ final class ReadMessagesTool extends JournalTool
         AgentReadAccess $access,
         AgentsApi $agents,
     ): Response {
-        $request->validate(['agents' => ['array', 'max:20']]);
-
-        $given = $request->array('agents');
-        $texts = array_filter($given, is_string(...));
-        $agentIds = array_values($texts);
-
-        $readableIds = $access->readableIds($current->actor(), $agentIds);
+        $readableIds = $access->readableIds($current->actor(), $this->agentIdsOf($request));
         $filters = WorkMessageFilters::withChildren(...$readableIds)->withReplyFacts()->last(self::MOST_MESSAGES);
         $messages = $agents->findWorkMessages($filters);
 
@@ -67,6 +61,22 @@ final class ReadMessagesTool extends JournalTool
         }
 
         return Response::text($messages->map(self::lineOf(...))->implode("\n"));
+    }
+
+    /**
+     * The agents the call names, at most twenty.
+     *
+     * @param  Request  $request
+     * @return list<string>
+     */
+    private function agentIdsOf(Request $request): array
+    {
+        $request->validate(['agents' => ['array', 'max:20']]);
+
+        $given = $request->array('agents');
+        $texts = array_filter($given, is_string(...));
+
+        return array_values($texts);
     }
 
     /**

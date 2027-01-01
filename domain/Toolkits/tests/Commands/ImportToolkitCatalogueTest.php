@@ -53,8 +53,29 @@ final class ImportToolkitCatalogueTest extends EngineTestCase
         $this->assertInstanceOf(ToolDefinitionData::class, $python->definition->typed());
         $this->assertSame(['pip@1', 'python@1'], $this->sortedPins('python-toolkit'));
         $this->assertSame(['javascript@1', 'web-basics@1'], $this->sortedPins('web-development'));
-        $this->assertSame(25, ToolkitEntry::query()->shipped()->forType(EntryType::Toolkit)->count());
-        $this->assertRaisedTimes(ToolkitEntryCreated::class, 87);
+        $this->assertSame(26, ToolkitEntry::query()->shipped()->forType(EntryType::Toolkit)->count());
+        $this->assertRaisedTimes(ToolkitEntryCreated::class, 90);
+    }
+
+    public function test_the_browser_toolkit_installs_a_fixed_playwright_with_its_headless_chromium(): void
+    {
+        $this->dispatch(new ImportToolkitCatalogueCommand());
+
+        $reference = EntryReferenceData::from([
+            'key' => 'browser-toolkit',
+            'version' => 1,
+        ]);
+
+        $source = $this->app->make(CatalogueEntrySource::class);
+        $manifest = $this->app->make(ToolkitResolver::class)->resolve([$reference], $source->entries(...));
+        $step = $this->entryWithKey('browser')->frozen();
+        $lines = $step->stepLines();
+
+        $this->assertSame(['browser'], $manifest->stepKeys);
+        $this->assertTrue($step->runsLines());
+        $this->assertStringContainsString('npm install --global playwright@1.66.1 ', $lines);
+        $this->assertStringContainsString('playwright install --with-deps --only-shell chromium ', $lines);
+        $this->assertStringContainsString('ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright', $lines);
     }
 
     public function test_web_development_holds_each_tool_of_web_basics_and_node_once(): void

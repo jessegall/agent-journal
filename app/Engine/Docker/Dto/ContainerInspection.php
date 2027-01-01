@@ -69,6 +69,26 @@ final class ContainerInspection extends JournalDto
     }
 
     /**
+     * The paths the container has a mount at.
+     *
+     * @return list<string>
+     */
+    public function mountTargets(): array
+    {
+        return array_column($this->mounts, 'Destination');
+    }
+
+    /**
+     * Whether the container mounts the folder of the daemon's machine, also where Docker puts a prefix before its path.
+     */
+    public function mountsFolder(string $folder): bool
+    {
+        return array_any($this->mounts, static fn (array $mount): bool => Option::fromArraysValue($mount, 'Source')
+            ->filter(static fn (string $source): bool => str_ends_with($source, $folder))
+            ->isDefined());
+    }
+
+    /**
      * The container's annotations; none when it was made without any.
      *
      * @return array<string, string>

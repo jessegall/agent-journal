@@ -54,6 +54,16 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
         get => Lazy::closure($this->readPlay(...));
     }
 
+    /**
+     * Why there is no Play button for what has something to play, in a few words.
+     *
+     * @var ClosureLazy|Option<string>
+     */
+    #[Computed, DiffersPerPage]
+    public ClosureLazy|Option $playBlocked {
+        get => Lazy::closure($this->readPlayBlocked(...));
+    }
+
     #[Hidden, FromContainer(SystemReader::class)]
     public SystemReader $systemReader;
 
@@ -129,7 +139,7 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
      */
     private function isSystemPage(): bool
     {
-        return $this->request->isSystem() && ! $this->request->namesScreen();
+        return $this->request->isSystem() && ! $this->request->namesScreen() && ! $this->request->namesVersion();
     }
 
     /**
@@ -148,6 +158,14 @@ abstract class ArtifactScreensPageLayout extends ArtifactPageLayout
         $artifact = $this->request->record();
 
         return $this->playReader->of($artifact, $this->request->screens(), $this->request->version());
+    }
+
+    /**
+     * @return Option<string>
+     */
+    private function readPlayBlocked(): Option
+    {
+        return $this->playReader->blockedBy($this->request->record(), $this->request->version());
     }
 
     /**

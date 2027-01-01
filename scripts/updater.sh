@@ -33,14 +33,17 @@ set -eu
 ALL_REQUESTS="request factory-reset uninstall auto build-cache network-switch machine-network docker-memory-cancel
 docker-memory docker-restart agent-memory extension-request extension-stop"
 
-# How many lines of the log of the running update the open pages were told of.
-log_sent=0
-
 # How many rounds of a running update pass before the open pages read it again, which shows them that it still works.
 NOTICE_ROUNDS=${UPDATER_NOTICE_ROUNDS:-15}
 
+# How many rounds of one second pass before a running update is reported anew though it marked nothing new, which keeps
+# its heartbeat, and before the switches and the log are looked at though nothing was written.
+REFRESH_ROUNDS=10
+
 main() {
     local folder reports digest
+    LOG_SENT=0
+    JOURNAL_EXTENSION_CHANGE=${JOURNAL_EXTENSION_CHANGE-}
     folder=$(cd "$(dirname "$0")/.." && pwd -P)
     reports=$folder/storage/installation/reports
     mkdir -p "$reports"
@@ -270,13 +273,22 @@ run_update() {
 # target in the status follow its phases: watch_update <folder> <reports> <installed> <newest> <process>
 watch_update() {
     local folder=$1 reports=$2 installed=$3 newest=$4 pid=$5 phase reported current rounds=0 started step target stepped
+    local run_seen told=unread
     started=$(read_status_value "$reports" started)
     step=$(read_status_value "$reports" step)
     target=$(read_status_value "$reports" target)
     stepped=$(read_status_value "$reports" stepped)
     current=${step:-build}
     while kill -0 "$pid" 2> /dev/null; do
-        follow_network_switches "$folder" "$reports"
+        rounds=$((rounds + 1))
+        follow_asked_switches "$folder" "$reports" "$rounds"
+        run_seen=$(print_run_marks "$folder")
+        if [ "$run_seen" = "$told" ] && [ $((rounds % REFRESH_ROUNDS)) -ne 0 ] && [ $((rounds % NOTICE_ROUNDS)) -ne 0 ]; then
+            follow_written_log "$folder" "$reports" "$rounds"
+            sleep 1
+            continue
+        fi
+        told=$run_seen
         phase=$(read_phase "$folder")
         reported=$step
         # update.sh takes its phase away as it ends: the last step stays, so a failed update names where it failed.
@@ -289,13 +301,51 @@ watch_update() {
         fi
         report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "$target" "" \
             "$(print_run_lines "$folder" "$stepped")"
-        rounds=$((rounds + 1))
         if [ "$step" != "$reported" ] || [ $((rounds % NOTICE_ROUNDS)) -eq 0 ]; then
             notify_update "$folder"
         fi
-        follow_log "$folder" "$reports"
+        follow_written_log "$folder" "$reports" "$rounds"
         sleep 1
     done
+}
+
+# Prints everything a running update or change marks for its status, without starting a program:
+#   print_run_marks <folder>
+print_run_marks() {
+    local name line marks=
+    for name in lock/phase extension/step extension/subject extension/reason extension/detail extension/back \
+        extension/ran extension/times; do
+        [ -f "$1/.update/$name" ] || continue
+        marks="$marks$name:"
+        # The update takes its marks away as it goes, also between the look and the read.
+        {
+            while IFS= read -r line || [ -n "$line" ]; do
+                marks="$marks$line;"
+            done < "$1/.update/$name"
+        } 2> /dev/null || :
+    done
+    [ ! -f "$1/.update/lock/holds" ] || marks="${marks}holds"
+    printf '%s\n' "$marks"
+}
+
+# Follows the network switches when the journal asks for one, which holds within a second, and else now and then:
+#   follow_asked_switches <folder> <reports> <round>
+follow_asked_switches() {
+    local requests=$1/storage/installation/requests
+    [ -e "$requests/network-switch" ] || [ -L "$requests/network-switch" ] || [ -e "$requests/machine-network" ] ||
+        [ -L "$requests/machine-network" ] || [ $(($3 % REFRESH_ROUNDS)) -eq 0 ] || return 0
+    follow_network_switches "$1" "$2"
+}
+
+# Follows the log when it was written since the last look, and else now and then, as a journal that did not answer still
+# waits for its lines: follow_written_log <folder> <reports> <round>
+follow_written_log() {
+    local mark=$1/.update/log-seen
+    # Where times are whole seconds, a log written in the second of the mark is not older than it, and is followed again.
+    [ ! "$mark" -nt "$2/last.log" ] || [ $(($3 % REFRESH_ROUNDS)) -eq 0 ] || return 0
+    # Marked before the look, so a line written during it counts as new.
+    : > "$mark"
+    follow_log "$1" "$2"
 }
 
 # Whether an update was cut off and can be put right now: nothing holds the lock, it left something to put right, the
@@ -351,7 +401,7 @@ run_update_recovery() {
 # Runs update.sh for the change of an extension that was asked, and writes its step and then how it ended. The status
 # has no target, as the journal stays on its commit.
 run_extension_change() {
-    local folder=$1 reports=$2 installed=$3 newest=$4 line change id token result=updated started pid step= reported lines looks=0
+    local folder=$1 reports=$2 installed=$3 newest=$4 line change id token result=updated started pid step= reported lines looks=0 run_seen told=unread
     line=$(read_taken "$folder" extension-request) || return 0
     change=${line%% *}
     id=${line#* }
@@ -365,11 +415,11 @@ run_extension_change() {
     notify_update "$folder"
     # The request stays until update.sh has made the folder a recovery finds, so a cut before that runs it again.
     : > "$reports/last.log"
-    log_sent=0
+    LOG_SENT=0
     (cd "$folder" && JOURNAL_EXTENSION_CHANGE="$change $id" JOURNAL_EXTENSION_CHANGE_ID="$token" exec sh ./update.sh) >> "$reports/last.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
-        follow_network_switches "$folder" "$reports"
+        follow_asked_switches "$folder" "$reports" "$looks"
         if ! runs_in_cluster "$folder"; then
             take_requests "$folder" "$reports" extension-stop
         elif [ "$((looks % 3))" -eq 0 ]; then
@@ -377,12 +427,16 @@ run_extension_change() {
         fi
         looks=$((looks + 1))
         keep_matching_stop "$folder" "$reports" "$token"
-        reported=$step
-        step=$(read_change_step "$folder")
-        lines=$(print_extension_lines "$folder" "$change" "$id")
-        report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "" "" "$lines"
-        [ "$step" = "$reported" ] || notify_update "$folder"
-        follow_log "$folder" "$reports"
+        run_seen=$(print_run_marks "$folder")
+        if [ "$run_seen" != "$told" ] || [ $((looks % REFRESH_ROUNDS)) -eq 0 ]; then
+            told=$run_seen
+            reported=$step
+            step=$(read_change_step "$folder")
+            lines=$(print_extension_lines "$folder" "$change" "$id")
+            report_status "$folder" "$reports" "$installed" "$newest" yes running "$step" "$started" "" "" "$lines"
+            [ "$step" = "$reported" ] || notify_update "$folder"
+        fi
+        follow_written_log "$folder" "$reports" "$looks"
         sleep 1
     done
     wait "$pid" || result=failed
@@ -405,7 +459,7 @@ start_log() {
         line=$(cd "$1" && print_text updates.log_start_newest)
     fi
     printf '%s\n' "$line" > "$2/last.log"
-    log_sent=0
+    LOG_SENT=0
 }
 
 # Ends the log of an update with how it went: end_log <folder> <reports> <result>
@@ -419,11 +473,11 @@ end_log() {
 follow_log() {
     local count
     count=$(($(wc -l < "$2/last.log")))
-    [ "$count" -gt "$log_sent" ] || return 0
+    [ "$count" -gt "$LOG_SENT" ] || return 0
     ! runs_in_cluster "$1" || share_reports "$1" "$2" last.log
-    (cd "$1" && run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan journal:update-log-reported "$log_sent") \
+    (cd "$1" && run_limited "$APP_ANSWER_SECONDS" run_in_app php artisan journal:update-log-reported "$LOG_SENT") \
         > /dev/null 2>&1 || return 0
-    log_sent=$count
+    LOG_SENT=$count
 }
 
 # Drops a stop that is for another change: keep_matching_stop <folder> <reports> <change id>

@@ -114,6 +114,36 @@ final class UpdateBarDataResolverTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_a_failed_update_says_why_it_failed(): void
+    {
+        $ended = "\ntarget=".self::NEWEST."\nfinished=".(time() - 60);
+        $lines = 'step=restart'.$ended."\nreason=bind source path does not exist";
+
+        $this->writeStatus($this->statusLines('no', 'failed', $lines));
+
+        $this->actor();
+
+        $kept = __('core.pages.settings.update_bar.detail.failed', ['commit' => '1111111']);
+
+        $this->get(route('accounts.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('updateBar.detail', $kept.' · bind source path does not exist')
+            ->etc());
+    }
+
+    public function test_a_failed_update_that_reached_the_new_version_says_only_why(): void
+    {
+        $status = 'installed='.self::NEWEST."\nnewest=".self::NEWEST."\nrunning=no\nresult=failed\nstep=restart\n"
+            .'target='.self::NEWEST."\nfinished=".(time() - 60)."\nreason=a service did not start\n";
+
+        $this->writeStatus($status);
+
+        $this->actor();
+
+        $this->get(route('accounts.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('updateBar.detail', 'a service did not start')
+            ->etc());
+    }
+
     public function test_no_bar_shows_for_an_update_that_ended_long_ago_or_never_ran(): void
     {
         $this->actor();

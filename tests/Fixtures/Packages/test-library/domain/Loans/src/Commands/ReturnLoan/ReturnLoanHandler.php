@@ -20,7 +20,8 @@ final readonly class ReturnLoanHandler extends CommandHandler
      */
     public function handle(Actor $actor, Loan $loan): void
     {
-        $loan->returnBy($actor->actorId());
-        $this->brief->complete($loan, $actor->actorId());
+        $loan->returnBy($actor);
+
+        $this->brief->complete($loan->asResource(), $actor->actorId());
     }
 }

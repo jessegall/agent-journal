@@ -7,12 +7,15 @@ namespace Tests\Drivers;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\DockerDriverLauncher;
+use App\Engine\Docker\Dto\SealPaths;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
+use App\Engine\Docker\ImageSealReader;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\AgentContainer;
 use App\Engine\Drivers\Data\DriverImageData;
@@ -374,6 +377,46 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $this->assertCount(2, $docker->startedContainers);
     }
 
+    public function test_a_container_made_without_the_limit_on_rights_runs_on_while_a_command_does(): void
+    {
+        $docker = $this->dockerMock();
+        $actor = $this->actor();
+        $launcher = $this->app->make(DockerDriverLauncher::class);
+
+        $start = new DriverProcessOptions(
+            $actor->actorId(),
+            'claude',
+            ['--print'],
+            '/projects/scratch',
+            accountId: None::create(),
+        );
+
+        $launcher->start($start);
+        $docker->keepWithoutLabel('journal.rights');
+        $this->workInRun($actor, 'x');
+
+        $processes = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $processes->shouldReceive('refusalFor')->andReturn(None::create());
+        $processes->shouldReceive('start')->andReturnTrue();
+
+        $isStarted = $processes->shouldReceive('isHandedOver')->andReturnTrue();
+
+        $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('tests', 'npm test')));
+        $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('build', 'npm run build')));
+
+        $launcher->start($start);
+
+        $this->assertCount(1, $docker->startedContainers);
+        $this->assertSame([], $docker->removedContainers);
+
+        $isStarted->andReturnFalse();
+
+        $launcher->start($start);
+
+        $this->assertCount(2, $docker->startedContainers);
+    }
+
     public function test_an_agent_container_runs_on_its_image_by_id_and_names_it_so_a_changed_image_replaces_it(): void
     {
         $docker = $this->dockerMock();
@@ -391,6 +434,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $imageId = $docker->heldImages[$docker->builtImages[0]->name()];
 
         $this->assertSame($imageId, $docker->startedContainers[0]->labels['journal.image']);
+        $this->assertSame('kept', $docker->startedContainers[0]->labels['journal.rights']);
         $this->assertSame($imageId, $docker->startedContainers[0]->image);
     }
 
@@ -728,12 +772,96 @@ final class DockerDriverLauncherTest extends EngineTestCase
         );
     }
 
+    public function test_an_image_whose_protected_files_differ_from_those_it_was_built_with_starts_no_agent(): void
+    {
+        $docker = $this->dockerMock();
+
+        $docker->heldImages['journal-image:chosen'] = 'sha256:chosen';
+
+        $start = new DriverProcessOptions(
+            $this->actorId,
+            'claude',
+            ['--print'],
+            '/projects/scratch',
+            accountId: None::create(),
+        );
+
+        $built = $this->receipt('sha256:chosen')->toArray();
+
+        foreach (['another-seal', null] as $seal) {
+            $receipt = DriverImageData::from([...$built, 'sealDigest' => $seal]);
+
+            $this->assertThrows(
+                fn () => $this->app->make(DockerDriverLauncher::class)->start($start->withDriverImage($receipt)),
+                DriverStartRefused::class,
+                DriverStartRefused::changedImage()->getMessage(),
+            );
+        }
+
+        $this->assertSame([], $docker->startedContainers);
+    }
+
+    public function test_an_image_sealed_with_other_paths_than_this_version_seals_is_held_to_those(): void
+    {
+        $docker = $this->dockerMock();
+        $docker->heldImages['journal-image:chosen'] = 'sha256:chosen';
+        $start = new DriverProcessOptions(
+            $this->actorId,
+            'claude',
+            ['--print'],
+            '/projects/scratch',
+            accountId: None::create(),
+        );
+        $paths = new SealPaths(['/usr/local/bin/journal-hook'], [], []);
+        $seal = $this->app->make(ImageSealReader::class)->sealOf('sha256:chosen', $paths);
+        $receipt = DriverImageData::from([
+            ...$this->receipt('sha256:chosen')->toArray(),
+            'sealDigest' => $seal->digest,
+            'sealPaths' => $paths,
+        ]);
+
+        $this->app->make(DockerDriverLauncher::class)->start($start->withDriverImage($receipt));
+
+        $this->assertCount(1, $docker->startedContainers);
+    }
+
+    public function test_a_kept_container_is_checked_again_before_its_next_turn(): void
+    {
+        $docker = $this->dockerMock();
+
+        $docker->heldImages['journal-image:chosen'] = 'sha256:chosen';
+
+        $start = new DriverProcessOptions(
+            $this->actorId,
+            'claude',
+            ['--print'],
+            '/projects/scratch',
+            accountId: None::create(),
+        );
+
+        $built = $this->receipt('sha256:chosen');
+        $launcher = $this->app->make(DockerDriverLauncher::class);
+        $launcher->start($start->withDriverImage($built));
+
+        $other = DriverImageData::from([...$built->toArray(), 'sealDigest' => 'another-seal']);
+
+        $this->assertThrows(
+            fn () => $launcher->start($start->withDriverImage($other)),
+            DriverStartRefused::class,
+        );
+        $this->assertCount(1, $docker->startedContainers);
+    }
+
     /**
      * The receipt of an image on the mock Docker's machine.
      */
     private function receipt(string $imageDigest): DriverImageData
     {
+        $files = $this->app->make(AccountProviderRegistry::class)->of('claude')->files();
+        $seal = $this->app->make(ImageSealReader::class)->sealOf($imageDigest, $files->sealPaths());
+
         return DriverImageData::from([
+            'sealDigest' => $seal->digest,
             'selectionDigest' => 'selection-1',
             'providerDigest' => 'provider-1',
             'machine' => '00000000-0000-4000-8000-000000000001',

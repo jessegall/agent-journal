@@ -7,13 +7,13 @@ namespace Domain\Toolkits\Images;
 use App\Drivers\Exceptions\LockedFileMismatch;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\ImageSealReader;
 use App\Engine\Domains\OpenConnections;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
-use App\Engine\Sessions\Dto\SourceImage;
 use Carbon\CarbonImmutable;
 use Domain\Toolkits\Catalogue\InstalledCatalogueReader;
 use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
@@ -21,16 +21,21 @@ use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
 use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
 use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
 use Domain\Toolkits\Commands\ReturnToolkitBuild\ReturnToolkitBuildCommand;
+use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Dto\AttemptEnd;
 use Domain\Toolkits\Dto\BuildWork;
 use Domain\Toolkits\Dto\BuildWorker;
+use Domain\Toolkits\Dto\SealedImage;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Domain\Toolkits\Exceptions\ImageContextRefused;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Jobs\ProposeStoredLines;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
-use Domain\Toolkits\Models\ToolkitImage;
+use Domain\Toolkits\Support\UnapprovedLinesReader;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -42,10 +47,6 @@ final readonly class ToolkitImageInstaller
 {
     private const int BUILD_SECONDS = 1800;
 
-    /**
-     * What the name of an image built only to test a tool starts with.
-     */
-    private const string TEST_NAME_PREFIX = 'journal-toolkit-test:';
 
     /**
      * The errors that end an install for good, as they come again at the next try.
@@ -66,6 +67,10 @@ final readonly class ToolkitImageInstaller
         private InstalledCatalogueReader $catalogue,
         private ToolkitProbeRunner $probes,
         private OpenConnections $connections,
+        private ImageSealReader $seals,
+        private UnapprovedLinesReader $unapproved,
+        private Dispatcher $jobs,
+        private ToolkitImageSealer $sealer,
     ) {}
 
     /**
@@ -102,7 +107,7 @@ final readonly class ToolkitImageInstaller
         $printed = new CollectedOutput();
 
         try {
-            $image = $this->checkedImage($job, $work, $printed);
+            $sealed = $this->checkedImage($job, $work, $printed);
         } catch (DriverImagePreparing) {
             $this->giveBack($work);
 
@@ -120,15 +125,16 @@ final readonly class ToolkitImageInstaller
             throw $stopped;
         }
 
-        $this->finish($work, AttemptEnd::built($image->digest));
+        $this->finish($work, AttemptEnd::built($sealed->image->digest, $sealed->seal));
     }
 
     /**
      * The assembled image once each of its programs was run in it, with a report of each check.
      */
-    private function checkedImage(RunToolkitBuild $job, BuildWork $work, CollectedOutput $printed): SourceImage
+    private function checkedImage(RunToolkitBuild $job, BuildWork $work, CollectedOutput $printed): SealedImage
     {
-        $image = $this->assembledImage($job, $work, $printed);
+        $sealed = $this->assembledImage($job, $work, $printed);
+        $image = $sealed->image;
         $driverProgram = $this->providers->of($work->provider)->executableName();
 
         foreach ($this->probes->verify($image, $work, $driverProgram) as $probe) {
@@ -139,15 +145,17 @@ final readonly class ToolkitImageInstaller
             $job->assertGoesOn();
         }
 
-        return $image;
+        return $sealed;
     }
 
     /**
      * The driver's image with every step installed into it and its Dockerfile lines run, each step reported as it is
      * done and the steps of lines once the assembly that runs them is.
      */
-    private function assembledImage(RunToolkitBuild $job, BuildWork $work, CollectedOutput $printed): SourceImage
+    private function assembledImage(RunToolkitBuild $job, BuildWork $work, CollectedOutput $printed): SealedImage
     {
+        $this->assertLinesApproved($work);
+
         $receive = self::receive($job, $printed, ...);
         $provider = $this->images->providerImage($this->providers->of($work->provider), new Some($receive));
         $sources = [];
@@ -167,34 +175,69 @@ final readonly class ToolkitImageInstaller
             $this->finishStep($work, $step->reference->key);
         }
 
+        $protected = $this->providers->of($work->provider)->files()->sealPaths();
+        $seal = $this->seals->sealOf($provider->digest, $protected);
+
         if ($sources === [] && $work->lineSteps === []) {
-            return $provider;
+            return new SealedImage($provider, $seal);
         }
 
-        $assembly = $this->renderer->assembly(self::nameFor($work), $provider, $sources, $work);
-        $image = $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $receive);
+        $name = $this->sealer->nameOf(self::selectionOf($work), $work->provider);
+        $assembly = $this->renderer->assembly($name, $provider, $sources, $work);
+        $built = $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $receive);
+        $sealed = $this->sealer->layered($name, $provider, $built, $seal, $work->deadline, $receive);
 
         foreach ($work->lineSteps as $step) {
             $this->finishStep($work, $step->reference->key);
         }
 
-        return $image;
+        return $sealed;
     }
 
     /**
-     * What the assembled image is a build of: the image that asked for it, or else a test on the driver, whose builds
-     * count together.
+     * Stops the build of lines no user approved, and puts them before the users. It counts as interrupted, so the next
+     * start builds it again once they are approved.
+     *
+     * @param  BuildWork  $work
+     * @throws ToolkitRefused
      */
-    private static function nameFor(BuildWork $work): string
+    private function assertLinesApproved(BuildWork $work): void
     {
-        $selection = ToolkitBuild::query()->findOrFail($work->buildId)->selection_digest;
+        $unapproved = $this->unapprovedOf($work);
 
-        return ToolkitImage::query()
-            ->builtFrom($selection)
-            ->oldest('id')
-            ->option()
-            ->map(static fn (ToolkitImage $image): string => $image->buildNameOn($work->provider))
-            ->getOrElse(self::TEST_NAME_PREFIX.$work->provider);
+        if ($unapproved === []) {
+            return;
+        }
+
+        foreach ($this->sealer->imageOf(self::selectionOf($work)) as $image) {
+            $this->jobs->dispatch(ProposeStoredLines::of($image->id, $unapproved));
+        }
+
+        throw ToolkitRefused::linesUnapproved($unapproved);
+    }
+
+    /**
+     * The steps of lines the work may not run. Toolkits that were built before go on being built with the lines they
+     * had, unless those are known to be an agent's.
+     *
+     * @param  BuildWork  $work
+     * @return list<FrozenEntryData>
+     */
+    private function unapprovedOf(BuildWork $work): array
+    {
+        if (ToolkitBuild::query()->forSelection(self::selectionOf($work))->published()->exists()) {
+            return $this->unapproved->readKnown($work->lineSteps);
+        }
+
+        return $this->unapproved->read($work->lineSteps);
+    }
+
+    /**
+     * The toolkits the work builds, by their digest.
+     */
+    private static function selectionOf(BuildWork $work): string
+    {
+        return ToolkitBuild::query()->findOrFail($work->buildId)->selection_digest;
     }
 
     /**

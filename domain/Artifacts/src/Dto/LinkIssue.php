@@ -35,5 +35,6 @@ final class LinkIssue extends JournalDto
         public readonly Option $passwordDigest = new None(),
         #[SensitiveParameter]
         public readonly Option $secret = new None(),
+        public readonly bool $plays = false,
     ) {}
 }

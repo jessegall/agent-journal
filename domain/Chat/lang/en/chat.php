@@ -69,7 +69,6 @@ return [
     'agent_menu.earlier_session' => 'Earlier session',
     'agent_menu.machine_sign_in' => 'Your machine',
     'agent_menu.new_session' => 'New session',
-    'agent_menu.only_in_docker' => 'Only in Docker',
     'agent_menu.used' => ':percent% used',
 
     // ----------[ Agent Message ]----------
@@ -594,7 +593,7 @@ return [
     'mcp.tools.create_mark.inbox.description' => 'The id of the chat\'s inbox.',
     'mcp.tools.create_mark.subject.description' => 'What it is about, such as a tool or a file.',
     'mcp.tools.create_mark.type.description' => 'What you are doing.',
-    'mcp.tools.create_pin.description' => 'Pin a link to something outside the journal that is ready, at the top of the chat you work in: a design, a pull request, a page of the new site. It is one short line that opens it. A record of the journal goes in the dock. Pinning the same again changes its words and puts it first.',
+    'mcp.tools.create_pin.description' => 'Pins a link to something ready outside the journal, such as a design, pull request or page of the new site, as one short line at the top of your chat. Dock journal records instead. Pinning it again changes its text and moves it first.',
     'mcp.tools.create_pin.destination.description' => 'The web address it opens, which starts with https:// or http://.',
     'mcp.tools.create_pin.done' => 'Pinned something',
     'mcp.tools.create_pin.text.description' => 'A few words that say what is there, such as: The new booking page is ready. At most 120 characters.',
@@ -606,7 +605,7 @@ return [
     'mcp.tools.start_chat.description' => 'Starts a new chat between your user and a new agent, with your first message in it. Use it when the user asks for one, or for separate work they will follow themselves. You take no part in it: the new agent answers the user.',
     'mcp.tools.start_chat.done' => 'Started a chat',
     'mcp.tools.start_chat.effort.description' => 'How hard the new agent thinks, such as medium; as hard as you when left out.',
-    'mcp.tools.start_chat.key.description' => 'A key of up to 120 characters that names this chat, so calling again with it gives back the first one. Use a new key for a new chat.',
+    'mcp.tools.start_chat.key.description' => 'A key of up to 120 characters that names this chat, so calling again with it returns the first one. Use a new key for a new chat.',
     'mcp.tools.start_chat.message.description' => 'What the new agent is to do. It knows only what you write here.',
     'mcp.tools.start_chat.model.description' => 'The model of the new agent; yours when left out.',
     'mcp.tools.start_chat.profile.description' => 'The id of the profile it works by, from profiles_index. Its image gives the programs, and only an agent with a profile reaches the Docker of its project. Its model and effort are used unless you name others.',

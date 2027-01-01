@@ -18,16 +18,20 @@ use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Commands\RetryFirstStart\RetryFirstStartCommand;
 use Domain\Terminals\Commands\WantTerminalStart\WantTerminalStartCommand;
 use Domain\Terminals\Dto\AtPreviousHost;
 use Domain\Terminals\Events\TerminalNewsReported;
 use Domain\Terminals\Exceptions\TerminalChatRefused;
+use Domain\Terminals\Jobs\EndLostProgramRun;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MachinePresence;
 use Domain\Terminals\Support\KnownTerminalChats;
+use Domain\Terminals\Support\LostPrograms;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Domain\Terminals\Support\WakingWriters;
+use Illuminate\Contracts\Bus;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -49,6 +53,8 @@ final readonly class TerminalAgentRunner implements AgentRunner
         private DriverRunStore $runs,
         private TerminalRunEnder $ender,
         private MachinePresence $presence,
+        private LostPrograms $lost,
+        private Bus\Dispatcher $jobs,
     ) {}
 
     /**
@@ -223,6 +229,14 @@ final readonly class TerminalAgentRunner implements AgentRunner
                 return new None();
             }
 
+            if ($chat->is_connected) {
+                if (! $chat->isOpen()) {
+                    $this->endOrAwait($chat, $inboxId->getOrElse($chat->inbox_id));
+                }
+
+                return new None();
+            }
+
             if ($chat->mayStartWithoutTerminal() || $chat->waitsForOneOpening()) {
                 if ($this->writers->mayWake($chat, $inboxId->getOrElse($chat->inbox_id), $writerIds)) {
                     $this->commands->dispatch(new WantTerminalStartCommand($chat->id));
@@ -235,7 +249,7 @@ final readonly class TerminalAgentRunner implements AgentRunner
                 return $this->startAgain($chat);
             }
 
-            if (! $chat->is_connected && $chat->parent_actor_id->isDefined()) {
+            if ($chat->launcherActorId()->isDefined()) {
                 return $this->refused($chat->agent_actor_id, TerminalChatRefused::notConnected());
             }
         }
@@ -243,6 +257,26 @@ final readonly class TerminalAgentRunner implements AgentRunner
         return new None();
     }
 
+    /**
+     * Ends the run of a quiet chat whose program is lost. Otherwise the inbox says which machine the work waits for, and
+     * on a machine that only just came back the run ends once every program there had time to give its sign.
+     */
+    private function endOrAwait(TerminalChat $chat, string $inboxId): void
+    {
+        $resource = $chat->asResource();
+
+        if ($this->lost->isLost($resource)) {
+            $this->commands->dispatch(new EndQuietTerminalRunCommand($chat->id));
+
+            return;
+        }
+
+        $this->agents->awaitMachineStart($chat->agent_actor_id, $inboxId, $chat->machine_name);
+
+        foreach ($this->lost->secondsUntilLost($resource) as $seconds) {
+            $this->jobs->dispatch(new EndLostProgramRun($chat->id)->delay($seconds));
+        }
+    }
     /**
      * Has the chat wait for its first program again. When that is refused, as when its folder was unlinked, the work
      * stays held.

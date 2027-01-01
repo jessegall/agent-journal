@@ -209,14 +209,18 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->buildImage($image);
 
         $name = $this->storedImage($image)->buildNameOn('claude');
-        $build = DriverImage::query()->where('name', $name)->sole();
+        // One of what the lines made, and one with the protected files laid over it.
+        $builds = DriverImage::query()->where('name', $name)->get();
+        $this->assertCount(2, $builds);
 
         $this->dispatch(new DeleteToolkitImageCommand($image->id));
         $this->travel(1)->days();
 
         $this->app->call(ReplacedImageCleaner::class);
 
-        $this->assertTrue($build->refresh()->status->is(DriverImageStatus::Removed));
+        foreach ($builds as $build) {
+            $this->assertTrue($build->refresh()->status->is(DriverImageStatus::Removed));
+        }
     }
 
     public function test_a_failed_build_leaves_agents_on_the_last_good_build(): void

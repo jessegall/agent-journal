@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Tests\Commands;
 
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Events\ArtifactDeleted;
+use Domain\Artifacts\Jobs\RemoveKeptArtifactFiles;
 use Domain\Artifacts\Jobs\RemoveReleaseFolder;
 use Domain\Artifacts\Tests\Support\SeedsArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -29,8 +30,13 @@ final class DeleteArtifactTest extends EngineTestCase
         $artifact = $this->artifactOf($this->agentActor());
 
         $this->recordEvents();
+        Queue::fake([RemoveKeptArtifactFiles::class]);
 
         $this->dispatch(new DeleteArtifactCommand($artifact->id));
+
+        Queue::assertPushed(
+            static fn (RemoveKeptArtifactFiles $job): bool => $job->artifactId === $artifact->id,
+        );
 
         $this->assertDatabaseCount('artifacts', 0);
         $this->assertRaised(ArtifactDeleted::class);

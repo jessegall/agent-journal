@@ -8,12 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Tasks\Data\AssignTaskData;
+use Domain\Tasks\Jobs\HandOutTasks;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\TellWorkersOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
+use Domain\Tasks\Jobs\WithdrawTaskNotices;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskGiver;
-use Domain\Tasks\Jobs\HandOutTasks;
 use Generator;
 
 #[Handles(AssignTaskCommand::class)]
@@ -27,7 +29,12 @@ final readonly class AssignTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  AssignTaskData  $data
-     * @return Generator<int, HandOutTasks|NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice, mixed, Task>
+     * @return Generator<
+     *     int,
+     *     HandOutTasks|NotifyTaskChange|TellWorkerOfComments|TellWorkersOfComments|WithdrawTaskNotice|WithdrawTaskNotices,
+     *     mixed,
+     *     Task,
+     * >
      */
     public function handle(Task $task, Actor $actor, AssignTaskData $data): Generator
     {

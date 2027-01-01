@@ -9,7 +9,7 @@ main() {
         compose) shift && run_compose "$@" ;;
         inspect) shift && print_containers "$@" ;;
         stop) ;;
-        rm) if [ "$2" = -f ]; then rm "$HOME/containers/$3"; else rm "$HOME/containers/$2"; fi ;;
+        rm) shift && remove_container "$@" ;;
         exec) return 1 ;;
         *) return 1 ;;
     esac
@@ -35,6 +35,12 @@ list_containers() {
         read -r state health < "$file"
         [ -n "$1" ] && [ "$state" = exited ] || echo "${file##*/}"
     done
+}
+
+# Removes the container that stands last, after the options.
+remove_container() {
+    while [ "$#" -gt 1 ]; do shift; done
+    rm "$HOME/containers/$1"
 }
 
 # Starts what had ended, makes containers until there are as many as asked, then waits when it was asked to.

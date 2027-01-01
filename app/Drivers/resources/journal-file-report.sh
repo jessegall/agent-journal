@@ -78,7 +78,7 @@ cut_text() {
 
 # The reports of the changes, one a line, each with an id of its own: print_reports <top> <id of the tool call>
 print_reports() {
-    jq -s -c --arg folder "$1" --arg call "$2" --argjson most "$FILES_MOST" '. as $files
+    HOME=/dev/null jq -s -c --arg folder "$1" --arg call "$2" --argjson most "$FILES_MOST" '. as $files
         | range(0; length; $most) as $at
         | {id: (if $at == 0 then $call[:64] else "\($call[:56]).\($at)" end),
             folder: $folder, call: $call, files: $files[$at:$at + $most]}'
@@ -130,7 +130,7 @@ describe_change() {
         before=/dev/null
         after=/dev/null
     fi
-    jq -n -c --arg path "$1" --arg type "$type" --rawfile before "$before" --rawfile after "$after" \
+    HOME=/dev/null jq -n -c --arg path "$1" --arg type "$type" --rawfile before "$before" --rawfile after "$after" \
         '{path: $path, type: $type, before: $before, after: $after}'
 }
 

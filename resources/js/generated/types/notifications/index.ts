@@ -7,6 +7,7 @@ readonly title: string,
 readonly text: string,
 readonly recipient: string,
 readonly occurrence: string | null,
+readonly since: undefined | null,
 };
 export type NotificationAction = 'read' | 'unread';
 export type NotificationActionsData = {
@@ -49,6 +50,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type NotificationReaderData = {
 readonly title: string,
@@ -90,6 +92,7 @@ readonly status: NotificationStatus,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly occurrence: string | null,
+readonly since: string | null,
 };
 export type NotificationShowPage = {
 reader: RecordReaderData,

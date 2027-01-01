@@ -139,7 +139,7 @@ list_added_images() {
 # free for a new one; Keep it goes back to the question.
 action_start_over() {
     local folder
-    folder=$(jq -r '.existing_folder' "$2")
+    folder=$(HOME=/dev/null jq -r '.existing_folder' "$2")
     run_screen_alone "$INSTALL_RELEASE/installer/menus/install-start-over.json" "$2" || return 3
     remove_unfinished_journal "$folder"
 }
@@ -155,7 +155,7 @@ is_unfinished_journal() {
 list_journal_facts() {
     local daemon
     daemon=$(docker info --format '{{.ID}}' 2> /dev/null) || return 1
-    jq -cn --arg name "$(find_installation_name "$1")" --arg folder "$(cd -P "$1" && pwd -P)" --arg daemon "$daemon" \
+    HOME=/dev/null jq -cn --arg name "$(find_installation_name "$1")" --arg folder "$(cd -P "$1" && pwd -P)" --arg daemon "$daemon" \
         --arg version "$(cat "$1/.installed-commit" 2> /dev/null)" --arg work "$(list_agent_work "$1")" \
         '{name: $name, folder: $folder, daemon: $daemon, version: $version, work: $work}'
 }
@@ -186,16 +186,16 @@ confirm_replacement() {
     local release=$1 values
     values=$(build_existing_values "$2" '')
     confirm_folder_use "$release" install-replace "$values" || return 1
-    [ -n "$(printf '%s\n' "$2" | jq -r .work)" ] || return 0
+    [ -n "$(printf '%s\n' "$2" | HOME=/dev/null jq -r .work)" ] || return 0
     confirm_folder_use "$release" install-review "$values"
 }
 
 build_folder_values() {
-    jq -cn --arg folder "$1" '{existing_folder: $folder}'
+    HOME=/dev/null jq -cn --arg folder "$1" '{existing_folder: $folder}'
 }
 
 build_existing_values() {
-    printf '%s\n' "$1" | jq -c --arg notice "$2" \
+    printf '%s\n' "$1" | HOME=/dev/null jq -c --arg notice "$2" \
         '{existing_folder: .folder, existing_work: .work, existing_notice: $notice}'
 }
 

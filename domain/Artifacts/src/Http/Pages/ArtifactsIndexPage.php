@@ -132,7 +132,8 @@ final class ArtifactsIndexPage extends ListPageLayout
     #[Override]
     protected function itemsOf(array $records): array
     {
-        $projects = $this->systems->projectNames();
+        $keys = array_merge(...array_map(self::projectKeysOf(...), $records));
+        $projects = $this->systems->projectNames($keys);
         $makers = $this->reader->makersOf(new Collection($records));
 
         return array_map(
@@ -197,6 +198,17 @@ final class ArtifactsIndexPage extends ListPageLayout
     protected function listHref(): string
     {
         return route('artifacts.index');
+    }
+
+    /**
+     * The key of the project the artifact was made for, if it was made for one.
+     *
+     * @param  Artifact  $artifact
+     * @return list<string>
+     */
+    private static function projectKeysOf(Artifact $artifact): array
+    {
+        return $artifact->project_key->map(static fn (string $key): array => [$key])->getOrElse([]);
     }
 
     /**

@@ -14,7 +14,7 @@ free_disk() {
 
 reading() {
     local machine=$1 worker=$2 folder=$3 drivers disk running stopped limit preparations wants=false
-    drivers=$(installed_drivers | jq -Rsc 'split("\n") | map(select(length > 0))')
+    drivers=$(installed_drivers | HOME=/dev/null jq -Rsc 'split("\n") | map(select(length > 0))')
     disk=$(free_disk "$folder")
     running=$(machine_run_ids "$state" running)
     stopped=$(machine_run_ids "$state" stopped)
@@ -24,7 +24,7 @@ reading() {
         wants=true
     fi
     set -- $(machine_memory values)
-    jq -nc --arg machine "$machine" --arg workerId "$worker" --argjson drivers "$drivers" --arg started "$started" \
+    HOME=/dev/null jq -nc --arg machine "$machine" --arg workerId "$worker" --argjson drivers "$drivers" --arg started "$started" \
         --argjson memory "$(( ${1:-0} / 1048576 ))" --argjson free "$(( ${2:-0} / 1048576 ))" \
         --argjson running "$running" --argjson stopped "$stopped" --arg limit "$limit" --arg workerDigest "$worker_digest" \
         --argjson wantsUpdate "$wants" --argjson preparations "$preparations" \
@@ -69,7 +69,7 @@ release_worker() {
 
 publish_machine_status() {
     local file=$1
-    jq -ce --arg checked "$(date +%s)" --arg current "$worker_digest" --arg update @NEW_VERSION@ --arg empty @NO_AGENTS@ '{
+    HOME=/dev/null jq -ce --arg checked "$(date +%s)" --arg current "$worker_digest" --arg update @NEW_VERSION@ --arg empty @NO_AGENTS@ '{
         name, label: .label, status, agents: (.agents // []),
         active: (.room.agents // 0), limit: (.room.agentsAtOnce // 1),
         memory: (.room.freeMemoryMegabytes // 0), waiting: (.room.waitingProcesses // 0),
@@ -83,7 +83,7 @@ publish_machine_status() {
 publish_machine_offline() {
     local reason=$1 status=$2
     rm -f -- "$state/checked-at"
-    jq -c --arg name "$name" --arg reason "$reason" --arg status "$status" \
+    HOME=/dev/null jq -c --arg name "$name" --arg reason "$reason" --arg status "$status" \
         '. + {name: (.name // $name), label: $reason, status: $status, offline: $reason}' \
         "$state/dashboard.json" > "$state/dashboard.next" &&
         mv -f "$state/dashboard.next" "$state/dashboard.json"
@@ -95,7 +95,7 @@ resume_unmoved_runs() {
     for marker in "$state/runs/"*/snapshot-requested; do
         [ -f "$marker" ] || continue
         folder=${marker%/*}
-        jq -e --arg run "${folder##*/}" '.status == "online" and ((.snapshotRuns + .stops) | index($run) | not)' \
+        HOME=/dev/null jq -e --arg run "${folder##*/}" '.status == "online" and ((.snapshotRuns + .stops) | index($run) | not)' \
             "$reply_file" > /dev/null || continue
         rm -f -- "$marker" "$folder/move-snapshot-sent" "$folder/move-snapshot-at"
     done
@@ -108,31 +108,31 @@ serve_machine_reply() {
         [ "${#run}" -ne 26 ] || stop_machine_run "$state/runs/$run"
     done 2> /dev/null < "$state/window-stops" || :
     apply_machine_stops "$state" "$reply_file"
-    jq -r '.snapshotRuns[]? | select(test("^[0-9a-z]{26}$"))' "$reply_file" | while IFS= read -r run; do
+    HOME=/dev/null jq -r '.snapshotRuns[]? | select(test("^[0-9a-z]{26}$"))' "$reply_file" | while IFS= read -r run; do
         [ ! -d "$state/runs/$run" ] || : > "$state/runs/$run/snapshot-requested"
     done
     resume_unmoved_runs
-    jq -r '.prepared[]? | select(test("^[0-9a-z]{26}$"))' "$reply_file" | while IFS= read -r run; do
+    HOME=/dev/null jq -r '.prepared[]? | select(test("^[0-9a-z]{26}$"))' "$reply_file" | while IFS= read -r run; do
         [ ! -d "$state/runs/$run" ] || : > "$state/runs/$run/prepare-received"
     done
     publish_machine_status "$reply_file" || return 1
-    if [ "$(jq -r '.status' "$reply_file")" = online ]; then
+    if [ "$(HOME=/dev/null jq -r '.status' "$reply_file")" = online ]; then
         date +%s > "$state/checked-at.next" && mv -f "$state/checked-at.next" "$state/checked-at"
         start_on_machine "$reply_file" "$state" "$address" || :
     else
         rm -f -- "$state/checked-at"
     fi
-    limit=$(jq -r '.room.agentsAtOnce // ""' "$reply_file")
+    limit=$(HOME=/dev/null jq -r '.room.agentsAtOnce // ""' "$reply_file")
     pending=$(cat "$state/limit" 2> /dev/null) || pending=''
     [ -z "$pending" ] || [ "$pending" != "$limit" ] || rm -f -- "$state/limit"
 }
 
 replace_machine_worker() {
     local offer=$1 expected received replacement
-    expected=$(jq -er '.workerUpdate.digest | strings | select(test("^[a-f0-9]{64}$"))' "$offer") || return 1
+    expected=$(HOME=/dev/null jq -er '.workerUpdate.digest | strings | select(test("^[a-f0-9]{64}$"))' "$offer") || return 1
     [ "$expected" != "$worker_digest" ] || return 1
     replacement="$folder/connect-worker.sh.next"
-    jq -erj '.workerUpdate.script | strings' "$offer" > "$replacement" || return 1
+    HOME=/dev/null jq -erj '.workerUpdate.script | strings' "$offer" > "$replacement" || return 1
     received=$(sha256_of < "$replacement") || return 1
     [ "$expected" = "$received" ] && mv -f "$replacement" "$folder/connect-worker.sh" || return 1
     rm -f -- "$state/update-requested" "$reply_file"
@@ -152,12 +152,12 @@ main() {
     place_machine_window "$folder" "$worker_digest" || [ "$mode" != --files ] || return 1
     [ "$mode" != --files ] || return 0
 
-    key=$(jq -er '.key | select(test("^[a-f0-9]{64}$"))' "$file")
-    address=$(jq -er '.address | strings' "$file")
-    name=$(jq -r '.name // ""' "$file")
+    key=$(HOME=/dev/null jq -er '.key | select(test("^[a-f0-9]{64}$"))' "$file")
+    address=$(HOME=/dev/null jq -er '.address | strings' "$file")
+    name=$(HOME=/dev/null jq -r '.name // ""' "$file")
     offline=$(printf '%s%s%s' "$name" "${name:+ · }" @OFFLINE@)
-    JOURNAL_TLS_PIN=$(jq -r '.pin // ""' "$file")
-    machine=$(jq -er '.id | strings' "$file")
+    JOURNAL_TLS_PIN=$(HOME=/dev/null jq -r '.pin // ""' "$file")
+    machine=$(HOME=/dev/null jq -er '.id | strings' "$file")
     mkdir -p "$state"
     if [ "${4:-}" = --resume ] && [ "$(machine_process_pid "$worker_lock/pid")" = "$$" ]; then
         worker=$(cat "$worker_lock/id")
@@ -179,7 +179,7 @@ main() {
         code=$(report "$body") || code=000
         case "$code" in
             200)
-                status=$(jq -er '[([.name, .label] | join(" · ")), (.agents[]? | [.name, .status] | join(" · "))] | join("\n")' \
+                status=$(HOME=/dev/null jq -er '[([.name, .label] | join(" · ")), (.agents[]? | [.name, .status] | join(" · "))] | join("\n")' \
                     "$reply_file") || status=$offline
                 started=$(serve_machine_reply) || started=''
                 replace_machine_worker "$reply_file" || : ;;

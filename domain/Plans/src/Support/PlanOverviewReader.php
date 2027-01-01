@@ -15,6 +15,7 @@ use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Models\Task;
+use Illuminate\Database\Eloquent\Collection;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -23,7 +24,7 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class PlanOverviewReader
 {
-    public function __construct(private OverviewFieldsReader $fields) {}
+    public function __construct(private OverviewFieldsReader $fields, private PlanProgressReader $progress) {}
 
     /**
      * The plan with its phases and tasks in their order.
@@ -60,7 +61,7 @@ final readonly class PlanOverviewReader
         $plan = Plan::offeredQuery()->findOrFail($planId);
         $record = RecordReference::to(Plan::class, $plan->id);
 
-        $plan->load('phases.phaseTasksInOrder');
+        $this->loadPhasesOf($plan);
 
         return [
             'plan' => $record->toText(),
@@ -72,6 +73,22 @@ final readonly class PlanOverviewReader
             ...$this->fields->fieldsOf($record),
             'phases' => $plan->phases->sortBy('position')->map($phaseOf($plan, ?))->values()->all(),
         ];
+    }
+
+    /**
+     * Gives the plan its phases in their order, each with the places of its tasks, and counts its progress.
+     */
+    private function loadPhasesOf(Plan $plan): void
+    {
+        $plan->setRelation('phases', new Collection($plan->phases()->inOrder()->orderBy('id')->inParts()));
+
+        $this->progress->count([$plan]);
+
+        $places = $plan->phaseTasks->groupBy('phase_id');
+
+        foreach ($plan->phases as $phase) {
+            $phase->setRelation('phaseTasksInOrder', new Collection($places->get($phase->id, [])));
+        }
     }
 
     /**

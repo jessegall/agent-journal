@@ -8,6 +8,8 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
@@ -20,8 +22,10 @@ use Domain\Toolkits\Resources\ToolkitEntryResource;
  */
 #[PageCommand]
 #[Policy(ToolkitEntry::class, Authorize::Update)]
-final readonly class UpdateToolkitEntryCommand extends CatalogueCommand
+final readonly class UpdateToolkitEntryCommand extends CatalogueCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(ToolkitEntry::class)]
         public string $entryId,

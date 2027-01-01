@@ -27,7 +27,7 @@ final readonly class SaveCustomToolHandler extends CommandHandler
     {
         $toolkit = $this->writeTool($actor, $data, $this->drafter, $this->reviewer);
 
-        $image->addToolkit($toolkit);
+        $image->addWrittenTool($actor, $toolkit);
 
         return $image;
     }

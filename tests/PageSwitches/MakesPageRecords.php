@@ -135,6 +135,8 @@ trait MakesPageRecords
     use StartsBackgroundProcesses;
     use UsesTestCatalogues;
 
+    private const string CODE_FILE = 'notes.md';
+
     /**
      * How many records were made, so each has a name of its own.
      */
@@ -466,7 +468,13 @@ trait MakesPageRecords
             $records['artifacts/{artifact}'] = $this->designSystem();
         }
 
-        return parent::addressWith($address, $records);
+        $filled = parent::addressWith($address, $records);
+
+        if ($address === 'projects/{project}/code/{path?}') {
+            return str_replace('{path?}', self::CODE_FILE, $filled);
+        }
+
+        return $filled;
     }
 
     /**

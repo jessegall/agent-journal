@@ -83,7 +83,8 @@ trait WorksToolkitAttempts
      */
     protected function finish(ToolkitBuild $build, int $number, string $secret, bool $hasFailedInstall = false): void
     {
-        $end = new AttemptEnd($hasFailedInstall, new Some('sha256:'.str_repeat('f', 64)));
+        $image = new Some('sha256:'.str_repeat('f', 64));
+        $end = new AttemptEnd($hasFailedInstall, $image, sealDigest: new Some(str_repeat('5', 64)));
 
         $this->dispatch(new FinishToolkitAttemptCommand($build->id, $number, $this->workerWith($secret), $end));
     }

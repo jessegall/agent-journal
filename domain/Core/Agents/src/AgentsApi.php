@@ -49,7 +49,6 @@ use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
-use Domain\Core\Agents\Dto\BriefOrigin;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\StartCause;
@@ -279,7 +278,8 @@ final readonly class AgentsApi implements Contracts\AgentsApi
         string $effort,
         string $workspaceMode,
         Option $placement = new None(),
-        Option $origin = new None(),
+        Option $about = new None(),
+        Option $aboutRevision = new None(),
     ): void {
         $optional = Optional::create();
 
@@ -292,9 +292,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi
             $effort,
             $workspaceMode,
             $placement->getOrElse($optional),
-            $origin->map(static fn (BriefOrigin $about): string => $about->record->type)->getOrElse($optional),
-            $origin->map(static fn (BriefOrigin $about): string => $about->record->id)->getOrElse($optional),
-            $origin->map(static fn (BriefOrigin $about): int => $about->holderRevision)->getOrElse($optional),
+            $about->map(static fn (RecordReference $record): string => $record->type)->getOrElse($optional),
+            $about->map(static fn (RecordReference $record): string => $record->id)->getOrElse($optional),
+            $aboutRevision->getOrElse($optional),
         );
 
         $this->commands->dispatch(new AssignAgentCommand($parentId, $childId, $inboxId, $work, $data));

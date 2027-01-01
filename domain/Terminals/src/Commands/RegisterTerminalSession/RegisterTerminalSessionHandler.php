@@ -15,6 +15,7 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\InTerminal;
 use Domain\Terminals\Dto\TerminalRegistration;
@@ -31,6 +32,7 @@ final readonly class RegisterTerminalSessionHandler extends CommandHandler
         private LocalAccounts $localAccounts,
         private AccountsApi $accounts,
         private DriverRunStore $runs,
+        private ProjectsApi $projects,
     ) {}
 
     /**
@@ -80,19 +82,44 @@ final readonly class RegisterTerminalSessionHandler extends CommandHandler
             place: new Some($place),
         );
 
+        $this->noteLinkMachine($command, $project);
+
         return $conversation->runId->getOrThrow(new LogicException('The agent of a terminal has no run.'));
     }
 
     /**
-     * The id of the account the driver runs on: the one chosen, when the user may use it, or else their local one, which
-     * every user of the driver in a terminal has.
+     * Notes on the project's link which machine the terminal is on, when both are known.
+     */
+    private function noteLinkMachine(RegisterTerminalSessionCommand $command, ProjectContract $project): void
+    {
+        foreach ($command->linkedFolder as $folder) {
+            foreach ($command->machineMark as $mark) {
+                $this->projects->noteLinkMachine(
+                    $project->id,
+                    $folder,
+                    $command->authenticatedActorId,
+                    $mark,
+                    $command->machineName,
+                );
+            }
+        }
+    }
+
+    /**
+     * The id of the account the driver runs on: the one chosen, when the user may use it and it signs in on their
+     * machine, or else their local one, which every user of the driver in a terminal has.
      */
     private function accountIdOf(RegisterTerminalSessionCommand $command): string
     {
         $localId = $this->localAccounts->idFor($command->authenticatedActorId, $command->provider);
 
         foreach ($command->accountId as $accountId) {
-            return $this->usableAccount($command, $accountId)->id;
+            $chosen = $this->usableAccount($command, $accountId);
+            $driver = $command->provider->terminalDriver();
+
+            if ($driver::driverOn($chosen)->isDefined()) {
+                return $chosen->id;
+            }
         }
 
         return $localId;

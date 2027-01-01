@@ -59,13 +59,13 @@ return [
     'help.line' => 'What you keep beside your chats.',
     'help.title' => 'Notes',
 
-    // ----------[ Limit Profile ]----------
-
-    'limit_profile' => 'Let its agents only read',
-
     // ----------[ Kept Quiet ]----------
 
     'kept_quiet' => 'The notes are quiet. Tell your user in your own chat instead.',
+
+    // ----------[ Limit Profile ]----------
+
+    'limit_profile' => 'Let its agents only read',
 
     // ----------[ Navigation ]----------
 
@@ -91,9 +91,16 @@ return [
 
     'note_of_decision' => ':title: :status, :reason',
 
+    // ----------[ Note Of Approval ]----------
+
+    'note_of_approval' => 'Reading allowed: :approval',
+
     // ----------[ Note Of Agent Waiting ]----------
 
     'note_of_agent_waiting' => ':name waits for a free place',
+
+    // ----------[ Note Of Agent Waiting With Messages ]----------
+
     'note_of_agent_waiting_with_messages' => ':name waits for a free place with messages to read',
 
     // ----------[ Note Of Branch Move ]----------
@@ -107,7 +114,6 @@ return [
     // ----------[ Note Of Program ]----------
 
     'note_of_program' => ':program: :outcome',
-    'program_ready' => 'Ready',
 
     // ----------[ Note Of Refusal ]----------
 
@@ -128,6 +134,10 @@ return [
     'profile.brief' => "Read the notes of your user, and answer with what they say.\n\n:brief",
     'profile.name' => ':like for notes',
 
+    // ----------[ Program Ready ]----------
+
+    'program_ready' => 'Ready',
+
     // ----------[ Prompts ]----------
 
     'prompts.question_note' => 'Your note asks a question. Write the answer as a note with test_notes_add.',
@@ -146,6 +156,9 @@ return [
     // ----------[ Question Closed ]----------
 
     'question_closed' => 'The note it was about is done.',
+
+    // ----------[ Review Context ]----------
+
     'review_context' => 'Made for a note.',
 
     // ----------[ Refused ]----------
@@ -210,6 +223,10 @@ return [
     'tools.start_reader.profile' => 'The id of the profile it works by, from profiles_index.',
     'tools.start_reader.question' => 'What you want to know from the notes.',
 
+    // ----------[ Waiting ]----------
+
+    'waiting.title' => 'Needs you',
+
     // ----------[ Waiting Task ]----------
 
     'waiting_task' => ':title · place :place · :why · waiting since :since · ended :ended · waits :waits',
@@ -217,8 +234,4 @@ return [
     // ----------[ Way ]----------
 
     'way' => 'Write down what you want to keep',
-
-    // ----------[ Waiting ]----------
-
-    'waiting.title' => 'Needs you',
 ];

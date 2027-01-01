@@ -77,6 +77,8 @@ final class FolderWorkScriptTest extends EngineTestCase
         $project = "{$this->home}/project";
 
         foreach ([
+            '--log-driver json-file --log-opt max-size=10m --log-opt max-file=3',
+            '--label journal.installation=01jinstallation',
             '--network none',
             '--read-only',
             '--cap-drop ALL',

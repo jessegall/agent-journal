@@ -6,10 +6,11 @@ namespace Domain\Notifications\Listeners;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Support\ViewerTimeZone;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Events\AgentNewsLeftUntaken;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
+use Domain\Notifications\Support\UntakenNewsNotices;
 
 /**
  * Notifies the user of an agent that takes none of its news.
@@ -19,7 +20,7 @@ final readonly class NotifyOfUntakenNews
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
-        private ViewerTimeZone $zone,
+        private UntakenNewsNotices $notices,
     ) {}
 
     public function handle(AgentNewsLeftUntaken $left): void
@@ -29,12 +30,15 @@ final readonly class NotifyOfUntakenNews
         }
 
         foreach ($left->ownerActorId as $ownerId) {
-            $since = $this->zone->timeOf($left->since)->format('H:i T');
+            // A second notice of one silence takes the place of the first.
+            $this->notices->withdraw($ownerId, $left->actorId);
 
             $data = CreateNotificationData::new(
                 __('notifications.untaken_news.title', ['name' => $left->name]),
-                trans_choice('notifications.untaken_news.text', $left->count, ['since' => $since]),
+                trans_choice('notifications.untaken_news.text', $left->count),
                 $ownerId,
+                new Some($this->notices->occurrenceOf($left->actorId)),
+                new Some($left->since),
             );
 
             $command = new CreateNotificationCommand($data);

@@ -16,11 +16,13 @@ use Domain\Toolkits\Dto\BuildWorker;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Jobs\RequestLiveImageBuilds;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
+use Domain\Toolkits\Jobs\SealToolkitImage;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\CutsOffBuilds;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Domain\Toolkits\Tests\Support\UnsealsBuilds;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\RenewedBaseDescriber;
@@ -33,6 +35,7 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
     use CutsOffBuilds;
     use RequestsToolkitBuilds;
     use SeedsToolkitImages;
+    use UnsealsBuilds;
 
     private ToolkitBuild $build;
 
@@ -59,6 +62,27 @@ final class ToolkitBuildRecoveryTest extends EngineTestCase
         $this->requestBuild(['search@1']);
 
         $this->build = $this->buildsOf(['search@1'])->sole();
+    }
+
+    public function test_an_image_without_a_seal_is_queued_for_one_and_not_again_the_next_minute(): void
+    {
+        $image = $this->createImage('Search', ['search']);
+        $this->buildImage($image);
+        $this->passBuild($this->build);
+        $this->unsealBuilds();
+        Queue::fake([RunToolkitBuild::class, SealToolkitImage::class, RequestLiveImageBuilds::class]);
+
+        $this->resumeBuilds();
+
+        // No image in use or saved conversation needs it yet.
+        Queue::assertNotPushed(SealToolkitImage::class);
+
+        $this->dispatch(new ChooseAgentImageCommand($image->id, $this->newActor()->actorId()));
+
+        $this->resumeBuilds();
+        $this->resumeBuilds();
+
+        Queue::assertPushedTimes(SealToolkitImage::class, 1);
     }
 
     public function test_a_build_whose_job_got_lost_gets_a_new_one_and_a_fresh_one_does_not(): void

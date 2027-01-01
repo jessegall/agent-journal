@@ -2,6 +2,7 @@ import { onBeforeUnmount } from "vue";
 import type { CodeAnswerData } from "@generated/types/code";
 import { reloadProps } from "@shared/partialReloads";
 import { useViewerEvent } from "@shared/useViewerEvent";
+import { newAskedName } from "../askedName";
 
 const ANSWER_SHOWN = ".CodeAnswerShown";
 
@@ -20,7 +21,7 @@ export function useAskedSearch(filesKey: string | null, types: string[], hold: (
     function ask(search: Record<string, unknown>): void {
         if (filesKey === null) return;
 
-        handle = `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+        handle = newAskedName("s");
 
         reloadProps({ only: ["isSearching"], data: { search: { handle, ...search } }, preserveUrl: true });
     }

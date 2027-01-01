@@ -84,6 +84,7 @@ wait_for_work() {
         knows_time=no
         poke_headless
         ! follow_question "$folder" || last_sign=0
+        ! follow_update_answer || last_sign=0
         if is_due "$now" "$last_sign" "$SIGN_SECONDS"; then
             sign_connection "$origin" "$folder" "$client_digest"
             last_sign=$now
@@ -272,8 +273,9 @@ has_newer_files() {
 # were repaired, so a terminal that stays open works with the files of the journal without a restart:
 #   take_newer_files <times reader> <origin> <driver> <chat folder> <project folder>
 take_newer_files() {
-    local newest
+    local newest granted
     newest=$(print_newest_client "$2" "$JOURNAL_BUNDLE") || return 0
+    ! granted=$(print_granted_client "$2") || newest=$granted
     [ "$newest" != "$JOURNAL_BUNDLE" ] || [ -f "$4/files-repaired" ] || return 0
     [ -f "$newest/wait-for-work.sh" ] || return 0
     # An older waiter writes no line to the pipe, so an agent without a window would never wake.
@@ -307,13 +309,41 @@ fetch_newer_files() {
 # Does what the answer to a sign asks: fetches the files the journal has now, beside this waiter, and has the display ask
 # the user whether this terminal may do that by itself: take_sign_reply <origin> <headers> <digest of its own files>
 take_sign_reply() {
-    local digest
+    local digest answered
     find_header "$2" '[Jj]ournal-[Cc]lient-[Dd]igest:'
     digest=$HEADER
     if [ -n "$3" ] && [ -n "$digest" ] && [ "$digest" != "$3" ] && updates_by_itself "$1"; then
         fetch_newer_files "$1" "$digest" "${2%/*}" > /dev/null 2>&1 &
+    elif [ -n "$3" ] && [ -n "$digest" ] && answered=$(read_update_answer once); then
+        # The yes is for those files alone, so one for files the journal no longer has, or that are here, is done.
+        if [ "$answered" = "$digest" ] && [ "$digest" != "$3" ]; then
+            UPDATE_YES=$answered fetch_newer_files "$1" "$digest" "${2%/*}" > /dev/null 2>&1 &
+        else
+            rm -f "$JOURNAL_DISPLAY_FOLDER/update-once"
+        fi
     fi
     take_update_question "$2"
+}
+
+# The digest its user answered Update or Not now for; fails without one: read_update_answer <once or refused>
+read_update_answer() {
+    local answered=
+    [ -n "${JOURNAL_DISPLAY_FOLDER:-}" ] && [ -f "$JOURNAL_DISPLAY_FOLDER/update-$1" ] || return 1
+    read -r answered < "$JOURNAL_DISPLAY_FOLDER/update-$1" || :
+    is_client_digest "$answered" && printf '%s\n' "$answered"
+}
+# Whether its user just answered the question about newer files, which the journal gets at once.
+follow_update_answer() {
+    [ -n "${JOURNAL_DISPLAY_FOLDER:-}" ] && [ -e "$JOURNAL_DISPLAY_FOLDER/update-answered" ] || return 1
+    rm -f "$JOURNAL_DISPLAY_FOLDER/update-answered"
+}
+
+# The files its user allowed once, when they are here: print_granted_client <origin>
+print_granted_client() {
+    local client answered
+    answered=$(read_update_answer once) || return 1
+    client=$(print_updates_folder "$1")/$answered
+    [ -f "$client/wait-for-work.sh" ] && printf '%s\n' "$client"
 }
 
 # Leaves the question whether this terminal updates by itself for the display, when the answer of the journal brings it:
@@ -321,7 +351,8 @@ take_sign_reply() {
 take_update_question() {
     find_header "$1" '[Jj]ournal-[Aa]sks-[Uu]pdates:'
     if [ "$HEADER" = yes ] && asks_updates; then
-        : > "$JOURNAL_DISPLAY_FOLDER/ask-updates"
+        find_header "$1" '[Jj]ournal-[Cc]lient-[Dd]igest:'
+        printf '%s\n' "$HEADER" > "$JOURNAL_DISPLAY_FOLDER/ask-updates"
     fi
     leave_menu_choice "$1"
 }
@@ -563,10 +594,10 @@ keep_journal_start() {
 take_reply() {
     local parts
     stop_processes "$2" "$3"
-    parts=$(jq -r '.segments // [] | .[]' "$3")
+    parts=$(HOME=/dev/null jq -r '.segments // [] | .[]' "$3")
     [ -z "$parts" ] || stop_parts "$1" "$parts" "$2" &
     start_processes "$1" "$2" "$3" "$4"
-    jq -rj '.line // empty' "$3" > "$3.line"
+    HOME=/dev/null jq -rj '.line // empty' "$3" > "$3.line"
     [ ! -s "$3.line" ] || wake_driver "$(read_wake_way "$3.headers" "$2")" "$2" "$3.line"
 }
 
@@ -574,14 +605,14 @@ take_reply() {
 # start_processes <origin> <chat folder> <reply> <project folder>
 start_processes() {
     local count index process key command is_external keeps_place
-    count=$(jq '.starts | length' "$3")
+    count=$(HOME=/dev/null jq '.starts | length' "$3")
     index=0
     while [ "$index" -lt "$count" ]; do
         read -r process is_external keeps_place << EOF
-$(jq -r ".starts[$index] | \"\(.process) \(.isExternal // false) \(.keepsPlace // false)\"" "$3")
+$(HOME=/dev/null jq -r ".starts[$index] | \"\(.process) \(.isExternal // false) \(.keepsPlace // false)\"" "$3")
 EOF
-        key=$(jq -r ".starts[$index].key" "$3")
-        command=$(jq -r ".starts[$index].command" "$3")
+        key=$(HOME=/dev/null jq -r ".starts[$index].key" "$3")
+        command=$(HOME=/dev/null jq -r ".starts[$index].command" "$3")
         printf '%s\n' "$key" |
             sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" "$4" "$is_external" "$keeps_place" \
                 > /dev/null 2>&1 &
@@ -594,7 +625,7 @@ EOF
 stop_processes() {
     local process pid
     mkdir -p "$1/processes"
-    for process in $(jq -r '.stops[]' "$2"); do
+    for process in $(HOME=/dev/null jq -r '.stops[]' "$2"); do
         : > "$1/processes/$process.log.stop"
         pid=$(cat "$1/processes/$process.log.pid" 2> /dev/null) || continue
         end_tree "$pid"
@@ -687,7 +718,7 @@ follow_question() {
 # Renews the terminal chat's connection and says how this terminal takes newer files; the headers of the answer stay in
 # the chat folder: sign_connection <origin> <chat folder> <digest of its own files>
 sign_connection() {
-    local updates=ask failure
+    local updates=ask failure answered
     ! updates_by_itself "$1" || updates=always
     failure=$(print_update_failure "$1")
     : > "$2/sign.headers"
@@ -696,6 +727,8 @@ sign_connection() {
         [ -z "$failure" ] || printf 'header = "Journal-Update-Failure: %s"\n' "$failure"
         ! asks_updates || printf 'header = "Journal-Shows-Updates: yes"\n'
         ! tells_update_question || printf 'header = "Journal-Tells-Update-Question: yes"\n'
+        ! answered=$(read_update_answer once) || printf 'header = "Journal-Update-Once: %s"\n' "$answered"
+        ! answered=$(read_update_answer refused) || printf 'header = "Journal-Update-Refused: %s"\n' "$answered"
         [ ! -e "$2/question-ended" ] || printf 'header = "Journal-Question-Ended: yes"\n'
         [ -z "$3" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$3"
         ! waits_on_menu || printf 'header = "Journal-Menu-Waits: %s"\n' "$(cat "$JOURNAL_DISPLAY_FOLDER/menu-waits")"

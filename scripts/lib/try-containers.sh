@@ -71,8 +71,9 @@ run_k3s_container() {
             -e) set -- "$@" --env "$word" ;;
             --cpus) set -- "$@" --cpus "$word" ;;
             --memory) set -- "$@" --memory-limit "$((${word%g} * 1073741824))" ;;
-            # The group they share holds these two, and nothing is logged. No program gets new rights unless asked.
-            --memory-swap | --pids-limit | --log-driver) ;;
+            # The group they share holds these two, and nothing is logged or labelled.
+            # No program gets new rights unless asked.
+            --memory-swap | --pids-limit | --log-driver | --label) ;;
             # It never fetches an image by itself.
             --pull) [ "$word" = never ] || return 125 ;;
             --security-opt) [ "$word" = no-new-privileges ] || return 125 ;;

@@ -27,6 +27,7 @@ abstract readonly class ResourceFilters
      * @param  bool  $isLoading  whether the chain loads more than the records' own columns
      * @param  Option<list<string>>  $ids  the ids to read, in their order; none when any id will do
      * @param  Option<Closure(ModelQuery<TModel>): mixed>  $order
+     * @param  Option<list<string>>  $groupIds  the groups to read separately
      */
     final protected function __construct(
         private array $conditions = [],
@@ -35,6 +36,7 @@ abstract readonly class ResourceFilters
         private bool $isLoading = false,
         private Option $ids = new None(),
         private Option $order = new None(),
+        protected Option $groupIds = new None(),
     ) {}
 
     /**

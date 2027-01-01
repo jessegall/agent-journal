@@ -30,8 +30,10 @@ final class LentRecordTest extends EngineTestCase
         $lent = $this->app->make(LentRecord::class);
 
         $lent->lend($record, $reader->actorId());
+
         $shared = RecordShare::query()->count();
-        $lent->takeBack($record, $reader->actorId());
+
+        $lent->endShare($record, $reader->actorId());
 
         $this->assertSame([1, 0], [$shared, RecordShare::query()->count()]);
     }

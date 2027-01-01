@@ -69,7 +69,7 @@ final class NoteCounterTest extends EngineTestCase
         $shown = $this->openWhole('/settings');
         $events = array_merge(...array_column($shown['liveProps']['navigationCounts']['listeners'], 'events'));
 
-        $this->assertSame(['.DomainSwitchEvent', '.NoteEvent'], $events);
+        $this->assertSame(['.DomainSwitchEvent', '.TestNoteEvent'], $events);
 
         $this->visitFrom($shown, route('tasks.index'))->assertJsonMissingPath('props.navigationCounts');
 

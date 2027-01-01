@@ -25,11 +25,13 @@ final readonly class StopProcessCommand extends Command
      * @param  string  $processId
      * @param  StopReason  $reason
      * @param  Option<string>  $output  what it printed, when its driver reports that with the stop
+     * @param  bool  $isAskedByAgent  whether the agent asked its own driver for this stop
      */
     public function __construct(
         #[Target(Process::class)]
         public string $processId,
         public StopReason $reason = StopReason::Requested,
         public Option $output = new None(),
+        public bool $isAskedByAgent = false,
     ) {}
 }

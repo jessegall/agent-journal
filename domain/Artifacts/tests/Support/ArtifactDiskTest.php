@@ -50,11 +50,14 @@ final class ArtifactDiskTest extends EngineTestCase
 
         $disk->keep($held);
 
-        $disk->remove($held->digest, static fn (): bool => true);
+        $this->assertTrue($disk->setAside($held->digest));
+
+        $disk->putBack($held->digest);
 
         $this->assertSame('h1 {}', $disk->read($held->digest));
+        $this->assertTrue($disk->setAside($held->digest));
 
-        $disk->remove($held->digest, static fn (): bool => false);
+        $disk->removeSetAside($held->digest);
 
         $this->assertSame([], Storage::disk('artifacts')->allFiles());
     }

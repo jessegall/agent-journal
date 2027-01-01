@@ -61,6 +61,30 @@ final readonly class UserWordValidator extends WordLineValidator
         return 'Say user, not human, person or people, on each line named.';
     }
 
+    /**
+     * The lines that still hold a refused word once the words a package owns are left out.
+     *
+     * @param  array<string, list<string>>  $facts
+     * @param  list<string>  $ownedWords
+     * @return list<string>
+     */
+    public function faultsWithOwnedWords(array $facts, array $ownedWords): array
+    {
+        $refused = [];
+
+        foreach ($facts as $path => $lines) {
+            foreach ($lines as $line) {
+                $others = str_ireplace($ownedWords, '', $line);
+
+                if (self::regexMatch(self::USER_WORDS, $others) === 1) {
+                    $refused[$path][] = $line;
+                }
+            }
+        }
+
+        return $this->validate($refused);
+    }
+
     // ----------[ Tests ]----------
 
     #[Override]

@@ -2,8 +2,8 @@
 # start on one commit then write its files once. Each worktree stays whole by itself and no agent sees the clean copies,
 # which stand in CLEAN, so those may go at any moment. Sourced by prepare.sh.
 
-# The days a clean copy nobody used stays.
-CLEAN_DAYS=1
+# How many clean copies of a project stay: those used last.
+CLEAN_COPIES_KEPT=3
 
 # Puts the files of BASE in SOURCE and its index in the entry of the worktree. The index comes last, so a worktree that
 # has one has all its files. One that broke off halfway has a mark in its entry and is filled again; any other that
@@ -32,7 +32,11 @@ take_clean_copy() {
 # Keeps the files as they are now for the next agents. The first agent on a commit only leaves a folder, as most commits
 # get no other; the second one makes the copy. One that broke off has no index, so nobody takes it.
 keep_clean_copy() {
+    write_clean_copy "$1" "$2"
     remove_old_clean_copies
+}
+
+write_clean_copy() {
     ! mkdir "$1" 2> /dev/null || return 0
     can_share_blocks "$1" && mkdir "$1/files" 2> /dev/null || return 0
     cp -a --reflink=always "$SOURCE/." "$1/files" 2> /dev/null && rm "$1/files/.git" &&
@@ -47,6 +51,18 @@ can_share_blocks() {
     return "$result"
 }
 
+# Keeps the clean copies used last, and any used in the last ten minutes, as an agent may be cloning it. A folder
+# without files, as a first agent leaves, goes after a day.
 remove_old_clean_copies() {
-    find "$CLEAN" -mindepth 1 -maxdepth 1 -mtime "+$((CLEAN_DAYS - 1))" -exec rm -rf -- {} +
+    local folder count=0
+    # The names are commits, so none holds a space or a line break.
+    ls -td -- "$CLEAN"/*/ 2> /dev/null | while IFS= read -r folder; do
+        if [ -f "${folder}index" ]; then
+            count=$((count + 1))
+            [ "$count" -gt "$CLEAN_COPIES_KEPT" ] && [ -n "$(find "$folder" -prune -mmin +10)" ] || continue
+        else
+            [ -n "$(find "$folder" -prune -mtime +0)" ] || continue
+        fi
+        rm -rf -- "$folder"
+    done
 }

@@ -49,18 +49,18 @@ final readonly class OngoingWorkReader
     }
 
     /**
+     * Whether the actor has a run that has not ended.
+     */
+    public function hasOpenRun(string $actorId): bool
+    {
+        return $this->runs->exists(DriverRunFilters::byActors($actorId)->open());
+    }
+
+    /**
      * Whether the process is of a type that may write files where its actor works.
      */
     private static function mayWrite(ProcessResource $process): bool
     {
         return $process->type->mayWriteFiles();
-    }
-
-    /**
-     * Whether the actor has a run that has not ended.
-     */
-    private function hasOpenRun(string $actorId): bool
-    {
-        return $this->runs->exists(DriverRunFilters::byActors($actorId)->open());
     }
 }

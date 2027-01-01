@@ -187,8 +187,8 @@ final readonly class ProjectFolderSource implements WorkingFolderSource, Writabl
     }
 
     /**
-     * Whether the actor may write in the folder it holds beside its own: a project folder another actor writes in now is only
-     * read, so that actor's work never stops this one.
+     * Whether the actor may write in the folder it holds beside its own: a project folder another actor has a turn
+     * in now is only read, so that actor's work never stops this one.
      */
     private function isWritableBeside(Actor $actor, ProjectCheckout $checkout): bool
     {
@@ -199,6 +199,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource, Writabl
         $isWrittenInByOthers = StorageLock::queryUnder(Project::query())
             ->heldNear($checkout->storage)
             ->heldByOthersThan($actor->actorId())
+            ->inTurn()
             ->exists();
 
         if ($isWrittenInByOthers) {
@@ -375,7 +376,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource, Writabl
 
     /**
      * Lets the actor write in the project folder until its turn and each command that may write have ended; refused while
-     * another writes.
+     * another has a turn there.
      */
     private function lockProjectFolder(Actor $actor, ProjectCheckout $checkout): void
     {

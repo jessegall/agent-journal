@@ -33,6 +33,7 @@ final class ShelvesIndexPageTest extends EngineTestCase
     public function test_the_page_lists_the_shelves(): void
     {
         $this->actor();
+
         $this->dispatch(new CreateShelfCommand(CreateShelfData::new('Poetry')));
 
         $this->get(route('test-library.shelves'))->assertInertia(static fn (AssertableInertia $page) => $page

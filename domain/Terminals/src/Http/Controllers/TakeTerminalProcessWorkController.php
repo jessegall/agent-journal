@@ -14,6 +14,7 @@ use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Dto\WaiterAbilities;
 use Domain\Terminals\Dto\WaiterReply;
 use Domain\Terminals\Enums\WaiterHeader;
+use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Requests\TerminalProcessesRequest;
 use Domain\Terminals\Support\DriverLineTaker;
 use Domain\Terminals\Support\JournalStartReader;
@@ -55,6 +56,7 @@ final readonly class TakeTerminalProcessWorkController
         private WantedStarts $wanted,
         private LowPriorityRecorder $priority,
         private TerminalUpdateOffer $offers,
+        private TerminalBundle $bundle,
         private TerminalAccountChange $accountChanges,
         private TurnUsageReporter $usage,
         private MachinePresence $presence,
@@ -122,7 +124,8 @@ final readonly class TakeTerminalProcessWorkController
         }
 
         if (WaiterHeader::TakesUpdateQuestion->in($request)->isDefined() && $this->offers->takeQuestionFor($run)) {
-            $reply = $reply->withUpdateQuestion();
+            // Read only for a question, as every file of the bundle is read for it.
+            $reply = $reply->withUpdateQuestion($this->bundle->digest());
         }
 
         // Before any line, as the program that would get it ends.

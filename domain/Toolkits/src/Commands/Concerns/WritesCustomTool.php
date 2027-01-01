@@ -48,7 +48,9 @@ trait WritesCustomTool
 
             $review = $reviewer->rewritten($revision, $revisions);
 
-            $entry->updateWith($review);
+            $written = $review->writtenBy($actor);
+
+            $entry->updateWith($written);
 
             $saved[] = $entry;
 

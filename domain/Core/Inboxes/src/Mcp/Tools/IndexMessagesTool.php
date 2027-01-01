@@ -31,12 +31,14 @@ use Override;
 /**
  * @extends IndexTool<Message>
  */
-#[Name('messages_index')]
+#[Name(self::NAME)]
 #[Policy(Inbox::class, Authorize::Read)]
 #[SafeWithOutsiders(chatField: new Some('inbox'))]
 #[Description('inboxes.mcp.tools.index_messages.description')]
 final class IndexMessagesTool extends IndexTool
 {
+    public const string NAME = 'messages_index';
+
     private const int BODY_LENGTH = 200;
 
     public function __construct(

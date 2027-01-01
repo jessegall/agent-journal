@@ -38,7 +38,9 @@ final readonly class MessagesOverviewExtension implements OverviewExtension
             ->whereKey($this->links->idsWithSubject($record, Message::class))
             ->inInboxOf($this->current->actor())
             ->oldestFirst()
-            ->get();
+            ->orderBy('id')
+            ->inParts()
+            ->collect();
 
         $names = $this->names->namesOfOwners($messages);
         $labels = $this->outsiders->labelsOf($messages->pluck('actor_id')->map(strval(...))->values()->all());

@@ -95,13 +95,6 @@ interface DriverRunContract extends ApiRecord
     public bool $hasFailed { get; }
 
     /**
-     * What else reached the turn beside what it works for.
-     *
-     * @var list<string>
-     */
-    public array $addedSubjects { get; }
-
-    /**
      * The folder it works in; none when it names none.
      *
      * @var Option<string>
@@ -181,14 +174,19 @@ interface DriverRunContract extends ApiRecord
     public function isActive(): bool;
 
     /**
-     * Whether the driver works on a turn now, so its next hook call is soon to come: the turn is open and reported
-     * something in the last minutes.
+     * Whether the driver works now, so its next hook call is soon to come: its open turn reported something in the
+     * last minutes, or its agent stands still for a compaction.
      *
      * @return bool
      *
      * @throws RelationNotSelected when its activity was not selected
      */
     public function isWorkingOnTurn(): bool;
+
+    /**
+     * Whether it has a turn open or its agent stands still for a compaction, so it can be working.
+     */
+    public function mayWorkOnTurn(): bool;
 
     /**
      * Whether it lasts as long as its work, as its driver says, so nothing of the work follows once it ended.

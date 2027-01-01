@@ -11,7 +11,7 @@ EXTENSION_NAME_LINES=5
 # Reads what the journal hands over into <folder>/received; fails when it refuses, cannot be asked or says too much:
 #   receive_extension_files <version> <folder>
 receive_extension_files() {
-    local version=$1 folder=$2 bytes lines
+    local version=$1 folder=$2 bytes lines status
     mkdir -p "$folder"
     # What the journal says about a refusal or a fault goes beside the files, and both have a most.
     {
@@ -157,7 +157,7 @@ check_digest() {
 # The package the files say they are is the one the journal named, and it has the class of each domain.
 check_composer() {
     local folder=$1 domain
-    jq -e --arg name "$(cat "$folder/package")" '.name == $name' "$folder/files/composer.json" > /dev/null 2>&1 ||
+    HOME=/dev/null jq -e --arg name "$(cat "$folder/package")" '.name == $name' "$folder/files/composer.json" > /dev/null 2>&1 ||
         return 1
     for domain in $(cat "$folder/domains"); do
         has_domain_file "$folder/files" "$domain" || return 1
@@ -180,7 +180,7 @@ has_domain_file() {
 # Whether installed.json names the package already, which would be an update of an extension.
 is_installed_extension() {
     [ -f extensions/installed.json ] || return 1
-    jq -e --arg package "$1" 'any(.extensions[]; .package == $package)' extensions/installed.json > /dev/null 2>&1
+    HOME=/dev/null jq -e --arg package "$1" 'any(.extensions[]; .package == $package)' extensions/installed.json > /dev/null 2>&1
 }
 
 # Builds the new extensions folder beside the old one and takes its place; the old one stays in
@@ -212,7 +212,7 @@ drop_extension() {
     rm -rf "$new/$package"
     rmdir "$new/${package%/*}" 2> /dev/null || :
     list=$new/installed.json
-    jq --arg package "$package" '.extensions |= map(select(.package != $package))' "$list" > "$list.new" &&
+    HOME=/dev/null jq --arg package "$package" '.extensions |= map(select(.package != $package))' "$list" > "$list.new" &&
         mv -f "$list.new" "$list" || return 1
     replace_extensions "$folder" "$new"
 }
@@ -232,9 +232,9 @@ replace_extensions() {
 # Writes installed.json with the extension in it: write_installed_list <folder> <new extensions folder> <version>
 write_installed_list() {
     local folder=$1 new=$2 version=$3 list=$2/installed.json
-    [ -f "$list" ] || printf '{"extensions":[]}\n' > "$list"
+    [ -f "$list" ] || HOME=/dev/null jq -n '{extensions: []}' > "$list"
     # An entry an earlier journal wrote names its one domain alone; it gets a list as the others have.
-    jq --arg package "$(cat "$folder/package")" --arg domains "$(cat "$folder/domains")" --arg version "$version" \
+    HOME=/dev/null jq --arg package "$(cat "$folder/package")" --arg domains "$(cat "$folder/domains")" --arg version "$version" \
         --arg commit "$(cat "$folder/commit")" --arg digest "$(cat "$folder/digest")" \
         '.extensions |= (map(select(.package != $package) |
             if has("domain") then . + {domains: [.domain]} | del(.domain) else . end) +

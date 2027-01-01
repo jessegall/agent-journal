@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings;
 
+use App\Engine\Docker\BuildCacheCeiling;
+use App\Engine\Docker\UnusedImageCleaner;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\QueryLimit;
@@ -69,6 +71,7 @@ final class SettingDeclarationRegistry
         private readonly AppEnvironment $environment,
         private readonly NetworkAddress $network,
         private readonly AccountProviderRegistry $providers,
+        private readonly BuildCacheCeiling $buildCache,
     ) {}
 
     /**
@@ -333,6 +336,15 @@ final class SettingDeclarationRegistry
                 default: DriverImage::KEPT_DEFAULT,
             ),
             new SettingDeclaration(
+                UnusedImageCleaner::RETENTION,
+                __('core.engine.settings.declaration_registry.engine_settings.image_retention'),
+                __('core.engine.settings.declaration_registry.engine_settings.image_retention_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: UnusedImageCleaner::RETENTION_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.days')),
+            ),
+            new SettingDeclaration(
                 RequestLogEntry::KEPT,
                 __('core.engine.settings.declaration_registry.engine_settings.request_log_kept'),
                 __('core.engine.settings.declaration_registry.engine_settings.request_log_kept_description'),
@@ -389,6 +401,15 @@ final class SettingDeclarationRegistry
 
         return [
             ...$this->memorySettings(),
+            new SettingDeclaration(
+                BuildCacheCeiling::SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.build_cache_limit'),
+                __('core.engine.settings.declaration_registry.engine_settings.build_cache_limit_description'),
+                SettingGroup::Resources,
+                SettingType::Number,
+                default: $this->buildCache->defaultMegabytes(),
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.megabytes')),
+            ),
             new SettingDeclaration(
                 DriverLauncher::OPEN_MINUTES,
                 __('core.engine.settings.declaration_registry.engine_settings.agent_ready'),

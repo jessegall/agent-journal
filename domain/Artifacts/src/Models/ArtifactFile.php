@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use Carbon\CarbonImmutable;
+use Domain\Artifacts\Dto\HeldUpload;
 use Domain\Artifacts\Dto\StagedFile;
 use Domain\Artifacts\Enums\ArtifactFileType;
 use Domain\Artifacts\Events\ArtifactFileReserved;
@@ -91,30 +92,54 @@ final class ArtifactFile extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Room for a file of the artifact whose bytes the actor gives, before any version has it; refused when bytes that
-     * are not kept yet do not fit the room of all artifacts.
+     * Room for the files of the artifact whose bytes the actor gives, before any version has them, in the order given;
+     * refused as a whole when bytes that are not kept yet do not fit the room of all artifacts.
      *
      * @param  Actor  $actor
-     * @param  string  $digest
-     * @param  int  $size
-     * @param  ArtifactFileType  $type
+     * @param  list<HeldUpload>  $uploads
      * @param  Settings  $settings
      * @param  int  $held  the bytes held out of zips, which take room too
-     * @param  Option<string>  $artifactId  none for a file of an artifact that is not made yet
-     * @param  Option<string>  $uploadId
-     * @return self
+     * @param  Option<string>  $artifactId  none for files of an artifact that is not made yet
+     * @return list<self>
      */
-    public static function reserve(
+    public static function reserveAll(
         Actor $actor,
-        string $digest,
-        int $size,
-        ArtifactFileType $type,
+        array $uploads,
         Settings $settings,
         int $held = 0,
         Option $artifactId = new None(),
-        Option $uploadId = new None(),
-    ): self {
-        $isKept = self::query()->forDigests([$digest])->exists();
+    ): array {
+        $digests = array_values(array_unique(array_map(static fn (HeldUpload $upload): string => $upload->held->digest, $uploads)));
+        $kept = self::query()->forDigests($digests)->textsOf('digest');
+        $files = [];
+
+        foreach ($uploads as $upload) {
+            $files[] = self::reserved($actor, $upload, $artifactId);
+        }
+
+        if (array_diff($digests, $kept) !== []) {
+            self::assertRoom($actor, $settings, $held);
+        }
+
+        foreach ($artifactId as $owner) {
+            foreach ($files as $file) {
+                $file->raise(new ArtifactFileReserved($file->id, $owner));
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * The new record of the uploaded file, before any version has it.
+     *
+     * @param  Actor  $actor
+     * @param  HeldUpload  $upload
+     * @param  Option<string>  $artifactId
+     * @return self
+     */
+    private static function reserved(Actor $actor, HeldUpload $upload, Option $artifactId = new None()): self
+    {
         $file = new self();
 
         $file->setActor($actor);
@@ -123,23 +148,15 @@ final class ArtifactFile extends RootModel
             $file->setAttribute('artifact_id', $owner);
         }
 
-        $file->digest = $digest;
-        $file->size = $size;
-        $file->type = $type;
+        $file->digest = $upload->held->digest;
+        $file->size = $upload->held->size;
+        $file->type = $upload->type;
 
-        foreach ($uploadId as $upload) {
-            $file->setAttribute('upload_id', $upload);
+        foreach ($upload->uploadId as $id) {
+            $file->setAttribute('upload_id', $id);
         }
 
         $file->save();
-
-        if (! $isKept) {
-            self::assertRoom($actor, $settings, $held);
-        }
-
-        foreach ($artifactId as $owner) {
-            $file->raise(new ArtifactFileReserved($file->id, $owner));
-        }
 
         return $file;
     }
@@ -231,7 +248,9 @@ final class ArtifactFile extends RootModel
     public static function attachStaged(ArtifactVersion $version, Actor $actor, array $files): array
     {
         $ids = array_column($files, 'fileId');
-        $held = self::query()->whereKey($ids)->where('actor_id', $actor->actorId())->get()->keyBy('id');
+        $held = self::query()->whereKey($ids)->where('actor_id', $actor->actorId())
+            ->orderBy('id')->inParts()->keyBy('id')->collect();
+
         $attached = [];
 
         foreach ($files as $staged) {

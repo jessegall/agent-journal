@@ -15,6 +15,8 @@ use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Shell\Events\ProcessEndShown;
+use App\Engine\Shell\ProcessEndKey;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -185,6 +187,20 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
+     * Whether a turn started now would have something to give the agent.
+     */
+    public function hasReasonToWake(): bool
+    {
+        $sources = array_keys($this->deliverable($this->notices()));
+
+        if ($sources === [] || $this->isBriefOnItsWay()) {
+            return false;
+        }
+
+        return self::isAnyAboutMessage($sources) || ! $this->isStopped();
+    }
+
+    /**
      * Who wrote the notices the agent is to be started for; empty when one of them is the journal's own.
      *
      * @return list<string>
@@ -263,7 +279,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     /**
      * Gives the agent its held notices with the prompt it is sent; those that need a turn of their own come with a
      * prompt of the journal itself, once nothing else waits. A prompt with what a person typed in a chat with someone
-     * from outside brings none, as the answer to it is read there.
+     * from outside brings none, as the answer to it is read there. A notice that stands in the prompt is not repeated.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|ForgetRunSubjectsCommand|OnDelivery>
@@ -271,13 +287,15 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
-        $shown = $this->fittingIn($this->briefFirst($this->noticesFor($call)), $call->room);
+        $held = array_filter($this->notices(), self::isInPrompt(?, $call->promptWords()));
+        $beside = array_diff_key($this->noticesFor($call), $held);
+        $shown = $this->fittingIn($this->briefFirst($beside), $call->room);
 
         if ($call->promptText() === JournalPrompt::of(__('agents.prompts.message_waiting'))) {
             yield from $this->startAnew($shown);
         }
 
-        yield from $this->linesOf($shown);
+        yield from $this->linesOf($shown, $held);
     }
 
     /**
@@ -290,17 +308,11 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Hook(HookType::WakeRequested)]
     public function onWakeRequested(HookCall $call): array
     {
-        $sources = array_keys($this->deliverable($this->notices()));
-
-        if ($sources === [] || $this->isBriefOnItsWay() || $this->isWakeAwaited()) {
+        if ($this->isWakeAwaited() || ! $this->hasReasonToWake()) {
             return [];
         }
 
-        $isAboutMessage = array_any($sources, self::isAboutMessage(...));
-
-        if (! $isAboutMessage && $this->isStopped()) {
-            return [];
-        }
+        $isAboutMessage = self::isAnyAboutMessage(array_keys($this->deliverable($this->notices())));
 
         $this->wakeSentAt = new Some(CarbonImmutable::now()->toIso8601String());
 
@@ -336,6 +348,22 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     {
         if ($event->actorId === $this->actorId) {
             array_map($this->forget(...), $event->sources);
+        }
+
+        return [];
+    }
+
+    /**
+     * Lets go of the notice of an end the agent was shown in another way.
+     *
+     * @param  ProcessEndShown  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onProcessEndShown(ProcessEndShown $event): array
+    {
+        if ($event->actorId === $this->actorId) {
+            $this->forget(ProcessEndKey::of($event->processId));
         }
 
         return [];
@@ -567,14 +595,27 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * The notices as lines, let go once the agent is shown them: a refused tool shows only its refusal.
+     * Whether the prompt holds the notice itself, as that of a turn on it does; one about a message is read by its own
+     * road.
+     */
+    private static function isInPrompt(HeldNoticeData $notice, string $prompt): bool
+    {
+        return $notice->version->isEmpty() && str_contains($prompt, trim($notice->text));
+    }
+
+    /**
+     * The notices as lines, let go once the agent is shown them, with those its prompt holds: a refused tool shows only
+     * its refusal.
      *
      * @param  array<string, HeldNoticeData>  $notices
+     * @param  array<string, HeldNoticeData>  $inPrompt
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
-    private function linesOf(array $notices): Generator
+    private function linesOf(array $notices, array $inPrompt): Generator
     {
-        if ($notices === []) {
+        $given = [...$notices, ...$inPrompt];
+
+        if ($given === []) {
             return;
         }
 
@@ -582,7 +623,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
             yield new ContextLine($notice->text);
         }
 
-        yield new OnDelivery(fn (): Generator => $this->release($notices));
+        yield new OnDelivery(fn (): Generator => $this->release($given));
     }
 
     /**
@@ -674,6 +715,17 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
         return RecordReference::findInText($source)
             ->filter(static fn (RecordReference $record): bool => $record->isOf(Message::class))
             ->isDefined();
+    }
+
+    /**
+     * Whether one of the sources names a message.
+     *
+     * @param  list<string>  $sources
+     * @return bool
+     */
+    private static function isAnyAboutMessage(array $sources): bool
+    {
+        return array_any($sources, self::isAboutMessage(...));
     }
 
     /**

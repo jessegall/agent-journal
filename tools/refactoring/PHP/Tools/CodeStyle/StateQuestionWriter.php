@@ -38,6 +38,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Support\TreeFile;
 use Tools\Refactoring\PHP\Support\TreeTypeReader;
+use Tools\Refactoring\PHP\Support\ValueChangeReader;
 
 /**
  * Fixes what StateQuestionValidator finds: each yes-or-no local becomes a private method named after it, taking what
@@ -75,16 +76,65 @@ final class StateQuestionWriter extends RefactorTool
         foreach ($tree->files(self::MENTIONS) as $file) {
             foreach ($file->nodesOf(ClassLike::class) as $class) {
                 foreach ($class->getMethods() as $method) {
-                    foreach (StateQuestionReader::questionsIn($method) as [$statement, $assign, $name]) {
-                        self::moveQuestion($file, $class, $method, $statement, $assign, $name);
-                    }
+                    self::moveQuestionsOf($file, $class, $method);
                 }
             }
         }
     }
 
     /**
+     * Moves each answer of the method that still holds at its reads, and lists the others. Which hold is read before
+     * any of them moves, as a moved read has no place in the code.
+     */
+    private static function moveQuestionsOf(TreeFile $file, ClassLike $class, ClassMethod $method): void
+    {
+        $holding = self::holdingLocalsOf($method);
+
+        foreach (StateQuestionReader::answersIn($method) as [$statement, $assign, $name]) {
+            if (isset($holding[$name])) {
+                self::moveQuestion($file, $class, $method, $statement, $assign, $name, $holding);
+
+                continue;
+            }
+
+            fwrite(STDERR, "by hand: {$file->path}:{$statement->getStartLine()}: \${$name} reads what may change before it is read\n");
+        }
+    }
+
+    /**
+     * The locals of the method named as a question whose one value still holds at every read.
+     *
+     * @return array<string, true>
+     */
+    private static function holdingLocalsOf(ClassMethod $method): array
+    {
+        $holding = [];
+
+        foreach (new NodeFinder()->findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
+            if (! $assign->var instanceof Variable || ! is_string($assign->var->name)) {
+                continue;
+            }
+
+            $name = $assign->var->name;
+
+            if (preg_match(self::ANSWER_NAME, $name) === 1 && ! ValueChangeReader::mayChange($method, $assign, $name)) {
+                $holding[$name] = true;
+            }
+        }
+
+        return $holding;
+    }
+
+    /**
      * Moves one answer into a private method of the class, or lists why it stays.
+     *
+     * @param  TreeFile  $file
+     * @param  ClassLike  $class
+     * @param  ClassMethod  $method
+     * @param  Expression  $statement
+     * @param  Assign  $assign
+     * @param  string  $name
+     * @param  array<string, true>  $holding
      */
     private static function moveQuestion(
         TreeFile $file,
@@ -93,8 +143,9 @@ final class StateQuestionWriter extends RefactorTool
         Expression $statement,
         Assign $assign,
         string $name,
+        array $holding,
     ): void {
-        self::moveAnswersRead($file, $class, $method, $assign);
+        self::moveAnswersRead($file, $class, $method, $assign, $holding);
 
         $parameters = self::parametersOf($class, $method, $assign);
         $refusal = self::refusalOf($class, $method, $assign, $name, $parameters);
@@ -108,8 +159,6 @@ final class StateQuestionWriter extends RefactorTool
         $arguments = array_map(self::argumentOf(...), $parameters);
 
         foreach (self::readsOf($method, $name) as $read) {
-            self::letReachObject($read, $method);
-
             $file->replace($read, new MethodCall(new Variable('this'), $name, $arguments));
         }
 
@@ -142,23 +191,16 @@ final class StateQuestionWriter extends RefactorTool
     }
 
     /**
-     * Makes every static closure around the read, up to the method, an ordinary one, as the call in its place reads
-     * $this.
-     */
-    private static function letReachObject(Node $read, ClassMethod $method): void
-    {
-        for ($node = $read->getAttribute('parent'); $node instanceof Node && $node !== $method; $node = $node->getAttribute('parent')) {
-            if ($node instanceof Closure || $node instanceof ArrowFunction) {
-                $node->static = false;
-            }
-        }
-    }
-
-    /**
      * Moves first each other yes-or-no local the condition reads, so the new method calls the method of that answer
      * instead of taking it as a value.
+     *
+     * @param  TreeFile  $file
+     * @param  ClassLike  $class
+     * @param  ClassMethod  $method
+     * @param  Assign  $assign
+     * @param  array<string, true>  $holding
      */
-    private static function moveAnswersRead(TreeFile $file, ClassLike $class, ClassMethod $method, Assign $assign): void
+    private static function moveAnswersRead(TreeFile $file, ClassLike $class, ClassMethod $method, Assign $assign, array $holding): void
     {
         foreach (new NodeFinder()->findInstanceOf($assign->expr, Variable::class) as $variable) {
             if (! is_string($variable->name)) {
@@ -166,7 +208,7 @@ final class StateQuestionWriter extends RefactorTool
             }
 
             $local = $variable->name;
-            $isAnswer = preg_match(self::ANSWER_NAME, $local) === 1 && $class->getMethod($local) === null;
+            $isAnswer = isset($holding[$local]) && $class->getMethod($local) === null;
             $statement = $isAnswer ? self::onlyAssignmentOf($method, $local) : null;
 
             if ($statement === null || ! $statement->expr instanceof Assign) {
@@ -179,7 +221,7 @@ final class StateQuestionWriter extends RefactorTool
                 continue;
             }
 
-            self::moveQuestion($file, $class, $method, $statement, $statement->expr, $local);
+            self::moveQuestion($file, $class, $method, $statement, $statement->expr, $local, $holding);
         }
     }
 
@@ -210,8 +252,6 @@ final class StateQuestionWriter extends RefactorTool
     private static function inlineCall(TreeFile $file, ClassMethod $method, Expression $statement, Assign $assign, string $name): void
     {
         foreach (self::readsOf($method, $name) as $read) {
-            self::letReachObject($read, $method);
-
             $file->replace($read, clone $assign->expr);
         }
 
@@ -549,6 +589,11 @@ final class StateQuestionWriter extends RefactorTool
                         'an answer on the object becomes a private method taking the parameters it reads',
                         new StateQuestionWriter(),
                         ['tests/Fixtures/RefactorTools/StateQuestions/Lamp.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'an answer read after what it reads changed stays, and one that still holds moves',
+                        new StateQuestionWriter(),
+                        ['tests/Fixtures/RefactorTools/StateQuestions/Kettle.php'],
                     ),
                 ];
             }

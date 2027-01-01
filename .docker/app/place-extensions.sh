@@ -5,7 +5,7 @@ set -eu
 main() {
     local from=$1 into=$2 package
     [ -f "$from/installed.json" ] || return 0
-    jq -r '.extensions[] | select((.leftOut // "") == "") | .package' "$from/installed.json" > "$from/.to-place"
+    HOME=/dev/null jq -r '.extensions[] | select((.leftOut // "") == "") | .package' "$from/installed.json" > "$from/.to-place"
     while IFS= read -r package; do
         place "$from" "$into" "$package"
     done < "$from/.to-place"

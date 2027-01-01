@@ -25,6 +25,14 @@ final class ImageBuildFailed extends RuntimeException
     }
 
     /**
+     * Fails for a build whose image changes the files the journal relies on.
+     */
+    public static function unsealed(): self
+    {
+        return new self('The image changes files that the journal relies on, so it isn’t used.');
+    }
+
+    /**
      * Fails for a progress message of a build that cannot be read.
      */
     public static function unreadableTrace(): self

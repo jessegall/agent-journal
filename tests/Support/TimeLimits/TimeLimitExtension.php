@@ -18,14 +18,19 @@ use PHPUnit\Runner\Extension\ParameterCollection;
 use PHPUnit\TextUI\Configuration\Configuration;
 
 /**
- * Gives every test a time limit (TestAlarm): a test that runs past it fails by name instead of stalling the run.
+ * Gives every test a time limit (TestAlarm), so one that runs past it fails by name instead of stalling the run.
  */
 final class TimeLimitExtension implements Extension
 {
+    /**
+     * The variable that runs the tests without their limits, for a run that proves nothing for a merge.
+     */
+    public const string SWITCHED_OFF = 'JOURNAL_WITHOUT_TIME_LIMIT';
+
     #[Override]
     public function bootstrap(Configuration $configuration, Facade $facade, ParameterCollection $parameters): void
     {
-        if (! TestAlarm::isAvailable()) {
+        if (! TestAlarm::isAvailable() || getenv(self::SWITCHED_OFF) === 'yes') {
             return;
         }
 

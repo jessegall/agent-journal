@@ -32,6 +32,7 @@ use Domain\Demos\Mcp\Tools\CreateDemoTool;
 use Domain\Demos\Models\Demo;
 use Domain\Demos\Models\DemoTicket;
 use Domain\Demos\States\DemosRootState;
+use Domain\Demos\Support\DemoRuntime;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectDockerAccessChanged;
 use Domain\Projects\ProjectsDomain;
@@ -62,7 +63,7 @@ use Override;
         IssueDemoTicketCommand::class,
         TakeDemoTicketCommand::class,
     ],
-    extensions: [SettleDueDemos::class],
+    extensions: [SettleDueDemos::class, DemoRuntime::class],
     states: [DemosRootState::class],
     dispatchers: [DemoStopDispatcher::class],
 )]

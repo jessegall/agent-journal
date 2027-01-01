@@ -1,8 +1,6 @@
 #!/bin/sh
 # Runs a process of a terminal chat's agent in its project folder, and reports its start, its output and its exit code
-# with the key of the process, which it reads from the input so no other program sees it:
-#   run-process.sh <journal address> <chat folder> <process id> <command> <project folder> [<runs elsewhere>] \
-#       [<keeps its place>]
+# with the key of the process, which it reads from the input so no other program sees it.
 set -u
 
 OUTPUT_BYTES_LIMIT=262144
@@ -23,7 +21,14 @@ export JOURNAL_BUNDLE="$BUNDLE"
 . "$BUNDLE/lib/signed-request.sh"
 
 main() {
-    local origin folder process root key log pid watcher code start_report
+    local origin folder process root key log pid watcher code
+    JOURNAL_TOKEN=${JOURNAL_TOKEN-}
+    MEMORY_USER=${MEMORY_USER-}
+    START_REPORT=
+    SENT=0
+    DUE=0
+    IS_OWED=no
+    LOOKER=''
     origin=$1
     folder=$2
     process=$3
@@ -41,7 +46,7 @@ main() {
     [ ! -e "$log" ] && [ ! -e "$log.runner" ] && mkdir "$log.claim" 2> /dev/null || return 0
     # The waiter reports this process as running for as long as this runner lives, until its end is reported.
     printf '%s\n' "$$" > "$log.runner"
-    start_report=$(jq -cn --argjson at "$(now)" '{signal: "started", at: $at}')
+    START_REPORT=$(HOME=/dev/null jq -cn --argjson at "$(now)" '{signal: "started", at: $at}')
     post_start "$origin" "$process" "$key"
     if [ -f "$log.stop" ]; then
         : > "$log"
@@ -67,7 +72,7 @@ main() {
     code=$?
     kill "$watcher" 2> /dev/null
     wait "$watcher" 2> /dev/null
-    [ ! -f "$log.started" ] || start_report=
+    [ ! -f "$log.started" ] || START_REPORT=
     end_group "$pid"
     end_until_gone "$JOURNAL_COMMANDS_FOLDER" "$process"
     rm -f -- "$JOURNAL_COMMANDS_FOLDER/$process"
@@ -129,9 +134,9 @@ run_in_group() {
 # While the command runs, what it prints goes to the journal and the memory it holds is noted. It looks every two seconds
 # while the command prints and less often the longer it is quiet. A file says that the journal took the start, as this
 # runs beside the script that sends the end.
-#   watch_while_running <address> <process id> <key> <first program> <file of the output> <runs elsewhere>
 watch_while_running() {
-    local sent=0 pause=2 elapsed=0 due=0 is_owed=no is_open=no looker='' shortest=1 looks
+    local pause=2 elapsed=0 is_open=no shortest=1 looks
+    SENT=0 DUE=0 IS_OWED=no LOOKER=''
     trap - HUP TERM
     [ "$6" != true ] || shortest=$ELSEWHERE_SECONDS
     looks=$(print_looks_folder "$JOURNAL_COMMANDS_FOLDER")
@@ -144,9 +149,9 @@ watch_while_running() {
         elapsed=$((elapsed + pause))
         # The start just went, and a short command is over before its first look.
         kill -0 "$4" 2> /dev/null || break
-        if [ -n "$start_report" ]; then
+        if [ -n "$START_REPORT" ]; then
             post_start "$1" "$2" "$3"
-            [ -n "$start_report" ] || : > "$5.started"
+            [ -n "$START_REPORT" ] || : > "$5.started"
         fi
         # The file is there once the command started.
         if [ "$is_open" = no ] && [ -f "$5" ]; then
@@ -158,7 +163,7 @@ watch_while_running() {
             post_grown_output "$1" "$2" "$3" "$5"
         else
             [ "$pause" -ge "$QUIET_SECONDS" ] || pause=$((pause + 2))
-            [ "$is_owed" = no ] || post_grown_output "$1" "$2" "$3" "$5"
+            [ "$IS_OWED" = no ] || post_grown_output "$1" "$2" "$3" "$5"
         fi
     done
 }
@@ -177,11 +182,11 @@ post_grown_output() {
     local size
     # A Mac prints the count behind spaces.
     size=$(($(wc -c < "$4")))
-    [ "$size" != "$sent" ] || return 0
-    is_owed=yes
-    if post_added_output "$1" "$2" "$3" "$4" "$sent" "$size" || post_output "$1" "$2" "$3" "$4" "$size"; then
-        sent=$size
-        is_owed=no
+    [ "$size" != "$SENT" ] || return 0
+    IS_OWED=yes
+    if post_added_output "$1" "$2" "$3" "$4" "$SENT" "$size" || post_output "$1" "$2" "$3" "$4" "$size"; then
+        SENT=$size
+        IS_OWED=no
     fi
 }
 
@@ -189,30 +194,30 @@ post_grown_output() {
 # container. The times are those of the watch: look_at_memory <process id> <first program> <file of the output>
 look_at_memory() {
     local is_again=no
-    if [ -n "$looker" ]; then
-        ! kill -0 "$looker" 2> /dev/null || return 0
-        if wait "$looker"; then
+    if [ -n "$LOOKER" ]; then
+        ! kill -0 "$LOOKER" 2> /dev/null || return 0
+        if wait "$LOOKER"; then
             count_missed_look 0 "$looks"
         else
             # Another command was making the list: this one reads it at the next round.
             is_again=yes
             count_missed_look 2 "$looks"
         fi
-        looker=
+        LOOKER=
     fi
     if [ "$is_again" = no ]; then
-        [ "$elapsed" -ge "$due" ] || return 0
+        [ "$elapsed" -ge "$DUE" ] || return 0
         pace_memory "$3.memory" "$shortest"
-        due=$((elapsed + MEMORY_PAUSE))
+        DUE=$((elapsed + MEMORY_PAUSE))
     fi
     record_memory "$JOURNAL_COMMANDS_FOLDER" "$1" "$2" "$3.memory" "$looks" "$3.looked" &
-    looker=$!
+    LOOKER=$!
 }
 
 # The start goes again with each look at the output until the journal took it, as it may be away for an update.
 post_start() {
-    [ -n "$start_report" ] || return 0
-    ! is_taken "$(post_status "$1/shell-segments/$2" "$3" "$start_report" 'application/json')" || start_report=
+    [ -n "$START_REPORT" ] || return 0
+    ! is_taken "$(post_status "$1/shell-segments/$2" "$3" "$START_REPORT" 'application/json')" || START_REPORT=
 }
 
 # Sends what stands in the output between two places. It fails for the first output and for more than the journal keeps,
@@ -240,7 +245,7 @@ post_output() {
 #   post_end <journal address> <process id> <key> <file of the output> <exit code>
 post_end() {
     local report
-    report=$(jq -cn --argjson code "$5" --argjson at "$(now)" '{signal: "stopped", exitCode: $code, at: $at}')
+    report=$(HOME=/dev/null jq -cn --argjson code "$5" --argjson at "$(now)" '{signal: "stopped", exitCode: $code, at: $at}')
     (umask 077 && printf '%s\n%s\n' "$3" "$report" > "$4.exit")
     tail -c "$OUTPUT_BYTES_LIMIT" "$4" > "$4.end" 2> /dev/null
     # A start that is still owed goes once the journal is back, which it is when it took the output.

@@ -129,7 +129,7 @@ final readonly class InboxTurnRunner
      */
     public function refuse(string $actorId, string $inboxId, DomainRefusal $refusal): void
     {
-        $this->starts->finish($actorId, $inboxId);
+        $this->starts->finishNews($actorId, $inboxId);
 
         $this->writeNotice($inboxId, $refusal->getMessage());
     }

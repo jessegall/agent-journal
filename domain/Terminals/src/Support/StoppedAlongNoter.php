@@ -42,7 +42,7 @@ final readonly class StoppedAlongNoter
      */
     public function noteEndedWith(string $actorId, CarbonInterface $since): void
     {
-        $below = $this->agents->findMany(AgentFilters::below($actorId), new ActorIds());
+        $below = $this->agents->findMany(AgentFilters::below($actorId), new ActorIds(inIdOrder: true));
 
         if ($below === []) {
             return;

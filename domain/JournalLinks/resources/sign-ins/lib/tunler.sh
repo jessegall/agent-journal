@@ -18,7 +18,7 @@ read_tunler_file() {
     file=$(print_config_folder)/tunler/config.json
     [ -r "$file" ] && command -v jq > /dev/null 2>&1 || return 0
     # shellcheck disable=SC2016
-    jq -r --arg value "$1" '
+    HOME=/dev/null jq -r --arg value "$1" '
         (.hosts // {}) | to_entries[]
         | {server: .key, user: (.value.user // .value.email // ""), key: (.value.secret // "")}
         | select(.server | test("\\A[A-Za-z0-9.-]{1,253}\\z"))

@@ -50,4 +50,16 @@ final readonly class ActorOriginReader implements Contracts\ActorOriginReader
 
         return $actorIds;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isAnyFromElsewhere(): bool
+    {
+        return array_any(
+            $this->journal->extensions()->implementing(ActorOriginSource::class)->make(),
+            static fn (ActorOriginSource $source): bool => $source->isAnyFromElsewhere(),
+        );
+    }
 }

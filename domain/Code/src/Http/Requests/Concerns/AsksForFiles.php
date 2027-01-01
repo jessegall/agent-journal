@@ -13,16 +13,6 @@ use Domain\Projects\Dto\ProjectQuestion;
  */
 trait AsksForFiles
 {
-    /**
-     * The most folders one request asks for.
-     */
-    private const int MOST_FOLDERS = 50;
-
-    /**
-     * The most files one request asks for, as each can be a picture of 2 MB that is kept for a moment.
-     */
-    private const int MOST_FILES = 10;
-
     private const int LONGEST_PATH = 4096;
 
     /**
@@ -55,6 +45,14 @@ trait AsksForFiles
     final public function openPath(): Option
     {
         return Option::fromValue($this->route('path'))->map(strval(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    final public function readName(): Option
+    {
+        return $this->optionalString('read');
     }
 
     /**
@@ -118,6 +116,7 @@ trait AsksForFiles
 
         return [
             'again' => ['boolean'],
+            'read' => $handle,
             'folders' => ['array', 'list', 'max:'.self::MOST_FOLDERS],
             'folders.*' => $path,
             'files' => ['array', 'list', 'max:'.self::MOST_FILES],

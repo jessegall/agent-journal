@@ -39,10 +39,16 @@ final class PauseLoanToolTest extends EngineTestCase
     public function test_it_answers_for_a_loan(): void
     {
         $this->actingOwner();
+
         $loanId = $this->loan();
 
-        JournalServer::tool(PauseLoanTool::class, ['loan' => $loanId, 'reason' => 'Lost'])->assertHasNoErrors();
+        JournalServer::tool(PauseLoanTool::class, [
+            'loan' => $loanId,
+            'reason' => 'Lost',
+        ])->assertHasNoErrors();
+
         $paused = Loan::query()->whereKey($loanId)->sole()->pause_reason->getOrElse('');
+
         JournalServer::tool(PauseLoanTool::class, ['loan' => $loanId])->assertHasNoErrors();
 
         $this->assertSame('Lost', $paused);
@@ -52,10 +58,14 @@ final class PauseLoanToolTest extends EngineTestCase
     public function test_it_refuses_a_reason_that_is_too_long(): void
     {
         $this->actingOwner();
+
         $loanId = $this->loan();
         $reason = str_repeat('a', 201);
 
-        JournalServer::tool(PauseLoanTool::class, ['loan' => $loanId, 'reason' => $reason])->assertHasErrors();
+        JournalServer::tool(PauseLoanTool::class, [
+            'loan' => $loanId,
+            'reason' => $reason,
+        ])->assertHasErrors();
 
         $this->assertTrue(Loan::query()->whereKey($loanId)->sole()->pause_reason->isEmpty());
     }

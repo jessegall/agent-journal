@@ -283,6 +283,10 @@ final readonly class ScreenFilter
             return;
         }
 
+        if ($name === ScreenList::ARTIFACT_NAME && ! $this->mode->namesArtifacts()) {
+            return;
+        }
+
         $isPlain = $attribute->namespaceURI === null && (
             ($name !== 'style' && in_array($name, ScreenList::ATTRIBUTES, true))
             || preg_match(ScreenList::FREE_ATTRIBUTE, $name) === 1
@@ -356,11 +360,11 @@ final readonly class ScreenFilter
      */
     private function nameArtifact(StillElement $element, string $link): void
     {
-        if (! $this->mode->keepsScripts()) {
+        if (! $this->mode->namesArtifacts()) {
             return;
         }
 
-        $element->set('data-artifact', substr($link, strlen(ScreenList::ARTIFACT_LINK)));
+        $element->set(ScreenList::ARTIFACT_NAME, substr($link, strlen(ScreenList::ARTIFACT_LINK)));
     }
 
     /**

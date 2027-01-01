@@ -35,7 +35,7 @@ use Override;
 #[RequiresSkill('artifacts')]
 #[Policy(Artifact::class, Authorize::Update)]
 #[Description('artifacts.mcp.tools.publish.description')]
-#[MostQueries(62, 'it asks at the publish and once its screens are drawn whether a public link waits')]
+#[MostQueries(64, 'it asks whether a public link waits, and keeps which screens are still worked on')]
 final class PublishArtifactTool extends CommandTool
 {
     /**
@@ -91,6 +91,8 @@ final class PublishArtifactTool extends CommandTool
                 ->required(),
             'removed' => $schema->array()->items($schema->string())
                 ->description(__('artifacts.mcp.tools.publish.removed.description')),
+            'inProgress' => $schema->array()->items($schema->string())
+                ->description(__('artifacts.mcp.tools.publish.in_progress.description')),
             'system' => $schema->string()->description(__('artifacts.mcp.tools.publish.system.description')),
         ];
     }
@@ -157,12 +159,16 @@ final class PublishArtifactTool extends CommandTool
             'files.*.edits.*.new' => ['present', 'string'],
             'removed' => ['array'],
             'removed.*' => ['string'],
+            'inProgress' => ['array'],
+            'inProgress.*' => ['string'],
         ]);
 
         $files = array_map($this->fileOf(...), array_values($request->array('files')));
         $removed = array_values($request->array('removed'));
 
-        return PublishArtifactData::new((int) $sent['basedOn'], $files, $sent['change'], $removed);
+        $inProgress = array_values($request->array('inProgress'));
+
+        return PublishArtifactData::new((int) $sent['basedOn'], $files, $sent['change'], $removed, $inProgress);
     }
 
     /**

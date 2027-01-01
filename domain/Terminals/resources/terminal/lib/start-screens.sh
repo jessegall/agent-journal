@@ -89,7 +89,7 @@ leave_refused_login() {
 # message, as an agent can write the same words: shows_refused_login <screen> <start|turn>
 shows_refused_login() {
     [ -f "${SCREEN_MENUS:-}" ] || return 1
-    printf '%s\n' "$1" | jq -eRs --slurpfile table "$SCREEN_MENUS" --arg place "$2" '
+    printf '%s\n' "$1" | HOME=/dev/null jq -eRs --slurpfile table "$SCREEN_MENUS" --arg place "$2" '
         $table[0].refused_login as $known
         | (split("\n") | map(ascii_downcase | sub("^[^a-z(]+"; "") | select(. != ""))) as $lines
         | if $known == null then false
@@ -119,7 +119,7 @@ read_screen() {
     local rows
     read -r rows _ < "$1/size"
     tail -c 65536 "$1/screen.log" 2> /dev/null |
-        jq -Rrs --argjson rows "${rows:-24}" -f "$JOURNAL_BUNDLE/lib/screen-text.jq" 2> /dev/null
+        HOME=/dev/null jq -Rrs --argjson rows "${rows:-24}" -f "$JOURNAL_BUNDLE/lib/screen-text.jq" 2> /dev/null
 }
 
 # Answers a screen the driver's table knows; fails for any other, and while the driver asks a question of its own:
@@ -131,7 +131,7 @@ answer_screen() {
 # What to press on the screen, nothing when the table does not answer it: print_screen_move <screen>
 print_screen_move() {
     printf '%s\n' "$1" |
-        jq -Rrs --slurpfile table "$SCREEN_MENUS" -f "$JOURNAL_BUNDLE/lib/screen-answer.jq" 2> /dev/null
+        HOME=/dev/null jq -Rrs --slurpfile table "$SCREEN_MENUS" -f "$JOURNAL_BUNDLE/lib/screen-answer.jq" 2> /dev/null
 }
 
 # An answer can lead to a next question, such as whether the user is sure: answer_next_screens <folder>
@@ -187,7 +187,7 @@ tell_screen() {
     local text origin
     . "$JOURNAL_BUNDLE/lib/signed-request.sh"
     text=$(printf '%s\n' "$1" | tail -n 12 |
-        jq -Rrs 'rtrimstr("\n") | gsub("\n"; " / ") | gsub("[\"\\\\[:cntrl:]]"; "") | .[0:600]')
+        HOME=/dev/null jq -Rrs 'rtrimstr("\n") | gsub("\n"; " / ") | gsub("[\"\\\\[:cntrl:]]"; "") | .[0:600]')
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 1
     printf 'header = "Journal-Screen-Question: %s"\n' "$text" |
         send_signed_lines "${JOURNAL_TOKEN:-}" --fail --max-time 20 --request POST --output /dev/null \

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Enums\BuildStatus;
 
@@ -19,12 +20,16 @@ final class AttemptOutcomeData extends JournalData
      * @param  list<string>  $refusedTools
      * @param  Option<string>  $imageDigest
      * @param  Option<string>  $proofDigest
+     * @param  Option<string>  $sealDigest
+     * @param  Option<string>  $sealPaths
      */
     public function __construct(
         public readonly BuildStatus $status,
         public readonly array $refusedTools,
         public readonly Option $imageDigest,
         public readonly Option $proofDigest,
+        public readonly Option $sealDigest = new None(),
+        public readonly Option $sealPaths = new None(),
     ) {}
 
     /**

@@ -39,15 +39,17 @@ final class StartSourcedNotesReaderTest extends EngineTestCase
         parent::setUp();
 
         $this->fakeSecrets();
+
         $this->artisan('migrate', [
             '--path' => new TestExtensionDomain()->migrations(),
             '--realpath' => true,
         ]);
     }
 
-    public function test_the_child_agent_has_a_list_without_the_service_that_can_change_things(): void
+    public function test_the_child_agent_has_a_list_without_the_service_that_can_change_records(): void
     {
         [$host] = $this->hostWithCheckout();
+
         $this->weatherAccount($this->actor());
 
         $data = new StartNotesReaderData($this->readerProfile(), 'What do I buy?');

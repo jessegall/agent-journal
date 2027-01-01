@@ -15,7 +15,7 @@ use Domain\TestExtension\Data\AllowNotesReadingData;
 /**
  * Says yes, about a note, to a plan an agent writes later, as the user who presses the button.
  *
- * @extends Command<string>
+ * @extends Command<null>
  */
 #[Atomic]
 #[PageCommand(PageAccess::Everyone)]

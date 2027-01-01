@@ -31,4 +31,10 @@ final class KnownOrigins implements ActorOriginSource
     {
         return array_keys(self::$origins);
     }
+
+    #[Override]
+    public function isAnyFromElsewhere(): bool
+    {
+        return self::$origins !== [];
+    }
 }

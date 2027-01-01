@@ -82,7 +82,7 @@ run_client() {
 read_journal_client() {
     require_safe_origin "$1"
     send_signed "$2" --fail --max-time 10 --max-filesize 4096 "$1/terminal/client" |
-        jq -r --arg name "$3" '.[$name] // empty'
+        HOME=/dev/null jq -r --arg name "$3" '.[$name] // empty'
 }
 
 # Prints the commit the journal runs; fails when it does not answer with one.
@@ -122,7 +122,7 @@ is_newer_on_branch() {
 confirm_renewal() {
     local values status=0 UPDATES_ORIGIN=$1
     values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
-    jq -n --arg journal "$1" '{journal: $journal}' > "$values" &&
+    HOME=/dev/null jq -n --arg journal "$1" '{journal: $journal}' > "$values" &&
         run_screen "$JOURNAL_BUNDLE/offline/renew-client.json" "$values" < /dev/tty 2> /dev/tty || status=1
     rm -f -- "$values"
     return "$status"

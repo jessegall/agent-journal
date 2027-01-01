@@ -162,6 +162,16 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
+     * The accounts a chat on the viewer's own machine can run on, read again when the accounts change.
+     *
+     * @var LiveProp|list<AgentAccountChoiceData>
+     */
+    #[Computed]
+    public LiveProp|array $machineAccountOptions {
+        get => DataResolver::liveReadOf($this->machineAccountsOf(...), [AccountListEvent::class]);
+    }
+
+    /**
      * What other domains let the user choose for the agent, such as a profile, read again as each of them says.
      *
      * @var LiveProp|list<NewAgentChoiceData>
@@ -308,6 +318,47 @@ final class ChatNewPage extends PageObject implements Screen
     private function accountsOf(): array
     {
         return $this->readyAccounts()->map(AgentAccountChoiceData::fromAccount(...))->values()->all();
+    }
+
+    /**
+     * The logins of the journal that sign in on any machine, and for each other provider one choice for the sign-in of
+     * the viewer's machine.
+     *
+     * @return list<AgentAccountChoiceData>
+     */
+    private function machineAccountsOf(): array
+    {
+        $viewerId = $this->current->actor()->actorId();
+        $ready = $this->readyAccounts();
+
+        $choices = $ready->filter(self::signsInElsewhere(...))->map(AgentAccountChoiceData::fromAccount(...));
+        $choices = $choices->values()->all();
+
+        foreach ($this->providers->all() as $provider) {
+            if ($provider->signIn()->worksOnOtherMachines()) {
+                continue;
+            }
+
+            $machine = $this->accounts->findFirst(AccountFilters::localOf($viewerId, $provider))->orElse(
+                Option::fromValue($ready->first(
+                    static fn (AccountContract $account): bool => $account->provider->equals($provider),
+                )),
+            );
+
+            foreach ($machine as $account) {
+                $choices[] = AgentAccountChoiceData::ofMachineSignIn($account);
+            }
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Whether the login of the account works on a machine it was not made on.
+     */
+    private static function signsInElsewhere(AccountContract $account): bool
+    {
+        return $account->provider->signIn()->worksOnOtherMachines();
     }
 
     /**

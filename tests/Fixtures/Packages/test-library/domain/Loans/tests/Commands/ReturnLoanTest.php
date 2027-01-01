@@ -9,6 +9,7 @@ use Acme\TestLibrary\Loans\Commands\RequestLoan\RequestLoanCommand;
 use Acme\TestLibrary\Loans\Commands\ReturnLoan\ReturnLoanCommand;
 use Acme\TestLibrary\Loans\Commands\StartForLoan\StartForLoanCommand;
 use Acme\TestLibrary\Loans\Data\CreateLoanData;
+use Acme\TestLibrary\Loans\Data\RequestLoanData;
 use Acme\TestLibrary\Loans\LoansDomain;
 use Acme\TestLibrary\Loans\Models\Loan;
 use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
@@ -51,10 +52,14 @@ final class ReturnLoanTest extends EngineTestCase
     public function test_returning_the_loan_is_the_report_on_the_brief_about_it(): void
     {
         $this->actingOwner();
+
         Queue::fake();
+
         $giver = $this->agentActor();
         $loanId = $this->requestedLoan($giver);
+
         $this->asActor($giver, fn (): mixed => $this->dispatch($this->startFor($loanId)));
+
         $startedId = Loan::query()->whereKey($loanId)->sole()->holder_actor_id->get();
         $required = $this->app->make(RequiredGoals::class);
 
@@ -62,6 +67,7 @@ final class ReturnLoanTest extends EngineTestCase
         $this->asActor($startedId, fn (): mixed => $this->dispatch(new ReturnLoanCommand($loanId)));
 
         $work = AgentAssignment::query()->forChildActor($startedId)->sole();
+
         $this->assertTrue($work->isAnsweredWithRecord());
         $this->assertSame([], $required->of($startedId));
     }
@@ -84,7 +90,8 @@ final class ReturnLoanTest extends EngineTestCase
 
         return $this->asActor($asker, function () use ($shelf): string {
             $loan = $this->dispatch(new CreateLoanCommand(CreateLoanData::new($shelf->id, 'Odes')));
-            $this->dispatch(new RequestLoanCommand($loan->id));
+
+            $this->dispatch(new RequestLoanCommand($loan->id, RequestLoanData::new()));
 
             return $loan->id;
         });

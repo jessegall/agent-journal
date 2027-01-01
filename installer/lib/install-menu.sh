@@ -16,12 +16,12 @@ install_menu_run() {
         # There are no checks to go back to before the question where the journal goes.
         [ "$status" -ne 2 ] || [ "$has_docker" = yes ] || quit_install
         [ "$status" -eq 0 ] || continue
-        if [ "$has_docker" = no ] && [ "$(jq -r '.place' "$(print_location_file)")" != cluster ]; then
+        if [ "$has_docker" = no ] && [ "$(HOME=/dev/null jq -r '.place' "$(print_location_file)")" != cluster ]; then
             offer_docker "$release" || continue
             has_docker=yes
             inspect_machine "$release" "${address##*:}" || quit_install
         fi
-        location=$(choose_install_location "$release" "$folder" "$(jq -r '.address' "$(print_location_file)")") && break
+        location=$(choose_install_location "$release" "$folder" "$(HOME=/dev/null jq -r '.address' "$(print_location_file)")") && break
     done
     printf '%s\n' "$location"
 }
@@ -40,10 +40,10 @@ find_cluster_without_docker() {
 show_ready() {
     local release=$1 values
     values="$(install_progress_file).ready"
-    jq -n --arg address "$2" --arg code "$(print_setup_code_line "$2")" --arg reach "$3" --arg place "$4" \
+    HOME=/dev/null jq -n --arg address "$2" --arg code "$(print_setup_code_line "$2")" --arg reach "$3" --arg place "$4" \
         '{setup_address: $address, setup_code: $code, reach: $reach, installed_in: $place}' > "$values"
     run_screen "$release/installer/menus/install-ready.json" "$values" || :
-    jq -r '.build_cache // "keep"' "$values" > "$INSTALL_WORK/build-cache"
+    HOME=/dev/null jq -r '.build_cache // "keep"' "$values" > "$INSTALL_WORK/build-cache"
     rm -f -- "$values"
     [ "$(cat "$INSTALL_WORK/build-cache")" = clear ] || return 0
     clear_image_cache "$release" "${5:-}"

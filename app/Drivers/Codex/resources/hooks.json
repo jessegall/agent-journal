@@ -5,7 +5,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex SessionStart",
+                        "command": "/usr/local/bin/journal-hook codex SessionStart",
                         "timeout": 600
                     }
                 ]
@@ -16,7 +16,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex UserPromptSubmit",
+                        "command": "/usr/local/bin/journal-hook codex UserPromptSubmit",
                         "timeout": 600
                     }
                 ]
@@ -27,7 +27,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex PreToolUse",
+                        "command": "/usr/local/bin/journal-hook codex PreToolUse",
                         "timeout": 600
                     }
                 ]
@@ -38,7 +38,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex SubagentStart",
+                        "command": "/usr/local/bin/journal-hook codex SubagentStart",
                         "timeout": 600
                     }
                 ]
@@ -49,7 +49,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex SubagentStop",
+                        "command": "/usr/local/bin/journal-hook codex SubagentStop",
                         "timeout": 600
                     }
                 ]
@@ -60,7 +60,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex PostToolUse",
+                        "command": "/usr/local/bin/journal-hook codex PostToolUse",
                         "timeout": 600
                     }
                 ]
@@ -71,7 +71,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex Stop",
+                        "command": "/usr/local/bin/journal-hook codex Stop",
                         "timeout": 600
                     }
                 ]
@@ -82,7 +82,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex SessionEnd",
+                        "command": "/usr/local/bin/journal-hook codex SessionEnd",
                         "timeout": 3
                     }
                 ]
@@ -93,12 +93,12 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex PermissionRequest",
+                        "command": "/usr/local/bin/journal-hook codex PermissionRequest",
                         "timeout": 600
                     },
                     {
                         "type": "command",
-                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
+                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || HOME=/dev/null jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
                         "timeout": 5
                     }
                 ]
@@ -109,7 +109,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex PreCompact",
+                        "command": "/usr/local/bin/journal-hook codex PreCompact",
                         "timeout": 600
                     }
                 ]
@@ -120,7 +120,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex PostCompact",
+                        "command": "/usr/local/bin/journal-hook codex PostCompact",
                         "timeout": 600
                     }
                 ]
@@ -131,7 +131,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "journal-hook codex Interrupt",
+                        "command": "/usr/local/bin/journal-hook codex Interrupt",
                         "timeout": 3
                     }
                 ]

@@ -14,7 +14,6 @@ function account(id: string, shown: Partial<AgentAccountChoiceData> = {}): Agent
         efforts: [],
         usage: null,
         note: null,
-        lockedBy: null,
         ...shown,
     } as unknown as AgentAccountChoiceData;
 }
@@ -32,14 +31,5 @@ describe("AgentAccountItems", () => {
 
         expect(work.text()).toContain("Opus · 12% used");
         expect(home.text()).toContain("80% used");
-    });
-
-    it("says why an account cannot be chosen, and opens no models for it", () => {
-        const items = itemsOf(account("work"), account("home", { lockedBy: "Only in Docker" }));
-        const locked = items.get("[data-locked-account]");
-
-        expect(locked.text()).toContain("Only in Docker");
-        expect(locked.attributes("disabled")).toBeDefined();
-        expect(items.findAll("[data-menu-submenu]")).toHaveLength(1);
     });
 });

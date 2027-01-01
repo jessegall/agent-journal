@@ -62,6 +62,11 @@ final class Greeting
     /**
      * The phrase as it is said.
      */
+    public function changing(): string
+    {
+        return $this->phrase($this->change(), $this->formal ? 'hello' : 'hi');
+    }
+
     private function phrase(string $words): string
     {
         return $words;

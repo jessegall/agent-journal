@@ -183,6 +183,7 @@ return [
     'docker.not_used' => 'Not started yet · Starts when an agent needs it',
     'docker.note' => 'Shared by agents in the project folder · Each separate copy has its own',
     'docker.off' => 'Docker off · Turn it on for this project',
+    'docker.reached' => 'Couldn’t start Docker. Try again.',
     'docker.refused' => 'Couldn’t start Docker: the folder contains a journal key, for example in .journal.bak. Delete the key, then start the agent again.',
     'docker.running' => 'Running',
     'docker.start_failed' => 'Couldn’t start: :words',
@@ -191,6 +192,7 @@ return [
     'docker.state' => 'Status',
     'docker.stopped' => 'Stopped',
     'docker.title' => 'Docker',
+    'docker.unchecked' => 'Couldn’t check folder. Try again.',
     'docker.unknown' => 'Unknown',
 
     // ----------[ Domain ]----------

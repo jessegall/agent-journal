@@ -34,6 +34,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessLineMeasured;
 use App\Engine\Shell\Events\ShellClassificationCreated;
+use App\Engine\SystemLog\Events\SystemLogFailureRecorded;
 use App\Enums\Icon;
 use App\Events\ActorRetired;
 use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
@@ -144,6 +145,7 @@ use Domain\Core\Agents\Listeners\KeepTextBeforeMessage;
 use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeHealthAlert;
+use Domain\Core\Agents\Listeners\NoticeJournalError;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\NoticeSlowQuery;
 use Domain\Core\Agents\Listeners\ObserveNativeAgent;
@@ -182,6 +184,7 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Overview\AssignedWorkSection;
 use Domain\Core\Agents\Overview\AwaitedAnswerSection;
 use Domain\Core\Agents\Overview\ConversationOverviewSection;
+use Domain\Core\Agents\Overview\GoalOverviewSection;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\Overview\LastSaidSection;
 use Domain\Core\Agents\Overview\PlainLanguageSection;
@@ -381,6 +384,7 @@ use Override;
         StartedAgentSection::class,
         StoppedAgentSection::class,
         ConversationOverviewSection::class,
+        GoalOverviewSection::class,
         LastSaidSection::class,
         AwaitedAnswerSection::class,
         AwaitedMessageSource::class,
@@ -490,6 +494,7 @@ final readonly class AgentsDomain implements Domain
             HealthAlertShown::class => [NoticeHealthAlert::class],
             ShellClassificationCreated::class => [RenewQuestionedCards::class],
             SlowQueryFound::class => [NoticeSlowQuery::class],
+            SystemLogFailureRecorded::class => [NoticeJournalError::class],
         ];
     }
 

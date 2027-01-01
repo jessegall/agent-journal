@@ -4,23 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\None;
 use App\Engine\Projects\Dto\WorkingFolder;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Contracts\SessionRunner;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
+use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\DeliverMessage;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -40,6 +47,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Domain\Projects\Tests\Support\StartsProcesses;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -53,6 +61,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
     use SeedsAgentProjects;
     use SeedsInbox;
     use SeedsNativeHosts;
+    use StartsProcesses;
 
     #[WritesRecords('a checkout a reading child holds, which only a start makes')]
     public function test_only_an_agent_with_a_checkout_it_may_write_mounts_a_writable_folder(): void
@@ -118,6 +127,85 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $this->assertSame($message->id, $continued->messageId);
         $this->assertSame($agent->actorId(), $continued->actorId);
+    }
+
+    public function test_news_that_meets_a_taken_folder_keeps_the_message_waiting_until_the_folder_is_free(): void
+    {
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agent = $this->agentWithProjects($project);
+        $holder = $this->agentWithProjects($project);
+        $holderRun = $this->workInRun($holder, 'x');
+
+        $this->lockFolderFor($holder, $project);
+
+        $inboxId = $this->openInbox('Talk', [$user, $agent])->id;
+        $sessions = $this->mock(SessionRunner::class);
+
+        $sessions->shouldReceive('assertImageReady');
+        $sessions->shouldReceive('stepsOf')->andReturn([]);
+        $sessions->shouldReceive('request')->once()->andReturn(new None());
+
+        $start = static fn (): AgentStart => AgentStart::query()->forActorId($agent->actorId)->sole();
+        $news = new ReplyToNotice($agent->actorId, $inboxId, 'Your command ended.');
+
+        $this->journal->dispatched([
+            'message' => fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Are you there?'),
+            'turn' => fn () => $this->runQueuedReply(),
+            'news' => fn () => $this->app->call([$news, 'handle']),
+        ], function () use ($start, $inboxId, $holder): void {
+            $this->assertCount(1, $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($inboxId)));
+            $this->assertSame(AgentStartStatus::Running, $start()->status);
+            $this->assertSame([StartStep::WaitForFolder], $start()->stepsThatAre(StartStepStatus::Running));
+            $this->assertSame($holder->name(), $start()->steps->items()[0]->holderName->get());
+        });
+
+        $this->journal->dispatched([
+            new EndDriverRunCommand($holderRun->id),
+            'turn' => fn () => $this->runQueuedReply(),
+        ], function () use ($start): void {
+            $this->assertSame(AgentStartStatus::Finished, $start()->status);
+        });
+    }
+
+    public function test_a_command_another_agent_left_running_holds_up_no_message(): void
+    {
+        Queue::fakeExcept([DeliverMessage::class]);
+
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agent = $this->agentWithProjects($project);
+        $holder = $this->agentWithProjects($project);
+        $holderRun = $this->workInRun($holder, 'x');
+
+        $this->lockFolderFor($holder, $project);
+
+        $process = $this->asActor($holder, fn () => $this->startProcess(ProcessType::Command));
+        $inboxId = $this->openInbox('Talk', [$user, $agent])->id;
+        $sessions = $this->mock(SessionRunner::class);
+
+        $sessions->shouldReceive('assertImageReady');
+        $sessions->shouldReceive('stepsOf')->andReturn([]);
+        $sessions->shouldReceive('request')->once()->andReturn(new None());
+
+        $start = static fn (): AgentStart => AgentStart::query()->forActorId($agent->actorId)->sole();
+
+        $this->journal->dispatched([
+            'message' => fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Are you there?'),
+            'turn' => fn () => $this->runQueuedReply(),
+        ], function () use ($start): void {
+            $this->assertSame([StartStep::WaitForFolder], $start()->stepsThatAre(StartStepStatus::Running));
+        });
+
+        $this->journal->dispatched([
+            new EndDriverRunCommand($holderRun->id),
+            'turn' => fn () => $this->runQueuedReply(),
+        ], function () use ($start, $process): void {
+            $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
+            $this->assertSame(AgentStartStatus::Finished, $start()->status);
+        });
     }
 
     public function test_try_again_after_a_copy_failed_waits_for_the_new_copy_and_starts_the_agent_by_itself(): void
@@ -399,6 +487,17 @@ final class ProjectFolderSourceTest extends EngineTestCase
     private function mountAt(WorkingFolder $folder, string $path): Mount
     {
         return collect($folder->mounts)->sole(static fn (Mount $mount): bool => $mount->target === $path);
+    }
+
+    /**
+     * Has the actor write in the folder of the project.
+     */
+    private function lockFolderFor(Actor $actor, Project $project): void
+    {
+        $data = CreateStorageLockData::new($actor->name());
+        $storageId = $project->getFolderStorage()->id;
+
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $actor->actorId(), $data));
     }
 
     /**

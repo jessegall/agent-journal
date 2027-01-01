@@ -5,8 +5,11 @@ import SaveMark from "@components/feedback/SaveMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import MenuNotice from "@components/menu/MenuNotice.vue";
+import MenuSearch from "@components/menu/MenuSearch.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import type { ProfileImageData } from "@generated/types/profiles";
+import { useChoiceSearch } from "../../composables/choiceSearch";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
 import ProfileImageOption from "./ProfileImageOption.vue";
@@ -29,10 +32,17 @@ const FIELD = "toolkitImageId";
 
 const word = useProfileWords();
 const { status, error, save } = useProfileSave(FIELD);
+const find = useChoiceSearch("profileImage", "imageSearch", () => props.image.search);
 
 // ----------[ Computed ]----------
 
 const picked = computed(() => props.image.options.find((option) => option.value === props.image.value));
+
+const found = computed(() => {
+    const words = find.value.trim().toLowerCase();
+
+    return props.image.options.filter((option) => option.label.toLowerCase().includes(words));
+});
 
 // ----------[ Methods ]----------
 
@@ -51,18 +61,25 @@ function pick(value: string): void {
                     :width="300"
                     class="-mr-2"
                     look="select"
+                    keeps-open-without-items
                     data-profile-image-pick
                 >
                     <template #trigger>
                         <span class="truncate">{{ picked?.label }}</span>
                         <Icon name="caret" :size="12" class="text-text-3" />
                     </template>
-                    <template v-for="option in image.options" :key="option.value">
+                    <template #header>
+                        <MenuSearch v-model="find" :label="word('profile_names.search')" />
+                    </template>
+                    <template v-for="option in found" :key="option.value">
                         <ProfileImageOption
                             :option="option"
                             :is-picked="option.value === image.value"
                             @click="pick(option.value)"
                         />
+                    </template>
+                    <template v-if="found.length === 0">
+                        <MenuNotice :text="word('profile_image.none_found')" />
                     </template>
                     <MenuSeparator />
                     <MenuItem :href="image.imagesHref">

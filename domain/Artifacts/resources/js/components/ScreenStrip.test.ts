@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import ScreenStrip from "./ScreenStrip.vue";
 
 function strip(scrollWidth: number) {
-    const screens = [{ title: "Checkout", frame: null, line: "Not shown", href: "/artifacts/1" }];
+    const screens = [{ title: "Checkout", frame: null, line: "Not shown", inProgress: null, href: "/artifacts/1" }];
     const shown = mount(ScreenStrip, { props: { screens }, global: { stubs: { ScreenPreview: true } } });
     const element = shown.get<HTMLElement>("[data-screen-strip]").element;
     const scrollBy = vi.fn();

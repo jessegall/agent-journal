@@ -6,6 +6,7 @@ namespace Domain\Artifacts\Tests\Models;
 
 use Domain\Artifacts\Tests\Support\SeedsArtifacts;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\TestSubject;
@@ -49,6 +50,11 @@ final class ArtifactUpgradeTest extends EngineTestCase
         foreach ($migrations as $migration) {
             (require base_path("domain/Artifacts/database/migrations/{$migration}.php"))->up();
         }
+
+        // Its own migration makes an index online, which the transaction of a test does not allow.
+        Schema::table('artifacts', static function (Blueprint $table): void {
+            $table->jsonb('in_progress_screens')->default('[]');
+        });
 
         $this->assertTrue(Schema::hasTable('artifact_files'));
         $this->assertTrue(Schema::hasTable('artifact_links'));

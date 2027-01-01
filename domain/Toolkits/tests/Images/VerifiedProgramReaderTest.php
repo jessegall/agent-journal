@@ -14,9 +14,12 @@ use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Images\VerifiedProgramReader;
+use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Tests\Support\CutsOffBuilds;
 use Domain\Toolkits\Tests\Support\RequestsToolkitBuilds;
+use Domain\Toolkits\Tests\Support\UnsealsBuilds;
+use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\TestSubject;
@@ -27,6 +30,7 @@ final class VerifiedProgramReaderTest extends EngineTestCase
 {
     use CutsOffBuilds;
     use RequestsToolkitBuilds;
+    use UnsealsBuilds;
 
     private ToolkitBuild $build;
 
@@ -96,6 +100,39 @@ final class VerifiedProgramReaderTest extends EngineTestCase
         $this->assertTrue($this->build->refresh()->status->is(BuildStatus::Failed));
     }
 
+    public function test_a_start_on_an_image_without_a_seal_seals_it_here_and_now(): void
+    {
+        $this->leaveImageUnsealed();
+
+        $this->assertFalse($this->imageFor('first')->get()->lacksSeal());
+
+        Queue::assertNothingPushed();
+    }
+
+    public function test_a_conversation_on_an_image_without_a_seal_goes_on_with_the_same_image_and_its_seal(): void
+    {
+        $this->leaveImageUnsealed();
+        $pinned = $this->build->refresh()->publishedImage()->get();
+        $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
+
+        $sealed = $this->app->make(VerifiedProgramReader::class)->sealedImageOf($claude, $pinned)->get();
+
+        $this->assertFalse($sealed->lacksSeal());
+        $this->assertSame($pinned->imageDigest, $sealed->imageDigest);
+    }
+
+    /**
+     * Has the build pass and keeps its image as a version without seals did.
+     */
+    private function leaveImageUnsealed(): void
+    {
+        $this->passBuild($this->build);
+        $this->keepBuiltImage();
+        $this->unsealBuilds();
+
+        Queue::fake([RunToolkitBuild::class]);
+    }
+
     /**
      * Has Docker hold the image the worker reported.
      */
@@ -105,7 +142,10 @@ final class VerifiedProgramReaderTest extends EngineTestCase
 
         $this->assertInstanceOf(SeenDocker::class, $docker);
 
-        $docker->heldImages['built'] = 'sha256:'.str_repeat('f', 64);
+        $image = 'sha256:'.str_repeat('f', 64);
+        $docker->heldImages['built'] = $image;
+        // A built image carries the labels of the provider image it was built on.
+        $docker->imageLabels[$image] = $docker->imageLabels[$this->build->target->providerImage] ?? [];
     }
 
     /**

@@ -107,6 +107,19 @@ final class ChangeList
      */
     private static function beforeAndAfter(Change $change): array
     {
+        if ($change->before === '' && $change->isBreaking) {
+            [$owner, $member] = explode('::', $change->door, 2);
+            $name = basename(str_replace('\\', '/', $owner), '.vue');
+
+            if (str_starts_with($member, 'prop ')) {
+                $prop = substr($member, 5);
+
+                return ["- `{$change->door}`: Pass `{$prop}` from your page on to `{$name}`."];
+            }
+
+            return ["- `{$change->door}`: Add `{$change->after}` to your implementation of `{$name}`."];
+        }
+
         return [
             "- `{$change->door}`",
             '  - Before: '.($change->before === '' ? 'nothing, you must give it now' : "`{$change->before}`"),

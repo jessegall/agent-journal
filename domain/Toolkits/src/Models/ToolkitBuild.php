@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Models;
 
 use App\Authorization\WithoutPolicy;
+use App\Engine\Docker\Dto\SealPaths;
+use App\Engine\Docker\ImageSealReader;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\ClearableOption;
@@ -19,6 +21,7 @@ use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ProgramProbeData;
 use Domain\Toolkits\Data\RecordAttemptStepData;
 use Domain\Toolkits\Data\RetryToolkitBuildData;
+use Domain\Toolkits\Data\SealData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Dto\AttemptEnd;
@@ -79,6 +82,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> publishedFor(string $provider, \App\Engine\Drivers\Data\DriverImageData $previous)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> retakeable()
+ * @method static \App\Engine\Domains\ModelQuery<static> unsealed()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
@@ -246,6 +250,28 @@ final class ToolkitBuild extends RootModel
         $this->queueAgain();
 
         return true;
+    }
+
+    /**
+     * Gives the published image that has no seal the image and seal it has now; one that is no longer published, or has
+     * its seal already, stays as it is.
+     */
+    public function seal(SealData $data): void
+    {
+        $isWaiting = $this->publishedImage()
+            ->filter(static fn (DriverImageData $image): bool => $image->lacksSeal())
+            ->filter(static fn (DriverImageData $image): bool => $image->imageDigest === $data->unsealedDigest)
+            ->isDefined();
+
+        if (! $isWaiting) {
+            return;
+        }
+
+        foreach ($this->published_attempt->flatMap($this->firstAttemptsNumbered(?)) as $attempt) {
+            $attempt->seal($data);
+        }
+
+        $this->changeStatus($this->status);
     }
 
     /**
@@ -635,6 +661,8 @@ final class ToolkitBuild extends RootModel
             'platform' => $this->target->platform,
             'imageDigest' => $attempt->image_digest->get(),
             'proofDigest' => $attempt->proof_digest->get(),
+            'sealDigest' => $attempt->seal_digest->map(strval(...)),
+            'sealPaths' => $attempt->seal_paths->map(SealPaths::from(?)),
             'commands' => $this->commandsOf($this->publishedTools()),
         ]);
     }
@@ -681,6 +709,8 @@ final class ToolkitBuild extends RootModel
             'refusedTools' => $refused,
             'imageDigest' => $end->imageDigest,
             'proofDigest' => $this->proofDigestOf($status, $attempt, $probes, $end->imageDigest),
+            'sealDigest' => $end->sealDigest,
+            'sealPaths' => $end->sealPaths,
         ]);
     }
 
@@ -918,6 +948,23 @@ final class ToolkitBuild extends RootModel
     protected function published(Builder $query): void
     {
         $query->whereNotNull('published_attempt');
+    }
+
+    /**
+     * Limits the builds to those whose published image has no seal.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unsealed(Builder $query): void
+    {
+        $readNow = '%"reading":"'.ImageSealReader::READING.'"%';
+
+        $query->published()->whereHas('attempts', static function (Builder $attempt) use ($readNow): void {
+            $attempt->whereColumn('toolkit_attempts.number', 'toolkit_builds.published_attempt')
+                ->where(static fn (Builder $seal): Builder => $seal->whereNull('seal_digest')
+                    ->orWhere('seal_paths', 'not like', $readNow));
+        });
     }
 
     /**

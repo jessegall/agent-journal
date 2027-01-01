@@ -7,6 +7,7 @@ namespace Tests\Agents;
 use Acme\TestLibrary\Loans\Commands\CreateLoan\CreateLoanCommand;
 use Acme\TestLibrary\Loans\Commands\RequestLoan\RequestLoanCommand;
 use Acme\TestLibrary\Loans\Data\CreateLoanData;
+use Acme\TestLibrary\Loans\Data\RequestLoanData;
 use Acme\TestLibrary\Loans\LoansDomain;
 use Acme\TestLibrary\Loans\Models\Loan;
 use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
@@ -161,7 +162,7 @@ final class GoalKindsTest extends EngineTestCase
         $shelf = $this->dispatch(new CreateShelfCommand(CreateShelfData::new('Poetry')));
         $loan = $this->dispatch(new CreateLoanCommand(CreateLoanData::new($shelf->id, 'Odes')));
 
-        $this->dispatch(new RequestLoanCommand($loan->id, $priority));
+        $this->dispatch(new RequestLoanCommand($loan->id, RequestLoanData::new($priority)));
 
         return $loan->id;
     }

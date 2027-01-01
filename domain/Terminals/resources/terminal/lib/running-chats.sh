@@ -7,7 +7,7 @@ remember_run() (
     printf '%s' "$2" > "$1/token"
     # Kept after the run ends, so the agent starts again where its session is.
     printf '%s\n' "$JOURNAL_PROJECT_ROOT" > "$1/folder"
-    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --argjson pid "$$" --arg driver "$3" --arg started "$(date '+%H:%M')" \
+    HOME=/dev/null jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --argjson pid "$$" --arg driver "$3" --arg started "$(date '+%H:%M')" \
         --arg born "$(print_born "$$")" \
         '{folder: $folder, pid: $pid, driver: $driver, started: $started, born: $born}' > "$1/running.json"
 )
@@ -31,10 +31,10 @@ is_program_alive() {
     # A turn has a process group of its own, which goes on when its launcher is killed.
     ! is_turn_alive "$1" || return 0
     [ -f "$1/running.json" ] || return 1
-    pid=$(jq -r '.pid // empty' "$1/running.json" 2> /dev/null)
+    pid=$(HOME=/dev/null jq -r '.pid // empty' "$1/running.json" 2> /dev/null)
     case "$pid" in '' | *[!0-9]*) return 1 ;; esac
     kill -0 "$pid" 2> /dev/null || return 1
-    born=$(jq -r '.born // empty' "$1/running.json" 2> /dev/null)
+    born=$(HOME=/dev/null jq -r '.born // empty' "$1/running.json" 2> /dev/null)
     now=$(print_born "$pid")
     [ -z "$born" ] || [ -z "$now" ] || [ "$born" = "$now" ]
 }
@@ -82,8 +82,8 @@ list_running_chats() {
     local config pid folder
     for config in "$(print_chats_folder)"/*; do
         [ -f "$config/running.json" ] && [ -f "$config/token" ] || continue
-        folder=$(jq -r '.folder' "$config/running.json") || continue
-        pid=$(jq -r '.pid' "$config/running.json") || continue
+        folder=$(HOME=/dev/null jq -r '.folder' "$config/running.json") || continue
+        pid=$(HOME=/dev/null jq -r '.pid' "$config/running.json") || continue
         [ "$folder" = "$JOURNAL_PROJECT_ROOT" ] && kill -0 "$pid" 2> /dev/null && printf '%s\n' "$config"
     done
 }
@@ -96,7 +96,7 @@ choose_running_chat() {
         choice=$(run_one_screen "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || choice=
     fi
     rm -rf -- "$folder"
-    printf '%s\n' "$choice" | jq -er '.key | select(. != null and . != "")'
+    printf '%s\n' "$choice" | HOME=/dev/null jq -er '.key | select(. != null and . != "")'
 }
 
 # The values of the running conversations screen: the project's name and what each conversation is; the screen itself
@@ -104,7 +104,7 @@ choose_running_chat() {
 write_running_chats() {
     local config
     for config in $1; do
-        jq -c --arg key "$config" '{key: $key, driver, started}' "$config/running.json"
-    done | jq -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{project: $project, running: .}' > "$2/values.json" &&
+        HOME=/dev/null jq -c --arg key "$config" '{key: $key, driver, started}' "$config/running.json"
+    done | HOME=/dev/null jq -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{project: $project, running: .}' > "$2/values.json" &&
         cp "$JOURNAL_BUNDLE/offline/running-conversations.json" "$2/screen.json"
 }

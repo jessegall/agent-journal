@@ -12,7 +12,7 @@ use App\Engine\Domains\NavigationRow;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
-use Domain\TestExtension\Events\NoteEvent;
+use Domain\TestExtension\Events\TestNoteEvent;
 use Domain\TestExtension\Models\Note;
 use Illuminate\Support\Collection;
 use Override;
@@ -21,7 +21,7 @@ use Override;
  * An item in the side navigation for each title the notes of the viewer have, with how many of them have it, and under
  * one that several notes have, an item for each. A title that asks something waits.
  */
-#[ReloadSignal(NoteEvent::class)]
+#[ReloadSignal(TestNoteEvent::class)]
 final readonly class NoteTitleSource implements NavigationRowSource
 {
     public const string KEY = 'test-notes.titles';
@@ -61,7 +61,7 @@ final readonly class NoteTitleSource implements NavigationRowSource
         $notes = Note::query()->titledAmong($viewer, $names)->limit(self::MOST_NOTES)->get();
         $byTitle = $notes->toBase()->groupBy('title');
 
-        return array_map(fn (NavigationRow $item): NavigationRow => $this->withNotes($item, $byTitle), $rows);
+        return array_map($this->withNotes(?, $byTitle), $rows);
     }
 
     /**
@@ -81,13 +81,17 @@ final readonly class NoteTitleSource implements NavigationRowSource
      */
     private function itemOf(Note $title): NavigationRow
     {
+        $icon = new ExtensionIcon('test-extension:note');
+        $count = new Some((int) $title->note_count);
+        $isQuestion = str_ends_with($title->title, '?');
+
         return new NavigationRow(
             $title->title,
-            new ExtensionIcon('test-extension:note'),
+            $icon,
             'test-notes.index',
             ['title' => $title->title],
-            new Some((int) $title->note_count),
-            mark: Option::when(str_ends_with($title->title, '?'), NavigationMark::Queued),
+            $count,
+            mark: Option::when($isQuestion, NavigationMark::Queued),
         );
     }
 
@@ -105,7 +109,7 @@ final readonly class NoteTitleSource implements NavigationRowSource
         }
 
         $notes = $byTitle->get($item->label, new Collection());
-        $children = $notes->values()->map($this->noteItemAt(...))->values()->all();
+        $rows = $notes->values()->map($this->noteItemAt(...))->values()->all();
 
         return new NavigationRow(
             $item->label,
@@ -113,7 +117,7 @@ final readonly class NoteTitleSource implements NavigationRowSource
             $item->routeName,
             $item->parameters,
             $item->count,
-            $children,
+            $rows,
             $item->mark,
             $item->hint,
         );

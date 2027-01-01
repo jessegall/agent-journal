@@ -51,5 +51,6 @@ ANSWERS
 run_in_docker_image() {
     local image=$1 code=$2
     shift 2
-    docker run --rm --network none --entrypoint sh "$image" -c "$code" sh "$@"
+    docker run --rm --log-driver none --label "$(print_installation_label)" --network none --entrypoint sh "$image" \
+        -c "$code" sh "$@"
 }

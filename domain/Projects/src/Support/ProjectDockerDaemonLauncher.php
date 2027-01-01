@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Docker\BuildCacheCeiling;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
@@ -15,6 +17,9 @@ use App\Engine\Docker\NamedVolumeRemover;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Projects\WorkingFolderReader;
+use Illuminate\Support\Arr;
 use SensitiveParameter;
 
 /**
@@ -44,7 +49,12 @@ final readonly class ProjectDockerDaemonLauncher
      * volume, as that can hold a database.
      */
     private const string CLEARING = 'until docker version > /dev/null 2>&1; do sleep 1; done; '
-        .'docker image prune --force; docker builder prune --force --max-used-space 5GB';
+        .'docker image prune --force; docker builder prune --force --max-used-space %dB';
+
+    /**
+     * The limit of a daemon's build cache while none is known.
+     */
+    private const int LEAST_CACHE_BYTES = 5368709120;
 
     /**
      * Opens the door at the socket in the writer's container (journal-docker-door.sh). An image made before that has
@@ -61,7 +71,64 @@ final readonly class ProjectDockerDaemonLauncher
         private DockerService $docker,
         private MachineShares $shares,
         private NamedVolumeRemover $volumes,
+        private BuildCacheCeiling $ceiling,
     ) {}
+
+    /**
+     * The daemons of projects among the containers that run, by their name.
+     *
+     * @param  array<int, ContainerSummary>  $containers
+     * @return array<string, ContainerSummary>
+     */
+    public function running(array $containers): array
+    {
+        $daemons = [];
+
+        foreach ($containers as $container) {
+            $isDaemon = str_starts_with($container->name(), ProjectDockerFolder::NAME_PREFIX);
+
+            if ($isDaemon && $container->isRunning()) {
+                $daemons[$container->name()] = $container;
+            }
+        }
+
+        return $daemons;
+    }
+
+    /**
+     * The containers whose network the daemons share.
+     *
+     * @param  array<string, ContainerSummary>  $daemons
+     * @return list<string>
+     */
+    public function writersOf(array $daemons): array
+    {
+        $writers = [];
+
+        foreach ($daemons as $daemon) {
+            foreach (Option::fromArraysValue($daemon->labels, self::WRITER_LABEL) as $writer) {
+                $writers[] = $writer;
+            }
+        }
+
+        return $writers;
+    }
+
+    /**
+     * The paths the daemon has the project's folders at, without those of Git, some of which are a single file.
+     *
+     * @param  ContainerSummary  $daemon
+     * @return list<string>
+     */
+    public function projectFoldersOf(ContainerSummary $daemon): array
+    {
+        $own = [self::SOCKET_FOLDER, self::DATA_FOLDER, self::ROOTFUL_DATA_FOLDER, WorkingFolderReader::SCRATCH_FOLDER];
+
+        return array_values(Arr::reject(
+            array_diff($daemon->mountTargets(), $own),
+            static fn (string $path): bool => in_array('.git', explode('/', $path), true),
+        ));
+    }
 
     /**
      * The actor's container that names itself so, by the id Docker gave it; none for a container of someone else.
@@ -77,6 +144,68 @@ final readonly class ProjectDockerDaemonLauncher
         return $this->docker->inspectNamed($container)
             ->filter(static fn (ContainerInspection $found): bool => $found->hasLabel($label, $actorId))
             ->map(static fn (ContainerInspection $found): string => $found->id);
+    }
+
+    /**
+     * Whether a container of someone other than the actor mounts the folder's socket folder, running or not.
+     */
+    public function isReachedBesides(ProjectDockerFolder $folder, string $actorId): bool
+    {
+        $socket = $folder->socket();
+        $daemonName = $folder->daemonName();
+
+        return array_any(
+            $this->docker->containers(),
+            static fn (ContainerSummary $container): bool => $container->mountsFolder($socket)
+                && $container->name() !== $daemonName
+                && ! $container->actorId()->isSameAs(new Some($actorId)),
+        );
+    }
+
+    /**
+     * Whether Docker holds the volume of the daemon's data.
+     */
+    public function hasData(ProjectDockerFolder $folder): bool
+    {
+        return $this->docker->inspectVolume($folder->dataVolume())->isDefined();
+    }
+
+    /**
+     * Stops a daemon that serves another container while this one mounts the folder's socket folder.
+     */
+    public function stopWhenReachedBy(ProjectDockerFolder $folder, string $containerId): void
+    {
+        $daemon = $this->docker->inspectNamed($folder->daemonName());
+
+        if ($daemon->isEmpty() || $daemon->filter($this->serves(?, $containerId))->isDefined()) {
+            return;
+        }
+
+        $socket = $folder->socket();
+
+        $reaching = $this->docker->inspectNamed($containerId)->filter(
+            static fn (ContainerInspection $found): bool => $found->mountsFolder($socket),
+        );
+
+        if ($reaching->isDefined()) {
+            $this->stop($folder);
+        }
+    }
+
+    /**
+     * Stops the daemon when it has a mount at the path.
+     */
+    public function stopWhenMounting(ProjectDockerFolder $folder, string $target): void
+    {
+        $daemon = $this->docker->inspectNamed($folder->daemonName());
+
+        $mounting = $daemon->filter(
+            static fn (ContainerInspection $found): bool => in_array($target, $found->mountTargets(), true),
+        );
+
+        if ($mounting->isDefined()) {
+            $this->stop($folder);
+        }
     }
 
     /**
@@ -153,7 +282,8 @@ final readonly class ProjectDockerDaemonLauncher
     private function clear(string $daemonId): void
     {
         $environment = new EnvironmentVariableBag()->with('DOCKER_HOST', 'unix://'.self::SOCKET_FOLDER.'/docker.sock');
-        $clearing = new ExecStart(['sh', '-c', self::CLEARING], $environment);
+        $limit = $this->ceiling->bytes()->getOrElse(self::LEAST_CACHE_BYTES);
+        $clearing = new ExecStart(['sh', '-c', sprintf(self::CLEARING, $limit)], $environment);
 
         $this->docker->runDetachedExec($this->docker->createExec($daemonId, $clearing));
     }

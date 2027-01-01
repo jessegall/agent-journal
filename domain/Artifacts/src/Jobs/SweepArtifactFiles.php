@@ -10,7 +10,6 @@ use Carbon\CarbonImmutable;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactFileRemoval;
-use Domain\Artifacts\Support\ArtifactDisk;
 use Domain\Artifacts\Support\UnnamedFileRemover;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,18 +28,11 @@ final class SweepArtifactFiles implements ShouldQueue
     private const int ROUND_LIMIT = 500;
 
     /**
-     * How long a round of this job comes apart, so a held file is gone within the hour.
-     */
-    private const int ROUND_MINUTES = 5;
-
-    /**
      * Gives back their room, and removes each file no other version names, also those a lost worker still owes.
      */
-    public function handle(CommandBus $commands, ArtifactDisk $disk, UnnamedFileRemover $remover): void
+    public function handle(CommandBus $commands, UnnamedFileRemover $remover): void
     {
         $due = CarbonImmutable::now()->subHour();
-
-        $disk->removeHeldSince($due->addMinutes(self::ROUND_MINUTES));
 
         $files = ArtifactFile::query()->withoutVersionSince($due)->limit(self::ROUND_LIMIT)->get(['id']);
 

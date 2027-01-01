@@ -12,7 +12,7 @@ provide_jq() {
     curl -fsSL --retry 3 --connect-timeout 15 "https://github.com/jqlang/jq/releases/download/jq-1.7.1/$asset" -o "$1/bin/jq" ||
         return 0
     chmod 700 "$1/bin/jq"
-    if [ "$(sha256_of "$1/bin/jq")" != "$sum" ] || ! "$1/bin/jq" --version > /dev/null 2>&1; then
+    if [ "$(sha256_of "$1/bin/jq")" != "$sum" ] || ! HOME=/dev/null "$1/bin/jq" --version > /dev/null 2>&1; then
         rm -f "$1/bin/jq"
         return 0
     fi

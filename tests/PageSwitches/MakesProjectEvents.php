@@ -19,6 +19,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use Domain\Code\Tests\Support\SeedsCodeComments;
 use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
@@ -53,8 +54,24 @@ use Illuminate\Support\Facades\Queue;
  */
 trait MakesProjectEvents
 {
+    use SeedsCodeComments;
     use SeedsImportedReleases;
     use SeedsLinks;
+
+    /**
+     * A comment is written on a project's file.
+     *
+     * @return Generator<int, string>
+     */
+    private function codeCommentEvents(PageEvent $event): Generator
+    {
+        $projectId = $event->idOf('project')->getOrCall($this->project(...));
+        $chatId = $this->chatOf($event);
+
+        $this->commentOn($projectId, $chatId, self::CODE_FILE, 1, 'A comment.');
+
+        yield 'a comment is written on code';
+    }
 
     /**
      * What a copy of the project takes along, and a link of the project, change.
@@ -270,7 +287,7 @@ trait MakesProjectEvents
     }
 
     /**
-     * A domain that is switched off.
+     * A domain that is switched off, and one whose own page is open.
      *
      * @return Generator<int, string>
      */
@@ -279,6 +296,14 @@ trait MakesProjectEvents
         $this->dispatch(new UpdateDomainSwitchCommand('scripts', UpdateDomainSwitchData::new(false)));
 
         yield 'a domain is switched off';
+
+        $this->dispatch(new UpdateDomainSwitchCommand('machines', UpdateDomainSwitchData::new(false)));
+
+        yield 'the machines are switched off';
+
+        $this->dispatch(new UpdateDomainSwitchCommand('machines', UpdateDomainSwitchData::new(true)));
+
+        yield 'the machines are switched on again';
     }
 
     /**

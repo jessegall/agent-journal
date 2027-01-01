@@ -14,6 +14,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\SettingDeclaration;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentStartCreated;
@@ -35,7 +36,6 @@ use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\TasksDomain;
 use Domain\TestExtension\Commands\AddNotesProfile\AddNotesProfileCommand;
 use Domain\TestExtension\Commands\AllowNotesReading\AllowNotesReadingCommand;
-use Domain\TestExtension\Commands\AskNotesProgram\AskNotesProgramCommand;
 use Domain\TestExtension\Commands\ChangeNotesChatListing\ChangeNotesChatListingCommand;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Commands\ExtendNotesReading\ExtendNotesReadingCommand;
@@ -44,6 +44,7 @@ use Domain\TestExtension\Commands\LimitNotesProfile\LimitNotesProfileCommand;
 use Domain\TestExtension\Commands\NoteWaitingTasks\NoteWaitingTasksCommand;
 use Domain\TestExtension\Commands\PlanNotesReading\PlanNotesReadingCommand;
 use Domain\TestExtension\Commands\RemoveNotesProfile\RemoveNotesProfileCommand;
+use Domain\TestExtension\Commands\RequestNotesProgram\RequestNotesProgramCommand;
 use Domain\TestExtension\Commands\StartNotesChat\StartNotesChatCommand;
 use Domain\TestExtension\Commands\StartNotesReader\StartNotesReaderCommand;
 use Domain\TestExtension\Commands\StartSourcedNotesReader\StartSourcedNotesReaderCommand;
@@ -51,6 +52,7 @@ use Domain\TestExtension\Commands\StopNotesAgent\StopNotesAgentCommand;
 use Domain\TestExtension\Commands\TryNotesAgentStart\TryNotesAgentStartCommand;
 use Domain\TestExtension\Dispatchers\ArchiveDispatcher;
 use Domain\TestExtension\Dispatchers\NotesDispatcher;
+use Domain\TestExtension\Events\TestNoteEvent;
 use Domain\TestExtension\Examples\NotesExample;
 use Domain\TestExtension\Http\Menus\NotesLimitProfileMenuExtension;
 use Domain\TestExtension\Http\Menus\NotesProfileMenuExtension;
@@ -77,7 +79,7 @@ use Domain\TestExtension\Listeners\KeepProgramAllowance;
 use Domain\TestExtension\Listeners\KeepRefusedMessage;
 use Domain\TestExtension\Listeners\NoteAgentWaiting;
 use Domain\TestExtension\Listeners\NoteBranchMove;
-use Domain\TestExtension\Listeners\NoteProgramAnswered;
+use Domain\TestExtension\Listeners\NoteProgramReplied;
 use Domain\TestExtension\Mcp\Tools\AddNoteTool;
 use Domain\TestExtension\Mcp\Tools\ReadAgentTool;
 use Domain\TestExtension\Mcp\Tools\ReadChatsTool;
@@ -102,7 +104,10 @@ use Override;
  * Journal Test Extension: notes, on a page of their own and beside every chat, in a journal without scripts.
  */
 #[Registers(
-    models: ['test-note' => Note::class, 'test-extension-program-allowance' => ProgramAllowance::class],
+    models: [
+        'test-note' => Note::class,
+        'test-extension-program-allowance' => ProgramAllowance::class,
+    ],
     commands: [
         StartNotesReaderCommand::class,
         StartSourcedNotesReaderCommand::class,
@@ -118,7 +123,7 @@ use Override;
         NoteWaitingTasksCommand::class,
         StopNotesAgentCommand::class,
         TryNotesAgentStartCommand::class,
-        AskNotesProgramCommand::class,
+        RequestNotesProgramCommand::class,
         ChangeNotesChatListingCommand::class,
     ],
     tools: [
@@ -215,7 +220,7 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     {
         return [
             AgentMessageRefused::class => [KeepRefusedMessage::class],
-            AgentProgramAnswered::class => [NoteProgramAnswered::class],
+            AgentProgramAnswered::class => [NoteProgramReplied::class],
             AgentStartCreated::class => [NoteAgentWaiting::class],
             AgentStartMoved::class => [NoteAgentWaiting::class],
             IntegrationChangeDecided::class => [KeepDecidedChange::class],
@@ -282,6 +287,16 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     #[Override]
     public function sharedProps(): array
     {
-        return ['notes' => static fn (): array => Note::query()->latest('id')->limit(50)->pluck('title')->all()];
+        return ['notes' => DataResolver::liveReadOf($this->newestTitles(...), [TestNoteEvent::class])];
+    }
+
+    /**
+     * The titles of the newest notes.
+     *
+     * @return list<string>
+     */
+    private function newestTitles(): array
+    {
+        return Note::query()->latest('id')->limit(50)->textsOf('title');
     }
 }

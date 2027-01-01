@@ -25,12 +25,14 @@ final class FolderDockerResource extends JournalResource
      * @param  string  $storageId
      * @param  Option<string>  $writerId
      * @param  Option<string>  $actorId
+     * @param  Option<string>  $firstActorId
      * @param  string  $generation
      * @param  ProjectDockerStatus  $status
      * @param  CarbonImmutable  $usedAt
      * @param  int  $grantVersion
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  bool  $hasOtherActors
      * @param  Option<ProjectResource>  $root
      */
     public function __construct(
@@ -39,12 +41,14 @@ final class FolderDockerResource extends JournalResource
         public readonly string $storageId,
         public readonly Option $writerId,
         public readonly Option $actorId,
+        public readonly Option $firstActorId,
         public readonly string $generation,
         public readonly ProjectDockerStatus $status,
         public readonly CarbonImmutable $usedAt,
         public readonly int $grantVersion,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly bool $hasOtherActors,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,
     ) {}

@@ -169,9 +169,15 @@ final class TerminalUpdateTest extends EngineTestCase
 
         $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
 
-        $this->waitUntil(fn (): bool => $this->hasSettledOn(__('terminals.menus.updates.explain')));
+        $this->waitUntil(fn (): bool => $this->hasSettledOn(__('terminals.menus.renew_client.prompt')));
+
         $this->session?->press('down');
-        $this->waitUntil(fn (): bool => $this->hasSettledOn('› ○ '.__('terminals.menus.updates.always')));
+
+        $this->waitUntil(fn (): bool => $this->hasSettledOn('› '.__('terminals.menus.renew_client.update')));
+
+        $this->session?->press('down');
+
+        $this->waitUntil(fn (): bool => $this->hasSettledOn('› '.__('terminals.menus.renew_client.always')));
         $this->session?->press('enter');
 
         $yes = "{$this->journalFolder()}/always";

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Extensions;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
-use App\Http\Support\ViewerTimeZone;
 use Domain\Chat\Contracts\ChatNoticeSource;
 use Domain\Chat\Dto\ChatNotice;
 use Domain\Chat\Support\KnownAgents;
@@ -30,7 +30,6 @@ final readonly class UntakenNewsChatNotice implements ChatNoticeSource
         private AgentsApi $agents,
         private UntakenNewsStandings $standings,
         private KnownMembers $members,
-        private ViewerTimeZone $zone,
         private KnownAgents $known,
     ) {}
 
@@ -100,8 +99,8 @@ final readonly class UntakenNewsChatNotice implements ChatNoticeSource
      */
     private function noticeWith(UntakenNews $news): ChatNotice
     {
-        $since = $this->zone->timeOf($news->since)->format('H:i');
+        $text = trans_choice('chat.untaken_news.notice', $news->count);
 
-        return new ChatNotice(trans_choice('chat.untaken_news.notice', $news->count, ['since' => $since]));
+        return new ChatNotice($text, since: new Some($news->since));
     }
 }

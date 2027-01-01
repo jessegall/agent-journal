@@ -12,7 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
-use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
+use Domain\Artifacts\Commands\ReserveArtifactFiles\ReserveArtifactFilesCommand;
 use Domain\Artifacts\Data\SentFileData;
 use Domain\Artifacts\Dto\HeldFile;
 use Domain\Artifacts\Dto\HeldUpload;
@@ -93,7 +93,7 @@ final readonly class ArtifactStaging
     }
 
     /**
-     * Takes room for each held file and keeps it; a refusal gives back the room taken before it.
+     * Takes room for the held files and keeps them; refused as a whole, with no room taken.
      *
      * @param  Artifact  $artifact
      * @param  list<HeldUpload>  $held
@@ -101,26 +101,17 @@ final readonly class ArtifactStaging
      */
     public function reserve(Artifact $artifact, array $held): array
     {
+        if ($held === []) {
+            return [];
+        }
+
+        $fileIds = $this->commands->dispatch(new ReserveArtifactFilesCommand($artifact->id, $held));
         $staged = [];
 
-        try {
-            foreach ($held as $file) {
-                $room = $this->commands->dispatch(new ReserveArtifactFileCommand(
-                    $artifact->id,
-                    $file->held->digest,
-                    $file->held->size,
-                    $file->type,
-                    $file->uploadId,
-                ));
+        foreach ($held as $position => $file) {
+            $this->disk->keep($file->held);
 
-                $this->disk->keep($file->held);
-
-                $staged[] = new StagedFile($file->path, $file->held->digest, $room->id);
-            }
-        } catch (DomainRefusal $refusal) {
-            $this->withdraw($staged);
-
-            throw $refusal;
+            $staged[] = new StagedFile($file->path, $file->held->digest, $fileIds[$position]);
         }
 
         return $staged;

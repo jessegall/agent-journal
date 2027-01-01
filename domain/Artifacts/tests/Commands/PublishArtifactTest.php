@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Artifacts\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
+use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Commands\RemoveArtifactFiles\RemoveArtifactFilesCommand;
 use Domain\Artifacts\Data\SentFileData;
 use Domain\Artifacts\Data\TextEditData;
@@ -28,8 +30,10 @@ use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(PublishArtifactCommand::class)]
@@ -43,6 +47,30 @@ final class PublishArtifactTest extends EngineTestCase
         'path' => 'screens/home.html',
         'text' => '<h1>Orders</h1>',
     ];
+
+    #[WritesRecords('more matching screens than a test can publish in time')]
+    public function test_many_versions_reuse_every_screen_with_the_query_limit_on(): void
+    {
+        [$agent, $id] = $this->agentWithArtifact();
+        $this->publish($agent, $id, 0, [$this->index('home'), self::SCREEN]);
+        $screen = ArtifactScreen::query()->firstOrFail();
+        $rows = [];
+
+        for ($number = 0; $number < 540; $number++) {
+            $rows[] = [...$screen->getAttributes(), 'id' => (string) Str::ulid(), 'name' => "copy{$number}"];
+        }
+
+        foreach (array_chunk($rows, 200) as $part) {
+            ArtifactScreen::query()->insert($part);
+        }
+
+        $this->dispatch(new UpdateSettingCommand(QueryLimit::SWITCH, true));
+        $this->publish($agent, $id, 1, []);
+        $this->asActor($agent, fn () => $this->dispatch(new RestoreArtifactVersionCommand($id, 2, 2)));
+        $artifact = Artifact::query()->findOrFail($id);
+        $this->assertCount(1, $artifact->versionNumbered(3)->get()->screens());
+        $this->assertSame(1, count($this->containers));
+    }
 
     /**
      * {@inheritDoc}

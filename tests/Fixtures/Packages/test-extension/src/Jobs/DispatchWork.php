@@ -17,8 +17,8 @@ use Illuminate\Foundation\Queue\Queueable;
  * Dispatches a review for the agent that owns the work, using the key saved by the extension, in the project and at the
  * commit it names when it names them.
  */
-#[RequiresOptionalDomain(DelegationDomain::class)]
 #[RequiresOptionalDomain(ProfilesDomain::class)]
+#[RequiresOptionalDomain(DelegationDomain::class)]
 final class DispatchWork implements ShouldQueue
 {
     use Queueable;

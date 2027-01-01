@@ -30,6 +30,7 @@ final class StorageLockResource extends JournalResource
      * @param  Option<string>  $identity
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  bool  $isTurnOver
      * @param  Option<ProjectResource>  $root
      */
     public function __construct(
@@ -42,6 +43,7 @@ final class StorageLockResource extends JournalResource
         public readonly Option $identity,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly bool $isTurnOver,
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,
     ) {}

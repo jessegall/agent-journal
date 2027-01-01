@@ -90,6 +90,35 @@ final class JournalUpdatesScriptTest extends EngineTestCase
         $this->assertSame([], File::glob("{$this->folder()}/{lock,failed,.fetched*}", GLOB_BRACE));
     }
 
+    public function test_a_yes_for_one_version_brings_those_files_and_leaves_the_setting(): void
+    {
+        $this->assertSame('', $this->runStep('once'));
+
+        $this->assertSame("{$this->digest()}\n", File::get("{$this->folder()}/current"));
+        $this->assertFileDoesNotExist("{$this->folder()}/always");
+    }
+
+    public function test_a_yes_for_another_version_brings_nothing(): void
+    {
+        $this->runStep('once_for_others');
+
+        $this->assertSame([], $this->calls());
+    }
+
+    public function test_a_yes_for_one_version_takes_no_files_with_another_digest_or_an_open_address(): void
+    {
+        $this->runStep('once_refused', ['DIGEST' => str_repeat('a', 64)]);
+
+        $this->assertNothingUsed('damaged');
+
+        File::delete("{$this->world->home}/curl-calls");
+
+        $this->runStep('once_refused', ['ORIGIN' => 'http://journal.example']);
+
+        $this->assertSame([], $this->calls());
+        $this->assertSame("unreached\n", File::get("{$this->world->home}/failure"));
+    }
+
     public function test_the_key_of_the_terminal_stands_on_no_command_line(): void
     {
         $this->runStep('chosen');

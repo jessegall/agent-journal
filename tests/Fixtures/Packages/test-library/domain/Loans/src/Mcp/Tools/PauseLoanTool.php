@@ -15,8 +15,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('test_library_loans_pause')]
-#[Description('test_library_loans.tools.pause.description')]
 #[Policy(Loan::class, Authorize::Update)]
+#[Description('test_library_loans.tools.pause.description')]
 final class PauseLoanTool extends CommandTool
 {
     protected string $command = PauseLoanCommand::class;

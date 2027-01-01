@@ -7,7 +7,7 @@ inspect_machine() {
     local release=$1 port=$2 results inspector status=0
     results="$(dirname "$(print_location_file)")/install-requirements.json"
     write_findings "$results" '{}'
-    inspect_requirements "$results" "$port" &
+    inspect_requirements "$results" "$port" > /dev/null 2>&1 &
     inspector=$!
     # The screen stays until Enter once every check is done; Enter before that shows it again.
     while :; do
@@ -15,7 +15,7 @@ inspect_machine() {
             status=$?
             break
         }
-        [ "$(jq -r '.checked // ""' "$results")" = yes ] && break
+        [ "$(HOME=/dev/null jq -r '.checked // ""' "$results")" = yes ] && break
     done
     kill "$inspector" 2> /dev/null
     rm -f -- "$results"
@@ -25,7 +25,7 @@ inspect_machine() {
 # Each check in turn: running while it is looked at, then done or failed with what was found; those after it wait.
 inspect_requirements() {
     local results=$1 port=$2 found
-    found=$(jq -n --arg waiting "$(print_text menu.requirement_waiting)" \
+    found=$(HOME=/dev/null jq -n --arg waiting "$(print_text menu.requirement_waiting)" \
         '[("docker", "docker_running", "version", "address", "space", "earlier")
         | {("found_" + .): $waiting, ("state_" + .): "waiting"}] | add')
     write_findings "$results" "$found"
@@ -52,7 +52,7 @@ inspect_requirements() {
     found=$(mark_requirement_running "$results" "$found" earlier)
     found=$(write_requirement_result "$results" "$found" earlier "$(check_earlier_install)")
     mkdir -p "$INSTALL_WORK" && find_cluster > "$INSTALL_WORK/cluster" || :
-    write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {checked: "yes"}')"
+    write_findings "$results" "$(printf '%s\n' "$found" | HOME=/dev/null jq -c '. + {checked: "yes"}')"
 }
 
 # Marks one check as running before it is looked at, and prints the findings with it.
@@ -107,7 +107,7 @@ system_name() {
 }
 
 with_finding() {
-    printf '%s\n' "$1" | jq -c --arg name "$2" --arg state "$3" --arg value "$4" '.["found_" + $name] = $value | .["state_" + $name] = $state'
+    printf '%s\n' "$1" | HOME=/dev/null jq -c --arg name "$2" --arg state "$3" --arg value "$4" '.["found_" + $name] = $value | .["state_" + $name] = $state'
 }
 
 # The free space of the disk with the user's home folder, where the journal goes unless they choose otherwise.

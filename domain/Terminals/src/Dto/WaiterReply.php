@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Terminals\Enums\WaiterAction;
 use Domain\Terminals\Enums\WaiterHeader;
+use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
@@ -58,12 +59,13 @@ final class WaiterReply extends JournalDto
     }
 
     /**
-     * The answer that has the waiter leave the question about newer files for the display.
+     * The answer that has the waiter leave the question about the newer files of the digest for the display.
      */
-    public function withUpdateQuestion(): self
+    public function withUpdateQuestion(string $digest): self
     {
         return new self($this->work, [
             ...$this->headers,
+            TerminalSignRequest::DIGEST_HEADER => $digest,
             __('terminals.update_offer.question_header') => 'yes',
         ], $this->line);
     }

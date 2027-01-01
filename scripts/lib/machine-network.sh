@@ -51,7 +51,7 @@ update_machine_network() {
     pin=$(openssl x509 -in "$certificate/certificate.pem" -pubkey -noout | openssl pkey -pubin -outform DER |
         openssl dgst -sha256 -binary | openssl base64 -A) || return 1
     [ "${#pin}" -eq 44 ] || return 1
-    jq -nc --arg ip "$ip" --argjson port "$port" --arg name "$name" --arg pin "sha256//$pin" \
+    HOME=/dev/null jq -nc --arg ip "$ip" --argjson port "$port" --arg name "$name" --arg pin "sha256//$pin" \
         --argjson reportedAt "$timestamp" '{ip: $ip, port: $port, name: $name, pin: $pin, reportedAt: $reportedAt}' \
         > "$updates/machine-network-report.new"
     mv -f "$updates/machine-network-report.new" "$updates/machine-network-report"

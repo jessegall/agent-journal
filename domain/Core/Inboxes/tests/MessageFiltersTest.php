@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -36,6 +37,103 @@ final class MessageFiltersTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsInbox;
+
+    public function test_the_last_messages_across_inboxes_apply_the_filter_before_the_limit(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $writer = $this->actor();
+        $other = $this->newActor();
+        $first = $this->inboxWith($writer, $other);
+        $second = $this->inboxWith($writer, $other);
+        $wanted = $inboxes->send($first->id, 'Earlier');
+
+        $this->asActor($other, function () use ($inboxes, $first, $second): void {
+            foreach (range(1, 3) as $number) {
+                $inboxes->send($first->id, "Other {$number}");
+                $inboxes->send($second->id, "Other {$number}");
+            }
+        });
+
+        $filters = MessageFilters::inInbox([$first->id, $second->id])->writtenBy($writer)->last(1);
+
+        $this->assertSame([$wanted->id], $inboxes->findMessages($filters)->keys()->all());
+    }
+
+    #[WritesRecords('more inboxes than a test has time to open')]
+    public function test_newest_messages_across_many_inboxes_read_a_bounded_number(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $writer = $this->newActor();
+        $inbox = $this->inboxWith($writer);
+        $this->fillInbox($inbox->id, $writer, 1);
+        $ids = array_map(
+            static fn (int $number): string => str_pad((string) $number, 26, 'c', STR_PAD_LEFT),
+            range(1, 1400),
+        );
+
+        DB::statement('set local session_replication_role = replica');
+        DB::statement(<<<'SQL'
+            insert into messages
+            select (jsonb_populate_record(null::messages, to_jsonb(messages) || jsonb_build_object(
+                'id', lpad((n * 10 + item)::text, 26, 'd'), 'inbox_id', lpad(n::text, 26, 'c'), 'number', item
+            ))).*
+            from messages, generate_series(1, 1400) as n, lateral generate_series(1, 1 + n % 5) as item
+            where inbox_id = ?
+            SQL, [$inbox->id]);
+        DB::statement('set local session_replication_role = default');
+        DB::statement('analyze messages');
+        $filters = MessageFilters::inInbox($ids)->last(50);
+
+        $read = $this->recordsReadFrom('messages', function () use ($inboxes, $filters): void {
+            $this->assertCount(50, $inboxes->findMessages($filters, new MessageHeaders()));
+        });
+
+        $this->assertLessThan(5000, $read);
+    }
+
+    #[WritesRecords('more unrelated messages than a test has time to send')]
+    public function test_newest_messages_of_quiet_inboxes_skip_newer_messages_elsewhere(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $writer = $this->newActor();
+        $reader = $this->actor();
+        $first = $this->inboxWith($writer, $reader);
+        $second = $this->inboxWith($writer, $reader);
+        $other = $this->inboxWith($writer);
+        $this->fillInboxReadBy($first->id, $writer, $reader, 50, 0);
+        $this->fillInboxReadBy($second->id, $writer, $reader, 50, 0);
+        $this->travel(1)->seconds();
+        DB::statement(<<<'SQL'
+            insert into messages (id, inbox_id, actor_id, number, body, created_at, updated_at)
+            select lpad(n::text, 26, 'b'), ?, ?, n, 'other', now() + interval '1 second', now()
+            from generate_series(1, 20000) as n
+            SQL, [$other->id, $writer->actorId()]);
+        $filters = MessageFilters::inInbox([$first->id, $second->id])->last(50);
+
+        $read = $this->recordsReadFrom('messages', function () use ($inboxes, $filters): void {
+            $this->assertCount(50, $inboxes->findMessages($filters, new MessageHeaders()));
+        });
+
+        $this->assertLessThan(5000, $read);
+    }
+
+    public function test_the_newest_messages_of_several_inboxes_read_only_what_they_need(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $writer = $this->newActor();
+        $reader = $this->actor();
+        $first = $this->inboxWith($writer, $reader);
+        $second = $this->inboxWith($writer, $reader);
+        $this->fillInboxReadBy($first->id, $writer, $reader, 1000, 0);
+        $this->fillInboxReadBy($second->id, $writer, $reader, 1000, 0);
+        $filters = MessageFilters::inInbox([$first->id, $second->id])->last(50);
+
+        $read = $this->recordsReadFrom('messages', function () use ($inboxes, $filters): void {
+            $this->assertCount(50, $inboxes->findMessages($filters, new MessageHeaders()));
+        });
+
+        $this->assertLessThanOrEqual(150, $read);
+    }
 
     public function test_a_read_without_a_bound_and_a_limit_below_one_are_refused(): void
     {

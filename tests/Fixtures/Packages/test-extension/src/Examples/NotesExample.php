@@ -48,10 +48,7 @@ final class NotesExample extends ListPageExample
     #[Override]
     public function landing(): ListLandingData
     {
-        return ListLandingData::from([
-            'line' => __('test_extension.way'),
-            'sections' => [],
-        ]);
+        return ListLandingData::from(['line' => __('test_extension.way')]);
     }
 
     /**

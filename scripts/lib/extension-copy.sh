@@ -49,7 +49,7 @@ start_copy() {
     random_hex 16 > "$work/change/password"
     # The extension shares the loopback, so a connection over it has to give a password too.
     # shellcheck disable=SC2086
-    try_docker run -d --name "$(print_try_name db)" --network none $TRY_DATABASE_LIMITS \
+    try_docker run -d --name "$(print_try_name db)" --network none $TRY_DATABASE_LIMITS --label "$(print_installation_label)" \
         -e "POSTGRES_USER=$COPY_ADMIN" -e POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 -e "POSTGRES_PASSWORD=$(cat "$work/change/admin-password")" \
         "${image:-postgres:18-alpine}" > /dev/null || return 1
     until is_copy_ready; do
@@ -121,6 +121,7 @@ run_in_copy() {
     # The settings are options, each a word of its own.
     # shellcheck disable=SC2086
     try_docker run --rm -i --name "$(print_try_name app)" --network "container:$(print_try_name db)" $TRY_LIMITS $TRY_RIGHTS \
+        --label "$(print_installation_label)" \
         ${JOURNAL_COPY_SETTINGS:-} \
         -e APP_ENV=production -e APP_DEBUG=false -e "APP_KEY=$(cat "$work/change/key")" \
         -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \

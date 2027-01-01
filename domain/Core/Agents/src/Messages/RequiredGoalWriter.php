@@ -9,10 +9,14 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Dto\RequiredDuty;
 use Domain\Core\Agents\Dto\RequiredGoalItem;
 use Domain\Core\Agents\Dto\RequiredSubject;
 use Domain\Core\Agents\Enums\RequiredAction;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 
@@ -54,6 +58,56 @@ final readonly class RequiredGoalWriter
         }
 
         return new None();
+    }
+
+    /**
+     * Who wrote the message of each of the duties and where, in their order, read for all of them at once; a duty whose
+     * message or chat is gone is left out.
+     *
+     * @param  list<RequiredGoalItem>  $items
+     * @return list<RequiredSubject>
+     */
+    public function subjectsOf(array $items): array
+    {
+        $messageIds = array_map(static fn (RequiredGoalItem $item): string => $item->messageId, $items);
+        $inboxIds = array_map(static fn (RequiredGoalItem $item): string => $item->inboxId, $items);
+
+        $messages = $this->inboxes->findMessages(MessageFilters::all()->only($messageIds), new MessageHeaders());
+        $inboxes = $this->inboxes->findMany(InboxFilters::all()->only(array_values(array_unique($inboxIds))));
+        $names = $this->names->namesOf($messages->pluck('actorId')->values()->all());
+        $subjects = [];
+
+        foreach ($items as $item) {
+            $message = $messages->get($item->messageId);
+            $inbox = $inboxes->get($item->inboxId);
+
+            if ($message === null || $inbox === null) {
+                continue;
+            }
+
+            $subjects[] = new RequiredSubject(
+                item: $item,
+                writerId: $message->actorId,
+                writer: self::plain($names[$message->actorId] ?? $message->actorId),
+                chat: self::plain($inbox->label),
+            );
+        }
+
+        return $subjects;
+    }
+
+    /**
+     * What is to be done for each of the duties, as subjectsOf reads them.
+     *
+     * @param  list<RequiredGoalItem>  $items
+     * @return list<RequiredDuty>
+     */
+    public function whatOfEach(array $items): array
+    {
+        return array_map(
+            fn (RequiredSubject $subject): RequiredDuty => new RequiredDuty($subject->item, $this->whatOf($subject)),
+            $this->subjectsOf($items),
+        );
     }
 
     /**

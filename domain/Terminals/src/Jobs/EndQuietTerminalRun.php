@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Jobs;
 
+use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
@@ -12,10 +13,12 @@ use App\Engine\Domains\Ids;
 use App\Engine\Options\Option;
 use Domain\Machines\Contracts\MachinesApi;
 use Domain\Machines\MachineFilters;
+use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunCommand;
 use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Commands\ReportMachineWait\ReportMachineWaitCommand;
 use Domain\Terminals\Models\MachineAgent;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\LostPrograms;
 use Domain\Terminals\Support\TerminalExpiryClock;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -24,7 +27,8 @@ use stdClass;
 /**
  * Ends the run of each connected terminal chat whose driver gave no sign for so long that its terminal is gone, as a
  * crash leaves no hook to end it. A chat that is quiet for less, as during a sleep or without a network, goes on when
- * it is back. A start a program took and never made is wanted again.
+ * it is back, unless another program of its machine shows that its own is lost. A start a program took and never made
+ * is wanted again.
  */
 #[RunEvery(1)]
 final class EndQuietTerminalRun implements BusMessage, ShouldQueue
@@ -47,6 +51,7 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
         TerminalExpiryClock $clock,
         MachinesApi $machines,
         Repository $cache,
+        LostPrograms $lost,
     ): void {
         $clock->tick();
 
@@ -57,7 +62,10 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
 
         $time = now();
         $mayExpire = $clock->mayExpire(false);
-        $finds = [TerminalChat::query()->silentSinceTakenAt($time)->select('id')->toBase()];
+        $finds = [
+            TerminalChat::query()->silentSinceTakenAt($time)->select('id')->toBase(),
+            TerminalChat::query()->quietAt($time)->select('id')->toBase(),
+        ];
 
         if ($mayExpire) {
             $finds[] = TerminalChat::query()->goneAt($time, $clock->mayExpire(true))->select('id')->toBase();
@@ -67,15 +75,38 @@ final class EndQuietTerminalRun implements BusMessage, ShouldQueue
 
         FoundByAny::keep($quiet, $finds);
 
-        $chatIds = $quiet->oldest('connected_until')->limit(self::ROUND_LIMIT)->pluck('id');
+        $chats = $quiet->with('driverRun')->oldest('connected_until')->limit(self::ROUND_LIMIT)->get();
 
-        foreach ($chatIds as $chatId) {
-            $commands->dispatch(new EndQuietTerminalRunCommand($chatId));
+        foreach ($chats as $chat) {
+            $isDue = $chat->driverRun->is_ended
+                || $chat->isSilentSinceTakenAt($time)
+                || ($mayExpire && $chat->isGoneAt($time))
+                || $lost->isLost($chat->asResource());
+
+            if ($isDue) {
+                $commands->dispatch(self::closingOf($chat));
+            }
         }
 
         if ($mayExpire) {
             $this->reportWaiting($commands, $machines, $cache);
         }
+    }
+
+    /**
+     * What closes the quiet chat: ending its run, or only disconnecting it when that run has ended already.
+     *
+     * @param  TerminalChat  $chat
+     * @return Command<mixed>
+     */
+    private static function closingOf(TerminalChat $chat): Command
+    {
+        // Ending an ended run raises no event, so nothing else would close the chat, and every round would find it.
+        if ($chat->driverRun->is_ended) {
+            return new DisconnectChatOfEndedRunCommand($chat->id, $chat->driver_run_id);
+        }
+
+        return new EndQuietTerminalRunCommand($chat->id);
     }
 
     /**

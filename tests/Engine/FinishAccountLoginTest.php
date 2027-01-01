@@ -49,7 +49,7 @@ final class FinishAccountLoginTest extends EngineTestCase
         $label = "{$provider->label()} account";
         $numberedLabel = "{$label} 2";
         $first = $this->startedLogin($provider);
-        $second = $this->startedLogin($provider);
+        $second = $this->startedLogin($provider, false);
 
         $this->dispatch(new FinishAccountLoginCommand($first->id, true));
         $this->dispatch(new FinishAccountLoginCommand($second->id, true));
@@ -124,6 +124,23 @@ final class FinishAccountLoginTest extends EngineTestCase
         $this->assertFileExists("{$root}/{$second->id}/auth.json");
     }
 
+    public function test_signing_in_again_as_another_connected_account_notices_the_other_account(): void
+    {
+        $provider = new CodexAccountProvider();
+        $first = $this->startedLogin($provider);
+        $second = $this->startedLogin($provider, false);
+        $this->dispatch(new FinishAccountLoginCommand($first->id, true, new None(), new Some(self::EMAIL)));
+        $this->dispatch(new FinishAccountLoginCommand($second->id, true, new None(), new Some('other@example.test')));
+
+        $data = StartAccountLoginData::new($provider, new Some($first->id));
+        $renewal = $this->dispatch(new StartAccountLoginCommand($data));
+        $this->dispatch(new FinishAccountLoginCommand($renewal->id, true, new None(), new Some('other@example.test')));
+
+        $login = AccountLogin::query()->findOrFail($renewal->id);
+        $this->assertSame(AccountLoginStatus::Failed, $login->status);
+        Queue::assertPushed(PublishAccountLogin::class, fn (PublishAccountLogin $job): bool => $job->accountId === $second->id);
+    }
+
     public function test_a_late_or_repeated_publication_does_not_replace_a_newer_login(): void
     {
         $root = storage_path('framework/testing/accounts-'.uniqid());
@@ -161,13 +178,15 @@ final class FinishAccountLoginTest extends EngineTestCase
     /**
      * A login of the provider, started with its job held back.
      */
-    private function startedLogin(AccountProvider $provider): AccountLogin
+    private function startedLogin(AccountProvider $provider, bool $newActor = true): AccountLogin
     {
         Queue::fake();
 
         $data = StartAccountLoginData::new($provider);
 
-        $this->actor();
+        if ($newActor) {
+            $this->actor();
+        }
 
         $started = $this->dispatch(new StartAccountLoginCommand($data));
 

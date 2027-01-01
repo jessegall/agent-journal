@@ -107,7 +107,7 @@ final class NoteTitleSourceTest extends EngineTestCase
         $shown = $this->openWhole('/settings');
         $events = array_merge(...array_column($shown['liveProps']['navigationRows']['listeners'], 'events'));
 
-        $this->assertSame(['.DomainSwitchEvent', '.NoteEvent'], $events);
+        $this->assertSame(['.DomainSwitchEvent', '.TestNoteEvent'], $events);
 
         $visit = fn (): mixed => $this->visitFrom($shown, route('tasks.index'))->assertJsonMissingPath(
             'props.navigationRows',

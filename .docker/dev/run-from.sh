@@ -11,6 +11,7 @@ project=$(cd "$(dirname "$0")/../.." && pwd -P)
 . "$project/scripts/lib/artifact-viewer.sh"
 . "$project/scripts/lib/ports.sh"
 . "$project/scripts/lib/demos.sh"
+. "$project/scripts/lib/installation.sh"
 
 main() {
     local folder releases checkout before
@@ -41,6 +42,7 @@ main() {
         docker compose up --detach --no-deps updater
         return
     fi
+    keep_installation_id
     prepare_demo_sockets docker compose
     docker compose up --detach --remove-orphans
 }
@@ -87,7 +89,7 @@ build_page_files() {
 # Stops Vite's service, which a checkout of its own does without, and removes the file that sends its pages there.
 stop_vite() {
     cd "$1"
-    docker compose rm --stop --force vite
+    docker compose rm --stop --force --volumes vite
     rm -f "$2/public/hot"
 }
 

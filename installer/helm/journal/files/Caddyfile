@@ -355,23 +355,26 @@ import {$JOURNAL_ARTIFACT_VIEWER_RULES:/srv/artifact-view/ArtifactViewCaddyfile}
 	import no_worker
 	import no_demo_names
 	log_skip
-	@unnamed expression `'{$JOURNAL_PLAY_AUTHORITY}' == ''`
-	respond @unnamed 404
-	@other not path /play /play/screen /play/probe/open /play/probe/walled /play/probe/ping
-	respond @other 404
-	request_header -Cookie
-	request_header -Authorization
-	header -Set-Cookie
-	request_body {
-		max_size 4KiB
-	}
-	import visitors
-	reverse_proxy app:54706 {
-		import canonical
-		header_up Host {$JOURNAL_PLAY_AUTHORITY}
-		header_up X-Forwarded-Host {$JOURNAL_PLAY_AUTHORITY}
-		header_up X-Forwarded-Proto https
-		import app_transport
+	# In a route, as Caddy would otherwise ask who sends a large body before these two are dropped.
+	route {
+		request_header -Cookie
+		request_header -Authorization
+		@unnamed expression `'{$JOURNAL_PLAY_AUTHORITY}' == ''`
+		respond @unnamed 404
+		@other not path /play /play/screen /play/probe/open /play/probe/walled /play/probe/ping
+		respond @other 404
+		header -Set-Cookie
+		request_body {
+			max_size 4KiB
+		}
+		import visitors
+		reverse_proxy app:54706 {
+			import canonical
+			header_up Host {$JOURNAL_PLAY_AUTHORITY}
+			header_up X-Forwarded-Host {$JOURNAL_PLAY_AUTHORITY}
+			header_up X-Forwarded-Proto https
+			import app_transport
+		}
 	}
 }
 

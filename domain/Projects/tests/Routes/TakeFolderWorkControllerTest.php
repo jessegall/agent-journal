@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Routes;
 
 use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Http\Controllers\TakeFolderWorkController;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
@@ -40,6 +41,7 @@ final class TakeFolderWorkControllerTest extends EngineTestCase
         $this->postWith($key, '/folder-work/next')->assertExactJson([
             'id' => $work,
             'command' => 'cat',
+            'installation' => $this->app->make(InstallationId::class)->value(),
             'input' => base64_encode("two\nlines"),
         ]);
 

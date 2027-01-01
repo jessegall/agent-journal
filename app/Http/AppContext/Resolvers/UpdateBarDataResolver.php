@@ -115,7 +115,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
     }
 
     /**
-     * The muted line: the part the build works on, or which version keeps running after a failure.
+     * The muted line: the part the build works on, or after a failure which version keeps running and why it failed.
      *
      * @param  UpdateStatus  $status
      * @param  UpdateBarStatus  $barStatus
@@ -131,12 +131,42 @@ final readonly class UpdateBarDataResolver implements PageResolver
         }
 
         if ($barStatus->is(UpdateBarStatus::Failed)) {
-            return $status->installed
-                ->map(CommitFormatter::shortOf(...))
-                ->map(self::keepsRunningOf(...));
+            return $this->failureDetailOf($status);
         }
 
         return new None();
+    }
+
+    /**
+     * The version that still runs, unless the update reached the new one, with the reason when the updater wrote one.
+     *
+     * @param  UpdateStatus  $status
+     * @return Option<string>
+     */
+    private function failureDetailOf(UpdateStatus $status): Option
+    {
+        $kept = $status->installed
+            ->filterNot(static fn (string $commit): bool => $status->target->select($commit)->isDefined())
+            ->map(CommitFormatter::shortOf(...))
+            ->map(self::keepsRunningOf(...));
+
+        return $status->reason->map($this->reasonAfter(?, $kept))->orElse($kept);
+    }
+
+    /**
+     * The reason, after the line of the version that still runs when there is one.
+     *
+     * @param  string  $reason
+     * @param  Option<string>  $kept
+     * @return string
+     */
+    private function reasonAfter(string $reason, Option $kept = new None()): string
+    {
+        foreach ($kept as $line) {
+            return "{$line} · {$reason}";
+        }
+
+        return $reason;
     }
 
     /**

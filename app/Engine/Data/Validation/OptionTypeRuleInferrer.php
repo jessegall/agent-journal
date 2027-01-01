@@ -79,7 +79,11 @@ final class OptionTypeRuleInferrer implements RuleInferrer
      */
     private function plainTypeOf(DataProperty $property): string
     {
-        $types = $this->plainTypes[$property->className] ??= $this->readTypesOf($property->className);
+        /**
+         * @var class-string $class
+         */
+        $class = $property->className;
+        $types = $this->plainTypes[$class] ??= $this->readTypesOf($class);
 
         return $types[$property->name] ?? '';
     }

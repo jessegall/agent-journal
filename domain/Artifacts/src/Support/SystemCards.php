@@ -31,7 +31,7 @@ final readonly class SystemCards
 
     private const int PANE_HEIGHT_MOST = 700;
 
-    public function __construct(private UrlGenerator $urls) {}
+    public function __construct(private UrlGenerator $urls, private StillRules $rules) {}
 
     /**
      * The screen of each preview of the newest version, by the name of its component.
@@ -44,10 +44,7 @@ final readonly class SystemCards
         $screens = [];
 
         foreach ($system->versionNumbered($system->version) as $version) {
-            $found = ArtifactScreen::query()
-                ->forVersion($version->id)
-                ->limit(ArtifactLimits::SYSTEM_SCREEN_LIMIT)
-                ->get();
+            $found = $version->screens();
 
             foreach ($found as $screen) {
                 $screens[$screen->name] = $screen;
@@ -162,6 +159,7 @@ final readonly class SystemCards
                 'title' => $screen->title,
                 'width' => self::CARD_WIDTH,
                 'height' => self::CARD_HEIGHT,
+                'waitingLine' => $this->waitingLineOf($screen),
             ]);
         }
 
@@ -172,6 +170,21 @@ final readonly class SystemCards
             'title' => $screen->title,
             'width' => self::PANE_WIDTH,
             'height' => $height,
+            'waitingLine' => $this->waitingLineOf($screen),
         ]);
+    }
+
+    /**
+     * The word for a screen another writer made, which its frame has drawn again; none for any other.
+     *
+     * @param  ArtifactScreen  $screen
+     * @return Option<string>
+     */
+    private function waitingLineOf(ArtifactScreen $screen): Option
+    {
+        return Option::when(
+            $screen->isStale($this->rules->number()),
+            static fn (): string => __('artifacts.screen.getting_ready'),
+        );
     }
 }

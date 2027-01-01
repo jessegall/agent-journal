@@ -1,0 +1,4 @@
+[
+    {"Containers": -1, "Created": 1790000000, "Id": "sha256:1111111111111111111111111111111111111111111111111111111111111111", "Labels": null, "ParentId": "", "RepoDigests": [], "RepoTags": [], "SharedSize": 7800000, "Size": 128000000},
+    {"Containers": -1, "Created": 1790000000, "Id": "sha256:2222222222222222222222222222222222222222222222222222222222222222", "Labels": null, "ParentId": "", "RepoDigests": ["alpine@sha256:3333333333333333333333333333333333333333333333333333333333333333"], "RepoTags": ["alpine:3.21"], "SharedSize": 0, "Size": 7800000}
+]

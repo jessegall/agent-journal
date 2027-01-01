@@ -100,7 +100,7 @@ final class WaitingStateTest extends EngineTestCase
         $this->assertSame(0, $this->waitCountOf($agent));
     }
 
-    public function test_a_stop_by_the_agent_itself_gives_a_notice_only_while_it_waits_for_that_process(): void
+    public function test_a_stop_by_the_agent_itself_ends_the_wait_without_a_notice(): void
     {
         $agent = $this->agentActor();
         $processId = $this->suiteOf($agent);
@@ -112,8 +112,10 @@ final class WaitingStateTest extends EngineTestCase
         Queue::assertNotPushed(DeliverNotice::class);
 
         $this->asActor($agent, fn () => $this->dispatch(new StopProcessCommand($processId)));
+        $this->hookOf($agent, 'PostToolUse');
 
-        Queue::assertPushed(DeliverNotice::class, 1);
+        Queue::assertNotPushed(DeliverNotice::class);
+        $this->assertSame(0, $this->waitCountOf($agent));
     }
 
     public function test_the_wait_ends_when_all_processes_of_the_agent_are_stopped(): void

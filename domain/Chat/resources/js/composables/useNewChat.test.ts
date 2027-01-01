@@ -30,10 +30,14 @@ function projectOf(value: string) {
     return { option: { value, label: value }, folders: [] };
 }
 
+const codexHere = { ...codex, id: "codex-here" };
+
 function chatOn(account: string, model: string, effort: string) {
+    const isOnOwnMachine = ref(false);
     const form = ref({
         name: null,
         accounts: [claude, codex],
+        machineAccounts: [claude, codexHere],
         projects: [projectOf("garden"), projectOf("shed")],
         repositories: [{ project: "shed", name: "acme/shed", isOpened: false }],
         choices: [profile],
@@ -46,14 +50,17 @@ function chatOn(account: string, model: string, effort: string) {
     const page = mount(
         defineComponent({
             setup() {
-                chat = useNewChat(() => form.value);
+                chat = useNewChat(
+                    () => form.value,
+                    () => isOnOwnMachine.value,
+                );
 
                 return () => null;
             },
         }),
     );
 
-    return { chat, form, page };
+    return { chat, form, page, isOnOwnMachine };
 }
 
 beforeEach(() => sessionStorage.clear());
@@ -180,4 +187,30 @@ it("holds the bytes of a chosen file itself", async () => {
 
     await vi.waitFor(() => expect(toRaw(chat.values.files[0])).not.toBe(chosen));
     expect(await chat.values.files[0].text()).toBe("12345");
+});
+
+it("offers the accounts of your machine for a chat there, and keeps the program that was chosen", async () => {
+    const { chat, isOnOwnMachine } = chatOn("codex", "luna", "high");
+
+    isOnOwnMachine.value = true;
+    await nextTick();
+
+    expect(chat.accounts.value.map((offered) => offered.id)).toEqual(["claude", "codex-here"]);
+    expect(chat.values.account).toBe("codex-here");
+    expect(chat.values.effort).toBe("high");
+
+    chat.values.machine = "";
+    isOnOwnMachine.value = false;
+    await nextTick();
+
+    expect(chat.values.account).toBe("codex");
+});
+
+it("offers the accounts of your machine once one of your machines is chosen", async () => {
+    const { chat } = chatOn("codex", "luna", "low");
+
+    chat.values.machine = "laptop";
+    await nextTick();
+
+    expect(chat.values.account).toBe("codex-here");
 });

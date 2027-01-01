@@ -20,14 +20,19 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CopiesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[TestSubject(WorkedPlanSection::class)]
 final class WorkedPlanSectionTest extends EngineTestCase
 {
+    use CopiesRecords;
     use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsPlans;
@@ -116,6 +121,47 @@ final class WorkedPlanSectionTest extends EngineTestCase
         $looked = preg_grep('/"status" in \(\?\) and "plans"\."id" in/', $queries);
 
         $this->assertCount(1, $looked);
+    }
+
+    public function test_more_tasks_than_one_query_reads_come_whole_and_their_places_are_read_once_in_parts(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $plan = $this->planOf($agent, 'Paint the house');
+        $task = $this->asActor($agent, fn (): TaskResource => $this->taskIn($this->phaseOf($plan), 'Buy paint'));
+
+        $this->startPlan($plan->id);
+        $this->fillPhaseWithCopiesOf($task, 500);
+
+        $lines = [];
+        $work = function () use ($agent, &$lines): void {
+            $lines = $this->app->make(WorkedPlanSection::class)->linesFor($agent);
+        };
+
+        $queries = $this->queriesOn('plan_phase_tasks', $work);
+
+        $this->assertStringContainsString('The last pot', implode("\n", $lines));
+        $this->assertCount(2, preg_grep('/^select "plan_phase_tasks"/', $queries));
+    }
+
+    /**
+     * Puts that many copies of the task after it in its phase, the last one with a title of its own.
+     */
+    #[WritesRecords('more tasks in a phase than a test has time to add one by one')]
+    private function fillPhaseWithCopiesOf(TaskResource $task, int $count): void
+    {
+        $place = (array) DB::table('plan_phase_tasks')->where('task_id', $task->id)->first();
+        $taskIds = $this->copyRecord('tasks', $task->id, $count);
+        $places = [];
+
+        foreach ($taskIds as $at => $taskId) {
+            $id = strtolower((string) Str::ulid());
+            $places[] = [...$place, 'id' => $id, 'task_id' => $taskId, 'position' => $at + 2];
+        }
+
+        DB::table('plan_phase_tasks')->insert($places);
+        DB::table('tasks')->where('id', end($taskIds))->update(['title' => 'The last pot']);
     }
 
     private function planOf(Actor $agent, string $title): PlanResource

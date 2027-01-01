@@ -16,6 +16,7 @@ use Domain\Tasks\TasksDomain;
 use Domain\TestExtension\Listeners\CreateNoteOfPlan;
 use Domain\TestExtension\TestExtensionDomain;
 use Domain\TestExtension\Tests\Support\NoteAssertableJournal;
+use Domain\TestExtension\Tests\Support\QuietListener;
 use Override;
 use PHPUnit\Framework\AssertionFailedError;
 use Tests\Support\Attributes\Story;
@@ -32,6 +33,11 @@ final class RecordedDayOfNotesTest extends EngineTestCase
 {
     use SeedsPlans;
     use StartsPlans;
+
+    /**
+     * The note the recorded day begins with.
+     */
+    private const string QUESTION = 'Where do the boxes go?';
 
     /**
      * @return void
@@ -56,13 +62,13 @@ final class RecordedDayOfNotesTest extends EngineTestCase
         ]);
 
         $this->journal->replayed($this->recordedDay(), function (NoteAssertableJournal $journal) use ($line): void {
-            $journal->assertNotesRead(['Where do the boxes go?', $line])->assertRaised(PlanCompleted::class, times: 1);
+            $journal->assertNotesRead([self::QUESTION, $line])->assertRaised(PlanCompleted::class, times: 1);
         });
     }
 
     public function test_a_listener_that_no_longer_acts_is_found_with_the_chain_that_ends_early(): void
     {
-        $this->app->bind(CreateNoteOfPlan::class, fn () => $this->createQuietListener());
+        $this->app->bind(CreateNoteOfPlan::class, QuietListener::class);
 
         $failure = $this->failureOf($this->recordedDay());
 
@@ -74,15 +80,15 @@ final class RecordedDayOfNotesTest extends EngineTestCase
 
     public function test_it_compares_only_what_the_extension_did_when_asked_and_still_finds_what_that_lost(): void
     {
-        $own = ['Domain\\TestExtension\\'];
+        $namespaces = ['Domain\\TestExtension\\'];
 
-        $this->journal->replayed($this->dayWithoutNotice(), compared: $own);
+        $this->journal->replayed($this->dayWithoutNotice(), compared: $namespaces);
 
         $this->assertStringContainsString('AgentNoticeWithdrawn', $this->failureOf($this->dayWithoutNotice()));
 
-        $this->app->bind(CreateNoteOfPlan::class, fn () => $this->createQuietListener());
+        $this->app->bind(CreateNoteOfPlan::class, QuietListener::class);
 
-        $lost = $this->failureOf($this->recordedDay(), $own);
+        $lost = $this->failureOf($this->recordedDay(), $namespaces);
 
         $this->assertStringContainsString('not raised now: CreateTestNoteCommand', $lost);
         $this->assertStringNotContainsString('PlanCompleted', $lost);
@@ -121,17 +127,6 @@ final class RecordedDayOfNotesTest extends EngineTestCase
         }
 
         $this->fail('The replay did not fail.');
-    }
-
-    /**
-     * A listener in the place of the one that writes the note of a plan, which does nothing.
-     */
-    private function createQuietListener(): object
-    {
-        return new class
-        {
-            public function handle(PlanCompleted $completed): void {}
-        };
     }
 
     /**

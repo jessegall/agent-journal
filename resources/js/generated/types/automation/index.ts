@@ -1,4 +1,4 @@
-import { Icon, PageActionData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderSectionData, ListFactsData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, TriggerInputData, ChainData } from '../core';
+import { Icon, PageActionData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, DriverMarkData, BreadcrumbData, ReaderSectionData, ListFactsData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, TriggerInputData, ChainData, TriggerPluralData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type ActionAnswerData = {
 readonly key: string,
@@ -196,6 +196,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type AutomationNewPage = {
 start: AutomationStartData,
@@ -745,6 +746,9 @@ readonly type: TriggerType,
 };
 export type TriggerData = {
 readonly type: TriggerType,
+};
+export type TriggerPluralsData = {
+readonly plurals: TriggerPluralData[],
 };
 export type TriggerType = 'time' | 'said' | 'event' | 'check';
 export type TurnedOnDraftData = {

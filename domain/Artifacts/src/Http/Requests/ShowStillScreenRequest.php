@@ -38,6 +38,14 @@ final class ShowStillScreenRequest extends FormRequest
     }
 
     /**
+     * Whether the address names a screen at all.
+     */
+    public function namesScreen(): bool
+    {
+        return Option::fromValue($this->route('screen'))->isDefined();
+    }
+
+    /**
      * Which part of a preview the frame asks for; none for the whole screen.
      *
      * @return Option<DrawingPart>

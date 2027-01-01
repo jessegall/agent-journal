@@ -6,6 +6,8 @@ namespace Domain\Toolkits\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
+use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -24,6 +26,7 @@ use Domain\Toolkits\Data\ProgramWaitData;
 use Domain\Toolkits\Data\ToolkitImageActionsData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Data\UpdateToolkitImageData;
+use Domain\Toolkits\Dto\AgentLimit;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Events\AgentProgramAnswered;
@@ -81,11 +84,15 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> builtFrom(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> chosenFor(string $agentActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingTerms(list<string> $attributes, \App\Engine\Search\Dto\SearchTerms $terms)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> live()
  * @method static \App\Engine\Domains\ModelQuery<static> madeFor(string $agentActorId, string $program)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFrom(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -103,7 +110,13 @@ use Override;
 final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord
 {
     use BelongsToOneActor;
+    use MatchesWords;
     use ToolkitImageRelationApi;
+
+    /**
+     * The column a search of images by words looks in.
+     */
+    protected const string WORDS_COLUMN = 'name';
 
     /**
      * What the name of every build of an image starts with.
@@ -244,9 +257,12 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     /**
      * Renames the image or changes its toolkits, which build only when Build is pressed.
      */
-    public function updateWith(UpdateToolkitImageData $data): void
+    public function updateWith(UpdateToolkitImageData $data, AgentLimit $limit = new AgentLimit()): void
     {
+        $before = $this->toolkits;
+
         $this->fillFromData($data);
+        $this->assertWithin($limit, $before, $this->toolkits);
 
         $this->changed();
     }
@@ -259,6 +275,37 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $this->toolkits = $this->toolkitsWith($toolkit);
 
         $this->changed();
+    }
+
+    /**
+     * Puts a tool a user wrote among the image's toolkits; an agent's lines wait for a user instead.
+     *
+     * @param  Actor  $actor
+     * @param  ToolkitEntry  $toolkit
+     * @return void
+     *
+     * @throws ToolkitRefused
+     */
+    public function addWrittenTool(Actor $actor, ToolkitEntry $toolkit): void
+    {
+        $this->assertWrittenByUser($actor);
+
+        $this->addToolkit($toolkit);
+    }
+
+    /**
+     * Deletes the image when the limit allows taking every toolkit out.
+     *
+     * @param  AgentLimit  $limit
+     * @return void
+     *
+     * @throws ToolkitRefused
+     */
+    public function remove(AgentLimit $limit): void
+    {
+        $this->assertWithin($limit, $this->toolkits, []);
+
+        $this->delete();
     }
 
     /**
@@ -304,10 +351,19 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
 
     /**
      * Starts a test of the toolkit: the build of the manifest, the image's toolkits with it, which never becomes what
-     * the image's agents start on.
+     * the image's agents start on. Only a user tries out lines.
+     *
+     * @param  Actor  $actor
+     * @param  ToolkitManifestData  $manifest
+     * @param  ToolkitEntry  $toolkit
+     * @return void
+     *
+     * @throws ToolkitRefused
      */
-    public function startTest(ToolkitManifestData $manifest, ToolkitEntry $toolkit): void
+    public function startTest(Actor $actor, ToolkitManifestData $manifest, ToolkitEntry $toolkit): void
     {
+        $this->assertWrittenByUser($actor);
+
         $this->test_digest = $manifest->digest;
         $this->test_toolkit = $toolkit->key;
 
@@ -630,6 +686,37 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a change of the toolkits the limit does not allow.
+     *
+     * @param  AgentLimit  $limit
+     * @param  list<string>  $before
+     * @param  list<string>  $after
+     * @return void
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertWithin(AgentLimit $limit, array $before, array $after): void
+    {
+        if (! $limit->allows($before, $after)) {
+            throw ToolkitRefused::inUseByAgents();
+        }
+    }
+
+    /**
+     * Refuses lines of anyone but a user.
+     *
+     * @param  Actor  $actor
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertWrittenByUser(Actor $actor): void
+    {
+        if (! new UserActorType()->includes($actor)) {
+            throw ToolkitRefused::needsApproval();
+        }
+    }
 
     /**
      * Refuses a build of an image without toolkits.

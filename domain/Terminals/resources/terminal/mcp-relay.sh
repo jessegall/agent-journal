@@ -14,14 +14,14 @@ send_request() {
         --data-binary "@$work/request" --output "$work/reply" --write-out '%{content_type}' "$origin/agent/mcp/v1") || answer=''
     case "$answer" in
         application/json*)
-            if [ -s "$work/reply" ] && jq -ec 'select(.jsonrpc == "2.0")' "$work/reply"; then
+            if [ -s "$work/reply" ] && HOME=/dev/null jq -ec 'select(.jsonrpc == "2.0")' "$work/reply"; then
                 return 0
             fi ;;
         text/event-stream*)
-            jq -Rc 'select(startswith("data: ")) | ltrimstr("data: ") | fromjson | select(.jsonrpc == "2.0")' "$work/reply"
+            HOME=/dev/null jq -Rc 'select(startswith("data: ")) | ltrimstr("data: ") | fromjson | select(.jsonrpc == "2.0")' "$work/reply"
             return 0 ;;
     esac
-    printf '%s\n' "$request" | jq -c --arg message "$(print_text tools.journal_unreached)" \
+    printf '%s\n' "$request" | HOME=/dev/null jq -c --arg message "$(print_text tools.journal_unreached)" \
         'select(has("id")) | {jsonrpc: "2.0", id, error: {code: -32000, message: $message}}'
 }
 

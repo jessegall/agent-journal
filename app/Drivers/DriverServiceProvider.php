@@ -14,6 +14,7 @@ use App\Drivers\Listeners\ClearFilesOfGoneRecord;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Drivers\Listeners\SweepAtStart;
+use App\Engine\Docker\ClientSocketDockers;
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\LoggingDockerService;
 use App\Engine\Docker\ShortLivedContainerRunner;
@@ -122,6 +123,7 @@ final class DriverServiceProvider extends ServiceProvider
 
         $this->app->scoped(Contracts\DockerService::class, LoggingDockerService::class);
         $this->app->bind(Contracts\ShortLivedContainerRunner::class, ShortLivedContainerRunner::class);
+        $this->app->bind(Contracts\SocketDockers::class, ClientSocketDockers::class);
     }
 
     /**

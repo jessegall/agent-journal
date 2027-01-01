@@ -13,10 +13,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Artifacts\Data\ArtifactTieData;
 use Domain\Artifacts\Data\CreateArtifactData;
+use Domain\Artifacts\Dto\InProgressMark;
 use Domain\Artifacts\Dto\SystemInForce;
 use Domain\Artifacts\Enums\ArtifactType;
+use Domain\Artifacts\Jobs\EndArtifactProgressLater;
 use Domain\Artifacts\Models\Artifact;
 use Domain\Artifacts\Support\DesignSystemsInForce;
+use Generator;
 
 #[Handles(CreateArtifactCommand::class)]
 final readonly class CreateArtifactHandler extends CommandHandler
@@ -32,9 +35,9 @@ final readonly class CreateArtifactHandler extends CommandHandler
      * @param  CreateArtifactCommand  $command
      * @param  Actor  $actor
      * @param  CreateArtifactData  $data
-     * @return Artifact
+     * @return Generator<int, EndArtifactProgressLater, mixed, Artifact>
      */
-    public function handle(CreateArtifactCommand $command, Actor $actor, CreateArtifactData $data): Artifact
+    public function handle(CreateArtifactCommand $command, Actor $actor, CreateArtifactData $data): Generator
     {
         $userId = $this->users->userIdOf($actor->actorId());
         $artifact = Artifact::create($actor, $userId, $data);
@@ -43,6 +46,14 @@ final readonly class CreateArtifactHandler extends CommandHandler
             $tie = ArtifactTieData::from(['version' => $found->version]);
 
             $artifact->tieTo($found->system, $tie);
+        }
+
+        if ($command->inProgress !== []) {
+            $mark = InProgressMark::from($actor->actorId(), $command->inProgress);
+
+            $artifact->markInProgress($mark);
+
+            yield new EndArtifactProgressLater($artifact->id, $artifact->version, $mark->until);
         }
 
         return $artifact;

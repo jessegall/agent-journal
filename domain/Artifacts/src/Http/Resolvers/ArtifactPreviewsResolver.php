@@ -88,8 +88,8 @@ final readonly class ArtifactPreviewsResolver implements PageResolver
     private function pageOf(string $artifactId, int $first): Option
     {
         return $this->current->acting()
-            ->flatMap(fn (Actor $viewer): Option => $this->readableBy($viewer, $artifactId))
-            ->flatMap(fn (Artifact $artifact): Option => $this->screensFrom($artifact, $first));
+            ->flatMap($this->readableBy(?, $artifactId))
+            ->flatMap($this->screensFrom(?, $first));
     }
 
     /**
@@ -134,8 +134,10 @@ final readonly class ArtifactPreviewsResolver implements PageResolver
 
         $previews = [];
 
+        $inProgress = $this->reader->inProgressLineOf($artifact, $version->number);
+
         foreach ($screens as $index => $screen) {
-            $shown = $this->reader->shownScreenOf($artifact, $screen);
+            $shown = $this->reader->shownScreenOf($artifact, $screen, $inProgress);
             $href = $this->reader->screenHref($artifact, $version->number, $first + $index);
 
             $previews[] = ArtifactPreviewData::from([
@@ -143,6 +145,7 @@ final readonly class ArtifactPreviewsResolver implements PageResolver
                 'frame' => $shown->frame,
                 'line' => $shown->line,
                 'href' => $href,
+                'inProgress' => $shown->inProgress,
             ]);
         }
 

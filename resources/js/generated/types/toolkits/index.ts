@@ -1,4 +1,5 @@
-import { PageActionData, MenuReferenceData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, CreationFormData, Icon, IconStatus, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
+import { PageActionData, MenuReferenceData, ReaderStateData, Icon, PageComponentData, IconStatus, PageLinkData, ListResultsData, ListFrameData, ListLandingData, WayData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, SourceImage, ImageSeal, RecordReaderData, ReaderSettingData, ReaderActionsData, ReaderAdditionData, ReaderTitleExtensionData, CreationFormData, DriverMarkData, ListFactsData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, BadgeData } from '../core';
+import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AgentProgramData = {
 readonly agentActorId: string,
 readonly program: string,
@@ -36,12 +37,16 @@ export type AttemptEnd = {
 readonly hasFailedInstall: boolean,
 readonly imageDigest: string | null,
 readonly output: string | null,
+readonly sealDigest: string | null,
+readonly sealPaths: string | null,
 };
 export type AttemptOutcomeData = {
 readonly status: BuildStatus,
 readonly refusedTools: string[],
 readonly imageDigest: string | null,
 readonly proofDigest: string | null,
+readonly sealDigest: string | null,
+readonly sealPaths: string | null,
 };
 export type AvailableProgram = {
 readonly tool: string,
@@ -135,6 +140,9 @@ readonly lines: string,
 readonly check: string,
 readonly toolkit?: string,
 };
+export type DeclineImageProposalData = {
+readonly reason?: string,
+};
 export type EditToolkitDialog = {
 mode: ToolkitEditorMode,
 editor: ToolkitEditorData,
@@ -186,6 +194,7 @@ readonly expectedVersion: number,
 readonly fingerprint: string,
 readonly givenFingerprint: string,
 readonly isKeyTaken: boolean,
+readonly authorActorId: string | null,
 };
 export type EntryTree = {
 readonly entries: Record<string, FrozenEntryData>,
@@ -220,9 +229,46 @@ readonly retryHref: string | null,
 readonly failedTool: CustomToolData | null,
 readonly test: ImageTestData | null,
 };
+export type ImageProposalCardData = {
+readonly proposal: ImageProposalData,
+readonly label: string,
+readonly title: string,
+readonly icon: Icon | `${string}:${string}`,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: MenuReferenceData | null,
+readonly value?: RecordCardValueData,
+readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
+readonly author?: PageLinkData,
+};
+export type ImageProposalData = {
+readonly title: string,
+readonly lines: ProposedCodeData,
+readonly checkLine: string,
+readonly askedLine: string,
+readonly imagesLine: string,
+readonly availability: string,
+readonly downloadsLine: string,
+readonly reason: string,
+readonly signsNote: string | null,
+readonly note: string | null,
+readonly approve: PageActionData | null,
+readonly decline: PageActionData | null,
+};
+export type ImageProposalListData = {
+readonly items: ImageProposalData[],
+readonly moreHref: string | null,
+};
+export type ImageProposalStatus = 'waiting' | 'approved' | 'declined' | 'replaced';
 export type ImageShowPage = {
 image: ImagePageData,
 imageCatalogue: CatalogueGroupData[],
+imageProposals: ImageProposalListData,
 imageLinks: ImageLinksData,
 results: ListResultsData,
 frame: ListFrameData,
@@ -325,6 +371,18 @@ readonly toolkits: string[],
 readonly driver: string,
 readonly allowedByActorId: string,
 };
+export type ProposeImageToolData = {
+readonly name: string,
+readonly lines: string,
+readonly check: string,
+readonly reason: string,
+readonly toolkit?: string,
+};
+export type ProposedCodeData = {
+readonly code: string,
+readonly added: number[],
+readonly removed: number[],
+};
 export type RecordAttemptStepData = {
 readonly step: string,
 };
@@ -339,6 +397,16 @@ readonly memberSha256: string | null,
 };
 export type RetryToolkitBuildData = {
 readonly version: number | null,
+};
+export type SealData = {
+readonly unsealedDigest: string,
+readonly imageDigest: string,
+readonly sealDigest: string,
+readonly sealPaths: string,
+};
+export type SealedImage = {
+readonly image: SourceImage,
+readonly seal: ImageSeal,
 };
 export type ShippedEntry = {
 readonly key: string,
@@ -456,6 +524,8 @@ readonly endedAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly workerConnection: string | null,
+readonly sealDigest: string | null,
+readonly sealPaths: string | null,
 readonly root: ToolkitBuildResource | null,
 };
 export type ToolkitBuildResource = {
@@ -547,6 +617,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type ToolkitEntryReaderData = {
 readonly title: string,
@@ -627,6 +698,24 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: ToolkitImageResource | null,
 };
+export type ToolkitImageProposalResource = {
+readonly id: string,
+readonly actorId: string,
+readonly imageId: string,
+readonly name: string,
+readonly toolkitKey: string | null,
+readonly lines: string,
+readonly check: string,
+readonly reason: string,
+readonly approvedLines: string | null,
+readonly digest: string,
+readonly status: ImageProposalStatus,
+readonly answer: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly isStored: boolean,
+readonly image: ToolkitImageResource | null,
+};
 export type ToolkitImageResource = {
 readonly id: string,
 readonly programActorId: string | null,
@@ -689,6 +778,7 @@ readonly root: ToolkitBuildResource | null,
 export type ToolkitRevisionResource = {
 readonly id: string,
 readonly toolkitEntryId: string,
+readonly actorId: string | null,
 readonly number: number,
 readonly name: string,
 readonly definition: EntryDefinitionData,
@@ -798,10 +888,20 @@ export const customToolLimits = {
     "check": 200,
     "toolkit": 120
 }
+export const declineImageProposalLimits = {
+    "reason": 300
+}
 export const newToolLimits = {
     "step": 120,
     "commands": 16,
     "arguments": 16
+}
+export const proposeImageToolLimits = {
+    "name": 120,
+    "lines": 4000,
+    "check": 200,
+    "reason": 300,
+    "toolkit": 120
 }
 export const toolDefinitionLimits = {
     "programs": 16,

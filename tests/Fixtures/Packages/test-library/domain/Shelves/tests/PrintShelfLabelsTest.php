@@ -32,7 +32,9 @@ final class PrintShelfLabelsTest extends EngineTestCase
     public function test_the_sheet_of_labels_is_downloaded_once_the_command_is_done(): void
     {
         $this->actor();
+
         File::delete(config('view.compiled').'/sheet.pdf');
+
         Http::fake(['labels.example/*' => Http::response('')]);
 
         $this->dispatch(new PrintShelfLabelsCommand());

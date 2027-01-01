@@ -19,6 +19,7 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Toolkits\Archives\ArchiveInspector;
 use Domain\Toolkits\Commands\AddAgentProgram\AddAgentProgramCommand;
 use Domain\Toolkits\Commands\AnswerAgentProgram\AnswerAgentProgramCommand;
+use Domain\Toolkits\Commands\ApproveImageProposal\ApproveImageProposalCommand;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
@@ -26,18 +27,22 @@ use Domain\Toolkits\Commands\ClaimToolkitBuild\ClaimToolkitBuildCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
+use Domain\Toolkits\Commands\DeclineImageProposal\DeclineImageProposalCommand;
 use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
 use Domain\Toolkits\Commands\FinishToolkitAttempt\FinishToolkitAttemptCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalogue\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\MarkImageOutdated\MarkImageOutdatedCommand;
+use Domain\Toolkits\Commands\ProposeImageTool\ProposeImageToolCommand;
+use Domain\Toolkits\Commands\ProposeStoredLines\ProposeStoredLinesCommand;
 use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
 use Domain\Toolkits\Commands\RecordBuildStep\RecordBuildStepCommand;
 use Domain\Toolkits\Commands\RecordProgramProbe\RecordProgramProbeCommand;
 use Domain\Toolkits\Commands\RepairToolkitBuild\RepairToolkitBuildCommand;
+use Domain\Toolkits\Commands\SealToolkitBuild\SealToolkitBuildCommand;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
-use Domain\Toolkits\Commands\RetakeToolkitBuild\RetakeToolkitBuildCommand;
 use Domain\Toolkits\Commands\ResumeToolkitBuild\ResumeToolkitBuildCommand;
+use Domain\Toolkits\Commands\RetakeToolkitBuild\RetakeToolkitBuildCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
 use Domain\Toolkits\Commands\ReturnToolkitBuild\ReturnToolkitBuildCommand;
 use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
@@ -46,6 +51,7 @@ use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
 use Domain\Toolkits\Commands\VerifyToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Http\Extensions\NewAgentImage;
+use Domain\Toolkits\Http\ImageProposalCard;
 use Domain\Toolkits\Http\Pages\ImageShowPage;
 use Domain\Toolkits\Http\Pages\ImagesIndexPage;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
@@ -59,8 +65,6 @@ use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Images\UsedToolkitImages;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
-use Domain\Toolkits\Support\OutdatedImageGauge;
-use Domain\Toolkits\Support\ProgramImageChoiceSource;
 use Domain\Toolkits\Listeners\BuildLiveImages;
 use Domain\Toolkits\Listeners\FailAgentProgramsOfUnbuiltImage;
 use Domain\Toolkits\Mcp\Tools\ArchiveToolkitTool;
@@ -77,6 +81,11 @@ use Domain\Toolkits\Mcp\Tools\UpdateToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitTool;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Models\ToolkitImage;
+use Domain\Toolkits\Models\ToolkitImageProposal;
+use Domain\Toolkits\States\ToolkitsRootState;
+use Domain\Toolkits\Support\OutdatedImageGauge;
+use Domain\Toolkits\Support\ProgramImageChoiceSource;
+use Domain\Toolkits\Support\WaitingImageProposalSource;
 use Override;
 
 /**
@@ -86,6 +95,7 @@ use Override;
     models: [
         'toolkit' => ToolkitEntry::class,
         'toolkit_image' => ToolkitImage::class,
+        'toolkit-image-proposal' => ToolkitImageProposal::class,
     ],
     commands: [
         CreateToolkitEntryCommand::class,
@@ -97,6 +107,7 @@ use Override;
         ImportToolkitArchiveCommand::class,
         RecordArchiveFindingsCommand::class,
         RepairToolkitBuildCommand::class,
+        SealToolkitBuildCommand::class,
         ResumeToolkitBuildCommand::class,
         RetakeToolkitBuildCommand::class,
         ReturnToolkitBuildCommand::class,
@@ -115,6 +126,10 @@ use Override;
         MarkImageOutdatedCommand::class,
         BuildToolkitImageCommand::class,
         SaveCustomToolCommand::class,
+        ProposeImageToolCommand::class,
+        ProposeStoredLinesCommand::class,
+        ApproveImageProposalCommand::class,
+        DeclineImageProposalCommand::class,
         TestCustomToolCommand::class,
     ],
     tools: [
@@ -151,7 +166,10 @@ use Override;
         ArchiveInspector::class,
         ToolkitImageBuilder::class,
         ProgramImageChoiceSource::class,
+        WaitingImageProposalSource::class,
+        ImageProposalCard::class,
     ],
+    states: [ToolkitsRootState::class],
 )]
 final readonly class ToolkitsDomain implements Domain
 {

@@ -36,6 +36,7 @@ final class IssueLinkRequest extends ArtifactRequest
             'generation' => ['required', 'integer', 'min:0'],
             'operationId' => ['required', 'uuid'],
             'passwordDigest' => ['sometimes', 'string', self::DIGEST],
+            'plays' => ['sometimes', 'boolean'],
             'secret' => ['sometimes', 'string', 'regex:/^[A-Za-z0-9_-]{43}$/D', $this->matchesDigest(...)],
         ];
     }
@@ -64,6 +65,7 @@ final class IssueLinkRequest extends ArtifactRequest
             $this->string('operationId')->lower()->toString(),
             Option::fromValue($this->validated('passwordDigest')),
             Option::fromValue($this->validated('secret')),
+            $this->boolean('plays'),
         );
     }
 }

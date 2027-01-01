@@ -5,8 +5,6 @@
 set -eu
 
 PREFIX=trial-link-$$-
-POSTGRES=postgres:18-alpine
-REDIS=redis:8-alpine
 CADDY=caddy:2.11.9-alpine
 PLAYWRIGHT=1.57.0
 work=''
@@ -16,6 +14,7 @@ main() {
     [ $# -ge 1 ] || { printf 'Usage: sh tests/Sharing/try-link.sh <commit or folder> [folder for pictures]\n' >&2; exit 2; }
     local here
     here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+    . "$here/../Support/lib/trial-journal.sh"
     work=$(mktemp -d "${TMPDIR:-/tmp}/trial-link.XXXXXX")
     trap finish_run EXIT
     trap 'exit 1' INT TERM
@@ -25,28 +24,15 @@ main() {
     walk_link
 }
 
-# Prints the folder with the files to try: a folder as it stands, or a commit of the repository this script stands in.
-take_source() {
-    local from=$1 here=$2
-    if [ -d "$from" ]; then
-        (CDPATH='' cd -- "$from" && pwd)
-        return
-    fi
-    mkdir -p "$work/source"
-    git -C "$here" archive --format=tar "$from" > "$work/source.tar"
-    tar -xf "$work/source.tar" -C "$work/source"
-    printf '%s\n' "$work/source"
-}
-
 build_images() {
     local here=$1
-    docker build -q -f "$source/.docker/app/Dockerfile" --target console -t "${PREFIX}app" "$source"
-    docker build -q -f "$source/.docker/hooks/Dockerfile" --target artifact-viewer -t "${PREFIX}viewer" "$source"
-    docker build -q -f "$source/.docker/web/Dockerfile" -t "${PREFIX}web" "$source"
+    docker build -f "$source/.docker/app/Dockerfile" --target console -t "${PREFIX}app" "$source"
+    docker build -f "$source/.docker/hooks/Dockerfile" --target artifact-viewer -t "${PREFIX}viewer" "$source"
+    docker build -f "$source/.docker/web/Dockerfile" -t "${PREFIX}web" "$source"
     mkdir -p "$work/browser"
     printf 'FROM mcr.microsoft.com/playwright:v%s-noble\nWORKDIR /trial\nRUN npm install --no-save playwright@%s\n' \
         "$PLAYWRIGHT" "$PLAYWRIGHT" > "$work/browser/Dockerfile"
-    docker build -q -t "${PREFIX}browser" "$work/browser"
+    docker build -t "${PREFIX}browser" "$work/browser"
 }
 
 start_journal() {
@@ -67,18 +53,6 @@ start_journal() {
     printf "ALTER ROLE artifact_viewer LOGIN PASSWORD '%s';\n" "$(cat "$work/viewer-password")" \
         | docker exec -i "${PREFIX}postgres" psql -q -v ON_ERROR_STOP=1 -U journal -d journal > /dev/null
     start_doors
-}
-
-start_data() {
-    docker run -d --name "${PREFIX}postgres" --network "${PREFIX}net" --network-alias postgres \
-        -e POSTGRES_DB=journal -e POSTGRES_USER=journal -e "POSTGRES_PASSWORD=$(cat "$work/database-password")" \
-        "$POSTGRES" > /dev/null
-    docker run -d --name "${PREFIX}redis" --network "${PREFIX}net" --network-alias redis "$REDIS" > /dev/null
-}
-
-wait_for_database() {
-    docker run --rm --name "${PREFIX}wait" --network "${PREFIX}net" "$POSTGRES" \
-        sh -c 'until pg_isready -q -h postgres -U journal -d journal; do sleep 1; done'
 }
 
 # Runs one command of the journal, with the settings the test suite gives it and the trial's own database.
@@ -148,11 +122,6 @@ walk_document() {
     walk updated "$link" "$password"
     in_app php /trial/link.php document-end
     walk gone "$link"
-}
-
-# 32 random bytes in 43 characters, as a link's secret has them: the viewer takes no other last character.
-random_words() {
-    head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n'
 }
 
 finish_run() {

@@ -534,7 +534,7 @@ print_alive() {
 is_chat_running() {
     local pid=''
     # A chat that ended has neither file, and then this starts no program.
-    [ ! -f "$2/running.json" ] || pid=$(jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
+    [ ! -f "$2/running.json" ] || pid=$(HOME=/dev/null jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
     matches_program "$1" "$pid" "$CHAT_LAUNCHER_PATTERN" && return 0
     pid=''
     [ ! -f "$2/wake.lock/pid" ] || read -r pid 2> /dev/null < "$2/wake.lock/pid" || :

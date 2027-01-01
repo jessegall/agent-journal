@@ -51,7 +51,7 @@ final class AddressRequestTest extends EngineTestCase
         $this->assertSame(self::REASON, $request->reason);
 
         JournalServer::tool(IndexProfilesTool::class, [])
-            ->assertSee(['"addresses":[]', '"waitingAddresses":["203.0.113.7:22"]', '"canOpenAddresses":false']);
+            ->assertSee(['"addresses":[]', '"waitingAddressRequests":1', '"canOpenAddresses":false']);
     }
 
     public function test_a_request_needs_a_reason_and_changes_nothing_without_one(): void
@@ -64,6 +64,19 @@ final class AddressRequestTest extends EngineTestCase
 
         $this->assertDatabaseCount('profile_address_requests', 0);
         $this->assertSame([], Profile::query()->findOrFail($this->profileId)->access->tools);
+    }
+
+    public function test_listing_profiles_counts_waiting_requests_without_loading_them(): void
+    {
+        $this->requestedServer();
+        $loaded = 0;
+        AddressRequest::retrieved(static function () use (&$loaded): void {
+            $loaded++;
+        });
+
+        JournalServer::tool(IndexProfilesTool::class, [])->assertSee('"waitingAddressRequests":1');
+
+        $this->assertSame(0, $loaded);
     }
 
     public function test_the_same_request_twice_is_one_and_another_agent_joins_it(): void

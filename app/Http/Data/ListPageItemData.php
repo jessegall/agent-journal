@@ -16,8 +16,10 @@ use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -50,6 +52,7 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  Option<PageActionData>  $openAction  the action run when the item is opened, before its address is visited; none for one that opens without it
      * @param  bool|Optional  $isNaming  whether another name is being made for it
      * @param  Option<ListFactsData>  $facts  what stands on its second line in the place of the line; none for one with a line
+     * @param  Option<CarbonImmutable>  $lineSince  since when the line holds, which the page writes before it
      */
     public function __construct(
         public readonly string $key,
@@ -74,6 +77,8 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly Option $openAction = new None(),
         public readonly bool|Optional $isNaming = new Optional(),
         public readonly Option $facts = new None(),
+        #[LiteralTypeScriptType('string | null')]
+        public readonly Option $lineSince = new None(),
     ) {}
 
     /**
@@ -208,6 +213,14 @@ class ListPageItemData extends JournalData implements Contextual
     public function withLine(string $line): static
     {
         return clone ($this, ['line' => new Some($line)]);
+    }
+
+    /**
+     * The item with since when its line holds.
+     */
+    public function withLineSince(CarbonImmutable $moment): static
+    {
+        return clone ($this, ['lineSince' => new Some($moment)]);
     }
 
     /**

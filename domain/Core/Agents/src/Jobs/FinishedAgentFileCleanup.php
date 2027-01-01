@@ -17,7 +17,7 @@ use Illuminate\Support\Arr;
  * Removes the sessions of agents in containers that nobody needs any more. On a user's machine the terminals do so
  * themselves.
  */
-#[RunEvery(10)]
+#[RunEvery(60)]
 #[Queue('long'), Connection('long')]
 final class FinishedAgentFileCleanup implements BusMessage, ShouldQueue
 {

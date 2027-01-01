@@ -29,7 +29,7 @@ final readonly class StartForLoanCommand extends Command implements Authenticate
         #[Target(Loan::class)]
         public string $loanId,
         public string $requestKey,
-        public AgentPlace $place,
+        public AgentPlace $location,
         public AgentChoice $choice,
     ) {}
 }

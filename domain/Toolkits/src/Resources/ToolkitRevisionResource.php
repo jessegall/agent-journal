@@ -24,6 +24,7 @@ final class ToolkitRevisionResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $toolkitEntryId
+     * @param  Option<string>  $actorId
      * @param  int  $number
      * @param  string  $name
      * @param  EntryDefinitionData  $definition
@@ -36,6 +37,7 @@ final class ToolkitRevisionResource extends JournalResource
     public function __construct(
         public readonly string $id,
         public readonly string $toolkitEntryId,
+        public readonly Option $actorId,
         public readonly int $number,
         public readonly string $name,
         public readonly EntryDefinitionData $definition,

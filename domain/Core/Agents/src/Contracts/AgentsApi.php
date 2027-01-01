@@ -20,7 +20,6 @@ use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\AssignmentFilters;
-use Domain\Core\Agents\Dto\BriefOrigin;
 use Domain\Core\Agents\Dto\StartedAgent;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
@@ -196,7 +195,8 @@ interface AgentsApi extends ResourceApi
      * @param  string  $effort
      * @param  string  $workspaceMode  where it was to work, such as in a copy of its own
      * @param  Option<string>  $placement  why it went to the machine it is on
-     * @param  Option<BriefOrigin>  $origin  the record the work is about, which pauses the brief while it waits
+     * @param  Option<RecordReference>  $about  the record the work is about, which pauses the brief while it waits
+     * @param  Option<int>  $aboutRevision  how often the holder of that record had changed
      */
     public function assign(
         string $parentId,
@@ -211,7 +211,8 @@ interface AgentsApi extends ResourceApi
         string $effort,
         string $workspaceMode,
         Option $placement = new None(),
-        Option $origin = new None(),
+        Option $about = new None(),
+        Option $aboutRevision = new None(),
     ): void;
 
     /**

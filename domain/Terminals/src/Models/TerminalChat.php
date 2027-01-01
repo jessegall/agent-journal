@@ -62,6 +62,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -151,8 +152,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
  * @method static \App\Engine\Domains\ModelQuery<static> onOwnMachine()
+ * @method static \App\Engine\Domains\ModelQuery<static> outlivedAt(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> overdueForFirstStart()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> quietAt(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> reportingGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> runningSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> runningWithoutTerminal()
@@ -201,6 +204,11 @@ final class TerminalChat extends RootModel
      * How long a run a program took has to give its first sign before its start counts as lost.
      */
     public const int FIRST_SIGN_SECONDS = 60;
+
+    /**
+     * The seconds within which a program that lives gives its next sign.
+     */
+    public const int SIGN_SECONDS = 30;
 
     /**
      * After how many lost starts in a row none is made again by itself.
@@ -734,7 +742,7 @@ final class TerminalChat extends RootModel
         }
 
         $this->is_connected = true;
-        $this->runs_without_terminal = $this->parent_actor_id->isEmpty();
+        $this->runs_without_terminal = $this->launcherActorId()->isEmpty();
 
         $this->start_wanted_since->clear();
         $this->start_stopped_since->clear();
@@ -1087,9 +1095,8 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Whether the chat is offline and its agent can start again: beside the terminal of its parent, or for one without
-     * a parent without a terminal. One that is only quiet may still come back, and a second driver beside it would write
-     * in the same folder.
+     * Whether the chat is offline and its agent can start again: through its launcher, or without one as a program without
+     * a terminal. One that is only quiet may still come back, and a second driver beside it would write in the same folder.
      */
     public function canStartAgain(): bool
     {
@@ -1101,12 +1108,12 @@ final class TerminalChat extends RootModel
             return $this->isWaitingForFirstStart() && ! $this->isOverdueForFirstStart();
         }
 
-        if ($this->parent_actor_id->isEmpty()) {
+        if ($this->launcherActorId()->isEmpty()) {
             // A terminal that waits for its user's Allow goes first.
             return $this->mayStartWithoutTerminal() && $this->isLongEnoughClosed() && ! $this->isAskedFor();
         }
 
-        return $this->hasConnectedParent();
+        return $this->hasConnectedLauncher();
     }
 
     /**
@@ -1118,8 +1125,8 @@ final class TerminalChat extends RootModel
             return false;
         }
 
-        if ($this->parent_actor_id->isDefined()) {
-            return $this->hasConnectedParent();
+        if ($this->launcherActorId()->isDefined()) {
+            return $this->hasConnectedLauncher();
         }
 
         return $this->isStartableWithoutTerminal() && ! $this->has_own_flags;
@@ -1132,7 +1139,7 @@ final class TerminalChat extends RootModel
     public function mayStartWithoutTerminal(): bool
     {
         return ! $this->is_connected
-            && $this->parent_actor_id->isEmpty()
+            && $this->launcherActorId()->isEmpty()
             && $this->isStartableWithoutTerminal()
             && ! $this->worksOnMachine();
     }
@@ -1158,7 +1165,7 @@ final class TerminalChat extends RootModel
     {
         return $this->has_terminal_window
             && ! $this->runs_without_terminal
-            && $this->parent_actor_id->isEmpty()
+            && $this->launcherActorId()->isEmpty()
             && $this->machine_mark->isEmpty();
     }
 
@@ -1177,8 +1184,8 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Whether a new try could start its ended program now: beside the connected terminal of its parent, or on its known
-     * machine while no start is asked for already.
+     * Whether a new try could start its ended program now: through its connected launcher, or on its known machine while
+     * no start is asked for already.
      */
     public function isStartableByNewTry(): bool
     {
@@ -1186,8 +1193,8 @@ final class TerminalChat extends RootModel
             return false;
         }
 
-        if ($this->parent_actor_id->isDefined()) {
-            return $this->hasConnectedParent();
+        if ($this->launcherActorId()->isDefined()) {
+            return $this->hasConnectedLauncher();
         }
 
         return $this->has_terminal_window && $this->machine_mark->isDefined() && $this->start_wanted_since->isEmpty();
@@ -1202,12 +1209,20 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Whether its program ended a turn and began no next one, so nothing is lost with it.
+     */
+    public function isBetweenTurns(): bool
+    {
+        return $this->hasBegunTurn() && ! $this->driverRun->is_in_turn;
+    }
+
+    /**
      * Whether its agent goes on by itself once its program ends, as that cuts off a turn and the agent may work without a
      * terminal. It also answers while the chat still counts as connected.
      */
     public function goesOnAfterCutOff(): bool
     {
-        return $this->parent_actor_id->isEmpty()
+        return $this->launcherActorId()->isEmpty()
             && $this->isStartableWithoutTerminal()
             && ! $this->worksOnMachine()
             && $this->driverRun->turn()->isUnfinished();
@@ -1240,10 +1255,24 @@ final class TerminalChat extends RootModel
     public function isContinuableByHand(): bool
     {
         return ! $this->is_connected
-            && $this->parent_actor_id->isEmpty()
+            && $this->launcherActorId()->isEmpty()
             && $this->has_terminal_window
             && ! $this->worksOnMachine()
             && ! $this->isAskedFor();
+    }
+
+    /**
+     * The agent whose terminal starts its program, which only a chat without a window of its own has.
+     *
+     * @return Option<string>
+     */
+    public function launcherActorId(): Option
+    {
+        if ($this->has_terminal_window) {
+            return new None();
+        }
+
+        return $this->parent_actor_id->map(static fn (string $actorId): string => $actorId);
     }
 
     /**
@@ -1285,7 +1314,7 @@ final class TerminalChat extends RootModel
     {
         return ! $this->is_connected
             && $this->has_terminal_window
-            && $this->parent_actor_id->isEmpty()
+            && $this->launcherActorId()->isEmpty()
             && $this->machine_mark->isEmpty();
     }
 
@@ -1675,11 +1704,11 @@ final class TerminalChat extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether the terminal of its parent is open.
+     * Whether the terminal of its launcher is open.
      */
-    private function hasConnectedParent(): bool
+    private function hasConnectedLauncher(): bool
     {
-        return $this->parent_actor_id
+        return $this->launcherActorId()
             ->filter(static fn (string $actorId): bool => self::query()->forAgent($actorId)->connected()->exists())
             ->isDefined();
     }
@@ -2020,6 +2049,41 @@ final class TerminalChat extends RootModel
         $machineDeadline = $time->copy()->subDays(self::MACHINE_RETURN_DAYS);
 
         $query->where(self::unheardSince(?, $machineRuns, $machineDeadline, $terminalDeadline));
+    }
+
+    /**
+     * Limits the chats to the connected ones of a terminal that had given no sign for their quiet time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function quietAt(Builder $query, CarbonInterface $time): void
+    {
+        $query->connected()
+            ->where('connected_until', '<', $time)
+            ->whereNotIn('driver_run_id', MachineAgent::query()->select('run_id'));
+    }
+
+    /**
+     * Limits the chats to the quiet ones on a machine where another program gave a sign after their quiet time ran out.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function outlivedAt(Builder $query, CarbonInterface $time): void
+    {
+        $signedAfter = 'others.connected_until > terminal_chats.connected_until + make_interval(mins => ?)';
+
+        $query->connected()
+            ->where('awaits_first_sign', false)
+            ->where('connected_until', '<', $time)
+            ->whereNotIn('driver_run_id', MachineAgent::query()->select('run_id'))
+            ->whereExists(static fn (Query\Builder $others): Query\Builder => $others->from('terminal_chats as others')
+                ->whereColumn('others.machine_mark', 'terminal_chats.machine_mark')
+                ->where('others.is_connected', true)
+                ->whereRaw($signedAfter, [self::QUIET_MINUTES]));
     }
 
     /**

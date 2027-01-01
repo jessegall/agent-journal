@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use Domain\Artifacts\Release\ReleaseRun;
 use Domain\Artifacts\Still\PlayRun;
 use Domain\Artifacts\Still\PlayShell;
+use Domain\Artifacts\Still\ScreenMode;
 use Domain\Artifacts\Still\ScreenRun;
 use Domain\Artifacts\Still\ScreenShell;
 use Illuminate\Support\Facades\File;
@@ -66,13 +67,14 @@ trait FakesStillContainer
                 $program = $container->start->environment->valueOf('PROGRAM')->getOrElse('');
                 $contentOf = static fn (string $file): string => (string) file_get_contents($folder.'/in/'.$file);
 
-                if ($program === 'play') {
+                if ($program === 'play' || $program === 'play-public') {
                     $playShell = new PlayShell(
-                        File::get(__DIR__.'/../../resources/still/play.html'),
-                        File::get(__DIR__.'/../../resources/still/play.js'),
+                        File::get(__DIR__."/../../resources/still/{$program}.html"),
+                        File::get(__DIR__."/../../resources/still/{$program}.js"),
                     );
+                    $mode = $program === 'play' ? ScreenMode::Playing : ScreenMode::Published;
 
-                    $page = new PlayRun($shell, $playShell)->run($contentOf);
+                    $page = new PlayRun($shell, $playShell, $mode)->run($contentOf);
                 } else {
                     $writer = $program === 'release' ? new ReleaseRun($shell) : new ScreenRun($shell);
                     $page = $writer->run($contentOf, $number);

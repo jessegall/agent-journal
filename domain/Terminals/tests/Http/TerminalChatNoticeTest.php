@@ -16,6 +16,7 @@ use App\Http\Attributes\DataResolver;
 use Domain\Chat\Dto\ChatNotice;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Commands\ContinueTerminalChatHeadless\ContinueTerminalChatHeadlessCommand;
@@ -306,6 +307,31 @@ final class TerminalChatNoticeTest extends EngineTestCase
         $this->signWith(self::TOKEN, $asking)->assertHeaderMissing(__('terminals.update_offer.question_header'));
         $this->assertFalse($this->noticeOf($chat)->get()->isBusy);
         $this->assertTrue($this->noticeOf($chat)->get()->action->isDefined());
+    }
+
+    public function test_the_chat_says_what_was_answered_for_the_files_the_journal_has(): void
+    {
+        $chat = $this->terminalChat();
+        $digest = $this->app->make(TerminalBundle::class)->digest();
+        $asking = self::olderFiles('ask', [__('terminals.requests.sign.question_header') => 'yes']);
+
+        $this->signWith(self::TOKEN, [...$asking, TerminalSignRequest::REFUSED_HEADER => $digest]);
+
+        $declined = $this->noticeOf($chat)->get();
+
+        $this->assertSame(__('terminals.chat_notice.update_declined'), $declined->text);
+        $this->assertSame(__('terminals.chat_notice.update'), $declined->action->get()->label);
+
+        $this->signWith(self::TOKEN, [...$asking, TerminalSignRequest::REFUSED_HEADER => 'another']);
+
+        $this->assertNotSame(__('terminals.chat_notice.update_declined'), $this->noticeOf($chat)->get()->text);
+
+        $this->signWith(self::TOKEN, [...$asking, TerminalSignRequest::ONCE_HEADER => $digest]);
+
+        $taking = $this->noticeOf($chat)->get();
+
+        $this->assertSame(__('terminals.chat_notice.cli_updating'), $taking->text);
+        $this->assertTrue($taking->isBusy);
     }
 
     public function test_the_button_stays_busy_until_the_terminal_says_the_question_is_there(): void

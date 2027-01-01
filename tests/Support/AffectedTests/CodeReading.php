@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\AffectedTests;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+
 use Tests\Support\ScanCache\CountedRedisConnection;
 use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\ScanCache;
@@ -35,18 +38,28 @@ final readonly class CodeReading
      * @param  string  $scan  the scan with the version of its code
      * @param  int  $kept  the versions of files it has facts of
      * @param  ReadVersions|null  $before  what the last check of this copy read
+     * @param  Option<string>  $extension  the folder of the extension it checks, none for the journal
      */
-    private function __construct(private string $scan, private int $kept, private array|null $before) {}
+    private function __construct(
+        private string $scan,
+        private int $kept,
+        private array|null $before,
+        private Option $extension,
+    ) {}
 
     /**
      * Looks what the store holds, before the check reads any code.
+     *
+     * @param  CodeScan  $scan
+     * @param  Option<string>  $extension  the folder of the extension it checks, none for the journal
+     * @return self
      */
-    public static function begin(CodeScan $scan): self
+    public static function begin(CodeScan $scan, Option $extension = new None()): self
     {
         $identity = ScanCache::identityOf($scan);
-        $before = FactCache::repository()->get(self::key());
+        $before = FactCache::repository()->get(self::keyOf($extension));
 
-        return new self($identity, FactCache::countVersionsOf($identity), is_array($before) ? $before : null);
+        return new self($identity, FactCache::countVersionsOf($identity), is_array($before) ? $before : null, $extension);
     }
 
     /**
@@ -62,7 +75,7 @@ final readonly class CodeReading
         $before = $this->before === null ? [] : array_flip(str_split($this->before['files'], self::LENGTH));
         $again = array_filter($parsed, static fn (string $path): bool => isset($before[$versions[$path]]));
 
-        FactCache::repository()->put(self::key(), [
+        FactCache::repository()->put(self::keyOf($this->extension), [
             'scan' => $this->scan,
             'files' => implode('', $versions),
         ], self::KEEP_SECONDS);
@@ -75,6 +88,7 @@ final readonly class CodeReading
             requests: CountedRedisConnection::requestCount(),
             programs: $programs,
             coldReason: $this->coldReasonFor(count($versions)),
+            isWholeTree: $this->extension->isEmpty(),
         );
     }
 
@@ -93,11 +107,14 @@ final readonly class CodeReading
     }
 
     /**
-     * The key of this copy of the project.
+     * The key of what this copy of the project checked: the journal, or the extension in the folder.
+     *
+     * @param  Option<string>  $extension
+     * @return string
      */
-    private static function key(): string
+    private static function keyOf(Option $extension): string
     {
-        return self::KEY_PREFIX.FactCache::checkoutKey();
+        return self::KEY_PREFIX.FactCache::checkoutKey().$extension->map(static fn (string $folder): string => ":{$folder}")->getOrElse('');
     }
 
     private static function shortened(string $fingerprint): string

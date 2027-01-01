@@ -6,6 +6,7 @@ namespace Domain\Code\Tests\Pages;
 
 use App\Engine\Actors\Attributes\DecidesForUsers;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Code\Commands\ReplyToCodeComment\ReplyToCodeCommentCommand;
 use Domain\Code\Data\CodeAnswerData;
@@ -48,6 +49,8 @@ final class ProjectCodePageTest extends EngineTestCase
             static fn (AssertableInertia $page) => $page
                 ->component('code/Editor')
                 ->where('isFullScreen', true)
+                ->where('readLimits.mostFolders', 50)
+                ->where('readLimits.mostFiles', 10)
                 ->where('project.id', $project->id)
                 ->where('project.name', $project->name)
                 ->where('place.address', route('code.project', $project->id))
@@ -116,7 +119,7 @@ final class ProjectCodePageTest extends EngineTestCase
             'files' => ['web/a.ts'],
         ]);
 
-        $this->get("/projects/{$project->id}/code?{$asked}")->assertInertia(
+        $this->get("/projects/{$project->id}/code?{$asked}&read=r1")->assertInertia(
             static fn (AssertableInertia $page) => $page->reloadOnly(
                 'isReading',
                 static fn (AssertableInertia $reload) => $reload->where('isReading', true),
@@ -130,7 +133,8 @@ final class ProjectCodePageTest extends EngineTestCase
         Queue::assertPushed(
             static fn (ReadProjectFiles $job): bool => $job->place->key() === $project->id
                 && $job->viewerId === $viewerId
-                && $job->questions == $expected,
+                && $job->questions == $expected
+                && $job->readName->getOrElse('') === 'r1',
         );
     }
 
@@ -216,6 +220,30 @@ final class ProjectCodePageTest extends EngineTestCase
                     ->where('answers.0.file.text', 'const a = 1;'),
             ),
         );
+    }
+
+    public function test_two_big_reads_of_one_file_are_each_kept_for_their_own_fetch(): void
+    {
+        $project = $this->project();
+        $place = FilesPlace::ofProject($project->id);
+        $question = ProjectQuestion::file('a.ts');
+        $kept = $this->app->make(KeptAnswers::class);
+
+        foreach (['first' => 'const a = 1;', 'second' => 'const a = 2;'] as $read => $text) {
+            $reply = ['file' => ['type' => 'text', 'version' => $read, 'text' => $text]];
+            $answer = ProjectAnswer::fromReply(json_encode($reply, JSON_THROW_ON_ERROR));
+
+            $kept->keep($place, $question, CodeAnswerData::answering($question, $answer), new Some($read));
+        }
+
+        foreach (['first' => 'const a = 1;', 'second' => 'const a = 2;'] as $read => $text) {
+            $this->get("/projects/{$project->id}/code?files[]=a.ts&read={$read}")->assertInertia(
+                static fn (AssertableInertia $page) => $page->reloadOnly(
+                    'answers',
+                    static fn (AssertableInertia $reload) => $reload->where('answers.0.file.text', $text),
+                ),
+            );
+        }
     }
 
     public function test_more_files_than_an_editor_shows_at_once_are_refused(): void

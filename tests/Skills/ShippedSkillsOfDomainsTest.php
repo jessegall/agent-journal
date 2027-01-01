@@ -69,6 +69,7 @@ final class ShippedSkillsOfDomainsTest extends EngineTestCase
                 'Artifacts',
                 'Automations',
                 'Books',
+                'Browser',
                 'Connected machines',
                 'Documents',
                 'Functional design',

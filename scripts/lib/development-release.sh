@@ -1,6 +1,9 @@
 #!/bin/sh
 # Prepares and switches between the per-commit checkouts of a development journal.
 
+# How often a step that fails is run before the update is given up.
+MOST_RELEASE_ATTEMPTS=3
+
 # Builds the services whose images hold code of their own from the installed checkout and starts those that changed anew.
 # The running front door goes on where it can, as every page waits while its container is made:
 #   renew_built_services <checkout> [checkout before]
@@ -14,13 +17,16 @@ renew_built_services() {
                 set -- "$@" "$service"
                 is_same_front_door "$checkout" "$before" || started="$started $service"
                 ;;
-            # Connections run the image of the hooks and signals share the network of the front door, so both start anew.
-            connections|signals) started="$started $service" ;;
+            # Signals share the network of the front door, so they start anew.
+            signals) started="$started $service" ;;
             *)
-                ! has_built_image "$service" || {
+                # Compose makes a service anew only when its image or definition differs.
+                if has_built_image "$service"; then
                     set -- "$@" "$service"
                     started="$started $service"
-                }
+                elif has_shared_built_image "$service"; then
+                    started="$started $service"
+                fi
                 ;;
         esac
     done
@@ -61,7 +67,7 @@ check_development_programs() {
 }
 
 # Compares service names and starts the additions on their candidate definitions, leaving running containers alone. One
-# with an image of its own is left to renew_built_services, which builds that image first.
+# that runs an image built from the checkout is left to renew_built_services, which builds that image first.
 start_added_services() {
     local checkout=$1 before=$2 old new service newline='
 '
@@ -71,7 +77,7 @@ start_added_services() {
     for service in $new; do
         case "$newline$old$newline" in
             *"$newline$service$newline"*) ;;
-            *) has_built_image "$service" || set -- "$@" "$service" ;;
+            *) has_built_image "$service" || has_shared_built_image "$service" || set -- "$@" "$service" ;;
         esac
     done
     [ "$#" -eq 0 ] || development_compose "$checkout" up -d --no-deps --no-recreate --no-build "$@"
@@ -79,6 +85,9 @@ start_added_services() {
 
 # Whether the image of the service is built from the checkout for this service alone.
 has_built_image() { case $1 in web|credentials|hooks|tunnel|artifact-viewer) ;; *) return 1 ;; esac; }
+
+# Whether the service runs the image built for another one: that of the hooks or of the artifact viewer.
+has_shared_built_image() { case $1 in connections|demos|file-edits|guest-chat) ;; *) return 1 ;; esac; }
 
 # Reads the previous release's Compose service names with the same project settings.
 previous_services() { previous_compose "$1" "$2" config --services; }
@@ -115,7 +124,8 @@ apply_development_release() {
     printf '%s\n' "$!" > "$work/runner"
 }
 
-# Prepares the new checkout privately, commits the handover and moves the remaining services after the app answers.
+# Prepares the new checkout privately, then leaves the rest of the update to that checkout's own scripts, as those in
+# memory may know less than the release that comes in asks: run_development_release <reports> <work folder> <request>
 run_development_release() {
     local updates=$1 work=$2 request=$3 installed commit releases source target started old
     umask 077
@@ -135,15 +145,100 @@ run_development_release() {
 
     record_original_app || return 1
     old=$(cat "$work/old")
-    if [ ! -s "$work/commit" ] && ! stage_development_release; then
-        reject_development_release
+    if [ ! -f "$work/prepared" ] && [ ! -s "$work/commit" ] && ! prepare_release_checkout; then
+        reject_development_release install
         return 1
     fi
-    release_step restart finish_development_release || return 1
+    # The checkout's script runs this again with its own functions. A commit without one goes on with these.
+    if [ -z "${RUNS_CHECKOUT_SCRIPTS:-}" ] && [ -f "$target/scripts/development-release.sh" ]; then
+        sh "$target/scripts/development-release.sh" "$updates" "$work" "$request"
+        return
+    fi
+    complete_development_release
+}
+
+# Makes the new checkout anew; a folder an update left half made is removed first.
+prepare_release_checkout() {
+    [ ! -d "$target" ] || rm -rf "$target" || return 1
+    release_step build prepare_development_checkout "$source" "$target" "$commit" || return 1
+    touch "$work/prepared"
+}
+
+# Does everything after the new checkout stands, and gives the update up once it failed too often.
+complete_development_release() {
+    if [ ! -s "$work/commit" ] && ! stage_development_release; then
+        reject_development_release install || count_failed_attempt install
+        return 1
+    fi
+    release_step restart finish_development_release || { count_failed_attempt restart; return 1; }
     write_status "$updates" "$commit" "$commit" no updated "" "$started" "$commit" "$(date +%s)" "" yes
     report_development_release "$(cat "$work/candidate")"
     rm -f "$request"
     rm -rf "$work"
+}
+
+# Counts the failures in a row and gives the update up at the last one, so it never goes round without end:
+#   count_failed_attempt <step>
+count_failed_attempt() {
+    local attempts
+    attempts=$(cat "$work/failures" 2> /dev/null) || attempts=0
+    attempts=$((attempts + 1))
+    printf '%s\n' "$attempts" > "$work/failures"
+    [ "$attempts" -lt "$MOST_RELEASE_ATTEMPTS" ] || give_up_development_release "$1"
+}
+
+# Goes back to the version before while its app still runs; once that is gone, the one coming in stays as it got:
+#   give_up_development_release <step>
+give_up_development_release() {
+    local reason state
+    # The last line the failed step printed is what the journal shows as the reason.
+    reason=$(grep -v '^[[:space:]]*$' "$updates/last.log" 2> /dev/null | tail -n 1 | cut -c 1-200)
+    state=$(docker inspect --format '{{.State.Status}}' "$old" 2> /dev/null) || state=
+    if [ "$state" = running ]; then
+        restore_old_workers
+        reject_development_release "$1" "$reason"
+        return
+    fi
+    keep_new_release "$1" "$reason"
+}
+
+# Ends the update on the new version, whose app answers, and says it did not finish: keep_new_release <step> <reason>
+keep_new_release() {
+    write_development_checkout "$target" "$releases" || :
+    printf '%s\n' "$commit" > "$updates/development-current.new" &&
+        mv -f "$updates/development-current.new" "$updates/development-current" || :
+    write_status "$updates" "$commit" "$commit" no failed "$1" "$started" "$commit" "$(date +%s)" "reason=$2"
+    report_development_release "$(cat "$work/candidate")"
+    rm -f "$request"
+    rm -rf "$work"
+}
+
+# Removes the workers started beside the old ones and starts the old ones again. An old turn dispatcher that was told to
+# take nothing new stays so, and one of the old release starts beside it.
+restore_old_workers() {
+    local service before container count
+    [ -f "$work/old-workers" ] || return 0
+    for service in $WORKERS_BESIDE; do
+        before=$(print_old_workers "$work" "$service")
+        [ -n "$before" ] || continue
+        # The container ids are words of their own.
+        # shellcheck disable=SC2086
+        before=" $(echo $before) "
+        count=0
+        for container in $(candidate_compose "$target" ps -a -q "$service"); do
+            case $before in
+                *" $container "*) count=$((count + 1)) ;;
+                *) remove_container "$container" || : ;;
+            esac
+        done
+        if [ "$service" = turns ] && [ -f "$work/moved" ]; then
+            add_beside turns $((count + 1)) "$before" candidate_compose "$source" > /dev/null || :
+            continue
+        fi
+        for container in $before; do
+            docker start "$container" > /dev/null 2>&1 || :
+        done
+    done
 }
 
 # Records the app that must keep answering until the candidate has passed its own check.
@@ -161,13 +256,8 @@ is_release_commit() {
     [ "${#1}" -eq 40 ] && git cat-file -e "$1^{commit}"
 }
 
-# Stages the checkout, checks its server and database, then writes the point after which recovery moves forward.
+# Checks the new checkout's server and database, then writes the point after which recovery moves forward.
 stage_development_release() {
-    if [ ! -f "$work/prepared" ]; then
-        [ ! -d "$target" ] || rm -rf "$target" || return 1
-        release_step build prepare_development_checkout "$source" "$target" "$commit" || return 1
-        touch "$work/prepared" || return 1
-    fi
     release_step build prepare_development_viewer "$target" || return 1
     release_step build prepare_demo_sockets candidate_compose "$target" || return 1
     release_step build start_development_app || return 1
@@ -244,9 +334,18 @@ back_up_development_database() {
     touch "$work/backup"
 }
 
-# Starts the new workers, changes the route, drains the original server and then moves what is left to move. While
-# requests are held nothing takes a job, so the workers move after the requests go on.
+# Switches over to the new app unless an earlier attempt did, then moves what is left to move. What the new services
+# read is made first, as an update staged by an older script lacks some of it.
 finish_development_release() {
+    prepare_development_viewer "$target" && prepare_viewer_login && prepare_demo_sockets candidate_compose "$target" ||
+        return 1
+    [ -f "$work/switched" ] || switch_development_release || return 1
+    start_development_workers
+}
+
+# Starts the new workers, changes the route and drains the original server. While requests are held nothing takes a
+# job, so the workers move after the requests go on.
+switch_development_release() {
     local candidate host
     candidate=$(cat "$work/candidate")
     host=$(app_hostname "$candidate") || return 1
@@ -267,19 +366,22 @@ finish_development_release() {
     write_development_checkout "$target" "$releases" || return 1
     printf '%s\n' "$commit" > "$updates/development-current.new" || return 1
     mv -f "$updates/development-current.new" "$updates/development-current" || return 1
-    start_development_workers || return 1
-    record_retired_checkout
+    touch "$work/switched"
 }
 
-# Starts the workers of the new release beside the old ones and has the old ones take no new job.
+# Starts the workers of the new release beside the old ones and has the old ones take no new job, once in an update.
 move_development_workers() {
+    [ ! -f "$work/moved" ] || return 0
     start_workers_beside "$work" "$WORKERS_BESIDE" candidate_compose "$target" || return 1
-    tell_old_workers "$work" "$updates/retired-turns"
+    tell_old_workers "$work" "$updates/retired-turns" || return 1
+    touch "$work/moved"
 }
 
 # Removes the old workers once their jobs ended and moves the rest, after pages and tools use the new checkout.
 start_development_workers() {
-    finish_old_workers "$work" "$WORKERS_BESIDE" candidate_compose "$target" || return 1
+    # The list of the old workers goes once they are removed, so a later attempt leaves the new ones alone.
+    [ ! -f "$work/old-workers" ] ||
+        finish_old_workers "$work" "$WORKERS_BESIDE" candidate_compose "$target" || return 1
     replace_workers "scheduler signal-listener updater" candidate_compose "$target" || return 1
     if ! git diff --quiet "$installed" "$commit" -- composer.lock config/reverb.php routes/channels.php; then
         candidate_compose "$target" up -d --no-deps reverb || return 1
@@ -318,7 +420,7 @@ apply_development_turns() (
     docker compose exec -T turns test -f /tmp/journal-turns-drained >/dev/null 2>&1 || return 0
     container=$(docker compose ps -q turns) || return 0
     # It holds itself open and ignores a request to stop, and no turn runs in it.
-    docker rm -f "$container" >/dev/null 2>&1 || return 0
+    docker rm -f --volumes "$container" >/dev/null 2>&1 || return 0
     current=$(read_setting JOURNAL_SOURCE_FOLDER)
     candidate_compose "$current" up -d --no-deps turns >> "$updates/last.log" 2>&1 || return 0
     rm -f "$request"
@@ -347,7 +449,7 @@ clean_retired_checkouts() {
     done
 }
 
-# Gives a candidate that never took traffic back, without undoing database writes.
+# Goes back to the old app, without undoing database writes: reject_development_release <step> [reason]
 reject_development_release() {
     local app apps
     if [ -f "$work/pinned" ]; then
@@ -361,7 +463,8 @@ reject_development_release() {
         docker exec "$old" php artisan up || return 1
     fi
     write_viewer_build "$source"
-    write_status "$updates" "$installed" "$commit" no failed install "$started" "$commit" "$(date +%s)"
+    write_status "$updates" "$installed" "$commit" no failed "$1" "$started" "$commit" "$(date +%s)" \
+        "${2:+reason=$2}"
     report_development_release "$old"
     rm -f "$request"
     rm -rf "$work"

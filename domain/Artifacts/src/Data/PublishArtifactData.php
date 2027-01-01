@@ -20,6 +20,7 @@ final class PublishArtifactData extends CommandData
      * @param  list<SentFileData>  $files
      * @param  list<string>  $removed  the names of the files that go
      * @param  string  $change  one line on what changed
+     * @param  list<string>  $inProgress  the names of the screens still worked on, or * for all
      */
     public function __construct(
         public readonly int $basedOn,
@@ -30,6 +31,8 @@ final class PublishArtifactData extends CommandData
         #[Trimmed]
         #[Filled, Max(200)]
         public readonly string $change,
+        #[Max(200)]
+        public readonly array $inProgress = [],
     ) {}
 
     /**
@@ -39,10 +42,16 @@ final class PublishArtifactData extends CommandData
      * @param  list<SentFileData>  $files
      * @param  string  $change
      * @param  list<string>  $removed
+     * @param  list<string>  $inProgress
      * @return static
      */
-    public static function new(int $basedOn, array $files, string $change, array $removed = []): static
-    {
+    public static function new(
+        int $basedOn,
+        array $files,
+        string $change,
+        array $removed = [],
+        array $inProgress = [],
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

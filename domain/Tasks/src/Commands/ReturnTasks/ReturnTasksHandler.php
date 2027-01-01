@@ -45,10 +45,20 @@ final readonly class ReturnTasksHandler extends CommandHandler
         $taskIds = [];
         $followUps = new TaskFollowUps();
 
-        foreach (Task::query()->heldBy($command->childId)->notEnded()->inPartsById() as $task) {
+        $held = Task::query()->heldBy($command->childId)->notEnded();
+
+        if ($command->isUnstartedOnly) {
+            $held->neverStarted();
+        }
+
+        foreach ($held->inPartsById() as $task) {
             $taskIds[] = $task->id;
 
             $this->handOverWith($followUps, $task, new Some($parent));
+        }
+
+        if ($taskIds === []) {
+            return;
         }
 
         yield from $followUps->jobs();

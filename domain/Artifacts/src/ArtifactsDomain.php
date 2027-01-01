@@ -10,10 +10,13 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
-use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunStopRequested;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Engine\Settings\Events\SettingUpdated;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Artifacts\Commands\ApproveDesignSystemRules\ApproveDesignSystemRulesCommand;
@@ -27,6 +30,7 @@ use Domain\Artifacts\Commands\DeferArtifactFileRemoval\DeferArtifactFileRemovalC
 use Domain\Artifacts\Commands\DeleteArtifact\DeleteArtifactCommand;
 use Domain\Artifacts\Commands\EndArtifactLink\EndArtifactLinkCommand;
 use Domain\Artifacts\Commands\EndArtifactLinks\EndArtifactLinksCommand;
+use Domain\Artifacts\Commands\EndArtifactProgress\EndArtifactProgressCommand;
 use Domain\Artifacts\Commands\FailArtifactRelease\FailArtifactReleaseCommand;
 use Domain\Artifacts\Commands\FinishArtifactRelease\FinishArtifactReleaseCommand;
 use Domain\Artifacts\Commands\ForgetLinkSecret\ForgetLinkSecretCommand;
@@ -36,6 +40,7 @@ use Domain\Artifacts\Commands\IssueArtifactLink\IssueArtifactLinkCommand;
 use Domain\Artifacts\Commands\MarkVisitorCommentsNoticed\MarkVisitorCommentsNoticedCommand;
 use Domain\Artifacts\Commands\PauseArtifactLinks\PauseArtifactLinksCommand;
 use Domain\Artifacts\Commands\PrepareArtifactRelease\PrepareArtifactReleaseCommand;
+use Domain\Artifacts\Commands\PreviewArtifactRelease\PreviewArtifactReleaseCommand;
 use Domain\Artifacts\Commands\PublishArtifact\PublishArtifactCommand;
 use Domain\Artifacts\Commands\RecordPlayingFile\RecordPlayingFileCommand;
 use Domain\Artifacts\Commands\RecordStillScreens\RecordStillScreensCommand;
@@ -46,7 +51,7 @@ use Domain\Artifacts\Commands\RemoveVisitorComment\RemoveVisitorCommentCommand;
 use Domain\Artifacts\Commands\RenameArtifact\RenameArtifactCommand;
 use Domain\Artifacts\Commands\RenewArtifactLinkLease\RenewArtifactLinkLeaseCommand;
 use Domain\Artifacts\Commands\ReportBrokenScreens\ReportBrokenScreensCommand;
-use Domain\Artifacts\Commands\ReserveArtifactFile\ReserveArtifactFileCommand;
+use Domain\Artifacts\Commands\ReserveArtifactFiles\ReserveArtifactFilesCommand;
 use Domain\Artifacts\Commands\ReserveImportedFiles\ReserveImportedFilesCommand;
 use Domain\Artifacts\Commands\RestoreArtifactVersion\RestoreArtifactVersionCommand;
 use Domain\Artifacts\Commands\SearchForInteractions\SearchForInteractionsCommand;
@@ -54,6 +59,7 @@ use Domain\Artifacts\Commands\SendVisitorComment\SendVisitorCommentCommand;
 use Domain\Artifacts\Commands\SettleArtifactFileRemovals\SettleArtifactFileRemovalsCommand;
 use Domain\Artifacts\Commands\SweepArtifactLinks\SweepArtifactLinksCommand;
 use Domain\Artifacts\Commands\SwitchVisitorComments\SwitchVisitorCommentsCommand;
+use Domain\Artifacts\Commands\SwitchVisitorPlay\SwitchVisitorPlayCommand;
 use Domain\Artifacts\Commands\TakePlayTicket\TakePlayTicketCommand;
 use Domain\Artifacts\Commands\TryStillScreenAgain\TryStillScreenAgainCommand;
 use Domain\Artifacts\Commands\UseDesignSystemVersion\UseDesignSystemVersionCommand;
@@ -78,8 +84,12 @@ use Domain\Artifacts\Jobs\NoticeVisitorComments;
 use Domain\Artifacts\Jobs\ResumeInteractionSearches;
 use Domain\Artifacts\Jobs\ResumeStillScreens;
 use Domain\Artifacts\Jobs\SweepArtifactFiles;
+use Domain\Artifacts\Jobs\SweepArtifactFolders;
 use Domain\Artifacts\Jobs\SweepArtifactLinks;
+use Domain\Artifacts\Jobs\SweepHeldArtifactFiles;
 use Domain\Artifacts\Listeners\EndLinksOfDepartedUser;
+use Domain\Artifacts\Listeners\EndProgressOfStoppedAgent;
+use Domain\Artifacts\Listeners\SettleProgressAtTurnEnd;
 use Domain\Artifacts\Support\ArtifactOtherLinks;
 use Domain\Artifacts\Listeners\PauseLinksWhenPublicLinksGoOff;
 use Domain\Artifacts\Mcp\Tools\CreateArtifactTool;
@@ -101,6 +111,11 @@ use Domain\Artifacts\Support\VisitorOriginReader;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentDismissed;
+use Domain\Core\Agents\Events\AgentDroppedOut;
+use Domain\Core\Agents\Events\AgentGivenUp;
+use Domain\Core\Agents\Events\AgentStopRequested;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Screenshots\ScreenshotsDomain;
@@ -137,7 +152,7 @@ use Override;
         CreateArtifactCommand::class,
         RenameArtifactCommand::class,
         DeleteArtifactCommand::class,
-        ReserveArtifactFileCommand::class,
+        ReserveArtifactFilesCommand::class,
         ReserveImportedFilesCommand::class,
         ImportDesignSystemCommand::class,
         PublishArtifactCommand::class,
@@ -171,16 +186,20 @@ use Override;
         TakePlayTicketCommand::class,
         SearchForInteractionsCommand::class,
         SwitchVisitorCommentsCommand::class,
+        SwitchVisitorPlayCommand::class,
+        PreviewArtifactReleaseCommand::class,
         SendVisitorCommentCommand::class,
         RemoveVisitorCommentCommand::class,
         RemoveAllVisitorCommentsCommand::class,
         MarkVisitorCommentsNoticedCommand::class,
+        EndArtifactProgressCommand::class,
     ],
     states: [ArtifactsRootState::class, RepairScreensState::class],
     extensions: [
         StillRules::class,
         ArtifactVersion::class,
         SweepArtifactFiles::class,
+        SweepArtifactFolders::class,
         ResumeStillScreens::class,
         ResumeInteractionSearches::class,
         ProjectNames::class,
@@ -192,6 +211,7 @@ use Override;
         ArtifactOtherLinks::class,
         ArtifactLinkLeaseKeeper::class,
         SweepArtifactLinks::class,
+        SweepHeldArtifactFiles::class,
         NoticeVisitorComments::class,
         VisitorOriginReader::class,
         ScreenPages::class,
@@ -231,6 +251,15 @@ final readonly class ArtifactsDomain implements Domain, SharedPropsProvider
     {
         return [
             ActorLeft::class => [EndLinksOfDepartedUser::class],
+            HookCalled::class => [SettleProgressAtTurnEnd::class],
+            DriverRunEnded::class => [SettleProgressAtTurnEnd::class],
+            BackgroundProcessEnded::class => [SettleProgressAtTurnEnd::class],
+            DriverRunStopRequested::class => [EndProgressOfStoppedAgent::class],
+            AgentStopRequested::class => [EndProgressOfStoppedAgent::class],
+            AgentDroppedOut::class => [EndProgressOfStoppedAgent::class],
+            AgentGivenUp::class => [EndProgressOfStoppedAgent::class],
+            AgentDismissed::class => [EndProgressOfStoppedAgent::class],
+            AgentDeleted::class => [EndProgressOfStoppedAgent::class],
             SettingUpdated::class => [PauseLinksWhenPublicLinksGoOff::class],
         ];
     }

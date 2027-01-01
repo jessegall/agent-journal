@@ -32,6 +32,7 @@ final class NotificationResource extends JournalResource implements ActionNotice
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $occurrence
+     * @param  Option<string>  $since
      */
     public function __construct(
         public readonly string $id,
@@ -44,6 +45,7 @@ final class NotificationResource extends JournalResource implements ActionNotice
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $occurrence,
+        public readonly Option $since,
     ) {}
 
     /**

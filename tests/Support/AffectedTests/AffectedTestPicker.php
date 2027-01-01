@@ -24,11 +24,6 @@ final readonly class AffectedTestPicker
     private const int FARTHEST_REACH = 3;
 
     /**
-     * The folders whose PHP files and scripts are read.
-     */
-    private const array CODE_FOLDERS = ['app', 'domain', 'database', 'resources/js', 'routes', 'tests'];
-
-    /**
      * The folders of scripts that are generated from the PHP.
      */
     private const array GENERATED_FOLDERS = [
@@ -36,28 +31,6 @@ final readonly class AffectedTestPicker
         'resources/js/generated/',
         'resources/js/routes/',
         'resources/js/wayfinder/',
-    ];
-
-    /**
-     * The test files every affected run takes whole, since they judge the build and the code base itself.
-     */
-    private const array ALWAYS_RUN = [
-        // A wrong list there costs every later check a full read of the code, and no changed class leads to it.
-        'tests/Engine/AffectedTests/TypeChecksTest.php',
-        // The writer of public copies is also scripts and a Dockerfile, which no changed class leads from.
-        'tests/Install/ReleaseWritersTest.php',
-    ];
-
-    /**
-     * The test folders an affected run leaves to their own jobs.
-     */
-    private const array SEPARATE_RUN_FOLDERS = [
-        'tests/Architecture/',
-        'tests/Everything/',
-        'tests/Extension/',
-        'tests/Fixtures/',
-        'tests/Recordings/',
-        'tests/Screens/',
     ];
 
     /**
@@ -72,8 +45,9 @@ final readonly class AffectedTestPicker
 
     /**
      * @param  string  $root  the project root the changed files are relative to
+     * @param  CodeLayout  $layout  where the code under the root stands
      */
-    public function __construct(private string $root) {}
+    public function __construct(private string $root, private CodeLayout $layout = new CodeLayout()) {}
 
     /**
      * The test files and methods a change reaches, nearest first.
@@ -265,7 +239,7 @@ final readonly class AffectedTestPicker
      */
     private function isAlwaysRun(string $path): bool
     {
-        return array_any(self::ALWAYS_RUN, str_starts_with($path, ?));
+        return array_any($this->layout->alwaysRun, str_starts_with($path, ?));
     }
 
     /**
@@ -299,7 +273,7 @@ final readonly class AffectedTestPicker
     {
         $paths = [];
 
-        foreach (self::CODE_FOLDERS as $folder) {
+        foreach ($this->layout->folders as $folder) {
             $folderPath = "{$this->root}/{$folder}";
 
             if (! is_dir($folderPath)) {
@@ -316,7 +290,7 @@ final readonly class AffectedTestPicker
                 $isRead = $file->getExtension() === 'php' || FrontendModules::isScript($path);
 
                 if (! $isRead || array_any(
-                    [...self::SEPARATE_RUN_FOLDERS, ...self::GENERATED_FOLDERS],
+                    [...$this->layout->leftOut, ...self::GENERATED_FOLDERS],
                     str_starts_with($path, ?),
                 )) {
                     continue;

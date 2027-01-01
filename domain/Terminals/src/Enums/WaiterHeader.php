@@ -127,6 +127,11 @@ enum WaiterHeader: string
     case TurnChoice = 'Journal-Turn-Choice';
 
     /**
+     * Whether anything still waits for the agent of a program without a window, as yes or no.
+     */
+    case TurnWaiting = 'Journal-Turn-Waiting';
+
+    /**
      * When the journal started, in seconds, so the machine reports once after each start what still runs on it.
      */
     case StartedAt = 'Journal-Started-At';

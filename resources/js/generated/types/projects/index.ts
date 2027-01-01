@@ -102,6 +102,9 @@ readonly bytes: number,
 readonly refusedPath: string | null,
 };
 export type CommitExportOutcome = 'exported' | 'missing' | 'unsafe' | 'too-large';
+export type ComposeImages = {
+readonly patterns: string[],
+};
 export type ConnectProjectFolderData = {
 readonly folder: string,
 };
@@ -231,6 +234,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type EarlierInstallPartData = {
 readonly key: string,
@@ -257,12 +261,14 @@ readonly projectId: string,
 readonly storageId: string,
 readonly writerId: string | null,
 readonly actorId: string | null,
+readonly firstActorId: string | null,
 readonly generation: string,
 readonly status: ProjectDockerStatus,
 readonly usedAt: string,
 readonly grantVersion: number,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly hasOtherActors: boolean,
 readonly root: ProjectResource | null,
 };
 export type FolderFile = {
@@ -329,6 +335,10 @@ export type ImportStatus = 'preparing' | 'filling' | 'filled' | 'failed';
 export type Installation = {
 readonly id: string,
 };
+export type KnownMachine = {
+readonly name: string | null,
+readonly mark: string | null,
+};
 export type LeftoverBackupData = {
 readonly location: string,
 readonly digest: string,
@@ -341,6 +351,7 @@ export type LeftoverVolumeData = {
 readonly volume: VolumeInspectionData,
 readonly agreedFingerprint: string,
 };
+export type LinkKeyCheck = 'clean' | 'found' | 'unfinished';
 export type LinkNoticeData = {
 readonly title: string,
 readonly text: string,
@@ -433,6 +444,17 @@ branchLabel: string,
 branchSearchLabel: string,
 readingBranchesLabel: string,
 creatingLabel: string,
+};
+export type NoteLinkMachineData = {
+readonly folder: string,
+readonly userId: string,
+readonly machineMark: string,
+readonly machineName: string | null,
+};
+export type NoteProjectDockerActorData = {
+readonly actorId: string,
+readonly isReachedByOthers: boolean,
+readonly hasEarlierData: boolean,
 };
 export type OpenProjectBundleData = {
 readonly sourceRunId: string,
@@ -702,6 +724,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type ProjectMomentData = {
 readonly time: string,
@@ -1116,6 +1139,7 @@ readonly location: string,
 readonly identity: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly isTurnOver: boolean,
 readonly root: ProjectResource | null,
 };
 export type StorageOperationResource = {
@@ -1255,6 +1279,7 @@ readonly tag: string | null,
 readonly openAction: PageActionData | null,
 readonly isNaming?: boolean,
 readonly facts: ListFactsData | null,
+readonly lineSince: string | null,
 };
 export type UnusedVolumeResource = {
 readonly id: string,
@@ -1353,6 +1378,11 @@ export const linkProjectFolderLimits = {
 }
 export const moveProjectBranchLimits = {
     "branch": 255
+}
+export const noteLinkMachineLimits = {
+    "folder": 1000,
+    "machineMark": 64,
+    "machineName": 255
 }
 export const preparedCheckoutLimits = {
     "branch": 250

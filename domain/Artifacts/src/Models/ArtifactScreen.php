@@ -303,6 +303,14 @@ final class ArtifactScreen extends RootModel
     }
 
     /**
+     * Whether the screen waits again because a worker that drew it was lost.
+     */
+    public function isTriedAgain(): bool
+    {
+        return $this->isWaiting() && $this->times_given_back > 0;
+    }
+
+    /**
      * Whether the screen was lost too often to be tried by itself again.
      */
     public function wasGivenUp(): bool

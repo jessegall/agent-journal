@@ -34,12 +34,12 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.dispatch.description' => 'Starts a subagent of yours with one job: the profile gives its brief and what it may use, and any profile runs on any model and effort. It gets an inbox with you, whose first message is the work. A subagent that only reads works in your project folder, one that changes files in a copy on a branch of its own. A repeated call with the same work or key gives back the first receipt.',
+    'mcp.tools.dispatch.description' => 'Starts a subagent with one job. The profile sets its brief and what it may use; any profile runs on any model and effort. The work is the first message of an inbox it shares with you. A subagent that only reads works in your project folder, one that changes files in a copy on a branch of its own. The same work or key again returns the first receipt.',
     'mcp.tools.dispatch.model' => 'The model the subagent runs, by the ladder of the skill Subagents: :models. Its driver follows from it. Left out, the profile chooses it.',
     'mcp.tools.dispatch.effort' => 'How hard it thinks: low, medium, high, xhigh, max, or ultra for Codex. Leave it out for the profile\'s effort, or the default of the chosen model\'s driver.',
     'mcp.tools.dispatch.done' => 'Started a subagent',
     'mcp.tools.dispatch.image' => 'The id of the image it starts on in place of its profile\'s, from toolkit_images_index. It then runs in a container of the journal, also when yours run on the user\'s machine. Leave it out for the profile\'s image.',
-    'mcp.tools.dispatch.key' => 'A key of up to 120 characters that names this job, so calling again with it gives back the first receipt. Use a new key for new work.',
+    'mcp.tools.dispatch.key' => 'A key of up to 120 characters that names this job, so calling again with it returns the first receipt. Use a new key for new work.',
     'mcp.tools.dispatch.mode' => 'direct to read your folder, worktree for a copy of the project on a branch of its own. Leave it out to choose by the profile: a subagent that changes files gets its own copy.',
     'mcp.tools.dispatch.profile' => 'The id of the profile the subagent works by, from profiles_index.',
     'mcp.tools.dispatch.provider' => 'Whose agent it is, such as claude or codex. Leave it out to follow the model, or the profile.',

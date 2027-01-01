@@ -13,7 +13,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use Domain\TestExtension\Data\CreateNoteData;
 use Domain\TestExtension\Data\NoteListItemData;
 use Domain\TestExtension\Events\NoteCreated;
-use Domain\TestExtension\Events\NoteEvent;
+use Domain\TestExtension\Events\TestNoteEvent;
 use Domain\TestExtension\Resources\NoteResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -34,7 +34,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  */
 #[Table('test_extension_notes')]
-#[ReloadSignal(NoteEvent::class)]
+#[ReloadSignal(TestNoteEvent::class)]
 final class Note extends RootModel implements ListedRecord
 {
     use BelongsToOneActor;

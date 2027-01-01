@@ -30,6 +30,7 @@ if ($path === '/folder-work/next') {
     echo json_encode([
         'id' => 'work1',
         'command' => getenv('WORK_COMMAND'),
+        'installation' => '01jinstallation',
         'input' => base64_encode((string) getenv('WORK_INPUT')),
     ]);
 

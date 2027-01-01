@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import QuestionChoices from "@domain/questions/exports/QuestionChoices.vue";
-import type { QuestionChoiceData } from "@generated/types/questions";
+import type { QuestionChoiceData } from "@domain/questions/exports/types";
+
+/** Answers to choose from, drawn by the part Questions offers. */
+
+// ----------[ Setup ]----------
 
 defineProps<{
     label: string;

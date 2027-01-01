@@ -29,7 +29,7 @@ go_on_with_chat() {
 
 # The values of the chat with its new run, as the answers of the journal in the folder give them.
 print_continued_values() {
-    jq -c --slurpfile run "$1/run.json" --rawfile token "$1/token" \
+    HOME=/dev/null jq -c --slurpfile run "$1/run.json" --rawfile token "$1/token" \
         '.values + {session: $run[0].session, driverLabel: $run[0].driverLabel,
             deliveryMethod: $run[0].deliveryMethod, loginKey: $run[0].loginKey, token: ($token | rtrimstr("\n"))}' "$1/continue.json"
 }
@@ -70,7 +70,7 @@ continue_latest_chat() {
     shift 3
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     if fetch_screen "$origin" "$key" "$(build_chats_address "$driver")" "$folder/screen.json" 20; then
-        chat=$(jq -r '[.sections[] | select(.type == "list") | .items[]][0].key // ""' "$folder/screen.json")
+        chat=$(HOME=/dev/null jq -r '[.sections[] | select(.type == "list") | .items[]][0].key // ""' "$folder/screen.json")
         [ -z "$chat" ] || chosen=$(go_on_with_chat "$origin" "$key" "$chat" "$folder") || chosen=
     fi
     rm -rf -- "$folder"
@@ -83,7 +83,7 @@ continue_latest_chat() {
 
 # The address of the folder's chats, only those of the driver when one is named.
 build_chats_address() {
-    printf '%s\n' "$CHATS_SCREEN" | jq -rR --arg driver "$1" --arg model '' --arg effort '' --arg notice '' \
+    printf '%s\n' "$CHATS_SCREEN" | HOME=/dev/null jq -rR --arg driver "$1" --arg model '' --arg effort '' --arg notice '' \
         -f "$JOURNAL_BUNDLE/screen-address.jq"
 }
 
@@ -98,7 +98,7 @@ request_continuation() {
             status=000
         # The agent runs without a window: this terminal waits until that program says it ended.
         [ "$status" = 202 ] || break
-        if [ "$asked" = no ] && [ "$(jq -r '.working' "$folder/continue.json")" = true ]; then
+        if [ "$asked" = no ] && [ "$(HOME=/dev/null jq -r '.working' "$folder/continue.json")" = true ]; then
             asked=yes
             ! is_stop_chosen || stop=1
             print_text launcher.waiting_for_turn >&2
@@ -132,7 +132,7 @@ is_stop_chosen() {
 # Whether no program without a window of the chat's last run lives on this machine, so this one never joins it.
 is_earlier_program_gone() {
     local previous
-    previous=$(jq -r '.values.previousRun // empty' "$1/continue.json" | tr 'A-Z' 'a-z')
+    previous=$(HOME=/dev/null jq -r '.values.previousRun // empty' "$1/continue.json" | tr 'A-Z' 'a-z')
     case "$previous" in '' | *[!0-9a-z]*) return 0 ;; esac
     previous="$(print_chats_folder)/$previous"
     [ ! -e "$previous/headless" ] || ! is_program_alive "$previous"
@@ -143,26 +143,26 @@ is_earlier_program_gone() {
 wait_for_owner() (
     local origin=$1 key=$2 chat=$3 folder=$4 poller choice
     make_secret > "$folder/token"
-    jq --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{code, address, project: $project, started: (now | floor)}' \
+    HOME=/dev/null jq --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{code, address, project: $project, started: (now | floor)}' \
         "$folder/continue.json" > "$folder/waiting.json" || return 1
-    poll_reconnect "$origin" "$key" "$chat" "$folder" &
+    poll_reconnect "$origin" "$key" "$chat" "$folder" > /dev/null 2>&1 &
     poller=$!
     trap 'kill "$poller" 2> /dev/null; withdraw_request "$origin" "$key" "$chat" "$folder"; exit 129' HUP TERM
     choice=$(run_one_screen "$JOURNAL_BUNDLE/continue/waiting-for-owner.json" "$folder/waiting.json" < /dev/tty 2> /dev/tty) ||
         choice=
     kill "$poller" 2> /dev/null
-    if [ "$(printf '%s\n' "$choice" | jq -r '.action // ""' 2> /dev/null)" != finished ]; then
+    if [ "$(printf '%s\n' "$choice" | HOME=/dev/null jq -r '.action // ""' 2> /dev/null)" != finished ]; then
         withdraw_request "$origin" "$key" "$chat" "$folder"
         return 1
     fi
-    [ "$(jq -r '.ended' "$folder/waiting.json")" = 0 ] && return 0
+    [ "$(HOME=/dev/null jq -r '.ended' "$folder/waiting.json")" = 0 ] && return 0
     show_refusal "$folder/run.json"
     return 1
 )
 
 # Withdraws the request of this terminal at the journal, so the chat no longer offers to allow it.
 withdraw_request() {
-    send_signed "$2" --max-time 5 --output /dev/null --data-urlencode "secret=$(jq -r '.secret' "$4/continue.json")" \
+    send_signed "$2" --max-time 5 --output /dev/null --data-urlencode "secret=$(HOME=/dev/null jq -r '.secret' "$4/continue.json")" \
         "$1/terminal/chats/$3/withdraw" || :
 }
 
@@ -170,8 +170,8 @@ withdraw_request() {
 # chat and 1 for a refusal.
 poll_reconnect() {
     local origin=$1 key=$2 chat=$3 folder=$4 secret version digest status ended
-    secret=$(jq -r '.secret' "$folder/continue.json")
-    version=$(jq -r '.version' "$folder/continue.json")
+    secret=$(HOME=/dev/null jq -r '.secret' "$folder/continue.json")
+    version=$(HOME=/dev/null jq -r '.version' "$folder/continue.json")
     digest=$(sha256_of < "$folder/token")
     while :; do
         sleep 2
@@ -184,7 +184,7 @@ poll_reconnect() {
             200) ended=0 ;;
             *) ended=1 ;;
         esac
-        jq --argjson ended "$ended" '. + {finished: "yes", ended: $ended}' "$folder/waiting.json" > "$folder/waiting.new" &&
+        HOME=/dev/null jq --argjson ended "$ended" '. + {finished: "yes", ended: $ended}' "$folder/waiting.json" > "$folder/waiting.new" &&
             mv "$folder/waiting.new" "$folder/waiting.json"
         return 0
     done
@@ -193,6 +193,6 @@ poll_reconnect() {
 # Shows the journal's message of a refused request on the failure screen until Esc.
 show_refusal() {
     local message
-    message=$(jq -r '.message // empty' "$1" 2> /dev/null) || message=
+    message=$(HOME=/dev/null jq -r '.message // empty' "$1" 2> /dev/null) || message=
     show_failure "$(print_text launcher.refused_title)" "${message:-$(print_text launcher.continuation_refused)}"
 }

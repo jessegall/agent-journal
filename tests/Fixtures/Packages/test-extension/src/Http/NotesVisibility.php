@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\PageVisibility;
 use App\Engine\Domains\Contracts\ViewerPages;
 use App\Engine\Records\Attributes\ReloadSignal;
-use Domain\TestExtension\Events\NoteEvent;
+use Domain\TestExtension\Events\TestNoteEvent;
 use Domain\TestExtension\Models\Note;
 use Override;
 
@@ -16,7 +16,7 @@ use Override;
  * A user with a note titled Focus sees no chats, no skills and no list of the notes of that title, and finds the
  * documents only by their address and in the search.
  */
-#[ReloadSignal(NoteEvent::class)]
+#[ReloadSignal(TestNoteEvent::class)]
 final readonly class NotesVisibility implements PageVisibility
 {
     public const string FOCUS = 'Focus';

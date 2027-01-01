@@ -13,6 +13,7 @@ use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\AddedRunSubjects;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -22,6 +23,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Container;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -39,6 +41,11 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
      * How long an open turn may be silent before nothing is expected of it, in minutes.
      */
     private const int SILENT_TURN_MINUTES = 3;
+
+    /**
+     * How long an agent may stand still for a compaction that never reports its end, in minutes.
+     */
+    private const int COMPACTION_MINUTES = 20;
 
     /**
      * @param  string  $id
@@ -153,7 +160,9 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
     #[Override]
     public function subjects(): array
     {
-        return [$this->subject, ...$this->addedSubjects];
+        $added = Container::getInstance()->make(AddedRunSubjects::class)->read($this->id);
+
+        return array_values(array_unique([$this->subject, ...$this->addedSubjects, ...$added]));
     }
 
     /**
@@ -180,11 +189,22 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
     #[Override]
     public function isWorkingOnTurn(): bool
     {
-        $silentSince = CarbonImmutable::now()->subMinutes(self::SILENT_TURN_MINUTES);
+        $isCompacting = $this->compaction->is(RunCompaction::StandsStill);
+        $limit = $isCompacting ? self::COMPACTION_MINUTES : self::SILENT_TURN_MINUTES;
+        $silentSince = CarbonImmutable::now()->subMinutes($limit);
 
-        return $this->isInTurn
+        return $this->mayWorkOnTurn()
             && $this->hasCalled()
             && $this->newestCallAt->filter($silentSince->isBefore(...))->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function mayWorkOnTurn(): bool
+    {
+        return $this->isInTurn || $this->compaction->is(RunCompaction::StandsStill);
     }
 
     /**

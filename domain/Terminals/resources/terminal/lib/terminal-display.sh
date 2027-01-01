@@ -1,8 +1,7 @@
 #!/bin/sh
-# Shows a driver run behind the terminal, and its settings in its place at the switch key. One loop reads every key, and
-# goes on with the lines of a newer client between two of them, its driver and pipes kept. Usage: terminal-display.sh
-# <driver> [arguments...], or terminal-display.sh --go-on <folder> <driver process> <terminal mode>.
-# The loop waits for the next key; what else asks for it is seen by a watch beside it, which signals the loop.
+# Shows a driver run behind the terminal, with its settings at the switch key; one loop reads every key and goes on
+# with a newer client, while a watch signals it. Usage: terminal-display.sh <driver> [arguments...], or
+# terminal-display.sh --go-on <folder> <driver process> <terminal mode>.
 set -u
 
 . "$(dirname "$0")/switch-key.sh"
@@ -420,7 +419,7 @@ stop_driver() {
 
 # Every process the given one started, and those they started.
 processes_under() {
-    ps -axo pid=,ppid= 2>/dev/null | jq -Rrn --arg root "$1" '
+    ps -axo pid=,ppid= 2>/dev/null | HOME=/dev/null jq -Rrn --arg root "$1" '
         [inputs | capture("^\\s*(?<pid>[0-9]+)\\s+(?<parent>[0-9]+)\\s*$")] as $processes |
         def below($pid):
             ($processes | map(select(.pid == $pid)) | first | .parent) as $parent |
@@ -437,7 +436,7 @@ stop_disconnected_driver() {
 # Keeps what was typed and not sent yet, and when the last key came.
 keep_unsent_text() {
     touch "$1/unsent"
-    jq -nj --rawfile kept "$1/unsent" --rawfile chunk "$1/chunk" -f "$(dirname "$0")/unsent-text.jq" > "$1/unsent.next"
+    HOME=/dev/null jq -nj --rawfile kept "$1/unsent" --rawfile chunk "$1/chunk" -f "$(dirname "$0")/unsent-text.jq" > "$1/unsent.next"
     mv "$1/unsent.next" "$1/unsent"
     date +%s > "$1/last-key"
 }
@@ -462,10 +461,12 @@ open_requested_settings() {
 
 # Asks whether this terminal updates by itself, once the waiter left the request of the chat and nobody types.
 ask_about_updates() {
+    local digest=
     [ -e "$1/ask-updates" ] && is_quiet "$1" || return 0
-    rm -f "$1/ask-updates"
+    read -r digest < "$1/ask-updates" || :
+    rm -f "$1/ask-updates" "$1/update-refused" "$1/update-once"
     tell_update_question shown < /dev/null > /dev/null 2>&1 4>&- &
-    show_in_place "$1" updates-screen.sh "$(head -n 1 "$JOURNAL_ORIGIN_FILE")"
+    show_in_place "$1" updates-screen.sh "$(head -n 1 "$JOURNAL_ORIGIN_FILE")" "$digest" "$1"
     # A second request that came while the question stood there has its answer.
     rm -f "$1/ask-updates"
     tell_update_question closed < /dev/null > /dev/null 2>&1 4>&- &

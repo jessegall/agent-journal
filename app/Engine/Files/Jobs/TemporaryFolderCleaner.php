@@ -19,7 +19,7 @@ use Illuminate\Queue\Attributes\Queue;
  * Removes the temporary folders whose work stopped half way, once nothing can still be using them. A worker does it, as
  * the scheduler may only read the folders shared with agents.
  */
-#[RunEvery(1)]
+#[RunEvery(60)]
 #[Queue('long'), Connection('long')]
 final class TemporaryFolderCleaner implements ShouldQueue
 {

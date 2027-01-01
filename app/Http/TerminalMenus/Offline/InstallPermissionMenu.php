@@ -8,11 +8,12 @@ use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Attributes\TerminalKey;
 use App\Http\TerminalMenus\Contracts\MenuSection;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Override;
 
 /**
- * The installer asking before a step that needs the user's password, with Back first.
+ * The installer's question before a step that takes administrator rights, with the way back first.
  */
 #[TerminalKey('install-permission')]
 #[Pregenerated('installer/menus/install-permission.json')]
@@ -25,6 +26,15 @@ final class InstallPermissionMenu extends ChoiceListMenu
     protected function textPrefix(): string
     {
         return 'core.terminal_menus.offline.install_permission_menu';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function title(): string
+    {
+        return '{state.question}';
     }
 
     /**
@@ -52,8 +62,8 @@ final class InstallPermissionMenu extends ChoiceListMenu
     protected function choices(): array
     {
         return [
-            $this->item('back')->onSelect(MenuAction::goBack()),
-            $this->item('continue')->onSelect(MenuAction::goOn()),
+            TerminalMenuItemData::of('back', '{state.refuse}')->onSelect(MenuAction::goBack()),
+            TerminalMenuItemData::of('continue', '{state.accept}')->onSelect(MenuAction::goOn()),
         ];
     }
 

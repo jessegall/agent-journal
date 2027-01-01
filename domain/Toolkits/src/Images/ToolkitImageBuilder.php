@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Images;
 
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Docker\ImageSealReader;
 use App\Engine\Files\Contracts\TemporaryFolderSource;
 use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Files\JournalFilesystem;
@@ -57,6 +58,11 @@ final readonly class ToolkitImageBuilder implements TemporaryFolderSource
      * The mode of the private folder files are staged in.
      */
     private const int PRIVATE_FOLDER_MODE = 0700;
+
+    /**
+     * The folder in which the protected paths of the provider image are gathered, to be laid down together.
+     */
+    private const string GATHERED_FOLDER = '/journal-sealed';
 
     public function __construct(
         private JournalFilesystem $files,
@@ -130,6 +136,44 @@ final readonly class ToolkitImageBuilder implements TemporaryFolderSource
         $recipe = <<<DOCKERFILE
             {$stageLines}FROM {$provider->reference}
             {$rootLines}{$copyLines}{$exportLines}USER agent
+            WORKDIR /home/agent
+
+            DOCKERFILE;
+
+        return $this->installImage($tag, $recipe, []);
+    }
+
+    /**
+     * The built image with the protected paths of the provider image laid over it in one layer, as Docker takes at most
+     * 125. A recipe of its own, so nothing in what was built can change how they are laid.
+     *
+     * @param  string  $tag
+     * @param  SourceImage  $provider
+     * @param  SourceImage  $built
+     * @param  list<string>  $paths
+     * @return Contracts\DockerImage
+     *
+     * @throws ImageContextRefused
+     */
+    public function sealedImage(
+        string $tag,
+        SourceImage $provider,
+        SourceImage $built,
+        array $paths,
+    ): Contracts\DockerImage {
+        $user = ImageSealReader::AGENT_USER;
+        $gathered = self::GATHERED_FOLDER;
+        // The cp of the agent image looks for the folders above a path from where it stands, so it starts at the root.
+        $named = implode(' ', array_map(ltrim(?, '/'), $paths));
+
+        $recipe = <<<DOCKERFILE
+            FROM {$provider->reference} AS journal
+            USER root
+            RUN mkdir {$gathered} && cd / && cp --archive --parents {$named} {$gathered}/
+            FROM {$built->reference}
+            USER root
+            COPY --from=journal {$gathered}/ /
+            USER {$user}
             WORKDIR /home/agent
 
             DOCKERFILE;

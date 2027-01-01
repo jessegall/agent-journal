@@ -10,6 +10,7 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\RunSightingLog;
 use Domain\Terminals\Enums\CutOffCause;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\LostPrograms;
 use Domain\Terminals\Support\StoppedAlongNoter;
 use Domain\Terminals\Support\TerminalExpiryClock;
 use Generator;
@@ -21,10 +22,12 @@ final readonly class EndQuietTerminalRunHandler extends CommandHandler
         private TerminalExpiryClock $clock,
         private StoppedAlongNoter $stoppedAlong,
         private RunSightingLog $sightings,
+        private LostPrograms $lost,
     ) {}
 
     /**
-     * Ends the chat's run when its terminal is gone for good now; one renewed or reconnected meanwhile goes on.
+     * Ends the chat's run when its terminal is gone for good or its program is lost now; one renewed or reconnected
+     * meanwhile goes on.
      *
      * @param  TerminalChat  $terminalChat
      * @return Generator<int, EndDriverRunCommand, mixed, TerminalChat>
@@ -42,7 +45,7 @@ final readonly class EndQuietTerminalRunHandler extends CommandHandler
             $terminalChat->keepFirstSign();
         }
 
-        if ($this->clock->mayExpire($terminalChat->worksOnMachine()) && $terminalChat->isGoneAt(now())) {
+        if ($this->isGone($terminalChat) || $this->lost->isLost($terminalChat->asResource())) {
             yield new EndDriverRunCommand($terminalChat->driver_run_id);
 
             $run = $terminalChat->driverRun;
@@ -56,5 +59,13 @@ final readonly class EndQuietTerminalRunHandler extends CommandHandler
         }
 
         return $terminalChat;
+    }
+
+    /**
+     * Whether the chat has been quiet for so long that its terminal is gone.
+     */
+    private function isGone(TerminalChat $chat): bool
+    {
+        return $this->clock->mayExpire($chat->worksOnMachine()) && $chat->isGoneAt(now());
     }
 }

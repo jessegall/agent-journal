@@ -166,7 +166,7 @@ register_and_start() {
         has_menu_terminal || stop_unregistered
         chosen=$(run_held_menu show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
     done
-    values=$(printf '%s\n' "$values" "$reply" | jq -sc '.[0] + .[1]') || stop_unregistered
+    values=$(printf '%s\n' "$values" "$reply" | HOME=/dev/null jq -sc '.[0] + .[1]') || stop_unregistered
     open_new_chat "$values"
     start_driver "$origin" "$values" "$token" "$@"
 }
@@ -215,7 +215,7 @@ register_chat() {
     digest=$(printf '%s' "$token" | sha256_of)
     terminal="tty-$(printf '%s' "$start" | cut -c1-8)"
     reply=$({
-        printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"
+        printf '%s\n' "$values" | HOME=/dev/null jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"
         machine_request_header "$origin"
         print_machine_mark_line "$origin"
     } |
@@ -223,7 +223,7 @@ register_chat() {
             --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
             --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' \
             "$origin/terminal/sessions") || return "$(register_failure "${reply##*[!0-9]}")"
-    printf '%s' "${reply%???}" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress, waitingPage, loginKey}'
+    printf '%s' "${reply%???}" | HOME=/dev/null jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress, waitingPage, loginKey}'
 }
 
 # The status register_chat ends with for the HTTP status the journal answered.
@@ -234,7 +234,7 @@ register_failure() {
 machine_request_header() {
     local file="${XDG_CONFIG_HOME:-$HOME/.config}/journal/connect/machine.json"
     [ -s "$file" ] || return 0
-    jq -r --arg origin "$1" '
+    HOME=/dev/null jq -r --arg origin "$1" '
         select(.address == $origin) | .key | select(test("^[a-f0-9]{64}$")) | "header = \"Journal-Machine: \(.)\""
     ' "$file"
 }

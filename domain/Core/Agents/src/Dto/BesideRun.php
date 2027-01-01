@@ -8,12 +8,12 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Domain\Core\Agents\Contracts\AgentPlace;
+use Domain\Core\Agents\Contracts\PlaceOnUsersMachine;
 
 /**
  * The place where another agent runs now, such as a terminal on the user's machine.
  */
-final class BesideRun extends JournalDto implements AgentPlace
+final class BesideRun extends JournalDto implements PlaceOnUsersMachine
 {
     /**
      * @param  RunOrigin  $origin  the run it starts beside

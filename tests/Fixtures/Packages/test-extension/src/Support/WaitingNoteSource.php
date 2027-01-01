@@ -15,7 +15,7 @@ use App\Engine\Records\Dto\WaitingRecord;
 use App\Engine\Records\Dto\WaitingViewer;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\WaitingQuerySource;
-use Domain\TestExtension\Events\NoteEvent;
+use Domain\TestExtension\Events\TestNoteEvent;
 use Domain\TestExtension\Models\Note;
 use Override;
 
@@ -25,7 +25,7 @@ use Override;
  * @extends WaitingQuerySource<Note>
  */
 #[ForRecord(Note::class)]
-#[ReloadSignal(NoteEvent::class)]
+#[ReloadSignal(TestNoteEvent::class)]
 final readonly class WaitingNoteSource extends WaitingQuerySource
 {
     /**

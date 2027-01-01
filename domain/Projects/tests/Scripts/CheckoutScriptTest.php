@@ -176,6 +176,54 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$entry}/journal-filling");
     }
 
+    public function test_the_clean_copies_used_last_stay_and_the_others_go(): void
+    {
+        $this->commitFile('plan.md', "one\n");
+
+        $path = $this->pathWithCopier(self::SHARING_COPIER);
+
+        foreach ([1, 2, 3, 4] as $day) {
+            $this->cleanCopyUsedAt("used-{$day}", $day, ['index']);
+        }
+
+        $this->cleanCopyUsedAt('left-behind', 1, []);
+
+        File::ensureDirectoryExists("{$this->root}/clean/first-of-its-commit");
+
+        $this->addWorktree('first', $path);
+
+        $names = array_map(basename(...), File::directories("{$this->root}/clean"));
+
+        sort($names);
+
+        $expected = [$this->base, 'first-of-its-commit', 'used-2', 'used-3', 'used-4'];
+
+        sort($expected);
+
+        $this->assertSame($expected, $names);
+    }
+
+    /**
+     * Leaves a clean copy with these files that was last used on that day of January 2026.
+     *
+     * @param  string  $name
+     * @param  int  $day
+     * @param  list<string>  $files
+     * @return void
+     */
+    private function cleanCopyUsedAt(string $name, int $day, array $files): void
+    {
+        $folder = "{$this->root}/clean/{$name}";
+
+        File::ensureDirectoryExists($folder);
+
+        foreach ($files as $file) {
+            File::put("{$folder}/{$file}", '');
+        }
+
+        touch($folder, (int) mktime(12, 0, 0, 1, $day, 2026));
+    }
+
     /**
      * Commits a file, which is what a worktree starts from after that.
      */

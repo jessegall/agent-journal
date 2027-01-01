@@ -112,6 +112,8 @@ final readonly class MachineInstaller implements Installer
             '@TERMINAL@' => escapeshellarg(__('machines.needs_terminal')),
             '@TRUST_TITLE@' => escapeshellarg(__('machines.trust_title')),
             '@TRUST_ACCEPT@' => escapeshellarg(__('machines.trust_accept')),
+            '@TRUST_REFUSE@' => escapeshellarg(__('machines.trust_refuse')),
+            '@CANCEL@' => escapeshellarg(__('core.terminal_menus.actions.cancel')),
             '@EXISTS@' => escapeshellarg(__('machines.already_connected')),
             '@REQUIRED@' => escapeshellarg(__('machines.required_tools')),
             '@TRUST@' => escapeshellarg(__('machines.trust')),

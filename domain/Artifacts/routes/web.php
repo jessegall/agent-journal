@@ -21,6 +21,7 @@ use Domain\Artifacts\Http\Controllers\OpenPlayPageController;
 use Domain\Artifacts\Http\Controllers\OpenPlayScreenController;
 use Domain\Artifacts\Http\Controllers\OpenShareController;
 use Domain\Artifacts\Http\Controllers\PrepareReleaseController;
+use Domain\Artifacts\Http\Controllers\PreviewReleaseController;
 use Domain\Artifacts\Http\Controllers\ProbePlayWallController;
 use Domain\Artifacts\Http\Controllers\ShowLinkController;
 use Domain\Artifacts\Http\Controllers\ShowStillScreenController;
@@ -79,6 +80,10 @@ Route::middleware(AnswerOwnPageOnly::class)
         Route::post('/artifacts/{artifact}/releases', PrepareReleaseController::class)
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('artifacts.releases.create');
+
+        Route::post('/artifacts/{artifact}/releases/preview', PreviewReleaseController::class)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('artifacts.releases.preview');
 
         Route::post('/artifacts/{artifact}/play', AskToPlayController::class)
             ->defaults(SensitiveRoute::DEFAULT, true)

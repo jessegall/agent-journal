@@ -288,8 +288,8 @@
                                     "type": "string"
                                 }
                             },
-                            "waitingAddresses": {
-                                "type": "array"
+                            "waitingAddressRequests": {
+                                "type": "integer"
                             },
                             "brief": {
                                 "type": "string"
@@ -306,7 +306,7 @@
                             "canStartNativeAgents",
                             "canOpenAddresses",
                             "addresses",
-                            "waitingAddresses"
+                            "waitingAddressRequests"
                         ]
                     }
                 },

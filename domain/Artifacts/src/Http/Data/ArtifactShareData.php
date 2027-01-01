@@ -35,6 +35,8 @@ final class ArtifactShareData extends JournalData
      * @param  Option<string>  $goesOut  how much a link to that version sends out; none without one
      * @param  list<string>  $screenNames  the captions of the screens a link sends out
      * @param  list<string>  $fileNames  the files of that version
+     * @param  bool  $canPlay  whether that version has code a visitor could play
+     * @param  Option<ShareInProgressData>  $inProgress  none unless screens of that version are worked on
      */
     public function __construct(
         public readonly Option $address,
@@ -55,6 +57,9 @@ final class ArtifactShareData extends JournalData
         public readonly Option $goesOut = new None(),
         public readonly array $screenNames = [],
         public readonly array $fileNames = [],
+        public readonly bool $canPlay = false,
+        #[WithCastAndTransformer(OptionCast::class, ShareInProgressData::class)]
+        public readonly Option $inProgress = new None(),
     ) {}
 
     /**
@@ -89,17 +94,32 @@ final class ArtifactShareData extends JournalData
     }
 
     /**
+     * The same while screens of the version are worked on.
+     */
+    public function withInProgress(ShareInProgressData $inProgress): self
+    {
+        return clone ($this, ['inProgress' => new Some($inProgress)]);
+    }
+
+    /**
      * The same with how far the screens of the version are and what goes out of it.
      *
      * @param  int  $drawn
      * @param  list<string>  $screenNames
      * @param  list<string>  $fileNames
      * @param  string  $goesOut
+     * @param  bool  $canPlay
      * @return self
      */
-    public function withScreens(int $drawn, array $screenNames, array $fileNames, string $goesOut): self
-    {
+    public function withScreens(
+        int $drawn,
+        array $screenNames,
+        array $fileNames,
+        string $goesOut,
+        bool $canPlay,
+    ): self {
         return clone ($this, [
+            'canPlay' => $canPlay,
             'drawn' => $drawn,
             'total' => count($screenNames),
             'screenNames' => $screenNames,

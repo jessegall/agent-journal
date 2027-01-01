@@ -1686,4 +1686,59 @@ return [
             ],
         ],
     ],
+    [
+        'key' => 'browser',
+        'name' => 'Browser',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                // The agent owns the browsers' folder, so a project with its own Playwright can add its browser there.
+                'recipeDigest' => '997a7366389ae8207f29215088a1a93570a5abe72894a82a2038a9e112b4d117',
+                'inputs' => [
+                    'lines' => "ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright\n"
+                        ."RUN npm install --global playwright@1.66.1 \\\n"
+                        ." && playwright install --with-deps --only-shell chromium \\\n"
+                        ." && chown -R agent:agent /opt/playwright \\\n"
+                        .' && rm -rf /var/lib/apt/lists/* /root/.npm',
+                    'exports' => ['playwright' => 'playwright'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'playwright',
+        'name' => 'Browser',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'browser',
+                    'version' => 1,
+                ],
+                'programs' => ['playwright' => 'playwright'],
+                'arguments' => ['screenshot', 'about:blank', '/tmp/playwright-check.png'],
+                'group' => 'Browser',
+            ],
+        ],
+    ],
+    [
+        'key' => 'browser-toolkit',
+        'name' => 'Browser',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'playwright',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'build',
+            ],
+        ],
+    ],
 ];

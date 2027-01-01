@@ -12,6 +12,8 @@ use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\ProviderSignIn;
+use App\Engine\Drivers\Exceptions\DriverImagePreparing;
+use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\DriverImageResolver;
 use Illuminate\Container\Attributes\Config;
@@ -55,9 +57,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     #[Override]
     public function start(string $loginId, AccountProvider $provider): string
     {
-        $image = $this->images->providerImage($provider);
+        $image = $this->preparedImage($provider)->getOrThrow(DriverImagePreparing::refusal());
 
-        $start = $this->containerStartOf($loginId, $provider, $image->reference);
+        $start = $this->containerStartOf($loginId, $provider, $image->imageDigest);
 
         return $this->docker->startContainer($start)->id;
     }
@@ -68,7 +70,17 @@ final readonly class DockerLoginLauncher implements LoginLauncher
     #[Override]
     public function isPrepared(AccountProvider $provider): bool
     {
-        return $this->images->existingProviderImage($provider)->isDefined();
+        return $this->preparedImage($provider)->isDefined();
+    }
+
+    /**
+     * The prepared image for this sign-in attempt, or none while it is being built.
+     *
+     * @return Option<DriverImageData>
+     */
+    private function preparedImage(AccountProvider $provider): Option
+    {
+        return once(fn (): Option => $this->images->preparedProviderReceipt($provider));
     }
 
     /**

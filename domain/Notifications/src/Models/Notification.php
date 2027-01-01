@@ -58,6 +58,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $occurrence
+ * @property ClearableOption<string> $since
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(string $recipient)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -113,6 +114,7 @@ final class Notification extends RootModel implements
         return [
             'status' => NotificationStatus::class,
             'occurrence' => ClearableOption::class,
+            'since' => ClearableOption::class,
         ];
     }
 

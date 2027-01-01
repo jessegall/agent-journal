@@ -527,7 +527,7 @@ final class DispatchAgentOfDomainsTest extends EngineTestCase
         $this->app->bind(DispatchedTasks::class, static fn (): DispatchExtension => new class implements DispatchExtension
         {
             #[Override]
-            public function textFor(DispatchAgentData $data, Actor $parent): Option
+            public function recordFor(DispatchAgentData $data, Actor $parent): Option
             {
                 return new None();
             }

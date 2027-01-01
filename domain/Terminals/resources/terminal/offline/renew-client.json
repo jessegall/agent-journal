@@ -11,7 +11,7 @@
         {
             "type": "text",
             "lines": [
-                "Update Journal CLI on this machine?"
+                "Update Journal CLI?"
             ],
             "look": "lead"
         },
@@ -21,7 +21,7 @@
             "items": [
                 {
                     "key": "later",
-                    "label": "Later",
+                    "label": "Not now",
                     "line": null,
                     "mark": null,
                     "detail": null,
@@ -45,7 +45,7 @@
                 },
                 {
                     "key": "always",
-                    "label": "Always update automatically",
+                    "label": "Update automatically",
                     "line": null,
                     "mark": null,
                     "detail": null,

@@ -74,7 +74,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'inline-local:5';
+        return 'inline-local:6';
     }
 
     /**
@@ -147,7 +147,7 @@ final readonly class InlineLocalValidator extends CodeValidator
 
             $isUncommented = $statement->getComments() === [] && $subject->getComments() === [] && $next->getComments() === [];
 
-            if (! $isUsedOnce || ! $isUncommented) {
+            if (! $isUsedOnce || ! $isUncommented || self::isCalledLater($subject, $name, $assign->expr)) {
                 continue;
             }
 
@@ -159,6 +159,23 @@ final readonly class InlineLocalValidator extends CodeValidator
         }
 
         return $found;
+    }
+
+    /**
+     * Whether the value is a call whose local a closure reads, so that in its place it would run later and more than once.
+     */
+    private static function isCalledLater(Stmt $subject, string $name, Expr $value): bool
+    {
+        if (NodeIndex::findInstanceOf([$value], CallLike::class) === []) {
+            return false;
+        }
+
+        $closures = [
+            ...NodeIndex::findInstanceOf([$subject], Expr\Closure::class),
+            ...NodeIndex::findInstanceOf([$subject], Expr\ArrowFunction::class),
+        ];
+
+        return array_any($closures, static fn (Expr $closure): bool => self::usesOf([$closure], $name) > 0);
     }
 
     /**
@@ -218,11 +235,16 @@ final readonly class InlineLocalValidator extends CodeValidator
 
     /**
      * Whether the value is a call with plain arguments on one line, and the next statement passes the variable as an
-     * argument of a call whose arguments run over several lines: it is written in place there. A statement with a closure
-     * keeps its local, as the value would run later.
+     * argument of a call whose arguments run over several lines: it is written in place there. A statement with a closure,
+     * a branch or a loop keeps its local, as the value would run later, never or more than once.
      */
     private static function isSpreadArgument(Stmt $next, string $name, Expr $value): bool
     {
+        // A branch and a loop hold statements of their own.
+        if (isset($next->stmts)) {
+            return false;
+        }
+
         $isPlain = InlineArgumentScan::isPlainCall($value) && $value->getStartLine() === $value->getEndLine();
 
         $hasClosure = NodeIndex::findInstanceOf([$next], Expr\Closure::class) !== []
@@ -512,7 +534,7 @@ final readonly class InlineLocalValidator extends CodeValidator
      */
     private static function usesOf(array $statements, string $name): int
     {
-        $uses = NodeIndex::findOfTypes($statements, [Node\Expr\Variable::class], self::isVariable(?, $name));
+        $uses = NodeIndex::findOfTypes($statements, [Variable::class], self::isVariable(?, $name));
 
         return count($uses);
     }

@@ -140,6 +140,7 @@ final readonly class ArtifactPublisher
             $data->change,
             $screens,
             $system,
+            $data->inProgress,
         );
     }
 
@@ -160,7 +161,7 @@ final readonly class ArtifactPublisher
         $project = Option::fromValue($artifact->project_key->getOrElse(null));
 
         return new SystemSwitch($systemId->map(
-            fn (string $named): SystemInForce => $this->systems->requireNamedFor($named, $project),
+            $this->systems->requireNamedFor(?, $project),
         ));
     }
 

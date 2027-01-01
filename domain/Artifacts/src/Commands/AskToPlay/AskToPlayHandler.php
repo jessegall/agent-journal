@@ -15,6 +15,7 @@ use Domain\Artifacts\Exceptions\ArtifactRefused;
 use Domain\Artifacts\Exceptions\LinkRefused;
 use Domain\Artifacts\Jobs\MakePlayingFile;
 use Domain\Artifacts\Models\Artifact;
+use Domain\Artifacts\Models\ArtifactFile;
 use Domain\Artifacts\Models\ArtifactPlaying;
 use Domain\Artifacts\Models\ArtifactPlayTicket;
 use Domain\Artifacts\Support\LinkSharer;
@@ -43,7 +44,15 @@ final readonly class AskToPlayHandler extends CommandHandler
 
         [$playing, $isNew] = ArtifactPlaying::openFor($version->id);
 
-        if ($isNew || $playing->waitAgain($this->rules->number())) {
+        $reset = ! $isNew && $playing->waitAgain($this->rules->number());
+
+        if ($reset) {
+            foreach ($playing->file_digest as $digest) {
+                ArtifactFile::detachFinished($version->id, $digest);
+            }
+        }
+
+        if ($isNew || $reset) {
             yield new MakePlayingFile($version->id);
 
             return new PlayAsk();

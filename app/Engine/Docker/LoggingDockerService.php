@@ -19,9 +19,9 @@ use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Log\LogManager;
 use Override;
-use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The Docker service the journal uses: it passes every call on and writes each to the docker log channel with its
@@ -63,6 +63,33 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     public function inspectImage(string $reference): Option
     {
         return $this->logged('inspect image', $reference, fn (): Option => $this->docker->inspectImage($reference));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fileOf(string $containerId, string $path): Option
+    {
+        return $this->logged('read file', $containerId, fn (): Option => $this->docker->fileOf($containerId, $path));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function images(): array
+    {
+        return $this->logged('list images', 'daemon', fn (): array => $this->docker->images());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pruneBuildCache(int $keepBytes): int
+    {
+        return $this->logged('prune build cache', (string) $keepBytes, fn (): int => $this->docker->pruneBuildCache($keepBytes));
     }
 
     /**
@@ -126,6 +153,37 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     public function startContainer(ContainerStart $start): Container
     {
         return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function archiveOf(string $containerId, string $path): Option
+    {
+        return $this->logged('read files', $containerId, fn (): Option => $this->docker->archiveOf($containerId, $path));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entryOf(string $containerId, string $path): Option
+    {
+        return $this->logged('read folder', $containerId, fn (): Option => $this->docker->entryOf($containerId, $path));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withCreatedContainer(ContainerStart $start, Closure $work): mixed
+    {
+        return $this->logged(
+            'make container',
+            $start->name,
+            fn (): mixed => $this->docker->withCreatedContainer($start, $work),
+        );
     }
 
     /**

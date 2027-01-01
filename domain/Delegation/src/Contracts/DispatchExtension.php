@@ -7,6 +7,7 @@ namespace Domain\Delegation\Contracts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use Domain\Delegation\Data\DispatchAgentData;
+use Domain\Delegation\Dto\DispatchedRecord;
 
 /**
  * Hands the child agent of a dispatch what else its input names, given by the part of the journal that keeps it.
@@ -14,14 +15,14 @@ use Domain\Delegation\Data\DispatchAgentData;
 interface DispatchExtension
 {
     /**
-     * What the child agent reads below its work; none when the input names nothing of this part. Refused when the
-     * parent may not hand it over.
+     * The record the work is about; none when the input names nothing of this part. Refused when the parent may not
+     * hand it over.
      *
      * @param  DispatchAgentData  $data
      * @param  Actor  $parent
-     * @return Option<string>
+     * @return Option<DispatchedRecord>
      */
-    public function textFor(DispatchAgentData $data, Actor $parent): Option;
+    public function recordFor(DispatchAgentData $data, Actor $parent): Option;
 
     /**
      * Hands what the input names to the child agent, once it has its work.

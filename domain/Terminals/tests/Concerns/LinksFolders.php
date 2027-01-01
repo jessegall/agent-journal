@@ -20,8 +20,11 @@ trait LinksFolders
     /**
      * The key of a newly linked folder of a new project of the actor.
      */
-    private function linkedFolderKey(Actor $actor, string $folder = '/Users/someone/journal'): string
-    {
+    private function linkedFolderKey(
+        Actor $actor,
+        string $folder = '/Users/someone/journal',
+        string $machine = 'laptop',
+    ): string {
         $created = $this->asActor(
             $actor,
             fn () => $this->dispatch(
@@ -37,7 +40,7 @@ trait LinksFolders
         $this->dispatch(
             new LinkProjectFolderCommand(
                 $project->id,
-                LinkProjectFolderData::new(code: $code, machine: 'laptop', folder: $folder),
+                LinkProjectFolderData::new(code: $code, machine: $machine, folder: $folder),
             ),
         );
 

@@ -48,6 +48,7 @@ final class LedgerOnShelfOpeningTest extends EngineTestCase
         $shown = new LoanNavigationExtension()->additionsFor($actor, $items)->appliedTo($items);
 
         $this->assertSame(1, $shown[0]->count->get());
+
         $this->assertSame([__('test_library_loans.ledger')], array_map(
             static fn (NavigationRow $item): string => $item->label,
             $shown[0]->rows,

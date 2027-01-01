@@ -58,6 +58,8 @@ final readonly class RestoreArtifactVersionHandler extends CommandHandler
 
         $artifact->announceVersion();
 
+        $artifact->clearInProgress();
+
         $makesScreens = $version->addScreens($screens, $this->rules->number());
 
         $digests = $version->digests();
