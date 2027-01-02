@@ -9,6 +9,7 @@ use App\Engine\Domains\QueryLimit;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Chat\Tests\Support\SeedsUnreadMessages;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
@@ -23,6 +24,7 @@ use Tests\Support\EngineTestCase;
 #[TestSubject(OpenChatController::class)]
 final class OpenChatControllerTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsInbox;
     use SeedsUnreadMessages;
 
@@ -64,7 +66,7 @@ final class OpenChatControllerTest extends EngineTestCase
     public function test_a_chat_with_more_unread_messages_than_a_query_may_give_opens(): void
     {
         $viewer = $this->actor();
-        $writer = $this->newActor();
+        $writer = $this->agentActor();
         $chat = $this->openInbox('Talk', [$viewer, $writer]);
 
         $this->writeUnread($chat->id, $writer, $viewer, 501);
