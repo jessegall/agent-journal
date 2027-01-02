@@ -21,9 +21,8 @@ WORKERS='(^|[ /])gradlew?( |$)|GradleWrapperMain|launcher\.GradleMain	daemon\.bo
 BUILDS_IMAGE='(^|[ /])docker(-[a-z]+)?( (image|builder|buildx|compose|-[^ ]+( [^- ][^ ]*)?))*'
 BUILDS_IMAGE="$BUILDS_IMAGE (build|bake|up( [^ ]+)* --build)( |\$)"
 
-# Reads the list of programs, or makes it from what the machine tells, and says what the command holds of it: whether it
-# builds an image, the kilobytes where the machine lists them, and the ids of its programs; absent when its first one is
-# not listed. A list made here follows, under a first line that tells one list from another.
+# Reads or builds a program list and reports a command's image builds, memory and process IDs.
+# Reports absence when the first process is missing. A new list follows the report and its timestamp.
 MEMORY_PROGRAM='
 def listed_by_ps:
     split("\u0002\n") as [$plain, $marked]
@@ -45,10 +44,10 @@ def listed_by_proc:
         | ($status | capture("Uid:\\s*(?<user>[0-9]+)")) as $owner
         | select($owner.user == $user)
         | {pid: .key, kilobytes: "0", parent: ($status | capture("PPid:\\s*(?<id>[0-9]+)") | .id),
-            line: ((.value.cmdline // "") | gsub("[\u0001\n]+"; " ") | sub(" $"; "")),
-            mark: ([(.value.environ // "") | split("\u0001")[] | select(test("^JOURNAL_SEGMENT=[0-9A-Za-z]+$"))
+            line: ((.value.cmdline // "") | gsub("[\u0000\n]+"; " ") | sub(" $"; "")),
+            mark: ([(.value.environ // "") | split("\u0000")[] | select(test("^JOURNAL_SEGMENT=[0-9A-Za-z]+$"))
                 | split("=")[1]] | .[0] // "-")});
-def written: "\(.pid) \(.parent) \(.kilobytes) \(.mark) \(.line)";
+def written: [.pid, .parent, .kilobytes, .mark, .line] | join(" ");
 def read_back:
     split("\n")[1:]
     | map(capture("^(?<pid>[0-9]+) (?<parent>[0-9]+) (?<kilobytes>[0-9]+) (?<mark>[^ ]+) (?<line>.*)$"));
@@ -66,7 +65,7 @@ def held:
         | [$rows[] | select($family[.pid])] as $members
         | [($workers | split("\n")[]) | split("\t") as [$clients, $does]
             | select(any($members[]; .line | test($clients)))
-            | $rows[] | select(.mark == "-" and ($family[.pid] | not) and ("\(.pid) \(.parent) \(.line)" | test($does)))]
+            | $rows[] | select(.mark == "-" and ($family[.pid] | not) and ([.pid, .parent, .line] | join(" ") | test($does)))]
         as $helpers
         | ($members + $helpers | unique_by(.pid)) as $all
         | (if any($members[]; .line | test($builds)) then "built" else "no" end) as $state
@@ -94,7 +93,7 @@ print_programs() {
         files="$files $folder/status $folder/environ $folder/cmdline"
     done
     # shellcheck disable=SC2086
-    print_files $files | tr '\000' '\001'
+    print_files $files
 }
 
 # Reads with jq: read_memory_look <command id> <id of the first program> list|ps|proc
@@ -285,7 +284,7 @@ print_memory_of() {
     printf 'journal-used=%s\n' "$total"
 }
 
-# The share of a program in the memory it holds, or all it holds where the machine does not tell its share.
+# Reads proportional memory when available and resident memory otherwise.
 print_memory_of_one() {
     local name size pages
     while read -r name size _; do
