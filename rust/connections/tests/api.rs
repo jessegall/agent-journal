@@ -4,7 +4,8 @@
 
 mod common;
 
-use std::sync::Arc;
+use std::path::PathBuf;
+use std::sync::{Arc, OnceLock};
 
 use common::{Key, MACHINE, Trial, program_side, state};
 use connections::{Events, Hub, Link, Lost, Reply, Secrets, configure, configure_with_programs};
@@ -16,11 +17,17 @@ use wire::{Release, Request};
 const TO_SERVICE: &str = "1111111111111111111111111111111111111111111111111111111111111111";
 
 fn create() -> Application {
-    let folder = std::env::temp_dir().join("connections-api-test");
+    static FOLDER: OnceLock<PathBuf> = OnceLock::new();
 
-    std::fs::create_dir_all(&folder).unwrap();
-    std::fs::write(folder.join("to-service"), format!("{TO_SERVICE}\n")).unwrap();
-    std::fs::write(folder.join("to-journal"), "2222").unwrap();
+    let folder = FOLDER.get_or_init(|| {
+        let folder = std::env::temp_dir().join(format!("connections-api-test-{}", std::process::id()));
+
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("to-service"), format!("{TO_SERVICE}\n")).unwrap();
+        std::fs::write(folder.join("to-journal"), "2222").unwrap();
+
+        folder
+    });
 
     configure(Arc::new(Hub::default()), Secrets::in_folder(folder)).for_testing(env!("CARGO_MANIFEST_DIR")).create()
 }
