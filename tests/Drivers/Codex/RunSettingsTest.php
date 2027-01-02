@@ -36,6 +36,8 @@ final class RunSettingsTest extends EngineTestCase
         'agents.enabled' => false,
         'features.plugins' => false,
         'features.remote_plugin' => false,
+        'features.apps' => false,
+        'features.sleep_tool' => false,
         'model_reasoning_effort' => 'high',
         'model_auto_compact_token_limit' => 120_000,
         'project_doc_max_bytes' => 0,
@@ -54,6 +56,8 @@ final class RunSettingsTest extends EngineTestCase
             'agents.enabled' => false,
             'features.plugins' => false,
             'features.remote_plugin' => false,
+            'features.apps' => false,
+            'features.sleep_tool' => false,
         ], RunSettings::ofStart($start)->values);
     }
 
@@ -74,6 +78,8 @@ final class RunSettingsTest extends EngineTestCase
             agents.enabled = false
             features.plugins = false
             features.remote_plugin = false
+            features.apps = false
+            features.sleep_tool = false
             model_reasoning_effort = "high"
             model_auto_compact_token_limit = 120000
             project_doc_max_bytes = 0
@@ -89,7 +95,7 @@ final class RunSettingsTest extends EngineTestCase
         $settings = File::get(base_path('resources/terminal-drivers/codex/codex-config.toml'));
 
         $this->assertStringContainsString("[agents]\nenabled = false\n", $settings);
-        $this->assertStringContainsString("plugins = false\nremote_plugin = false\n", $settings);
+        $this->assertStringContainsString("plugins = false\nremote_plugin = false\napps = false\nsleep_tool = false\n", $settings);
     }
 
     /**

@@ -3,7 +3,7 @@ project_doc_max_bytes = 131072
 tool_output_token_limit = 125000
 check_for_update_on_startup = false
 
-# Codex's own subagents and plugins stay off: the journal gives an agent its helpers, skills and plugins.
+# Codex's own subagents, plugins, apps and waiting stay off: the journal gives an agent its own of each.
 [agents]
 enabled = false
 
@@ -14,6 +14,8 @@ hide_rate_limit_model_nudge = true
 hooks = true
 plugins = false
 remote_plugin = false
+apps = false
+sleep_tool = false
 
 [mcp_servers.journal]
 __MCP_TRANSPORT__

@@ -31,13 +31,15 @@ final readonly class RunSettings
     ];
 
     /**
-     * What leaves out Codex's own native agents and plugins, which the journal gives an agent itself. Switching off
-     * features.multi_agent alone leaves the native agents of a model that brings its own.
+     * What leaves out Codex's own native agents, plugins, apps and waiting, which the journal gives an agent itself.
+     * Switching off features.multi_agent alone leaves the native agents of a model that brings its own.
      */
     private const array WITHOUT_OWN_PARTS = [
         'agents.enabled' => false,
         'features.plugins' => false,
         'features.remote_plugin' => false,
+        'features.apps' => false,
+        'features.sleep_tool' => false,
     ];
 
     /**
