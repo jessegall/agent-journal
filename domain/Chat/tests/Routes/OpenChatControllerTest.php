@@ -81,7 +81,7 @@ final class OpenChatControllerTest extends EngineTestCase
     public function test_the_page_of_such_a_chat_opens_too_and_its_messages_count_as_read(): void
     {
         $viewer = $this->actor();
-        $writer = $this->newActor();
+        $writer = $this->agentActor();
         $chat = $this->openInbox('Talk', [$viewer, $writer]);
 
         $this->writeUnread($chat->id, $writer, $viewer, 501);
