@@ -248,15 +248,17 @@ jobs:
         if: always()
         needs: [program-version, frontend, code-checks, rust, php-plan, images, php]
         steps:
-            - name: Require every part of the workflow
-              if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
-              run: exit 1
             - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+              if: needs.php.result == 'success'
               with:
                   pattern: php-times-*
                   path: ${{ runner.temp }}/ci-php-times
                   merge-multiple: true
             - uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+              if: needs.php.result == 'success'
               with:
                   path: ${{ runner.temp }}/ci-php-times
                   key: php-test-times-v1-${{ github.run_id }}-${{ github.run_attempt }}
+            - name: Require every part of the workflow
+              if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped'))
+              run: exit 1
