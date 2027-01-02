@@ -20,7 +20,6 @@ use Acme\TestLibrary\Shelves\Commands\CreateShelf\CreateShelfCommand;
 use Acme\TestLibrary\Shelves\Data\CreateShelfData;
 use Acme\TestLibrary\Shelves\ShelvesDomain;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
-use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -73,7 +72,7 @@ final class ReleaseLoansOfGoneAgentTest extends EngineTestCase
         $paused = $this->givenLoan('Hymns', $child->actorId);
 
         $this->dispatch(new PauseLoanCommand($paused, PauseLoanData::new('Waiting for the book')));
-        $this->dispatch(new DismissAgentCommand($child->id));
+        $this->dismissAfterReport($child);
 
         $this->assertFalse(Loan::query()->whereKey($untouched)->sole()->isHeldBy($child->actorId));
         $this->assertTrue(Loan::query()->whereKey($paused)->sole()->isHeldBy($child->actorId));
