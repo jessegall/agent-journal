@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Drivers\Accounts\UsageLimitWords;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -792,9 +793,13 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         $names = $this->names->namesOf([$event->actorId]);
         $time = CarbonImmutable::parse($event->dueAt)->utc()->format('H:i:s');
 
+        $reason = UsageLimitWords::areIn($event->reason)
+            ? __('agents.prompts.without_room.busy')
+            : Str::limit($event->reason, 80);
+
         $text = __('agents.prompts.without_room', [
             'name' => $names[$event->actorId] ?? $event->actorId,
-            'reason' => Str::limit($event->reason, 80),
+            'reason' => $reason,
             'time' => $time,
         ]);
 

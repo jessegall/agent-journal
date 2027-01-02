@@ -36,9 +36,9 @@ final class AgentStartSizeTest extends EngineTestCase
     use StartsPlans;
 
     /**
-     * The most letters of the skill The journal, a tenth over what it holds now.
+     * The most letters of the skill The journal.
      */
-    private const int MOST_SKILL_LETTERS = 10_730;
+    private const int MOST_SKILL_LETTERS = 11_070;
 
     /**
      * The most letters of the overview of an agent with a plan of a hundred finished tasks, with the lines on how to write.

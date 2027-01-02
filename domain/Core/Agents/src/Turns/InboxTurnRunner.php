@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Accounts\UsageLimitWords;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Drivers\PromptDelivery;
@@ -213,9 +214,7 @@ final readonly class InboxTurnRunner
             return;
         }
 
-        $this->starts->finish($actorId, $inboxId);
-
-        $this->writeNotice($inboxId, $failure->reason);
+        $this->tellWhy($actorId, $inboxId, $failure);
     }
 
     /**
@@ -450,9 +449,28 @@ final readonly class InboxTurnRunner
             return;
         }
 
-        $this->starts->finish($actorId, $inboxId);
+        $this->tellWhy($actorId, $inboxId, $failure);
+    }
 
-        $this->writeNotice($inboxId, $failure->reason);
+    /**
+     * Writes why the turn failed in the inbox. What a provider says of a used up account stands at the start, where only
+     * users see it, and an agent that wrote reads what to do next.
+     */
+    private function tellWhy(string $actorId, string $inboxId, StartFailureData $failure): void
+    {
+        if (! UsageLimitWords::areIn($failure->reason)) {
+            $this->starts->finish($actorId, $inboxId);
+
+            $this->writeNotice($inboxId, $failure->reason);
+
+            return;
+        }
+
+        $this->starts->fail($actorId, $inboxId, $failure);
+
+        if (! $this->ownerInboxes->isOwnerIn($inboxId, $actorId)) {
+            $this->writeNotice($inboxId, __('agents.starts.failure.provider_stopped'));
+        }
     }
 
     /**

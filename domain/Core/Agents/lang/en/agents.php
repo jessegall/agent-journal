@@ -494,6 +494,7 @@ return [
     'starts.failure.ended' => 'Start cancelled',
     'starts.failure.no_answer' => 'Stopped without a response',
     'starts.failure.not_taken' => 'Start timed out',
+    'starts.failure.provider_stopped' => 'The provider of this agent takes no more work now. Write to it again to have it go on. Does it stop once more? Tell your user.',
     'starts.failure.signed_out' => 'Account signed out · Sign in and try again',
     'starts.failure.too_slow' => 'Timed out after :minutes minutes · Try again',
     'starts.failure.too_slow_after' => 'Timed out after :minutes minutes: :reason',

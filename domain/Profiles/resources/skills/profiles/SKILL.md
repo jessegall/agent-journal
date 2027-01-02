@@ -29,7 +29,7 @@ A private address stays closed for everyone.
 # Profiles
 
 A profile has a model and an effort for each driver, and one preferred `driver`. Its agents run on the preferred one
-while an account of it has usage left, and otherwise on another of its choices. Set the others in `choices`.
+while it can take work, and otherwise on another of its choices. Set the others in `choices`.
 
 You change the profiles that you, your subagents or your user made. By one of another agent you work, and you start
 subagents on it, but you do not change it: ask that agent, or make one with `profiles_create`. An address you may always

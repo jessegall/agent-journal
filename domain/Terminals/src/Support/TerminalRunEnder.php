@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Commands\RecordRefusedSignIn\RecordRefusedSignIn
 use App\Engine\Drivers\Accounts\Contracts\AccountContract;
 use App\Engine\Drivers\Accounts\Contracts\AccountsApi;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
+use App\Engine\Drivers\Accounts\UsageLimitWords;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -196,10 +197,7 @@ final readonly class TerminalRunEnder
             }
 
             if (! $run->isEnded) {
-                Log::warning('A terminal agent stopped.', [
-                    'run' => $run->id,
-                    'reason' => $failure,
-                ]);
+                $this->log($run, $failure);
             }
 
             foreach ($standing as $work) {
@@ -211,6 +209,19 @@ final readonly class TerminalRunEnder
                 );
             }
         }
+    }
+
+    /**
+     * Logs why the run stopped. Agents read the log too, so what the provider says of a used up account stays out.
+     */
+    private function log(DriverRunContract $run, string $failure): void
+    {
+        $reason = UsageLimitWords::areIn($failure) ? 'The provider took no more work.' : $failure;
+
+        Log::warning('A terminal agent stopped.', [
+            'run' => $run->id,
+            'reason' => $reason,
+        ]);
     }
 
     /**

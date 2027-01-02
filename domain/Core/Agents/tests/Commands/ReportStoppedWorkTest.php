@@ -43,4 +43,22 @@ final class ReportStoppedWorkTest extends EngineTestCase
         $this->assertDatabaseHas('messages', ['body' => 'I had to stop.', 'replies_to_message_id' => $briefId]);
         $this->assertDatabaseMissing('messages', ['body' => 'I ended.']);
     }
+
+    public function test_the_agent_above_reads_what_to_do_next_and_not_how_much_of_an_account_is_used(): void
+    {
+        Queue::fake();
+
+        [, , $inboxId, $briefId] = $this->assignedFamily();
+        $workId = AgentAssignment::query()->forInbox($inboxId)->sole()->id;
+        $words = "Stopped: You've hit your session limit · resets 3pm";
+
+        $this->dispatch(new ReportStoppedWorkCommand($workId, Str::ulid()->toBase32(), $words, isInTurn: true));
+
+        $this->assertDatabaseHas('messages', [
+            'body' => __('agents.starts.failure.provider_stopped'),
+            'replies_to_message_id' => $briefId,
+        ]);
+
+        $this->assertDatabaseMissing('messages', ['body' => $words]);
+    }
 }

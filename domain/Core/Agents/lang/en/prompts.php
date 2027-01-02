@@ -42,6 +42,7 @@ return [
     // ----------[ Without Room ]----------
 
     'without_room' => ':name stopped, its provider has no room: :reason. It is started again at :time UTC. Wait for it.',
+    'without_room.busy' => 'it is busy',
 
     // ----------[ Go On With Message ]----------
 

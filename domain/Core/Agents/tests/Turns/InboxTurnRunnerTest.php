@@ -35,6 +35,7 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\TryTurnAgain;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -208,6 +209,38 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertSame(TurnDeliveryStatus::Waiting, $delivery->status);
         $this->assertSame('You are out of tokens.', $delivery->reason->get());
         $this->assertTrue($runner->hasFailedStart($agent->actorId(), $inboxId));
+    }
+
+    public function test_an_agent_that_wrote_to_one_on_a_used_up_account_reads_what_to_do_and_a_user_sees_why(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $this->actor();
+
+        $writer = $this->agentActor();
+        $agent = $this->agentActor();
+        $inboxId = $this->sharedInbox($writer, $agent)->id;
+        $words = "You've hit your session limit · resets 3pm";
+        $send = fn (): string => $this->domain(InboxesApi::class)->send($inboxId, 'Which port?')->id;
+        $messageId = $this->asActor($writer, $send);
+        $failed = new TurnFailed($this->runOf($agent, $inboxId), words: new Some($words));
+
+        $sessions = $this->createStub(SessionRunner::class);
+
+        $sessions->method('request')->willThrowException($failed);
+
+        $this->app->instance(SessionRunner::class, $sessions);
+
+        $runner = $this->app->make(InboxTurnRunner::class);
+        $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+
+        $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', [$messageId => 1]);
+
+        $start = AgentStart::query()->forActorId($agent->actorId())->inInbox($inboxId)->sole();
+
+        $this->assertDatabaseHas('messages', ['body' => __('agents.starts.failure.provider_stopped')]);
+        $this->assertDatabaseMissing('messages', ['body' => $words]);
+        $this->assertSame($words, $start->failure->get()->reason);
     }
 
     #[TestWith(['typed', false])]

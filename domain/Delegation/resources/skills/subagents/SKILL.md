@@ -37,7 +37,7 @@ A task far below the level of the model you choose makes the journal ask first: 
 | In the middle | medium |
 | Strongest | medium; for a review or a design xhigh |
 
-A driver you name is never changed: an agent on it waits while it has no usage left.
+A driver you name is never changed.
 
 Name `model` and `effort` in every `agents_dispatch`, also for a subagent of your own driver and when it is the same as
 yours. What you leave out follows the profile, not this ladder.

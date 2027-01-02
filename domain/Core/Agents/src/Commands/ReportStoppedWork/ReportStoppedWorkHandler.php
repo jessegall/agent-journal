@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Commands\ReportStoppedWork;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Drivers\Accounts\UsageLimitWords;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Data\StoppedReportData;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
@@ -30,7 +31,8 @@ final readonly class ReportStoppedWorkHandler extends CommandHandler
     ) {}
 
     /**
-     * Writes the report as the answer to what the child agent received last, unless it answered that itself.
+     * Writes the report as the answer to what the child agent received last, unless it answered that itself. What a
+     * provider says of a used up account stays out.
      */
     public function handle(ReportStoppedWorkCommand $command, AgentAssignment $assignment): AgentAssignment
     {
@@ -44,9 +46,13 @@ final readonly class ReportStoppedWorkHandler extends CommandHandler
         $key = sprintf(self::REPORT_KEY, $command->runId);
         $copy = MessageCopy::keyed($key, 1);
 
+        $report = UsageLimitWords::areIn($command->report)
+            ? __('agents.starts.failure.provider_stopped')
+            : $command->report;
+
         $send = $this->inboxes->send(
             $assignment->inbox_id,
-            $command->report,
+            $report,
             new Some($instructionId),
             copy: new Some($copy),
             ...);
