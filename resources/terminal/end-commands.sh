@@ -70,7 +70,7 @@ check_chats() {
         sweep_containers "$chats" "$origin"
     fi
     if [ "$look_at_copies" = yes ]; then
-        if machine_has_room; then
+        if machine_has_room || copies_waited_long "$chats"; then
             sweep_copies "$origin"
             if command -v sweep_clean_copies > /dev/null; then
                 remember_clean_copy_project "${chats%/.journal/*}"
@@ -262,6 +262,12 @@ $(sysctl -n vm.loadavg hw.logicalcpu 2> /dev/null)
 LOAD
     fi
     [ "${load%%.*}" -lt "$capacity" ] 2> /dev/null
+}
+
+# Whether the separate copies were not looked at for three hours, so a machine that is always busy has its turn too.
+#   copies_waited_long <folder of the chats>
+copies_waited_long() {
+    [ -z "$(find "$1/.copies-checked" -prune -mmin -180 -print 2> /dev/null)" ]
 }
 
 # Ends what still runs of commands that are over for the journal: their tool call, their process or their agent ended.

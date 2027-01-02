@@ -183,11 +183,12 @@ final class EndCommandsScriptTest extends EngineTestCase
         $output = Process::path(base_path())->run(['sh', $fixture])->throw()->output();
         $counts = explode("\n", trim($output));
 
-        $this->assertCount(3, $counts);
+        $this->assertCount(4, $counts);
 
         $first = json_decode($counts[0], true, flags: JSON_THROW_ON_ERROR);
         $unchanged = json_decode($counts[1], true, flags: JSON_THROW_ON_ERROR);
         $busy = json_decode($counts[2], true, flags: JSON_THROW_ON_ERROR);
+        $waited = json_decode($counts[3], true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertLessThanOrEqual(20, $first['total'], $counts[0]);
         $this->assertLessThanOrEqual(5, $unchanged['total'], $counts[1]);
@@ -195,6 +196,7 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->assertArrayNotHasKey('send_folder_sizes', $busy['phases']);
         $this->assertArrayNotHasKey('sweep_copies', $busy['phases']);
         $this->assertArrayNotHasKey('sweep_dated_copies', $busy['phases']);
+        $this->assertArrayHasKey('send_folder_sizes', $waited['phases']);
     }
 
     public function test_subagent_marks_and_context_reports_older_than_days_are_removed_and_new_ones_stay(): void

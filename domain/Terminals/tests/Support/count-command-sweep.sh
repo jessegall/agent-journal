@@ -173,9 +173,13 @@ main() {
     count_sweep first 0
     touch -t 202001011200 "$fixture/chats/.commands-checked"
     count_sweep unchanged 0
-    rm -f -- "$fixture/chats/.copies-checked" "$fixture/chats/.temporary-measured"
+    rm -f -- "$fixture/chats/.temporary-measured"
+    touch -d '70 minutes ago' "$fixture/chats/.copies-checked"
     touch -t 202001011200 "$fixture/chats/.commands-checked"
     count_sweep busy 60
+    rm -f -- "$fixture/chats/.copies-deferred"
+    touch -t 202001011200 "$fixture/chats/.commands-checked" "$fixture/chats/.copies-checked"
+    count_sweep waited 60
 }
 
 main "$@"
