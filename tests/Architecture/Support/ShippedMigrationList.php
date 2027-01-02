@@ -62,9 +62,11 @@ final readonly class ShippedMigrationList
     /**
      * Whether the migration has the same contents as when it shipped.
      */
-    public function matches(string $path, string $digest): bool
+    public function matchesFile(string $path): bool
     {
-        return ($this->digests[basename($path)] ?? null) === $digest;
+        return self::isMigration($path)
+            && $this->names($path)
+            && $this->digests[basename($path)] === sha1_file($path);
     }
 
     /**

@@ -9,6 +9,7 @@ use Symfony\Component\Finder\Iterator\ExcludeDirectoryFilterIterator;
 use Symfony\Component\Finder\Iterator\FilenameFilterIterator;
 use Symfony\Component\Finder\Iterator\PathFilterIterator;
 use Symfony\Component\Finder\SplFileInfo;
+use Tests\Architecture\Support\ShippedMigrationList;
 
 /**
  * The CI formatter commands restricted to existing files named by the affected check.
@@ -58,10 +59,14 @@ final class FormattingChecks
     private static function phpFiles(array $files, string $root): array
     {
         $paths = [];
+        $list = file_get_contents($root.'/'.ShippedMigrationList::PATH);
+        $shipped = ShippedMigrationList::fromText($list);
 
         foreach ($files as $file) {
-            if (str_ends_with($file, '.php') && preg_match('~(?:^|/)\.~', $file) !== 1) {
-                $paths[] = new SplFileInfo("{$root}/{$file}", dirname($file), $file);
+            $path = "{$root}/{$file}";
+
+            if (str_ends_with($file, '.php') && preg_match('~(?:^|/)\.~', $file) !== 1 && ! $shipped->matchesFile($path)) {
+                $paths[] = new SplFileInfo($path, dirname($file), $file);
             }
         }
 

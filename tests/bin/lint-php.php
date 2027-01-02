@@ -24,7 +24,7 @@ foreach ($files as $file) {
     }
 
     $name = $file->getFilename();
-    $matches = $shipped->matches($path, sha1_file($path));
+    $matches = $shipped->matchesFile($path);
     $unchanged[$name] = ($unchanged[$name] ?? true) && $matches;
 
     if ($matches) {
