@@ -41,6 +41,11 @@ final class HelpLinkReaderTest extends EngineTestCase
      */
     private const string TOOL_NAME = '/`([a-z]+(?:_[a-z]+)+)`/';
 
+    /**
+     * @var array<string, list<string>>
+     */
+    private array $anchors = [];
+
     public function test_every_link_of_every_page_opens(): void
     {
         $this->readAsOwner();
@@ -182,7 +187,7 @@ final class HelpLinkReaderTest extends EngineTestCase
             return ! File::exists(base_path(HelpGuideReader::FOLDER."/{$target}"));
         }
 
-        return $anchor !== '' && ! in_array("heading-{$anchor}", self::anchorsOf($linked), true);
+        return $anchor !== '' && ! in_array("heading-{$anchor}", $this->anchorsOf($linked), true);
     }
 
     /**
@@ -206,9 +211,9 @@ final class HelpLinkReaderTest extends EngineTestCase
      *
      * @return list<string>
      */
-    private static function anchorsOf(HelpPage $page): array
+    private function anchorsOf(HelpPage $page): array
     {
-        return array_map(
+        return $this->anchors[$page->id()] ??= array_map(
             static fn (OutlineEntryData $entry): string => $entry->anchor,
             SafeMarkdown::outlineOf($page->text),
         );
