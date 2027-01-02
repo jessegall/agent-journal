@@ -13,6 +13,8 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
@@ -64,25 +66,28 @@ final class MarkedMessageReaderTest extends EngineTestCase
     public function test_the_number_of_queries_stays_the_same_however_many_marks_there_are(): void
     {
         $inboxId = $this->openAgentInbox();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->findMany(InboxFilters::all()->only($this->chatId))->sole();
 
-        $this->write($inboxId, ...self::words(1, 6));
+        $this->fillInbox($inboxId, $this->agent, 60);
+        $messages = $inboxes->findMessages(MessageFilters::inInbox($inboxId), new MessageHeaders());
+
+        $this->seedAsCommand(function () use ($chat, $messages): void {
+            foreach ($messages->take(6) as $message) {
+                ChatMark::createMessageBox($this->agent, $chat, $message);
+            }
+        });
 
         $few = $this->tablesAskedToList();
 
-        $this->write($inboxId, ...self::words(7, 60));
+        $this->seedAsCommand(function () use ($chat, $messages): void {
+            foreach ($messages->skip(6) as $message) {
+                ChatMark::createMessageBox($this->agent, $chat, $message);
+            }
+        });
 
         $this->assertCount(60, $this->marks());
         $this->assertSame($few, $this->tablesAskedToList());
-    }
-
-    /**
-     * A word of its own for each place, as an agent's same words stand once.
-     *
-     * @return list<string>
-     */
-    private static function words(int $first, int $last): array
-    {
-        return array_map(static fn (int $place): string => "Word {$place}", range($first, $last));
     }
 
     /**
