@@ -59,6 +59,20 @@ final class AddRunSubjectsTest extends EngineTestCase
         $this->assertSame([$many->subject, ...$subjects], $many->refresh()->subjects());
     }
 
+    public function test_a_run_goes_on_with_more_subjects_than_one_query_gives_back(): void
+    {
+        $run = $this->workInRun($this->actor(), 'chat');
+        $subjects = array_map(static fn (int $number): string => "chat {$number}", range(1, 600));
+
+        foreach (array_chunk($subjects, 300) as $some) {
+            $this->dispatch(new AddRunSubjectsCommand($run->id, $some));
+        }
+
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['one more chat']));
+
+        $this->assertSame([$run->subject, ...$subjects, 'one more chat'], $run->refresh()->subjects());
+    }
+
     #[WritesRecords('another worker changes the run on a connection of its own, as the batches of hooks do')]
     public function test_a_subject_goes_in_at_once_while_another_worker_holds_the_row_of_the_run(): void
     {

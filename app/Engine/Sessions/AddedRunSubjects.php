@@ -49,9 +49,10 @@ final class AddedRunSubjects
 
         $this->known += array_fill_keys($unknown, []);
 
-        $rows = DriverRunSubject::queryUnder(DriverRun::query())->whereIn('driver_run_id', $unknown)->get();
+        // A run that lives for weeks can work for more chats than one query may give back.
+        $rows = DriverRunSubject::queryUnder(DriverRun::query())->whereIn('driver_run_id', $unknown)->inPartsById();
 
-        foreach ($rows->sortBy('id') as $row) {
+        foreach ($rows as $row) {
             $this->known[$row->driver_run_id][] = $row->subject;
         }
     }
