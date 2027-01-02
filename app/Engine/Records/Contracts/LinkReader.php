@@ -9,6 +9,8 @@ use App\Engine\Records;
 use App\Engine\Records\RecordReference;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The links between records: what a page or a tool reads.
@@ -62,6 +64,14 @@ interface LinkReader
      * @return list<string>
      */
     public function newestIdsLinkedTo(RecordReference $record, string $class, int $limit): array;
+
+    /**
+     * Keeps the records of the query that are linked to the record, either way round.
+     *
+     * @param  Builder<covariant Model>  $query
+     * @param  RecordReference  $record
+     */
+    public function keepLinkedTo(Builder $query, RecordReference $record): void;
 
     /**
      * The ids of the records of the class that are linked to any of the records of the type, either way round, each once

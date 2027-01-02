@@ -12,7 +12,7 @@ use Closure;
 interface ChatRecordSource
 {
     /**
-     * How many records a tab of a chat lists at most: those that came into it last.
+     * How many records a tab of a chat lists, those that came into it last; only what is unfinished may go over it.
      */
     public const int LIMIT = 200;
 

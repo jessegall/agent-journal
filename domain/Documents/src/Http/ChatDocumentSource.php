@@ -59,7 +59,14 @@ final readonly class ChatDocumentSource implements ChatRecordSource
             ->limit(self::LIMIT)
             ->pluck('id');
 
-        return $written->concat($linked)->concat($dockedIds())->unique()->values()->all();
+        return $written
+            ->concat($linked)
+            ->concat($dockedIds())
+            ->unique()
+            ->sortDesc()
+            ->take(self::LIMIT)
+            ->values()
+            ->all();
     }
 
     /**

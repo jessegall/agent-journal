@@ -64,7 +64,7 @@ final readonly class ChatFocusReader
      */
     public function changeEventsIn(string $inboxId): array
     {
-        $agentIds = [...$this->childIdsIn($inboxId), ...$this->memberIdsIn($inboxId)];
+        $agentIds = $this->agentIdsIn($inboxId);
         $agents = array_map(RecordReference::toActor(...), $agentIds);
         $holders = $this->startedIn($inboxId)->keys()->map(RecordReference::toActor(...))->values()->all();
 
@@ -76,6 +76,17 @@ final readonly class ChatFocusReader
             ...DataResolver::broadcastNamesAt([TaskEvent::class], $agents),
             ...DataResolver::broadcastNamesAt([DriverRunShownEvent::class], $holders),
         ];
+    }
+
+    /**
+     * The actors of the agents of the chat: those started in it, and its members.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    public function agentIdsIn(string $inboxId): array
+    {
+        return [...$this->childIdsIn($inboxId), ...$this->memberIdsIn($inboxId)];
     }
 
     /**
@@ -110,10 +121,7 @@ final readonly class ChatFocusReader
     {
         return $this->page->remember(
             self::class.'.started.'.$inboxId,
-            fn (): Collection => $this->focus->focusOfEach([
-                ...$this->childIdsIn($inboxId),
-                ...$this->memberIdsIn($inboxId),
-            ]),
+            fn (): Collection => $this->focus->focusOfEach($this->agentIdsIn($inboxId)),
         );
     }
 

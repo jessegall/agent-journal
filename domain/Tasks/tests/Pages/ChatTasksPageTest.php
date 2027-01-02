@@ -73,7 +73,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $response = $this->get(route('chats.tasks', ['inbox' => $chatId]));
         $queries = DB::getQueryLog();
         DB::disableQueryLog();
-        $this->assertLessThanOrEqual(36, count($queries));
+        $this->assertLessThanOrEqual(37, count($queries));
         $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
             ->has('items.items', 1)
@@ -445,6 +445,34 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->assertSame($queryCount, $queryCountOfMore);
     }
 
+    public function test_an_old_unfinished_task_stays_in_the_tab_behind_hundreds_of_newer_ones_that_ended(): void
+    {
+        $user = $this->actor();
+        $chatId = $this->openInbox('Talk', [$user])->id;
+
+        $this->workInRun($user, $chatId);
+
+        $unfinished = [TaskStatus::Started, TaskStatus::Testing, TaskStatus::Blocked, TaskStatus::Open];
+        $ids = array_map($this->taskWith(...), $unfinished);
+
+        $this->addEndedTasks($user, $chatId, 210);
+
+        $list = $this->listRead($chatId);
+
+        $this->assertSame($ids, array_slice($list['keys'], 0, 4));
+        $this->assertSame(190, $list['olderCounts'][TaskStatus::Completed->value]);
+    }
+
+    public function test_the_tab_lists_an_unfinished_task_an_agent_of_the_chat_holds_without_a_link_to_it(): void
+    {
+        $holder = $this->host();
+        $chatId = $this->openInbox('Talk', [$this->actor(), $holder])->id;
+        $command = new CreateTaskCommand(CreateTaskData::new(title: 'Made elsewhere'));
+        $task = $this->asActor($holder, fn (): TaskResource => $this->dispatch($command));
+
+        $this->assertSame([$task->id], $this->listRead($chatId)['keys']);
+    }
+
     public function test_the_tab_opens_in_a_chat_that_started_hundreds_of_agents(): void
     {
         $agent = $this->agentActor();
@@ -471,15 +499,38 @@ final class ChatTasksPageTest extends EngineTestCase
     #[WritesRecords('more tasks than a test has time to make one by one')]
     private function addTasks(Actor $actor, string $chatId, int $count): void
     {
+        $this->addTasksOf([TaskStatus::Completed, TaskStatus::Open], $actor, $chatId, 2 * $count);
+    }
+
+    /**
+     * Adds this many tasks that are done to the chat, straight to the store as there are so many.
+     */
+    #[WritesRecords('more tasks than a test has time to make one by one')]
+    private function addEndedTasks(Actor $actor, string $chatId, int $count): void
+    {
+        $this->addTasksOf([TaskStatus::Completed], $actor, $chatId, $count);
+    }
+
+    /**
+     * Adds this many tasks of the actor to the chat, straight to the store, each with the next of the statuses.
+     *
+     * @param  list<TaskStatus>  $statuses
+     * @param  Actor  $actor
+     * @param  string  $chatId
+     * @param  int  $count
+     */
+    #[WritesRecords('more tasks than a test has time to make one by one')]
+    private function addTasksOf(array $statuses, Actor $actor, string $chatId, int $count): void
+    {
         $from = (int) Task::query()->max('number');
         $actorId = $actor->actorId();
         $chat = RecordReference::to(Inbox::class, $chatId);
         $tasks = [];
         $links = [];
 
-        foreach (range(1, 2 * $count) as $offset) {
-            $task = RecordReference::to(Task::class, (string) Str::ulid());
-            $status = $offset % 2 === 0 ? TaskStatus::Open : TaskStatus::Completed;
+        foreach (range(1, $count) as $offset) {
+            $task = RecordReference::to(Task::class, strtolower((string) Str::ulid()));
+            $status = $statuses[($offset - 1) % count($statuses)];
             $metadata = ['actor_id' => $actorId, 'created_at' => now(), 'updated_at' => now()];
 
             $tasks[] = [
@@ -492,7 +543,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
             $links[] = [
                 ...$metadata,
-                'id' => (string) Str::ulid(),
+                'id' => strtolower((string) Str::ulid()),
                 'source_type' => $chat->type,
                 'source_id' => $chat->id,
                 'target_type' => $task->type,

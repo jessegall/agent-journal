@@ -37,9 +37,9 @@ final readonly class ChatMemorySource implements ChatRecordSource
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
         $memories = Memory::query()->forActors($memberIds);
-        $ids = $memories->heaviestFirst()->limit(self::LIMIT)->pluck('id')->all();
+        $ids = $memories->heaviestFirst()->limit(self::LIMIT)->pluck('id')->map(strval(...));
 
-        return [...array_map(strval(...), array_values($ids)), ...$dockedIds()];
+        return $ids->concat($dockedIds())->unique()->sortDesc()->take(self::LIMIT)->values()->all();
     }
 
     /**

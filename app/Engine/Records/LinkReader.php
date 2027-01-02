@@ -8,6 +8,7 @@ use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\QueryPlans\Attributes\ReadsWholeTable;
 use App\Engine\Records\Models\Link;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
@@ -97,6 +98,19 @@ final readonly class LinkReader implements Contracts\LinkReader
             ->unique()
             ->values()
             ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function keepLinkedTo(Builder $query, RecordReference $record): void
+    {
+        $type = $query->getModel()->getMorphClass();
+        $outward = Link::query()->startingAt($record)->where('target_type', $type)->select('target_id');
+        $inward = Link::query()->endingAt($record, $type)->select('source_id');
+
+        $query->whereIn('id', $outward)->orWhereIn('id', $inward);
     }
 
     /**

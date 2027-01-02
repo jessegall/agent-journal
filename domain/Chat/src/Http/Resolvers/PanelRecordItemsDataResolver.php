@@ -8,6 +8,7 @@ use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\PageMemory;
+use App\Engine\Domains\QueryLimit;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
@@ -201,7 +202,7 @@ final class PanelRecordItemsDataResolver implements PageResolver
 
         rsort($ids);
 
-        return array_map(RecordReference::to($recordClass, ?), array_slice($ids, 0, ChatRecordSource::LIMIT));
+        return array_map(RecordReference::to($recordClass, ?), array_slice($ids, 0, QueryLimit::RECORD_LIMIT));
     }
 
     /**
