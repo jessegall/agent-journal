@@ -8,6 +8,16 @@ vi.mock("@inertiajs/vue3", () => ({ router: { on: () => () => {} }, usePage: () 
 
 const { startOverlayFrame } = await import("./overlayFrame");
 
+function place(role: string, isShown: boolean): HTMLElement {
+    const placed = document.createElement("div");
+
+    placed.setAttribute("role", role);
+    placed.checkVisibility = () => isShown;
+    document.body.append(placed);
+
+    return placed;
+}
+
 function press(key: string) {
     window.dispatchEvent(new KeyboardEvent("keydown", { key }));
 }
@@ -25,11 +35,12 @@ describe("The page in the frame", () => {
         const stop = startOverlayFrame();
 
         press("a");
-        document.body.innerHTML = '<div role="dialog"></div>';
+        const dialog = place("dialog", true);
         press("Escape");
         expect(said).not.toHaveBeenCalled();
 
-        document.body.innerHTML = "";
+        dialog.remove();
+        place("menu", false);
         press("Escape");
         expect(said).toHaveBeenCalledWith({ overlay: "close" }, window.location.origin);
         stop();

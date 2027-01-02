@@ -2,7 +2,7 @@ import { journalEcho } from "@shared/echo";
 import { opensOverPage, tellAround } from "@shared/overlay";
 import { closeWhenLedAway } from "./overlayVisits";
 
-/** What handles Escape itself while it is there, so the key is not the frame's. */
+/** What handles Escape itself while it is shown, so the key is not the frame's. */
 const HOLDS_ESCAPE = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-holds-escape]';
 
 /**
@@ -12,7 +12,7 @@ const HOLDS_ESCAPE = '[role="dialog"], [role="alertdialog"], [role="menu"], [rol
 export function startOverlayFrame(): () => void {
     // Runs before anything on the page closes by the same key, while that still stands.
     const closeOnEscape = (event: KeyboardEvent): void => {
-        if (event.key === "Escape" && !event.defaultPrevented && document.querySelector(HOLDS_ESCAPE) === null) {
+        if (event.key === "Escape" && !event.defaultPrevented && !isEscapeHeld()) {
             tellAround({ overlay: "close" });
         }
     };
@@ -30,4 +30,9 @@ export function startOverlayFrame(): () => void {
         window.removeEventListener("keydown", closeOnEscape, true);
         window.removeEventListener("pagehide", leave);
     };
+}
+
+/** Whether something one can see takes the key: a menu that is closed stands on the page already, and takes none. */
+function isEscapeHeld(): boolean {
+    return [...document.querySelectorAll(HOLDS_ESCAPE)].some((holder) => holder.checkVisibility());
 }
