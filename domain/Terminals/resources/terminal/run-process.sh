@@ -198,6 +198,10 @@ look_at_memory() {
         ! kill -0 "$LOOKER" 2> /dev/null || return 0
         if wait "$LOOKER"; then
             count_missed_look 0 "$looks"
+            # Space steady looks from completion so delayed work cannot bunch up with the next look.
+            if [ "$MEMORY_PAUSE" -ge "$STEADY_SECONDS" ]; then
+                DUE=$((elapsed + MEMORY_PAUSE))
+            fi
         else
             # Another command was making the list: this one reads it at the next round.
             is_again=yes
