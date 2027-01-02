@@ -59,6 +59,21 @@ final class ProjectsRootStateTest extends EngineTestCase
         );
     }
 
+    public function test_an_agent_in_a_worktree_of_its_own_reads_where_that_stands(): void
+    {
+        [$agent] = $this->agentInOwnCopy();
+
+        $mounted = $this->app->make(ProjectFolderSource::class)->readableFolderFor($agent)->get()->path;
+
+        $line = __('projects.prompts.current_project', [
+            'name' => $this->checkoutsOf($agent)[0]->project->name,
+            'folder' => $mounted,
+        ]);
+
+        $this->assertNotSame(ProjectFolderSource::FOLDER, $mounted);
+        $this->assertSame([$line], $this->app->make(ProjectLineReader::class)->linesFor($agent->actorId));
+    }
+
     public function test_the_projects_of_the_lines_are_read_in_one_query(): void
     {
         $this->actor();

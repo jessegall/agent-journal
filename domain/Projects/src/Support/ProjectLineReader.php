@@ -142,7 +142,7 @@ final readonly class ProjectLineReader
         if ($isCurrent) {
             return __('projects.prompts.current_project', [
                 'name' => $project->name,
-                'folder' => ProjectFolderSource::FOLDER,
+                'folder' => $checkout->containerFolder(),
             ]);
         }
 

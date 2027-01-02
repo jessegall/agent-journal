@@ -34,6 +34,8 @@ use Domain\Projects\Events\ProjectCheckoutRestarted;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectCheckoutRelationApi;
 use Domain\Projects\Resources\ProjectCheckoutResource;
+use Domain\Projects\Support\ProjectFolderSource;
+use Domain\Projects\Support\WorktreeLayout;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -460,6 +462,18 @@ final class ProjectCheckout extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Where the actor finds the folder in its container: a worktree stands at the path its Git keeps.
+     */
+    public function containerFolder(): string
+    {
+        if ($this->mode->is(FolderMode::Worktree)) {
+            return WorktreeLayout::folderOf($this->storage_id);
+        }
+
+        return ProjectFolderSource::FOLDER;
+    }
 
     /**
      * What the list of moments says of the copy, by the name of who it is for.

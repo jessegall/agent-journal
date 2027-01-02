@@ -12,7 +12,6 @@ use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Support\ProjectFolderSource;
 use Override;
 
 /**
@@ -41,7 +40,7 @@ final readonly class ProjectFolderPlaceholder implements InstructionPlaceholder
         $run = $this->runs->findFirst(DriverRunFilters::byActors($actor->actorId())->open()->withMachineRun());
         $machineFolder = $run->filterNot(self::worksInAgentContainer(...))->flatMap(self::workingFolderOf(...));
         $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option();
-        $containerFolder = $checkout->map(static fn (): string => ProjectFolderSource::FOLDER);
+        $containerFolder = $checkout->map(static fn (ProjectCheckout $checkout): string => $checkout->containerFolder());
 
         return $machineFolder->orElse($containerFolder);
     }
