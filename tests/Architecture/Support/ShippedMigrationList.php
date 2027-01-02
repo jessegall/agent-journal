@@ -60,6 +60,14 @@ final readonly class ShippedMigrationList
     }
 
     /**
+     * Whether the migration has the same contents as when it shipped.
+     */
+    public function matches(string $path, string $digest): bool
+    {
+        return ($this->digests[basename($path)] ?? null) === $digest;
+    }
+
+    /**
      * The list with the migration of this code added; one it already names stays as it was shipped.
      */
     public function with(string $path, string $code): self

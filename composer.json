@@ -156,8 +156,8 @@
         "pint": [
             "@lint"
         ],
-        "lint": "pint",
-        "lint:check": "pint --test",
+        "lint": "@php tests/bin/lint-php.php",
+        "lint:check": "@php tests/bin/lint-php.php --test",
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
             "@types:generate",
