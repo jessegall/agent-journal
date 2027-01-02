@@ -11,10 +11,14 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Models\Skill;
 use Domain\Skills\Tests\Support\ShipsWordSkills;
 use Domain\Skills\Words\SkillTriggerIndex;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -54,15 +58,14 @@ final class SkillTriggerIndexTest extends EngineTestCase
     public function test_the_index_is_built_once_and_anew_after_a_skill_changed_with_no_query_per_message(): void
     {
         $this->actor();
-        $this->shipWords('skill-0', 'Skill 0', ['word0']);
+        $first = $this->shipWords('skill-0', 'Skill 0', ['word0']);
 
         $this->found('word0');
 
         $oneSkill = $this->queriesOn('skills', fn () => $this->found('word0 and nothing else'));
 
-        foreach (range(1, 299) as $number) {
-            $this->shipWords("skill-{$number}", "Skill {$number}", ["word{$number}"]);
-        }
+        $this->seedWordSkills($first);
+        $this->shipWords('skill-299', 'Skill 299', ['word299']);
 
         $build = $this->queriesOn('skills', fn () => $this->assertCount(2, $this->found('word1 word299')));
         $warm = $this->queriesOn('skills', fn () => $this->found('word1 word150 word299'));
@@ -70,6 +73,28 @@ final class SkillTriggerIndexTest extends EngineTestCase
         $this->assertSame([], $oneSkill);
         $this->assertCount(1, $build);
         $this->assertSame([], $warm);
+    }
+
+    /**
+     * Fills the index with distinct published trigger rows between two real skill writes.
+     */
+    #[WritesRecords('Publishing hundreds of skills one by one exceeds the time budget for the index test.')]
+    private function seedWordSkills(Skill $first): void
+    {
+        $published = $first->getRawOriginal();
+        $number = DB::raw("nextval('skills_number_seq')");
+
+        $rows = array_map(static fn (int $offset): array => [
+            ...$published,
+            'id' => strtolower((string) Str::ulid()),
+            'number' => $number,
+            'name' => "Skill {$offset}",
+            'folder_name' => "skill-{$offset}",
+            'shipped_key' => "skill-{$offset}",
+            'triggers' => json_encode([['key' => 'message.word', 'words' => ["word{$offset}"]]], JSON_THROW_ON_ERROR),
+        ], range(1, 298));
+
+        DB::table('skills')->insert($rows);
     }
 
     public function test_the_triggers_of_an_agent_are_given_to_that_agent_alone(): void
