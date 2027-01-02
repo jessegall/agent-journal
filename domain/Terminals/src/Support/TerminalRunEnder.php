@@ -216,7 +216,7 @@ final readonly class TerminalRunEnder
      */
     private function log(DriverRunContract $run, string $failure): void
     {
-        $reason = UsageLimitWords::areIn($failure) ? 'The provider took no more work.' : $failure;
+        $reason = UsageLimitWords::areIn($failure) ? 'provider-stopped' : $failure;
 
         Log::warning('A terminal agent stopped.', [
             'run' => $run->id,
