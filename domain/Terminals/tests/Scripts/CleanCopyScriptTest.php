@@ -30,10 +30,19 @@ final class CleanCopyScriptTest extends EngineTestCase
             breaks) clone_folder() { case "$1" in */.clone-*) cp -R "$1" "$2" ;; *) mkdir "$2"; return 1 ;; esac; } ;;
             never) clone_folder() { return 1; } ;;
         esac
+        pids=''
         for name in ada bob cas; do
-            add_project_copy "$HOME/project" "$HOME/copies/$name" HEAD -b "work/$name" > /dev/null 2>&1 &
+            add_project_copy "$HOME/project" "$HOME/copies/$name" HEAD -b "work/$name" > "$HOME/$name.log" 2>&1 &
+            pids="$pids $!"
         done
-        wait
+        failed=no
+        for pid in $pids; do
+            wait "$pid" || failed=yes
+        done
+        if [ "$failed" = yes ]; then
+            cat "$HOME/ada.log" "$HOME/bob.log" "$HOME/cas.log" >&2
+            exit 1
+        fi
         printf 'changed\n' > "$HOME/copies/ada/a folder/words.txt"
         for name in ada bob cas; do
             cd "$HOME/copies/$name" || exit 1

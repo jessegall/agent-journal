@@ -13,7 +13,7 @@ add_project_copy() {
     local root=$1 copy=$2 start=$3 clean
     shift 3
     # The files are those of the commit the copy stands on, also when the branch it starts from moves meanwhile.
-    git -C "$root" worktree add --no-checkout "$@" "$copy" "$start" || return 1
+    register_worktree "$root" "$@" "$copy" "$start" || return 1
     if [ "$(ls -A "$copy")" != .git ]; then
         print_text launcher.copy_folder_taken >&2
         return 1
@@ -27,6 +27,21 @@ add_project_copy() {
     fi
     # The folder is new and holds nothing of anybody.
     git -C "$copy" reset --quiet --hard
+}
+
+# Git can inspect another worktree before its registration is complete. Serialize only that short metadata write.
+register_worktree() {
+    local root=$1 common
+    shift
+    set -- git -C "$root" worktree add --no-checkout "$@"
+    common=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir) || return 1
+    if command -v flock > /dev/null; then
+        flock -w 10 "$common/journal.lock" "$@"
+    elif command -v lockf > /dev/null; then
+        lockf -k -t 10 "$common/journal.lock" "$@"
+    else
+        "$@"
+    fi
 }
 
 # The folder with the files of the commit as Git writes them, made when it is not there; fails where files cannot be cloned.
