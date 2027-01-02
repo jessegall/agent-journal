@@ -63,17 +63,17 @@ final class UntakenNewsChatNoticeTest extends EngineTestCase
         Queue::fake([LookForUntakenNews::class, StartWithNotice::class]);
 
         $user = $this->actor();
+        $accountId = $this->codexAccount('Agent');
         $inboxIds = [];
 
         foreach (range(1, 50) as $number) {
-            $agent = $this->agentActor();
+            $agent = $this->agentOn($accountId);
 
             $inboxIds[] = $this->openInbox("Work {$number}", $user, $agent)->id;
 
             $data = HoldAgentNoticeData::new('notice:1', 'Something waits for you.');
 
             $this->dispatch(new StartWithNoticeCommand($agent->actorId(), $data));
-
         }
 
         $this->travel(11)->minutes();
