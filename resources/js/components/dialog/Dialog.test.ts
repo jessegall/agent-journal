@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 
@@ -128,6 +128,24 @@ describe("Dialog", () => {
         await view.setProps({ open: false });
 
         expect(document.activeElement).toBe(opener);
+    });
+
+    it("opens in the top layer over a dialog that stands there", async () => {
+        const first = document.createElement("div");
+        const shown = vi.fn();
+
+        first.setAttribute("data-dialog-overlay", "");
+        vi.spyOn(first, "matches").mockImplementation((selector) => selector === ":popover-open");
+        document.body.appendChild(first);
+        Object.defineProperty(HTMLElement.prototype, "showPopover", { value: shown, configurable: true });
+
+        dialog();
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(shell().closest("[data-dialog-overlay]")?.getAttribute("popover")).toBe("manual");
+        expect(shown).toHaveBeenCalledOnce();
+
+        Reflect.deleteProperty(HTMLElement.prototype, "showPopover");
     });
 
     it("is named by aria-label when it has no header", () => {

@@ -89,7 +89,7 @@ final readonly class UserItemReader
             ? __('core.pages.users.actions.make_member')
             : __('core.pages.users.actions.make_owner');
 
-        return PageActionData::post($label, $href);
+        return PageActionData::post($label, $href, ['users']);
     }
 
     /**
@@ -105,7 +105,7 @@ final readonly class UserItemReader
             ->map(static fn (string $has): string => __('core.pages.users.delete.line_with', ['has' => $has]))
             ->getOrElse(__('core.pages.users.delete.line'));
 
-        return PageActionData::post(__('core.frontend.words.delete'), route('users.delete', $user->id))
+        return PageActionData::post(__('core.frontend.words.delete'), route('users.delete', $user->id), ['users'])
             ->withConfirm(__('core.pages.users.delete.confirm', ['name' => $user->name]))
             ->withConfirmLine($line)
             ->asDangerous()

@@ -81,6 +81,19 @@ final class UsersPageTest extends EngineTestCase
         $this->assertNull($deletes[$this->owner->id] ?? null);
     }
 
+    public function test_a_new_role_and_a_delete_bring_the_users_again(): void
+    {
+        $member = $this->newActor();
+        $member->joined_at = now()->toImmutable();
+        $member->save();
+
+        $page = $this->get(route('users.index'))->assertOk()->viewData('page');
+        $card = collect($page['props']['users']['users'])->firstWhere('id', $member->id);
+
+        $this->assertSame(['users'], $card['changeRole']['only']);
+        $this->assertSame(['users'], $card['delete']['only']);
+    }
+
     public function test_a_page_says_whether_its_viewer_is_an_owner(): void
     {
         $member = $this->newActor();

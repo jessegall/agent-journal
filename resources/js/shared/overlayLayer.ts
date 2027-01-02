@@ -20,10 +20,13 @@ export function showInTopLayer(element: HTMLElement): void {
 }
 
 /**
- * Whether a panel stands open in the browser's top layer, where only what opens in that layer too comes above it.
+ * Whether a panel or a dialog stands open in the browser's top layer, where only what opens in that layer too comes
+ * above it.
  */
 export function hasPanelInTopLayer(): boolean {
-    return [...document.querySelectorAll("[data-popover-panel]")].some((panel) => panel.matches(":popover-open"));
+    const raised = document.querySelectorAll("[data-popover-panel], [data-dialog-overlay]");
+
+    return [...raised].some((panel) => panel.matches(":popover-open"));
 }
 
 /**
