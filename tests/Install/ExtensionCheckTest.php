@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -82,7 +83,7 @@ final class ExtensionCheckTest extends EngineTestCase
             $this->beforeApplicationDestroyed(static fn () => File::delete($types.'/index.ts'));
         }
 
-        $check = Process::timeout(115)->path(base_path())->run([
+        $command = [
             PHP_BINARY,
             'tests/bin/extension.php',
             'check',
@@ -93,7 +94,15 @@ final class ExtensionCheckTest extends EngineTestCase
             '--rule=ExtensionShapeValidator',
             '--rule=ExtensionNameValidator',
             '--rule=ExtensionShorteningValidator',
-        ]);
+        ];
+
+        try {
+            $check = Process::timeout(115)->path(base_path())->run($command);
+        } catch (ProcessTimedOutException $error) {
+            $output = $error->result->output()."\n".$error->result->errorOutput();
+
+            $this->fail($error->getMessage()."\n".$output);
+        }
 
         $output = $check->output();
 

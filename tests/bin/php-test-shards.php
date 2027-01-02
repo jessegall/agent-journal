@@ -69,21 +69,40 @@ if ($mode === 'plan' && $path !== '') {
 
 if ($mode === 'run' && $path !== '' && isset($argv[3])) {
     $files = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-    $expected = array_merge([], ...array_values($files));
     $report = $root.'/'.RanTests::REPORT;
+    $extensionCheck = 'tests/Install/ExtensionCheckTest.php';
+    $extension = array_intersect_key($files, [$extensionCheck => true]);
+    $other = array_diff_key($files, $extension);
+    $times = [];
+    $result = 0;
 
-    if (is_file($report)) {
-        unlink($report);
+    // The extension checker starts its own compilers and test suites. Give it the runner to itself.
+    foreach ([2 => $other, 1 => $extension] as $workers => $batch) {
+        if ($batch === []) {
+            continue;
+        }
+
+        if (is_file($report)) {
+            unlink($report);
+        }
+
+        $arguments = ['tests/bin/run-tests.php', "--processes={$workers}", ...array_keys($batch)];
+        $exit = runShardCommand($root, $arguments);
+
+        if ($exit !== 0) {
+            $result = $exit;
+
+            continue;
+        }
+
+        $expected = array_merge([], ...array_values($batch));
+        $times += PhpTestShards::timings($report, $expected, $root);
     }
 
-    $arguments = ['tests/bin/run-tests.php', '--processes=2', ...array_keys($files)];
-    $exit = runShardCommand($root, $arguments);
-
-    if ($exit !== 0) {
-        exit($exit);
+    if ($result !== 0) {
+        exit($result);
     }
 
-    $times = PhpTestShards::timings($report, $expected, $root);
     file_put_contents($argv[3], json_encode($times, JSON_THROW_ON_ERROR));
 
     exit(0);
