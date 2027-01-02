@@ -15,7 +15,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -231,7 +231,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $messageId = $this->asActor($writer, fn (): string => $this->dispatch($send)->id);
         $before = $this->workInRun($agent, $inboxId);
 
-        $this->dispatch(new AddRunSubjectCommand($before->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($before->id, ['another chat']));
 
         $added = [];
         $sessions = $this->createStub(SessionRunner::class);

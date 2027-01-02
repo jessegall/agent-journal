@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Git\RepositoryAddress;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Support\FetchKeyKeeper;
@@ -27,7 +27,7 @@ final class FetchKeyKeeperTest extends EngineTestCase
         $keeper = $this->app->make(FetchKeyKeeper::class);
         $key = $keeper->issueFor($agent->actorId(), self::address(), new Some($run->asResource()));
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, InboxSubject::of('garden')));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, [InboxSubject::of('garden')]));
 
         $caller = $keeper->callerWith($key)->get();
 

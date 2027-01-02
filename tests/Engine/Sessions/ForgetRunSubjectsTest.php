@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Sessions;
 
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
@@ -16,7 +16,7 @@ final class ForgetRunSubjectsTest extends EngineTestCase
     {
         $run = $this->workInRun($this->actor(), 'chat');
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
         $this->dispatch(new ForgetRunSubjectsCommand($run->id));
 
         $this->assertSame([$run->subject], $run->refresh()->subjects());

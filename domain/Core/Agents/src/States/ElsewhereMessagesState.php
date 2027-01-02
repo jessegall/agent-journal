@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Attributes\State;
@@ -59,7 +59,7 @@ final class ElsewhereMessagesState extends NewMessagesState
      * worked for too, and records that it read those of a user.
      *
      * @param  array<string, int>  $versions
-     * @return Generator<mixed, AddRunSubjectCommand|ReadShownMessagesCommand|WordsShown>
+     * @return Generator<mixed, AddRunSubjectsCommand|ReadShownMessagesCommand|WordsShown>
      */
     #[Override]
     protected function handOver(array $versions): Generator
@@ -67,9 +67,9 @@ final class ElsewhereMessagesState extends NewMessagesState
         $this->numbers = array_diff_key($this->numbers, $versions);
 
         foreach ($this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open()) as $run) {
-            foreach ($this->work->subjectsOf($this->inboxId, array_keys($versions)) as $subject) {
-                yield new AddRunSubjectCommand($run->id, $subject);
-            }
+            $subjects = $this->work->subjectsOf($this->inboxId, array_keys($versions));
+
+            yield new AddRunSubjectsCommand($run->id, $subjects);
         }
 
         foreach ($this->shown($versions) as $shown) {

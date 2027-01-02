@@ -13,7 +13,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -219,7 +219,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $agent = $this->agentActor();
         $run = $this->workInRun($agent, 'chat');
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
 
         $this->dispatch(
             new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('process:7', 'It ended.')),
@@ -236,7 +236,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         $elsewhere = $this->openInbox('Elsewhere', [$stranger, $agent]);
         $run = $this->workInRun($agent, $chat->id);
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
         $this->holdMessage($agent, $user, $chat->id, isFromPage: false);
         $this->promptOf($agent->actorId(), $wake);
         $this->holdMessage($agent, $stranger, $elsewhere->id, isFromPage: true);

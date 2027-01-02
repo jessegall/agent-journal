@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Sessions;
 
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunSubject;
@@ -19,13 +19,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\CountsRowsRead;
 use Tests\Support\EngineTestCase;
 use Tests\Support\HookDatabase;
 
-#[TestSubject(AddRunSubjectCommand::class)]
-final class AddRunSubjectTest extends EngineTestCase
+#[TestSubject(AddRunSubjectsCommand::class)]
+final class AddRunSubjectsTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use CountsRowsRead;
 
     public function test_a_turn_counts_once_for_everything_that_reached_it_and_first_for_what_it_began_with(): void
@@ -34,10 +36,27 @@ final class AddRunSubjectTest extends EngineTestCase
         $began = $run->subject;
 
         foreach (['another chat', $began, 'another chat'] as $subject) {
-            $this->dispatch(new AddRunSubjectCommand($run->id, $subject));
+            $this->dispatch(new AddRunSubjectsCommand($run->id, [$subject]));
         }
 
         $this->assertSame([$began, 'another chat'], $run->refresh()->subjects());
+    }
+
+    public function test_five_hundred_subjects_take_as_many_queries_as_one(): void
+    {
+        $one = $this->workInRun($this->actor(), 'chat');
+        $many = $this->workInRun($this->actor(), 'another chat');
+        $subjects = array_map(static fn (int $number): string => "chat {$number}", range(1, 500));
+
+        $alone = $this->queriesOn('driver_run_subjects', fn () => $this->dispatch(
+            new AddRunSubjectsCommand($one->id, ['chat 1']),
+        ));
+        $together = $this->queriesOn('driver_run_subjects', fn () => $this->dispatch(
+            new AddRunSubjectsCommand($many->id, $subjects),
+        ));
+
+        $this->assertSameSize($alone, $together);
+        $this->assertSame([$many->subject, ...$subjects], $many->refresh()->subjects());
     }
 
     #[WritesRecords('another worker changes the run on a connection of its own, as the batches of hooks do')]
@@ -55,7 +74,7 @@ final class AddRunSubjectTest extends EngineTestCase
                 }
             });
 
-            $this->dispatch(new AddRunSubjectCommand($run->id, 'my chat'));
+            $this->dispatch(new AddRunSubjectsCommand($run->id, ['my chat']));
 
             $this->assertSame(0, $other->transactionLevel());
             $this->assertSame([$run->subject, 'my chat'], $run->refresh()->subjects());
@@ -67,12 +86,12 @@ final class AddRunSubjectTest extends EngineTestCase
     {
         $run = $this->workInRun($this->actor(), 'chat');
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
 
         DB::enableQueryLog();
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
-        $this->dispatch(new AddRunSubjectCommand($run->id, $run->subject));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, [$run->subject]));
 
         $this->assertSame([], preg_grep('/^(insert|update|delete)/', array_column(DB::getQueryLog(), 'query')));
     }
@@ -84,7 +103,7 @@ final class AddRunSubjectTest extends EngineTestCase
 
         DriverRun::query()->whereKey($run->id)->update(['added_subjects' => ['an older chat']]);
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
 
         $this->assertSame([$run->subject, 'an older chat', 'another chat'], $run->refresh()->subjects());
     }
@@ -106,7 +125,7 @@ final class AddRunSubjectTest extends EngineTestCase
         $outside = $this->processIn($run, $outsideTurn, ProcessStatus::Running);
         $ended = $this->processIn($run, $currentTurn, ProcessStatus::Finished);
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
 
         $this->assertSame(['another chat'], $running->refresh()->addedSubjects());
         $this->assertSame(['another chat'], $waiting->refresh()->addedSubjects());

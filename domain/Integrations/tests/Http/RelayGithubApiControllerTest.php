@@ -8,7 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -172,10 +172,10 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $shared = $inboxes->createFor($this->owner, 'Shared', [$this->owner, $this->newActor(), $this->agent]);
 
         $this->dispatch(new SetChatAccountCommand($this->accountId, $everything));
-        $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($own->id)));
+        $this->dispatch(new AddRunSubjectsCommand($this->run->id, [InboxSubject::of($own->id)]));
         $this->githubRequest('GET', self::ISSUES)->assertOk();
 
-        $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($shared->id)));
+        $this->dispatch(new AddRunSubjectsCommand($this->run->id, [InboxSubject::of($shared->id)]));
 
         $this->githubRequest('GET', self::ISSUES)
             ->assertForbidden()
@@ -226,7 +226,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $shared = $inboxes->createFor($this->owner, 'Shared', [$this->owner, $this->newActor(), $this->agent]);
 
-        $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($shared->id)));
+        $this->dispatch(new AddRunSubjectsCommand($this->run->id, [InboxSubject::of($shared->id)]));
 
         $startedAfter = $this->startProcess();
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Support\ReceivedWork;
@@ -29,9 +29,9 @@ final readonly class AddReadChatToRun
     public function handle(MessageRead|MessageReopened $read): void
     {
         foreach ($this->runs->findFirst(DriverRunFilters::byActors($read->readerId)->open()) as $run) {
-            foreach ($this->work->subjectsOf($read->inboxId, [$read->messageId]) as $subject) {
-                $this->commands->dispatch(new AddRunSubjectCommand($run->id, $subject));
-            }
+            $subjects = $this->work->subjectsOf($read->inboxId, [$read->messageId]);
+
+            $this->commands->dispatch(new AddRunSubjectsCommand($run->id, $subjects));
         }
     }
 }

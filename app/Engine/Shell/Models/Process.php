@@ -584,9 +584,12 @@ final class Process extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Has the process count for one more subject, whose message reached the turn that started it.
+     * Has the process count for more subjects, whose message reached the turn that started it.
+     *
+     * @param  list<string>  $subjects
+     * @return void
      */
-    public function addSubject(string $subject): void
+    public function addSubjects(array $subjects): void
     {
         $added = Container::getInstance()->make(AddedProcessSubjects::class);
 
@@ -598,11 +601,13 @@ final class Process extends RootModel implements
             ...$this->addedSubjects(),
         ];
 
-        if (in_array($subject, $counted, strict: true)) {
+        $new = array_values(array_unique(array_diff($subjects, $counted)));
+
+        if ($new === []) {
             return;
         }
 
-        ProcessSubject::keep($this, $subject);
+        ProcessSubject::keepMany($this, $new);
 
         $added->forget($this->id);
     }

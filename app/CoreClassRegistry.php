@@ -104,7 +104,7 @@ use App\Engine\Records\Commands\ShareRecordWithOnly\ShareRecordWithOnlyCommand;
 use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
@@ -492,7 +492,7 @@ final class CoreClassRegistry
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
         ReuseRunTokenCommand::class,
-        AddRunSubjectCommand::class,
+        AddRunSubjectsCommand::class,
         ForgetRunSubjectsCommand::class,
         StartFreshSessionCommand::class,
         ForgetAgentSessionsCommand::class,

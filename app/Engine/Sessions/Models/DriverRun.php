@@ -558,20 +558,25 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Has the turn count for one more subject, whose message the agent was given; a next turn starts without it.
+     * Has the turn count for more subjects, whose message the agent was given; a next turn starts without them.
+     *
+     * @param  list<string>  $subjects
+     * @return void
      */
-    public function addSubject(string $subject): void
+    public function addSubjects(array $subjects): void
     {
         $added = Container::getInstance()->make(AddedRunSubjects::class);
 
         // A command that is done again reads anew: what it added before was taken back with it.
         $added->forget($this->id);
 
-        if (in_array($subject, $this->subjects(), strict: true)) {
+        $new = array_values(array_unique(array_diff($subjects, $this->subjects())));
+
+        if ($new === []) {
             return;
         }
 
-        DriverRunSubject::keep($this, $subject);
+        DriverRunSubject::keepMany($this, $new);
 
         $added->forget($this->id);
     }

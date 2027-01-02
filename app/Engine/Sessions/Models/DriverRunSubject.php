@@ -36,23 +36,17 @@ final class DriverRunSubject extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Keeps the subject for the run; one that is there already stays as it is.
+     * Keeps the subjects for the run in one write; one that is there already stays as it is.
+     *
+     * @param  DriverRun  $run
+     * @param  list<string>  $subjects
+     * @return void
      */
-    public static function keep(DriverRun $run, string $subject): self
+    public static function keepMany(DriverRun $run, array $subjects): void
     {
-        $kept = new self();
+        $rows = array_map(self::rowFor($run, ?), $subjects);
 
-        $kept->setDriverRun($run);
-
-        $kept->subject = $subject;
-
-        $kept->setUniqueIds();
-
-        $kept->updateTimestamps();
-
-        $kept->newQuery()->insertOrIgnore($kept->getAttributes());
-
-        return $kept;
+        new self()->newQuery()->insertOrIgnore($rows);
     }
 
     // ----------[ Relations ]----------
@@ -77,5 +71,29 @@ final class DriverRunSubject extends ChildModel
     public function asResource(): DriverRunSubjectResource
     {
         return DriverRunSubjectResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The row that keeps the subject for the run.
+     *
+     * @param  DriverRun  $run
+     * @param  string  $subject
+     * @return array<string, mixed>
+     */
+    private static function rowFor(DriverRun $run, string $subject): array
+    {
+        $kept = new self();
+
+        $kept->setDriverRun($run);
+
+        $kept->subject = $subject;
+
+        $kept->setUniqueIds();
+
+        $kept->updateTimestamps();
+
+        return $kept->getAttributes();
     }
 }

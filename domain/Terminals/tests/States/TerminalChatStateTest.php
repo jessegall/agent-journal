@@ -10,7 +10,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -88,7 +88,7 @@ final class TerminalChatStateTest extends EngineTestCase
         $run = $this->startedClaudeChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::TASK_NOTIFICATION]);
         $this->receivedHook($run->id, $chat, 'Stop', []);
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => JournalPrompt::of('A process ended.')]);
@@ -100,7 +100,7 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $this->assertCount(1, DriverRun::query()->findOrFail($run->id)->subjects());
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::TYPED]);
 
         $this->assertCount(2, DriverRun::query()->findOrFail($run->id)->subjects());

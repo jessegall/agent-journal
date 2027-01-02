@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
@@ -81,7 +81,7 @@ final class ChatOwnerAccountReaderTest extends EngineTestCase
 
         $this->assertTrue($this->isUsable($this->agent, $account));
 
-        $this->dispatch(new AddRunSubjectCommand($run->id, InboxSubject::of($shared->id)));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, [InboxSubject::of($shared->id)]));
 
         $this->assertFalse($this->isUsable($this->agent, $account));
     }

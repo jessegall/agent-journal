@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Turns;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -56,7 +56,7 @@ final class TurnWorkTest extends EngineTestCase
         foreach ([$this->chatId, $this->betweenId] as $inboxId) {
             $run = $this->workInRun($this->agent, $inboxId);
 
-            $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+            $this->dispatch(new AddRunSubjectsCommand($run->id, ['another chat']));
         }
     }
 

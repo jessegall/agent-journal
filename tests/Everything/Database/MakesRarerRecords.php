@@ -12,7 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
 use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use App\Engine\Shell\Models\Process;
 use App\Mcp\JournalServer;
 use App\Models\User;
@@ -188,8 +188,8 @@ trait MakesRarerRecords
         $process = Process::query()->findOrFail($id);
         $subject = 'inbox:'.$this->openInbox('Another chat', [$this->viewer(), $agent])->id;
 
-        $this->dispatch(new AddRunSubjectCommand($process->run_id->get(), $subject));
-        $this->seedAsCommand(static fn () => $process->addSubject($subject));
+        $this->dispatch(new AddRunSubjectsCommand($process->run_id->get(), [$subject]));
+        $this->seedAsCommand(static fn () => $process->addSubjects([$subject]));
     }
 
     /**

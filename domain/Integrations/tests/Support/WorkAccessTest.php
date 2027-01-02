@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Git\RepositoryAddress;
-use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\AddRunSubjects\AddRunSubjectsCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -66,7 +66,7 @@ final class WorkAccessTest extends EngineTestCase
         $this->dispatch(new SetChatAccountCommand($this->accountId, SetChatAccountData::new($shared->id, ChatAccountAccess::All)));
 
         $run = $this->workInRun($agent, $work->id);
-        $this->dispatch(new AddRunSubjectCommand($run->id, InboxSubject::of($shared->id)));
+        $this->dispatch(new AddRunSubjectsCommand($run->id, [InboxSubject::of($shared->id)]));
 
         $import = $this->asActor($agent, fn (): RepositoryImport => $this->startImport($agent));
 

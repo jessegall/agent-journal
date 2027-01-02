@@ -36,23 +36,17 @@ final class ProcessSubject extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Keeps the subject for the process; one that is there already stays as it is.
+     * Keeps the subjects for the process in one write; one that is there already stays as it is.
+     *
+     * @param  Process  $process
+     * @param  list<string>  $subjects
+     * @return void
      */
-    public static function keep(Process $process, string $subject): self
+    public static function keepMany(Process $process, array $subjects): void
     {
-        $kept = new self();
+        $rows = array_map(self::rowFor($process, ?), $subjects);
 
-        $kept->setProcess($process);
-
-        $kept->subject = $subject;
-
-        $kept->setUniqueIds();
-
-        $kept->updateTimestamps();
-
-        $kept->newQuery()->insertOrIgnore($kept->getAttributes());
-
-        return $kept;
+        new self()->newQuery()->insertOrIgnore($rows);
     }
 
     // ----------[ Relations ]----------
@@ -77,5 +71,29 @@ final class ProcessSubject extends ChildModel
     public function asResource(): ProcessSubjectResource
     {
         return ProcessSubjectResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The row that keeps the subject for the process.
+     *
+     * @param  Process  $process
+     * @param  string  $subject
+     * @return array<string, mixed>
+     */
+    private static function rowFor(Process $process, string $subject): array
+    {
+        $kept = new self();
+
+        $kept->setProcess($process);
+
+        $kept->subject = $subject;
+
+        $kept->setUniqueIds();
+
+        $kept->updateTimestamps();
+
+        return $kept->getAttributes();
     }
 }
