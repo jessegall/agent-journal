@@ -6,6 +6,7 @@ namespace Domain\Metrics\Tests\Commands;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Domain\Metrics\Commands\StoreMetricPoints\StoreMetricPointsCommand;
 use Domain\Metrics\Dto\MetricBatch;
 use Domain\Metrics\Dto\MetricLabels;
@@ -15,6 +16,7 @@ use Domain\Metrics\Tests\Support\SeedsMetrics;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Uid\Ulid;
 use Tests\Support\Attributes\TestSubject;
 use Tests\Support\EngineTestCase;
 use Tests\Support\HookDatabase;
@@ -101,6 +103,9 @@ final class StoreMetricPointsTest extends EngineTestCase
      */
     private function writeAndEnd(string $folder, int $writer): never
     {
+        // A fork inherits Symfony's last ULID. Start from an earlier timestamp so the first real ID uses fresh randomness.
+        Ulid::generate(new DateTimeImmutable('@0'));
+
         try {
             $this->dispatch(new StoreMetricPointsCommand($this->batch($writer % self::PLACES)));
 
