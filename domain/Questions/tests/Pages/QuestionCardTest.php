@@ -12,8 +12,6 @@ use Domain\Chat\Broadcasts\ChatStepShown;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
@@ -40,7 +38,8 @@ final class QuestionCardTest extends EngineTestCase
     {
         $host = $this->host();
         $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
-        $chat = $this->openInbox('Talk', $this->actor(), $hostActor)->id;
+        $user = $this->actor();
+        $chat = $this->openInbox('Talk', $user, $hostActor)->id;
         $hostRunId = $this->workInRun($hostActor, $chat)->id;
         $child = $this->startedChildOf($host, $hostRunId);
         $childRun = $this->observedRunOf($child, $hostRunId);
@@ -52,13 +51,9 @@ final class QuestionCardTest extends EngineTestCase
         $answered = $this->asActor($child->actorId, $ask);
         $dropped = $this->asActor($child->actorId, $ask);
 
-        // As many lines as the newest page holds, which leaves the cards above it.
-        // Nothing has to answer the lines: they only fill the page.
-        Event::fakeFor(function () use ($chat): void {
-            for ($line = 0; $line < ChatEntryPager::PAGE_SIZE; $line++) {
-                $this->domain(InboxesApi::class)->send($chat, "Line {$line}");
-            }
-        }, [MessageCreated::class]);
+        // Fill the newest page so both cards are above it.
+        $this->travel(1)->seconds();
+        $this->fillInbox($chat, $user, ChatEntryPager::PAGE_SIZE);
 
         Event::fake([ChatStepShown::class]);
 
