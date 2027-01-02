@@ -71,12 +71,14 @@ jobs:
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: "22"
-            - &setup-application
-              name: Set up the application
+            - &prepare-storage
+              name: Prepare the journal storage directory
               run: |
                   sudo mkdir -p /srv/journal
                   sudo chown "$USER" /srv/journal
-                  composer setup
+            - &setup-application
+              name: Set up the application
+              run: composer setup
 
             - name: Check committed frontend definitions
               run: |
@@ -103,6 +105,7 @@ jobs:
             - *checkout
             - *php-setup
             - *node-setup
+            - *prepare-storage
             - *setup-application
 
             - name: Check the generated PHP
@@ -129,6 +132,7 @@ jobs:
         steps:
             - *checkout
             - *php-setup
+            - *prepare-storage
             - name: Install PHP dependencies for migrations
               run: |
                   cp .env.example .env
@@ -206,6 +210,7 @@ jobs:
             - *checkout
             - *php-setup
             - *node-setup
+            - *prepare-storage
             - *setup-application
             - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
               with:
