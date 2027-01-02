@@ -73,10 +73,12 @@ export function useChatWriting({ props, entries, changeMessage, focus, onSend }:
     const { react } = useMessageReactions(() => props.conversation, changeMessage, focus);
 
     const shownBar = useNewestState(
+        nameOf("agentBar"),
         () => props.conversation.key,
         () => props.agentBar,
     );
     const newestTurn = useNewestState(
+        nameOf("agentTurn"),
         () => props.conversation.key,
         () => props.agentTurn,
     );
