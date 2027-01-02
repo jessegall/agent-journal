@@ -6,18 +6,23 @@ namespace Domain\Chat\Tests\Http;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\States\StateTypeRegistry;
 use Domain\Chat\Http\Extensions\UntakenNewsChatNotice;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Jobs\LookForUntakenNews;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\States\UntakenNewsState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\TestSubject;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
@@ -64,30 +69,54 @@ final class UntakenNewsChatNoticeTest extends EngineTestCase
 
         $user = $this->actor();
         $accountId = $this->codexAccount('Agent');
-        $inboxIds = [];
+        $first = $this->agentOn($accountId);
+        $inboxIds = [$this->openInbox('Work 1', $user, $first)->id];
+        $agentIds = [];
 
-        foreach (range(1, 50) as $number) {
+        foreach (range(2, 50) as $number) {
             $agent = $this->agentOn($accountId);
 
             $inboxIds[] = $this->openInbox("Work {$number}", $user, $agent)->id;
-
-            $data = HoldAgentNoticeData::new('notice:1', 'Something waits for you.');
-
-            $this->dispatch(new StartWithNoticeCommand($agent->actorId(), $data));
+            $agentIds[] = $agent->actorId();
         }
 
+        $data = HoldAgentNoticeData::new('notice:1', 'Something waits for you.');
+        $this->dispatch(new StartWithNoticeCommand($first->actorId(), $data));
         $this->travel(11)->minutes();
-
-        foreach (Queue::pushed(LookForUntakenNews::class) as $look) {
-            $this->dispatch(new RecordActorPresenceCommand($look->actorId));
-
-            $this->app->call([$look, 'handle']);
-        }
+        $this->lookFor($first);
+        $this->seedWaitingNews($first, $agentIds);
 
         $five = $this->listQuestions(array_slice($inboxIds, 0, 5), 5);
         $fifty = $this->listQuestions($inboxIds, 50);
 
         $this->assertSame($five, $fifty);
+    }
+
+    /**
+     * Copies the stored notice to the other agents in the query-count fixture.
+     *
+     * @param  Actor  $source
+     * @param  list<string>  $agentIds
+     * @return void
+     */
+    #[WritesRecords('Moving fifty agents through the same notice exceeds the query test’s time budget.')]
+    private function seedWaitingNews(Actor $source, array $agentIds): void
+    {
+        $type = StateTypeRegistry::nameOfClass(UntakenNewsState::class);
+        $frame = DB::table('actor_frames')->where('actor_id', $source->actorId())->where('type', $type)->sole();
+
+        $frames = array_map(static fn (string $actorId): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'actor_id' => $actorId,
+            'depth' => $frame->depth,
+            'type' => $type,
+            'data' => $frame->data,
+            'created_at' => $frame->created_at,
+            'updated_at' => $frame->updated_at,
+        ], $agentIds);
+
+        DB::table('actor_frames')->insert($frames);
+        DB::table('agents')->whereIn('actor_id', $agentIds)->update(['is_news_untaken' => true]);
     }
 
     /**
